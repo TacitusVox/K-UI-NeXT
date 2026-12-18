@@ -1,0 +1,200 @@
+Static check 307 scratch literals, 364 possible direct loads, all referenced
+Reader revision 65376f42d237 module SHA-256 e394ef4f4071fe3cecf136e1f4c6299153c05553d7ec18cfdce0f5b0cbd284bb
+Case 1026 flash 00110 cable 3 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 1/1
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 0
+  video selection 56
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 1 broadcast 0
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000150 load=020c0359 vblank=00240204 start=000000a4/001a001a fb=00000005 size=1413953f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87532114 unknown instructions 0
+Case 1026 flash 00110 cable 2 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 1/1
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 0
+  video selection 56
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 1 broadcast 0
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000150 load=020c0359 vblank=00240204 start=000000a4/001a001a fb=00000005 size=1413953f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87532114 unknown instructions 0
+Case 1026 flash 00110 cable 0 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 2/2
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 1
+  video selection 49
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 1 broadcast 0
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000100 load=020c0359 vblank=00280208 start=000000a8/00300030 fb=00800005 size=0017553f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87531899 unknown instructions 0
+Case 1026 flash 00000 cable 3 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 1/1
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 0
+  video selection 56
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 0 broadcast 0
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000150 load=020c0359 vblank=00240204 start=000000a4/001a001a fb=00000005 size=1413953f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87532114 unknown instructions 0
+Case 1026 flash 00000 cable 2 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 1/1
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 0
+  video selection 56
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 0 broadcast 0
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000150 load=020c0359 vblank=00240204 start=000000a4/001a001a fb=00000005 size=1413953f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87532114 unknown instructions 0
+Case 1026 flash 00000 cable 0 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 2/2
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 1
+  video selection 49
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 0 broadcast 0
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000100 load=020c0359 vblank=00280208 start=000000a8/00300030 fb=00800005 size=0017553f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87531899 unknown instructions 0
+Case 1026 flash 00211 cable 3 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 0/0
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 2
+  video selection 122
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 2 broadcast 1
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000190 load=0270035f vblank=002c026c start=000000ae/00220021 fb=00000005 size=1414353f writes=2
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87636721 unknown instructions 0
+Case 1026 flash 00211 cable 2 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 0/0
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 2
+  video selection 122
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 2 broadcast 1
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000190 load=0270035f vblank=002c026c start=000000ae/00220021 fb=00000005 size=1414353f writes=2
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87636721 unknown instructions 0
+Case 1026 flash 00211 cable 0 first and repeat READY, matching record and pin
+  full program comparison PASS literals=307
+  Rush RAM checks passed, flash read mask 1f, port reads 0/0
+  BSS extension cleared and 32-byte upper guard unchanged
+  video input 1
+  video selection 49
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 2 broadcast 1
+  area check continued
+  DMA 45016 sectors 1 to 0017a340
+  DMA 45020 sectors 1 to 0017a340
+  DMA 45021 sectors 1 to 0017a340
+  DMA 45022 sectors 1 to 0017a340
+  DMA 45023 sectors 1 to 0017a340
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 520322 sectors 10 to 007fcfc0
+  DMA 546875 sectors 4 to 008273c0
+  sync ctrl=00000100 load=020c0359 vblank=00280208 start=000000a8/00300030 fb=00800005 size=0017553f writes=1
+  GD=37 queued=8 accepted=8 drv=2 low_stores=0 header=0 payload=0 scratch_stores=36 magic=4b4e5031
+  scratch_reads=4 old_scratch_reads=0
+  isolated indexed writes=8 second-bank writes=4 reader stores=0
+  stop first missing asset model steps 87531894 unknown instructions 0

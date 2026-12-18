@@ -1,0 +1,13 @@
+--- a/deep.py
++++ b/deep.py
+@@ -32,7 +32,9 @@
+     }
+ \'\'\')
+ replace('if(a==0xff00001cu)'""".replace("\\",""))
+-rep('static uint32_t executed_at,' ,r'''static unsigned ready,done_return,req,accepted,audio_count,gstore,probe,ready_bss;
++rep('memcpy(config,getenv("MODEL_FLASH"),5);','memcpy(config,getenv("MODEL_FLASH"),5);pctra=0xa4000u;pdtra=0x80u;')
++rep('if(config_writes||pctra)', 'if(config_writes||pctra!=0xa4000u||pdtra!=0x80u)')
++rep('static uint32_t executed_at,'  ,r'''static unsigned ready,done_return,req,accepted,audio_count,gstore,probe,ready_bss;
+ static unsigned pvr[256],pvr_count[256];
+ static unsigned char *sector[550000];
+ static uint32_t executed_at,''')

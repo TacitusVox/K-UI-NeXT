@@ -1,0 +1,37 @@
+B   /   UEFA Dream Soccer + Rush 2049
+GUI b66b1b591353   •   Reader 24cd3c22df29   •   CRC32 D026AF70
+
+B1    UEFA Dream Soccer, Europe
+      MK-5109505    V1.003    boot CRC32 8F9E3F5F
+B2    Rush 2049, Europe
+      9D-0800-50    V1.000    boot CRC32 4567201C
+B/C1  F1 Racing Championship, PAL   (control)
+      17706D-50    V1.001    boot CRC32 69A8D955
+B/C2  San Francisco Rush 2049, PAL   (control)
+      T-9709D-50    V1.002    boot CRC32 21D65C79
+
+Use the version and product code to distinguish the two Rush discs.
+
+Use on the existing 16 Dec 19:50 CST CDDA-84AC test card.
+These are the original binaries from that set. No game or updater fixes
+were added. Keep this set separate from any later SCI2 test install.
+
+1. With power off, back up the three paths below and the current survey.
+2. Open ONE letter ZIP on the computer. Merge its KUI folder into the
+   root of the test card. Replace all three files together. Keep the rest
+   of the card in place. Eject safely and start from the CD.
+3. Use a normal CD boot between games in this group. Skip Updates and
+   Restart K-UI, which can bring back an earlier saved selection.
+4. To change groups, repeat the copy with just the next letter. To undo
+   it, restore the three files you backed up. If the reader was absent,
+   remove only the test copy you added in that location.
+
+Each ZIP replaces exactly these three files
+  KUI/boot.kui
+  KUI/runtime.kui
+  KUI/apps/games/retail-native-cdda.kui
+
+Both GUI copies match. This also replaces an optional SD Resume hook.
+Keep your existing KUI/SURVEY/STREAM.TXT across groups. These ZIPs leave
+every other card path alone, including the 21 shared media files, other
+readers, saves, settings, installed updates and the saved selection.

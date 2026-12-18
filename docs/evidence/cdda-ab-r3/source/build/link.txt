@@ -1,0 +1,11 @@
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+PASS SH-4 distribution GUI, menu routes, launch isolation and SCI2 diagnostic
+PASS AB 07f863a119b8
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS A 1523735084fd build/fix-1523735084fd
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS B 65376f42d237 build/fix-65376f42d237
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS native test reader VGA handoff, catalog and packaged boot stage

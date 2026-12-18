@@ -1,0 +1,76 @@
+K-UI   /   CD music A + B   /   Revision 3   /   17DEC26-1844CST
+Private Dreamcast test on SCI2 through 4B. In-game storage uses SCI.
+Diagnostics should show 07f863a119b8. The three readers stay on the card.
+
+Before starting
+
+Finish the current SCI2 run first. This test temporarily replaces the menu
+and cannot run at the same time as a separate 4C or 4D test menu. Use an
+existing working installation with the 4B shared files. Power the console
+off. Back up both menu files and any previous copies of these trial files.
+
+  KUI/boot.kui
+  KUI/runtime.kui
+  KUI/apps/games/retail-native-cdda-a3.kui
+  KUI/apps/games/retail-native-cdda-b3.kui
+  KUI/apps/games/retail-native-cdda-exp3.kui
+
+Back up KUI/SURVEY/STREAM.TXT. Keep the existing file if it has room.
+If missing, create KUI/SURVEY and copy Desktop/Optional/STREAM.TXT there.
+If full, archive it on the computer first. The blank has 100 report slots.
+Logging is optional. All other Desktop files stay on the computer.
+
+Merge the KUI folder into the card root once. Copy all five files. Keep
+all other files, including the standard, CART and old compact readers.
+Eject safely and cold boot from your usual CD. Check the Diagnostics ID.
+Skip Updates and Restart K-UI, which can load a different saved menu.
+Use the same cold boot between games. No file swaps or reinstalls.
+
+Choose Background New (X), CD Music On, Virtual VMU Off, RAM patches Off.
+Use a real VMU for saving. Keep your normal video cable. Use original
+game files. The launcher selects a reader and checks the program during
+the same pass it uses to prepare the launch.
+
+First two checks
+
+A   Marionette Handler 2   Japan     T2204M      V1.004   0C19FAEA
+    Listen past the title through 60 seconds of play.
+B   UEFA Dream Soccer      Europe    MK-5109505  V1.003   8F9E3F5F
+    Use Europe. Check for the title after bootstrap, kick-off and music.
+
+If either fails, record the last thing seen or heard and skip the rest
+of that group. Stop after a hard reset. No need to repeat a failure.
+
+Next checks
+
+A   Expendable             US        T15104N     V1.000   593BB9E7
+    Check the first level, text and music. The compact reader is automatic.
+B   Rush 2049              EU beta   9D-0800-50  V1.000   4567201C
+    Check the title, first race, video stability and music.
+A   MagForce Racing        US        T40208N     V1.001   FF1143D5
+    Try two minutes with frequent effects. Listen for missing effects
+    during bursts and note any music dropout.
+A   Millennium Soldier     Europe    T15101D-50  V1.000   BE13080C
+    Optional confirmation only if US Expendable works.
+
+The last column is the executable CRC32. Skip Viva Rock Vegas, alternate
+regions, retail Rush and C through L for this pass. The race-start reset
+in Viva remains unexplained. Other games may still select earlier readers.
+
+When a game responds, L+R+A+B+X+Y saves a report. Keep one STREAM.TXT
+across both groups. Send it once at the end if available. If the console
+resets, a launch record alone is useful. Never repeat just to get a log.
+
+Reader IDs and recovery
+
+A       1523735084fd   FAF01299   Marionette and MagForce
+B       65376f42d237   7DE5171C   UEFA and Rush
+Compact 1ad3ccc4bb61   87521BD2   Expendable and Millennium Soldier
+
+When done, restore your own boot.kui and runtime.kui together, plus any
+prior versions of the three private trial paths. Remove only trial files
+that were absent before R3. Cold boot again. If R2 previously replaced
+the regular reader, restoring that file requires your pre-R2 backup.
+No game, save, update bank, selector or user setting is in this package.
+Desktop/Inventory.json lists the five files and retained 4B reference.
+Host checks only. Real Dreamcast playback and gameplay remain unverified.

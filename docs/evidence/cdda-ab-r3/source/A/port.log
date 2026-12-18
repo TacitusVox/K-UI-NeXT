@@ -1,0 +1,7 @@
+table and meaning: 9 rows, as section 3
+synthetic Bangai-O (US) with its VGA profile: 7 VGA edits and 6 port-split edits apart; both orders apply and give the same bytes
+synthetic: 9 rows matched, applied and refused as specified
+original T2204M     V1.004 J: SHA-256 4526090cb9084037..., CRC-32 0c19faea, 1 edits from 038684, applied and refused as specified
+original T40208N    V1.001 U: SHA-256 8daa659f15e1ad90..., CRC-32 ff1143d5, 2 edits from 03875e, applied and refused as specified
+game port split: ok
+test_game_port_split: ok

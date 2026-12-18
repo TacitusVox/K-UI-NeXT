@@ -1,0 +1,210 @@
+diff --git a/include/kui/game_port_split_catalog.inc b/include/kui/game_port_split_catalog.inc
+index 06c941b1..aa6bf206 100644
+--- a/include/kui/game_port_split_catalog.inc
++++ b/include/kui/game_port_split_catalog.inc
+@@ -75,6 +75,18 @@ static const struct kui_game_vga_edit kui_port_split_marionette_handler_2_jp[] =
+     {0x038684, 0xe600, 0xe602},
+ };
+ 
++/* MagForce Racing US builds a stereo pair from slots n and n+32.
++ * Delay using 30 and 31, whose upper channels carry CD audio. The first
++ * scan takes unused slots 12..29. The second retains 12..31, checks the
++ * position of each unused or one-shot slot, and still skips loops.
++ * tst #0xfe,r0 after extu.b accepts exactly flags 0 and 1. This does not
++ * depend on a controller sample between initialization and the first
++ * effect. The same rule applies after a sound reset or scene change. */
++static const struct kui_game_vga_edit kui_port_split_magforce_us[] = {
++    {0x03875e, 0xe320, 0xe31e},
++    {0x038792, 0x8801, 0xc8fe},
++};
++
+ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
+     {"T41202M", "V1.005", 'J', 1492928u, 0x95b30df7u,
+         kui_port_split_boku_no_tennis_jp,
+@@ -108,4 +120,8 @@ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
+         kui_port_split_marionette_handler_2_jp,
+         sizeof(kui_port_split_marionette_handler_2_jp) / sizeof(kui_port_split_marionette_handler_2_jp[0]),
+         NULL, 0, NULL, 0},
++    {"T40208N", "V1.001", 'U', 535880u, 0xff1143d5u,
++        kui_port_split_magforce_us,
++        sizeof(kui_port_split_magforce_us) / sizeof(kui_port_split_magforce_us[0]),
++        NULL, 0, NULL, 0},
+ };
+diff --git a/src/loader/toy_cdda_output.c b/src/loader/toy_cdda_output.c
+index c7f28e9f..d6ce9311 100644
+--- a/src/loader/toy_cdda_output.c
++++ b/src/loader/toy_cdda_output.c
+@@ -592,23 +592,6 @@ extern void kui_toy_cdda_output_test_game_write(uint32_t address, uint32_t value
+ uint32_t kui_vmu_native_passive_image_word(void);
+ static __attribute__((noinline)) void slots(void) {
+     const uint32_t word = kui_vmu_native_passive_image_word();
+-    /* MagForce US uses stereo ports n and n+32. Its allocator takes a
+-     * never-used slot first, then reuses completed one-shots in order.
+-     * Once the fixed loops are set and no effect is allocated, let 30/31
+-     * enter that second pass. They remain available under genuine load.
+-     * Do not touch an in-flight allocation or the driver's playing bytes. */
+-    if(word == UINT32_C(0x9f65aa8d)) {
+-        const uint32_t flags = UINT32_C(0x8c1ff0d8);
+-        if(game32(UINT32_C(0x8c04875c)) != UINT32_C(0xe3202fe6) ||
+-           game32(UINT32_C(0x8c048790)) != UINT32_C(0x8801600c) ||
+-           game32(UINT32_C(0x8c0487d0)) != flags ||
+-           game32(flags + 28u))return;
+-        for(unsigned i = 0u; i < 28u; i += 4u)
+-            if(game32(flags + i) != (i < 12u ? UINT32_C(0x02020202) : 0u))return;
+-        game_store8(flags + 30u, 1u);
+-        game_store8(flags + 31u, 1u);
+-        return;
+-    }
+     uint32_t at = UINT32_C(0x8c04a860), state = 0x80u;
+     /* (PAL V1.021 cb9bdedd..., US V1.022 ee68a326...: the same code, 8 bytes on.) */
+     if(word == UINT32_C(0x26a368ee))at += 8u;
+diff --git a/tests/test_game_port_split.c b/tests/test_game_port_split.c
+index b716bd4e..45340a3b 100644
+--- a/tests/test_game_port_split.c
++++ b/tests/test_game_port_split.c
+@@ -37,11 +37,14 @@ static const struct spec_row spec[] = {
+         {0x041526, 0x0415A8, 0x0416F0}},
+     {"T2204M    ", "V1.004", 'J', 1650382u, 0x0c19faeau,
+         "4526090cb90840370518beb404fe1ec45c6aa20ef0247c46134573a595a969bf", 0x038684, {0, 0, 0}},
++    {"T40208N   ", "V1.001", 'U', 535880u, 0xff1143d5u,
++        "8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3", 0x03875E, {0, 0, 0}},
+ };
+ #define SPEC_COUNT (sizeof spec / sizeof spec[0])
+ #define MAX_EDITS 6u
+ #define BANGAI_O_US 6u
+ #define MH2_JP 7u
++#define MAGFORCE_US 8u
+ 
+ /* The call's three edits, at first, first + 2 and first + 6 (the jsr at
+  * first + 4 is not edited): one-shot ports, stream ports, MIDI voices. */
+@@ -55,6 +58,11 @@ static const struct { uint16_t expected, written; } voice_edits[] = {
+ 
+ /* A row's edits, from section 3's tables. */
+ static size_t spec_edits(const struct spec_row *r, struct kui_game_vga_edit out[MAX_EDITS]) {
++    if (r == &spec[MAGFORCE_US]) {
++        out[0] = (struct kui_game_vga_edit){r->first, 0xE320, 0xE31E};
++        out[1] = (struct kui_game_vga_edit){0x038792, 0x8801, 0xC8FE};
++        return 2;
++    }
+     if (r == &spec[MH2_JP]) {
+         out[0] = (struct kui_game_vga_edit){r->first, 0xE600, 0xE602};
+         return 1;
+@@ -129,9 +137,13 @@ static void check_meaning(void) {
+         if (i == MH2_JP) {
+             assert(p->count == 1 && p->edits[0].offset == 0x038684);
+             assert(p->edits[0].expected == 0xE600 && p->edits[0].replacement == 0xE602);
++        } else if (i == MAGFORCE_US) {
++            assert(p->count == 2 && p->edits[0].replacement == 0xE31E);
++            for (unsigned flag = 0; flag < 256; ++flag)
++                assert((!(flag & (p->edits[1].replacement & 255u))) == (flag < 2u));
+         } else assert(p->count == 3 || p->count == 6);
+         uint32_t o = p->edits[0].offset;
+-        for (size_t k = 0; i != MH2_JP && k < 3; ++k) {
++        for (size_t k = 0; i < MH2_JP && k < 3; ++k) {
+             assert(p->edits[k].offset == o + call_edits[k].at);
+             assert(p->edits[k].expected == call_edits[k].expected);
+             assert(p->edits[k].replacement == call_edits[k].written);
+@@ -184,7 +196,12 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
+         }
+     }
+     if (n & 1u) assert(x[n - 1] == original[n - 1]);
+-    if (real && index == MH2_JP) {
++    if (real && index == MAGFORCE_US) {
++        assert(word(original + 0x038762) == 0xEE0C && word(x + 0x03875E) == 0xE31E);
++        assert(word(original + 0x038784) == 0xEE0C && word(original + 0x038786) == 0xE020);
++        assert(word(original + 0x038790) == 0x600C && word(x + 0x038792) == 0xC8FE);
++        assert(word(original + 0x038794) == 0x8B0B && word(original + 0x0387B0) == 0xE020);
++    } else if (real && index == MH2_JP) {
+         const uint8_t *c = original + r->first - 2;
+         assert(word(c) == 0xD052 && word(c+2) == 0xE600 && word(c+4) == 0xE520 &&
+                word(c+6) == 0x400B && word(c+8) == 0xE408);
+@@ -324,7 +341,7 @@ static void originals(char **paths, size_t count) {
+     uint8_t *exec[SPEC_COUNT], *ip[SPEC_COUNT];
+     size_t bytes[SPEC_COUNT];
+     uint32_t crc[SPEC_COUNT];
+-    const size_t start = count == 1 ? MH2_JP : 0, end = start + count;
++    const size_t start = count <= 2 ? MH2_JP : 0, end = start + count;
+     for (size_t i = start; i < end; ++i) {
+         size_t ipn;
+         exec[i] = load(paths[2 * (i-start)], &bytes[i]);
+@@ -356,7 +373,8 @@ static void originals(char **paths, size_t count) {
+ }
+ 
+ int main(int argc, char **argv) {
+-    assert(argc == 1 || argc == 3 || argc == 1 + 2 * (int)MH2_JP || argc == 1 + 2 * (int)SPEC_COUNT);
++    assert(argc == 1 || argc == 3 || argc == 5 || argc == 1 + 2 * (int)MH2_JP ||
++           argc == 1 + 2 * (int)MAGFORCE_US || argc == 1 + 2 * (int)SPEC_COUNT);
+     check_catalog();
+     check_meaning();
+     printf("table and meaning: %zu rows, as section 3\n", SPEC_COUNT);
+diff --git a/tests/test_game_port_split.py b/tests/test_game_port_split.py
+index 4e24530a..ff30ea3a 100644
+--- a/tests/test_game_port_split.py
++++ b/tests/test_game_port_split.py
+@@ -6,7 +6,8 @@ With no paths, or with a 1ST_READ.BIN and an IP.BIN for each row of the
+ spec's table, in the table's order (Boku no Tennis Jinsei (J), Coaster
+ Works (E), Coaster Works (US), Jet Coaster Dream 2 (J), Bakuretsu Muteki
+ Bangaioh (J), Bangai-O (E), Bangai-O (US)), followed by Marionette Handler
+-2 (J). Also accepts just the first seven pairs or just the last pair.
++2 (J) and MagForce Racing (US). Also accepts just the first seven or eight
++pairs, just Marionette, or just Marionette followed by MagForce US.
+ The originals are
+ the owner's files and are never committed. Without them only the synthetic
+ cases run."""
+@@ -14,12 +15,12 @@ import os, subprocess, sys, tempfile
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ CC = os.environ.get("CC", "cc")
+-ROWS = 8
++ROWS = 9
+ 
+ 
+ def main():
+     args = sys.argv[1:]
+-    if len(args) not in (0, 2, 2 * (ROWS-1), 2 * ROWS):
++    if len(args) not in (0, 2, 4, 2 * (ROWS-2), 2 * (ROWS-1), 2 * ROWS):
+         sys.exit(__doc__)
+     with tempfile.TemporaryDirectory() as tmp:
+         binary = os.path.join(tmp, "game-port-split")
+diff --git a/tests/test_stage_port_split.py b/tests/test_stage_port_split.py
+index 73142354..d08e0a27 100644
+--- a/tests/test_stage_port_split.py
++++ b/tests/test_stage_port_split.py
+@@ -7,7 +7,7 @@ usage: test_stage_port_split.py --build DIR [--tools PREFIX]
+ 
+ DIR is a TOY_PORT_SPLIT=1 CD music build (toy-suite-config, stage.elf,
+ stage.bin and retail-toy-test-105.kui in DIR). Checks: the switch is in the
+-build's toy-suite-config; the linked list has 8 profiles and 31 edits with
++build's toy-suite-config; the linked list has 9 profiles and 33 edits with
+ the spec's section 3 values and no proof fields; both line texts are in the
+ stage; the stage main runs the program's CRC, the leftover clear, then the
+ VGA, TV, memory-fit, low-keep and port-split identifies; the handoff tests
+@@ -44,6 +44,7 @@ ROWS = [
+     ('T40217N', 'V1.001', 'U', 564160, 0x9AFC1E31, '_kui_port_split_bangai_o_us', 0x041430,
+      (0x041526, 0x0415A8, 0x0416F0)),
+     ('T2204M', 'V1.004', 'J', 1650382, 0x0C19FAEA, '_kui_port_split_marionette_handler_2_jp', 0x038684, ()),
++    ('T40208N', 'V1.001', 'U', 535880, 0xFF1143D5, '_kui_port_split_magforce_us', 0x03875E, ()),
+ ]
+ CALL = [(0, 0xE540, 0xE53E), (2, 0xE600, 0xE602), (6, 0x6463, 0xE400)]
+ VOICES = [(0xE31D, 0xE31C), (0x721D, 0x721C), (0xE01D, 0xE01C)]
+@@ -86,13 +87,18 @@ def main():
+                 f'profile {i} identity')
+         require(chr(p_area) == area and p_bytes == size and p_crc == crc, f'profile {i} size/CRC')
+         require(p_sha == 0 and p_adler == 0 and p_spans == 0 and p_span_count == 0, f'profile {i} proofs')
+-        edits = [(first_edit, 0xE600, 0xE602)] if product == 'T2204M' else edits_of(first_edit, voices)
++        if product == 'T2204M':
++            edits = [(first_edit, 0xE600, 0xE602)]
++        elif product == 'T40208N':
++            edits = [(first_edit, 0xE320, 0xE31E), (0x038792, 0x8801, 0xC8FE)]
++        else:
++            edits = edits_of(first_edit, voices)
+         eaddr, esize, _ = table[edits_name]
+         require(p_edits == eaddr and p_count == len(edits) and esize == 8 * len(edits), f'profile {i} edits')
+         got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
+         require(got == edits, f'profile {i} edit values {got}')
+         total += len(edits)
+-    require(total == 31, f'{total} edits, expected 31')
++    require(total == 33, f'{total} edits, expected 33')
+     for text in LINES:
+         require(text in image, f'line text {text!r} is not in the stage')
+ 

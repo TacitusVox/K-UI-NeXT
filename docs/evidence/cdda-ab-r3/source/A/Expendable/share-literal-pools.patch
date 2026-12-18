@@ -1,0 +1,70 @@
+--- a/tests/test_toy_cdda_share_linked.py
++++ b/tests/test_toy_cdda_share_linked.py
+@@ -84,6 +84,47 @@
+     return name[1:].split('.')[0] if name.startswith('_') else name.split('.')[0]
+ 
+ 
++def literal_tails(lines, functions):
++    """Exclude SH-4 data pools at the end of a function.
++
++    Objdump decodes constant data as if it were code. Require an unconditional
++    transfer with its delay slot before the pool, a complete suffix of PC-relative
++    literal targets (with NOP padding), and no direct jump into that suffix.
++    A reference to a pool entry is still counted at the load instruction.
++    """
++    ranges = {}
++    for line in lines:
++        m = INSN.match(line)
++        if m:
++            addr, op, args = int(m[1], 16), m[2], m[3]
++            target = re.match(r'^([0-9a-f]{8})\b', args)
++            ranges[addr] = (op, int(target[1], 16) if target else None)
++    jumps = {physical(target) for op, target in ranges.values() if op in BRANCHES and target is not None}
++    jumps |= {physical(begin) for begin, size in functions.values()}
++    pools = set()
++    for start, size in functions.values():
++        end = start + size
++        refs = set()
++        for addr in range(start, end, 2):
++            op, target = ranges.get(addr, ('', None))
++            if op in ('mov.l', 'mov.w') and target is not None:
++                refs.add(target)
++                if op == 'mov.l':
++                    refs.add(target + 2)
++            if op not in ('bra', 'rts', 'jmp') or addr+4 >= end or addr+2 not in ranges:
++                continue
++            if addr+4 not in refs:
++                continue
++            tail = set(range(addr+4, end, 2))
++            if any(physical(p) in jumps for p in range(addr+2, end, 2)):
++                continue
++            if any(ranges.get(p, ('', None))[0] != 'nop' for p in tail-refs):
++                continue
++            pools.update(tail)
++            break
++    return pools
++
++
+ def reading(elf):
+     """What the check needs from the linked worker, as plain data."""
+     data = open(elf, 'rb').read()
+@@ -131,7 +172,9 @@
+     block = symbols.get(BLOCK)
+     literals, branches, code = {}, {}, {}
+     current = None
+-    for line in run('sh-elf-objdump', '-d', '--no-show-raw-insn', elf).splitlines():
++    lines = run('sh-elf-objdump', '-d', '--no-show-raw-insn', elf).splitlines()
++    pools = literal_tails(lines, functions)
++    for line in lines:
+         m = re.match(r'^([0-9a-f]{8}) <([^>]+)>:$', line)
+         if m:
+             current = m.group(2) if m.group(2) in functions else None
+@@ -140,6 +183,8 @@
+         if not m or current is None:
+             continue
+         address, op, args = int(m.group(1), 16), m.group(2), m.group(3)
++        if address in pools:
++            continue
+         code.setdefault(current, []).append((address, op, args.split('!')[0].strip()))
+         target = re.match(r'^([0-9a-f]{8})\b', args)
+         if not target:

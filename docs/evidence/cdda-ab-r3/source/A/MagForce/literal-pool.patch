@@ -1,0 +1,15 @@
+diff --git a/tests/test_stage_hook_putback.py b/tests/test_stage_hook_putback.py
+index f3e60ab4..6bfaa766 100644
+--- a/tests/test_stage_hook_putback.py
++++ b/tests/test_stage_hook_putback.py
+@@ -258,6 +258,10 @@ def pool(body):
+     """Addresses of a function's literal words (referenced by pc-relative loads)."""
+     out = set()
+     for at, op, args, comment in body:
++        # SH-4 PC-relative loads point forward. A word already referenced
++        # as data may disassemble as a load, but it cannot name more data.
++        if at in out:
++            continue
+         m = re.match(r'([0-9a-f]+) <', args)
+         if op in ('mov.l', 'mov.w') and m and args.endswith(tuple(f',r{i}' for i in range(16))):
+             target = int(m.group(1), 16)

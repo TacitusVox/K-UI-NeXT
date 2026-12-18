@@ -1,0 +1,27 @@
+KUI-CDDA-AB-R3-17DEC26-1844CST-07f863a119b8.zip d6ec2da8bc4bd6583e2f98df9f7b2c14c718bd297d662ccf84dbfbac9f2ec2fd
+With previous readers False
+fat32 auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+fat32 normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+exfat auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+exfat normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+fat32 auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+fat32 normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+exfat auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+exfat normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+fat32 auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+fat32 normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+exfat auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+exfat normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+With previous readers True
+fat32 auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+fat32 normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+exfat auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+exfat normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-a3.kui 1523735084fd/FAF01299 writes=0 PASS
+fat32 auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+fat32 normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+exfat auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+exfat normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-b3.kui 65376f42d237/7DE5171C writes=0 PASS
+fat32 auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+fat32 normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+exfat auto GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS
+exfat normal GUI=07f863a119b8/B305EF90 ROOT=0:/KUI/apps/games/retail-native-cdda-exp3.kui 1ad3ccc4bb61/87521BD2 writes=0 PASS

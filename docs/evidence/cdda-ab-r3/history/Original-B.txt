@@ -1,0 +1,35 @@
+K-UI 3.0 RC1  |  Native CD music B | UEFA and Rush
+Build 24cd3c22df29    GUI CRC32 8F0BC06E    Reader CRC32 D026AF70
+
+WHAT TO CHECK
+The two targets share a new exit rule. UEFA also calculates its
+controller addresses during startup and selects its card path late.
+Check the disc code carefully. The familiar PAL San Francisco Rush
+2049 is the control. Only the 9D-0800-50 disc exercises the new rule.
+
+F1 checks the established late card selection. San Francisco Rush 2049
+checks the established compact exit path. One short launch per
+available control is enough.
+
+INSTALL ONCE FOR THIS SHEET
+1. Save any existing KUI/SURVEY/STREAM.TXT on your computer. The ZIP
+   contains a blank one. Save your current GUI files and reader too if
+   you want to restore your exact setup.
+2. Merge only this ZIP's top-level KUI folder onto the SD card. Replace
+   all four files together. Leave CONTROL and the text files on your PC.
+   Keep the cache, settings, saves, update banks and all other modules.
+3. Cold boot from the CD. In Diagnostics confirm GUI 24cd3c22df29.
+   A menu restart can choose an older bank. If the ID differs, stop and
+   note the displayed ID before testing.
+
+Start with B1, UEFA Dream Soccer, if available. Follow RUN-SHEET.txt.
+Each ZIP starts from the working Re-Volt build. Either can run first.
+The two packages replace one another. Each has its own report file.
+Save the completed file in a folder named B-24cd3c22df29 before
+switching builds. Do not recopy the blank report between games.
+
+ROLLBACK
+After saving the report, merge CONTROL/KUI onto the card and replace
+both GUI files and the reader. Cold boot from CD. Expect d485bb93f67b,
+GUI CRC32 19F784EE and reader CRC32 74721B53. Rollback leaves the
+survey file intact. This is a manual test package. No updater step.

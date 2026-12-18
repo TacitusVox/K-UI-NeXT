@@ -1,0 +1,1 @@
+PASS port-split list linked: 9 profiles, 33 edits, both line texts, main order 956<1031<1122<1297<1349<1360<1412 (list 1366), handoff 5 applies (port split: boot CRC, size, address 8C010000 in _kui_game_vga_apply_profile.constprop.0.isra.0), stage end 8CED8C28

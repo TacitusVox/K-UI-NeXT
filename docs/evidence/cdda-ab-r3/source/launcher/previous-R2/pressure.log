@@ -1,0 +1,88 @@
+INPUT A0 KUI-CDDA-4B-A-Shared-17DEC26-1615CST-2addc58517a9.zip 81d17acb52111c5bd76399a1ab51f088869650c1fefb6b27a7497c132a119327
+INPUT B0 KUI-CDDA-4B-B-Exit-J-17DEC26-1615CST-654c339fd1c2.zip 9d86ce13aa09ca1703d1a37f315aace52b1af8731a6cd56a014f5d272f4ebabd
+INPUT A KUI-CDDA-A-R2-17DEC26-1645CST-88627460d1de.zip 6aebfd3e596e1a1fef48f67b5d53c2daeacd278fbb7d72295263299d30f9e949
+INPUT B KUI-CDDA-B-R2-17DEC26-1645CST-65376f42d237.zip c2b412af998c46fc08f34331340c446b5a516790e3ae89b0f8e690d3457508be
+INPUT 4C KUI-SCI2-4C-17DEC2026-1614CST-c33a3e7bfd08.zip 4ec943a1f413db9fb1a704a6bca18147566233acc4f85641c0f867e9cb1f0e71
+INPUT 4D KUI-SCI2-4D-R2-17DEC2026-1757CST-f9d19c37f152.zip 119601840465d6d5ab3cfb7d666717385b2b7a329ab5efec1abcd63d708f8f03
+fat32 A 424 7704576 1 READY HOST-HEAP peak=5579830 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 424 7704576 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 424 4730880 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 424 4730880 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 424 5200000 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 424 5200000 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 424 5400000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226584 denied=226584 program-sector-reads 2
+fat32 A 424 5400000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 424 5500000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226584 denied=226584 program-sector-reads 2
+fat32 A 424 5500000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 424 6000000 1 READY HOST-HEAP peak=5579830 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 424 6000000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 715 7704576 1 READY HOST-HEAP peak=2535866 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 715 7704576 2 READY HOST-HEAP peak=2092541 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 715 4730880 1 READY HOST-HEAP peak=2535866 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 715 4730880 2 READY HOST-HEAP peak=2092541 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 698 7704576 1 READY HOST-HEAP peak=1083318 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 698 7704576 2 READY HOST-HEAP peak=978429 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 698 4730880 1 READY HOST-HEAP peak=1083318 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 698 4730880 2 READY HOST-HEAP peak=978429 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 A 742 7704576 1 READY HOST-HEAP peak=5579820 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 742 7704576 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 742 4730880 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 742 4730880 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 742 5200000 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 742 5200000 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+fat32 A 742 5400000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226574 denied=226574 program-sector-reads 2
+fat32 A 742 5400000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 742 5500000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226574 denied=226574 program-sector-reads 2
+fat32 A 742 5500000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 742 6000000 1 READY HOST-HEAP peak=5579820 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 A 742 6000000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+fat32 B 1370 7704576 1 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1370 7704576 2 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1370 4730880 1 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1370 4730880 2 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1026 7704576 1 READY HOST-HEAP peak=1842562 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1026 7704576 2 READY HOST-HEAP peak=1575357 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1026 4730880 1 READY HOST-HEAP peak=1842562 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+fat32 B 1026 4730880 2 READY HOST-HEAP peak=1575357 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+PASS heap and read-count checks fat32
+exfat A 424 7704576 1 READY HOST-HEAP peak=5579830 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 424 7704576 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 424 4730880 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 424 4730880 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 424 5200000 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 424 5200000 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 424 5400000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226584 denied=226584 program-sector-reads 2
+exfat A 424 5400000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 424 5500000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226584 denied=226584 program-sector-reads 2
+exfat A 424 5500000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 424 6000000 1 READY HOST-HEAP peak=5579830 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 424 6000000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 715 7704576 1 READY HOST-HEAP peak=2535866 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 715 7704576 2 READY HOST-HEAP peak=2092541 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 715 4730880 1 READY HOST-HEAP peak=2535866 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 715 4730880 2 READY HOST-HEAP peak=2092541 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 698 7704576 1 READY HOST-HEAP peak=1083318 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 698 7704576 2 READY HOST-HEAP peak=978429 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 698 4730880 1 READY HOST-HEAP peak=1083318 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 698 4730880 2 READY HOST-HEAP peak=978429 remaining=378944 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat A 742 7704576 1 READY HOST-HEAP peak=5579820 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 742 7704576 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 742 4730880 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 742 4730880 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 742 5200000 1 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 742 5200000 2 REFUSED HOST-HEAP peak=472653 remaining=0 short_at=399662 requested=4937728 denied=4937728 program-sector-reads 2
+exfat A 742 5400000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226574 denied=226574 program-sector-reads 2
+exfat A 742 5400000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 742 5500000 1 READY HOST-HEAP peak=5379357 remaining=378720 short_at=5353246 requested=226574 denied=226574 program-sector-reads 2
+exfat A 742 5500000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 742 6000000 1 READY HOST-HEAP peak=5579820 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat A 742 6000000 2 READY HOST-HEAP peak=5379357 remaining=378720 short_at=0 requested=0 denied=0 program-sector-reads 2
+exfat B 1370 7704576 1 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1370 7704576 2 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1370 4730880 1 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1370 4730880 2 READY HOST-HEAP peak=2558986 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1026 7704576 1 READY HOST-HEAP peak=1842562 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1026 7704576 2 READY HOST-HEAP peak=1575357 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1026 4730880 1 READY HOST-HEAP peak=1842562 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+exfat B 1026 4730880 2 READY HOST-HEAP peak=1575357 remaining=379904 short_at=0 requested=0 denied=0 program-sector-reads 1
+PASS heap and read-count checks exfat

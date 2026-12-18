@@ -1,0 +1,57 @@
+{
+  "file": "KUI-CDDA-AB-R3-17DEC26-1844CST-07f863a119b8.zip",
+  "size": 6682751,
+  "sha256": "d6ec2da8bc4bd6583e2f98df9f7b2c14c718bd297d662ccf84dbfbac9f2ec2fd",
+  "paths": {
+    "KUI/boot.kui": {
+      "format": 1,
+      "build": "07f863a119b8",
+      "payload_bytes": 4030468,
+      "memory_bytes": 8158948,
+      "crc32": "b305ef90",
+      "source": "07f863a119b81c16dee32319c54838c91d7d5b08",
+      "bytes": 4030532,
+      "sha256": "cd653c5252dd8cfc848d8d62a7d552e5b1099e39b27d11d53838b9550798482d"
+    },
+    "KUI/runtime.kui": {
+      "format": 1,
+      "build": "07f863a119b8",
+      "payload_bytes": 4030468,
+      "memory_bytes": 8158948,
+      "crc32": "b305ef90",
+      "source": "07f863a119b81c16dee32319c54838c91d7d5b08",
+      "bytes": 4030532,
+      "sha256": "cd653c5252dd8cfc848d8d62a7d552e5b1099e39b27d11d53838b9550798482d"
+    },
+    "KUI/apps/games/retail-native-cdda-a3.kui": {
+      "format": 1,
+      "build": "1523735084fd",
+      "payload_bytes": 378884,
+      "memory_bytes": 378884,
+      "crc32": "faf01299",
+      "source": "1523735084fd12c982eb5c17baed5407d1ecbdec",
+      "bytes": 378948,
+      "sha256": "f4ea267273f5e7820dcbc896e1c8ddcbcbdee207241e748eacee5e6cd7490f7d"
+    },
+    "KUI/apps/games/retail-native-cdda-b3.kui": {
+      "format": 1,
+      "build": "65376f42d237",
+      "payload_bytes": 379904,
+      "memory_bytes": 379904,
+      "crc32": "7de5171c",
+      "source": "65376f42d237d1ce1f556461670536dbfdc1dc6d",
+      "bytes": 379968,
+      "sha256": "e394ef4f4071fe3cecf136e1f4c6299153c05553d7ec18cfdce0f5b0cbd284bb"
+    },
+    "KUI/apps/games/retail-native-cdda-exp3.kui": {
+      "format": 1,
+      "build": "1ad3ccc4bb61",
+      "payload_bytes": 378720,
+      "memory_bytes": 378720,
+      "crc32": "87521bd2",
+      "source": "1ad3ccc4bb613285f0730787195f286049e76a1c",
+      "bytes": 378784,
+      "sha256": "4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36"
+    }
+  }
+}

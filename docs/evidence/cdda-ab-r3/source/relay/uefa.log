@@ -1,0 +1,349 @@
+Reader revision 65376f42d237 module SHA-256 e394ef4f4071fe3cecf136e1f4c6299153c05553d7ec18cfdce0f5b0cbd284bb
+Case 1370 flash 00211 cable 3 verified GUI record and pin a6c012e7c8c9bb0786011fe4f36dd88a3e82155dabdf4ad125bc6649641ceb31
+  stage SURVEY OFF / NO KUI/SURVEY/STREAM.TXT
+  stage IP AND EXECUTABLE CHECKSUMS PASSED
+  stage NATIVE LOW RESIDENT
+  stage READER INSTALLED BEFORE BOOTSTRAP 2
+  stage ENTERING OWNER BOOTSTRAP 2
+  stage selected profiles 0 0 0 0 0, initial crc 8f9e3f5f
+  stage BOOTSTRAP 2 RETURNED
+  stage VERIFYING EXECUTABLE AND RESIDENT
+  stage COLD 01 BASE RELAY BEGIN
+  stage ENTIRE EXECUTABLE VERIFIED
+  stage ENTIRE RESIDENT VERIFIED
+  stage COLD 02 BASE RELAY VERIFIED
+  stage VERIFYING EXECUTABLE LIFETIME EXTENT
+  stage COLD 03 EXECUTABLE EXTENT BEGIN
+  stage COLD 04 EXECUTABLE EXTENT VERIFIED
+  stage VERIFYING NATIVE CACHE AND IMAGE SHA256
+  stage COLD 05 NATIVE RESOLUTION BEGIN
+  stage USING VERIFIED NATIVE MAPPING CACHE
+  stage COLD 06 NATIVE RESOLUTION VERIFIED
+  stage NATIVE DISCOVERY COMPLETE - ARMING HOOK
+  linked relay returned, owner SP 8c00f400, CCR 101, instructions 246621501
+  stage COLD 20 HEAP INITIALIZER RETURNED
+  stage COLD 21 HEAP ALLOCATION BEGIN
+  stage COLD 22 HEAP ALLOCATION VERIFIED
+  stage COLD 30 READER MAP BIND BEGIN
+  stage COLD 31 READER MAP BOUND
+  stage RELOCATING PASSIVE MAPLE WORKER
+  stage COLD 32 WORKER RELOCATION BEGIN
+  stage COLD 33 WORKER RELOCATED
+  stage COLD 34 WORKER ARM BEGIN
+  stage COLD 35 WORKER ARMED
+  stage COLD 36 SDK HOOK PUBLICATION BEGIN
+  stage COLD 37 SDK HOOKS INSTALLED
+  stage COLD 40 SDK ROUTE BIND BEGIN
+  stage SDK SCI ROUTE WAITS / LEVEL 0
+  stage COLD 41 SDK ROUTE WAITS
+  stage COLD 42 READ AHEAD BIND BEGIN
+  stage COLD 43 AUXILIARY INITIALIZE BEGIN
+  stage COLD 44 AUXILIARY INITIALIZED
+  stage SCI STREAM READ AHEAD READY
+  stage COLD 45 READ AHEAD BOUND
+  stage 72 KIB VMU / 284 KIB BACKGROUND
+  stage NEW READER / VIRTUAL A2 OFF
+  stage PREFETCH AUTO / SPLIT CONTROLLER ALL
+  stage REAL MAPLE CALLBACKS ON
+  resumed at 8c10fa6a, heap 8c23dbe0 + 00dc2420, lease 8c23dc00 + 00047000
+  heap 8c110d44 8c1119dc arg 00004000 00000000 free 8c1d0ef0 00000400
+  heap 8c110d44 8c111a06 arg 000002d0 00000008 free 8c1d0ef0 000001ff
+  heap 8c110e10 8c111a8a arg 8c288c00 8c288900 free 8c1d0ef0 000001e7
+  heap 8c110e10 8c111aa0 arg 8c288900 8c288be0 free 8c288be0 000001e7
+  secondary heap 8c28cc20 + 00d733e0
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00004000 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00018dc0 00000040 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00400000 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00003a80 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000550 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 000011d0 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00003a80 00000020 free 8c1d0ef0 00000400
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2355817184
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872452
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2355817184
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  read 45016 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60853
+  stream block 60854
+  stream block 60855
+  stream block 60856
+  stream block 60857
+  GD 10 function 2 arg0 2355815072
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  heap 8c10c920 8c0d39f6 arg 000002e8 00000020 free 8c1d0ef0 00000400
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  heap 8c10c920 8c0d39f6 arg 00002000 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000024 00000001 free 8c1d0ef0 00000400
+  read 45021 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60876
+  stream block 60877
+  stream block 60878
+  stream block 60879
+  stream block 60880
+  heap 8c10c920 8c0d39f6 arg 00000610 00000020 free 8c1d0ef0 00000400
+  read 45021 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60876
+  stream block 60877
+  stream block 60878
+  stream block 60879
+  stream block 60880
+  heap 8c10c920 8c0d39f6 arg 00000018 00000001 free 8c1d0ef0 00000400
+  read 306736 count 2 dst=006b29e0 lease hazard 0,0,0 magic 4b4e5031
+  terminal PC 8c0071d8
+  stop asset pc 8c0071d8 model steps 374977557 unknown instructions 0
+Case 1370 flash 00110 cable 3 verified GUI record and pin a6c012e7c8c9bb0786011fe4f36dd88a3e82155dabdf4ad125bc6649641ceb31
+  stage SURVEY OFF / NO KUI/SURVEY/STREAM.TXT
+  stage IP AND EXECUTABLE CHECKSUMS PASSED
+  stage NATIVE LOW RESIDENT
+  stage READER INSTALLED BEFORE BOOTSTRAP 2
+  stage ENTERING OWNER BOOTSTRAP 2
+  stage selected profiles 0 0 0 0 0, initial crc 8f9e3f5f
+  stage BOOTSTRAP 2 RETURNED
+  stage VERIFYING EXECUTABLE AND RESIDENT
+  stage COLD 01 BASE RELAY BEGIN
+  stage ENTIRE EXECUTABLE VERIFIED
+  stage ENTIRE RESIDENT VERIFIED
+  stage COLD 02 BASE RELAY VERIFIED
+  stage VERIFYING EXECUTABLE LIFETIME EXTENT
+  stage COLD 03 EXECUTABLE EXTENT BEGIN
+  stage COLD 04 EXECUTABLE EXTENT VERIFIED
+  stage VERIFYING NATIVE CACHE AND IMAGE SHA256
+  stage COLD 05 NATIVE RESOLUTION BEGIN
+  stage USING VERIFIED NATIVE MAPPING CACHE
+  stage COLD 06 NATIVE RESOLUTION VERIFIED
+  stage NATIVE DISCOVERY COMPLETE - ARMING HOOK
+  linked relay returned, owner SP 8c00f400, CCR 101, instructions 246621501
+  stage COLD 20 HEAP INITIALIZER RETURNED
+  stage COLD 21 HEAP ALLOCATION BEGIN
+  stage COLD 22 HEAP ALLOCATION VERIFIED
+  stage COLD 30 READER MAP BIND BEGIN
+  stage COLD 31 READER MAP BOUND
+  stage RELOCATING PASSIVE MAPLE WORKER
+  stage COLD 32 WORKER RELOCATION BEGIN
+  stage COLD 33 WORKER RELOCATED
+  stage COLD 34 WORKER ARM BEGIN
+  stage COLD 35 WORKER ARMED
+  stage COLD 36 SDK HOOK PUBLICATION BEGIN
+  stage COLD 37 SDK HOOKS INSTALLED
+  stage COLD 40 SDK ROUTE BIND BEGIN
+  stage SDK SCI ROUTE WAITS / LEVEL 0
+  stage COLD 41 SDK ROUTE WAITS
+  stage COLD 42 READ AHEAD BIND BEGIN
+  stage COLD 43 AUXILIARY INITIALIZE BEGIN
+  stage COLD 44 AUXILIARY INITIALIZED
+  stage SCI STREAM READ AHEAD READY
+  stage COLD 45 READ AHEAD BOUND
+  stage 72 KIB VMU / 284 KIB BACKGROUND
+  stage NEW READER / VIRTUAL A2 OFF
+  stage PREFETCH AUTO / SPLIT CONTROLLER ALL
+  stage REAL MAPLE CALLBACKS ON
+  resumed at 8c10fa6a, heap 8c23dbe0 + 00dc2420, lease 8c23dc00 + 00047000
+  heap 8c110d44 8c1119dc arg 00004000 00000000 free 8c1d0ef0 00000400
+  heap 8c110d44 8c111a06 arg 000002d0 00000008 free 8c1d0ef0 000001ff
+  heap 8c110e10 8c111a8a arg 8c288c00 8c288900 free 8c1d0ef0 000001e7
+  heap 8c110e10 8c111aa0 arg 8c288900 8c288be0 free 8c288be0 000001e7
+  secondary heap 8c28cc20 + 00d733e0
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00004000 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00018dc0 00000040 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00400000 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00003a80 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000550 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 000011d0 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00003a80 00000020 free 8c1d0ef0 00000400
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2355817184
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872452
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2355817184
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  read 45016 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60853
+  stream block 60854
+  stream block 60855
+  stream block 60856
+  stream block 60857
+  GD 10 function 2 arg0 2355815072
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  heap 8c10c920 8c0d39f6 arg 000002e8 00000020 free 8c1d0ef0 00000400
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  heap 8c10c920 8c0d39f6 arg 00002000 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000024 00000001 free 8c1d0ef0 00000400
+  read 45021 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60876
+  stream block 60877
+  stream block 60878
+  stream block 60879
+  stream block 60880
+  heap 8c10c920 8c0d39f6 arg 00000610 00000020 free 8c1d0ef0 00000400
+  read 45021 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60876
+  stream block 60877
+  stream block 60878
+  stream block 60879
+  stream block 60880
+  heap 8c10c920 8c0d39f6 arg 00000018 00000001 free 8c1d0ef0 00000400
+  read 306736 count 2 dst=006b29e0 lease hazard 0,0,0 magic 4b4e5031
+  terminal PC 8c0071d8
+  stop asset pc 8c0071d8 model steps 374567925 unknown instructions 0
+Case 1370 flash 00110 cable 0 verified GUI record and pin a6c012e7c8c9bb0786011fe4f36dd88a3e82155dabdf4ad125bc6649641ceb31
+  stage SURVEY OFF / NO KUI/SURVEY/STREAM.TXT
+  stage IP AND EXECUTABLE CHECKSUMS PASSED
+  stage NATIVE LOW RESIDENT
+  stage READER INSTALLED BEFORE BOOTSTRAP 2
+  stage ENTERING OWNER BOOTSTRAP 2
+  stage selected profiles 0 0 0 0 0, initial crc 8f9e3f5f
+  stage BOOTSTRAP 2 RETURNED
+  stage VERIFYING EXECUTABLE AND RESIDENT
+  stage COLD 01 BASE RELAY BEGIN
+  stage ENTIRE EXECUTABLE VERIFIED
+  stage ENTIRE RESIDENT VERIFIED
+  stage COLD 02 BASE RELAY VERIFIED
+  stage VERIFYING EXECUTABLE LIFETIME EXTENT
+  stage COLD 03 EXECUTABLE EXTENT BEGIN
+  stage COLD 04 EXECUTABLE EXTENT VERIFIED
+  stage VERIFYING NATIVE CACHE AND IMAGE SHA256
+  stage COLD 05 NATIVE RESOLUTION BEGIN
+  stage USING VERIFIED NATIVE MAPPING CACHE
+  stage COLD 06 NATIVE RESOLUTION VERIFIED
+  stage NATIVE DISCOVERY COMPLETE - ARMING HOOK
+  linked relay returned, owner SP 8c00f400, CCR 101, instructions 246621501
+  stage COLD 20 HEAP INITIALIZER RETURNED
+  stage COLD 21 HEAP ALLOCATION BEGIN
+  stage COLD 22 HEAP ALLOCATION VERIFIED
+  stage COLD 30 READER MAP BIND BEGIN
+  stage COLD 31 READER MAP BOUND
+  stage RELOCATING PASSIVE MAPLE WORKER
+  stage COLD 32 WORKER RELOCATION BEGIN
+  stage COLD 33 WORKER RELOCATED
+  stage COLD 34 WORKER ARM BEGIN
+  stage COLD 35 WORKER ARMED
+  stage COLD 36 SDK HOOK PUBLICATION BEGIN
+  stage COLD 37 SDK HOOKS INSTALLED
+  stage COLD 40 SDK ROUTE BIND BEGIN
+  stage SDK SCI ROUTE WAITS / LEVEL 0
+  stage COLD 41 SDK ROUTE WAITS
+  stage COLD 42 READ AHEAD BIND BEGIN
+  stage COLD 43 AUXILIARY INITIALIZE BEGIN
+  stage COLD 44 AUXILIARY INITIALIZED
+  stage SCI STREAM READ AHEAD READY
+  stage COLD 45 READ AHEAD BOUND
+  stage 72 KIB VMU / 284 KIB BACKGROUND
+  stage NEW READER / VIRTUAL A2 OFF
+  stage PREFETCH AUTO / SPLIT CONTROLLER ALL
+  stage REAL MAPLE CALLBACKS ON
+  resumed at 8c10fa6a, heap 8c23dbe0 + 00dc2420, lease 8c23dc00 + 00047000
+  heap 8c110d44 8c1119dc arg 00004000 00000000 free 8c1d0ef0 00000400
+  heap 8c110d44 8c111a06 arg 000002d0 00000008 free 8c1d0ef0 000001ff
+  heap 8c110e10 8c111a8a arg 8c288c00 8c288900 free 8c1d0ef0 000001e7
+  heap 8c110e10 8c111aa0 arg 8c288900 8c288be0 free 8c288be0 000001e7
+  secondary heap 8c28cc20 + 00d733e0
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00004000 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00018dc0 00000040 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00400000 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00003a80 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000550 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 000011d0 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00003a80 00000020 free 8c1d0ef0 00000400
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2355817184
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872452
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2355817184
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  read 45016 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60853
+  stream block 60854
+  stream block 60855
+  stream block 60856
+  stream block 60857
+  GD 10 function 2 arg0 2355815072
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  heap 8c10c920 8c0d39f6 arg 000002e8 00000020 free 8c1d0ef0 00000400
+  read 45020 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60871
+  stream block 60872
+  stream block 60873
+  stream block 60874
+  stream block 60875
+  heap 8c10c920 8c0d39f6 arg 00002000 00000020 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000010 00000001 free 8c1d0ef0 00000400
+  heap 8c10c920 8c0d39f6 arg 00000024 00000001 free 8c1d0ef0 00000400
+  read 45021 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60876
+  stream block 60877
+  stream block 60878
+  stream block 60879
+  stream block 60880
+  heap 8c10c920 8c0d39f6 arg 00000610 00000020 free 8c1d0ef0 00000400
+  read 45021 count 1 dst=006adaa0 lease hazard 0,0,0 magic 4b4e5031
+  stream block 60876
+  stream block 60877
+  stream block 60878
+  stream block 60879
+  stream block 60880
+  heap 8c10c920 8c0d39f6 arg 00000018 00000001 free 8c1d0ef0 00000400
+  read 306736 count 2 dst=006b29e0 lease hazard 0,0,0 magic 4b4e5031
+  terminal PC 8c0071d8
+  stop asset pc 8c0071d8 model steps 374874813 unknown instructions 0

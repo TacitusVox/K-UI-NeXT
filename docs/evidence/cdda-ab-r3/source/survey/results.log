@@ -1,0 +1,13 @@
+Identical survey sources and parser at 1523735084fd
+Identical survey sources and parser at 65376f42d237
+Identical survey sources and parser at 1ad3ccc4bb61
+PASS FAT32 SFD sequential, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS exFAT SFD sequential, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS FAT32 MBR sequential, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS exFAT MBR sequential, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS FAT32 SFD fragmented, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS exFAT SFD fragmented, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS FAT32 MBR fragmented, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS exFAT MBR fragmented, 6 claims + remounts, 3 complete, 2 skipped, 1 interrupted. No writes for missing/full/bad header, game extent overlap or duplicate report.
+PASS supplied blank, 100 slots, SHA256 6b11ee2b57c4da299dca275ba44706b53bc319a3a55561284fd69b3699d2a7ef
+PASS tool parser in all eight cases, 6 synthetic launches and 94 remaining slots per case.

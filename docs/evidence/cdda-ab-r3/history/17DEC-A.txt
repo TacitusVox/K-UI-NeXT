@@ -1,0 +1,45 @@
+A   /   Marionette Handler 2 + shared rules
+GUI 7bba5d4b5f54   •   Reader 592990d24355   •   CRC32 B43B714A
+
+A1    Marionette Handler 2, Japan
+      T2204M    V1.004    boot CRC32 0C19FAEA
+A2    Viva Rock Vegas, Europe
+      T-45003D50    V1.002    boot CRC32 148A42B9
+A3    MagForce Racing, US
+      T40208N    V1.001    boot CRC32 FF1143D5
+A4    Expendable, US
+      T15104N    V1.000    boot CRC32 593BB9E7
+A5    Millennium Soldier, Europe
+      T15101D-50    V1.000    boot CRC32 BE13080C
+A6    Expendable, Japan
+      T15003M    V1.001    boot CRC32 D1F8F4F2
+A/C1  MagForce Racing, Europe   (control)
+      T40207D 50    V1.002    boot CRC32 A367AE01
+A/C2  Re-Volt, US   (control)
+      T-8109N    V1.010    boot CRC32 070F7850
+
+Reported issues cover A1–A4. No repeat needed. Skip A5 and A6.
+
+Use on the existing 16 Dec 19:50 CST CDDA-84AC test card.
+These are the original binaries from that set. No game or updater fixes
+were added. Keep this set separate from any later SCI2 test install.
+
+1. With power off, back up the three paths below and the current survey.
+2. Open ONE letter ZIP on the computer. Merge its KUI folder into the
+   root of the test card. Replace all three files together. Keep the rest
+   of the card in place. Eject safely and start from the CD.
+3. Use a normal CD boot between games in this group. Skip Updates and
+   Restart K-UI, which can bring back an earlier saved selection.
+4. To change groups, repeat the copy with just the next letter. To undo
+   it, restore the three files you backed up. If the reader was absent,
+   remove only the test copy you added in that location.
+
+Each ZIP replaces exactly these three files
+  KUI/boot.kui
+  KUI/runtime.kui
+  KUI/apps/games/retail-native-cdda.kui
+
+Both GUI copies match. This also replaces an optional SD Resume hook.
+Keep your existing KUI/SURVEY/STREAM.TXT across groups. These ZIPs leave
+every other card path alone, including the 21 shared media files, other
+readers, saves, settings, installed updates and the saved selection.

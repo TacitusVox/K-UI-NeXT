@@ -1,0 +1,31 @@
+Literal pool example and seven negative controls passed
+Worker SHA-256 11edf698eebd3d5162923d856fdf8a608d42f048bd4f6798bbfe786d81b72cca
+Original detector
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']
+Revised detector
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+Worker SHA-256 858902ac54ce4c38d943c50e26c873fba488e5e9f78930701ab400955c80dfbe
+Original detector
+FAIL room round 2 (SHARE), linked: chain is called from ['controller_suspended', 'kui_vmu_native_passive_complete', 'kui_vmu_native_passive_submit', 'kui_vmu_native_readonly_release_check']; allowed only ['controller_suspended', 'kui_vmu_native_passive_complete', 'kui_vmu_native_passive_submit']
+Revised detector
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+Worker SHA-256 0ff1e58dd3d6aea5319573220aab07e7c7da9fe3ded7f35526b8ad01fbdcab74
+Original detector
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']
+Revised detector
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+Worker SHA-256 fe614b2cc974406660e2e1530132bc4f8b8e986836b6c4f8b9e5d68ac453af24
+Original detector
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']
+Revised detector
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+Worker SHA-256 28cf56693bea7f3ee16e85521df0a8a09b828b78c78bba9e9e94118b3389f83b
+Original detector
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']
+Revised detector
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused
+Worker SHA-256 c81c48883143bfc7e46360cd34db5db9efaa333f21ec33d012848065059514cb
+Original detector
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']
+Revised detector
+PASS room round 2 (SHARE) linked, self-test: all 24 altered readings refused

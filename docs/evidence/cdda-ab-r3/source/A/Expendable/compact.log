@@ -1,0 +1,80 @@
+Reader revision 1ad3ccc4bb61 module SHA-256 4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36
+Case 424 flash 00110 cable 3 GUI record and game digests verified
+  28 tracks 56 slots
+  resumed at 8c0149f6, heap 8c4c5220 + 00b3ade0, lease 8c4c5240 + 00037000
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c157760
+  GD checks 72 cumulative plays 24 pauses 24 releases 24 rejected 0 lost 0 total tracks 28
+  Live allocations 53 calls, gap from lease to lowest payload 10496 bytes, game stores low=0 header=0 payload=0 magic=4b4e5031
+  Extra 7 pressure calls, 12 KiB refused, 10 KiB granted, min payload gap 224 bytes, largest retry passed
+  GD checks 72 cumulative plays 48 pauses 48 releases 48 rejected 0 lost 0 total tracks 28
+  stop all tracks and allocations model steps 278426430 unknown instructions 0
+Case 424 flash 00110 cable 0 GUI record and game digests verified
+  28 tracks 160 slots
+  resumed at 8c0149f6, heap 8c4c5220 + 00b3ade0, lease 8c4c5240 + 00037000
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c157760
+  GD checks 72 cumulative plays 24 pauses 24 releases 24 rejected 0 lost 0 total tracks 28
+  Live allocations 53 calls, gap from lease to lowest payload 10496 bytes, game stores low=0 header=0 payload=0 magic=4b4e5031
+  Extra 7 pressure calls, 12 KiB refused, 10 KiB granted, min payload gap 224 bytes, largest retry passed
+  GD checks 72 cumulative plays 48 pauses 48 releases 48 rejected 0 lost 0 total tracks 28
+  stop all tracks and allocations model steps 278426088 unknown instructions 0
+Case 424 flash 00211 cable 3 GUI record and game digests verified
+  28 tracks 160 slots
+  resumed at 8c0149f6, heap 8c4c5220 + 00b3ade0, lease 8c4c5240 + 00037000
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c157760
+  GD checks 72 cumulative plays 24 pauses 24 releases 24 rejected 0 lost 0 total tracks 28
+  Live allocations 53 calls, gap from lease to lowest payload 10496 bytes, game stores low=0 header=0 payload=0 magic=4b4e5031
+  Extra 7 pressure calls, 12 KiB refused, 10 KiB granted, min payload gap 224 bytes, largest retry passed
+  GD checks 72 cumulative plays 48 pauses 48 releases 48 rejected 0 lost 0 total tracks 28
+  stop all tracks and allocations model steps 278426400 unknown instructions 0
+Case 742 flash 00110 cable 3 GUI record and game digests verified
+  28 tracks 56 slots
+  resumed at 8c0149f6, heap 8c4c5200 + 00b3ae00, lease 8c4c5220 + 00037000
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c157740
+  GD checks 72 cumulative plays 24 pauses 24 releases 24 rejected 0 lost 0 total tracks 28
+  Live allocations 53 calls, gap from lease to lowest payload 10528 bytes, game stores low=0 header=0 payload=0 magic=4b4e5031
+  Extra 7 pressure calls, 12 KiB refused, 10 KiB granted, min payload gap 256 bytes, largest retry passed
+  GD checks 72 cumulative plays 48 pauses 48 releases 48 rejected 0 lost 0 total tracks 28
+  stop all tracks and allocations model steps 278425036 unknown instructions 0
+Case 742 flash 00110 cable 0 GUI record and game digests verified
+  28 tracks 160 slots
+  resumed at 8c0149f6, heap 8c4c5200 + 00b3ae00, lease 8c4c5220 + 00037000
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c157740
+  GD checks 72 cumulative plays 24 pauses 24 releases 24 rejected 0 lost 0 total tracks 28
+  Live allocations 53 calls, gap from lease to lowest payload 10528 bytes, game stores low=0 header=0 payload=0 magic=4b4e5031
+  Extra 7 pressure calls, 12 KiB refused, 10 KiB granted, min payload gap 256 bytes, largest retry passed
+  GD checks 72 cumulative plays 48 pauses 48 releases 48 rejected 0 lost 0 total tracks 28
+  stop all tracks and allocations model steps 278424694 unknown instructions 0
+Case 742 flash 00211 cable 3 GUI record and game digests verified
+  28 tracks 160 slots
+  resumed at 8c0149f6, heap 8c4c5200 + 00b3ae00, lease 8c4c5220 + 00037000
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c157740
+  GD checks 72 cumulative plays 24 pauses 24 releases 24 rejected 0 lost 0 total tracks 28
+  Live allocations 53 calls, gap from lease to lowest payload 10528 bytes, game stores low=0 header=0 payload=0 magic=4b4e5031
+  Extra 7 pressure calls, 12 KiB refused, 10 KiB granted, min payload gap 256 bytes, largest retry passed
+  GD checks 72 cumulative plays 48 pauses 48 releases 48 rejected 0 lost 0 total tracks 28
+  stop all tracks and allocations model steps 278425006 unknown instructions 0
+Driver model 424 image word 0x4cd19167u
+906e3b8a1336be01c2ea0affeda9124b9637bd0d83af25084102beccfe2a10e4 1.01.3b family 2 channels 61,62 ring 15000 of 12224 frames; count 13418, 176.4 frames a count; 2 minutes: 1 key-on, 6970 looks, reckoning within 153 frames [the image's own start-up] ok
+1 MANATEE-lineage images listed, 0 absent
+PASS the output on every original MANATEE-lineage driver: its family, its channels, its spare memory and its count
+Driver model 742 image word 0xc384a55du
+906e3b8a1336be01c2ea0affeda9124b9637bd0d83af25084102beccfe2a10e4 1.01.3b family 2 channels 61,62 ring 15000 of 12224 frames; count 13418, 176.4 frames a count; 2 minutes: 1 key-on, 6970 looks, reckoning within 153 frames [the image's own start-up] ok
+1 MANATEE-lineage images listed, 0 absent
+PASS the output on every original MANATEE-lineage driver: its family, its channels, its spare memory and its count
+  _kui_native_readahead_aux_dispatch        1084  _kui_native_readahead_aux_dispatch 176 -> _toy_movie_ahead 88 -> _toy_ahead_pump 148 -> _kui_wire_route_hook 80 -> indirect(592)
+  _kui_native_readahead_aux_init             112  _kui_native_readahead_aux_init 96 -> _kui_native_ra_cache_init 16
+PASS auxiliary stack bound: 1084 bytes deepest with every indirect call charged 352 or the player 88, 1140 with the gate; 1776 usable of 1792 (1.56 x)
+  kui_toy_cdda_consumer_heartbeat 4 -> kui_toy_cdda_output_heartbeat 116 -> fill 56 -> kui_toy_cdda_card_heartbeat 28 -> take 12 -> feed 32 -> pour 52 -> drain 8
+  behind its gate, with 768 bytes asked for: kui_toy_cdda_output_heartbeat 116 -> fill 56 -> kui_toy_cdda_card_heartbeat 28 -> take 12 -> feed 32 -> pour 52 -> drain 8
+  call at 0x8c104f82 (stack offset 0): lowest point 376 above the low end, 312 clear of the guard
+  call at 0x8c105010 (stack offset -124): lowest point 252 above the low end, 188 clear of the guard
+PASS Test 85 consumer linked: 4 bytes deep on the worker's stack, fixed frames throughout, the gate's 24 bytes and a take of 104 among them; called from the completion only (2 sites, each after stack_valid); on the least stack stack_valid admits (256 bytes above the low end, 64 of guard) it stays 188 bytes clear of the guard words (192 usable, 48.00 x). Below a consumer's own frame the card's heartbeat takes 132 bytes: by the same rule a consumer's frame may be -4
+PASS Test 85 output linked: the consumer is the output's gate (the 4 bytes above are the gate and its question); the output behind it is 304 bytes deep, the card's heartbeat, the visit gate and its take among them, and is called only with 768 bytes of the private stack below the gate: 704 clear of the guard words (2.32 x)
+PASS kui_toy_cdda_squeeze as linked: 20000 words of eight samples equal to the test's own coder, every code, both ends of the signal and of the step and the moves it must not ask for among them; 776 instructions for eight samples at the most; no stack, no register and nothing beside its samples and its coder touched
+PASS the frames' way into the ring as linked: the words stored are the coder's, in their planes and round the ring's end, the write position and both coders in step, the G2 FIFO asked before each eight stores, a stretch out of time stopped between units; a kilobyte of frames takes 32947 instructions and 1145 uses of the worker's uncached memory (365 of the stack, 268 of its state, 512 of the bytes themselves) for 64 words stored

@@ -1,0 +1,4 @@
+PASS optional blank matches tested file, no KUI/SURVEY in installation tree.
+PASS a 1523735084fd matches local module, includes linked stage and worker; survey symbols and report markers present.
+PASS b 65376f42d237 matches local module, includes linked stage and worker; survey symbols and report markers present.
+PASS exp 1ad3ccc4bb61 matches local module, includes linked stage and worker; survey symbols and report markers present.

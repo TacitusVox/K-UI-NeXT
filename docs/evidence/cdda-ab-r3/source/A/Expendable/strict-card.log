@@ -1,0 +1,10 @@
+Host fixture strict (34 slots)
+PASS Test 84 drive: 14 scenarios, 12781 checks; with no play every answer and every service word is the twin service's without a player; a data read ends a play (PICKUP), and from the read on every word is the twin's
+PASS the audio's window with a sound output: the reader's whole window whatever the family's share and whatever the ring holds (7 visits of 300 ticks in 2,344, where half of it would end them at 3); 278 checks
+ Test 85, the audio from the card:
+  a track played for ever, whole on the card and in pieces, 2,352 and 2,448 bytes a sector, on a quiet bus and a busy one: every byte the consumer took the image's audio in its order, pass after pass
+  a burst of two holds 30 bytes apart far into a run: Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; one that found no timer waits the same fixed time by the game's clock, ended at the next call after it with no timer armed, and the block is rebuilt and handed on too
+  a block of the stream with one lost data byte handed on rebuilt; with a lost CRC byte, two lost bytes or a CRC16 that does not fit never handed on, and read again by the low reader; a block the card never sends whole given up after eight tries, the rest in silence
+  PLAY after window, stall mean 0 dense 0, bytes +91136, stream starts +1, rereads +0, refused 0, silent 0, skipped 0, original start count PASS
+  PLAY after window, stall mean 6000 dense 5, bytes +81920, stream starts +3, rereads +2, refused 0, silent 0, skipped 0, original start count FAIL
+test-toy-wire-integration-card: test_toy_cdda_card.inc:707: cd_reads: Assertion `cap.bytes > bytes && cap.begun == 2u && stream_on() && mail->wire.starts == streams + 1u && !mail->yields' failed.

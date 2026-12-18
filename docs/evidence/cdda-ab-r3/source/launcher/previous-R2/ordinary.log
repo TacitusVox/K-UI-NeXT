@@ -1,0 +1,226 @@
+INPUT A0 KUI-CDDA-4B-A-Shared-17DEC26-1615CST-2addc58517a9.zip 81d17acb52111c5bd76399a1ab51f088869650c1fefb6b27a7497c132a119327
+INPUT B0 KUI-CDDA-4B-B-Exit-J-17DEC26-1615CST-654c339fd1c2.zip 9d86ce13aa09ca1703d1a37f315aace52b1af8731a6cd56a014f5d272f4ebabd
+INPUT A KUI-CDDA-A-R2-17DEC26-1645CST-88627460d1de.zip 6aebfd3e596e1a1fef48f67b5d53c2daeacd278fbb7d72295263299d30f9e949
+INPUT B KUI-CDDA-B-R2-17DEC26-1645CST-65376f42d237.zip c2b412af998c46fc08f34331340c446b5a516790e3ae89b0f8e690d3457508be
+INPUT 4C KUI-SCI2-4C-17DEC2026-1614CST-c33a3e7bfd08.zip 4ec943a1f413db9fb1a704a6bca18147566233acc4f85641c0f867e9cb1f0e71
+INPUT 4D KUI-SCI2-4D-R2-17DEC2026-1757CST-f9d19c37f152.zip 119601840465d6d5ab3cfb7d666717385b2b7a329ab5efec1abcd63d708f8f03
+MERGE fat32 4C menu c33a3e7bfd08 regular absent compact False
+MERGE fat32 4D menu f9d19c37f152 regular absent compact False
+MERGE fat32 A0 menu 2addc58517a9 regular 592990d24355 compact False
+fat32 normal A0 424 READY 592990d24355 new SDK 1 cache updates 1 alloc 4937728 seq 1
+fat32 normal A0 424 READY 592990d24355 new SDK 0 cache updates 0 alloc 4937728 seq 2
+fat32 normal A0 715 READY 592990d24355 new SDK 1 cache updates 1 alloc 1650688 seq 3
+fat32 normal A0 715 READY 592990d24355 new SDK 0 cache updates 0 alloc 1650688 seq 4
+fat32 normal A0 698 READY 592990d24355 new SDK 1 cache updates 1 alloc 536576 seq 5
+fat32 normal A0 698 READY 592990d24355 new SDK 0 cache updates 0 alloc 536576 seq 6
+fat32 normal A0 742 READY 592990d24355 new SDK 1 cache updates 1 alloc 4937728 seq 7
+fat32 normal A0 742 READY 592990d24355 new SDK 0 cache updates 0 alloc 4937728 seq 8
+MERGE fat32 B0 menu 654c339fd1c2 regular 24cd3c22df29 compact False
+fat32 normal B0 1370 READY 24cd3c22df29 new SDK 1 cache updates 0 alloc 1671168 seq 9
+fat32 normal B0 1370 READY 24cd3c22df29 new SDK 1 cache updates 0 alloc 1671168 seq 10
+fat32 normal B0 1026 READY 24cd3c22df29 new SDK 1 cache updates 1 alloc 1132544 seq 11
+fat32 normal B0 1026 READY 24cd3c22df29 new SDK 0 cache updates 0 alloc 1132544 seq 12
+MERGE fat32 A menu 2fd30f6c7e29 regular 88627460d1de compact True
+fat32 normal A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 13
+fat32 normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 14
+fat32 normal A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 15
+fat32 normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 16
+fat32 normal A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 17
+fat32 normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 18
+fat32 normal A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 19
+fat32 normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 20
+MERGE fat32 B menu 654c339fd1c2 regular 65376f42d237 compact True
+fat32 normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 21
+fat32 normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 22
+fat32 normal B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 23
+fat32 normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 24
+MERGE fat32 A menu 2fd30f6c7e29 regular 88627460d1de compact True
+fat32 normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 25
+fat32 normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 26
+fat32 normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 27
+fat32 normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 28
+fat32 normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 29
+fat32 normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 30
+fat32 normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 31
+fat32 normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 32
+MERGE fat32 B menu 654c339fd1c2 regular 65376f42d237 compact True
+fat32 normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 33
+fat32 normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 34
+fat32 normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 35
+fat32 normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 36
+MERGE fat32 A menu 2fd30f6c7e29 regular 88627460d1de compact True
+fat32 must-fail A 424 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+fat32 must-fail A 715 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+fat32 must-fail A 698 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+fat32 must-fail A 742 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+fat32 must-fail A 424 REFUSED, unchanged Expendable requires the original US or PAL program and a complete SDK check
+fat32 must-fail A 715 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+fat32 must-fail A 698 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+fat32 must-fail A 742 REFUSED, unchanged Expendable requires the original US or PAL program and a complete SDK check
+fat32 short-cache A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 37
+fat32 short-cache-repeat A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 38
+fat32 damaged-cache A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 39
+fat32 repaired-cache A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 40
+fat32 short-cache A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 41
+fat32 short-cache-repeat A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 42
+fat32 damaged-cache A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 43
+fat32 repaired-cache A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 44
+fat32 short-cache A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 45
+fat32 short-cache-repeat A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 46
+fat32 damaged-cache A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 47
+fat32 repaired-cache A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 48
+fat32 short-cache A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 49
+fat32 short-cache-repeat A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 50
+fat32 damaged-cache A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 51
+fat32 repaired-cache A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 52
+fat32 MIX-A0 A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 53
+fat32 MIX-A0 A 715 READY 592990d24355 new SDK 0 cache updates 0 alloc 1650688 seq 54
+fat32 MIX-A0 A 698 READY 592990d24355 new SDK 0 cache updates 0 alloc 536576 seq 55
+fat32 MIX-A0 A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 56
+fat32 MIX-B A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 57
+fat32 MIX-B A 715 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1650688 seq 58
+fat32 MIX-B A 698 READY 65376f42d237 new SDK 1 cache updates 1 alloc 536576 seq 59
+fat32 MIX-B A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 60
+fat32 normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 61
+fat32 normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 62
+fat32 normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 63
+fat32 normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 64
+fat32 must-fail A 715 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail A 698 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail A 715 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail A 698 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail A 424 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+fat32 must-fail A 742 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+fat32 must-fail A 424 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+fat32 must-fail A 742 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+MERGE fat32 B menu 654c339fd1c2 regular 65376f42d237 compact True
+fat32 must-fail B 1370 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+fat32 must-fail B 1026 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+fat32 must-fail B 1370 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+fat32 must-fail B 1026 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+fat32 short-cache B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 65
+fat32 short-cache-repeat B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 66
+fat32 damaged-cache B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 67
+fat32 repaired-cache B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 68
+fat32 MIX-B0 B 1370 READY 24cd3c22df29 new SDK 1 cache updates 0 alloc 1671168 seq 69
+fat32 MIX-B0 B 1026 READY 24cd3c22df29 new SDK 0 cache updates 0 alloc 1132544 seq 70
+fat32 MIX-A B 1370 REFUSED, unchanged Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off
+fat32 MIX-A B 1026 REFUSED, unchanged Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off
+fat32 normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 71
+fat32 normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 72
+fat32 must-fail B 1370 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail B 1026 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail B 1370 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+fat32 must-fail B 1026 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+MERGE fat32 4D menu f9d19c37f152 regular 65376f42d237 compact True
+PASS fat32 launch preparations 72 refusals 26 settings, survey, VMU and menu contents checked
+MERGE exfat 4C menu c33a3e7bfd08 regular absent compact False
+MERGE exfat 4D menu f9d19c37f152 regular absent compact False
+MERGE exfat A0 menu 2addc58517a9 regular 592990d24355 compact False
+exfat normal A0 424 READY 592990d24355 new SDK 1 cache updates 1 alloc 4937728 seq 1
+exfat normal A0 424 READY 592990d24355 new SDK 0 cache updates 0 alloc 4937728 seq 2
+exfat normal A0 715 READY 592990d24355 new SDK 1 cache updates 1 alloc 1650688 seq 3
+exfat normal A0 715 READY 592990d24355 new SDK 0 cache updates 0 alloc 1650688 seq 4
+exfat normal A0 698 READY 592990d24355 new SDK 1 cache updates 1 alloc 536576 seq 5
+exfat normal A0 698 READY 592990d24355 new SDK 0 cache updates 0 alloc 536576 seq 6
+exfat normal A0 742 READY 592990d24355 new SDK 1 cache updates 1 alloc 4937728 seq 7
+exfat normal A0 742 READY 592990d24355 new SDK 0 cache updates 0 alloc 4937728 seq 8
+MERGE exfat B0 menu 654c339fd1c2 regular 24cd3c22df29 compact False
+exfat normal B0 1370 READY 24cd3c22df29 new SDK 1 cache updates 0 alloc 1671168 seq 9
+exfat normal B0 1370 READY 24cd3c22df29 new SDK 1 cache updates 0 alloc 1671168 seq 10
+exfat normal B0 1026 READY 24cd3c22df29 new SDK 1 cache updates 1 alloc 1132544 seq 11
+exfat normal B0 1026 READY 24cd3c22df29 new SDK 0 cache updates 0 alloc 1132544 seq 12
+MERGE exfat A menu 2fd30f6c7e29 regular 88627460d1de compact True
+exfat normal A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 13
+exfat normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 14
+exfat normal A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 15
+exfat normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 16
+exfat normal A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 17
+exfat normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 18
+exfat normal A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 19
+exfat normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 20
+MERGE exfat B menu 654c339fd1c2 regular 65376f42d237 compact True
+exfat normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 21
+exfat normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 22
+exfat normal B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 23
+exfat normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 24
+MERGE exfat A menu 2fd30f6c7e29 regular 88627460d1de compact True
+exfat normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 25
+exfat normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 26
+exfat normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 27
+exfat normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 28
+exfat normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 29
+exfat normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 30
+exfat normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 31
+exfat normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 32
+MERGE exfat B menu 654c339fd1c2 regular 65376f42d237 compact True
+exfat normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 33
+exfat normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 34
+exfat normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 35
+exfat normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 36
+MERGE exfat A menu 2fd30f6c7e29 regular 88627460d1de compact True
+exfat must-fail A 424 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+exfat must-fail A 715 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+exfat must-fail A 698 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+exfat must-fail A 742 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+exfat must-fail A 424 REFUSED, unchanged Expendable requires the original US or PAL program and a complete SDK check
+exfat must-fail A 715 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+exfat must-fail A 698 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+exfat must-fail A 742 REFUSED, unchanged Expendable requires the original US or PAL program and a complete SDK check
+exfat short-cache A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 37
+exfat short-cache-repeat A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 38
+exfat damaged-cache A 424 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 39
+exfat repaired-cache A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 40
+exfat short-cache A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 41
+exfat short-cache-repeat A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 42
+exfat damaged-cache A 715 READY 88627460d1de new SDK 1 cache updates 1 alloc 1650688 seq 43
+exfat repaired-cache A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 44
+exfat short-cache A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 45
+exfat short-cache-repeat A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 46
+exfat damaged-cache A 698 READY 88627460d1de new SDK 1 cache updates 1 alloc 536576 seq 47
+exfat repaired-cache A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 48
+exfat short-cache A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 49
+exfat short-cache-repeat A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 50
+exfat damaged-cache A 742 READY 1ad3ccc4bb61 new SDK 1 cache updates 1 alloc 4937728 seq 51
+exfat repaired-cache A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 52
+exfat MIX-A0 A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 53
+exfat MIX-A0 A 715 READY 592990d24355 new SDK 0 cache updates 0 alloc 1650688 seq 54
+exfat MIX-A0 A 698 READY 592990d24355 new SDK 0 cache updates 0 alloc 536576 seq 55
+exfat MIX-A0 A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 56
+exfat MIX-B A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 57
+exfat MIX-B A 715 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1650688 seq 58
+exfat MIX-B A 698 READY 65376f42d237 new SDK 1 cache updates 1 alloc 536576 seq 59
+exfat MIX-B A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 60
+exfat normal A 424 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 61
+exfat normal A 715 READY 88627460d1de new SDK 0 cache updates 0 alloc 1650688 seq 62
+exfat normal A 698 READY 88627460d1de new SDK 0 cache updates 0 alloc 536576 seq 63
+exfat normal A 742 READY 1ad3ccc4bb61 new SDK 0 cache updates 0 alloc 4937728 seq 64
+exfat must-fail A 715 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail A 698 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail A 715 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail A 698 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail A 424 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+exfat must-fail A 742 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+exfat must-fail A 424 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+exfat must-fail A 742 REFUSED, unchanged Expendable reader missing or unreadable. Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off
+MERGE exfat B menu 654c339fd1c2 regular 65376f42d237 compact True
+exfat must-fail B 1370 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+exfat must-fail B 1026 REFUSED, unchanged This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+exfat must-fail B 1370 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+exfat must-fail B 1026 REFUSED, unchanged This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off
+exfat short-cache B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 65
+exfat short-cache-repeat B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 66
+exfat damaged-cache B 1026 READY 65376f42d237 new SDK 1 cache updates 1 alloc 1132544 seq 67
+exfat repaired-cache B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 68
+exfat MIX-B0 B 1370 READY 24cd3c22df29 new SDK 1 cache updates 0 alloc 1671168 seq 69
+exfat MIX-B0 B 1026 READY 24cd3c22df29 new SDK 0 cache updates 0 alloc 1132544 seq 70
+exfat MIX-A B 1370 REFUSED, unchanged Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off
+exfat MIX-A B 1026 REFUSED, unchanged Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off
+exfat normal B 1370 READY 65376f42d237 new SDK 1 cache updates 0 alloc 1671168 seq 71
+exfat normal B 1026 READY 65376f42d237 new SDK 0 cache updates 0 alloc 1132544 seq 72
+exfat must-fail B 1370 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail B 1026 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail B 1370 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+exfat must-fail B 1026 REFUSED, unchanged The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off
+MERGE exfat 4D menu f9d19c37f152 regular 65376f42d237 compact True
+PASS exfat launch preparations 72 refusals 26 settings, survey, VMU and menu contents checked

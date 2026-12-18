@@ -1,0 +1,35 @@
+K-UI 3.0 RC1  |  Native CD music A | Group E and shared rules
+Build 592990d24355    GUI CRC32 E1391EAF    Reader CRC32 B43B714A
+
+WHAT TO CHECK
+These six releases share one install. Marionette and Viva exercise two
+ways of starting the controller and allocator. MagForce US checks how
+the loader distinguishes data from instructions. The other three
+releases test where the game's memory pool begins.
+
+MagForce Europe checks the previously working exit path. Re-Volt US
+checks the accepted controller fix and the older end-of-file handling.
+One short launch per available control is enough.
+
+INSTALL ONCE FOR THIS SHEET
+1. Save any existing KUI/SURVEY/STREAM.TXT on your computer. The ZIP
+   contains a blank one. Save your current GUI files and reader too if
+   you want to restore your exact setup.
+2. Merge only this ZIP's top-level KUI folder onto the SD card. Replace
+   all four files together. Leave CONTROL and the text files on your PC.
+   Keep the cache, settings, saves, update banks and all other modules.
+3. Cold boot from the CD. In Diagnostics confirm GUI 592990d24355.
+   A menu restart can choose an older bank. If the ID differs, stop and
+   note the displayed ID before testing.
+
+Start with A1, Marionette Handler 2, if available. Follow RUN-SHEET.txt.
+Each ZIP starts from the working Re-Volt build. Either can run first.
+The two packages replace one another. Each has its own report file.
+Save the completed file in a folder named A-592990d24355 before
+switching builds. Do not recopy the blank report between games.
+
+ROLLBACK
+After saving the report, merge CONTROL/KUI onto the card and replace
+both GUI files and the reader. Cold boot from CD. Expect d485bb93f67b,
+GUI CRC32 19F784EE and reader CRC32 74721B53. Rollback leaves the
+survey file intact. This is a manual test package. No updater step.

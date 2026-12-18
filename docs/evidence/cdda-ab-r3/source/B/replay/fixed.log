@@ -1,0 +1,101 @@
+Reader revision 65376f42d237 module SHA-256 e394ef4f4071fe3cecf136e1f4c6299153c05553d7ec18cfdce0f5b0cbd284bb
+Case 1026 flash 00211 cable 3 first and repeat READY, matching record and pin
+  Rush RAM checks passed, flash read mask 1f, port reads 0/0
+  video input 2
+  video selection 122
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 2 broadcast 1
+  area check continued
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2350363520
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872568
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2350363520
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c17a340
+  stop first read model steps 117716539 unknown instructions 0
+Case 1026 flash 00110 cable 3 first and repeat READY, matching record and pin
+  Rush RAM checks passed, flash read mask 1f, port reads 1/1
+  video input 0
+  video selection 56
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 1 broadcast 0
+  area check continued
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2350363520
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872568
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2350363520
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c17a340
+  stop first read model steps 117611127 unknown instructions 0
+Case 1026 flash 00110 cable 0 first and repeat READY, matching record and pin
+  Rush RAM checks passed, flash read mask 1f, port reads 2/2
+  video input 1
+  video selection 49
+  resumed at 8c039316, heap 8c214020 + 00debfe0, lease 8c214040 + 00047000
+  system area 1 broadcast 0
+  area check continued
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2350363520
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872568
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2350363520
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c17a340
+  stop first read model steps 117610912 unknown instructions 0
+Case 1370 flash 00211 cable 3 first and repeat READY, matching record and pin
+  resumed at 8c10fa6a, heap 8c23dbe0 + 00dc2420, lease 8c23dc00 + 00047000
+  secondary heap 8c28cc20 + 00d733e0
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2355817184
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872452
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2355817184
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c6adaa0
+  stop first read model steps 128113733 unknown instructions 0
+Case 1066 flash 00211 cable 3 first and repeat READY, matching record and pin
+  resumed at 8c0392ca, heap 8c20ad20 + 00df52e0, lease 8c20ad40 + 00047000
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2350354912
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872576
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2350354912
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c1781a0
+  stop first read model steps 117547787 unknown instructions 0
+Case 425 flash 00211 cable 3 first and repeat READY, matching record and pin
+  resumed at 8c0ccf6a, heap 8c4dbf00 + 00b24100, lease 8c4dbf20 + 00047000
+  GD 1 function 3 arg0 0
+  GD 2 function 0 arg0 24
+  GD 3 function 2 arg0 2353066912
+  GD 4 function 1 arg0 1
+  GD 5 function 4 arg0 2348872592
+  GD 6 function 0 arg0 40
+  GD 7 function 2 arg0 2353066912
+  GD 8 function 1 arg0 2
+  GD 9 function 0 arg0 17
+  game stores low=0 header=0 payload=0 firstPC=00000000 lastPC=00000000 magic=4b4e5031
+  read command 17 FAD 45166 sectors 1 destination 0c40e360
+  stop first read model steps 123082618 unknown instructions 0

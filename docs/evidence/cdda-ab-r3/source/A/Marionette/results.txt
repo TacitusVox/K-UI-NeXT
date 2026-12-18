@@ -1,0 +1,29 @@
+PASS linked reader 1523735084fd f4ea267273f5e7820dcbc896e1c8ddcbcbdee207241e748eacee5e6cd7490f7d one expected change, four refusals
+SH4 PASS game initializer and command packing [(48, 8, 8), (8, 32, 0)] 32 of 32 one-shot handles opened
+SH4 PASS game initializer and command packing [(48, 8, 8), (8, 32, 2)] 32 of 32 one-shot handles opened
+Driver DATAFILE 509589f6b96de2103dc4ba1c6196f636b37450f961d92dcdd947af04f87e4c56
+ARM PASS split (32, 32, 0) stream base 00802000 no slot writes in the next 882 timer interrupts, ring untouched
+C output PASS family=1 version=00070202 hash=fca8 channels=62,63 ring=00000 frames=0 spare=0 phase=3 why=4 detail=1 keys=0 key_ons=0 restarts=0 underruns=0 clock_faults=0 takes=0 faults=0 timeouts=0 ring_stores=0 looks=0 worst=0
+PASS streams=0 schedule=7 play=7 play2=3 pause=10 reads=2 beats=2449 projections=22 laps=0 playback_checks=11 key_ons=0 underruns=0 faults=0 restarts=0
+PASS streams=0 schedule=10 play=14 play2=4 pause=20 reads=5 beats=3484 projections=38 laps=0 playback_checks=19 key_ons=0 underruns=0 faults=0 restarts=0
+PASS streams=0 schedule=0 play=13 play2=26 pause=26 reads=0 beats=5577 projections=195 laps=0 playback_checks=52 key_ons=0 underruns=0 faults=0 restarts=0
+PASS streams=0 schedule=1 play=0 play2=2 pause=0 reads=0 beats=1206 projections=60 laps=6 playback_checks=20 key_ons=0 underruns=0 faults=0 restarts=0
+ARM PASS split (30, 32, 2) stream base 00801f00 no slot writes in the next 882 timer interrupts, ring untouched
+C output PASS family=1 version=00070202 hash=fca8 channels=62,63 ring=16000 frames=8128 spare=1 phase=2 why=0 detail=0 keys=1 key_ons=2 restarts=0 underruns=0 clock_faults=0 takes=0 faults=0 timeouts=0 ring_stores=1326560 looks=6973 worst=150
+PASS streams=2 schedule=7 play=7 play2=3 pause=10 reads=2 beats=2449 projections=22 laps=0 playback_checks=11 key_ons=20 underruns=0 faults=0 restarts=0
+PASS streams=2 schedule=10 play=14 play2=4 pause=20 reads=5 beats=3484 projections=38 laps=0 playback_checks=19 key_ons=36 underruns=0 faults=0 restarts=0
+PASS streams=2 schedule=0 play=13 play2=26 pause=26 reads=0 beats=5577 projections=195 laps=0 playback_checks=52 key_ons=104 underruns=0 faults=0 restarts=0
+PASS streams=2 schedule=1 play=0 play2=2 pause=0 reads=0 beats=1206 projections=60 laps=6 playback_checks=20 key_ons=4 underruns=0 faults=0 restarts=0
+Driver DPETC 3f6aabe1fc731f4b936b96e74ff25f36a1c6fe5235dde35bce01a15125b4bb5b
+ARM PASS split (32, 32, 0) stream base 00802000 no slot writes in the next 882 timer interrupts, ring untouched
+C output PASS family=1 version=00050202 hash=77af channels=62,63 ring=00000 frames=0 spare=0 phase=3 why=4 detail=1 keys=0 key_ons=0 restarts=0 underruns=0 clock_faults=0 takes=0 faults=0 timeouts=0 ring_stores=0 looks=0 worst=0
+PASS streams=0 schedule=7 play=7 play2=3 pause=10 reads=2 beats=2449 projections=22 laps=0 playback_checks=11 key_ons=0 underruns=0 faults=0 restarts=0
+PASS streams=0 schedule=10 play=14 play2=4 pause=20 reads=5 beats=3484 projections=38 laps=0 playback_checks=19 key_ons=0 underruns=0 faults=0 restarts=0
+PASS streams=0 schedule=0 play=13 play2=26 pause=26 reads=0 beats=5577 projections=195 laps=0 playback_checks=52 key_ons=0 underruns=0 faults=0 restarts=0
+PASS streams=0 schedule=1 play=0 play2=2 pause=0 reads=0 beats=1206 projections=60 laps=6 playback_checks=20 key_ons=0 underruns=0 faults=0 restarts=0
+ARM PASS split (30, 32, 2) stream base 00801f00 no slot writes in the next 882 timer interrupts, ring untouched
+C output PASS family=1 version=00050202 hash=77af channels=62,63 ring=16000 frames=8128 spare=1 phase=2 why=0 detail=0 keys=1 key_ons=2 restarts=0 underruns=0 clock_faults=0 takes=0 faults=0 timeouts=0 ring_stores=1326560 looks=6973 worst=150
+PASS streams=2 schedule=7 play=7 play2=3 pause=10 reads=2 beats=2449 projections=22 laps=0 playback_checks=11 key_ons=20 underruns=0 faults=0 restarts=0
+PASS streams=2 schedule=10 play=14 play2=4 pause=20 reads=5 beats=3484 projections=38 laps=0 playback_checks=19 key_ons=36 underruns=0 faults=0 restarts=0
+PASS streams=2 schedule=0 play=13 play2=26 pause=26 reads=0 beats=5577 projections=195 laps=0 playback_checks=52 key_ons=104 underruns=0 faults=0 restarts=0
+PASS streams=2 schedule=1 play=0 play2=2 pause=0 reads=0 beats=1206 projections=60 laps=6 playback_checks=20 key_ons=4 underruns=0 faults=0 restarts=0
