@@ -244,3 +244,37 @@ game, etc)." Files:
   `src/dreamcast/main.c` is `7a8042b1`; no remote branch has newer
   commits there. Other actions that cut the music behave as Main does;
   which ones the owner meant by "etc" is not yet known.
+
+## SD menu release 2: K-UI 05328bcd4355
+
+The owner, 18 December: "Yeah, build the narrower fix". One K-UI
+change on `7a8042b1d4e0`, commit `05328bcd`, replacing 7a8042b1's
+unconditional release. An SD launch (actions 58, 121, 122) hands the
+shared release to the whole-program check
+(`kui_games_retail_set_memory_release`) and clears it after
+preparation. The check calls it at most once, only when the program's
+allocation fails, then allocates again; the log gains "Native reader:
+N-byte program does not fit; freeing the menu music". Every other SD
+launch keeps the menu songs playing through preparation, as on Main.
+`include/kui/games_retail.h` (a reader input) is unchanged; no reader
+changes.
+
+Host checks: the handoff test pins the setter before preparation and
+the clear after it; the route test's case "R7 program held after the
+memory release" builds the family from the whole program after one
+refused allocation, and fails with the second allocation removed;
+native cache 150,093 checks; `check_gui_lines.py` PASS; verify-gui
+1,556 checks [host]. Evidence:
+[evidence/kui-sd-menu-release-2/](evidence/kui-sd-menu-release-2/).
+Not run: the broad suites, a review, any console run. Whether the
+later release still leaves one block large enough is a console
+question: 7a8042b1d4e0 freed the songs before preparation's other
+allocations.
+
+Delivered: `KUI-SD-menu-release-2-18DEC2026-1751-CST-05328bcd4355.zip`,
+5,915,841 bytes, SHA-256 `a9b21b2a…7eb5`. K-UI pair (4,022,628 bytes,
+payload CRC32 `02DF1DD2`) and a blank report file (ID
+`535FCC48E464B6DB114AEAE2E8C9F1C5`). Runs: Expendable US (the change)
+and Re-Volt US as the one control, the ordinary launch whose menu
+music must now play on. Millennium Soldier takes Expendable's path
+and is not asked for.
