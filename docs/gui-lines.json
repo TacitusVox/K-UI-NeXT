@@ -30,7 +30,7 @@
     "source_branch": "claude/hopeful-franklin-iw92h9",
     "delivered": "18 December 2026. KUI-CD-Music-groupE1b-port-18DEC2026-1431-CST-fc488c22a2ff-d485bb93f67b.zip. Host verified. Delivered, not yet run on the console. New K-UI and the CD music reader d485bb93f67b (S5 plus bit 21); CONTROL holds S5. See docs/cdda-group-e-round-1b-port.md.",
     "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui, runtime.kui and the reader together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id fc488c22a2ff, in a clean worktree at fc488c22 (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's GUI_ENTRY_ROOT and GUI_EARLY_P2_FORM3 default to 1.",
-    "test": "Not yet run on the console. Group E round 1b ported (one launch per game): CD music On, Background loading New, Virtual VMU Off; Re-Volt PAL 73EB47AF, US 070F7850 and J 778C5BF7 expected to start, take the pad and race twice with music; control Dave Mirra Freestyle BMX PAL 94735121 as before. Until the owner's Diagnostics check names this build, 'previous' (67db511b7a9d) is the K-UI a console result may still come from.",
+    "test": "Accepted on the console, 18 December 2026: Re-Volt PAL 73EB47AF, J 778C5BF7 and US 070F7850 played with music; the control, Dave Mirra Freestyle BMX US 77D187B2, played as before. Input lag on Re-Volt, slightly more on J, noted and not measured. See docs/cdda-group-e-round-1b-port.md.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -43,6 +43,7 @@
       "history": "17 December 2026. KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip. Host verified. Owner confirmed much faster Virtual VMU browsing on the Dreamcast. See docs/virtual-vmu-browser.md. Round 1's K-UI 2dd9a4d6d048 (delivered 18 December) failed on Re-Volt on the console; the owner went back to a backup.",
       "build_source": "67db511b7a9dc958bc221df8ed028db9f549302e"
     },
-    "build_source": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f"
+    "build_source": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f",
+    "seen": "18 December 2026: the owner's report file KUI/SURVEY/STREAM.TXT ID 306B0977C22CC9239084AA986A319A65 (reader d485bb93f67b in all four slots); all games worked."
   }
 }

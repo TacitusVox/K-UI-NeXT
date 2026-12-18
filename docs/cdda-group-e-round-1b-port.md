@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Re-Volt: group E round 1b ported onto Main 187cea66 (18 December 2026)
 
-**Status: delivered, not yet run on the console.**
+**Status: accepted on the console, 18 December 2026 [console, owner].**
 
 ## Why this round
 
@@ -103,3 +103,28 @@ Per the owner's standing rule, nothing else was rerun here:
 - **Runs:** Re-Volt PAL, US and J, plus one control, Dave Mirra Freestyle
   BMX PAL. That is the accepted game of the same kind, now on the new
   reader.
+
+## Console result, 18 December 2026 [console, owner]
+
+The owner: "All games worked. There was some input lag on all the Revolt
+games and for some reason slightly more on the japanese version. But we
+can note that one and continue."
+
+The returned report file (ID `306B0977…9A65`) has four saved reports.
+Every slot names the reader `d485bb93f67b`:
+
+| Slot | Program | BOOTCRC |
+|---|---|---|
+| 000 | Re-Volt PAL, T8107D-50 | `73EB47AF` |
+| 001 | Re-Volt J, T-8101M | `778C5BF7` |
+| 002 | Re-Volt US, T-8109N | `070F7850` |
+| 003 | Dave Mirra Freestyle BMX US, T-8120N (the control) | `77D187B2` |
+
+- The control ran on the US pressing, not the PAL one the README named.
+  It is the same kind of program on the same rules.
+- **Noted, not fixed:** input lag on all three Re-Volt discs, slightly
+  more on the J disc. ChatGPT's round 1b run showed lag too. The owner
+  chose to continue. The lag has not been measured.
+
+K-UI `fc488c22a2ff` and the reader `d485bb93f67b` are the accepted pair
+for Re-Volt.
