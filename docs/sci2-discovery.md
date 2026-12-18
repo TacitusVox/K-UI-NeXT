@@ -1,11 +1,14 @@
 # SCI2 card comparison
 
-Build 87b4aa55c47e covers batches 4A and 4B on the shared storage branch.
+The [current card check](storage-testing.md#sci2-card-check) compares two
+protected SCI2 sessions. This page records the earlier cross-driver check.
+On build `87b4aa55c47e` (4A and 4B), [two Dreamcast checks](sci2-native-menu.md)
+agreed on 64 sectors of the owner's exFAT card.
 The test ZIP replaces only `KUI/boot.kui` and `KUI/runtime.kui`.
 Keep a copy of that pair before installation. Use the usual CD for a cold
 boot and check the build in Diagnostics. A menu restart can select a bank.
 
-## Console checks
+## Original console procedure
 
 1. With music playing and the SCI SD card installed, open Diagnostics.
    Press R for Storage tests, then Up from Preset to reach SCI2 card check.
@@ -57,8 +60,8 @@ during the check. The result contains no CID.
 The check is a sample, not a full filesystem verification. It refuses
 conflicting owners and other transports. A disagreement or unsafe release
 halts storage until power-off. Success grants no permission to write.
-Ordinary sessions still use the original SCI identity and handback
-checks. A later change to that policy requires separate testing.
+In this build ordinary sessions used the original SCI identity and handback
+checks. [Batch 4C](sci2-native-menu.md) moved them to SCI2.
 
 ## Build and host evidence
 
@@ -76,8 +79,8 @@ checks. A later change to that policy requires separate testing.
   Host checks also passed for 860 VMU image and import scenarios,
   capture and verification, FTP, audio, updater recovery and shell input.
 - The ZIP's extracted GUI passed eight complete boot loads and two
-  double-corruption refusals on host images. Hardware timing and real
-  card behavior remain to be confirmed on the console.
+  double-corruption refusals on host images. No console timing was
+  measured here.
 
 The GUI payload is 4,043,960 bytes and the runtime image uses
 8,172,388 bytes before dynamic allocations. These figures

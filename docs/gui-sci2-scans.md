@@ -40,7 +40,11 @@ that PDF on the fast path. Checkpoint replacement on FAT is not atomic.
 Wait for a safe stop before turning the console off. This feature cannot
 recover pages discarded by older builds.
 
-## SCI2 card access
+## SCI2 card access in the original scan build
+
+[Batch 4D](sci2-special-paths.md) supersedes the handoff described below.
+Current Games scans check the card through SCI2 from discovery through
+report publication.
 
 Standalone BBA FTP already uses SCI2 for eligible reads and writes. The
 GUI now uses the same guarded card handoff for BBA media scans (including

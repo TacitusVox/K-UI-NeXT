@@ -1,6 +1,11 @@
 # SCI2 shared GUI storage
 
-**16 December 2026 · host checked · console test pending**
+**16 December 2026 · host checks for the original handoff build**
+
+For current builds see [SCI2 storage](sci2-closeout.md). This page records
+the earlier transition from SCI to SCI2. Current shared sessions check
+identity, geometry and the volume sample through SCI2 from the first read.
+A refused session never retries on original SCI.
 
 The manual test build is `a8131c10cc94` from commit `a8131c10cc948577eb246c86739f95de4b4e4e79` on
 `codex/sci2-shared-storage`. Its parent line is main at `84ac74cf35fc`.
@@ -48,23 +53,19 @@ ripper have their own switches. SCIF and IDE/CF retain their own drivers.
   and CSV distinguish drivers. SCI2 uses a versioned result. Older GUIs
   skip those records and reserve their IDs. Existing SCI records still work.
 
-## Where original SCI remains
+## Original SCI use in a8131c10cc94
 
-The SD GUI still uses original SCI for initial card detection, identity
-and independent volume checks and for verifying the return of the card.
-The local gate compares 8 sectors for read-only mounts and 64 sectors for
-writable mounts. A protected SCI2 mount exposes write protection across
-remounts. An uncertain release can block storage until power-off. A refused
-handoff or ambiguous write is never replayed on the other driver.
+Build `a8131c10cc94` used original SCI for discovery, independent volume
+checks and card handback. The gate compared 8 sectors for read-only
+mounts and 64 for writable mounts. Write protection survived remounts.
+An uncertain release could halt storage until power-off. The GUI never
+replayed a refused handoff or an ambiguous write on the other driver.
 
-Original SCI also handles initial saved-rip selection and independent trial
-verification, the explicit SCI async probe, and jobs ineligible for handoff
-because of drive ownership, pending reads, reset state or a different
-explicit transport. W5500 and Wi-Fi need the physical SCI port for networking.
-The CD bootstrap, standalone CD diagnostics, shared GD Play region preference,
-launch preparation, loader probes and game readers retain their existing paths.
-No game launch, reader rebuild, updater format change or saved bank change
-is part of this delivery.
+Original SCI also handled saved-rip selection, trial verification, the
+async probe and jobs ineligible for handoff. [Batch 4C](sci2-native-menu.md)
+moved shared sessions to native SCI2. [Batch 4D](sci2-special-paths.md)
+extended that policy to saved jobs, capture and the normal card check.
+Launch preparation, loader probes and game readers kept their own paths.
 
 ## Host checks
 
@@ -85,7 +86,7 @@ is part of this delivery.
   behavior independently of the simulated driver. They cannot establish
   console bus timing, throughput or long-session behavior.
 
-## Console checks
+## Original console procedure
 
 With the console off, save the existing two GUI files together off-card.
 Merge only the ZIP's KUI folder into the existing installation. Cold boot

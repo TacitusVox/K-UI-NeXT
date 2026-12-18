@@ -1,5 +1,9 @@
 # Boot CD refresh: graphical menu, storage and recovery
 
+This page records the earlier Tyrfing boot menu. See [V4 and Card tools](sci2-boot-candidates.md)
+for current artwork and [boot and recovery](boot-recovery.md) for the
+physical GUI pair and saved banks.
+
 The bootstrap artifact contains the boot CD and an optional card utility for
 testing the same bootstrap without burning another disc. For standalone SCI microSD or
 IDE/CF, also install the runtime and Games files from this same run's SD-update

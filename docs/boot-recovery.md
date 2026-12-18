@@ -1,18 +1,14 @@
 # Boot and recovery on one card
 
-The refreshed CD has a graphical Tyrfing boot menu and can load a normal
-image or a separate known-working image from the same card. For the future
-ext4 application runtime, the recommended
-layout is **128 MiB FAT32 for boot/recovery, with the remaining space as ext4
-data**. Keeping the boot files outside ext4 lets recovery start even when the
-data filesystem is dirty or uses a feature the CD's ext4 reader cannot handle.
+Both [V3](boot-disc-v3.md) and [V4](sci2-boot-candidates.md) load the same
+physical K-UI files. Keep a working V3 disc. V4 adds SCI2 during disc
+startup on SCI microSD and selects one of three backdrops on each boot.
+Either disc can start a GUI that uses SCI2.
 
-**Keep the existing exFAT card unchanged for current use.** This change settles
-the CD's loading interface; the current app runtime intentionally still rejects
-two-partition cards. Full ext4 application access, writes, journal replay and a
-filesystem-repair interface remain future card-delivered development. There is
-no bundled repair program yet. `recovery.kui` is a separately retained runtime
-image, not a claim that the image can repair ext4.
+Use a single FAT32 or exFAT volume for K-UI. The boot disc can load images
+from a supported clean ext4 volume, but the applications still require
+FAT32 or exFAT. A retained `recovery.kui` starts a known working runtime.
+It cannot repair the filesystem.
 
 ## Future card layout
 
@@ -29,15 +25,15 @@ boot images must be an explicit operation, separate from ordinary app writes.
 
 ## Startup controls and file selection
 
-The orange Tyrfing artwork appears during the three-second countdown.
-The menu uses the launcher font, high-contrast panels and TV-safe margins.
+Any button opens the boot menu during the three-second countdown.
+V4 labels the SCI adapter **SCI2 microSD**.
 
 | Menu/control | Behavior |
 | --- | --- |
-| No input for three seconds | CD startup tries optional `/KUI/boot.kui`, then normal runtime/recovery; card-loaded startup skips `boot.kui`. Any input pauses automatic startup |
+| No input for three seconds | CD startup tries `/KUI/boot.kui`, then the runtime and recovery files. Card-loaded startup skips `boot.kui` |
 | Start K-UI | Bypass `boot.kui`; try `/KUI/runtime.kui`, then `/KUI/recovery.kui` on that device if the first image is missing, unreadable or rejected |
 | Recovery, or X on Home | Try only `/KUI/recovery.kui`; do not substitute the normal image |
-| Card tools | Try only `/KUI/tools.kui`; the bootstrap-cd package supplies an optional bootstrap measurement utility |
+| Card tools | Load only `/KUI/tools.kui` from the physical card |
 | Diagnostics | Open built-in optical/storage checks and log actions |
 | Help | Show loading, recovery and card guidance |
 | Up/Down, A | Select a menu item, then open it |
@@ -61,7 +57,8 @@ FAT boot candidate exists.
 Checksums detect damaged packages, not bugs in executable code. A package can
 pass every check and then hang. Power off and select Recovery, or press X on
 Home, to bypass that normal image. Failed or cancelled attempts return to Home
-with the CD menu still available; select Start K-UI and press A to retry.
+with the CD menu still available. If storage halts, photograph the error,
+leave the card inserted and power off. Otherwise choose Start K-UI to retry.
 
 Insert an SD card only while the menu is idle and storage has been released,
 then retry. Do not change cards while loading or running diagnostics. The
@@ -73,16 +70,12 @@ Diagnostics offers an optical probe, storage write/read test, save log,
 benchmarks and **Measure load time**. The measurement reads/checks normal boot
 selection (including recovery fallback) without executing an image or writing;
 Y still opens the log. Write/read, save log and benchmarks require A on an
-explicit confirmation page because they can write. The old X-to-write and
-trigger-to-benchmark shortcuts are replaced by these menu actions. Ordinary
-storage checks use the selected source; benchmarks follow `bench.cfg`, including
-its transport setting. In the log viewer, Up/Down scrolls, Left/Right pans long
-lines, Start shows the newest lines, and B returns. The owner confirmed a substantially faster normal SCIF launch from the
-`18dd87d457fc` card-loaded bootstrap. Its read-only measurement reported 60 ms
-initialization, 2,771 ms load/check for 1,546,484 bytes (544.8 KiB/s), and
-three redraws totaling 818 ms. Drawing time overlaps the measured load; it
-is not an additional 818 ms. The optional boot override and new artwork still
-need console validation.
+explicit confirmation page because they can write. On V4, choose a
+specific adapter on Home before running any of these three actions.
+They use the confirmed device even if `bench.cfg` names another one.
+In the log viewer, Up/Down scrolls, Left/Right pans long lines, Start
+shows the newest lines, and B returns. The [earlier SCIF timings](bootloader-refresh.md#check-the-final-artwork-without-reburning)
+apply only to the original card preview.
 
 ## Partition policy
 
@@ -105,42 +98,28 @@ sectors. All candidates still require actual filesystem validation.
 
 ## Optional card update for the boot menu
 
-Leave `/KUI/boot.kui` absent for the shortest normal startup. The package does
-not install it by default. If a later compatible boot-menu update is needed,
-copy its supplied `tools.kui` deliberately to `/KUI/boot.kui`. Use a bootstrap
-that documents this card-origin contract; do not rename arbitrary programs as
-an automatic loader update. Existing `18dd87d` and newer K-UI boot utilities
-are compatible with this path.
-
-Only unattended startup from the CD tries this file. It passes the normal
-version-1 size/checksum checks and must have a valid transport marker, including
-on SCIF. Missing, damaged or incompatible files fall through to `runtime.kui`
-and then `recovery.kui` on the same device. Cancellation and allocation failure
-still stop the attempt. A successfully launched override can have a software
-bug despite valid checksums: hold **B** during CD startup, then select **Start
-K-UI**, **Recovery**, or built-in Diagnostics to bypass it.
-
-A bootstrap loaded from a card recognizes the patched transport marker before
-consuming it and skips `boot.kui` on its own automatic startup. This prevents
-self-loading loops, including when the same bootstrap is installed as Card
-tools. The header says **Card boot / recovery** or **CD boot / recovery** so
-its origin remains visible independently of the loaded runtime build.
-
-An installed override costs an additional image read and handoff; it does not
-make startup faster by itself. Its purpose is to deliver later loader/menu
-changes through card updates while retaining the built-in CD escape path. The
-CD must still understand the source device, boot volume and image envelope to
-read it: changes before that point may still require a replacement disc.
+Current SD distributions install identical GUI files at `/KUI/boot.kui`
+and `/KUI/runtime.kui`. Keep the pair together. The CD checks the first
+file for unattended startup. A missing, damaged or incompatible image can
+fall through to the runtime and recovery files on the same device. Press
+**B** during the CD countdown and choose **Start K-UI** to bypass the
+first file. Use **Card tools** to try a newer boot menu. Keep its file at
+`/KUI/tools.kui` to avoid replacing the GUI.
 
 ## Updating without replacing the recovery copy
 
-1. Retain a backup on the computer. Install a hardware-tested, compatible
-   runtime as `/KUI/recovery.kui` when first setting up recovery.
-2. For a normal update, replace `/KUI/runtime.kui` and its matching app files.
-   **Keep the working `recovery.kui` untouched**; exclude it when merging a
-   package that includes a new recovery copy.
-3. Finish writes, safely unmount/eject the card, then cold-boot and test the
-   new runtime. Keep the older recovery image until the replacement is proven.
+Back up the card. To set up recovery, save a compatible runtime already
+tested on your console as `/KUI/recovery.kui`. Keep that file when merging
+updates. Check the GUI build ID in **Diagnostics** after each startup.
+
+| Startup | Installation |
+| --- | --- |
+| Cold boot from CD | Power off and merge the SD ZIP's `KUI` folder into the card root. Replace both GUI files and their matching app files. Safely eject the card before booting. |
+| Restart K-UI | Install the matching full KUP in **Settings → Updates** and choose **Restart K-UI** to use its bank. |
+
+A manual SD copy leaves saved banks in place, so Restart can still select
+an older build. A bank install leaves the physical cold-boot files and
+Card tools unchanged. Use both steps for the same build on both paths.
 
 Renaming or replacing FAT files is not guaranteed atomic across power loss.
 Keeping a second file reduces dependence on a bad runtime; it does not make
@@ -166,15 +145,10 @@ bootstrap rejects recovery-needed volumes and disables journal operations in
 the [pinned library's journal implementation](../third_party/lwext4/src/ext4_journal.c).
 The separate FAT boot path does not need ext4 recovery to start an image.
 
-The Card tools entry has a fixed `/KUI/tools.kui` path and never substitutes a
-normal or recovery image. The **bootstrap-cd** download now supplies the exact
-bootstrap executable as a version-1 card utility. Copy only that file, choose
-Card tools on the existing compatible CD, check the orange Tyrfing artwork and Card boot
-header, then select Start K-UI. No repeat timing measurement is requested. This
-allows checking the final menu without reburning or replacing
-`runtime.kui`/`recovery.kui`. The old CD
-still initially loads the utility at its old speed; the card file does not
-permanently change the burned CD. See [the card preview procedure](bootloader-refresh.md#check-the-final-artwork-without-reburning).
+The [V4 utility](sci2-boot-candidates.md#which-files-to-use) runs from the
+Card tools entry on either disc. The original disc performs the first
+read. **Measure load time** inside the utility uses the utility's driver.
+Changing the utility leaves the burned CD unchanged.
 
 No ext4 repair or network utility is bundled. Future tools and dedicated recovery payloads must implement
 the operations they advertise and satisfy the same executable and transport

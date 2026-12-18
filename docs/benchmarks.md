@@ -156,6 +156,12 @@ Some things the model already tells you, before you change anything:
 
 ## The SD transport experiment
 
+This section describes the original SCI experiment. In current builds
+[GUI storage tests](storage-testing.md) use SCI2 on SCI microSD. The
+[V4 boot menu](boot-recovery.md#startup-controls-and-file-selection)
+runs benchmarks only on the explicitly confirmed device and disables
+transport and CRC sweeps.
+
 Normal storage selection now follows the bootstrap's selected device. The
 benchmark runner still accepts explicit `sd_if=scif` or `sd_if=sci` selections;
 a missing requested device is skipped, without switching to a different card.

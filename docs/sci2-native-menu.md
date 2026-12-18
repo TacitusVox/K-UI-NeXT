@@ -1,12 +1,16 @@
 # Batch 4C on SCI SD
 
 Build `c33a3e7bfd08` moves shared menu sessions to SCI2. The physical
-transport remains SCI. The original comparison is still available from
-Diagnostics. On the preceding [4A and 4B build](sci2-discovery.md) two
-checks on the owner's exFAT card agreed on the same 64 sectors. Hardware
-testing of 4C is pending.
+transport remains SCI. Diagnostics in 4C compared SCI2 with original SCI.
+The [current card check](storage-testing.md#sci2-card-check) uses SCI2 for
+both reads.
 
-## Console test
+On the preceding [4A and 4B build](sci2-discovery.md) two checks on the
+owner's exFAT card agreed on the same 64 sectors. The owner [later
+reported](sci2-special-paths.md) a BANGAI-O restore and Quick storage
+test 20 on 4C.
+
+## Original 4C console procedure
 
 1. Keep both previous GUI files together for rollback. Replace only
    `KUI/boot.kui` and `KUI/runtime.kui`, then cold boot from the usual CD.
@@ -58,7 +62,7 @@ do not fall back to other devices.
   This can take longer. Keep the verified, remaining and unverified counts
   if a transfer stops. No automatic retry follows an uncertain write.
 
-## Verification and scope
+## Verification and scope of 4C
 
 - `make test-sci2-native` exercised 876 native routing and fault cases,
   48 VMU scenarios plus two setup runs, and 78 guarded import cases.

@@ -2,6 +2,22 @@
 
 On 17 December 2026 the owner confirmed that Card tools 5A and 5B worked on the Dreamcast, then burned the V4 CD-R (build `f846ecf18e03`) and confirmed it worked. The earlier V3-style 5C image is a separate build. V3 discs remain usable with the same SD installation. V4 requires no card migration or change to the game readers.
 
+## Which files to use
+
+New full SD ZIPs pair `boot-cd/kui-bootloader-v4.cdi` with
+`KUI/tools.kui` from build `f846ecf18e03`. Earlier archives keep their
+original contents.
+
+- **Keep V3** to boot the updated GUI from the same card. To try the V4
+  utility alone, back up and replace only `KUI/tools.kui` with power off.
+  Press **B** during the V3 countdown, choose **Card tools**, then press
+  **B** at the next countdown. V3 loads the file using its own driver.
+  The **SCI2 / Card tools** screen identifies the new utility.
+- **Burn V4** as a disc image to use SCI2 for the initial SCI microSD read.
+  No SD changes are required for the disc itself. Keep V3 for rollback.
+- **Update K-UI** using the [SD or bank instructions](boot-recovery.md#updating-without-replacing-the-recovery-copy).
+  Installing a KUP leaves the CD and the physical Card tools file unchanged.
+
 ## V4 boot disc
 
 Each start selects one of three embedded backdrops using the cached clock and elapsed time. The countdown and boot menu share that choice. Repeats are possible. Selection writes nothing to the card or VMU. If Afterglow or Night Shift cannot be decoded, the loader tries Last Train. The K-UI runtime retains its separate splash.
@@ -10,7 +26,7 @@ Each start selects one of three embedded backdrops using the cached clock and el
 | --- | --- | --- |
 | ![Last Train](../resources/branding/boot-v4/LastTrain.png) | ![Afterglow](../resources/branding/boot-v4/Afterglow.png) | ![Night Shift](../resources/branding/boot-v4/NightShift.png) |
 
-The disc retains the V3 first-stage code, three independently checked copies and two 64 MiB spacers. Each copy contains the complete 1,043,096-byte V4 program, including all three images. A normal start reads one copy and decompresses one image. The original V3 image and default distribution pins remain in place.
+The disc retains the V3 first-stage code, three independently checked copies and two 64 MiB spacers. Each copy contains the complete 1,043,096-byte V4 program, including all three images. A normal start reads one copy and decompresses one image. The [V3 reference image](../resources/boot-disc/README.md) supplies the disc layout.
 
 To build V4 from a clean checkout with KOS and FatFs installed, run these commands once per output directory.
 
@@ -19,14 +35,14 @@ source .deps/kos/environ.sh
 make -j4 -f config/sci2-bootstrap.mk boot-v4-cdi
 ```
 
-The disc is `build/boot5/V4-<build-id>.cdi`. The optional `build/boot5/v4/tools.kui` runs the same program from an existing disc's Card tools menu. Back up the current `KUI/tools.kui` before trying it. Burning the disc alone needs no SD file changes.
+The outputs are `build/boot5/V4-<build-id>.cdi` and `build/boot5/v4/tools.kui`.
 
 The [V4 source](https://github.com/TacitusVox/K-UI-NeXT/commit/5f5ffd934995b4656622c4646ca031b40712c63a) has Git tree `4ed8584c00a2713065f7e79d35de8db112abb871`, identical to the hardware build. For exact reproduction use that source revision with the original toolchain and append `BUILD_ID=f846ecf18e03` to the make command. New builds normally use their own commit ID.
 
-| Tested output | Bytes | SHA-256 |
+| V4 output | Bytes | SHA-256 |
 | --- | ---: | --- |
 | V4 CDI | 158,152,841 | `dc4d5bacb121c173db6cdf41045831bc98fb57572cbd86190ab1a91538c1277a` |
-| V4 Card tools preview | 1,043,160 | `2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e` |
+| V4 Card tools | 1,043,160 | `2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e` |
 
 Host tests exercised all three images, repeated countdown initialization, dimming, fallback, load checks on FAT32 and exFAT, and recovery from damage distributed across the three copies. The 5A and 5B packages reproduced byte for byte with their original build ID. Artwork distribution and damage recovery were tested on the host. No console timing comparison was recorded.
 
@@ -34,7 +50,7 @@ Host tests exercised all three images, repeated countdown initialization, dimmin
 
 [Build 42063e7e220c](https://github.com/TacitusVox/K-UI-NeXT/commit/42063e7e220c9201bc562f7f9cffa44957c1f833) covered 5A through 5D. The following procedures and inventory describe that earlier series.
 
-## Console checks in order
+### Original console procedure
 
 Use the existing graphical CD for 5A and 5B. Save any previous `KUI/tools.kui` first. With the console off, copy only that file from one test package at a time. Keep `boot.kui`, `runtime.kui`, `recovery.kui`, the update banks and every other SD file intact. No VMU, game launch, updater operation or save deletion is required.
 
@@ -47,7 +63,7 @@ With the old CD the first read of Card tools still runs on the old CD's driver. 
 
 If storage halts, photograph the final screen and log before powering off. Keep the card in place until the console is off. To roll back, use the original V3 disc and restore the previous `KUI/tools.kui`, or remove the candidate if there was no previous copy.
 
-## Storage boundaries
+### Storage boundaries
 
 - Both programs provide only raw read callbacks for image discovery. The existing whole-card, MBR, GPT, FAT, exFAT and ext4 checks still own image selection. A changed card or uncertain release invalidates a staged image before handoff.
 - The read-only executable uses a separate read-only FatFs configuration. Its link excludes the FatFs and disk writers, SCI2 TX, SCIF/ATA writes, save-report, storage-probe and benchmark operations.
@@ -55,7 +71,7 @@ If storage halts, photograph the final screen and log before powering off. Keep 
 - The benchmark uses the explicitly confirmed adapter. Transport and CRC sweeps are disabled in this standalone build. Capture completes the GD read before storage I/O. A stopped or failed run cannot trigger an automatic report. Boot rendering and SCI2 transfers share a semaphore.
 - The disc builder reconstructs the pinned V3 image byte for byte as a control. It retains the first session, badge, first-stage executable and two 64 MiB spacers. The three copies contain the exact 5B executable without its 64-byte SD header. The copy table, ISO and Joliet records, sector checks and track lengths are regenerated.
 
-## Rebuild and verify
+### Rebuild and verify
 
 Use a clean checkout of the source revision above with the normal KOS and FatFs prerequisites. Choose a clean output directory for the disc. The builder refuses an existing CDI.
 
@@ -69,7 +85,7 @@ bash tools/build_distribution_gui.sh --candidate
 
 The outputs are `build/boot5/ro/tools.kui`, `build/boot5/rw/tools.kui` and `build/boot5/SCI2-42063e7e220c.cdi`. Building them does not replace any release asset.
 
-## Evidence and limits
+### Evidence and limits
 
 - Host tests passed 274 isolated SCI2 boot cases on FAT32 and exFAT, 33 standalone benchmark scenarios, both adapter and menu variants, and report readback tests. Native GUI sessions, VMU storage and import, FTP, rip, standalone Verify, and Advanced CRC regression suites passed.
 - The additional final payload matrix ran 86 scenarios twice. There were 112 exact payload matches after the SCI marker patch and 60 expected refusals. Every card hash stayed unchanged. The split-card checks prohibited access to the damaged ext4 data partition. A further 45 recovery and 15 ext4 scenarios passed. The local fixtures used FatFs and vendored lwext4 with synthetic metadata checksums because e2fsprogs was unavailable.
@@ -77,23 +93,23 @@ The outputs are `build/boot5/ro/tools.kui`, `build/boot5/rw/tools.kui` and `buil
 - Both GUI modes passed the route checks. Seven temporary forbidden callers were rejected. The candidate GUI passed 1,556 standard manifest checks. Its 4,003,124 payload bytes matched the delivered `6ff6c3cfcae9` GUI after accounting for three contiguous and two split build ID constants.
 - Freestanding reader input SHA-256 is unchanged at `e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273`.
 
-## Delivery inventory
+### Delivery inventory
 
 Each ZIP contains the one listed installable file, a README and its checksum list. 5D ships in source.
 
-### KUI-SCI2-5A-ReadOnly-17DEC2026-2139CST-42063e7e220c.zip
+#### KUI-SCI2-5A-ReadOnly-17DEC2026-2139CST-42063e7e220c.zip
 
 The ZIP SHA-256 is `0d5cd26878a93da21d4e018fed6702f64917ed78fe1d375eb8a449b70dfef7f0`.
 
 The extracted `KUI/tools.kui` is 281,500 bytes with SHA-256 `7789daad2c7d759faf362afd93361db28c141b4cd5e40eb0281f9ab4b328d857`.
 
-### KUI-SCI2-5B-WriteTest-17DEC2026-2139CST-42063e7e220c.zip
+#### KUI-SCI2-5B-WriteTest-17DEC2026-2139CST-42063e7e220c.zip
 
 The ZIP SHA-256 is `2c2b5a818a16d628fef7c53af3a528e813234e9b8009ec6c1aefcb041aca409e`.
 
 The extracted `KUI/tools.kui` is 424,184 bytes with SHA-256 `19f2893fb2c226ede7a051faae2f5c5ce5ff8eceb4603ad15061bb305e98bdcc`.
 
-### KUI-SCI2-5C-BootDisc-17DEC2026-2139CST-42063e7e220c.zip
+#### KUI-SCI2-5C-BootDisc-17DEC2026-2139CST-42063e7e220c.zip
 
 The ZIP SHA-256 is `86b10b0793ca21660cbc6778deac4e9758ab9d4aa002bcf17aa7df2d3e347e3e`.
 

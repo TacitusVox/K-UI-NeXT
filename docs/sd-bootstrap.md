@@ -1,5 +1,9 @@
 # Reuse one boot disc for SD updates
 
+For current SD installations see [boot and recovery](boot-recovery.md).
+Keep the supplied `boot.kui` and `runtime.kui` together. Either V3 or V4
+can load this pair. The instructions below describe the early boot discs.
+
 **Standalone SCI/IDE development:** booting without a SCIF card requires the
 new storage-capable bootstrap CD, plus the matching runtime and Games loader.
 See [storage-transports.md](storage-transports.md). The older bootstrap cannot

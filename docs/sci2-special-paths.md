@@ -2,10 +2,11 @@
 
 Build `03120be49edf` on `codex/sci2-shared-storage` follows the
 [4C test](sci2-native-menu.md). The owner restored BANGAI-O and
-completed Quick storage test 20 on 4C. The 4D results below are host
-checks. Dreamcast performance and operation still need confirmation.
+completed Quick storage test 20 on 4C. On 4D, standalone Verify halted
+after a successful stream CRC. [4D R2](sci2-verify-retry.md) added one
+guarded read retry. The Verification section covers host checks of 4D.
 
-## Test on the console
+## Original 4D console procedure
 
 1. With power off, keep the old pair of GUI files for rollback. Replace
    only `KUI/boot.kui` and `KUI/runtime.kui` on the 4C card. Boot from
@@ -28,8 +29,10 @@ checks. Dreamcast performance and operation still need confirmation.
    trial removes its own new file under `KUI/SCI2`. Record speeds and
    any audio gaps. No VMU deletion, overwrite or restore is required.
 
-Photograph any counter increase and record the last operation. If storage
-halts, power off without forcing another write. Never swap a powered card.
+Check the counters before launch preparation or **Check executable**.
+Those paths can use original SCI even before a game runs. Record the last
+operation if a menu task increases the counters. If storage halts, power
+off without forcing another write. Never swap a powered card.
 For an ordinary issue while storage is healthy, Diagnostics Y saves a log.
 To roll back, restore both previous GUI files together and cold boot.
 

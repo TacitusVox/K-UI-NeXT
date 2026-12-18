@@ -1,13 +1,31 @@
 # Diagnostics storage tests
 
-Install the updated `/KUI/runtime.kui`, then open **Diagnostics** from the main
-menu and press **R** for **Storage tests**. This update works with the existing
-boot CD and FAT32/exFAT card. No reformat is needed.
+Open **Diagnostics** in K-UI and press **R** for **Storage tests**. A
+working V3 disc and FAT32 or exFAT card can keep running the updated GUI.
+See [boot and recovery](boot-recovery.md#updating-without-replacing-the-recovery-copy)
+to check which installation is running.
 
 The target is the device selected at boot (SCIF, SCI or IDE/CF). These presets
 do not read `bench.cfg` and do not fall back to another device. The original
 Diagnostics disc test (A), storage integrity check (X) and save log (Y) remain
 available; **Advanced benchmarks** opens the older `bench.cfg` workflow.
+
+## SCI2 card check
+
+With SCI microSD selected, press **Up** from **Preset** to reach **SCI2
+card check**. Press **A** to open it and **A** to begin. This read-only
+check compares the card ID, capacity, volume and first 64 volume sectors
+across two independent SCI2 sessions. **PASS** covers that sample only.
+The CRC32 can change after the filesystem is updated.
+
+The check itself should make zero legacy SCI calls. The totals since GUI
+startup can include launch preparation and **Check executable**. To check
+ordinary menu activity, look at the totals before using those features.
+The [older comparison](sci2-discovery.md) used original SCI for one pass.
+
+If storage halts, photograph the full banner, including the reason and
+any read or write address (LBA) and block count. Power off with the card
+in place. Do not try to save a log after a halt.
 
 ## Presets and controls
 
@@ -45,7 +63,7 @@ its scratch file may remain in that run's folder.
 The summary shows verified read/write rates, repeated-sample range, worst
 read/write call, approximate p95 upper bound, verification outcome and baseline
 comparison. Left/Right changes the displayed request size for Compare.
-**X Details** shows build, transport, filesystem/cluster size, elapsed time,
+**X Details** shows build, driver, filesystem/cluster size, elapsed time,
 verified bytes and error information. A failed save is visible on screen.
 
 **History and baseline** lists the newest eight runs. A opens a result; Y makes
@@ -88,6 +106,8 @@ of interrupted runs. JSON includes metadata, all samples, latency counters and
 errors; CSV has one row per complete sample. Reports omit unfinished samples
 from rates while retaining whole-run counters and the failure outcome. Run IDs
 do not depend on the console clock.
+
+## Earlier SCIF and original SCI measurements
 
 The first [SCIF soak baseline](evidence/scif-soak-baseline-2026-10-01.md) passed
 on 2026-10-01: 21 cycles, 336 MiB written/verified and zero reported errors.

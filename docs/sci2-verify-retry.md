@@ -1,12 +1,13 @@
 # SCI2 4D R2 console test
 
 Build `f9d19c37f152` follows [4D](sci2-special-paths.md) on
-`codex/sci2-shared-storage`. The console observations below came from 4D.
-The R2 checks used host models and the SH-4 build. Hardware confirmation is pending.
+`codex/sci2-shared-storage`. The owner [confirmed a fresh rip and standalone
+Verify](game-media-reuse.md) on R2 with no visible retry notice. That run
+does not establish whether a timeout can be recovered on hardware.
 
 ## Standalone Verify
 
-The stream CRC passed when the disc finished ripping. The owner immediately
+On 4D the stream CRC passed when the disc finished ripping. The owner immediately
 ran **Verify saved files**. The menu remained responsive during a storage
 halt with the message “No log. Power off. SCI2 read / timeout”. Music stopped.
 The stream CRC covers the capture stream. The saved files still need a
@@ -50,7 +51,7 @@ discarded before the sweep. Tests with 256 selectors and links recorded
 retained and one confirmed orphan removed. These counts cover one changed
 inventory pass. They cannot predict elapsed time on the Dreamcast.
 
-## Hardware checks
+## Original R2 console procedure
 
 1. With power off, keep the old GUI pair for rollback and replace both
    files from the ZIP. Cold boot from CD and confirm the build ID.

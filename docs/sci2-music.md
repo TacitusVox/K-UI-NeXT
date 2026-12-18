@@ -1,12 +1,14 @@
 # Menu music during SCI2 work
 
-**17 December 2026 · Host checked · Dreamcast timing pending**
+**17 December 2026 · Original Ogg comparison build**
 
-Build `7423a8b9cc66` includes the [shared storage changes](sci2-shared-storage.md).
-Use this in place of the previous GUI pair. It supersedes the previous
-instructions about music pausing during ordinary work. Only the active SD
-GUI changed. Game preparation, game readers, CD music and the startup CD
-remain as they were.
+See [menu audio results](sci2-adpcm.md#console-baseline-on-7423a8b9cc66)
+for later console observations and the move to bundled ADPCM. The SCI
+async probe below is available only in a comparison build.
+
+Build `7423a8b9cc66` kept music playing during ordinary [shared storage
+work](sci2-shared-storage.md). Only the active SD GUI changed. Game
+preparation, game readers, CD music and the startup CD were unchanged.
 
 ## Console comparison
 

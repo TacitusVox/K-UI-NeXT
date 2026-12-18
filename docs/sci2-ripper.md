@@ -1,12 +1,11 @@
 # SCI2 disc capture and verification
 
-The Dreamcast GUI uses SCI2 by default on local SCI cards for fresh raw
-2352-byte GD captures and compatible saved jobs. The existing SCI driver
-selects the card and identifies saved jobs. SCI2 pins the card identity,
-compares reads, and takes exclusive ownership of the bus. A writable
-handoff also checks a scratch file through both drivers. If a DMA release
-cannot be confirmed, the GUI blocks card access, including log writes,
-and shows the first failure on screen.
+For local SCI cards, K-UI uses SCI2 from [saved-job selection through
+verification](sci2-special-paths.md). It checks the card and volume and
+compares bounded and streaming reads on fresh SCI2 sessions. Before a
+writable job it also verifies a new scratch file through a protected view.
+If storage halts, photograph the first failure and power off with the
+card in place. Do not force a log write.
 
 | Operation | Behavior |
 | --- | --- |
@@ -34,11 +33,13 @@ SHA-256 remains serial. The display tracks phase progress and estimates the
 time left from a separate rate. On an unsafe release, power off before
 using the card again.
 
-The diagnostic CD, gameplay readers, VMU, converted captures, PC targets,
-other storage transports and repair workers retain their prior routes.
-Set `KUI_SCI2_RIPPER=0` for a comparison GUI. Run
-`bash tests/run_sci2_ripper.sh` for the host bus, card, DMA, gate, session
-and FAT32/exFAT tests. The hardware tests in that script model the registers.
+[Standalone Verify](sci2-verify-retry.md) permits one bounded reread after
+an eligible timeout and clean stop on the same card. This recovery applies
+only to reads in that operation. Game readers are unchanged.
+
+Run `bash tests/run_sci2_ripper.sh` and `bash tests/run_sci2_special_rip.sh`
+for host checks of the adapters and protected capture sessions. Hardware
+tests in these scripts use models.
 
 ## Console evidence, 15 December 2026
 
@@ -47,5 +48,6 @@ and 1,485 KiB/s for automatic readback before the display adjustment.
 The following display build (664f14038a15) refreshed consistently during
 capture and the observed part of readback. The estimated 10–20 KiB/s
 cost is an observation from an incomplete run. The saved-file additions
-(f1c83f6431a3) have host coverage. Console validation of standalone
-verification, Resume and Advanced CRC is pending.
+(f1c83f6431a3) had host coverage. The owner later [confirmed a fresh rip
+and standalone Verify](game-media-reuse.md) on 4D R2. That report covers
+neither Resume nor Advanced CRC.
