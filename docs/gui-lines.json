@@ -28,7 +28,7 @@
     "source": "85eb1c0e71b152b7afe92c2b92b9016639a385c5",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026. KUI-CD-Music-AB-R3-port-18DEC2026-1547-CST-85eb1c0e71b1.zip. Host verified. Delivered, not yet run on the console. New K-UI and ChatGPT's three A+B R3 trial readers at their private paths (a3 1523735084fd, b3 65376f42d237, exp3 1ad3ccc4bb61); the CD music reader d485bb93f67b stays on the card. See docs/cdda-ab-r3-port.md.",
+    "delivered": "18 December 2026. KUI-CD-Music-AB-R3-port-18DEC2026-1547-CST-85eb1c0e71b1.zip. Host verified. Console, 18 December 2026: MH2 J (reader A), UEFA EU and Rush 2049 EU beta (reader B) played; MagForce ran the EU pressing on the standard reader; Re-Volt US control played, minor input lag; Expendable US and Millennium Soldier EU refused by K-UI (program too large to hold for the whole-program check). New K-UI and ChatGPT's three A+B R3 trial readers at their private paths (a3 1523735084fd, b3 65376f42d237, exp3 1ad3ccc4bb61); the CD music reader d485bb93f67b stays on the card. See docs/cdda-ab-r3-port.md.",
     "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui, runtime.kui and the three trial readers together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 85eb1c0e71b1, in a clean worktree at 85eb1c0e (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's R3 switches (GUI_MH2, GUI_ISLAND_PAIR, GUI_DIRECT_TAIL, GUI_VIVA_START, GUI_EXIT_J) default to 1.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",

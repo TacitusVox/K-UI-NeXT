@@ -125,4 +125,41 @@ The one control: the new K-UI adds launch rules beside Re-Volt's and
 picks readers per disc. Re-Volt US is the newest accepted game on the
 standard reader. Step 0 covers every other game's answer.
 
-Console: not yet run.
+## Console result, 18 December 2026
+
+K-UI `85eb1c0e71b1` on both Diagnostics logs [console, owner]. The
+owner: "Seemed okay. Minor input lag in re-volt and
+Expendables/Milennium Soldier would not boot. Thought I heard the audio
+clip out in Magforce as well". Files:
+[evidence/cdda-ab-r3-port/console-18dec/](evidence/cdda-ab-r3-port/console-18dec/).
+
+| Run | Game | Reader (report) | BOOTCRC | Result |
+|---|---|---|---|---|
+| A1 | Marionette Handler 2 J | A `1523735084fd` | `0C19FAEA` | Played with music, 0 underruns |
+| B1 | UEFA Dream Soccer EU | B `65376f42d237` | `8F9E3F5F` | Played with music, 0 underruns |
+| B2 | Rush 2049 EU beta | B `65376f42d237` | `4567201C` | Played; every CD stream counter is 0 |
+| A3 | MagForce Racing **EU** `T40207D 50` | standard `d485bb93f67b` | `A367AE01` | Played; 0 underruns; owner heard the audio clip |
+| C1 | Re-Volt US (control) | standard `d485bb93f67b` | `070F7850` | Played; minor input lag; 1 underrun, 1 restart |
+| A2 | Expendable US | compact, not started | | Refused by K-UI |
+| A4 | Millennium Soldier EU | compact, not started | | Refused by K-UI |
+
+- **Expendable and Millennium Soldier** never reached the reader. K-UI
+  logged "4936230-byte program is too large to hold; reading in pieces",
+  found the SDK's Maple code, and so answered "unchecked". R3's trial
+  rule (`games_retail.c`, "A+B R3 SDK check incomplete") needs the
+  whole-program check to be READY, and refused. The save-log memory
+  line, taken after the refusal, shows about 4.85 MB available, with
+  2.5 MB of menu music cached. The 4.94 MB program does not fit. This
+  is K-UI's known limit 12 in R3's `background-launch-checks.md`. R3's
+  host checks ran without it. Which allocation took the room at the
+  launch is inferred from the code and that line, not measured.
+- **MagForce** ran the EU pressing. R3's reader A route is for the US
+  pressing `T40208N` only, so the EU disc took the standard reader. This
+  run does not test reader A's MagForce work.
+- **Rush 2049 beta**: the report shows no CD audio request in the time
+  played. Whether music played is the owner's answer, not yet given.
+- **Re-Volt US**: one underrun and one restart. ChatGPT's E1b run
+  reported none. One launch is not enough to call this a change.
+
+Not run: MagForce US on reader A. Expendable and Millennium Soldier on
+the compact reader, held back by K-UI memory.
