@@ -24,24 +24,25 @@
     }
   ],
   "installed": {
-    "build": "2dd9a4d6d048",
-    "source": "2dd9a4d6d048faa807e29cd818a1bb822bd46f84",
+    "build": "fc488c22a2ff",
+    "source": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026. KUI-CD-Music-groupE1-18DEC2026-0157-CST-2dd9a4d6d048-713ffc33dbcf.zip. Host verified. Delivered, not yet run on the console. K-UI only; the CD music reader 713ffc33dbcf retained as an exact copy; no CONTROL pair. See docs/cdda-group-e-round-1-delivery.md.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, keep installed readers, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 2dd9a4d6d048, in a clean worktree at 2dd9a4d6 (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's GUI_ENTRY_ROOT defaults to 1.",
-    "test": "Not yet run on the console. Group E round 1 (docs/cdda-group-e-round-1-spec.md, 7; one launch per game): CD music On, Background loading New, Virtual VMU Off; Re-Volt PAL 73EB47AF, US 070F7850 and J 778C5BF7, whichever are at hand, expected to start without a refusal and race with music; control Dave Mirra Freestyle BMX PAL 94735121 as before. Until the owner's Diagnostics check names this build, 'previous' (67db511b7a9d) is the K-UI a console result may still come from.",
+    "delivered": "18 December 2026. KUI-CD-Music-groupE1b-port-18DEC2026-1431-CST-fc488c22a2ff-d485bb93f67b.zip. Host verified. Delivered, not yet run on the console. New K-UI and the CD music reader d485bb93f67b (S5 plus bit 21); CONTROL holds S5. See docs/cdda-group-e-round-1b-port.md.",
+    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui, runtime.kui and the reader together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id fc488c22a2ff, in a clean worktree at fc488c22 (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's GUI_ENTRY_ROOT and GUI_EARLY_P2_FORM3 default to 1.",
+    "test": "Not yet run on the console. Group E round 1b ported (one launch per game): CD music On, Background loading New, Virtual VMU Off; Re-Volt PAL 73EB47AF, US 070F7850 and J 778C5BF7 expected to start, take the pad and race twice with music; control Dave Mirra Freestyle BMX PAL 94735121 as before. Until the owner's Diagnostics check names this build, 'previous' (67db511b7a9d) is the K-UI a console result may still come from.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
-      "Group E round 1: layout rule D9, the entry root c3acaac7 (KUI_NATIVE_ENTRY_ROOT on games_retail.o, vmu_native_heap.o, vmu_native_layout.o and vmu_native_resolution_cache.o), Re-Volt's three zero-tail start rows 4316cf64, the reader-inputs record 2dd9a4d6."
+      "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
+      "Group E round 1b (ChatGPT a4813ce3, the source of the owner-tested d485bb93f67b), ported unchanged as 60c364b3: KUI_NATIVE_EARLY_P2_FORM3, kui_native_split_start, stale family 2 records refused, reader bit 21 required; the reader-inputs record fc488c22."
     ],
     "previous": {
       "build": "67db511b7a9d",
       "source": "375214250daecb44bca72697c736345795c6bde4",
       "line": "main",
-      "history": "17 December 2026. KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip. Host verified. Owner confirmed much faster Virtual VMU browsing on the Dreamcast. See docs/virtual-vmu-browser.md.",
+      "history": "17 December 2026. KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip. Host verified. Owner confirmed much faster Virtual VMU browsing on the Dreamcast. See docs/virtual-vmu-browser.md. Round 1's K-UI 2dd9a4d6d048 (delivered 18 December) failed on Re-Volt on the console; the owner went back to a backup.",
       "build_source": "67db511b7a9dc958bc221df8ed028db9f549302e"
     },
-    "build_source": "2dd9a4d6d048faa807e29cd818a1bb822bd46f84"
+    "build_source": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f"
   }
 }
