@@ -390,3 +390,19 @@ music each (longer for Monaco):
 | SCI2 in the CD music reader (not proposed) | max, with the owner's go-ahead, if ever | off | no accepted precedent: SCI2 beside a running game |
 
 No step here is judged to need the strongest model.
+
+## The owner's decisions, 18 December 2026
+
+- **The block-boundary change** (ending each audio DMA run between blocks,
+  inside the old driver, behind its own switch) waits until the CD music
+  title work is finished. Then a spec at high effort.
+- **An SCI2 review** also waits until after the CD music titles. The
+  owner: "SCI2 is ours, so if we fully implement it then we can remove
+  legacy code that SWAT wrote." Its aim is an SCI2 that can replace the
+  older SCI driver code: recovery after a lost byte instead of locking
+  the port, timer waits instead of spinning, sharing DMA and interrupts
+  with a running game, and smaller code. First uses to weigh: the
+  Windows CE readers and K-UI's launch preparation. A read-only review at
+  Opus high effort comes first; any change to a game reader is a reader
+  change with its own spec, switch and console runs (AGENTS.md, 15
+  December).
