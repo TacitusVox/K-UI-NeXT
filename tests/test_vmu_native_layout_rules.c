@@ -197,6 +197,128 @@ static void d4_tests(void) {
         KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D2 &&
         KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D1);
 }
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+/* Rule D9 (docs/cdda-group-e-round-1-spec.md 3.2, 4 item 1): the uniform
+ * root as a function's whole entry. An authored image: the function at
+ * ENTRY (push R14, R5 from RX's literal, the target register from the upper
+ * wrapper's, push PR, R6 from TX's, mode zero, JSR, MOV R15,R14), named by
+ * one word and called by one MOV.L/JSR/no-op caller at CALLER. */
+static uint8_t entry_code[512];
+enum {ENTRY=0x80u,ENTRY_CALL=ENTRY+12u,CALLER=0x10u,NAME_SLOT=0x40u};
+static void e_op(size_t at,uint16_t value) {entry_code[at]=(uint8_t)value;entry_code[at+1u]=(uint8_t)(value>>8);}
+static void e_word(size_t at,uint32_t value) {for(unsigned i=0;i<4u;i++) entry_code[at+i]=(uint8_t)(value>>(8u*i));}
+static void e_load(size_t at,unsigned reg,size_t slot) {
+    size_t from=(BASE+at+4u)&~3u;CHECK(slot>=from-BASE && !((slot-(from-BASE))&3u) && (slot-(from-BASE))/4u<=255u);
+    e_op(at,(uint16_t)(0xd000u|reg<<8|(unsigned)((slot-(from-BASE))/4u)));
+}
+/* The entry function at `at` with its literals at `pool`, through Rt. */
+static void e_function(size_t at,size_t pool,unsigned t,uint32_t rx,uint32_t tx) {
+    e_op(at,0x2fe6u);e_load(at+2u,5u,pool);e_load(at+4u,t,pool+4u);e_op(at+6u,0x4f22u);
+    e_load(at+8u,6u,pool+8u);e_op(at+10u,0xe400u);e_op(at+12u,(uint16_t)(0x400bu|t<<8));e_op(at+14u,0x6ef3u);
+    e_word(pool,rx);e_word(pool+4u,UPPER);e_word(pool+8u,tx);
+}
+/* One caller of the function at `function`: MOV.L from `slot`, JSR, no-op. */
+static void e_caller(size_t at,unsigned reg,size_t slot,size_t function) {
+    e_load(at,reg,slot);e_op(at+2u,(uint16_t)(0x400bu|reg<<8));e_op(at+4u,0x0009u);
+    e_word(slot,BASE+(uint32_t)function);
+}
+static void e_image(unsigned t) {
+    memset(entry_code,0,sizeof(entry_code));
+    e_function(ENTRY,ENTRY+0x20u,t,RX,TX);e_caller(CALLER,1u,NAME_SLOT,ENTRY);
+}
+static bool e_root(size_t call,uint32_t *rx,uint32_t *tx) {
+    uint32_t rx_slot=0,tx_slot=0;
+    return uniform_entry_root(entry_code,sizeof(entry_code),BASE,call,UPPER,&rx_slot,rx,&tx_slot,tx);
+}
+static unsigned e_roots(struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    memset(r,0,sizeof(*r));*rx=*tx=0;
+    return uniform_entry_roots(entry_code,sizeof(entry_code),BASE,UPPER,r,rx,tx);
+}
+/* No reviewed pass and no other rule finds the entry root at its call. */
+static bool e_other_passes(size_t call) {
+    uint32_t a,b,c,e;const uint8_t *p=entry_code;const size_t n=sizeof(entry_code);
+    return uniform_root(p,n,BASE,call,UPPER,&a,&b,&c,&e) || uniform_r1_root(p,n,BASE,call,UPPER,&a,&b,&c,&e) ||
+        uniform_r5_root(p,n,BASE,call,UPPER,&a,&b,&c,&e) || uniform_store_root(p,n,BASE,call,UPPER,&a,&b,&c,&e) ||
+        uniform_tail_root(p,n,BASE,call,UPPER,&a,&b,&c,&e);
+}
+static void d9_tests(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D9==5u && KUI_VMU_NATIVE_LAYOUT_RULE_D9!=KUI_VMU_NATIVE_LAYOUT_RULE_D1 &&
+        KUI_VMU_NATIVE_LAYOUT_RULE_D9!=KUI_VMU_NATIVE_LAYOUT_RULE_D2 &&
+        KUI_VMU_NATIVE_LAYOUT_RULE_D9!=KUI_VMU_NATIVE_LAYOUT_RULE_D3 &&
+        KUI_VMU_NATIVE_LAYOUT_RULE_D9!=KUI_VMU_NATIVE_LAYOUT_RULE_D4);
+    /* Found through each reviewed target register R0 to R3, by D9 only:
+     * the root, its slots and literals, and one root in the pass. */
+    for(unsigned t=0;t<4u;t++) {
+        e_image(t);uint32_t rx_slot=0,tx_slot=0;
+        CHECK(uniform_entry_root(entry_code,sizeof(entry_code),BASE,ENTRY_CALL,UPPER,&rx_slot,&rx,&tx_slot,&tx));
+        CHECK(rx==RX && tx==TX && rx_slot==BASE+ENTRY+0x20u && tx_slot==BASE+ENTRY+0x28u);
+        CHECK(!e_other_passes(ENTRY_CALL));
+        CHECK(e_roots(&r,&rx,&tx)==1u && r.initializer_call==BASE+ENTRY_CALL && rx==RX && tx==TX &&
+            r.input_array==BASE+ENTRY+0x20u && r.index_array==BASE+ENTRY+0x28u);
+    }
+    /* Refused: the target register R4 or above (R15 included). */
+    for(unsigned t=4u;t<16u;t++) {e_image(t);CHECK(!e_root(ENTRY_CALL,&rx,&tx) && e_roots(&r,&rx,&tx)==0u);}
+    /* Refused: a delay slot that writes R4, R5, R6 or the target, or is not
+     * MOV R15,R14; a mode other than zero. */
+    const uint16_t delays[]={0x64f3u,0x65f3u,0x66f3u,0x63f3u,0xe400u,0xe500u,0xe600u,0xe300u,0x6403u,0x0009u,0x6ee3u};
+    for(unsigned i=0;i<sizeof(delays)/sizeof(delays[0]);i++) {
+        e_image(3u);e_op(ENTRY+14u,delays[i]);CHECK(!e_root(ENTRY_CALL,&rx,&tx) && e_roots(&r,&rx,&tx)==0u);
+    }
+    for(unsigned mode=1u;mode<256u;mode+=15u) {
+        e_image(3u);e_op(ENTRY+10u,(uint16_t)(0xe400u|mode));CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    }
+    /* Refused: a third push in the window, in place of either push or of
+     * any load, or the pushes of other registers. */
+    const size_t places[]={0u,2u,4u,6u,8u,10u};
+    for(unsigned i=0;i<sizeof(places)/sizeof(places[0]);i++) {
+        e_image(3u);e_op(ENTRY+places[i],0x2fd6u);CHECK(!e_root(ENTRY_CALL,&rx,&tx) && e_roots(&r,&rx,&tx)==0u);
+    }
+    e_image(3u);e_op(ENTRY,0x2f86u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    e_image(3u);e_op(ENTRY+6u,0x4f12u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    /* Refused: a third push before the window, where the function begins:
+     * the image names and calls ENTRY-2, not the root's entry. */
+    e_image(3u);e_op(ENTRY-2u,0x2fd6u);e_word(NAME_SLOT,BASE+ENTRY-2u);
+    CHECK(!e_root(ENTRY_CALL,&rx,&tx) && e_roots(&r,&rx,&tx)==0u);
+    /* Refused: each load in another register, the target not the upper
+     * wrapper. */
+    e_image(3u);e_load(ENTRY+2u,6u,ENTRY+0x20u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    e_image(3u);e_load(ENTRY+8u,5u,ENTRY+0x28u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    e_image(3u);e_load(ENTRY+4u,2u,ENTRY+0x24u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    e_image(3u);e_word(ENTRY+0x24u,UPPER+4u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    /* Refused: a second naming word; a second caller through the same word;
+     * a second caller with its own word; no caller (one word, no load). */
+    e_image(3u);e_word(NAME_SLOT+4u,BASE+ENTRY);CHECK(!e_root(ENTRY_CALL,&rx,&tx) && e_roots(&r,&rx,&tx)==0u);
+    e_image(3u);e_load(CALLER+8u,2u,NAME_SLOT);e_op(CALLER+10u,0x420bu);e_op(CALLER+12u,0x0009u);
+    CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    e_image(3u);e_caller(CALLER+8u,2u,NAME_SLOT+8u,ENTRY);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    e_image(3u);e_op(CALLER,0x0009u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    /* Refused: a caller whose delay slot is not a no-op. */
+    e_image(3u);e_op(CALLER+4u,0x6ef3u);CHECK(!e_root(ENTRY_CALL,&rx,&tx));
+    /* Two such roots, each named and called once: the pass counts both and
+     * refuses. */
+    e_image(3u);e_function(0x100u,0x120u,2u,RX+0x20000u,TX+0x20000u);e_caller(CALLER+8u,1u,NAME_SLOT+8u,0x100u);
+    CHECK(e_root(ENTRY_CALL,&rx,&tx) && e_root(0x10cu,&rx,&tx) && e_roots(&r,&rx,&tx)==2u);
+    /* The window at the image's start is refused, not read before it. */
+    CHECK(!e_root(10u,&rx,&tx) && !e_root(sizeof(entry_code)-2u,&rx,&tx));
+    /* An unaligned buffer: the root is found, but D9's pass keeps the
+     * aligned check (alignment 4); only D3 and D4 take alignment 1. */
+    CHECK(raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D9)==4u && raw_alignment(0u)==4u &&
+        raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D3)==1u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D4)==1u &&
+        raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D2)==4u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D1)==4u);
+    for(uint32_t off=1u;off<4u;off++) {
+        e_image(3u);e_word(ENTRY+0x20u,RX+off);
+        CHECK(e_roots(&r,&rx,&tx)==1u && rx==RX+off);
+        CHECK(!ram(rx,0xc020u,raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D9)) && ram(rx,0xc020u,1u));
+        e_image(3u);e_word(ENTRY+0x28u,TX+off);
+        CHECK(e_roots(&r,&rx,&tx)==1u && tx==TX+off);
+        CHECK(!ram(tx,0x6020u,raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D9)) && ram(tx,0x6020u,1u));
+    }
+    e_image(3u);CHECK(e_roots(&r,&rx,&tx)==1u && ram(rx,0xc020u,4u) && ram(tx,0x6020u,4u));
+    puts("Layout rules: D9's entry root through R0 to R3 only, found by its own pass alone; refused for a delay "
+        "slot or mode that changes an argument, a third push, a second word or caller, two roots, an unaligned buffer");
+}
+#endif
 #if KUI_NATIVE_PD107_DISCOVERY
 /* Layout rule D2 for the pd 1.07 layout (family 5,
  * docs/cdda-early-sdk-pd107-round-4-spec.md 3.5): an authored image built
@@ -312,6 +434,9 @@ int main(void) {
     d1_tests();
     d3_tests();
     d4_tests();
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    d9_tests();
+#endif
 #if KUI_NATIVE_PD107_DISCOVERY
     pd107_tests();
 #endif

@@ -85,10 +85,18 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): D3's and D4's own
      * texts. */
     static const char rule_d3[]="layout rule D3 1",rule_d4[]="layout rule D4 1";
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.4): D9's own
+     * text. */
+    static const char rule_d9[]="layout rule D9 1";
+#endif
     if(proof || layout_rule)kui_sha256_update(&hash,data_word,sizeof(data_word));
     if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2)kui_sha256_update(&hash,rule_d2,sizeof(rule_d2));
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3)kui_sha256_update(&hash,rule_d3,sizeof(rule_d3));
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4)kui_sha256_update(&hash,rule_d4,sizeof(rule_d4));
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9)kui_sha256_update(&hash,rule_d9,sizeof(rule_d9));
+#endif
     else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
 #if NATIVE_REPEAT_HEAP_V201
     /* A syMalloc2.01 record: this text after the proof's. Never with a

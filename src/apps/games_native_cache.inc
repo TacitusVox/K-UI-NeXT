@@ -507,8 +507,14 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 /* Then with each layout rule this reader may use, in the
                  * order of the reads below. */
                 static const uint32_t row_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+                    /* D9 (docs/cdda-group-e-round-1-spec.md 3.4), for every reader. */
+                    KUI_VMU_NATIVE_LAYOUT_RULE_D9,KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+                for(unsigned r=0;!hit && r<(layout_unaligned?5u:3u);r++) {
+#else
                     KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
                 for(unsigned r=0;!hit && r<(layout_unaligned?4u:2u);r++) {
+#endif
                     native_repeat_key(row_key,image_hash,map,package,dual,true,true,row_rules[r]
 #if NATIVE_REPEAT_HEAP_V201
                         ,false
@@ -525,8 +531,15 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
              * replays fall through to the same cold path as a miss. */
             else if(zero_tail && kui_vmu_native_heap_start_row_whole(map->boot_bytes)) {
                 static const uint32_t rules[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+                    /* D9 (docs/cdda-group-e-round-1-spec.md 0, 3.4): a stored
+                     * zero-tail row record may have its layout from D9. */
+                    KUI_VMU_NATIVE_LAYOUT_RULE_D9,KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+                for(unsigned r=0;r<(layout_unaligned?6u:4u);r++) {
+#else
                     KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
                 for(unsigned r=0;r<(layout_unaligned?5u:3u);r++) {
+#endif
                     uint8_t tail_key[32];
                     native_repeat_key(row_key,image_hash,map,package,dual,true,true,rules[r],false);
                     native_repeat_tail_key(tail_key,row_key);
@@ -565,8 +578,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
              * key; a K-UI without the rules never reads it. D3's and D4's
              * keys are read only where K-UI allows them for this reader. */
             static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+                KUI_VMU_NATIVE_LAYOUT_RULE_D9,KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+            const unsigned layout_rule_count=layout_unaligned?5u:3u;
+#else
                 KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
             const unsigned layout_rule_count=layout_unaligned?4u:2u;
+#endif
             for(unsigned r=0;!hit && proof_allowed && !row_image && r<layout_rule_count;r++) {
                 native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rules[r]
 #if NATIVE_REPEAT_HEAP_V201
@@ -873,7 +891,12 @@ admit:
     /* And for a layout a rule found, fresh or stored. */
     if(log && layout_rule)log("Native reader: layout rule %s",
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9?"D9":"D4");
+#else
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":"D4");
+#endif
 #endif
 #if NATIVE_REPEAT_HEAP_V201
     /* And for a syMalloc2.01 record, fresh or stored. */

@@ -86,11 +86,14 @@ def production_recipes():
     )
     assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
     host = host.replace(f"{fixture} := {declaration}", "", 1)
-    # The only consumers are two K2 test binaries and S3's test script.
+    # The only consumers are three K2 test binaries (the third with group E
+    # round 1's entry root, docs/cdda-group-e-round-1-spec.md 4) and S3's
+    # test script.
     uses = [line for line in host.splitlines() if fixture in line]
-    assert len(uses) == 3 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
-    assert all("tests/test_games_native_cache.c" in line for line in uses[:2])
-    assert "tests/run_native_cache_s3.sh" in uses[2]
+    assert len(uses) == 4 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
+    assert all("tests/test_games_native_cache.c" in line for line in uses[:3])
+    assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1] and "-DKUI_NATIVE_ENTRY_ROOT=1" in uses[2]
+    assert "tests/run_native_cache_s3.sh" in uses[3]
     assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
     recipes["Makefile"] = host
     return recipes

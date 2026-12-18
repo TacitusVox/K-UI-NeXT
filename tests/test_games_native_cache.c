@@ -2009,9 +2009,16 @@ static bool stored_row_at(const uint8_t *boot,size_t bytes,uint32_t rule) {
     char path[120];row_key_path(path,boot,bytes,rule);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
+/* The last layout rule a list reads: D4, or D9 with K-UI's switch
+ * (docs/cdda-group-e-round-1-spec.md 3.4). */
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+#define LAST_LAYOUT_RULE KUI_VMU_NATIVE_LAYOUT_RULE_D9
+#else
+#define LAST_LAYOUT_RULE 4u
+#endif
 /* Whether the launch asked the card for a row key, with any layout rule. */
 static bool row_key_asked(const uint8_t *boot,size_t bytes) {
-    for(uint32_t rule=0u;rule<=4u;rule++) {
+    for(uint32_t rule=0u;rule<=LAST_LAYOUT_RULE;rule++) {
         char path[120];row_key_path(path,boot,bytes,rule);
         for(unsigned i=0;i<io.gmcache_stats && i<GMCACHE_NAMES;i++)if(!strcmp(io.gmcache[i],path))return true;
     }
@@ -2022,7 +2029,7 @@ static bool only_row_keys_asked(const uint8_t *boot,size_t bytes) {
     CHECK(io.gmcache_stats<=GMCACHE_NAMES);
     for(unsigned i=0;i<io.gmcache_stats;i++) {
         bool row=false;
-        for(uint32_t rule=0u;rule<=4u && !row;rule++) {
+        for(uint32_t rule=0u;rule<=LAST_LAYOUT_RULE && !row;rule++) {
             char path[120];row_key_path(path,boot,bytes,rule);row=!strcmp(io.gmcache[i],path);
         }
         if(!row)return false;
@@ -2069,8 +2076,17 @@ static void start_row_tests(void) {
     const uint32_t all=63u;const char *line="Native reader: reviewed start-up pool";
     test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_start_rows=true;
 #if KUI_NATIVE_LAYOUT_RULES
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Group E round 1: a row record whose layout D9 found as well. */
+    const uint32_t rules[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D9};
+    const unsigned fresh_reads=4u; /* the row key, then with D2, D1 and D9 */
+    static const char *const rule_lines[]={"","Native reader: layout rule D2","","","",
+        "Native reader: layout rule D9"};
+#else
     const uint32_t rules[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2};
     const unsigned fresh_reads=3u; /* the row key, then with D2 and D1 */
+    static const char *const rule_lines[]={"","Native reader: layout rule D2"};
+#endif
 #else
     const uint32_t rules[]={0u};
     const unsigned fresh_reads=1u;
@@ -2084,18 +2100,21 @@ static void start_row_tests(void) {
         CHECK(row_launch(boot,sizeof(boot),rule,false,0u,0u)==NATIVE_CACHE_READY);
         CHECK(io.rows_seen && io.builds==1u && logged(line) && !logged("Native reader: data-word proof"));
 #if KUI_NATIVE_LAYOUT_RULES
-        CHECK(logged("Native reader: layout rule D2")==(rule!=0u));
-        if(rule)CHECK(strstr(log_text,line)<strstr(log_text,"Native reader: layout rule D2"));
+        CHECK(logged("Native reader: layout rule D2")==(rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2));
+        if(rule)CHECK(logged(rule_lines[rule]) && strstr(log_text,line)<strstr(log_text,rule_lines[rule]));
 #endif
         CHECK(io.gmcache_stats==fresh_reads && only_row_keys_asked(boot,sizeof(boot)));
         CHECK(stored_count()==1u && stored_row_at(boot,sizeof(boot),rule) &&
             !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
 #if KUI_NATIVE_LAYOUT_RULES
-        for(uint32_t other=0u;other<=4u;other++)CHECK(other==rule || !stored_row_at(boot,sizeof(boot),other));
+        for(uint32_t other=0u;other<=LAST_LAYOUT_RULE;other++)
+            CHECK(other==rule || !stored_row_at(boot,sizeof(boot),other));
 #endif
-        /* Read back from it: one card read, two with layout rule D2. */
+        /* Read back from it: one card read, two with layout rule D2, four
+         * with D9 (the row key, D2, D1, D9). */
         CHECK(row_launch(boot,sizeof(boot),rule,false,0u,0u)==NATIVE_CACHE_READY);
-        CHECK(!io.builds && io.replays==1u && logged(line) && io.gmcache_stats==(rule?2u:1u));
+        CHECK(!io.builds && io.replays==1u && logged(line) &&
+            io.gmcache_stats==(rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?2u:rule?4u:1u));
         CHECK(stored_count()==1u);
         /* Virtual VMU On, another reader (no exit-rule record), K-UI's switch
          * off: refused as today, no row key asked, the flag not handed over. */
@@ -2636,9 +2655,15 @@ static void layout_rule_tests(void) {
     /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, commits 8 and 9): D3
      * and D4 as well, for a module that publishes bit 30. */
     const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,KUI_VMU_NATIVE_LAYOUT_RULE_D3,
-        KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+        KUI_VMU_NATIVE_LAYOUT_RULE_D4
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+        /* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.4): D9, for
+         * every reader, under its own key. */
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D9
+#endif
+        };
     static const char *const lines[]={"","Native reader: layout rule D2","Native reader: layout rule D1",
-        "Native reader: layout rule D3","Native reader: layout rule D4"};
+        "Native reader: layout rule D3","Native reader: layout rule D4","Native reader: layout rule D9"};
     for(unsigned r=0;r<sizeof(rules)/sizeof(rules[0]);r++) {
         const uint32_t rule=rules[r];
         const bool d3=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4;
@@ -2669,7 +2694,11 @@ static void layout_rule_tests(void) {
         CHECK(io.layout_seen && io.unaligned_seen==d3 && logged(line) && !logged("Native reader: data-word proof"));
         CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) &&
             !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
-        for(uint32_t other=1u;other<=KUI_VMU_NATIVE_LAYOUT_RULE_D4;other++)
+        /* No other rule's key and no plain or proof key names that file. So
+         * D9's record, under "layout rule D9 1", is under none of the keys a
+         * K-UI without KUI_NATIVE_ENTRY_ROOT asks (its lists are D2, D1, D3
+         * and D4): that K-UI reads none. */
+        for(uint32_t other=1u;other<=LAST_LAYOUT_RULE;other++)
             CHECK(other==rule || !stored_rule_at(boot,sizeof(boot),true,other));
         /* Read back under that key, replayed and admitted, with the line. */
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);

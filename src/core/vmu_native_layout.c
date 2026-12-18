@@ -503,6 +503,48 @@ static bool uniform_store_root(const uint8_t *p,size_t n,uint32_t base,size_t ca
     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
     return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false,true);
 }
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+/* Rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): the root is the whole
+ * entry of a function the image names once and calls once (called_once, as
+ * the tail and leaf roots). Eight instructions including the delay slot:
+ *   MOV.L R14,@-R15; MOV.L @(d,PC),R5; MOV.L @(d,PC),Rt (the upper wrapper);
+ *   STS.L PR,@-R15; MOV.L @(d,PC),R6; MOV #0,R4; JSR @Rt; MOV R15,R14.
+ * Rt is R0 to R3. The two pushes and the delay slot write only R15, R14 and
+ * memory below the stack, never R4, R5, R6 or Rt, so the call receives
+ * exactly the three literals and mode zero. A function entry has no earlier
+ * instruction to skip, and called_once leaves no second way in. Only its own
+ * final pass in layout_from_bound tries it. */
+static bool uniform_entry_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
+    uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
+    if(call<12u || call>n || n-call<4u || (u16(p+call)&0xf0ffu)!=0x400bu) return false;
+    unsigned t=(u16(p+call)>>8)&15u;
+    if(t>3u || u16(p+call-12u)!=0x2fe6u || u16(p+call-6u)!=0x4f22u ||
+       u16(p+call-2u)!=0xe400u || u16(p+call+2u)!=0x6ef3u ||
+       !literal(p,n,base,call-10u,5u,rx) || !target(p,n,base,call-8u,t,upper) ||
+       !literal(p,n,base,call-4u,6u,tx) || !called_once(p,n,base,base+(uint32_t)call-12u)) return false;
+    *rx_slot=((base+(uint32_t)call-6u)&~3u)+4u*(u16(p+call-10u)&255u);
+    *tx_slot=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
+    return true;
+}
+/* Rule D9's pass: every entry root from offset 12, counted as the other
+ * passes count theirs. Returns 0, 1 or 2 (more than one: refused). */
+static unsigned uniform_entry_roots(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
+    struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    unsigned found=0;
+    KUI_SCAN_FOR(size_t,s,12u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_entry_root(p,n,base,s,upper,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r->input_array=rx_at;*rx=raw_rx;r->index_array=tx_at;*tx=raw_tx;
+        r->initializer_call=base+(uint32_t)s;if(++found>1u) return found;
+    }
+    return found;
+}
+/* The raw buffers' alignment for a pass: 1 only for D3 and D4; rule D9's
+ * buffers stay 4-aligned, as every aligned pass's (spec 3.2). */
+static uint32_t raw_alignment(uint32_t unaligned) {
+    return (unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D4)?1u:4u;
+}
+#endif
 #endif
 /* A reviewed uniform entry is a pure tail thunk: its three literal loads
  * supply the upper wrapper, RX and TX; JMP samples R3 before the zero-mode
@@ -615,13 +657,24 @@ static bool uniform_from_bound(const void *image,size_t n,
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): its own pass only,
+     * counting roots as the other passes do (two roots refuse). */
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D9 &&
+       (found=uniform_entry_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
+#endif
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     /* Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "Why D3 is
      * safe"): the raw buffers may have any alignment. The initializer
      * rounds both up to 32 bytes, as the bases below do, and their spans
      * still allow the up to 31 bytes the rounding skips. */
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Only D3 and D4: rule D9's buffers stay 4-aligned (spec 3.2). */
+#define RAW_ALIGNMENT raw_alignment(unaligned)
+#else
 #define RAW_ALIGNMENT (unaligned?1u:4u)
+#endif
 #else
 #define RAW_ALIGNMENT 4u
 #endif
@@ -730,6 +783,16 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D4)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D4;
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Layout rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): the uniform
+     * root as a function's whole entry, 4-aligned buffers. Last, so every
+     * program with an earlier proof keeps it; under the D12 bit, for every
+     * reader the rules run for: K-UI only, no reader binding. */
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D9)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D9;
+#endif
 #endif
     if(variable_found==uniform_found) return false;
     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
