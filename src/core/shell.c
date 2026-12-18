@@ -829,9 +829,18 @@ static enum kui_shell_action list_vmu_collection(struct kui_shell *s,bool first)
     ++s->vmu_collection_generation;
     if(!s->vmu_collection_generation) ++s->vmu_collection_generation;
     s->vmu_collection_selected=0;s->vmu_collection_select_last=false;
-    unsigned total=first?0:s->vmu_collection.total;
-    memset(&s->vmu_collection,0,sizeof(s->vmu_collection));s->vmu_collection.total=total;
+    memset(&s->vmu_collection,0,sizeof(s->vmu_collection));
     return KUI_SHELL_VMU_COLLECTION_LIST;
+}
+/* Only a page turn carries the previous total to the worker. Opening the
+ * collection, Y and relisting after a change always ask for a fresh read. */
+static enum kui_shell_action turn_vmu_collection(struct kui_shell *s) {
+    unsigned total=s->vmu_collection.total;
+    bool last=s->vmu_collection_select_last;
+    enum kui_shell_action action=list_vmu_collection(s,false);
+    s->vmu_collection.total=total;
+    s->vmu_collection_select_last=last;
+    return action;
 }
 static void vmu_card_open(struct kui_shell *s,const struct kui_vmu_backup_entry *entry) {
     s->vmu_card=*entry;s->vmu_card_selected=entry->readable?KUI_SHELL_VMU_CARD_SAVES:KUI_SHELL_VMU_CARD_DETAILS;s->vmu_card_details=false;
@@ -4955,18 +4964,14 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         break;
     }
     case KUI_SHELL_VMU_COLLECTION:
-        if(vmu_scroll_rows(&s->vmu_collection_page,&s->vmu_collection_selected,&s->vmu_collection_select_last,
-                buttons,s->vmu_collection.count,s->vmu_collection.total)) {
-            bool last=s->vmu_collection_select_last;
-            enum kui_shell_action action=list_vmu_collection(s,false);
-            s->vmu_collection_select_last=last;return action;
-        }
         if(buttons&KUI_SHELL_Y) return list_vmu_collection(s,false);
+        if(vmu_scroll_rows(&s->vmu_collection_page,&s->vmu_collection_selected,&s->vmu_collection_select_last,
+                buttons,s->vmu_collection.count,s->vmu_collection.total)) return turn_vmu_collection(s);
         if(buttons&KUI_SHELL_START) {
             if(s->vmu_collection_page<UINT_MAX/KUI_VMU_ROWS &&
                (s->vmu_collection_page+1)*KUI_VMU_ROWS<s->vmu_collection.total) ++s->vmu_collection_page;
             else s->vmu_collection_page=0;
-            return list_vmu_collection(s,false);
+            return turn_vmu_collection(s);
         }
         if((buttons&(KUI_SHELL_A|KUI_SHELL_X)) && s->vmu_collection_selected<s->vmu_collection.count) {
             const struct kui_vmu_backup_entry *e=&s->vmu_collection.entries[s->vmu_collection_selected];

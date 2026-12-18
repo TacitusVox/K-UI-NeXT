@@ -392,6 +392,7 @@ static void vmu_catalog_scrolling(void) {
         assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && !*selected);
         *selected=7;
         assert(press(KUI_SHELL_DOWN,false)==action && *page==1 && !listing->count);
+        if(collection) assert(listing->total==10);
         assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
         if(collection) kui_shell_set_vmu_collection(&s,1,&catalog);
         else kui_shell_set_vmu_backups(&s,&catalog);
@@ -404,6 +405,7 @@ static void vmu_catalog_scrolling(void) {
         assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && *selected==1);
         assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && !*selected);
         assert(press(KUI_SHELL_UP,false)==action && !*page && *last && !listing->count);
+        if(collection) assert(listing->total==10);
         if(collection) kui_shell_set_vmu_collection(&s,s.vmu_collection_generation,&catalog);
         else kui_shell_set_vmu_backups(&s,&catalog);
         assert(*last && !listing->count);
@@ -412,6 +414,18 @@ static void vmu_catalog_scrolling(void) {
         else kui_shell_set_vmu_backups(&s,&catalog);
         assert(listing->count==8 && *selected==7 && !*last);
         assert(press(collection?KUI_SHELL_Y:KUI_SHELL_X,false)==action && !*selected && !*last && !listing->count);
+        if(collection) {
+            assert(!listing->total);
+            kui_shell_set_vmu_collection(&s,s.vmu_collection_generation,&catalog);
+            assert(press(KUI_SHELL_START,false)==action && *page==1 && listing->total==10);
+            catalog.page=1;
+            kui_shell_set_vmu_collection(&s,s.vmu_collection_generation,&catalog);
+            assert(press(KUI_SHELL_START,false)==action && !*page && listing->total==10);
+            catalog.page=0;
+            kui_shell_set_vmu_collection(&s,s.vmu_collection_generation,&catalog);
+            *selected=7;
+            assert(press(KUI_SHELL_Y|KUI_SHELL_DOWN,false)==action && !*page && !listing->total);
+        }
     }
     puts("PASS VMU catalogs scroll continuously with exact page/generation guards and no selectable rows while loading");
 }

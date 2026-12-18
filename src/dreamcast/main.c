@@ -256,6 +256,8 @@ static char vmu_import_path_pending[KUI_FILES_PATH_CAP],vmu_import_path_result[K
 static struct kui_vmu_backup_view vmu_collection_snapshot;
 static unsigned vmu_collection_generation,vmu_collection_page_pending;
 static unsigned vmu_collection_request_pending,vmu_collection_request_result;
+static unsigned vmu_collection_total_pending;
+static bool vmu_collection_clear_pending;
 static char vmu_name_path_pending[KUI_VMU_BACKUP_PATH_CAP],vmu_name_label_pending[49];
 static uint8_t vmu_name_identity_pending[16];
 static struct kui_vmu_game_info vmu_game_info_snapshot,disc_vmu_info_snapshot;
@@ -4356,11 +4358,62 @@ static bool games_seek_rows(bool jump,unsigned row,unsigned *offset,unsigned *se
     }
     return true;
 }
+
+/* Display metadata is private to a single visit. A direct-mapped window
+ * keeps six consecutive pages without retaining card images or a mount.
+ * Opening or changing a card still goes through the normal identity checks. */
+enum { VMU_COLLECTION_PAGES=6 };
+struct vmu_collection_pages {
+    struct kui_vmu_backup_view *slot[VMU_COLLECTION_PAGES];
+};
+static void vmu_collection_forget(struct vmu_collection_pages *pages) {
+    for(unsigned i=0;i<VMU_COLLECTION_PAGES;i++) if(pages->slot[i]) {
+        free(pages->slot[i]);pages->slot[i]=NULL;
+    }
+}
+static bool vmu_collection_blocked(void) {
+#if KUI_SCI2_RIPPER
+    return kui_sci2_storage_blocked();
+#else
+    return false;
+#endif
+}
+static void vmu_collection_browse(struct vmu_collection_pages *pages,unsigned page,unsigned total,
+                                  bool release_failed,struct kui_vmu_backup_view *out) {
+    if(release_failed || vmu_collection_blocked()) {
+        vmu_collection_forget(pages);
+        memset(out,0,sizeof(*out));out->page=page;
+        out->status.complete=true;out->status.errors=1;
+        snprintf(out->status.message,sizeof(out->status.message),"Storage unavailable. Virtual VMUs not read.");
+        return;
+    }
+    if(!total) vmu_collection_forget(pages);
+    struct kui_vmu_backup_view **slot=&pages->slot[page%VMU_COLLECTION_PAGES];
+    if(*slot && (*slot)->page==page && (*slot)->total==total && !kui_cancelled()) {
+        *out=**slot;
+        return;
+    }
+    kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    kui_vmu_collection_run(page,out,kui_log,kui_cancelled,app_progress);
+    /* The app publishes success only after release. Discard partial rows
+     * even when the catalog read succeeded but the final release failed. */
+    if(!out->status.complete || !out->status.passed || out->status.stopped ||
+       out->status.errors || vmu_collection_blocked() || kui_cancelled()) {
+        vmu_collection_forget(pages);
+        out->count=out->total=0;
+        return;
+    }
+    if(total && total!=out->total) vmu_collection_forget(pages);
+    if(out->total<=KUI_VMU_ROWS || out->page!=page || !out->count || out->count>KUI_VMU_ROWS) return;
+    if(!*slot) *slot=malloc(sizeof(**slot));
+    if(*slot) **slot=*out;
+}
 #endif
 static void *worker(void *unused) {
     (void)unused;
 #ifdef KUI_SD_RUNTIME
     struct kui_vmu_backup_index backup_index={0};
+    struct vmu_collection_pages collection_pages={0};
     kui_games_storage_hold(true);
 #endif
     for(;;) {
@@ -4374,6 +4427,8 @@ static void *worker(void *unused) {
         worker_active_action=action;
         bool clear_games_cache=games_cache_clear_pending;
         games_cache_clear_pending=false;
+        bool clear_collection=vmu_collection_clear_pending || cancel_requested;
+        vmu_collection_clear_pending=false;
         bool inspection_passed=false,inspection_read=false;
         /* An automatic history job uses the same sole worker and busy/cancel
          * contract as foreground jobs. Off never triggers a card lookup. */
@@ -4396,11 +4451,11 @@ static void *worker(void *unused) {
             !salvage_speed_probe_pending && salvage_diagnostic_pending==KUI_SALVAGE_DIAGNOSTIC_NONE;
         if(!kui_salvage_session_policy_action(action,ordinary_continue))salvage_session_forget();
         if(action && action!=31 && backup_index.rows) kui_vmu_backup_index_clear(&backup_index);
-        if(action && !games_session_action(action) && !kui_games_storage_release()) {
+        bool release_failed=action && !games_session_action(action) && !kui_games_storage_release();
 #if KUI_SCI2_STORAGE_GUI
-            if(action==KUI_SCI2_CHECK_JOB) kui_sci2_halt("Browser storage release failed");
+        if(release_failed && action==KUI_SCI2_CHECK_JOB) kui_sci2_halt("Browser storage release failed");
 #endif
-        }
+        if(clear_collection || (!action && vmu_collection_blocked())) vmu_collection_forget(&collection_pages);
         /* The worker exclusively owns cached discovery and artwork. */
         games_storage_observe();
         if(clear_games_cache) games_cache_invalidate();
@@ -4486,6 +4541,7 @@ static void *worker(void *unused) {
 #ifdef KUI_SD_RUNTIME
         /* Other operations may alter card content, reconnect storage or hand
          * all memory to a game. Only browsing and inspection retain the cache. */
+        if(action!=93) vmu_collection_forget(&collection_pages);
         if((action==23 && !music_paging_pending) || (action!=23 && action!=24))
             kui_music_player_forget_listing();
         if(games_action_invalidates(action)) games_cache_invalidate();
@@ -5503,9 +5559,16 @@ static void *worker(void *unused) {
             }
             if(action==93) {
                 struct kui_vmu_backup_view result;
-                active_app=action;kui_sd_set_params(KUI_STORAGE_AUTO,true);
-                kui_vmu_collection_run(vmu_collection_page_pending,&result,kui_log,kui_cancelled,app_progress);
-                mutex_lock(&lock);vmu_collection_snapshot=result;
+                active_app=action;
+                vmu_collection_browse(&collection_pages,vmu_collection_page_pending,vmu_collection_total_pending,
+                                      release_failed,&result);
+                mutex_lock(&lock);
+                if(cancel_requested && result.status.passed) {
+                    result.count=result.total=0;
+                    result.status.passed=false;result.status.stopped=true;
+                    snprintf(result.status.message,sizeof(result.status.message),"Virtual VMU listing stopped.");
+                }
+                vmu_collection_snapshot=result;
                 vmu_collection_request_result=vmu_collection_request_pending;++vmu_collection_generation;
                 mutex_unlock(&lock);
             }
@@ -5737,6 +5800,7 @@ static void *worker(void *unused) {
         /* Keep the UI from starting a handoff before a queued frame is saved. */
         if(screenshot_frame_pending)busy=true;
         worker_active_action=0u;
+        if(cancel_requested) vmu_collection_clear_pending=true;
         storage_test_running=false;
         salvage_defer_pending=false;
 #endif
@@ -7005,6 +7069,8 @@ int main(void) {
                 kui_menu_sound_play(pressed&CONT_A?KUI_MENU_SOUND_CONFIRM:KUI_MENU_SOUND_MOVE);
         }
         if(page_before_input!=shell.page) games_ui_changed=true;
+        if(page_before_input==KUI_SHELL_VMU_COLLECTION && shell.page!=page_before_input)
+            vmu_collection_clear_pending=true;
         games_layout_request_update(requested);
         if(startup_finished) {
             struct kui_games_selection last;
@@ -7241,6 +7307,7 @@ int main(void) {
             }
             if(action==93 || action==101) {
                 vmu_collection_page_pending=shell.vmu_collection_page;
+                vmu_collection_total_pending=shell.vmu_collection.total;
                 vmu_collection_request_pending=shell.vmu_collection_generation;
                 vmu_collection_snapshot=shell.vmu_collection;
                 vmu_collection_snapshot.status=(struct kui_app_status){0};
