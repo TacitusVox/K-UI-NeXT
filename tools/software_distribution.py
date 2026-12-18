@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Package the same managed software for the Dreamcast updater and a physical SD card."""
 import argparse
-import gzip
 import hashlib
 from io import BytesIO
 import json
@@ -10,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from typing import NamedTuple
 import zipfile
 
 from channel_feed import COMMIT
@@ -17,10 +17,24 @@ from make_update import make_update
 from update_package import ENGINE_CURRENT, RAW_SOFTWARE, SELF_KUI, current_consumer_check, verify
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOT_FILE = ROOT / "resources/boot-disc/v3-0e4ab5a.cdi.gz"
-BOOT_PATH = "boot-cd/kui-bootloader-v3.cdi"
-BOOT_BYTES = 156085481
-BOOT_SHA = "9cc3b808fef4a2bdc7f8c446d3a21ab34ce9ed127a12014ef25b89eddb5a1b0a"
+
+
+class BootDisc(NamedTuple):
+    path: str
+    build: str
+    size: int
+    sha256: str
+    tools_sha256: str
+
+
+# Preserve exact verification of historical V3 candidates. New installations
+# pair the console-tested V4 disc with the same program in KUI/tools.kui.
+V3 = BootDisc("boot-cd/kui-bootloader-v3.cdi", "0e4ab5a", 156085481,
+              "9cc3b808fef4a2bdc7f8c446d3a21ab34ce9ed127a12014ef25b89eddb5a1b0a",
+              "876aae6a75b3a11cbbc2e23a2f3b7d2080f4d934636f72bf06b7f4a990246e0f")
+V4 = BootDisc("boot-cd/kui-bootloader-v4.cdi", "f846ecf18e03", 158152841,
+              "dc4d5bacb121c173db6cdf41045831bc98fb57572cbd86190ab1a91538c1277a",
+              "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e")
 VGA_GUIDES = ("docs/automatic-vga.md", "docs/vga-prescriptions.md",
               "docs/evidence/automatic-vga/boot-admission.md",
               "docs/evidence/automatic-vga/expanded/community-index.md",
@@ -77,13 +91,32 @@ def require_software(report, revision):
     return members
 
 
-def install_guide(label, revision, *, vga=False):
+def rebuild_v4(tools, target):
+    """Reuse the checked MIL-CD template without storing a second disc image."""
+    import rebuild_boot_v3
+    import runtime_package
+    data = tools.read_bytes()
+    if hashlib.sha256(data).hexdigest() != V4.tools_sha256 or runtime_package.verify(data)["build"] != V4.build:
+        raise ValueError("V4 Card tools differ from the approved bootstrap")
+    track, stage1, _ = rebuild_boot_v3.template()
+    result = rebuild_boot_v3.build(track, stage1, data[64:], target)
+    if (result["cdi_bytes"], result["cdi_sha256"]) != (V4.size, V4.sha256):
+        raise ValueError("Rebuilt V4 disc differs from the tested image")
+
+
+def install_guide(label, revision, disc, *, vga=False):
+    burn = f"For a new disc, burn {disc.path} as a disc image."
+    if disc == V4:
+        burn = ("Existing V3 discs still work. The optional V4 disc adds SCI2 startup.\n"
+                f"{burn}\n"
+                "Choose Card tools to run KUI/tools.kui from the physical card.\n"
+                "Installing a KUP leaves that file and the CD unchanged.")
     guide = f"""# {label}
 
 For an SD card installation, power down and merge the supplied KUI folder into
 the card root. Replace the supplied files. Keep your games, virtual memory cards,
 and preferences. Cold boot with your working independent K-UI boot disc.
-For a new disc, burn boot-cd/kui-bootloader-v3.cdi as a disc image.
+{burn}
 
 For a console with the current software updater, install the separate full
 testing KUP in Settings → Updates, then choose Restart K-UI to use its bank.
@@ -101,12 +134,12 @@ individual component builds are in build.json.
     return guide
 
 
-def record(label, revision, report):
+def record(label, revision, report, disc):
     return {"label": label, "commit": revision, "source": "https://github.com/TacitusVox/K-UI-NeXT/tree/" + revision,
             "updater": {"channel": report["channel"], "full": report["full"], "build": report["build"],
                         "manifest_sha256": report["manifest_sha256"]},
             "software": report["members"],
-            "boot_disc": {"build": "0e4ab5a", "bytes": BOOT_BYTES, "sha256": BOOT_SHA}}
+            "boot_disc": {"build": disc.build, "bytes": disc.size, "sha256": disc.sha256}}
 
 
 def put(archive, name, stream):
@@ -122,6 +155,10 @@ def put(archive, name, stream):
 def verify_distribution(package_path, sd_zip_path, *, revision):
     report = verify(package_path)
     members = require_software(report, revision)
+    tools_sha = members.get("tools.kui", {}).get("sha256")
+    disc = next((d for d in (V4, V3) if d.tools_sha256 == tools_sha), None)
+    if disc is None:
+        raise ValueError("Missing or unapproved Card tools")
     current_consumer_check(package_path)
     notices = auxiliary_files()
     vga = vga_files(revision)
@@ -129,7 +166,7 @@ def verify_distribution(package_path, sd_zip_path, *, revision):
     owned["KUI/boot.kui"] = owned["KUI/runtime.kui"]
     expected = dict(owned)
     expected.update({name: (len(data), hashlib.sha256(data).hexdigest()) for name, data in vga.items()})
-    expected[BOOT_PATH] = BOOT_BYTES, BOOT_SHA
+    expected[disc.path] = disc.size, disc.sha256
     expected.update({name: (path.stat().st_size, digest(path)) for name, path in notices.items()})
     with zipfile.ZipFile(sd_zip_path) as archive:
         names = archive.namelist()
@@ -147,8 +184,8 @@ def verify_distribution(package_path, sd_zip_path, *, revision):
         actual = json.loads(archive.read("build.json"))
         label = actual["label"]
         if not isinstance(label, str) or not label.isprintable() or not 1 <= len(label) <= 120 or \
-                actual != record(label, revision, report) or \
-                archive.read("START-HERE.md") != install_guide(label, revision, vga=bool(vga)).encode():
+                actual != record(label, revision, report, disc) or \
+                archive.read("START-HERE.md") != install_guide(label, revision, disc, vga=bool(vga)).encode():
             raise ValueError("SD ZIP metadata differs from the checked KUP")
     return report
 
@@ -167,6 +204,11 @@ def write_distribution(stage, package_path, sd_zip_path, *, revision, label, boo
         kup, sd_zip = Path(work) / "software.kup", Path(work) / "sd.zip"
         report = make_update(stage, kup, full=True, channel="testing")
         members = require_software(report, revision)
+        if members.get("tools.kui", {}).get("sha256") != V4.tools_sha256:
+            raise ValueError("New distributions require the approved V4 Card tools")
+        if boot_cdi is None:
+            boot_cdi = Path(work) / "boot.cdi"
+            rebuild_v4(stage / "tools.kui", boot_cdi)
         sources = {"KUI/" + name: stage / name for name in members}
         sources["KUI/boot.kui"] = stage / "runtime.kui"
         sources.update(auxiliary_files())
@@ -177,10 +219,10 @@ def write_distribution(stage, package_path, sd_zip_path, *, revision, label, boo
                     put(archive, name, stream)
             for name, data in sorted(vga.items()):
                 put(archive, name, BytesIO(data))
-            with (Path(boot_cdi).open("rb") if boot_cdi else gzip.open(BOOT_FILE)) as stream:
-                put(archive, BOOT_PATH, stream)
-            put(archive, "START-HERE.md", BytesIO(install_guide(label, revision, vga=bool(vga)).encode()))
-            put(archive, "build.json", BytesIO((json.dumps(record(label, revision, report), indent=2) + "\n").encode()))
+            with Path(boot_cdi).open("rb") as stream:
+                put(archive, V4.path, stream)
+            put(archive, "START-HERE.md", BytesIO(install_guide(label, revision, V4, vga=bool(vga)).encode()))
+            put(archive, "build.json", BytesIO((json.dumps(record(label, revision, report, V4), indent=2) + "\n").encode()))
         verify_distribution(kup, sd_zip, revision=revision)
         kup.replace(package_path)
         sd_zip.replace(sd_zip_path)

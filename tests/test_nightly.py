@@ -342,8 +342,10 @@ class NightlyTests(unittest.TestCase):
     def distribution(self):
         name = "apps/games/retail-boot.kui"
         data = nightly.envelope(b"reader00", 8, "abcdef012345")
+        self.card_tools = (ROOT / "resources/distribution/tools.kui").read_bytes()
         model = {"schema": 1, "reader_inputs_sha256": "a" * 64,
-                 "files": {name: hashlib.sha256(data).hexdigest()}}
+                 "files": {name: hashlib.sha256(data).hexdigest(),
+                           "tools.kui": hashlib.sha256(self.card_tools).hexdigest()}}
         self.commit("config/distribution.json", json.dumps(model))
         self.commit(nightly.RECIPE, json.dumps({"distribution": "config/distribution.json"}))
         return name, data
@@ -354,6 +356,7 @@ class NightlyTests(unittest.TestCase):
         target = stage / name
         target.parent.mkdir(parents=True)
         target.write_bytes(data)
+        (stage / "tools.kui").write_bytes(self.card_tools)
         payload = update_package.CAPABILITY + update_package.ENGINE + update_package.HANDOFF_HEADER + bytes(176)
         (stage / "runtime.kui").write_bytes(nightly.envelope(payload, len(payload), self.revision[:12]))
         package = self.root / nightly.ASSET
@@ -368,6 +371,15 @@ class NightlyTests(unittest.TestCase):
         self.prepare_recipe(gui=True)
         with self.assertRaisesRegex(ValueError, "complete reviewed distribution"):
             nightly.package(self.root / nightly.ASSET)
+
+    def test_disc_and_card_tools_inputs_trigger_a_distribution_build(self):
+        self.distribution()
+        for path in ("resources/distribution/tools.kui", "resources/boot-disc/v3-0e4ab5a.cdi.gz",
+                     "tools/rebuild_boot_v3.py", "tools/software_distribution.py"):
+            with self.subTest(path=path):
+                previous = nightly.fingerprint()
+                self.commit(path, "changed")
+                self.assertNotEqual(previous, nightly.fingerprint())
 
     def test_complete_nightly_detects_reader_sources_and_verifies_inventory(self):
         asset = self.distribution_assets()
@@ -391,7 +403,7 @@ class NightlyTests(unittest.TestCase):
         self.assertEqual(nightly.manifest(asset, revision), body)
         self.assertTrue(update_package.verify(asset)["full"])
         self.assertEqual({m["build"] for m in update_package.verify(asset)["members"]},
-                         {"abcdef012345", revision[:12]})
+                         {"abcdef012345", revision[:12], "f846ecf18e03"})
         # A partial package with the identical members cannot qualify.
         nightly.make_update(self.root / "KUI", asset, channel="testing")
         with self.assertRaisesRegex(ValueError, "inventory"):
@@ -411,6 +423,7 @@ class NightlyTests(unittest.TestCase):
         stage = self.root / "factory"
         (stage / name).parent.mkdir(parents=True)
         (stage / name).write_bytes(data)
+        (stage / "tools.kui").write_bytes(self.card_tools)
         (stage / "redump.db").write_text("first catalog")
         payload = update_package.CAPABILITY + update_package.ENGINE + update_package.HANDOFF_HEADER + bytes(176)
         def gui(revision):
@@ -437,6 +450,7 @@ class NightlyTests(unittest.TestCase):
             path = stage / name
             path.parent.mkdir(parents=True)
             path.write_bytes(data)
+            (stage / "tools.kui").write_bytes(self.card_tools)
 
         def build_gui(revision, stage):
             payload = update_package.CAPABILITY + update_package.ENGINE + update_package.HANDOFF_HEADER + bytes(176)

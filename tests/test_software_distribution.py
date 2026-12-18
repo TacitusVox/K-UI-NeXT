@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-import gzip
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -14,6 +14,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from runtime_package import envelope
 import software_distribution as distribution
 from update_package import CAPABILITY, ENGINE, HANDOFF_HEADER
+
+
+class AcceptedBootDiscTests(unittest.TestCase):
+    def test_reconstructs_console_tested_disc_from_pinned_tools(self):
+        tools = distribution.ROOT / "resources/distribution/tools.kui"
+        pin = json.loads((distribution.ROOT / "config/distribution.json").read_text())["files"]["tools.kui"]
+        self.assertEqual(distribution.digest(tools), pin)
+        with tempfile.TemporaryDirectory() as temporary:
+            cdi = Path(temporary) / "boot.cdi"
+            distribution.rebuild_v4(tools, cdi)
+            self.assertEqual(cdi.stat().st_size, 158152841)
+            self.assertEqual(distribution.digest(cdi),
+                             "dc4d5bacb121c173db6cdf41045831bc98fb57572cbd86190ab1a91538c1277a")
 
 
 class SoftwareDistributionTests(unittest.TestCase):
@@ -29,24 +42,32 @@ class SoftwareDistributionTests(unittest.TestCase):
         gui = CAPABILITY + ENGINE + HANDOFF_HEADER + bytes(180)
         (self.stage / "runtime.kui").write_bytes(envelope(gui, len(gui), self.revision[:12]))
         (readers / "reader.kui").write_bytes(envelope(bytes(16), 16, "222222222222"))
-        boot = work / "disc.cdi.gz"
-        boot.write_bytes(gzip.compress(b"boot disc"))
+        self.tools = self.stage / "tools.kui"
+        self.tools.write_bytes((distribution.ROOT / "resources/distribution/tools.kui").read_bytes())
+        self.boot = work / "disc.cdi"
+        self.boot.write_bytes(b"boot disc")
         self.addCleanup(patch.stopall)
-        patch.multiple(distribution, BOOT_FILE=boot, BOOT_BYTES=9,
-                       BOOT_SHA=hashlib.sha256(b"boot disc").hexdigest()).start()
+        patch.object(distribution, "V4", distribution.V4._replace(
+            size=9, sha256=distribution.digest(self.boot))).start()
         self.package, self.sd = work / "full.kup", work / "sd.zip"
 
     def produce(self):
         return distribution.write_distribution(self.stage, self.package, self.sd,
-                                               revision=self.revision, label="RC fixture")
+                                               revision=self.revision, label="RC fixture", boot_cdi=self.boot)
 
     def test_pair_is_reproducible_and_preserves_independent_reader_builds(self):
         report = self.produce()
         self.assertTrue(report["full"])
         self.assertEqual(report["consumer"]["engine_minimum"], 3)
-        self.assertEqual([r["build"] for r in report["members"]], [self.revision[:12], "222222222222"])
+        self.assertEqual([r["build"] for r in report["members"]],
+                         [self.revision[:12], "222222222222", "f846ecf18e03"])
         with zipfile.ZipFile(self.sd) as z:
             self.assertEqual(z.read("KUI/boot.kui"), z.read("KUI/runtime.kui"))
+            self.assertEqual(z.read("KUI/tools.kui"), self.tools.read_bytes())
+            self.assertEqual(z.read("boot-cd/kui-bootloader-v4.cdi"), self.boot.read_bytes())
+            self.assertNotIn(distribution.V3.path, z.namelist())
+            self.assertEqual(json.loads(z.read("build.json"))["boot_disc"]["build"], "f846ecf18e03")
+            self.assertIn(b"Existing V3 discs still work", z.read("START-HERE.md"))
             for name, expected in distribution.vga_files(self.revision).items():
                 self.assertEqual(z.read(name), expected)
         first = distribution.digest(self.sd)
@@ -116,6 +137,16 @@ class SoftwareDistributionTests(unittest.TestCase):
                                             revision=self.revision, label="RC fixture", boot_cdi=wrong)
         self.assertFalse(self.sd.exists())
         self.assertFalse(self.package.exists())
+
+    def test_no_silent_downgrade_on_missing_or_mismatched_tools(self):
+        self.tools.unlink()
+        for replacement in (None, envelope(bytes(16), 16, distribution.V4.build)):
+            if replacement:
+                self.tools.write_bytes(replacement)
+            with self.assertRaisesRegex(ValueError, "approved V4 Card tools"):
+                self.produce()
+            self.assertFalse(self.sd.exists())
+            self.assertFalse(self.package.exists())
 
 
 if __name__ == "__main__":
