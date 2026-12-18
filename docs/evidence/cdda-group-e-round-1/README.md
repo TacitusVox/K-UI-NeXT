@@ -206,7 +206,10 @@ contained).
 - The exit-rules runner's states before marks, on commit 2. Commit 2
   changes only code under `KUI_NATIVE_ENTRY_ROOT` and a test, and check 2
   shows the preprocessing is equal without it [inference].
-- No delivery record or ZIP was written.
+- No delivery record or ZIP was written at the build. They followed on
+  18 December: [the delivery record](../../cdda-group-e-round-1-delivery.md);
+  the packager `package.py`, its `package-*` copies and
+  `outputs/package*.txt` are in this folder.
 
 ## Scripts
 
