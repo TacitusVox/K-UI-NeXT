@@ -1,26 +1,32 @@
 # K-UI work and release requirements
 
-The owner explicitly rejects the early-artwork workaround: it hid the added
-boot delay rather than restoring the original splash/chime sequence. Undo that
-workaround and the synchronous version-selection insertion on ordinary CD/root
-startup. Match the v2.0.0 direct startup lifecycle without moving that same work
-behind the splash. Explicit checked RAM restart handoffs retain their bank
-adoption/validation. Cold CD boot now runs the physical ROOT files directly;
-saved bank activation is not part of that original boot path. Preserve every
-Games component and deliver both physical GUI aliases. No menu/bootloader
-redesign or additional updater implementation changes are authorized.
+## Scope of each task
 
-This integration is strictly limited to the Games loading paths: readers,
-game bootstrap, virtual VMU, read-ahead, game compatibility and their build,
-delivery and verification. The owner explicitly excluded startup/splash,
-menus, branding and updater work. Keep those implementations unchanged.
-One exception, authorized by the owner on 29 November 2026
-(`docs/cdda-normal-use-plan.md`, Decisions): the Games options may let CD
-music On go with Background loading New, select the separate CD music
-reader there, and show the reason where it cannot. Diagnostics may carry a
-line for it. The CD music reader stays manual-copy only, with no updater
-catalog entry, until the owner says otherwise. Every other menu, startup,
-branding and updater change stays excluded.
+Use the owner's current request to determine the scope of a change. The
+startup and Games restrictions below belonged to separate integrations.
+They do not prohibit later work the owner specifically requests in a menu,
+startup, branding, or the updater. Preserve unrelated behavior and follow
+the component acceptance and delivery requirements below.
+
+- **Startup.** Keep the v2.0.0 direct startup sequence and splash and chime
+  timing. The early-artwork workaround hid a delay. Keep synchronous
+  version selection off ordinary CD startup, including work moved behind
+  the splash. Cold CD boot uses the
+  physical root files. Explicit checked RAM restarts retain bank adoption
+  and validation. Preserve every Games component and both physical GUI
+  aliases. A startup task alone does not authorize menu or bootloader
+  redesigns or additional updater changes.
+- **Games integration.** Scope reader work to game loading, bootstrap,
+  virtual VMU, read-ahead, compatibility, build, delivery and verification.
+  Leave menus, startup, branding and the updater alone during that work
+  unless separately requested. The owner authorized Background loading
+  New with CD music On, the separate CD music reader, explanations for
+  unavailable combinations and diagnostics on 29 November 2026. See
+  `docs/cdda-normal-use-plan.md`. That reader remains manual-copy only
+  with no updater catalog entry until the owner says otherwise.
+
+## Reader integration and acceptance
+
 Apply performance mechanisms to every applicable launch family by default;
 never require another title-specific performance opt-in. Identify the actual
 final reader, not only the GUI build, before interpreting a console result.
@@ -132,11 +138,12 @@ not establish that a real linked module is discoverable. Attribute launch delay
 to its measured phase: a detached-stage improvement cannot establish a fix for
 time spent in GUI preparation before the bootstrap appears.
 
-## Current Main updater delivery
+## Updater baseline
 
-The updater production sources match Main2b4b8c673b7c (engine3), checked2026-11-05. Reader and
-gameplay changes require their own explicit scope; updater integration must not
-replace them or change accepted worker geometry.
+The engine 3 source comparison against Main `2b4b8c673b7c` was made on
+5 November 2026. Treat it as a historical record. Check current Main for
+the production updater. Reader and gameplay changes require their own
+explicit scope. Updater integration must preserve accepted worker geometry.
 
 ## Required delivery path
 
