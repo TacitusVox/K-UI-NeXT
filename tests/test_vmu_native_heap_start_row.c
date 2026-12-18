@@ -20,7 +20,10 @@
  * and the prefix's digest is exact for any prefix length (zero-tail files
  * whose prefix is any 32-byte multiple, on either side of a 64-byte block and
  * of a 64 KiB mark, and the resumed digest itself for every length in
- * windows around those marks). */
+ * windows around those marks). With the entry root (KUI_NATIVE_ENTRY_ROOT,
+ * docs/cdda-group-e-round-1-spec.md 3.3) Re-Volt's three zero-tail rows hold
+ * the spec's values and each passes lines 1 to 8 and the extent on an
+ * authored file of its shape. */
 #include "../src/core/vmu_native_heap.c"
 #include <assert.h>
 #include <stdio.h>
@@ -38,6 +41,11 @@ enum {LATE_ROWS=2u,LATE_TAILS=0u};
 #endif
 #else
 enum {LATE_ROWS=0u,LATE_TAILS=0u};
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+enum {ENTRY_ROWS=3u};
+#else
+enum {ENTRY_ROWS=0u};
 #endif
 static unsigned checks;
 #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
@@ -176,7 +184,8 @@ static void zero_tail_extent(void) {
     }
     kui_sha256_prefix_free(&marks);
 #endif
-    /* The table: four zero-tail rows, each tail 131,044 bytes and its pool
+    /* The table: four zero-tail rows (and Re-Volt's three with the entry
+     * root), each tail 131,044 bytes and its pool
      * 32-byte aligned; every other row whole 0. */
     unsigned tails=0u;
     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++) {
@@ -184,7 +193,7 @@ static void zero_tail_extent(void) {
         ++tails;
         CHECK(start_rows[i].whole-start_rows[i].bytes==131044u && !(start_rows[i].begin&31u));
     }
-    CHECK(tails==4u+LATE_TAILS);
+    CHECK(tails==4u+LATE_TAILS+ENTRY_ROWS);
     puts("Start-up pool row: the zero-tail extent takes the authored file and refuses each named change");
 }
 #if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
@@ -319,6 +328,79 @@ static void late_rows(void) {
     }
     printf("Start-up pool row: the late table's %u start rows hold the spec's values; F1 Racing Championship has "
         "none; %u originals\n",LATE_ROWS,originals);
+}
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+/* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.3): Re-Volt's three
+ * zero-tail rows hold the spec's values, and each passes the eight lines and
+ * the extent on an authored file of its shape: the row's whole size, loaded
+ * at 0x8c010000; the authored allocator at 0x800 (the program above, its own
+ * start-up call and slot word removed); the slot's word in the literal pool
+ * after the row's call; at the row's load MOV.L @(disp,PC),R1 of the slot, at
+ * its call (8 bytes on) JSR @R1; the prefix ending where the row's pool
+ * begins; and a tail of the row's zeros ending in the stack's marker, which
+ * MOV.L @(disp,PC),R15 loads. Only the prefix digest is the authored file's. */
+static const struct {uint32_t bytes,load,call,begin,pool_bytes,whole;const char *sha256,*name;} entry_values[3]={
+    {2809024u,UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bdcc0),UINT32_C(0x00d42340),2940068u,
+     "353d70be96a54bac7d27de0e8cf4a3249604f8b9608754999ede5be89584e679","962"},
+    {2809440u,UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bde60),UINT32_C(0x00d421a0),2940484u,
+     "f64ae148d8ed2d507d5ced9fced7b4017f40da924d2d57c309d8af4fc7fc9e94","963"},
+    {2806112u,UINT32_C(0x8c0785d8),UINT32_C(0x8c0785e0),UINT32_C(0x8c2bd160),UINT32_C(0x00d42ea0),2937156u,
+     "cd3cee4b22383c218dffad0afdabdb03a8f46403ff4f62ce01a453964b0d6a21","964"}};
+static void file_put16(uint8_t *f,size_t at,uint16_t v) {f[at]=(uint8_t)v;f[at+1]=(uint8_t)(v>>8);}
+static void file_put32(uint8_t *f,size_t at,uint32_t v) {file_put16(f,at,(uint16_t)v);file_put16(f,at+2u,(uint16_t)(v>>16));}
+static unsigned hex_nibble(char c) {return c<='9'?(unsigned)(c-'0'):(unsigned)(c-'a'+10);}
+static void entry_rows(void) {
+    unsigned passed=0u;
+    for(unsigned i=0;i<3u;i++) {
+        uint8_t sha[32];
+        for(unsigned b=0;b<32u;b++)sha[b]=(uint8_t)(hex_nibble(entry_values[i].sha256[2u*b])<<4|hex_nibble(entry_values[i].sha256[2u*b+1u]));
+        const struct start_row *row=start_row_for(sha,entry_values[i].bytes);
+        CHECK(row && row->load==entry_values[i].load && row->call==entry_values[i].call &&
+            row->begin==entry_values[i].begin && row->pool_bytes==entry_values[i].pool_bytes &&
+            row->whole==entry_values[i].whole);
+        /* The shape: the plain form 8 bytes apart, the prefix ending at the
+         * 32-aligned pool, the pool ending at main RAM's end, the tail 131,044. */
+        CHECK(row->call-row->load==8u && base+row->bytes==row->begin && !(row->begin&31u) &&
+            row->begin+row->pool_bytes==UINT32_C(0x8d000000) && row->whole-row->bytes==131044u);
+        const size_t whole=row->whole,prefix=row->bytes,at=row->load-base,call=row->call-base;
+        uint8_t *file=calloc(whole,1u);CHECK(file!=NULL);
+        (void)program();memcpy(file,image,sizeof(image));
+        memset(file+0x404u,0,6u);memset(file+0x700u,0,4u);
+        const size_t slot=(call+4u+3u)&~(size_t)3u;
+        file_put16(file,at,(uint16_t)(0xd100u|(slot-((at+4u)&~(size_t)3u))/4u));
+        for(size_t k=at+2u;k<call;k+=2u)file_put16(file,k,0x0009u);
+        file_put16(file,call,0x410bu);file_put16(file,call+2u,0x0009u);
+        file_put32(file,slot,0x8c010800u);
+        file_put32(file,whole-4u,UINT32_C(0xdeaddead));
+        file_put32(file,ZT_WORD,base+(uint32_t)whole-4u);
+        file_put16(file,ZT_LOAD,(uint16_t)(0xdf00u|(ZT_WORD-((ZT_LOAD+4u)&~3u))/4u));
+        struct start_row authored_row=*row;
+        {struct kui_sha256 s;kui_sha256_init(&s);kui_sha256_update(&s,file,prefix);kui_sha256_digest(&s,authored_row.sha256);}
+        /* The extent: the authored row passes; the table's row (another
+         * digest), a changed prefix byte and a tail byte refuse. */
+        CHECK(row_extent(&authored_row,file,whole,base));
+        CHECK(!row_extent(row,file,whole,base));
+        file[0x10u]^=1u;CHECK(!row_extent(&authored_row,file,whole,base));file[0x10u]^=1u;
+        file[prefix+0x40u]=1u;CHECK(!row_extent(&authored_row,file,whole,base));file[prefix+0x40u]=0u;
+        /* The eight lines on the prefix: the row's record exactly. */
+        struct kui_vmu_native_heap h;
+        CHECK(kui_vmu_native_heap_discover(file,prefix,base,&h)==KUI_VMU_NATIVE_HEAP_FOUND);
+        CHECK(h.initializer_slot==base+(uint32_t)slot && h.initializer_target==0x8c010800u);
+        struct kui_vmu_native_heap_call ordinary,given;
+        CHECK(call_discover(file,prefix,&h,&ordinary REVIEWED_SKIP(0u))==0);
+        CHECK(start_row_call(file,prefix,&h,&authored_row,&given));
+        CHECK(given.load==row->load && given.call==row->call && given.return_pr==row->call+4u &&
+            given.entry_begin==row->begin && given.entry_bytes==row->pool_bytes);
+        /* The public entry takes only a listed digest. */
+        CHECK(!kui_vmu_native_heap_start_row(file,prefix,authored_row.sha256,&h,&given));
+        /* Line 6: JSR through another register refuses. */
+        file_put16(file,call,0x420bu);CHECK(!start_row_call(file,prefix,&h,&authored_row,&given));
+        file_put16(file,call,0x410bu);CHECK(start_row_call(file,prefix,&h,&authored_row,&given));
+        free(file);++passed;
+    }
+    printf("Start-up pool row: Re-Volt's %u zero-tail rows hold the spec's values; each passed lines 1 to 8 and the "
+        "extent on an authored file of its shape\n",passed);
 }
 #endif
 int main(void) {
@@ -481,7 +563,7 @@ int main(void) {
     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
      * zero tail, its four rows after them. */
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+LATE_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+LATE_ROWS+ENTRY_ROWS);
 #else
     CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+LATE_ROWS);
 #endif
@@ -505,6 +587,9 @@ int main(void) {
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     late_rows();
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    entry_rows();
 #endif
     printf("Start-up pool row: %u checks passed; the authored row gives its record, each of the eight lines refuses, "
         "the listed-image test takes exactly the listed size and hash\n",checks);
