@@ -11,7 +11,7 @@
 # changes nothing). Four processes per tree. Writes OUT/step0-NAME.jsonl and a log per tree.
 # usage: B2_CORPUS=... step0.sh OUT NAME=TREE...
 set -e
-H=/home/user/K-UI-NeXT/docs/evidence/cdda-group-e-round-1; R=/home/user/K-UI-NeXT; EV=$R/docs/evidence
+H=$(cd "$(dirname "$0")/../cdda-group-e-round-1" && pwd); R=$(git -C "$H" rev-parse --show-toplevel); EV=$R/docs/evidence
 O=$(readlink -f "$1"); shift
 MODULE=${MODULE_OVERRIDE:?}
 K=$EV/kui-launch-prep-speed
