@@ -58,7 +58,8 @@ bool kui_media_original_path(const struct kui_games_entry *entry, enum kui_media
     char out[KUI_GAMES_FILE_CAP]);
 enum kui_media_phase { KUI_MEDIA_RECEIVE, KUI_MEDIA_CONVERTING, KUI_MEDIA_MANUAL_PAGE, KUI_MEDIA_COVER_SCALING,
     KUI_MEDIA_MANUAL_RETRY, KUI_MEDIA_MANUAL_PDF, KUI_MEDIA_MANUAL_COPY,
-    KUI_MEDIA_PAGE_CONNECT, KUI_MEDIA_PAGE_WAIT, KUI_MEDIA_PAGE_RECEIVE, KUI_MEDIA_MANUAL_RESUME };
+    KUI_MEDIA_PAGE_CONNECT, KUI_MEDIA_PAGE_WAIT, KUI_MEDIA_PAGE_RECEIVE, KUI_MEDIA_MANUAL_RESUME,
+    KUI_MEDIA_SEARCH_CARD, KUI_MEDIA_REUSE };
 /* Receive reports transfer bytes, manual-page reports the one-based page/count.
  * PAGE_* reports elapsed seconds for this attempt without changing the byte bar. */
 typedef void (*kui_media_progress_fn)(void *ctx, enum kui_media_phase phase, uint32_t done, uint32_t total);
@@ -82,7 +83,16 @@ struct kui_manual_batch {
 };
 typedef void (*kui_media_attempt_fn)(void *,const char *,unsigned,
     const struct kui_http_page_stats *,enum kui_http_result);
+/* Only the scan worker owns these path hints. Drop on remount or exit.
+ * No asset bytes or open files are kept here. */
+struct kui_media_history {
+    struct kui_prior_download *items;
+    unsigned used,capacity;
+    bool loaded;
+};
 struct kui_media_game {
+    struct kui_media_history *history;
+    bool reused;
     kui_media_attempt_fn attempt; /* Optional. Uses the progress context. */
     struct kui_manual_batch *manual_batch;
     const struct kui_games_entry *entry;

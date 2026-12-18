@@ -2,6 +2,8 @@
 #include "kui/media_download.h"
 #include "kui/media_container.h"
 #include "kui/artwork_validators.h"
+#include "kui/artwork_cleanup.h"
+#include "kui/games_covers.h"
 #include "kui/internet_cover.h"
 #include "kui/internet_extra.h"
 #include "kui/hash.h"
@@ -1072,6 +1074,165 @@ static enum kui_media_result cover_transfer(struct kui_media_game *game,struct t
     return result;
 }
 
+/* One transient list of path keys from previous download records. Look
+ * only on a genuine miss, after the fast path and live release lookup.
+ * A changed filename, rip number or device prefix is immaterial here.
+ * Never identify a game by its filename, title or product code alone. */
+struct kui_prior_download {
+    uint8_t release[16];
+    char key[33];
+};
+
+static bool release_key(const char *title,const char *product,const char *version,
+                        const char *region,uint8_t out[16]) {
+    if(!*product || !*title || !*version || !*region || strchr(title,'?')) return false;
+    struct kui_sha256 hash;
+    uint8_t digest[32];
+    kui_sha256_init(&hash);
+    kui_sha256_update(&hash,product,strlen(product)+1);
+    kui_sha256_update(&hash,version,strlen(version)+1);
+    kui_sha256_update(&hash,region,strlen(region)+1);
+    kui_sha256_update(&hash,title,strlen(title)+1);
+    kui_sha256_digest(&hash,digest);
+    memcpy(out,digest,16);
+    return true;
+}
+
+static void remember_key(struct kui_media_history *h,const uint8_t release[16],const char key[33]) {
+    if(h->used==h->capacity) {
+        unsigned cap=h->capacity?2*h->capacity:32u;
+        if(cap>KUI_GAMES_SCAN_MAX) cap=KUI_GAMES_SCAN_MAX;
+        if(cap==h->capacity) return;
+        struct kui_prior_download *p=realloc(h->items,cap*sizeof(*p));
+        if(!p) return; /* Optional hint. Leave normal lookup available. */
+        h->items=p;
+        h->capacity=cap;
+    }
+    struct kui_prior_download *p=&h->items[h->used++];
+    memcpy(p->release,release,16);
+    memcpy(p->key,key,33);
+}
+
+static void remember_download(void *ctx,const struct kui_cover_record *r,const char key[33]) {
+    uint8_t release[16];
+    if(release_key(r->title,r->product,r->version,r->region,release))
+        remember_key(ctx,release,key);
+}
+
+/* An earlier selector can be gone, so consult the original checked
+ * header. Never widen multi-disc sharing or fall back across regions. */
+static bool prior_eligible(const struct kui_media_game *game,const struct kui_games_disc_identity *id) {
+    return game->history && !game->entry->media_disc1_key[0] && !game->entry->disc &&
+        !game->entry->group[0] && id->number==1 && id->total==1 && kui_internet_cover_name(id);
+}
+
+static enum kui_media_result copy_from_card(struct transfer *t,const char *source,const char *final,
+                                             enum kui_media_kind kind,unsigned pages) {
+    FIL in,out;
+    FRESULT r=f_open(&in,source,FA_READ);
+    if(r==FR_NO_FILE || r==FR_NO_PATH) return KUI_MEDIA_MISSING;
+    if(r!=FR_OK) return KUI_MEDIA_ERROR;
+    struct kui_media_index index;
+    bool pdf=kind==KUI_MEDIA_MANUAL && !pages;
+    bool valid,io=false;
+    if(kind==KUI_MEDIA_PREVIEW) {
+        enum kui_preview_index_result status=kui_preview_index(&in,&index);
+        io=status==KUI_PREVIEW_INDEX_IO_ERROR;
+        valid=status==KUI_PREVIEW_INDEX_OK && index.version==2;
+    } else valid=pdf?valid_pdf(&in):
+        kui_media_container_index(&in,true,&index) && index.count==pages && kui_manual_check_pages(&in,t->cancel);
+    if(!valid) {
+        bool failed=io || f_error(&in)!=0;
+        if(f_close(&in)!=FR_OK || failed) return KUI_MEDIA_ERROR;
+        return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_MISSING;
+    }
+    uint32_t bytes=(uint32_t)f_size(&in);
+    uint8_t *buffer=malloc(COPY_BYTES);
+    if(t->progress) t->progress(t->ctx,KUI_MEDIA_REUSE,0,0);
+    if(!buffer || stopped(t->cancel) || f_lseek(&in,0)!=FR_OK ||
+       f_open(&out,MEDIA_TEMP,FA_READ|FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK) {
+        free(buffer);
+        if(f_close(&in)!=FR_OK) return KUI_MEDIA_ERROR;
+        return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+    }
+    /* Every selector owns its files. Never move an old download, overwrite
+     * the destination or expose a partial file to the viewer. */
+    uint32_t crc=0,check=0;
+    bool ok=true;
+    for(uint32_t pos=0;ok && pos<bytes;) {
+        UINT n=bytes-pos>COPY_BYTES?COPY_BYTES:bytes-pos,got;
+        ok=!stopped(t->cancel) && f_read(&in,buffer,n,&got)==FR_OK && got==n && write_data(&out,buffer,n);
+        if(!ok) break;
+        crc=kui_crc32_capture(crc,buffer,n);
+        pos+=n;
+        if(t->progress) t->progress(t->ctx,KUI_MEDIA_RECEIVE,pos,bytes);
+    }
+    if(f_close(&in)!=FR_OK || !ok || f_sync(&out)!=FR_OK || f_size(&out)!=bytes || f_lseek(&out,0)!=FR_OK)
+        ok=false;
+    for(uint32_t pos=0;ok && pos<bytes;) {
+        UINT n=bytes-pos>COPY_BYTES?COPY_BYTES:bytes-pos,got;
+        ok=!stopped(t->cancel) && f_read(&out,buffer,n,&got)==FR_OK && got==n;
+        if(ok) check=kui_crc32_capture(check,buffer,n);
+        pos+=n;
+    }
+    free(buffer);
+    if(f_close(&out)!=FR_OK || !ok || crc!=check || stopped(t->cancel) || f_rename(MEDIA_TEMP,final)!=FR_OK) {
+        (void)f_unlink(MEDIA_TEMP);
+        return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+    }
+    return pdf?KUI_MEDIA_ORIGINAL_EXISTING:KUI_MEDIA_EXISTING;
+}
+
+static enum kui_media_result prior_media(struct kui_media_game *game,struct transfer *t,
+        const char *final,enum kui_media_kind kind,unsigned pages) {
+    const struct kui_games_disc_identity *id=t->id;
+    if(!prior_eligible(game,id)) return KUI_MEDIA_MISSING;
+    struct kui_media_history *h=game->history;
+    char current[33];
+    uint8_t release[16];
+    if(!release_key(id->title,id->product,id->version,id->region,release) ||
+       !kui_games_media_key(game->entry->path,current)) return KUI_MEDIA_MISSING;
+    if(!h->loaded) {
+        if(t->progress) t->progress(t->ctx,KUI_MEDIA_SEARCH_CARD,0,0);
+        if(!kui_artwork_visit_downloads(remember_download,h,t->cancel))
+            return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+        h->loaded=true;
+    }
+    for(unsigned i=0;i<h->used;++i) {
+        const struct kui_prior_download *p=&h->items[i];
+        if(memcmp(p->release,release,16) || !strcmp(current,p->key)) continue;
+        if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        enum kui_media_result r;
+        if(kind==KUI_MEDIA_COVER) {
+            char master[COVER_MASTER_CAP];
+            snprintf(master,sizeof(master),KUI_DOWNLOADED_COVERS "/%s.kct",p->key);
+            r=master_present(master,t->cancel);
+            if(r==KUI_MEDIA_EXISTING) {
+                if(!strcmp(master,final)) continue;
+                if(t->progress) t->progress(t->ctx,KUI_MEDIA_REUSE,0,0);
+                if(!finish_cover(game->entry,master,final,t)) return KUI_MEDIA_ERROR;
+            }
+        } else {
+            char source[sizeof(MEDIA_DIR)+38u];
+            if(kind==KUI_MEDIA_PREVIEW) {
+                snprintf(source,sizeof(source),MEDIA_DIR "/%s.kp2",p->key);
+                r=copy_from_card(t,source,final,kind,pages);
+                if(r!=KUI_MEDIA_MISSING) {
+                    game->reused=r==KUI_MEDIA_EXISTING;
+                    return r;
+                }
+            }
+            const char *ext=kind==KUI_MEDIA_PREVIEW?"kpv":pages?"kdm":"pdf";
+            snprintf(source,sizeof(source),MEDIA_DIR "/%s.%s",p->key,ext);
+            r=copy_from_card(t,source,final,kind,pages);
+        }
+        if(r==KUI_MEDIA_MISSING) continue;
+        game->reused=r==KUI_MEDIA_EXISTING || r==KUI_MEDIA_ORIGINAL_EXISTING;
+        return r;
+    }
+    return KUI_MEDIA_MISSING;
+}
+
 static enum kui_media_result fetch_cover(struct kui_media_game *game,struct transfer *t,
         kui_media_connect_fn connect,const char *selector) {
     const struct kui_games_entry *entry=game->entry;
@@ -1119,6 +1280,10 @@ static enum kui_media_result fetch_cover(struct kui_media_game *game,struct tran
         }
     }
     if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    if(game->artwork_mode==KUI_ART_MISSING) {
+        enum kui_media_result prior=prior_media(game,t,selector,KUI_MEDIA_COVER,0);
+        if(prior!=KUI_MEDIA_MISSING) return prior;
+    }
     /* A transfer invalidates the directory cache and the decoder can use its RAM. */
     kui_games_storage_lookup_discard();
     t->session=connect(t->ctx);
@@ -1222,18 +1387,24 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
     unsigned avc=0;
 #if KUI_AVC_PREVIEWS
     struct kui_avc_clip avc_clip;
-    if(kind==KUI_MEDIA_PREVIEW && !has_url) {
-        avc=kui_internet_avc_index(t->id);
-        if(avc) {
-            if(kui_disc_reset_required() || kui_disc_read_pending(NULL))
-                return unavailable(t,KUI_MEDIA_REASON_AVC_BUSY);
-            if(!avc_prepare(t,avc-1,&avc_clip))
-                return stopped(t->cancel)?KUI_MEDIA_STOPPED:unavailable(t,KUI_MEDIA_REASON_AVC_MODULE);
-            has_url=true;
-        }
+    if(kind==KUI_MEDIA_PREVIEW && !has_url) avc=kui_internet_avc_index(t->id);
+#endif
+    bool still=kind==KUI_MEDIA_PREVIEW && !has_url && !avc && kui_internet_still_url(t->id,t->url,sizeof(t->url));
+    /* A permanently unlisted title must not force a new directory walk
+     * on each scan. Resolve local copies before loading any AVC decoder. */
+    if(pages || monaco || (kind==KUI_MEDIA_PREVIEW && (has_url || avc || (still && !replacing_preview)))) {
+        enum kui_media_result prior=prior_media(game,t,final,kind,monaco?MONACO_PAGES:pages);
+        if(prior!=KUI_MEDIA_MISSING) return prior;
+    }
+#if KUI_AVC_PREVIEWS
+    if(avc) {
+        if(kui_disc_reset_required() || kui_disc_read_pending(NULL))
+            return unavailable(t,KUI_MEDIA_REASON_AVC_BUSY);
+        if(!avc_prepare(t,avc-1,&avc_clip))
+            return stopped(t->cancel)?KUI_MEDIA_STOPPED:unavailable(t,KUI_MEDIA_REASON_AVC_MODULE);
+        has_url=true;
     }
 #endif
-    bool still=kind==KUI_MEDIA_PREVIEW && !has_url && kui_internet_still_url(t->id,t->url,sizeof(t->url));
     /* An owner's legacy clip always beats a screenshot. KPV1 also lets
      * the usual upgrade path promote this still when a movie is indexed. */
     if(still && replacing_preview) return KUI_MEDIA_EXISTING;
@@ -1264,6 +1435,8 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         cache = cached_for_set(entry,final,kind,true,NULL);
         if(cache == CACHE_FOUND) return KUI_MEDIA_ORIGINAL_EXISTING;
         if(cache != CACHE_MISSING) return KUI_MEDIA_ERROR;
+        enum kui_media_result prior=prior_media(game,t,final,kind,0);
+        if(prior!=KUI_MEDIA_MISSING) return prior;
         /* Page requests used the same URL scratch space. */
         if(!kui_internet_extra_url(t->id,kind,t->url,sizeof(t->url))) return KUI_MEDIA_MISSING;
     }
@@ -1404,6 +1577,7 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         enum kui_media_kind kind, kui_media_connect_fn connect, kui_log_fn log,
         kui_cancel_fn cancel, kui_media_progress_fn progress, void *ctx) {
     if(game) {
+        game->reused=false;
         game->reason=KUI_MEDIA_REASON_NONE;
         game->previews_removed=0;
         game->preview_cleanup_pending=false;
@@ -1422,6 +1596,13 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     if(kui_games_storage_open(log) != KUI_GAMES_STORAGE_OK) return KUI_MEDIA_ERROR;
     struct transfer t = {.attempt=game->attempt,.progress=progress,.ctx=ctx,.cancel=cancel,.log=log};
     enum kui_media_result r = fetch_mounted(&t,game,kind,connect,final);
+    if(r==KUI_MEDIA_INSTALLED && kind==KUI_MEDIA_COVER && game->history && game->history->loaded &&
+       prior_eligible(game,t.id)) {
+        uint8_t release[16];
+        char key[33];
+        if(release_key(t.id->title,t.id->product,t.id->version,t.id->region,release) &&
+           kui_games_media_key(game->entry->path,key)) remember_key(game->history,release,key);
+    }
     if(r==KUI_MEDIA_UNIDENTIFIED && t.reason!=KUI_MEDIA_REASON_NO_RELEASE &&
        !game->identity.product[0] && !game->set_identity.product[0] && loose_bin(game->entry,cancel))
         t.reason=KUI_MEDIA_REASON_LOOSE_BIN;

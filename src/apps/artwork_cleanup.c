@@ -143,7 +143,7 @@ static void mark_assignment(void *ctx,const char *path) {
             key_from_name(path+sizeof(prefix)-1,key) &&
             (extension(path,".png") || extension(path,".kct"))) mark(ctx,key);
 }
-static bool selector_bases(struct inventory *list,const char *folder) {
+static bool selector_bases(struct inventory *list,const char *folder,kui_download_record_fn visit,void *ctx) {
     DIR dir;
     FRESULT r=f_opendir(&dir,folder);
     if(absent(r)) return true;
@@ -155,6 +155,9 @@ static bool selector_bases(struct inventory *list,const char *folder) {
         if((info.fattrib & AM_DIR) || info.fsize<KUI_COVER_HEADER_BYTES ||
                 !(extension(info.fname,".kcv") || extension(info.fname,".kcb") ||
                   extension(info.fname,".kcd"))) continue;
+        /* Cleanup must protect backups and in-flight versions too. Only
+         * primary download records can identify a previous installation. */
+        if(visit && (info.fsize!=KUI_COVER_HEADER_BYTES || !extension(info.fname,".kcv"))) continue;
         char path[sizeof(KUI_GAMES_COVERS_FOLDER "/by-path/")+FF_MAX_LFN];
         int len=snprintf(path,sizeof(path),"%s/%s",folder,info.fname);
         if(len<0 || (size_t)len>=sizeof(path)) {ok=false;break;}
@@ -168,10 +171,21 @@ static bool selector_bases(struct inventory *list,const char *folder) {
         if(r!=FR_OK) break;
         struct kui_cover_record record;
         char key[33];
-        if(kui_cover_header_decode(&record,header) && kui_games_media_key(record.gdi_path,key))
-            mark(list,key);
+        if(kui_cover_header_decode(&record,header) && kui_games_media_key(record.gdi_path,key)) {
+            if(!visit) mark(list,key);
+            else if(record.source==KUI_COVER_SOURCE_DOWNLOAD) visit(ctx,&record,key);
+        }
     }
     return f_closedir(&dir)==FR_OK && r==FR_OK && ok;
+}
+bool kui_artwork_visit_downloads(kui_download_record_fn visit,void *ctx,kui_cancel_fn cancel) {
+    struct inventory walk={.cancel=cancel};
+    if(!visit || kui_media_read_cache_active()) return false;
+    kui_games_storage_lookup_discard();
+    bool ok=selector_bases(&walk,KUI_GAMES_COVERS_FOLDER,visit,ctx) &&
+        selector_bases(&walk,KUI_GAMES_COVERS_FOLDER "/by-path",visit,ctx);
+    kui_games_storage_lookup_discard();
+    return ok && !stopped(&walk);
 }
 /* A short or torn cache record is a miss. One fixed-size optional record. */
 static bool already_clean(const uint8_t expected[36]) {
@@ -240,8 +254,8 @@ bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn 
          * scratch on every exit, before verifying or removing any pixels. */
         kui_games_storage_lookup_discard();
         ok=links(&list) && kui_games_metadata_visit_covers(mark_assignment,&list) &&
-            selector_bases(&list,KUI_GAMES_COVERS_FOLDER) &&
-            selector_bases(&list,KUI_GAMES_COVERS_FOLDER "/by-path");
+            selector_bases(&list,KUI_GAMES_COVERS_FOLDER,NULL,NULL) &&
+            selector_bases(&list,KUI_GAMES_COVERS_FOLDER "/by-path",NULL,NULL);
         kui_games_storage_lookup_discard();
         if(ok) ok=sweep(&list,&count);
         /* Record the actual remaining directory after unlinking. Verifying the

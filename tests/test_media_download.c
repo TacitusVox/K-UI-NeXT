@@ -4,6 +4,7 @@
  * The FAT/exFAT integration suite covers the
  * actual card implementation. */
 #include "kui/media_download.h"
+#include "kui/artwork_cleanup.h"
 #include "kui/artwork_validators.h"
 #include "kui/internet_cover.h"
 #include "kui/internet_extra.h"
@@ -418,6 +419,11 @@ bool kui_games_prepare_media_cover_state(const struct kui_games_entry *entry,enu
     if(!kui_games_prepare_media_cover(entry,&present,id,log,stop)) return false;
     *state=test.owner_cover?KUI_GAMES_MEDIA_COVER_OWNER:present?KUI_GAMES_MEDIA_COVER_MANAGED:KUI_GAMES_MEDIA_COVER_MISSING;
     return true;
+}
+bool kui_artwork_visit_downloads(kui_download_record_fn visit,void *ctx,kui_cancel_fn cancel) {
+    (void)visit;(void)ctx;(void)cancel;
+    assert(0 && "no scan history requested");
+    return false;
 }
 enum kui_games_identity_result kui_games_media_identity(const char *path,struct kui_games_disc_identity *out,
         kui_log_fn log,kui_cancel_fn c) {

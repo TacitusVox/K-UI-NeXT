@@ -830,6 +830,98 @@ static void card_digest(const char *path,uint8_t digest[32]) {
     kui_sha256_digest(&hash,digest);
 }
 
+static void move_game(const char *from,const char *to) {
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_rename(from,to)==FR_OK && kui_games_storage_release());
+    assert(kui_games_library_scan("/Games",true,log_line,cancelled) && kui_games_storage_release());
+}
+
+/* A fresh rip may get a numbered folder even though the IP and release
+ * still match. The original game need not be mounted at scan time. */
+static void stop_local_copy(const struct kui_app_status *s) {
+    assert(!strstr(s->message,"Requesting "));
+    if(s->done && s->done<s->total && strstr(s->message,"Reusing Preview on SD:")) stopping=true;
+}
+static void frogger_reuse(void) {
+    const char *original="0:/Games/FROGGER 2", *away="0:/KUI/Away";
+    const char *second="0:/Games/FROGGER 2 (2)", *third="0:/Games/FROGGER 2 (3)";
+    release_url="Frogger%202";
+    book_url="/Frogger_2_Swampys_Revenge_2000_U/page/n";
+    const unsigned all=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW;
+    struct kui_games_media_job job={.all=true,.kinds=all};
+    struct kui_app_status out;
+    struct kui_games_page list;
+    char files[3][KUI_GAMES_FILE_CAP];
+    uint8_t expected[3][32],actual[32];
+    static uint16_t art[PIXEL_BYTES/2],pixels[PIXEL_BYTES/2];
+    kui_games_storage_hold(true);
+    scan_media(&job,&out,report);
+    assert(out.passed && connections==1 && covers==1 && pages==16 && clips==1);
+    assert(kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==1);
+    visible_pixels(list.entries,art);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    for(unsigned k=0;k<3;k++) {
+        assert(kui_media_file_path(list.entries,k,files[k]));
+        card_digest(files[k],expected[k]);
+    }
+    assert(kui_games_storage_release());
+
+    const char *folders[]={original,away,original,second,second,third,third};
+    for(unsigned i=0;i<sizeof(folders)/sizeof(*folders);++i) {
+        if(i && strcmp(folders[i],folders[i-1])) move_game(folders[i-1],folders[i]);
+        if(i && !strcmp(folders[i],third) && strcmp(folders[i-1],third)) {
+            job.kinds=KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW;
+            scan_media(&job,&out,stop_local_copy);
+            assert(stopping && out.stopped && connections==1 && pages==16 && clips==1);
+            stopping=false;
+            assert(kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==1);
+            assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+            char partial[KUI_GAMES_FILE_CAP];FILINFO info;
+            assert(kui_media_file_path(list.entries,KUI_MEDIA_PREVIEW,partial));
+            assert(f_stat(partial,&info)==FR_NO_FILE && f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE);
+            verify_media(list.entries,KUI_MEDIA_MANUAL,16);
+            assert(kui_games_storage_release());
+        }
+        scan_media(&job,&out,report);
+        assert(out.passed && connections==1 && covers==1 && pages==16 && clips==1);
+        assert(kui_games_list("/Games",0,&list,log_line,cancelled));
+        if(i && !strcmp(folders[i],second) && strcmp(folders[i-1],second)) {
+            assert(strstr(out.lines[0],"Installed: 0") && strstr(out.lines[0],"Already present: 3"));
+            assert(strstr(out.lines[2],"Reused from other game paths on SD: 3"));
+        }
+        if(!strcmp(folders[i],away)) {
+            assert(!list.count);
+            continue;
+        }
+        char path[KUI_GAMES_FILE_CAP];
+        snprintf(path,sizeof(path),"%s/FROGGER 2.gdi",folders[i]+2);
+        assert(list.count==1 && !strcmp(list.entries[0].path,path));
+        if(job.kinds & KUI_GAMES_MEDIA_ART) {
+            kui_games_covers_cache_clear();
+            visible_pixels(list.entries,pixels);
+            assert(!memcmp(art,pixels,sizeof(art)));
+        }
+        assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+        verify_media(list.entries,KUI_MEDIA_MANUAL,16);
+        verify_media(list.entries,KUI_MEDIA_PREVIEW,100);
+        assert(kui_games_storage_release());
+    }
+    move_game(third,away);
+    move_game("0:/KUI/Other","0:/Games/FROGGER 2 (4)");
+    job.kinds=all;
+    scan_media(&job,&out,report);
+    assert(out.passed && connections==1 && kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==1);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    for(unsigned k=0;k<3;k++) {
+        char wrong[KUI_GAMES_FILE_CAP];FILINFO info;
+        assert(kui_media_file_path(list.entries,k,wrong) && f_stat(wrong,&info)==FR_NO_FILE);
+        card_digest(files[k],actual);
+        assert(!memcmp(expected[k],actual,sizeof(actual)));
+    }
+    assert(kui_games_storage_release());
+    puts("PASS Frogger 2 moved, restored, numbered rip and media-only reuse, original bytes kept, other region isolated");
+}
+
 static void change_card_byte(const char *path,unsigned offset) {
     FIL f;
     UINT got;
@@ -1176,7 +1268,7 @@ static void preview_batch(void) {
     puts("PASS damaged Evolution 2 preview reported; later Skies preview installed; local clips preserved");
 }
 static void loose_progress(const struct kui_app_status *s) {
-    assert(strncmp(s->message,"Manual:",7) && strncmp(s->message,"Preview:",8));
+    assert(!strstr(s->message,"Checking Manual on SD:") && !strstr(s->message,"Checking Preview on SD:"));
     report(s);
 }
 static void loose_bins(void) {
@@ -1301,7 +1393,7 @@ static void retry_report(const struct kui_media_report_entry *failure) {
     assert(kui_media_report_finish(w,failure?"Completed with errors":"Completed",true));
 }
 static void cancel_retry(const struct kui_app_status *s) {
-    if(!strncmp(s->message,"Manual:",7)) stopping=true;
+    if(strstr(s->message,"Checking Manual on SD:")) stopping=true;
 }
 static void no_retry_download(const struct kui_games_media_job *job,bool cancel) {
     struct kui_app_status status;
@@ -1320,7 +1412,7 @@ static void report_digest(uint8_t digest[32]) {
 }
 #if KUI_SCI2_NETWORK_GUI
 static void arm_lookup_timeout(const struct kui_app_status *s) {
-    const char *asset=guard.after_network?"Manual:":"Artwork:";
+    const char *asset=guard.after_network?"Checking Manual on SD:":"Checking Artwork on SD:";
     if(!guard.armed && !strncmp(s->message,asset,strlen(asset))) {
         assert(guard.active && !guard.paused && mock.online==guard.after_network);
         guard.armed=true;
@@ -1378,7 +1470,7 @@ static void sci2_lookup_timeouts(struct kui_games_media_job job) {
     puts("PASS SCI2 read timeout during cached artwork and manual checks, exact counts, one reconnect, prior report retained on repeat failure");
 }
 static void arm_preview_lookup(const struct kui_app_status *s) {
-    if(!strncmp(s->message,"Preview:",8)) guard.armed=true;
+    if(strstr(s->message,"Checking Preview on SD:")) guard.armed=true;
 }
 static void sci2_preview_waits(struct kui_games_media_job job) {
     /* A single synthetic game. Keep the completed clip for one offline hit,
@@ -1597,6 +1689,11 @@ int main(int argc,char **argv) {
     struct stat st;
     assert(card && !fstat(fileno(card),&st));
     sectors=(uint64_t)st.st_size/512;
+    if(argc==5 && !strcmp(argv[4],"frogger")) {
+        frogger_reuse();
+        assert(!fclose(card));
+        return 0;
+    }
     if(argc==5 && !strcmp(argv[4],"loose")) {
         loose_bins();
         assert(!fclose(card));

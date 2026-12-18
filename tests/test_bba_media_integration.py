@@ -100,6 +100,19 @@ def preview_batch_fixture(folder):
     return source
 
 
+def frogger_fixture(folder):
+    source = folder / "frogger"
+    # Same title and product. The synthetic non-US disc must never inherit US media.
+    for path, region in (("Games/FROGGER 2", b"U"), ("KUI/Other", b"E")):
+        game = source / path
+        make_fixture(game, b"FROGGER 2", gdi_name="FROGGER 2.gdi")
+        with (game / "track03.bin").open("r+b") as data:
+            data.seek(16 + 48)
+            data.write(region.ljust(8) + b"0000000 T-40604N  ")
+    write_manifest(source)
+    return source
+
+
 def loose_bin_fixture(folder):
     source = folder / "loose"
     (source / "KUI").mkdir(parents=True)
@@ -231,6 +244,7 @@ def main():
         manual_source = revolt_fixture(folder)
         bmx_source = bmx_fixture(folder)
         loose_source = loose_bin_fixture(folder)
+        frogger_source = frogger_fixture(folder)
         formatter = private_formatter(folder)
         for kind in ("fat32", "exfat"):
             if kind == "exfat":
@@ -259,6 +273,11 @@ def main():
             run(formatter, kind, preview_card)
             run(ROOT / "build/games-covers-image", preview_card, preview_source, "seed", "network-media")
             run(ROOT / args.binary, preview_card, folder, "-", "preview-batch")
+            frogger_card = folder / f"{kind}-frogger.img"
+            run(formatter, kind, frogger_card)
+            run(ROOT / "build/games-covers-image", frogger_card, frogger_source, "seed", "network-media")
+            run(ROOT / args.binary, frogger_card, folder, "-", "frogger")
+            frogger_card.unlink()
             for case, fixture in (("revolt", manual_source), ("bmx", bmx_source),
                                   ("bmx-stall", bmx_source), ("bmx-exhaust", bmx_source)):
                 manual_card = folder / f"{kind}-{case}.img"
