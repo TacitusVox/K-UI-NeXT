@@ -11,6 +11,7 @@
 #include "kui/vmu_import_match.h"
 #include "kui/clock.h"
 #include "kui/hash.h"
+#include "kui/media.h"
 #include "kui/vmu_collection.h"
 #include "kui/vmu_library.h"
 #include "kui/vmu_image_subset.h"
@@ -880,6 +881,7 @@ void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsig
     memset(out,0,sizeof(*out));out->page=page;
     struct kui_vmu_view scratch={0};struct session s={&scratch,log?log:quiet_log,cancel,progress,NULL,0,0,false};
     struct vmu_volume volume={0};bool ok=false,root_open=false,sub_open=false;
+    void *metadata=NULL;bool cached=false;
     DIR root,sub;FILINFO folder,file;
     if(page>UINT32_MAX/KUI_VMU_ROWS) {fail(&s,"Invalid backup page");goto done;}
     if(cancelled(&s)) goto done;
@@ -891,6 +893,12 @@ void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsig
     FRESULT r=f_opendir(&root,"0:" BACKUP_ROOT);
     if(r==FR_NO_PATH || r==FR_NO_FILE) {ok=backup_page(index,&s,focus,out);goto done;}
     if(r!=FR_OK) {fail(&s,"Cannot open VMU backup folder");goto done;}
+    /* Looking up each save's CRC, directory entry and title revisits the
+     * same folders. Memoize only this listing, never a preview or restore.
+     * A missing scratch buffer simply uses ordinary reads. */
+    const size_t bytes=32u*(512u+sizeof(uint32_t));
+    metadata=malloc(bytes);
+    cached=metadata && kui_media_read_cache_begin(metadata,bytes);
     root_open=true;status(&s,"Reading VMU backup titles...");
     while(true) {
         if(cancelled(&s)) goto done;
@@ -934,6 +942,8 @@ void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsig
 done:
     if(sub_open && f_closedir(&sub)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
     if(root_open && f_closedir(&root)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
+    if(cached) kui_media_read_cache_end();
+    free(metadata);
     if(!vmu_volume_close(&s,&volume)) ok=false;
     if(!ok) {kui_vmu_backup_index_clear(index);memset(out,0,sizeof(*out));out->page=page;}
     scratch.status.complete=ok;scratch.status.passed=ok;out->status=scratch.status;

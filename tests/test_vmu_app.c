@@ -436,7 +436,10 @@ bool kui_sd_connect(void) {
     if(is("connect-fail")) {injected=true;return false;}
     kui_media_set(&media);return true;
 }
-void kui_sd_disconnect(void) {++disconnects;kui_media_set(NULL);}
+void kui_sd_disconnect(void) {
+    assert(!kui_media_read_cache_active());
+    ++disconnects;kui_media_set(NULL);
+}
 static void progress(const struct kui_app_status *value) {
     if(!injected && is("restore-claim-before-data") && strstr(value->message,"Writing new save")) claim_block(199);
     if(!injected && strstr(value->message,"Committing VMU save")) {
@@ -1111,7 +1114,13 @@ static void test_backup_order(void) {
     for(unsigned page=0;page<8;page++) {
         kui_vmu_backups_browse(&index,page!=0,page,NULL,&list,log_line,cancelled,progress);
         assert(list.status.passed && list.page==page && list.total==63 && list.count==(page==7?7u:8u));
-        if(!page) {assert(media_reads>before_reads);before_reads=media_reads;}
+        if(!page) {
+            printf("MEASURE VMU backup index, 63 rows, %u media reads\n",media_reads-before_reads);
+            /* Cold, uncached walks took over 2,100 device calls on both
+             * filesystems. Allow variations in cluster/metadata layout. */
+            assert(media_reads>before_reads && media_reads-before_reads<600u);
+            before_reads=media_reads;
+        }
         assert(media_reads==before_reads && connects==before_connects+1 && writes==before && !vmu_writes);
         for(unsigned n=0;n<list.count;n++) {
             unsigned i=page*KUI_VMU_ROWS+n;
