@@ -24,24 +24,24 @@
     }
   ],
   "installed": {
-    "build": "67db511b7a9d",
-    "source": "375214250daecb44bca72697c736345795c6bde4",
-    "line": "main",
-    "source_branch": "main",
-    "delivered": "17 December 2026. KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip. Host verified. Owner confirmed much faster Virtual VMU browsing on the Dreamcast. See docs/virtual-vmu-browser.md.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, keep installed readers, then cold boot from V3 or V4.",
-    "test": "Console report on 17 December 2026 confirmed the Virtual VMU browsing speedup. No elapsed time was recorded.",
+    "build": "2dd9a4d6d048",
+    "source": "2dd9a4d6d048faa807e29cd818a1bb822bd46f84",
+    "line": "claude/hopeful-franklin-iw92h9",
+    "source_branch": "claude/hopeful-franklin-iw92h9",
+    "delivered": "18 December 2026. KUI-CD-Music-groupE1-18DEC2026-0157-CST-2dd9a4d6d048-713ffc33dbcf.zip. Host verified. Delivered, not yet run on the console. K-UI only; the CD music reader 713ffc33dbcf retained as an exact copy; no CONTROL pair. See docs/cdda-group-e-round-1-delivery.md.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, keep installed readers, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 2dd9a4d6d048, in a clean worktree at 2dd9a4d6 (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's GUI_ENTRY_ROOT defaults to 1.",
+    "test": "Not yet run on the console. Group E round 1 (docs/cdda-group-e-round-1-spec.md, 7; one launch per game): CD music On, Background loading New, Virtual VMU Off; Re-Volt PAL 73EB47AF, US 070F7850 and J 778C5BF7, whichever are at hand, expected to start without a refusal and race with music; control Dave Mirra Freestyle BMX PAL 94735121 as before. Until the owner's Diagnostics check names this build, 'previous' (67db511b7a9d) is the K-UI a console result may still come from.",
     "contains": [
-      "All menu changes through d213e874433e.",
-      "Virtual VMU previews, batched snapshot reads and six display pages per visit."
+      "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
+      "Group E round 1: layout rule D9, the entry root c3acaac7 (KUI_NATIVE_ENTRY_ROOT on games_retail.o, vmu_native_heap.o, vmu_native_layout.o and vmu_native_resolution_cache.o), Re-Volt's three zero-tail start rows 4316cf64, the reader-inputs record 2dd9a4d6."
     ],
     "previous": {
-      "build": "d213e874433e",
-      "source": "93e9c96962f27607bfbbd83360b4a57ca50ee352",
+      "build": "67db511b7a9d",
+      "source": "375214250daecb44bca72697c736345795c6bde4",
       "line": "main",
-      "history": "17 December 2026. KUI-SCI2-Menu-17DEC2026-2245CST-d213e874433e.zip. Host verified. See docs/sci2-closeout.md. Owner confirmed both console menu checks on 17 December.",
-      "build_source": "d213e874433e9ad6b90979f3f186ba32aebde08f"
+      "history": "17 December 2026. KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip. Host verified. Owner confirmed much faster Virtual VMU browsing on the Dreamcast. See docs/virtual-vmu-browser.md.",
+      "build_source": "67db511b7a9dc958bc221df8ed028db9f549302e"
     },
-    "build_source": "67db511b7a9dc958bc221df8ed028db9f549302e"
+    "build_source": "2dd9a4d6d048faa807e29cd818a1bb822bd46f84"
   }
 }

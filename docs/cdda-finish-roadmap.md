@@ -606,7 +606,7 @@ the split of group E's two rows is not recounted per program.
 | D | W (Seventh Cross Evolution, Marionette Handler), S (Stunt GP) | 3 | None shared: study 1.3 found no route to W's start-up, and S's pool takes program data | Per title |
 | D | D5 (DreamOn 1) | 1 | None: a disc menu (F-2, 8) | Out |
 | E | Lack only the pool, after F-1's round 1 | 13 | F-1's later kinds: the late route bind (Suzuki ×2; Dave Mirra ×2 also the zero tail), the zero tail with the top stack (Vigilante 8 Second Offense ×2, Star Wars Demolition ×2), restart rows (Roadsters ×2, Rippin' Riders, Snow Surfers, Spec Ops II) | Opus; the late route bind's study first |
-| E | The pool and another check | 14 | F-1's rows, then rules as in 1.3 | Opus |
+| E | The pool and another check | 14 | F-1's rows, then rules as in 1.3. Round 1 (Re-Volt PAL, US, J): built and delivered 18 December (K-UI `2dd9a4d6d048`, reader `713ffc33dbcf` unchanged, [record](cdda-group-e-round-1-delivery.md)), console run pending | Opus |
 | E | Never start the SDK's allocator (E2) | 16 | Per title | Opus |
 | E | No allocator found (E1x) | 1 | — | Out |
 | F | Early SDK | 23 | Two families, then layout and exits | Opus; some then need F-1 |
