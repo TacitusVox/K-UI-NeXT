@@ -1839,7 +1839,7 @@ test-sci2-special:
 	python3 tests/test_sci2_advanced_crc.py
 
 .PHONY: test-sci2-gui-scans
-test-sci2-gui-scans: build/bba-media-sci2-integration build/browser-sci2-image
+test-sci2-gui-scans: build/games-covers-image build/bba-media-sci2-integration build/browser-sci2-image
 	bash tests/run_sci2_network_gate.sh
 	bash tests/run_sci2_discovery.sh
 	bash tests/run_sci2_compare.sh

@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: SCI2 regression
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sci2-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Keep both jobs independent of the diagnostic and publishing workflows.
+jobs:
+  host:
+    name: SCI2 storage and boot tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # Keep ASan's shadow mapping stable across repeated image tests.
+      CC: gcc -fno-pie -no-pie
+      UBSAN_OPTIONS: halt_on_error=1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install filesystem test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential patch python3 dosfstools exfatprogs mtools liblzo2-2 ffmpeg python3-venv
+          /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/sci2-tests"
+          "$RUNNER_TEMP/sci2-tests/bin/python" -m pip install --only-binary=:all: --no-deps --require-hashes -r tools/requirements-theme-render.txt
+          echo "$RUNNER_TEMP/sci2-tests/bin" >> "$GITHUB_PATH"
+      - name: Verify and prepare bundled FatFs sources
+        run: python3 tools/fetch_deps.py --fatfs-only
+      - name: Exercise native storage, VMU backups and imports
+        run: |
+          make test-sci2-native
+          python3 -B tests/test_sci2_fault_notice.py
+          python3 -B tests/test_startup_first_frame.py
+          python3 -B tests/test_music_dispatch.py
+      - name: Check File Manager, VMU and saved reports on FAT32 and exFAT
+        run: |
+          make -j2 build/files-image build/test-vmu-app build/storage-test-store-image
+          python3 -B tests/test_files_images.py
+          python3 -B tests/test_vmu_images.py
+          python3 -B tests/test_storage_test_store_images.py
+      - name: Check card discovery, comparison and scan handoffs
+        run: make -j2 test-sci2-gui-scans
+      - name: Exercise capture, Verify and Advanced CRC
+        run: |
+          bash tests/run_sci2_ripper.sh
+          bash tests/run_sci2_special_rip.sh
+          python3 -B tests/test_sci2_advanced_crc.py
+      - name: Check read-only and writable boot paths
+        run: |
+          bash tests/run_boot_sd.sh
+          bash tests/test_boot_bench_adapter.sh
+          bash tests/run_sci2_boot.sh
+      - name: Verify V4 artwork, selection and installation media
+        run: |
+          for art in LastTrain Afterglow NightShift; do
+            python3 -B tools/build_boot_v4.py "$art" "build/boot5/v4/$art.inc"
+          done
+          bash tests/run_boot_v4.sh
+          python3 -B tests/test_software_distribution.py
+
+  dreamcast:
+    name: SCI2 SH-4 GUI and V4 disc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git curl wget patch python3 bison flex texinfo gettext \
+            libgmp-dev libmpfr-dev libmpc-dev libisl-dev libpng-dev libjpeg-dev
+      - name: Restore pinned compiler and downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .deps/sh-elf
+            .deps/kos/utils/kos-chain/*.tar.*
+          key: sh-elf-ubuntu24-v1-${{ hashFiles('dependencies.json', 'tools/setup_kos.sh') }}
+      - name: Build pinned toolchain and KOS
+        run: bash tools/setup_kos.sh
+      - name: Build and inspect the distribution GUI link
+        run: bash tools/build_distribution_gui.sh --nightly
+      - name: Inspect the V4 boot link and verify the rebuilt redundant disc
+        shell: bash
+        run: |
+          source .deps/kos/environ.sh
+          make -j2 -f config/sci2-bootstrap.mk boot-v4-cdi BUILD_ID="${GITHUB_SHA:0:12}"
