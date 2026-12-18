@@ -26,7 +26,8 @@ struct batch {
     struct kui_artwork_batch checked_art;
     struct kui_manual_batch books;
     struct kui_media_history history;
-    unsigned reused;
+    unsigned reused,consolidated;
+    uint64_t reclaimed_bytes;
     const char *asset;
     struct kui_media_report_writer *report;
     struct kui_internet *session;
@@ -78,6 +79,14 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s",b->failed_asset);
         if(b->failed_site[0]) snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s",b->failed_site);
     }
+    /* Keep the storage result visible even on a mixed or stopped scan.
+     * Count only completed removals, using net space in 512-byte sectors. */
+    if(s->complete && b->reused)
+        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Reused from other game paths on SD: %u",b->reused);
+    if(s->complete && b->consolidated)
+        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Reclaimed %llu%s KiB from %u duplicate%s",
+            (unsigned long long)(b->reclaimed_bytes/1024u),b->reclaimed_bytes%1024u?".5":"",
+            b->consolidated,b->consolidated==1?"":"s");
     if(s->complete && b->loose_bins)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Review %u possible extra BIN file%s. Files kept.",
             b->loose_bins,b->loose_bins==1?"":"s");
@@ -109,13 +118,13 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
             }
         }
     }
-    if(s->complete && b->guides && b->manual!=MANUAL_GUIDE)
+    if(s->complete && b->guides && b->manual!=MANUAL_GUIDE && s->line_count<KUI_APP_LINES)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"K-UI quick guides: %u   Original manuals unavailable.",b->guides);
-    if(s->complete && b->us_manuals)
+    if(s->complete && b->us_manuals && s->line_count<KUI_APP_LINES)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"US English manuals used for other regions: %u",b->us_manuals);
-    if(b->adapter[0])
+    if(b->adapter[0] && s->line_count<KUI_APP_LINES)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Connection: %s",b->adapter);
-    if(s->complete && b->first_unmatched[0])
+    if(s->complete && b->first_unmatched[0] && s->line_count<KUI_APP_LINES)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s: %.60s",
             b->unknown==1?"Unmatched":"First unmatched",b->first_unmatched);
     if(s->complete) {
@@ -131,6 +140,7 @@ static void transfer_progress(void *ctx,enum kui_media_phase phase,uint32_t done
     struct batch *b=ctx;
 #if KUI_SCI2_NETWORK_GUI
     if(phase==KUI_MEDIA_REUSE) b->storage_asset="SD media reuse";
+    if(phase==KUI_MEDIA_COMPARE) b->storage_asset="SD media comparison";
     if(b->preview && b->requested_connection && phase==KUI_MEDIA_RECEIVE) b->storage_asset="Preview download";
     if(b->preview && phase==KUI_MEDIA_CONVERTING && total)
         b->storage_asset=done>=total?"Preview finalize":done<90?"Preview video":"Preview audio";
@@ -144,9 +154,11 @@ static void transfer_progress(void *ctx,enum kui_media_phase phase,uint32_t done
         if(b->progress)b->progress(b->out);
         return;
     }
-    if(phase==KUI_MEDIA_REUSE) b->local_copy=true;
+    if(phase==KUI_MEDIA_REUSE || phase==KUI_MEDIA_COMPARE) b->local_copy=true;
     if(phase!=KUI_MEDIA_RECEIVE) counts(b,b->out);
-    if(phase==KUI_MEDIA_SEARCH_CARD || phase==KUI_MEDIA_REUSE)
+    if(phase==KUI_MEDIA_COMPARE)
+        snprintf(b->out->message,sizeof(b->out->message),"Comparing %.8s on SD: %.90s",b->asset,b->current);
+    else if(phase==KUI_MEDIA_SEARCH_CARD || phase==KUI_MEDIA_REUSE)
         snprintf(b->out->message,sizeof(b->out->message),"%s %.8s on SD: %.90s",
             phase==KUI_MEDIA_REUSE?"Reusing":"Finding",b->asset,b->current);
     else if(phase==KUI_MEDIA_CONVERTING && total)
@@ -317,6 +329,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             memset(&b->checked_art,0,sizeof(b->checked_art));
             memset(&b->books,0,sizeof(b->books));
             free(b->history.items);
+            free(b->history.sizes);
             b->history=(struct kui_media_history){0};
             r=fetch_asset(b,&game,kind[i]);
             if(kui_games_scan_faulted()) return false;
@@ -328,6 +341,8 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
 #else
         if(kind[i]==KUI_MEDIA_COVER) b->cover_changed=true;
 #endif
+        b->consolidated+=game.consolidated;
+        b->reclaimed_bytes+=game.reclaimed_bytes;
         if(game.reused) {
             ++b->reused;
             if(b->log) b->log("Media reused on SD: %s %.75s",name[i],b->current);
@@ -640,6 +655,10 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
             ok=walk(&b,root,job->selected.group,0,&job->selected);
         } else ok=fetch_game(&b,&job->selected,NULL);
         free(b.history.items);
+        free(b.history.sizes);
+        if(log && b.consolidated)
+            log("Media cleanup removed %u duplicate%s and reclaimed %llu bytes",
+                b.consolidated,b.consolidated==1?"":"s",(unsigned long long)b.reclaimed_bytes);
         finished=kui_media_scan_ms();
         if(b.session) {
             finish_progress(&b,"Closing internet connection...");
@@ -721,8 +740,6 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         if(fault) return storage_failure(&b,fault);
     }
 #endif
-    if(b.reused && out->line_count<7)
-        snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Reused from other game paths on SD: %u",b.reused);
     if(b.last_asset) {
         unsigned end=kui_media_scan_ms(),elapsed=end-finished;
         if(log) {

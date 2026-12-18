@@ -47,6 +47,56 @@ static bool key_from_name(const char *name,char key[33]) {
     key[32]=0;
     return true;
 }
+static int by_size(const void *a,const void *b) {
+    uint32_t x=*(const uint32_t *)a,y=*(const uint32_t *)b;
+    return (x>y)-(x<y);
+}
+/* One sequential directory walk avoids release lookups for unique files.
+ * Equal length only suggests candidates. Never use this hint to unlink. */
+bool kui_media_size_inventory(uint32_t **sizes,unsigned *count,kui_cancel_fn cancel) {
+    if(!sizes || !count) return false;
+    *sizes=NULL;
+    *count=0;
+    if((cancel && cancel()) || kui_media_read_cache_active()) return false;
+    DIR dir;
+    FRESULT r=f_opendir(&dir,"0:/KUI/media");
+    if(absent(r)) return true;
+    if(r!=FR_OK) return false;
+    FILINFO info;
+    const unsigned limit=4u*KUI_GAMES_SCAN_MAX;
+    unsigned used=0,capacity=0;
+    uint32_t *items=NULL;
+    bool interrupted=false;
+    while((r=f_readdir(&dir,&info))==FR_OK && info.fname[0]) {
+        if(cancel && cancel()) {interrupted=true;break;}
+        char key[33];
+        if((info.fattrib&AM_DIR) || info.fsize!=(uint32_t)info.fsize || !key_from_name(info.fname,key) ||
+            !(extension(info.fname,".kdm") || extension(info.fname,".pdf") ||
+              extension(info.fname,".kpv") || extension(info.fname,".kp2"))) continue;
+        if(used==capacity) {
+            unsigned next=capacity?2u*capacity:64u;
+            if(next>limit) next=limit;
+            if(next==capacity) break;
+            uint32_t *more=realloc(items,next*sizeof(*items));
+            if(!more) break;
+            items=more;
+            capacity=next;
+        }
+        items[used++]=(uint32_t)info.fsize;
+    }
+    bool ok=f_closedir(&dir)==FR_OK && r==FR_OK && !interrupted && !(cancel && cancel());
+    /* On a capacity or allocation stop, discard the incomplete hint. */
+    if(!ok || info.fname[0] || used<2) {free(items);return ok;}
+    qsort(items,used,sizeof(*items),by_size);
+    for(unsigned i=0;i<used;) {
+        unsigned first=i++;
+        while(i<used && items[i]==items[first]) ++i;
+        if(i-first>1) items[(*count)++]=items[first];
+    }
+    if(*count) *sizes=items;
+    else free(items);
+    return true;
+}
 static bool append(struct inventory *list,const char key[33]) {
     if(list->count==list->capacity) {
         size_t next=list->capacity ? 2*list->capacity : 32;

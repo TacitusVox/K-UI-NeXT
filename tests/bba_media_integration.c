@@ -478,10 +478,11 @@ static void scan_media(const struct kui_games_media_job *job,struct kui_app_stat
 #endif
 }
 static void verify_media(const struct kui_games_entry *e, enum kui_media_kind kind, unsigned count) {
-    char path[KUI_GAMES_FILE_CAP];
+    char owner[KUI_GAMES_FILE_CAP],path[KUI_GAMES_FILE_CAP];
     FIL file;
     struct kui_media_index index;
-    assert(kui_media_file_path(e,kind,path) && f_open(&file,path,FA_READ)==FR_OK);
+    assert(kui_media_file_path(e,kind,owner) && kui_media_resolve(owner,path)==FR_OK);
+    assert(f_open(&file,path,FA_READ)==FR_OK);
     assert(kui_media_container_index(&file,kind==KUI_MEDIA_MANUAL,&index));
     assert(index.count==count && f_close(&file)==FR_OK);
 }
@@ -836,11 +837,210 @@ static void move_game(const char *from,const char *to) {
     assert(kui_games_library_scan("/Games",true,log_line,cancelled) && kui_games_storage_release());
 }
 
+static void change_card_byte(const char *path,unsigned offset);
+
+/* Reproduce full copies left by the previous scanner at a second selector. */
+static void seed_media_copy(const char *src,const char *dst) {
+    FIL in,out;
+    uint8_t block[8192];
+    assert(f_open(&in,src,FA_READ)==FR_OK && f_open(&out,dst,FA_CREATE_NEW|FA_WRITE)==FR_OK);
+    while(f_tell(&in)<f_size(&in)) {
+        UINT got,wrote;
+        assert(f_read(&in,block,sizeof(block),&got)==FR_OK && got);
+        assert(f_write(&out,block,got,&wrote)==FR_OK && got==wrote);
+    }
+    assert(f_close(&in)==FR_OK && f_close(&out)==FR_OK);
+}
+
+static void check_shared_media(const struct kui_games_entry *entry,char originals[][KUI_GAMES_FILE_CAP]) {
+    char owner[KUI_GAMES_FILE_CAP],target[KUI_GAMES_FILE_CAP];
+    FILINFO info;
+    for(unsigned k=KUI_MEDIA_MANUAL;k<=KUI_MEDIA_PREVIEW;k++) {
+        assert(kui_media_file_path(entry,k,owner) && kui_media_resolve(owner,target)==FR_OK);
+        assert(!strcmp(target,originals[k]));
+        if(strcmp(owner,target)) assert(f_stat(owner,&info)==FR_NO_FILE);
+        verify_media(entry,k,k==KUI_MEDIA_MANUAL?16:100);
+    }
+}
+
+static void expect_missing_preview(const struct kui_games_entry *entry,const char *owner) {
+    char target[KUI_GAMES_FILE_CAP];
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(kui_media_resolve(owner,target)==FR_NO_FILE && kui_games_storage_release());
+    struct kui_hover_clip hover={0};
+    assert(!kui_hover_clip_open(&hover,entry,log_line,cancelled) && kui_games_storage_release());
+}
+
+static void check_preview_link(const struct kui_games_entry *entry,const char *source) {
+    const char *away="0:/KUI/away.kpv";
+    char owner[KUI_GAMES_FILE_CAP],link[KUI_GAMES_FILE_CAP],target[KUI_GAMES_FILE_CAP];
+    assert(kui_media_file_path(entry,KUI_MEDIA_PREVIEW,owner) && strcmp(owner,source));
+    assert(kui_games_media_path(entry->path,"0:/KUI/media","kpl",link,sizeof(link)));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    /* A copied, checksum-valid link belongs to its original selector only. */
+    struct kui_games_entry foreign={.path="/Games/Another title/disc.gdi"};
+    char wrong[KUI_GAMES_FILE_CAP],other[KUI_GAMES_FILE_CAP];
+    assert(kui_games_media_path(foreign.path,"0:/KUI/media","kpl",wrong,sizeof(wrong)));
+    assert(kui_media_file_path(&foreign,KUI_MEDIA_PREVIEW,other));
+    seed_media_copy(link,wrong);
+    assert(kui_media_resolve(other,target)==FR_NO_FILE && f_unlink(wrong)==FR_OK);
+    assert(f_rename(source,away)==FR_OK && kui_games_storage_release());
+    /* First the target is missing. Then it is present with a bad link.
+     * Check both on a fresh mount, before any new scan can repair it. */
+    expect_missing_preview(entry,owner);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_rename(away,source)==FR_OK);
+    change_card_byte(link,0);
+    assert(kui_games_storage_release());
+    expect_missing_preview(entry,owner);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    change_card_byte(link,0);
+    assert(kui_media_resolve(owner,target)==FR_OK && !strcmp(target,source) && kui_games_storage_release());
+}
+
+static void stop_comparison(const struct kui_app_status *s) {
+    assert(!strstr(s->message,"Requesting "));
+    if(strstr(s->message,"Comparing")) stopping=true;
+}
+
+static void check_cold_hover(const struct kui_games_entry *entry,const char *source) {
+    static uint16_t pixels[KUI_PREVIEW_FRAME_BYTES/2u];
+    struct kui_hover_clip hover={0};
+    assert(kui_hover_clip_open(&hover,entry,log_line,cancelled) && hover.frames==100);
+    assert(kui_hover_clip_read(&hover,0,pixels,cancelled));
+    DWORD start=hover.file.obj.sclust;
+    kui_hover_clip_close(&hover);
+    assert(kui_games_storage_release() && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FIL file;
+    assert(f_open(&file,source,FA_READ)==FR_OK && file.obj.sclust==start);
+    assert(f_close(&file)==FR_OK && kui_games_storage_release());
+}
+
+/* A shared upgrade must leave the older standalone clip intact on repeat
+ * scans. A newly installed local KPV2 then takes priority over the link. */
+static void frogger_legacy_upgrade(const char *source) {
+    const char *folder="0:/Games/FROGGER 2 (6)";
+    move_game("0:/KUI/Same",folder);
+    struct kui_games_page list;
+    assert(kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==2);
+    struct kui_games_entry *copy=strstr(list.entries[0].path,"(6)")?list.entries:list.entries+1;
+    char local[KUI_GAMES_FILE_CAP],upgrade[KUI_GAMES_FILE_CAP],resolved[KUI_GAMES_FILE_CAP];
+    assert(strstr(copy->path,"(6)") && kui_media_file_path(copy,KUI_MEDIA_PREVIEW,local));
+    assert(kui_games_media_path(copy->path,"0:/KUI/media","kp2",upgrade,sizeof(upgrade)));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    copy_fixture("legacy.kpv",local);
+    assert(kui_games_storage_release());
+    for(unsigned i=0;i<2;i++) {
+        assert(scan_discs(copy,KUI_GAMES_MEDIA_PREVIEW,false) && connections==1);
+        assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+        verify_legacy_bytes(local);
+        assert(kui_media_resolve(upgrade,resolved)==FR_OK && !strcmp(source,resolved));
+        assert(kui_games_storage_release());
+        check_cold_hover(copy,source);
+    }
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK && f_unlink(local)==FR_OK);
+    seed_media_copy(source,local);
+    change_card_byte(local,KUI_PREVIEW_HEADER_BYTES);
+    assert(kui_games_storage_release());
+    check_cold_hover(copy,local);
+    assert(scan_discs(copy,KUI_GAMES_MEDIA_PREVIEW,false) && connections==1);
+    check_cold_hover(copy,local);
+    move_game(folder,"0:/KUI/Same");
+    puts("PASS Frogger 2 shared upgrade, retained KPV1 and local KPV2 hover priority");
+}
+
+static void frogger_duplicates(char originals[][KUI_GAMES_FILE_CAP]) {
+    const char *twin="0:/Games/FROGGER 2 (5)";
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_ART};
+    struct kui_app_status out;
+    struct kui_games_page list;
+    char manual[KUI_GAMES_FILE_CAP],preview[KUI_GAMES_FILE_CAP],target[KUI_GAMES_FILE_CAP];
+    move_game("0:/KUI/Same",twin);
+    scan_media(&job,&out,report);
+    assert(out.passed && connections==1 && kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==2);
+    struct kui_games_entry *copy=strstr(list.entries[0].path,"(5)")?list.entries:list.entries+1;
+    assert(strstr(copy->path,"(5)") && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(kui_media_file_path(copy,KUI_MEDIA_MANUAL,manual) && kui_media_file_path(copy,KUI_MEDIA_PREVIEW,preview));
+    seed_media_copy(originals[KUI_MEDIA_MANUAL],manual);
+    seed_media_copy(originals[KUI_MEDIA_PREVIEW],preview);
+    assert(kui_games_storage_release());
+
+    job.kinds=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW;
+    scan_media(&job,&out,stop_comparison);
+    assert(stopping && out.stopped && connections==1);
+    stopping=false;
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    for(unsigned k=KUI_MEDIA_MANUAL;k<=KUI_MEDIA_PREVIEW;k++) {
+        uint8_t source[32],duplicate[32];
+        card_digest(originals[k],source);
+        card_digest(k==KUI_MEDIA_MANUAL?manual:preview,duplicate);
+        assert(!memcmp(source,duplicate,sizeof(source)));
+    }
+    uint64_t before=preview_free_bytes();
+    assert(kui_games_storage_release());
+
+    uint64_t after=0;
+    for(unsigned pass=0;pass<2;pass++) {
+        scan_media(&job,&out,report);
+        assert(out.passed && connections==1 && pages==16 && clips==1);
+        const char *reclaimed=NULL;
+        for(unsigned i=0;i<out.line_count;i++) if(strstr(out.lines[i],"Reclaimed")) reclaimed=out.lines[i];
+        assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+        for(unsigned i=0;i<list.count;i++) check_shared_media(&list.entries[i],originals);
+        uint64_t free_now=preview_free_bytes();
+        if(!pass) {
+            assert(free_now>before+100u*KUI_PREVIEW_FRAME_BYTES);
+            after=free_now;
+            char expected[80];
+            snprintf(expected,sizeof(expected),"Reclaimed %lu%s KiB from 2 duplicates",
+                (unsigned long)((after-before)/1024u),(after-before)%1024u?".5":"");
+            assert(reclaimed && strstr(reclaimed,expected));
+        } else assert(!reclaimed && free_now>=after);
+        assert(kui_games_storage_release());
+    }
+
+    /* An owner can override a shared clip. A one-byte difference at the end
+     * keeps this KPV2 valid while defeating size or prefix comparisons. */
+    FILINFO info;
+    uint8_t custom[32],actual[32];
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    seed_media_copy(originals[KUI_MEDIA_PREVIEW],preview);
+    assert(f_stat(preview,&info)==FR_OK && info.fsize>1);
+    change_card_byte(preview,(unsigned)info.fsize-1);
+    card_digest(preview,custom);
+    assert(kui_games_storage_release());
+    scan_media(&job,&out,report);
+    assert(out.passed && connections==1 && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(kui_media_resolve(preview,target)==FR_OK && !strcmp(target,preview));
+    verify_media(copy,KUI_MEDIA_PREVIEW,100);
+    card_digest(preview,actual);
+    assert(!memcmp(actual,custom,sizeof(actual)));
+    /* Model interruption after publication but before the physical file
+     * goes away. Both copies remain readable and a later scan can finish. */
+    change_card_byte(preview,(unsigned)info.fsize-1);
+    assert(kui_games_storage_release());
+    blocked_preview_unlink=preview;
+    scan_media(&job,&out,report);
+    blocked_preview_unlink=NULL;
+    assert(!out.passed && connections==1 && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(kui_media_resolve(preview,target)==FR_OK && !strcmp(preview,target));
+    card_digest(originals[KUI_MEDIA_PREVIEW],custom);
+    card_digest(preview,actual);
+    assert(!memcmp(actual,custom,sizeof(actual)) && kui_games_storage_release());
+    scan_media(&job,&out,report);
+    assert(out.passed && connections==1 && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    check_shared_media(copy,originals);
+    assert(kui_games_storage_release());
+    move_game(twin,"0:/KUI/Same");
+    printf("PASS Frogger 2 simultaneous folders, %lu bytes freed, stable repeat and custom preview kept\n",
+        (unsigned long)(after-before));
+}
+
 /* A fresh rip may get a numbered folder even though the IP and release
  * still match. The original game need not be mounted at scan time. */
-static void stop_local_copy(const struct kui_app_status *s) {
+static void stop_preview_share(const struct kui_app_status *s) {
     assert(!strstr(s->message,"Requesting "));
-    if(s->done && s->done<s->total && strstr(s->message,"Reusing Preview on SD:")) stopping=true;
+    if(strstr(s->message,"Reusing Preview on SD:")) stopping=true;
 }
 static void frogger_reuse(void) {
     const char *original="0:/Games/FROGGER 2", *away="0:/KUI/Away";
@@ -871,13 +1071,14 @@ static void frogger_reuse(void) {
         if(i && strcmp(folders[i],folders[i-1])) move_game(folders[i-1],folders[i]);
         if(i && !strcmp(folders[i],third) && strcmp(folders[i-1],third)) {
             job.kinds=KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW;
-            scan_media(&job,&out,stop_local_copy);
+            scan_media(&job,&out,stop_preview_share);
             assert(stopping && out.stopped && connections==1 && pages==16 && clips==1);
             stopping=false;
             assert(kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==1);
             assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
-            char partial[KUI_GAMES_FILE_CAP];FILINFO info;
+            char partial[KUI_GAMES_FILE_CAP],target[KUI_GAMES_FILE_CAP];FILINFO info;
             assert(kui_media_file_path(list.entries,KUI_MEDIA_PREVIEW,partial));
+            assert(kui_media_resolve(partial,target)==FR_NO_FILE);
             assert(f_stat(partial,&info)==FR_NO_FILE && f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE);
             verify_media(list.entries,KUI_MEDIA_MANUAL,16);
             assert(kui_games_storage_release());
@@ -902,20 +1103,41 @@ static void frogger_reuse(void) {
             assert(!memcmp(art,pixels,sizeof(art)));
         }
         assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
-        verify_media(list.entries,KUI_MEDIA_MANUAL,16);
-        verify_media(list.entries,KUI_MEDIA_PREVIEW,100);
+        check_shared_media(list.entries,files);
         assert(kui_games_storage_release());
+        if(!strcmp(folders[i],second) && strcmp(folders[i-1],second))
+            check_preview_link(list.entries,files[KUI_MEDIA_PREVIEW]);
+        check_cold_hover(list.entries,files[KUI_MEDIA_PREVIEW]);
     }
-    move_game(third,away);
+    move_game(third,original);
+    frogger_duplicates(files);
+    frogger_legacy_upgrade(files[KUI_MEDIA_PREVIEW]);
+    move_game(original,away);
     move_game("0:/KUI/Other","0:/Games/FROGGER 2 (4)");
     job.kinds=all;
     scan_media(&job,&out,report);
     assert(out.passed && connections==1 && kui_games_list("/Games",0,&list,log_line,cancelled) && list.count==1);
     assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
     for(unsigned k=0;k<3;k++) {
-        char wrong[KUI_GAMES_FILE_CAP];FILINFO info;
+        char wrong[KUI_GAMES_FILE_CAP],target[KUI_GAMES_FILE_CAP];FILINFO info;
         assert(kui_media_file_path(list.entries,k,wrong) && f_stat(wrong,&info)==FR_NO_FILE);
+        if(k!=KUI_MEDIA_COVER) assert(kui_media_resolve(wrong,target)==FR_NO_FILE);
         card_digest(files[k],actual);
+        assert(!memcmp(expected[k],actual,sizeof(actual)));
+    }
+    /* Even byte-identical files with different regional IDs stay independent. */
+    char local[3][KUI_GAMES_FILE_CAP],resolved[KUI_GAMES_FILE_CAP];
+    for(unsigned k=KUI_MEDIA_MANUAL;k<=KUI_MEDIA_PREVIEW;++k) {
+        assert(kui_media_file_path(list.entries,k,local[k]));
+        seed_media_copy(files[k],local[k]);
+    }
+    assert(kui_games_storage_release());
+    job.kinds=KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW;
+    scan_media(&job,&out,report);
+    assert(out.passed && connections==1 && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    for(unsigned k=KUI_MEDIA_MANUAL;k<=KUI_MEDIA_PREVIEW;++k) {
+        assert(kui_media_resolve(local[k],resolved)==FR_OK && !strcmp(local[k],resolved));
+        card_digest(resolved,actual);
         assert(!memcmp(expected[k],actual,sizeof(actual)));
     }
     assert(kui_games_storage_release());

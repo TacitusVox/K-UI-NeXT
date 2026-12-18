@@ -103,7 +103,7 @@ def preview_batch_fixture(folder):
 def frogger_fixture(folder):
     source = folder / "frogger"
     # Same title and product. The synthetic non-US disc must never inherit US media.
-    for path, region in (("Games/FROGGER 2", b"U"), ("KUI/Other", b"E")):
+    for path, region in (("Games/FROGGER 2", b"U"), ("KUI/Same", b"U"), ("KUI/Other", b"E")):
         game = source / path
         make_fixture(game, b"FROGGER 2", gdi_name="FROGGER 2.gdi")
         with (game / "track03.bin").open("r+b") as data:

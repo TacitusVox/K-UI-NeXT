@@ -420,6 +420,12 @@ bool kui_games_prepare_media_cover_state(const struct kui_games_entry *entry,enu
     *state=test.owner_cover?KUI_GAMES_MEDIA_COVER_OWNER:present?KUI_GAMES_MEDIA_COVER_MANAGED:KUI_GAMES_MEDIA_COVER_MISSING;
     return true;
 }
+bool kui_media_size_inventory(uint32_t **s,unsigned *n,kui_cancel_fn cancel) {
+    (void)s;(void)n;(void)cancel;assert(0 && "no scan history requested");return false;
+}
+FRESULT f_opendir(DIR *d,const TCHAR *name) {(void)d;(void)name;assert(0);return FR_DISK_ERR;}
+FRESULT f_readdir(DIR *d,FILINFO *info) {(void)d;(void)info;assert(0);return FR_DISK_ERR;}
+FRESULT f_closedir(DIR *d) {(void)d;assert(0);return FR_DISK_ERR;}
 bool kui_artwork_visit_downloads(kui_download_record_fn visit,void *ctx,kui_cancel_fn cancel) {
     (void)visit;(void)ctx;(void)cancel;
     assert(0 && "no scan history requested");

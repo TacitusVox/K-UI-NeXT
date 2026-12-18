@@ -17,6 +17,7 @@
 #include "kui/games_media_storage.h"
 #include "kui/games_library.h"
 #include "kui/games_storage.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -100,12 +101,109 @@ static bool upgraded_preview_path(const char *path, char out[KUI_GAMES_FILE_CAP]
     out[len-1] = '2';
     return true;
 }
+/* A selector may borrow one physical asset in the same directory. Never
+ * follow references on writes, follow a second link, or read a path supplied
+ * by the card. The owner and target must both be media-key filenames. */
+#define MEDIA_PREFIX MEDIA_DIR "/"
+#define MEDIA_BASE (sizeof(MEDIA_PREFIX)-1u)
+#define ASSET_PATH (sizeof(MEDIA_PREFIX)+36u)
+struct media_ref {
+    char magic[4],owner[36],target[36];
+    uint32_t bytes,stamp,crc;
+};
+_Static_assert(sizeof(struct media_ref)==88,"Media reference size");
+
+static bool absent(FRESULT r) { return r==FR_NO_FILE || r==FR_NO_PATH; }
+static const char *link_ext(const char *leaf) {
+    if(strlen(leaf)!=36 || leaf[32]!='.' || strspn(leaf,"0123456789abcdef")!=32) return NULL;
+    if(!strcmp(leaf+33,"kdm")) return "kml";
+    if(!strcmp(leaf+33,"pdf")) return "kfl";
+    if(!strcmp(leaf+33,"kpv")) return "kpl";
+    if(!strcmp(leaf+33,"kp2")) return "kul";
+    return NULL;
+}
+static bool link_path(const char *owner,char path[ASSET_PATH]) {
+    if(strncmp(owner,MEDIA_PREFIX,MEDIA_BASE)) return false;
+    const char *ext=link_ext(owner+MEDIA_BASE);
+    if(!ext) return false;
+    memcpy(path,owner,MEDIA_BASE+33);
+    memcpy(path+MEDIA_BASE+33,ext,4);
+    return true;
+}
+static uint32_t file_stamp(const FILINFO *info) {
+    return ((uint32_t)info->fdate<<16)|info->ftime;
+}
+static bool compatible_names(const char *owner,const char *target) {
+    if(!link_ext(owner) || !link_ext(target) || !memcmp(owner,target,32)) return false;
+    return !strcmp(owner+33,target+33) ||
+        (!strncmp(owner+33,"kp",2) && !strncmp(target+33,"kp",2));
+}
+static FRESULT read_ref(const char *path,struct media_ref *ref) {
+    FIL f;
+    FRESULT r=f_open(&f,path,FA_READ);
+    if(r!=FR_OK) return r;
+    UINT got=0;
+    if(f_size(&f)==sizeof(*ref)) r=f_read(&f,ref,sizeof(*ref),&got);
+    if(f_close(&f)!=FR_OK || r!=FR_OK) return FR_DISK_ERR;
+    if(got!=sizeof(*ref) || memcmp(ref->magic,"KMS1",4) ||
+       ref->crc!=kui_crc32_capture(0,ref,offsetof(struct media_ref,crc))) return FR_INVALID_OBJECT;
+    return FR_OK;
+}
+static FRESULT shared_path(const char *owner,char *target) {
+    char path[ASSET_PATH],name[37]={0};
+    struct media_ref ref;
+    if(!link_path(owner,path)) return FR_NO_FILE;
+    FRESULT r=read_ref(path,&ref);
+    if(r!=FR_OK) return r==FR_INVALID_OBJECT || absent(r)?FR_NO_FILE:r;
+    memcpy(name,ref.target,36);
+    if(memcmp(ref.owner,owner+MEDIA_BASE,36) || !compatible_names(owner+MEDIA_BASE,name)) return FR_NO_FILE;
+    memcpy(target,MEDIA_PREFIX,MEDIA_BASE);
+    memcpy(target+MEDIA_BASE,name,sizeof(name));
+    /* An upgrade can supersede a legacy silent clip. A real modern
+     * preview installed at this selector always wins over a borrowed one. */
+    if(!strcmp(owner+MEDIA_BASE+33,"kp2")) {
+        char primary[ASSET_PATH];
+        memcpy(primary,owner,sizeof(primary));
+        primary[sizeof(primary)-2]='v';
+        FIL f;
+        r=f_open(&f,primary,FA_READ);
+        if(r==FR_OK) {
+            struct kui_media_index index;
+            enum kui_preview_index_result status=kui_preview_index(&f,&index);
+            if(f_close(&f)!=FR_OK || status==KUI_PREVIEW_INDEX_IO_ERROR) return FR_DISK_ERR;
+            if(status!=KUI_PREVIEW_INDEX_OK || index.version!=1) return FR_NO_FILE;
+        } else if(!absent(r)) return r;
+    }
+    FILINFO info;
+    r=f_stat(target,&info);
+    if(r!=FR_OK) return absent(r)?FR_NO_FILE:r;
+    return !(info.fattrib&AM_DIR) && ref.bytes==info.fsize && ref.stamp==file_stamp(&info)?FR_OK:FR_NO_FILE;
+}
+FRESULT kui_media_resolve(const char *owner,char out[KUI_GAMES_FILE_CAP]) {
+    if(!owner || !out || strlen(owner)>=KUI_GAMES_FILE_CAP) return FR_INVALID_NAME;
+    FILINFO info;
+    FRESULT r=f_stat(owner,&info);
+    if(absent(r)) return shared_path(owner,out);
+    if(r!=FR_OK) return r;
+    if(info.fattrib&AM_DIR) return FR_INVALID_OBJECT;
+    memmove(out,owner,strlen(owner)+1);
+    return FR_OK;
+}
+static FRESULT open_media_read(FIL *file,const char *path,bool *shared) {
+    FRESULT r=f_open(file,path,FA_READ);
+    if(!absent(r)) return r;
+    char target[ASSET_PATH];
+    r=shared_path(path,target);
+    if(shared) *shared=r==FR_OK;
+    return r==FR_OK?f_open(file,target,FA_READ):r;
+}
+
 FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index) {
     char upgraded[KUI_GAMES_FILE_CAP];
     bool damaged = false;
     bool upgrade = upgraded_preview_path(path, upgraded);
     for(;;) {
-        FRESULT r = f_open(file, upgrade ? upgraded : path, FA_READ);
+        FRESULT r = open_media_read(file,upgrade ? upgraded : path,NULL);
         if(r == FR_OK) {
             enum kui_preview_index_result status = kui_preview_index(file, index);
             if(status == KUI_PREVIEW_INDEX_OK && (!upgrade || index->version == 2))
@@ -147,15 +245,19 @@ static bool write_data(void *ctx, const void *data, size_t size) {
     return n == size && f_write(file,data,n,&actual) == FR_OK && actual == n;
 }
 enum cache_status { CACHE_FOUND, CACHE_MISSING, CACHE_INVALID_PREVIEW, CACHE_INVALID_GUIDE, CACHE_ERROR };
-static enum cache_status cached(const char *path, enum kui_media_kind kind, bool pdf, unsigned *version) {
+struct hit_info { bool shared;uint32_t bytes; };
+static enum cache_status check_cache(const char *path,enum kui_media_kind kind,bool pdf,
+        unsigned *version,struct hit_info *hit) {
+    if(hit) *hit=(struct hit_info){0};
     FIL file;
     /* Directory sectors are useful across thousands of path lookups.
      * The container checks below always read the actual file. */
     kui_games_storage_lookup_begin();
-    FRESULT r = f_open(&file,path,FA_READ);
+    FRESULT r = hit ? open_media_read(&file,path,&hit->shared) : f_open(&file,path,FA_READ);
     kui_games_storage_lookup_end();
     if(r == FR_NO_FILE || r == FR_NO_PATH) return CACHE_MISSING;
     if(r != FR_OK) return CACHE_ERROR;
+    if(hit) hit->bytes=(uint32_t)f_size(&file);
     enum cache_status result = CACHE_ERROR;
     struct kui_media_index index;
     if(kind == KUI_MEDIA_PREVIEW) {
@@ -168,6 +270,11 @@ static enum cache_status cached(const char *path, enum kui_media_kind kind, bool
     else if(!f_error(&file) && !strncmp(path,GUIDE_DIR,sizeof(GUIDE_DIR)-1)) result = CACHE_INVALID_GUIDE;
     return f_close(&file) == FR_OK ? result : CACHE_ERROR;
 }
+/* Member adoption, fresh download checks and bundled guides are physical. */
+static enum cache_status cached(const char *path,enum kui_media_kind kind,bool pdf,unsigned *version) {
+    return check_cache(path,kind,pdf,version,NULL);
+}
+
 
 /* The guide pack is separate from the manual cache. A later catalogue
  * addition, owner manual or imported book always wins. Opening a guide
@@ -189,8 +296,8 @@ bool kui_media_guide_fallback(const struct kui_games_entry *entry,const char *ma
         char out[KUI_GAMES_FILE_CAP],kui_log_fn log,kui_cancel_fn cancel) {
     if(!entry || !manual || !out || entry->media_disc1_key[0] || stopped(cancel) ||
        kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) return false;
-    FILINFO info;
-    FRESULT r=f_stat(manual,&info);
+    char resolved[KUI_GAMES_FILE_CAP];
+    FRESULT r=kui_media_resolve(manual,resolved);
     if(r!=FR_NO_FILE && r!=FR_NO_PATH) return false;
     struct kui_games_disc_identity id;
     return kui_games_media_identity(entry->path,&id,log,cancel)==KUI_GAMES_IDENTITY_FOUND &&
@@ -200,8 +307,8 @@ bool kui_media_guide_fallback(const struct kui_games_entry *entry,const char *ma
 /* Explicit scans can adopt a valid pre-existing Disc 2/3 cache with a metadata
  * rename on the same card. Viewers can still use its original path until then. */
 static enum cache_status cached_for_set(const struct kui_games_entry *entry, const char *path,
-        enum kui_media_kind kind, bool pdf, unsigned *version) {
-    enum cache_status result = cached(path,kind,pdf,version);
+        enum kui_media_kind kind, bool pdf, unsigned *version,struct hit_info *hit) {
+    enum cache_status result = check_cache(path,kind,pdf,version,hit);
     if(result != CACHE_MISSING || !entry->media_disc1_key[0]) return result;
     const char *suffix = strrchr(path,'.');
     if(!suffix) return CACHE_ERROR;
@@ -1075,12 +1182,13 @@ static enum kui_media_result cover_transfer(struct kui_media_game *game,struct t
 }
 
 /* One transient list of path keys from previous download records. Look
- * only on a genuine miss, after the fast path and live release lookup.
+ * only for missing assets or existing files with a repeated size.
  * A changed filename, rip number or device prefix is immaterial here.
  * Never identify a game by its filename, title or product code alone. */
 struct kui_prior_download {
     uint8_t release[16];
     char key[33];
+    bool ambiguous;
 };
 
 static bool release_key(const char *title,const char *product,const char *version,
@@ -1099,6 +1207,10 @@ static bool release_key(const char *title,const char *product,const char *versio
 }
 
 static void remember_key(struct kui_media_history *h,const uint8_t release[16],const char key[33]) {
+    for(unsigned i=0;i<h->used;i++) if(!strcmp(key,h->items[i].key)) {
+        if(memcmp(h->items[i].release,release,16)) h->items[i].ambiguous=true;
+        return;
+    }
     if(h->used==h->capacity) {
         unsigned cap=h->capacity?2*h->capacity:32u;
         if(cap>KUI_GAMES_SCAN_MAX) cap=KUI_GAMES_SCAN_MAX;
@@ -1109,6 +1221,7 @@ static void remember_key(struct kui_media_history *h,const uint8_t release[16],c
         h->capacity=cap;
     }
     struct kui_prior_download *p=&h->items[h->used++];
+    p->ambiguous=false;
     memcpy(p->release,release,16);
     memcpy(p->key,key,33);
 }
@@ -1126,61 +1239,205 @@ static bool prior_eligible(const struct kui_media_game *game,const struct kui_ga
         !game->entry->group[0] && id->number==1 && id->total==1 && kui_internet_cover_name(id);
 }
 
-static enum kui_media_result copy_from_card(struct transfer *t,const char *source,const char *final,
-                                             enum kui_media_kind kind,unsigned pages) {
-    FIL in,out;
-    FRESULT r=f_open(&in,source,FA_READ);
-    if(r==FR_NO_FILE || r==FR_NO_PATH) return KUI_MEDIA_MISSING;
+static bool load_history(struct kui_media_history *h,struct transfer *t) {
+    if(h->loaded) return true;
+    if(t->progress) t->progress(t->ctx,KUI_MEDIA_SEARCH_CARD,0,0);
+    if(!kui_artwork_visit_downloads(remember_download,h,t->cancel)) return false;
+    h->loaded=true;
+    return true;
+}
+
+/* A target can serve a title that is temporarily off the card. Before a
+ * removal check all references, including ones outside this scan. Nothing
+ * follows a chain, so retain the direct file if any dependency is uncertain. */
+static FRESULT can_retire(const char *owner,bool *safe,kui_cancel_fn cancel) {
+    *safe=false;
+    DIR dir;
+    FRESULT r=f_opendir(&dir,MEDIA_DIR);
+    if(r!=FR_OK) return r;
+    FILINFO info;
+    while((r=f_readdir(&dir,&info))==FR_OK && info.fname[0]) {
+        if(stopped(cancel)) break;
+        if((info.fattrib&AM_DIR) || strlen(info.fname)!=36 || info.fname[32]!='.') continue;
+        const char *ext=info.fname+33;
+        if(strcasecmp(ext,"kml") && strcasecmp(ext,"kfl") && strcasecmp(ext,"kpl") && strcasecmp(ext,"kul")) continue;
+        char path[ASSET_PATH];
+        memcpy(path,MEDIA_PREFIX,MEDIA_BASE);
+        memcpy(path+MEDIA_BASE,info.fname,37);
+        struct media_ref ref;
+        r=read_ref(path,&ref);
+        if(r==FR_INVALID_OBJECT) continue; /* No selector can follow this record. */
+        if(r!=FR_OK || !memcmp(ref.target,owner+MEDIA_BASE,36)) break;
+    }
+    if(f_closedir(&dir)!=FR_OK) return FR_DISK_ERR;
+    *safe=r==FR_OK && !info.fname[0] && !stopped(cancel);
+    return r;
+}
+
+/* Publish alongside any old payload. A failed write, Stop or power loss
+ * before the final unlink leaves the owner's complete file in priority. */
+static FRESULT publish_share(const char *owner,const char *source,const FILINFO *info,
+                             bool *created,kui_cancel_fn cancel) {
+    char link[ASSET_PATH],resolved[ASSET_PATH];
+    *created=false;
+    if(!link_path(owner,link) || strncmp(source,MEDIA_PREFIX,MEDIA_BASE) ||
+       !compatible_names(owner+MEDIA_BASE,source+MEDIA_BASE)) return FR_INVALID_NAME;
+    struct media_ref ref={.magic={'K','M','S','1'},.bytes=(uint32_t)info->fsize,.stamp=file_stamp(info)};
+    memcpy(ref.owner,owner+MEDIA_BASE,36);
+    memcpy(ref.target,source+MEDIA_BASE,36);
+    ref.crc=kui_crc32_capture(0,&ref,offsetof(struct media_ref,crc));
+    struct media_ref existing;
+    FRESULT r=read_ref(link,&existing);
+    if(absent(r)) {
+        FIL file;
+        if(stopped(cancel)) return FR_DENIED;
+        kui_games_storage_lookup_discard();
+        r=f_open(&file,MEDIA_TEMP,FA_CREATE_ALWAYS|FA_WRITE);
+        if(r!=FR_OK) return r;
+        bool ok=write_data(&file,&ref,sizeof(ref)) && f_sync(&file)==FR_OK;
+        if(f_close(&file)!=FR_OK || !ok) return FR_DISK_ERR;
+        if(stopped(cancel)) { (void)f_unlink(MEDIA_TEMP);return FR_DENIED; }
+        r=f_rename(MEDIA_TEMP,link);
+        if(r!=FR_OK) return r;
+        *created=true;
+    } else if(r==FR_INVALID_OBJECT || (r==FR_OK && memcmp(&ref,&existing,sizeof(ref)))) {
+        return FR_EXIST; /* Never replace an owner file or a different binding. */
+    } else if(r!=FR_OK) return r;
+    if(*created && (read_ref(link,&existing)!=FR_OK || memcmp(&ref,&existing,sizeof(ref)))) return FR_DISK_ERR;
+    r=shared_path(owner,resolved);
+    return r==FR_OK && !strcmp(resolved,source)?FR_OK:FR_DISK_ERR;
+}
+
+/* Compare the entire physical file on the mounted card. Size and release
+ * metadata can reject candidates but cannot establish equal contents. */
+static bool identical_payloads(FIL *a,FIL *b,struct transfer *t,bool *same) {
+    *same=false;
+    if(f_size(a)!=f_size(b) || a->obj.sclust==b->obj.sclust) return true;
+    uint8_t *buf=malloc(2u*COPY_BYTES);
+    if(!buf) return true; /* Keep both if the optional comparison cannot fit. */
+    if(t->progress) t->progress(t->ctx,KUI_MEDIA_COMPARE,0,0);
+    bool ok=f_lseek(a,0)==FR_OK;
+    uint32_t bytes=(uint32_t)f_size(a),pos=0;
+    while(ok && pos<bytes && !stopped(t->cancel)) {
+        UINT n=bytes-pos>COPY_BYTES?COPY_BYTES:bytes-pos,got;
+        ok=f_read(a,buf,n,&got)==FR_OK && got==n &&
+           f_read(b,buf+COPY_BYTES,n,&got)==FR_OK && got==n;
+        if(!ok || memcmp(buf,buf+COPY_BYTES,n)) break;
+        pos+=n;
+        if(t->progress) t->progress(t->ctx,KUI_MEDIA_RECEIVE,pos,bytes);
+    }
+    free(buf);
+    *same=ok && pos==bytes && !stopped(t->cancel);
+    return ok;
+}
+
+static enum kui_media_result share_from_card(struct transfer *t,struct kui_media_game *game,
+        const char *source,const char *owner,enum kui_media_kind kind,unsigned pages,bool consolidate) {
+    FILINFO info,local;
+    FRESULT r=f_stat(source,&info);
+    if(absent(r)) return KUI_MEDIA_MISSING;
     if(r!=FR_OK) return KUI_MEDIA_ERROR;
+    if((info.fattrib&(AM_DIR|AM_SYS|AM_HID)) || !info.fsize || info.fsize!=(uint32_t)info.fsize)
+        return KUI_MEDIA_MISSING;
+    r=f_stat(owner,&local);
+    if(consolidate) {
+        if(absent(r)) return KUI_MEDIA_MISSING;
+        if(r!=FR_OK) return KUI_MEDIA_ERROR;
+        if((local.fattrib&(AM_DIR|AM_RDO|AM_SYS|AM_HID)) || local.fsize!=info.fsize)
+            return KUI_MEDIA_MISSING;
+    } else if(!absent(r)) return KUI_MEDIA_ERROR;
+    FIL in;
+    if(f_open(&in,source,FA_READ)!=FR_OK) return KUI_MEDIA_ERROR;
     struct kui_media_index index;
-    bool pdf=kind==KUI_MEDIA_MANUAL && !pages;
+    bool pdf=kind==KUI_MEDIA_MANUAL && !strcmp(owner+strlen(owner)-4,".pdf");
     bool valid,io=false;
     if(kind==KUI_MEDIA_PREVIEW) {
         enum kui_preview_index_result status=kui_preview_index(&in,&index);
         io=status==KUI_PREVIEW_INDEX_IO_ERROR;
         valid=status==KUI_PREVIEW_INDEX_OK && index.version==2;
     } else valid=pdf?valid_pdf(&in):
-        kui_media_container_index(&in,true,&index) && index.count==pages && kui_manual_check_pages(&in,t->cancel);
-    if(!valid) {
-        bool failed=io || f_error(&in)!=0;
-        if(f_close(&in)!=FR_OK || failed) return KUI_MEDIA_ERROR;
-        return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_MISSING;
+        kui_media_container_index(&in,true,&index) && (!pages || index.count==pages) && kui_manual_check_pages(&in,t->cancel);
+    uint32_t cluster=(uint32_t)in.obj.fs->csize*512u;
+    if(valid && consolidate && !stopped(t->cancel)) {
+        FIL other;
+        if(f_open(&other,owner,FA_READ)!=FR_OK) io=true;
+        else {
+            if(!identical_payloads(&in,&other,t,&valid)) io=true;
+            if(f_close(&other)!=FR_OK) io=true;
+        }
     }
-    uint32_t bytes=(uint32_t)f_size(&in);
-    uint8_t *buffer=malloc(COPY_BYTES);
+    io=io || f_error(&in);
+    if(f_close(&in)!=FR_OK || io) return KUI_MEDIA_ERROR;
+    if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    if(!valid) return KUI_MEDIA_MISSING;
+    if(consolidate) {
+        bool safe;
+        if(can_retire(owner,&safe,t->cancel)!=FR_OK) return KUI_MEDIA_ERROR;
+        if(!safe) return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_MISSING;
+    }
     if(t->progress) t->progress(t->ctx,KUI_MEDIA_REUSE,0,0);
-    if(!buffer || stopped(t->cancel) || f_lseek(&in,0)!=FR_OK ||
-       f_open(&out,MEDIA_TEMP,FA_READ|FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK) {
-        free(buffer);
-        if(f_close(&in)!=FR_OK) return KUI_MEDIA_ERROR;
-        return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
-    }
-    /* Every selector owns its files. Never move an old download, overwrite
-     * the destination or expose a partial file to the viewer. */
-    uint32_t crc=0,check=0;
-    bool ok=true;
-    for(uint32_t pos=0;ok && pos<bytes;) {
-        UINT n=bytes-pos>COPY_BYTES?COPY_BYTES:bytes-pos,got;
-        ok=!stopped(t->cancel) && f_read(&in,buffer,n,&got)==FR_OK && got==n && write_data(&out,buffer,n);
-        if(!ok) break;
-        crc=kui_crc32_capture(crc,buffer,n);
-        pos+=n;
-        if(t->progress) t->progress(t->ctx,KUI_MEDIA_RECEIVE,pos,bytes);
-    }
-    if(f_close(&in)!=FR_OK || !ok || f_sync(&out)!=FR_OK || f_size(&out)!=bytes || f_lseek(&out,0)!=FR_OK)
-        ok=false;
-    for(uint32_t pos=0;ok && pos<bytes;) {
-        UINT n=bytes-pos>COPY_BYTES?COPY_BYTES:bytes-pos,got;
-        ok=!stopped(t->cancel) && f_read(&out,buffer,n,&got)==FR_OK && got==n;
-        if(ok) check=kui_crc32_capture(check,buffer,n);
-        pos+=n;
-    }
-    free(buffer);
-    if(f_close(&out)!=FR_OK || !ok || crc!=check || stopped(t->cancel) || f_rename(MEDIA_TEMP,final)!=FR_OK) {
-        (void)f_unlink(MEDIA_TEMP);
-        return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+    if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    bool created;
+    r=publish_share(owner,source,&info,&created,t->cancel);
+    if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    if(r==FR_EXIST || (consolidate && r==FR_DENIED)) return KUI_MEDIA_MISSING;
+    if(r!=FR_OK) return KUI_MEDIA_ERROR;
+    if(consolidate) {
+        FILINFO check;
+        if(!cluster || f_stat(owner,&check)!=FR_OK || check.fattrib!=local.fattrib ||
+           file_stamp(&check)!=file_stamp(&local) || check.fsize!=local.fsize) return KUI_MEDIA_ERROR;
+        if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        if(f_unlink(owner)!=FR_OK) return KUI_MEDIA_ERROR;
+        uint64_t clusters=(info.fsize+cluster-1u)/cluster;
+        game->reclaimed_bytes+=(clusters-(created?1u:0u))*cluster;
+        ++game->consolidated;
     }
     return pdf?KUI_MEDIA_ORIGINAL_EXISTING:KUI_MEDIA_EXISTING;
+}
+
+/* Existing downloads normally need no identity lookup. Only examine a
+ * physical file whose size repeats, then require a live single-disc ID and
+ * a previously recorded release match. Keep the first registered original. */
+static enum kui_media_result consolidate_hit(struct kui_media_game *game,struct transfer *t,
+        const char *path,enum kui_media_kind kind,enum kui_media_result hit,struct hit_info physical) {
+    struct kui_media_history *h=game->history;
+    if(!h || physical.shared || game->entry->disc || game->entry->group[0] || game->entry->media_disc1_key[0]) return hit;
+    if(!h->sized) {
+        if(!kui_media_size_inventory(&h->sizes,&h->size_count,t->cancel))
+            return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+        h->sized=true;
+    }
+    if(!h->size_count) return hit;
+    unsigned lo=0,hi=h->size_count;
+    while(lo<hi) {
+        unsigned mid=lo+(hi-lo)/2u;
+        if(h->sizes[mid]<physical.bytes) lo=mid+1;
+        else hi=mid;
+    }
+    if(lo==h->size_count || h->sizes[lo]!=physical.bytes) return hit;
+    if(!load_history(h,t)) return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+    if(!h->used) return hit;
+    struct kui_games_disc_identity *id=&game->identity;
+    if(!id->product[0]) {
+        enum kui_games_identity_result found=kui_games_media_identity(game->entry->path,id,t->log,t->cancel);
+        if(found!=KUI_GAMES_IDENTITY_FOUND) return stopped(t->cancel)?KUI_MEDIA_STOPPED:hit;
+    }
+    uint8_t release[16];
+    if(!prior_eligible(game,id) || !release_key(id->title,id->product,id->version,id->region,release)) return hit;
+    for(unsigned i=0;i<h->used;++i) {
+        struct kui_prior_download *p=&h->items[i];
+        if(p->ambiguous || memcmp(release,p->release,16)) continue;
+        if(!memcmp(path+MEDIA_BASE,p->key,32)) break;
+        const char *ext=path+MEDIA_BASE+33;
+        for(unsigned n=0;n<(kind==KUI_MEDIA_PREVIEW?2u:1u);++n) {
+            char source[ASSET_PATH];
+            snprintf(source,sizeof(source),MEDIA_PREFIX "%s.%s",p->key,
+                kind==KUI_MEDIA_PREVIEW?(n?"kpv":"kp2"):ext);
+            enum kui_media_result r=share_from_card(t,game,source,path,kind,0,true);
+            if(r!=KUI_MEDIA_MISSING) return r;
+        }
+    }
+    return hit;
 }
 
 static enum kui_media_result prior_media(struct kui_media_game *game,struct transfer *t,
@@ -1192,15 +1449,10 @@ static enum kui_media_result prior_media(struct kui_media_game *game,struct tran
     uint8_t release[16];
     if(!release_key(id->title,id->product,id->version,id->region,release) ||
        !kui_games_media_key(game->entry->path,current)) return KUI_MEDIA_MISSING;
-    if(!h->loaded) {
-        if(t->progress) t->progress(t->ctx,KUI_MEDIA_SEARCH_CARD,0,0);
-        if(!kui_artwork_visit_downloads(remember_download,h,t->cancel))
-            return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
-        h->loaded=true;
-    }
+    if(!load_history(h,t)) return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
     for(unsigned i=0;i<h->used;++i) {
         const struct kui_prior_download *p=&h->items[i];
-        if(memcmp(p->release,release,16) || !strcmp(current,p->key)) continue;
+        if(p->ambiguous || memcmp(p->release,release,16) || !strcmp(current,p->key)) continue;
         if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
         enum kui_media_result r;
         if(kind==KUI_MEDIA_COVER) {
@@ -1216,7 +1468,7 @@ static enum kui_media_result prior_media(struct kui_media_game *game,struct tran
             char source[sizeof(MEDIA_DIR)+38u];
             if(kind==KUI_MEDIA_PREVIEW) {
                 snprintf(source,sizeof(source),MEDIA_DIR "/%s.kp2",p->key);
-                r=copy_from_card(t,source,final,kind,pages);
+                r=share_from_card(t,game,source,final,kind,pages,false);
                 if(r!=KUI_MEDIA_MISSING) {
                     game->reused=r==KUI_MEDIA_EXISTING;
                     return r;
@@ -1224,7 +1476,7 @@ static enum kui_media_result prior_media(struct kui_media_game *game,struct tran
             }
             const char *ext=kind==KUI_MEDIA_PREVIEW?"kpv":pages?"kdm":"pdf";
             snprintf(source,sizeof(source),MEDIA_DIR "/%s.%s",p->key,ext);
-            r=copy_from_card(t,source,final,kind,pages);
+            r=share_from_card(t,game,source,final,kind,pages,false);
         }
         if(r==KUI_MEDIA_MISSING) continue;
         game->reused=r==KUI_MEDIA_EXISTING || r==KUI_MEDIA_ORIGINAL_EXISTING;
@@ -1324,6 +1576,7 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
     bool replacing_preview=false;
     enum kui_media_reason preview_reason=KUI_MEDIA_REASON_PROVIDER_MISSING;
     enum cache_status cache;
+    struct hit_info hit;
     uint32_t preview_crc=0;
     if(kind==KUI_MEDIA_COVER) return fetch_cover(game,t,connect,final);
     {
@@ -1331,7 +1584,7 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         char upgraded[KUI_GAMES_FILE_CAP];
         if(kind == KUI_MEDIA_PREVIEW) {
             if(!upgraded_preview_path(final,upgraded)) return KUI_MEDIA_ERROR;
-            cache = cached_for_set(entry,upgraded,kind,false,&version);
+            cache = cached_for_set(entry,upgraded,kind,false,&version,&hit);
             if(cache == CACHE_INVALID_PREVIEW || (cache == CACHE_FOUND && version != 2)) {
                 cache = cached(final,kind,false,NULL);
                 if(cache == CACHE_ERROR) return KUI_MEDIA_ERROR;
@@ -1339,10 +1592,15 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
                 if(t->log) t->log("Preview: damaged upgrade kept, using original %s",final);
                 return KUI_MEDIA_EXISTING;
             }
-            if(cache == CACHE_FOUND) return finish_preview(game,upgraded,KUI_MEDIA_EXISTING,false,t->cancel);
+            if(cache == CACHE_FOUND) {
+                /* A borrowed upgrade cannot authorize retiring a physical clip. */
+                if(hit.shared) return KUI_MEDIA_EXISTING;
+                result=finish_preview(game,upgraded,KUI_MEDIA_EXISTING,false,t->cancel);
+                return result==KUI_MEDIA_EXISTING?consolidate_hit(game,t,upgraded,kind,result,hit):result;
+            }
             if(cache == CACHE_ERROR) return KUI_MEDIA_ERROR;
         }
-        cache = cached_for_set(entry,final,kind,false,&version);
+        cache = cached_for_set(entry,final,kind,false,&version,&hit);
         if(cache == CACHE_INVALID_PREVIEW) return unavailable(t,KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW);
         if(cache == CACHE_ERROR) return KUI_MEDIA_ERROR;
         /* KPV1 discarded source audio. Either scan scope can upgrade it
@@ -1351,13 +1609,15 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
             strcpy(final,upgraded);
             replacing_preview=true;
         } else if(cache == CACHE_FOUND) {
-            return kind == KUI_MEDIA_PREVIEW ? finish_preview(game,final,KUI_MEDIA_EXISTING,false,t->cancel) : KUI_MEDIA_EXISTING;
+            if(hit.shared) return KUI_MEDIA_EXISTING;
+            result=kind==KUI_MEDIA_PREVIEW?finish_preview(game,final,KUI_MEDIA_EXISTING,false,t->cancel):KUI_MEDIA_EXISTING;
+            return result==KUI_MEDIA_EXISTING?consolidate_hit(game,t,final,kind,result,hit):result;
         }
         if(kind == KUI_MEDIA_MANUAL && entry->media_disc1_key[0]) {
             char pdf[KUI_GAMES_FILE_CAP];
             if(!kui_media_original_path(entry,kind,pdf)) return KUI_MEDIA_ERROR;
-            cache = cached_for_set(entry,pdf,kind,true,NULL);
-            if(cache == CACHE_FOUND) return KUI_MEDIA_ORIGINAL_EXISTING;
+            cache = cached_for_set(entry,pdf,kind,true,NULL,&hit);
+            if(cache == CACHE_FOUND) return consolidate_hit(game,t,final,kind,KUI_MEDIA_ORIGINAL_EXISTING,hit);
             if(cache != CACHE_MISSING) return KUI_MEDIA_ERROR;
         }
     }
@@ -1413,8 +1673,8 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
          * Disc sets already checked their shared PDF before reading the ID. */
         if(kind==KUI_MEDIA_MANUAL && !entry->media_disc1_key[0]) {
             if(!kui_media_original_path(entry,kind,final)) return KUI_MEDIA_ERROR;
-            cache=cached(final,kind,true,NULL);
-            if(cache == CACHE_FOUND) return KUI_MEDIA_ORIGINAL_EXISTING;
+            cache=check_cache(final,kind,true,NULL,&hit);
+            if(cache == CACHE_FOUND) return consolidate_hit(game,t,final,kind,KUI_MEDIA_ORIGINAL_EXISTING,hit);
             if(cache != CACHE_MISSING) return KUI_MEDIA_ERROR;
             cache=quick_guide(t->id,final);
             if(cache==CACHE_FOUND) return KUI_MEDIA_GUIDE;
@@ -1432,8 +1692,8 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
     FILE_RETRY:
     if(kind == KUI_MEDIA_MANUAL && !pages && !monaco) {
         if(!kui_media_original_path(entry,kind,final)) return KUI_MEDIA_ERROR;
-        cache = cached_for_set(entry,final,kind,true,NULL);
-        if(cache == CACHE_FOUND) return KUI_MEDIA_ORIGINAL_EXISTING;
+        cache = cached_for_set(entry,final,kind,true,NULL,&hit);
+        if(cache == CACHE_FOUND) return consolidate_hit(game,t,final,kind,KUI_MEDIA_ORIGINAL_EXISTING,hit);
         if(cache != CACHE_MISSING) return KUI_MEDIA_ERROR;
         enum kui_media_result prior=prior_media(game,t,final,kind,0);
         if(prior!=KUI_MEDIA_MISSING) return prior;
@@ -1578,6 +1838,8 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         kui_cancel_fn cancel, kui_media_progress_fn progress, void *ctx) {
     if(game) {
         game->reused=false;
+        game->consolidated=0;
+        game->reclaimed_bytes=0;
         game->reason=KUI_MEDIA_REASON_NONE;
         game->previews_removed=0;
         game->preview_cleanup_pending=false;
@@ -1596,7 +1858,8 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     if(kui_games_storage_open(log) != KUI_GAMES_STORAGE_OK) return KUI_MEDIA_ERROR;
     struct transfer t = {.attempt=game->attempt,.progress=progress,.ctx=ctx,.cancel=cancel,.log=log};
     enum kui_media_result r = fetch_mounted(&t,game,kind,connect,final);
-    if(r==KUI_MEDIA_INSTALLED && kind==KUI_MEDIA_COVER && game->history && game->history->loaded &&
+    if((r==KUI_MEDIA_INSTALLED || r==KUI_MEDIA_ORIGINAL || (r==KUI_MEDIA_EXISTING && game->reused)) &&
+       game->history && game->history->loaded && t.id &&
        prior_eligible(game,t.id)) {
         uint8_t release[16];
         char key[33];

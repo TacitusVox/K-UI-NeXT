@@ -42,6 +42,8 @@ static inline const char *kui_media_reason_text(enum kui_media_reason reason) {
 /* Viewer paths remain stable for existing downloads and locally prepared media. */
 bool kui_media_file_path(const struct kui_games_entry *entry, enum kui_media_kind kind,
     char out[KUI_GAMES_FILE_CAP]);
+/* Read-only, mounted lookup. An owner file overrides a one-hop reference. */
+FRESULT kui_media_resolve(const char *owner,char out[KUI_GAMES_FILE_CAP]);
 /* Worker only. Offers a separate offline reference on single-disc releases
  * with no local manual. The caller releases Games storage before viewing. */
 bool kui_media_guide_fallback(const struct kui_games_entry *entry,const char *manual,
@@ -59,7 +61,7 @@ bool kui_media_original_path(const struct kui_games_entry *entry, enum kui_media
 enum kui_media_phase { KUI_MEDIA_RECEIVE, KUI_MEDIA_CONVERTING, KUI_MEDIA_MANUAL_PAGE, KUI_MEDIA_COVER_SCALING,
     KUI_MEDIA_MANUAL_RETRY, KUI_MEDIA_MANUAL_PDF, KUI_MEDIA_MANUAL_COPY,
     KUI_MEDIA_PAGE_CONNECT, KUI_MEDIA_PAGE_WAIT, KUI_MEDIA_PAGE_RECEIVE, KUI_MEDIA_MANUAL_RESUME,
-    KUI_MEDIA_SEARCH_CARD, KUI_MEDIA_REUSE };
+    KUI_MEDIA_SEARCH_CARD, KUI_MEDIA_REUSE, KUI_MEDIA_COMPARE };
 /* Receive reports transfer bytes, manual-page reports the one-based page/count.
  * PAGE_* reports elapsed seconds for this attempt without changing the byte bar. */
 typedef void (*kui_media_progress_fn)(void *ctx, enum kui_media_phase phase, uint32_t done, uint32_t total);
@@ -88,11 +90,15 @@ typedef void (*kui_media_attempt_fn)(void *,const char *,unsigned,
 struct kui_media_history {
     struct kui_prior_download *items;
     unsigned used,capacity;
-    bool loaded;
+    uint32_t *sizes;
+    unsigned size_count;
+    bool loaded,sized;
 };
 struct kui_media_game {
     struct kui_media_history *history;
     bool reused;
+    uint64_t reclaimed_bytes;
+    unsigned consolidated;
     kui_media_attempt_fn attempt; /* Optional. Uses the progress context. */
     struct kui_manual_batch *manual_batch;
     const struct kui_games_entry *entry;

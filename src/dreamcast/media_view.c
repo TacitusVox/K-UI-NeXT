@@ -222,6 +222,12 @@ static const char *manual_view(FIL *file, struct kui_media_index *index, uint16_
     return error;
 }
 
+static FRESULT open_manual(FIL *file,const char *path) {
+    char resolved[KUI_GAMES_FILE_CAP];
+    FRESULT r=kui_media_resolve(path,resolved);
+    return r==FR_OK?f_open(file,resolved,FA_READ):r;
+}
+
 bool kui_media_view(const char *path, const char *local_fallback, bool manual, kui_log_fn log, char *message, size_t cap,
                     uint16_t *canvas) {
     struct kui_storage_session card={0};
@@ -235,10 +241,10 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
         else {
             FIL file;
             struct kui_media_index index;
-            FRESULT r = manual ? f_open(&file, path, FA_READ) : kui_media_open_preview(&file, path, &index);
+            FRESULT r = manual ? open_manual(&file,path) : kui_media_open_preview(&file, path, &index);
             if((r==FR_NO_FILE || r==FR_NO_PATH || (!manual && r==FR_INVALID_OBJECT)) &&
                local_fallback && *local_fallback) {
-                FRESULT local = manual ? f_open(&file,local_fallback,FA_READ) :
+                FRESULT local = manual ? open_manual(&file,local_fallback) :
                                          kui_media_open_preview(&file,local_fallback,&index);
                 if(local!=FR_NO_FILE && local!=FR_NO_PATH) r = local;
             }
@@ -255,11 +261,11 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
                         if(n <= 4 || n >= sizeof(original) || strcmp(paths[i]+n-4,".kdm")) continue;
                         memcpy(original,paths[i],n-4);
                         memcpy(original+n-4,".pdf",5);
-                        FILINFO info;
-                        r = f_stat(original,&info);
-                        if(r == FR_OK && !(info.fattrib & AM_DIR)) {
+                        char resolved[KUI_GAMES_FILE_CAP];
+                        r=kui_media_resolve(original,resolved);
+                        if(r==FR_OK) {
                             problem = "Original PDF saved in KUI/media. Page images unavailable.";
-                            log("Game media: saved original %s",original);
+                            log("Game media: saved original %s",resolved);
                         } else if(r != FR_NO_FILE && r != FR_NO_PATH) problem = "Cannot check saved manual";
                     }
                 }
