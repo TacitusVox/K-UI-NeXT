@@ -100,6 +100,7 @@ static void verify_scenario(enum job job,enum fault f,unsigned offset) {
     assert(!s.rx && !s.transfer && replay.attempts==1);
     if(f==VERIFY_RECOVER || f==VERIFY_TWICE) {
         assert(result==RES_OK && !*kui_sci2_failure() && !s.error.total);
+        assert(!*kui_sci2_failed_request());
         assert(kui_sci2_native_verify_recovered() && kui_media_mutation_epoch()==epoch);
         assert(replay.callbacks==1 && replay.checks==2 && replay.replays==1);
         for(size_t i=0;i<replay.count*512u;i++) assert(buffer[i]==0x56);
@@ -126,6 +127,9 @@ static void verify_scenario(enum job job,enum fault f,unsigned offset) {
         assert(result==RES_ERROR && (disk_status(0)&STA_NOINIT));
         assert(kui_media_mutation_epoch()==epoch+1u && *kui_sci2_failure());
         const char *problem=kui_sci2_failure();
+        char request[KUI_SCI2_REQUEST_CAP];
+        snprintf(request,sizeof(request),"Read LBA %u  blocks %u",s.start+VERIFY_SECTOR,replay.count);
+        assert(!strcmp(kui_sci2_failed_request(),request));
         if(f==VERIFY_ORDINARY || f==VERIFY_DISABLED) assert(!strcmp(problem,"SCI2 read / timeout"));
         else if(f!=VERIFY_DMA && f!=VERIFY_REPLAY_FAULT && f!=VERIFY_CRC) {
             /* The physical location must survive even if no SD log can be written. */

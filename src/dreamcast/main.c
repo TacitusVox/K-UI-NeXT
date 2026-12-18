@@ -5,6 +5,9 @@
 #endif
 #if KUI_SCI2_RIPPER || KUI_SCI2_BOOT
 #include "sci2_gate.h"
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_fault.h"
+#endif
 #include "sci2_session.h"
 #include <kos/sem.h>
 #endif
@@ -537,13 +540,42 @@ void kui_sci2_transfer_end(void) {sem_signal(&sci2_bus_window);}
  * attempt must not leave the preceding successful path on display. */
 static char report_notice[96];
 static bool report_blocked;
+#if KUI_SCI2_SPECIAL_GUI
+/* The worker publishes both lines under lock exactly once. Neither can
+ * change after report_blocked, even if the user asks to save again. */
+static char report_request[KUI_SCI2_REQUEST_CAP];
+
+static void draw_storage_halt(uint16_t *frame) {
+    /* Replace the ordinary READY banner, leaving results and controls
+     * visible. Draw before applying the user's screen inset. */
+    for(unsigned y=18;y<96;y++)
+        for(unsigned x=32;x<608;x++) frame[y*640+x]=x<36?0xfc44:0x1061;
+    kui_shell_font_draw(frame,46,24,0xfe2d,"Storage halted. No SD log. Power off.",false);
+    kui_shell_font_draw(frame,46,47,0xff9b,report_notice,false);
+    if(report_request[0]) kui_shell_font_draw(frame,46,70,0xff9b,report_request,false);
+}
+#endif
 
 static void report_unavailable(void) {
     const char *reason=kui_sci2_failure();
+#if KUI_SCI2_SPECIAL_GUI
+    bool halted=kui_sci2_storage_faulted();
+    mutex_lock(&lock);
+    if(!report_blocked) {
+        if(halted) {
+            snprintf(report_notice,sizeof(report_notice),"%s",*reason?reason:"SCI halted");
+            snprintf(report_request,sizeof(report_request),"%s",kui_sci2_failed_request());
+            report_blocked=true;
+        } else snprintf(report_notice,sizeof(report_notice),"Storage busy. No log saved.");
+    }
+    mutex_unlock(&lock);
+    if(!halted) return;
+#else
     mutex_lock(&lock);
     report_blocked=true;
     snprintf(report_notice,sizeof(report_notice),"No log. Power off. %.38s",*reason?reason:"SCI halted");
     mutex_unlock(&lock);
+#endif
     kui_log("No SD log. Power cycle required. %s",reason);
 }
 #endif
@@ -5982,6 +6014,9 @@ static bool draw_shell_frame(bool force) {
     snprintf(message,sizeof(message),"%s",capture_message[0] || capture_outcome==KUI_SHELL_OUTCOME_STOPPED?
         capture_message:shell.destination_notice);
 #if KUI_SCI2_RIPPER
+#if KUI_SCI2_SPECIAL_GUI
+    bool storage_halted=report_blocked;
+#endif
     if(shell.page==KUI_SHELL_DIAGNOSTICS ||
        (shell.page==KUI_SHELL_RIPPER && report_blocked))
         snprintf(message,sizeof(message),"%s",report_notice);
@@ -6073,6 +6108,9 @@ static bool draw_shell_frame(bool force) {
     bool rip_screen=observing_capture && sci2_progress && shell.page==KUI_SHELL_RIPPER;
     if(rip_screen && (view.phase==KUI_VERIFYING || view.phase==KUI_PREFIX_CHECK)) view.eta_rate_kib=verify_eta_kib;
     bool panel_candidate=rip_screen && frame && shell_frame_ready && !screen_inset && !capture_notice[0] && !force;
+#if KUI_SCI2_SPECIAL_GUI
+    if(storage_halted) panel_candidate=false;
+#endif
 #endif
     mutex_unlock(&lock);
     view.memory_valid = memory_valid; view.memory_used = memory_status.used;
@@ -6084,6 +6122,9 @@ static bool draw_shell_frame(bool force) {
             shell.page==KUI_SHELL_GAMES && kui_shell_games_view(&shell)==KUI_GAMES_VIEW_FLOW?&idle_cost[2]:NULL;
         uint64_t started=cost?timer_us_gettime64():0;
         fingerprint=shell_view_fingerprint(&view,capture_notice,screen_inset);
+#if KUI_SCI2_SPECIAL_GUI
+        if(storage_halted) fingerprint=~fingerprint;
+#endif
         uint64_t finished=cost?timer_us_gettime64():0;
         bool reuse=kui_ui_frame_unchanged(force,shell_frame_ready,shell_frame_fingerprint_valid,
            shell_frame_fingerprint,fingerprint,now,shell_frame_drawn_at);
@@ -6111,6 +6152,9 @@ static bool draw_shell_frame(bool force) {
     {
         kui_shell_draw_background(frame?frame:vram_s,&shell,&view);
         kui_shell_draw_content(frame?frame:vram_s, &shell, &view, NULL, NULL);
+#if KUI_SCI2_SPECIAL_GUI
+        if(storage_halted) draw_storage_halt(frame?frame:vram_s);
+#endif
         kui_viewport_inset(frame?frame:vram_s,640,480,screen_inset,theme_background);
 #if KUI_SCI2_RIPPER
         prime=vid_mode->fb_count;

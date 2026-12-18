@@ -2,6 +2,7 @@
 /* Additional 4D cases in the native harness. Keep each job in one child
  * process from selection through release, including failed handoffs. */
 #include "sci2_check.h"
+#include "sci2_fault.h"
 #include "sci2_native.h"
 
 static uint32_t expected_crc(void) {
@@ -140,7 +141,7 @@ static void handoff(enum job job,enum fault f) {
     if(f>=RETRY_CRC || f==RELEASE || f==UNMOUNT || f==PENDING_RELEASE || f==LIVE_SWAP ||
        f==SYNC || f==SYNC_SWAP || f==LIVE_READ || f==LIVE_WRITE) assert(s.opens==2);
     if(ok) {
-        assert(s.job==job && !*kui_sci2_failure());
+        assert(s.job==job && !*kui_sci2_failure() && !*kui_sci2_failed_request());
         assert(kui_sci2_native_first_write_pending()==writable());
         exercise(&fs);
         assert(!kui_sci2_native_first_write_pending());
@@ -166,6 +167,15 @@ static void special_scenario(enum job job,enum fault f,unsigned offset) {
         unsigned opens=s.opens;
         kui_sci2_reset_failure();
         assert(*kui_sci2_failure() && !s.resumes);
+        if(f==LIVE_READ || f==LIVE_WRITE || f==RETRY_WRITE) {
+            char request[KUI_SCI2_REQUEST_CAP];
+            snprintf(request,sizeof(request),"%s LBA %u  blocks 1",
+                f==LIVE_READ?"Read":"Write",s.start+SCRATCH);
+            assert(!strcmp(request,kui_sci2_failed_request()));
+            assert(!strcmp(kui_sci2_failure(),f==LIVE_READ?
+                "SCI2 read / timeout":"SCI2 write timeout w=0"));
+        } else if(job!=SCAN_RETRY && (f==UNMOUNT || f==SYNC || f==LIVE_SWAP))
+            assert(!*kui_sci2_failed_request());
         assert(kui_storage_session_open_report(&report) && s.opens==opens);
     } else assert(s.pauses==s.resumes);
 }

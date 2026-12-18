@@ -4,6 +4,9 @@
 #include "boot_storage.h"
 #endif
 #include "sci2_gate.h"
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_fault.h"
+#endif
 #if KUI_SCI2_NATIVE_GUI
 #include "sci_audit.h"
 #include "sci2_native.h"
@@ -150,6 +153,10 @@ static int fail(const char *operation, enum sci2_result result, uint32_t lba, si
         else if(!strcmp(operation,"write")) { e->write_errors=1; e->last_operation=KUI_STORAGE_ERROR_WRITE; }
         else if(!strcmp(operation,"sync")) { e->sync_errors=1; e->last_operation=KUI_STORAGE_ERROR_SYNC; }
         else { e->init_errors=1; e->last_operation=KUI_STORAGE_ERROR_INIT; }
+#if KUI_SCI2_SPECIAL_GUI
+        if(e->read_errors || e->write_errors)
+            kui_sci2_note_request(e->write_errors!=0,lba,(uint32_t)count);
+#endif
         if(result==SCI2_TIMEOUT) { e->timeout_errors=1; e->last_result=KUI_STORAGE_ERROR_TIMEOUT; }
         else if(result==SCI2_CRC) { e->crc_errors=1; e->last_result=KUI_STORAGE_ERROR_CRC; }
         else if(result==SCI2_TOKEN) { e->rejected_errors=1; e->last_result=KUI_STORAGE_ERROR_REJECTED; }
@@ -296,6 +303,7 @@ static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
                 rc!=SCI2_TIMEOUT?"retry failed":retried?"timeout 2":
                 session.verify_attempted?"retry timeout":"timeout";
             snprintf(message,sizeof(message),"SCI2 %s L%" PRIu32 " n%lu",why,lba,(unsigned long)count);
+            kui_sci2_note_request(false,lba,(uint32_t)count);
             kui_sci2_note_failure(message);
         }
     }
@@ -335,6 +343,9 @@ static int write_blocks(void *ctx, uint32_t lba, size_t count, const uint8_t *sr
             char message[51];
             snprintf(message, sizeof(message), "TX poll timeout w=%" PRIu32 " %" PRIu32 "ms",
                      session.writes.calls, us / 1000u);
+#if KUI_SCI2_SPECIAL_GUI
+            kui_sci2_note_request(true,lba,(uint32_t)count);
+#endif
             kui_sci2_note_failure(message);
         }
 #endif

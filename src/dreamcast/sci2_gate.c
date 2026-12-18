@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "sci2_gate.h"
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_fault.h"
+#endif
 #if KUI_SCI2_STORAGE_GUI
 #include "sci2_check.h"
 #endif
@@ -21,6 +24,15 @@
 static struct kui_vmu_sd_identity expected;
 static bool blocked;
 static char failure[51];
+#if KUI_SCI2_SPECIAL_GUI
+static char request[KUI_SCI2_REQUEST_CAP];
+const char *kui_sci2_failed_request(void) {return request;}
+void kui_sci2_note_request(bool write,uint32_t lba,uint32_t count) {
+    if(!failure[0] && !request[0])
+        snprintf(request,sizeof(request),"%s LBA %lu  blocks %lu",
+            write?"Write":"Read",(unsigned long)lba,(unsigned long)count);
+}
+#endif
 
 const char *kui_sci2_failure(void) { return failure; }
 
@@ -31,7 +43,12 @@ void kui_sci2_note_failure(const char *reason) {
 
 void kui_sci2_reset_failure(void) {
     /* Save attempts and retries must never erase an unsafe release. */
-    if(!kui_sci2_storage_blocked()) failure[0]=0;
+    if(!kui_sci2_storage_blocked()) {
+        failure[0]=0;
+#if KUI_SCI2_SPECIAL_GUI
+        request[0]=0;
+#endif
+    }
 }
 
 static void block_storage(const char *reason) {
