@@ -339,6 +339,14 @@ running a thousand controls each round."
   baseline and one on the change. Where a change only acts on a repeat
   launch (S3's stored record), ask the owner first.
 
+## Owner's standing request: a test list with every ZIP
+
+From 18 December 2026: every time a ZIP is delivered, also write in the
+chat exactly what the owner needs to test for that round: the K-UI build
+to confirm on the Diagnostics line, the settings, each game to run (disc,
+region, executable CRC-32) and what to look for, the control and why, and
+the files to bring back. Keep it short; the README stays in the ZIP.
+
 ## A reader's lease can starve the game
 
 A reader that keeps running beside the game (Background New, CD music)
