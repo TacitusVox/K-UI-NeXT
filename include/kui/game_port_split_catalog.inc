@@ -67,6 +67,11 @@ static const struct kui_game_vga_edit kui_port_split_bangai_o_us[] = {
     {0x0416f0, 0xe01d, 0xe01c},
 };
 
+/* A+B R3: only the readers built with the direct tail (trial A and the
+ * compact reader) carry this row, so that the accepted Group E1b reader
+ * rebuilds to its delivered bytes. K-UI routes Marionette Handler 2 J to
+ * trial A. */
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
 /* Marionette Handler 2 J requests 8 MIDI voices, 32 one-shot ports and
  * no streams. Keep the first two arguments. Its library accepts two
  * streams and still opens all 32 one-shot handles. MANATEE 2.02.07
@@ -74,6 +79,7 @@ static const struct kui_game_vga_edit kui_port_split_bangai_o_us[] = {
 static const struct kui_game_vga_edit kui_port_split_marionette_handler_2_jp[] = {
     {0x038684, 0xe600, 0xe602},
 };
+#endif
 
 static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T41202M", "V1.005", 'J', 1492928u, 0x95b30df7u,
@@ -104,8 +110,10 @@ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
         kui_port_split_bangai_o_us,
         sizeof(kui_port_split_bangai_o_us) / sizeof(kui_port_split_bangai_o_us[0]),
         NULL, 0, NULL, 0},
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
     {"T2204M", "V1.004", 'J', 1650382u, 0x0c19faeau,
         kui_port_split_marionette_handler_2_jp,
         sizeof(kui_port_split_marionette_handler_2_jp) / sizeof(kui_port_split_marionette_handler_2_jp[0]),
         NULL, 0, NULL, 0},
+#endif
 };

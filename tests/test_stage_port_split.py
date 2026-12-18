@@ -7,7 +7,8 @@ usage: test_stage_port_split.py --build DIR [--tools PREFIX]
 
 DIR is a TOY_PORT_SPLIT=1 CD music build (toy-suite-config, stage.elf,
 stage.bin and retail-toy-test-105.kui in DIR). Checks: the switch is in the
-build's toy-suite-config; the linked list has 8 profiles and 31 edits with
+build's toy-suite-config; the linked list has 8 profiles and 31 edits (7 and 30 without
+TOY_DIRECT_TAIL=1) with
 the spec's section 3 values and no proof fields; both line texts are in the
 stage; the stage main runs the program's CRC, the leftover clear, then the
 VGA, TV, memory-fit, low-keep and port-split identifies; the handoff tests
@@ -66,8 +67,10 @@ def main():
     parser.add_argument('--tools', default='sh-elf-')
     args = parser.parse_args()
     build = args.build
-    require('TOY_PORT_SPLIT=1' in (build / 'toy-suite-config').read_text().split(),
-            'not a TOY_PORT_SPLIT=1 build')
+    config = (build / 'toy-suite-config').read_text().split()
+    require('TOY_PORT_SPLIT=1' in config, 'not a TOY_PORT_SPLIT=1 build')
+    # A+B R3: the Marionette Handler 2 J row is only in direct-tail builds.
+    rows = ROWS if 'TOY_DIRECT_TAIL=1' in config else [r for r in ROWS if r[0] != 'T2204M']
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
     image = (build / 'stage.bin').read_bytes()
@@ -76,9 +79,9 @@ def main():
     require(blob.count(image) == 1, 'the packaged module does not carry the linked stage once')
 
     profiles, psize, _ = table['_kui_game_port_split_profiles']
-    require(psize == PROFILE * len(ROWS), f'profile table is {psize} bytes, not {PROFILE * len(ROWS)}')
+    require(psize == PROFILE * len(rows), f'profile table is {psize} bytes, not {PROFILE * len(rows)}')
     total = 0
-    for i, (product, version, area, size, crc, edits_name, first_edit, voices) in enumerate(ROWS):
+    for i, (product, version, area, size, crc, edits_name, first_edit, voices) in enumerate(rows):
         at = profiles + i * PROFILE - STAGE
         (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
          p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from('<IIBxxxIIIIIIII', image, at)
@@ -92,7 +95,8 @@ def main():
         got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
         require(got == edits, f'profile {i} edit values {got}')
         total += len(edits)
-    require(total == 31, f'{total} edits, expected 31')
+    want = 31 if len(rows) == len(ROWS) else 30
+    require(total == want, f'{total} edits, expected {want}')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
 
@@ -143,7 +147,7 @@ def main():
 
     end = table['__retail_stage_bss_end'][0]
     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
-    print(f'PASS port-split list linked: {len(ROWS)} profiles, {total} edits, both line texts, main order '
+    print(f'PASS port-split list linked: {len(rows)} profiles, {total} edits, both line texts, main order '
           f'{crc_call[-1]}<{leaf}<{"<".join(map(str, marks))} (list {list_load}), handoff {len(applies)} applies '
           f'(port split: boot CRC, size, address {EXEC_ADDRESS:08X} in {target}), stage end {end:08X}')
 

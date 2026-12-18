@@ -23,7 +23,8 @@ def main():
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory() as tmp:
         binary = os.path.join(tmp, "game-port-split")
-        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
+        # A+B R3: the eighth row is only in direct-tail readers.
+        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror", "-DKUI_NATIVE_DIRECT_TAIL=1",
                         "-I", os.path.join(ROOT, "include"),
                         os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
                         os.path.join(ROOT, "tests/test_game_port_split.c"), "-o", binary], check=True)
