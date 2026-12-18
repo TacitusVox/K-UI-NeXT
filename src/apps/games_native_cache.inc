@@ -7,6 +7,12 @@
 #include "kui/vmu_native_resolution_cache.h"
 #include "kui/vmu_native_stage_window.h"
 #include "kui/vmu_native_program.h"
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+#if !KUI_NATIVE_EXIT_RULES
+#error "The DIRECT32 suffix requires the data-word proof pass"
+#endif
+#include "kui/native_direct_tail.h"
+#endif
 #include "kui/native_scan_index.h"
 #include "kui/native_sdk_sci_family.h"
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
@@ -121,13 +127,12 @@ static void native_cache_standalone(const uint8_t *boot,const struct kui_retail_
        kui_native_sdk_sci_family_find(boot,map->boot_bytes,KUI_RETAIL_EXEC_ADDRESS,&family)==1)
         *standalone=true;
 }
-/* The title route (kui/native_background_route.h, the CART lease reader):
- * set for one preparation by prepare_source, which clears it at its start
- * and after its last use. Only there is the title descriptor the combined
- * module's, with its own lease; every other launch reads as before. */
-static bool native_cache_cart_route;
+/* Only the title routes use the 0x37000 descriptor. Keep CART distinct
+ * because only the Expendable reader may use the DIRECT32 suffix here.
+ * prepare_source clears both at its start and after its last use. */
+static bool native_cache_cart_route,native_cache_exp_route;
 static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
-    return native_cache_cart_route?
+    return (native_cache_cart_route || native_cache_exp_route)?
         kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,at):
         kui_native_dual_descriptor_find(package->data,package->info.payload_bytes,at);
 }
@@ -443,6 +448,14 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     if(source_proof)source_crc=kui_crc32(source_crc,boot,map->boot_bytes);
     KUI_SMASH_TIME_END(source_crc_time);
     if(source_proof) {source_proof->complete=true;source_proof->crc32=source_crc;memcpy(source_proof->sha256,image_hash,32u);}
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    const struct kui_native_direct_tail *direct_tail=proof_allowed && !native_cache_cart_route &&
+        kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,dual)?
+        kui_native_direct_tail_image(map->boot_bytes,image_hash):NULL;
+    /* File size and CRC select a candidate. Before looking up any record
+     * require its whole program's SHA-256, including the six-byte suffix. */
+    if(native_cache_exp_route && !direct_tail) {result=NATIVE_CACHE_UNSUPPORTED;goto finished;}
+#endif
     if(pending && !native_cache_source_conflict(source_root) &&
        !native_cache_in_tree(source_root,"/kui/gmcache")) {
         repeat=malloc(sizeof(*repeat));
@@ -482,6 +495,17 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #endif
                 if(several)native_repeat_list();
             }
+#endif
+#if KUI_NATIVE_MH2_LAYOUT && KUI_NATIVE_MH2_WRAPPER
+            if(row_image && kui_vmu_native_heap_mh2_image(image_hash,map->boot_bytes)) {
+                native_repeat_key(row_key,image_hash,map,package,dual,true,true,KUI_VMU_NATIVE_LAYOUT_RULE_D11
+#if NATIVE_REPEAT_HEAP_V201
+                    ,false
+#endif
+                    );
+                proof=hit=native_repeat_read(repeat,row_key,boot,map,package,dual,&image_marks,image_hash,work);
+                if(hit)layout_rule=KUI_VMU_NATIVE_LAYOUT_RULE_D11;
+            } else
 #endif
             if(row_image) {
                 /* Not read: the key a record through the data-word proof
@@ -637,6 +661,18 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 proof=hit=native_repeat_read(repeat,pd107_key,boot,map,package,dual,&image_marks,image_hash,work);
             }
 #endif
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+            /* Recheck both the whole-file authority and the exact prefix.
+             * A stale or inconsistent record takes the ordinary cold path. */
+            if(hit && (direct_tail || (work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 &&
+               map->boot_bytes-work->resolution.driver.image_bytes==KUI_DIRECT_TAIL_BYTES)) &&
+               (!kui_native_direct_tail_record(direct_tail,&work->resolution) || proof!=direct_tail->proof)) {
+                hit=proof=start_row=false;
+#if KUI_NATIVE_LAYOUT_RULES
+                layout_rule=0u;
+#endif
+            }
+#endif
             KUI_SMASH_TIME_END(repeat_replay);
             if(hit) {
                 kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,work->resolution.driver.image_bytes);
@@ -689,6 +725,14 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 (unsigned)program_bytes);
             program_bytes=cut;tail_row=true;
         }
+    }
+#endif
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    if(direct_tail && program_bytes==map->boot_bytes &&
+       kui_vmu_native_program_direct_tail(boot,program_bytes,image_hash)) {
+        program_bytes-=KUI_DIRECT_TAIL_BYTES;
+        if(log)log("Native reader: reviewed DIRECT32 suffix; executable %u of %u bytes",
+            (unsigned)program_bytes,(unsigned)map->boot_bytes);
     }
 #endif
     kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,program_bytes);
@@ -804,8 +848,27 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     }
 admit:
     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    if(work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 &&
+       map->boot_bytes-work->resolution.driver.image_bytes==KUI_DIRECT_TAIL_BYTES &&
+       (!kui_native_direct_tail_record(direct_tail,&work->resolution) || proof!=direct_tail->proof)) {
+        result=NATIVE_CACHE_UNSUPPORTED;goto finished;
+    }
+#endif
     /* Cached and freshly discovered proofs have the same reader requirements. */
-    if(!kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
+    if(
+#if KUI_NATIVE_MH2_LAYOUT && KUI_NATIVE_MH2_WRAPPER && KUI_NATIVE_EXIT_RULES
+       (kui_vmu_native_heap_mh2_image(work->resolution.driver.image_sha256,map->boot_bytes) &&
+        (!dual || !rows_allowed || !proof || layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D11 ||
+         !(kui_native_exit_rules_published(package->data,package->info.payload_bytes)&KUI_NATIVE_EARLY_P2_FORM3_BIT))) ||
+#endif
+#if KUI_NATIVE_ISLAND_PAIR && KUI_NATIVE_EXIT_RULES
+       (kui_vmu_native_exit_pair_image(work->resolution.driver.image_sha256,map->boot_bytes) &&
+        (!dual || !proof_allowed || !proof ||
+         work->resolution.exits.family!=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART ||
+         !(kui_native_exit_rules_published(package->data,package->info.payload_bytes)&KUI_NATIVE_EARLY_P2_FORM3_BIT))) ||
+#endif
+       !kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
         if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
             work->resolution.exits.family))
             log("Native reader: exit rule family %u is not accepted",(unsigned)work->resolution.exits.family);
@@ -895,9 +958,15 @@ admit:
 #if KUI_NATIVE_LAYOUT_RULES
     /* And for a layout a rule found, fresh or stored. */
     if(log && layout_rule)log("Native reader: layout rule %s",
+#if KUI_NATIVE_MH2_LAYOUT
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D11?"D11":
+#endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_R14?"R14":
+#endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9?"D9":"D4");
 #else
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":"D4");

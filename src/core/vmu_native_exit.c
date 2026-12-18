@@ -594,7 +594,11 @@ static bool exit_rule_family(uint32_t used,uint32_t *family) {
 }
 static bool exit_discover(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
-    struct kui_vmu_native_exit *out,uint32_t rules) {
+    struct kui_vmu_native_exit *out,uint32_t rules
+#if KUI_NATIVE_ISLAND_PAIR
+    ,bool paired
+#endif
+    ) {
     uint32_t used=0u,rule_family=0u;
     const bool islands=(rules&EXIT_RULES_ISLANDS)!=0u;
 #else
@@ -770,7 +774,11 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
          * below is family 3's with the ordinary pair's shape: the pair's
          * loads and the loader's boot load at + 78, nothing else, so a
          * firmware check beside it refuses. Its body is not closed. */
-        if(!matched && !pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT)) &&
+        if(!matched && !pvr && (rules&(EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT)
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+                | EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE)
+#endif
+                )) &&
            u16(p+at+2u)==UINT16_C(0x4f22) && u16(p+at+4u)==UINT16_C(0x7ff4) &&
            exec_compact(p,bytes,load,at,&shape)) {
             matched=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT);
@@ -795,6 +803,19 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
                exec+exec_shape.boot,islands)<=0 || !firmware_exit_no_crt(p,bytes)) return false;
         fourth=firmware_entry;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE);
     }
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+    /* Rule j, ordinary pair. Preserve g's result when the firmware
+     * check is absent. Select j only for the complete four-entry proof. */
+    if(count==1u && used==EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT)) {
+        size_t entry=SIZE_MAX;
+        if((rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE)) &&
+           firmware_exit_extra(p,bytes,load,pair,false,false,&pair_shape,&entry,
+               exec+exec_shape.boot,islands)>0) {
+            if(!firmware_exit_no_crt(p,bytes)) return false;
+            fourth=entry;used=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE);
+        } else if(!(rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT))) return false;
+    }
+#endif
 #endif
 #if KUI_NATIVE_EXIT_RULES
     bool restart_census=false;
@@ -912,6 +933,12 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         {load+(uint32_t)pair,12u},{load+(uint32_t)pair+pair_shape.second,12u},{load+(uint32_t)exec,12u}};
     if(entries==4u) windows[3]=(struct kui_vmu_native_patch_window){load+(uint32_t)crt,12u};
     for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
+#if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_ISLAND_PAIR
+    if(paired) {
+        if(used!=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART) ||
+           !kui_vmu_native_patch_no_interiors_pair(image,bytes,load,windows,entries+extra_count)) return false;
+    } else
+#endif
     if(!EXIT_NO_INTERIORS(islands)(image,bytes,load,windows,entries+extra_count)) return false;
 #if KUI_NATIVE_EXIT_RULES
     if((rules&EXIT_RULES_SECOND) && !exit_rule_family(used,&rule_family)) return false;
@@ -936,20 +963,50 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
     struct kui_vmu_native_exit *out) {
-    return exit_discover(image,bytes,load,additional,extra_count,out,0u);
+    return exit_discover(image,bytes,load,additional,extra_count,out,0u
+#if KUI_NATIVE_ISLAND_PAIR
+        ,false
+#endif
+        );
 }
 bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
     struct kui_vmu_native_exit *out) {
     return exit_discover(image,bytes,load,additional,extra_count,out,
-        (rules&~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS))|EXIT_RULES_SECOND);
+        (rules&~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS))|EXIT_RULES_SECOND
+#if KUI_NATIVE_ISLAND_PAIR
+        ,false
+#endif
+        );
 }
+#if KUI_NATIVE_ISLAND_PAIR
+/* Reviewed member of the GUI-only two-pool rule. The identity permits
+ * another proof attempt. It supplies no pointers or geometry. */
+bool kui_vmu_native_exit_pair_image(const uint8_t sha256[32],size_t bytes) {
+    static const uint8_t magforce_us[32]={
+        0x8d,0xaa,0x65,0x9f,0x15,0xe1,0xad,0x90,0xbe,0xe4,0x24,0x21,0x1c,0xef,0xc4,0x7b,
+        0xb7,0xe4,0xed,0xa7,0x10,0xab,0x7b,0x74,0xa4,0xab,0x8f,0x59,0x0e,0x39,0x1e,0xa3};
+    return bytes==535880u && sha256 && !memcmp(sha256,magforce_us,sizeof(magforce_us));
+}
+bool kui_vmu_native_exit_discover_pair(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out) {
+    const uint32_t family=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART;
+    return load==0x8c010000u && (rules&EXIT_RULE(family)) && kui_vmu_native_exit_pair_image(sha256,bytes) &&
+        exit_discover(image,bytes,load,additional,extra_count,out,
+            EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS,true) && out->family==family;
+}
+#endif
 bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
     struct kui_vmu_native_exit *out) {
     rules&=~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS);
     return exit_discover(image,bytes,load,additional,extra_count,out,
-        rules?rules|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS:EXIT_RULES_ISLANDS);
+        rules?rules|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS:EXIT_RULES_ISLANDS
+#if KUI_NATIVE_ISLAND_PAIR
+        ,false
+#endif
+        );
 }
 #endif
 bool kui_vmu_native_exit_discover(const void *image,size_t bytes,uint32_t load,

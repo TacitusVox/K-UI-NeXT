@@ -190,6 +190,11 @@ bool kui_vmu_native_heap_start_row(const void *image,size_t n,
 /* Whether a size and SHA-256 are listed (for K-UI's stored key and log). */
 bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
     uint32_t image_bytes);
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+/* Exact whole-image identity of Marionette Handler 2's reviewed start row.
+ * Its JSR reaches the initializer via a JMP. Each literal has one load. */
+bool kui_vmu_native_heap_mh2_image(const uint8_t sha256[32],uint32_t image_bytes);
+#endif
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 /* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
  * executable K-UI proves for a listed file, in place of the whole file. */

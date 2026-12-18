@@ -5,19 +5,21 @@ Usage: test_game_port_split.py [1ST_READ IP ...]
 With no paths, or with a 1ST_READ.BIN and an IP.BIN for each row of the
 spec's table, in the table's order (Boku no Tennis Jinsei (J), Coaster
 Works (E), Coaster Works (US), Jet Coaster Dream 2 (J), Bakuretsu Muteki
-Bangaioh (J), Bangai-O (E), Bangai-O (US)): fourteen. The originals are
+Bangaioh (J), Bangai-O (E), Bangai-O (US)), followed by Marionette Handler
+2 (J). Also accepts just the first seven pairs or just the last pair.
+The originals are
 the owner's files and are never committed. Without them only the synthetic
 cases run."""
 import os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CC = os.environ.get("CC", "cc")
-ROWS = 7
+ROWS = 8
 
 
 def main():
     args = sys.argv[1:]
-    if len(args) not in (0, 2 * ROWS):
+    if len(args) not in (0, 2, 2 * (ROWS-1), 2 * ROWS):
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory() as tmp:
         binary = os.path.join(tmp, "game-port-split")

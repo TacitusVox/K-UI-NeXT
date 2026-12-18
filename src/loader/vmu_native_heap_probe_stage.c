@@ -1226,6 +1226,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     if(whole_bytes) native_zero_tail_select();
     bool mapping_cached=native_resolution_replay();
     if(!mapping_cached && native_zero_tail) {exec_bytes=whole_bytes;native_zero_tail=false;}
+#if KUI_NATIVE_DIRECT_TAIL
+    if(!mapping_cached && native_direct_tail) {exec_bytes=whole_bytes;native_direct_tail=NULL;}
+#endif
 #else
     bool mapping_cached=native_resolution_replay();
 #endif

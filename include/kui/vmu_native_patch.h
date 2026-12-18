@@ -49,6 +49,11 @@ bool kui_vmu_native_patch_no_interiors(const void *,size_t,uint32_t load,
  * that proof behind the pool proof; the calls above are unchanged. */
 #if defined(KUI_NATIVE_EXIT_RULES) && KUI_NATIVE_EXIT_RULES
 #define KUI_VMU_NATIVE_PATCH_ISLANDS 1
+#if KUI_NATIVE_ISLAND_PAIR
+/* One earlier, independently proved pool. GUI only. */
+bool kui_vmu_native_patch_no_interiors_pair(const void *,size_t,uint32_t load,
+    const struct kui_vmu_native_patch_window *,size_t count);
+#endif
 bool kui_vmu_native_patch_no_interiors_islands(const void *,size_t,uint32_t load,
     const struct kui_vmu_native_patch_window *,size_t count);
 bool kui_vmu_native_patch_no_interior_islands(const void *,size_t,uint32_t load,

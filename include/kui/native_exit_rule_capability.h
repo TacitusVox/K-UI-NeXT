@@ -21,7 +21,17 @@
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
 /* docs/cdda-early-sdk-pd107-spec.md 3.5: a pd 1.07 reader also takes
  * records of family 21 (bit 9). */
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+/* Bit 10 publishes family 22. Bit 18 pairs it with the R14 literal
+ * witness and the matching late route. Neither alone admits a record. */
+#define KUI_NATIVE_EXIT_J_ROOT_BIT 0x00040000
+#ifndef KUI_NATIVE_EXIT_J_ALLOWED
+#define KUI_NATIVE_EXIT_J_ALLOWED 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_READER_BITS (0x7ff|KUI_NATIVE_EXIT_J_ROOT_BIT)
+#else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3ff
+#endif
 #else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x1ff
 #endif
@@ -32,7 +42,11 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.6: rule 21 (bit 9), offered only to a
  * module that publishes it; its records are admitted only where
  * kui_native_pd107_allowed() below. */
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x7ff
+#else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3ff
+#endif
 #else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x1ff
 #endif
@@ -132,6 +146,16 @@
  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
 #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
+/* Bit 20 admits the reviewed Viva Rock Vegas startup record. */
+#define KUI_NATIVE_VIVA_START_BIT 0x00100000
+#ifndef KUI_NATIVE_VIVA_START_ALLOWED
+#define KUI_NATIVE_VIVA_START_ALLOWED 0
+#endif
+/* Bit 19 names the three reviewed DIRECT32 six-byte suffixes only. */
+#define KUI_NATIVE_DIRECT_TAIL_BIT 0x00080000
+#ifndef KUI_NATIVE_DIRECT_TAIL_ALLOWED
+#define KUI_NATIVE_DIRECT_TAIL_ALLOWED 0
+#endif
 /* Bit 21 admits reviewed split heap and controller startup calls. */
 #define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
 #ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED
@@ -173,7 +197,13 @@ static inline uint32_t kui_native_exit_rules_published(const void *module,size_t
 /* The rule bits K-UI's second pass may use for this module: the module's
  * and K-UI's own, and none unless the module is the combined reader. */
 static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t bytes,bool dual) {
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+    uint32_t bits=dual?kui_native_exit_rules_published(module,bytes):0u;
+    if(!KUI_NATIVE_EXIT_J_ALLOWED || !(bits&KUI_NATIVE_EXIT_J_ROOT_BIT))bits&=~UINT32_C(0x400);
+    return bits&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS);
+#else
     return dual?kui_native_exit_rules_published(module,bytes)&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS):0u;
+#endif
 }
 /* Whether K-UI may build and admit syMalloc2.01 records for this module:
  * the combined reader only, where it publishes bit 31. */
@@ -207,6 +237,10 @@ static inline bool kui_native_pd107_allowed(const void *module,size_t bytes,bool
 static inline bool kui_native_pd107_ram_end_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_PD107_RAM_END_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_PD107_RAM_END_BIT)!=0u;
+}
+static inline bool kui_native_direct_tail_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_DIRECT_TAIL_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT)!=0u;
 }
 /* Whether K-UI may take a reviewed zero-tail row's prefix as the executable
  * (docs/cdda-f1-later-round-1-spec.md 3.5): the combined reader only, where

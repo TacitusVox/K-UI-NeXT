@@ -75,6 +75,15 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     struct kui_sha256 hash;kui_sha256_init(&hash);
     kui_sha256_update(&hash,domain,sizeof(domain));
 #if KUI_NATIVE_EXIT_RULES
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    /* Older and withdrawn GUIs must never find a shortened record under
+     * the ordinary whole-image key, even when the reader is unchanged. */
+    if(!native_cache_cart_route && kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,dual) &&
+       kui_native_direct_tail_image(map->boot_bytes,image_hash)) {
+        static const char direct_tail[]="DIRECT32 six-byte suffix 1";
+        kui_sha256_update(&hash,direct_tail,sizeof(direct_tail));
+    }
+#endif
     /* A record through the data-word proof has its own key: the domain with
      * this text added. Only a K-UI with the proof reads it. */
     static const char data_word[]="data-word proof 1";
@@ -96,6 +105,14 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4)kui_sha256_update(&hash,rule_d4,sizeof(rule_d4));
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9)kui_sha256_update(&hash,rule_d9,sizeof(rule_d9));
+#endif
+#if KUI_NATIVE_MH2_LAYOUT
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D11)
+        kui_sha256_update(&hash,"layout rule D11 1",sizeof("layout rule D11 1"));
+#endif
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_R14)
+        kui_sha256_update(&hash,"layout rule R14 1",sizeof("layout rule R14 1"));
 #endif
     else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
 #if NATIVE_REPEAT_HEAP_V201
@@ -121,6 +138,10 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
 #else
     if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
 #endif
+#if KUI_NATIVE_ISLAND_PAIR
+    if(proof && kui_vmu_native_exit_pair_image(image_hash,map->boot_bytes))
+        kui_sha256_update(&hash,"literal pool pair 1",sizeof("literal pool pair 1"));
+#endif
     /* A record through a reviewed start-up pool row (docs/cdda-f1-pool-table.md,
      * 7.4): this text after every other. Always asked with proof set. The
      * number is the table's version: a stored record is replayed without
@@ -129,10 +150,11 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     static const char start_row_text[]="start-up pool row 1";
     if(start_row)kui_sha256_update(&hash,start_row_text,sizeof(start_row_text));
 #endif
-    /* A record made on the title route (the CART lease reader): this text
-     * last, so no other route's key is ever its key. */
+    /* Give each title route its own key, keeping existing CART records. */
     static const char cart_route_text[]="CART lease route 1";
     if(native_cache_cart_route)kui_sha256_update(&hash,cart_route_text,sizeof(cart_route_text));
+    static const char exp_route_text[]="Expendable lease route 1";
+    if(native_cache_exp_route)kui_sha256_update(&hash,exp_route_text,sizeof(exp_route_text));
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));
     for(unsigned i=0u;i<sizeof(identity)/sizeof(identity[0]);++i) {

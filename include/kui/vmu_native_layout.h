@@ -59,6 +59,12 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
  * between the three literal loads, mode zero before the call. K-UI only
  * (KUI_NATIVE_ENTRY_ROOT), never a reader's recipe. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D9 5u
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+#define KUI_VMU_NATIVE_LAYOUT_RULE_R14 7u
+#endif
+#endif
+#if KUI_NATIVE_MH2_LAYOUT
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D11 6u
 #endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment). */
