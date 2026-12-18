@@ -113,7 +113,7 @@ static int summary_equal(const struct kui_vmu_image_summary *a,const uint8_t *b)
     return a->files==get32(b+20) && a->game_files==get32(b+24) &&
         a->used_blocks==get32(b+28) && a->free_blocks==get32(b+32);
 }
-static int verify_id(unsigned id,struct kui_vmu_collection_card *out,kui_cancel_fn cancel) {
+static int verify_id(unsigned id,struct kui_vmu_collection_card *out,uint8_t *image,kui_cancel_fn cancel) {
     uint8_t ready[512],identity[16],journal[1024]={0},proof[32],expected[32]={0};
     char path[192];path_for(path,id,"ready.bin");
     int result=read_exact(path,ready,sizeof(ready),NULL,cancel);
@@ -137,8 +137,20 @@ static int verify_id(unsigned id,struct kui_vmu_collection_card *out,kui_cancel_
     FIL f;FRESULT fr=f_open(&f,path,FA_READ);
     if(fr!=FR_OK) return file_error(fr);
     struct kui_vmu_collection_card card={.id=id};uint32_t crc=0;
-    struct image_reader reader={&f,NULL,cancel,0};
-    result=f_size(&f)==KUI_VMU_IMAGE_BYTES?inspect_image(&reader,&card,&crc):BAD;
+    /* Only the browser supplies a buffer. Keep the ordinary file-backed
+     * validation path for publication and other admission checks. */
+    if(f_size(&f)!=KUI_VMU_IMAGE_BYTES) result=BAD;
+    if(!result && image) {
+        for(size_t at=0;at<KUI_VMU_IMAGE_BYTES;) {
+            if(stopped(cancel)) {result=STOP;break;}
+            size_t remaining=KUI_VMU_IMAGE_BYTES-at;
+            UINT n=(UINT)(remaining<32768u?remaining:32768u),got=0;
+            if(f_read(&f,image+at,n,&got)!=FR_OK || got!=n) {result=IO;break;}
+            at+=n;
+        }
+    }
+    struct image_reader reader={&f,image,cancel,0};
+    if(!result) result=inspect_image(&reader,&card,&crc);
     if(f_close(&f)!=FR_OK) result=IO;
     if(result) return result;
     memcpy(expected,"KUIVMD1\0",8);put32(expected+8,KUI_VMU_IMAGE_BYTES);
@@ -155,7 +167,18 @@ int kui_vmu_collection_verify(const char *path,struct kui_vmu_collection_card *o
     unsigned id=kui_vmu_collection_path_id(path);
     memset(out,0,sizeof(*out));
     if(!id) return ARG;
-    return verify_id(id,out,cancel);
+    return verify_id(id,out,NULL,cancel);
+}
+int kui_vmu_collection_read_verified(const char *path,struct kui_vmu_collection_card *out,
+    uint8_t *image,kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;
+    if(!out || !image) return ARG;
+    uintptr_t a=(uintptr_t)image,b=(uintptr_t)out;
+    if(a<=b?b-a<KUI_VMU_IMAGE_BYTES:a-b<sizeof(*out)) return ARG;
+    unsigned id=kui_vmu_collection_path_id(path);
+    memset(out,0,sizeof(*out));
+    if(!id) return ARG;
+    return verify_id(id,out,image,cancel);
 }
 int kui_vmu_collection_publish(const void *image,size_t bytes,const char *label,
     struct kui_vmu_collection_card *out,kui_log_fn log,kui_cancel_fn cancel) {
@@ -209,7 +232,7 @@ int kui_vmu_collection_publish(const void *image,size_t bytes,const char *label,
         path_for(path,id,names[i]);result=write_new(path,contents[i],sizes[i],i==4?NULL:cancel);
         if(result) return result;
     }
-    result=verify_id(id,&card,NULL);
+    result=verify_id(id,&card,NULL,NULL);
     if(result) return result;
     *out=card;
     if(log) log("Virtual VMU: created %s (%u saves, %u free blocks)",card.path,card.summary.files,card.summary.free_blocks);
@@ -245,7 +268,7 @@ int kui_vmu_collection_list(unsigned page,struct kui_vmu_collection_page *out,
     for(unsigned id=1;result==OK && id<=9999;id++) {
         if(!(ids[id/8u]&(1u<<(id%8u)))) continue;
         struct kui_vmu_collection_card card;
-        int r=verify_id(id,&card,cancel);
+        int r=verify_id(id,&card,NULL,cancel);
         if(r==BAD || r==KUI_VMU_COLLECTION_IMAGE) {
             if(log) log("Virtual VMU: incomplete or changed snapshot v%04u omitted",id);
             continue;
