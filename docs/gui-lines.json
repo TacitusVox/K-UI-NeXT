@@ -24,21 +24,21 @@
     }
   ],
   "installed": {
-    "build": "900798924008",
-    "source": "900798924008e111a9ad402086bf124ab9183d83",
+    "build": "6ff6c3cfcae9",
+    "source": "6ff6c3cfcae919a4cc264e7c8ae2d9e32b1fe0a6",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-SCI2-Media-Reuse-17DEC2026-1932CST-900798924008.zip. Host verified. See docs/game-media-reuse.md.",
-    "recipe": "Replace both GUI files together on a 4D R2 installation and cold boot from CD. Keep the existing media, readers, settings and music.",
-    "test": "Use Refresh library after moving a game. Check Missing only, the reuse count, local preview and manual, then repeat the scan.",
+    "delivered": "17 December 2026. KUI-SCI2-Shared-Media-17DEC2026-2050CST-6ff6c3cfcae9.zip. Host verified. See docs/game-media-sharing.md.",
+    "recipe": "Install the two GUI files together and cold boot from CD. Retain the current readers, music, media, settings and saves.",
+    "test": "Run Missing only with matching single-disc folders, check reclaimed space, open the manual and preview from each folder and repeat the scan.",
     "contains": [
-      "GUI features through f9d19c37f152",
-      "Missing only can reuse matching media for moved or re-ripped single-disc games. On-screen status distinguishes local checks, local copies and online requests."
+      "GUI features through 900798924008",
+      "Share manuals, PDFs and previews across matching game folders. Consolidate verified duplicates and report recovered space."
     ],
     "previous": {
-      "build": "f9d19c37f152",
-      "source": "f9d19c37f152f56e3bab423c61417def1a11de40",
+      "build": "900798924008",
+      "source": "900798924008e111a9ad402086bf124ab9183d83",
       "line": "codex/sci2-shared-storage",
-      "history": "The owner reported a completed re-rip and standalone Verify with similar speeds and no visible retry notice."
+      "history": "The owner confirmed reuse worked on the console and observed that local copies occupied extra space."
     }
   }
 }

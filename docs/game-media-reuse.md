@@ -1,5 +1,7 @@
 # Reusing downloaded media after a move or new rip
 
+This page describes build `900798924008`. The owner confirmed reuse on the console. See [shared game media](game-media-sharing.md) for the subsequent change to storage and duplicate handling.
+
 The owner reported that a fresh rip and standalone Verify both passed on
 [4D R2](sci2-verify-retry.md) at similar speeds, with no visible retry
 notice. The following change is confined to media scanning.
