@@ -24,21 +24,21 @@
     }
   ],
   "installed": {
-    "build": "f9d19c37f152",
-    "source": "f9d19c37f152f56e3bab423c61417def1a11de40",
+    "build": "900798924008",
+    "source": "900798924008e111a9ad402086bf124ab9183d83",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-SCI2-4D-R2-17DEC2026-1757CST-f9d19c37f152.zip. Host verified, Dreamcast tests pending. See docs/sci2-verify-retry.md.",
-    "recipe": "Keep the original completed rip. Replace both physical GUI files on the existing 4D installation. Cold boot from CD. Keep current readers and music.",
-    "test": "With ADPCM on, run Verify saved files on the existing rip. If it passes, run All missing media twice and check the closing stages. Power off on storage halt.",
+    "delivered": "17 December 2026. KUI-SCI2-Media-Reuse-17DEC2026-1932CST-900798924008.zip. Host verified. See docs/game-media-reuse.md.",
+    "recipe": "Replace both GUI files together on a 4D R2 installation and cold boot from CD. Keep the existing media, readers, settings and music.",
+    "test": "Use Refresh library after moving a game. Check Missing only, the reuse count, local preview and manual, then repeat the scan.",
     "contains": [
-      "GUI features through 03120be49edf",
-      "One guarded read-only retry in standalone Verify, a narrower artwork cleanup pass, and timing for the last asset and each scan finish step."
+      "GUI features through f9d19c37f152",
+      "Missing only can reuse matching media for moved or re-ripped single-disc games. On-screen status distinguishes local checks, local copies and online requests."
     ],
     "previous": {
-      "build": "03120be49edf",
-      "source": "03120be49edf36ddd06abcf7e52a3afe62cfc77e",
+      "build": "f9d19c37f152",
+      "source": "f9d19c37f152f56e3bab423c61417def1a11de40",
       "line": "codex/sci2-shared-storage",
-      "history": "4D console testing found an SCI2 read timeout during standalone Verify immediately after a successful stream CRC. All missing media could pause on the final title. Reported FTP throughput was about 1.0 to 1.1 MB/s in both directions. The reported rip and Verify rates were 1283 and 1465 KiB/s."
+      "history": "The owner reported a completed re-rip and standalone Verify with similar speeds and no visible retry notice."
     }
   }
 }
