@@ -192,6 +192,23 @@ static bool heap_schema(const struct kui_vmu_native_resolution *r) {
 }
 static bool early_startup_schema(const struct kui_vmu_native_resolution *r) {
     const struct kui_vmu_native_discovery *d=&r->driver;
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    /* Also reached for GUI hints and stored records. Reject the old cached
+     * family for these identities before its ordinary non-tail fast path. */
+    const struct kui_native_split_start *row=kui_native_split_start(d);
+    if(row) {
+        uint32_t first=0x8c010000u+row->bytes;
+        return d->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && d->load_address==0x8c010000u &&
+            d->lock_cell==0x8c012124u && r->layout.initializer==d->initializer &&
+            r->layout.initializer_wrapper==0x8c01be3cu && r->layout.initializer_call==row->maple+12u &&
+            r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 &&
+            r->heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 && r->heap.initializer_slot==row->heap+0x4cu &&
+            r->heap.initializer_target==0x8c014bc8u && r->heap.initializer==r->heap.initializer_target &&
+            r->call.load==row->heap+0x18u && r->call.call==row->heap+0x20u &&
+            r->call.return_pr==row->heap+0x24u && r->call.entry_begin==first &&
+            r->call.entry_bytes==0x8d000000u-first;
+    }
+#endif
     if(d->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1)return true;
     const uint32_t target=r->layout.initializer_call,call=r->call.call;
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
@@ -371,6 +388,9 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         /* or the second start-up form's, whose call is proved again in
          * closed form (docs/cdda-f1-later-round-1b-spec.md 3.4) */
         (r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 ||
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+         kui_native_split_start(&r->driver) ||
+#endif
          kui_vmu_native_early_p2_form2_call(image,n,&r->driver,(uint32_t[6]){0}));
 #else
         r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
@@ -604,6 +624,13 @@ static bool replay_sdk_roles(const void *image,size_t n,const struct kui_vmu_nat
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u)
         return early_p2_form2_call_valid(image,n,r);
+#endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    /* Schema checked this exact pool and call against the reviewed prefix.
+     * The immutable call-site check above also checked the original slots.
+     * These reviewed start rows have no ordinary discoverable heap call. */
+    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && kui_native_split_start(&r->driver))
+        return true;
 #endif
     struct kui_vmu_native_heap_call call;
     return kui_vmu_native_heap_call_discover(image,n,&r->heap,&call) && !memcmp(&call,&r->call,sizeof(call));

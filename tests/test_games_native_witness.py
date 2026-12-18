@@ -33,12 +33,12 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # longer refuses such a program; then update the pin.
 #
 # The indexed loop still visits candidates for words[0] and sdk_at still
-# checks every word before either startup form. Layout rules still require
+# checks every word before all three startup forms. Layout rules still require
 # that discovery. The arena and zero-tail proofs can only shorten the file,
 # CART can refuse it, and an unseeded relay must still run discovery.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
-     "0b8c4604cb19a1ac347c657655d59aac2d99a2d250a203d9eb4c50a1ee85af73"),
+     "0e413b2b2646afc47dc4fe205a99d3e725c5df8d5fc03287ce5a04958b956604"),
     ("the program extent", "src/core/vmu_native_program.c", "static size_t arena_tail(", None,
      "2d46a919acae80b3e4fe74209145ce0c16b2d5383b6460185a909fcbe187e719"),
     ("the layout step", "src/core/vmu_native_layout.c", "bool kui_vmu_native_layout_discover(",
@@ -308,6 +308,10 @@ def main():
          "build/dc/src/apps/games_retail.o"]
     flag = toy[toy.index("ifeq ($(TOY_EARLY_P2_FORM2),1)"):]
     assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1") < flag.index("else ifneq ($(TOY_EARLY_P2_FORM2),0)")
+    # A new data-dependent classification after sdk_at and the prefix hash.
+    # Only the same three objects, with separate withdrawal in games_retail.
+    assert switch_sites("KUI_NATIVE_EARLY_P2_FORM3") == switch_sites("KUI_NATIVE_EARLY_P2_FORM2")
+    assert switch_sites("KUI_NATIVE_EARLY_P2_FORM3_ALLOWED") == switch_sites("KUI_NATIVE_EARLY_P2_FORM2_ALLOWED")
     # F-1 later kinds round 3 (docs/cdda-f1-later-round-3-spec.md 3.3, 3.7):
     # K-UI's withdraw value for the late programs is set on games_retail.o
     # only; the switch KUI_NATIVE_LATE_ROUTE on K-UI's two objects (the rows,

@@ -132,6 +132,11 @@
  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
 #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
+/* Bit 21 admits reviewed split heap and controller startup calls. */
+#define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
+#ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED
+#define KUI_NATIVE_EARLY_P2_FORM3_ALLOWED 0
+#endif
 /* docs/cdda-f1-later-round-2b-spec.md 3.6: bit 22 of the same word says the
  * reader's restart handler replays a DIRECT32 initializer and follows its
  * listed rows (KUI_NATIVE_HEAP_RESTART_DIRECT). It is not an exit family. */

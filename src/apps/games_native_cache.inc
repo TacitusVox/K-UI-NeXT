@@ -830,6 +830,11 @@ admit:
         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
         "Native reader: data-word proof");
 #endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
+       work->resolution.call.load==work->resolution.call.call-8u)
+        log("Native reader: separate heap and controller startup calls");
+#endif
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
     /* A family 3 record of the second start-up form, fresh or stored, which
      * kui_native_reader_admits_sdk_proof() admitted above only for a reader

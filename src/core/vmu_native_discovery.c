@@ -394,8 +394,55 @@ static int startup_p2(const uint8_t *p,size_t n,uint32_t base,
     }
     return found?1:0;
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+/* Only full, freshly hashed prefix identities give this interpretation to
+ * two non-adjacent calls. See docs/cdda-group-e-round-1b-spec.md. */
+const struct kui_native_split_start *kui_native_split_start(const struct kui_vmu_native_discovery *d) {
+    static const struct kui_native_split_start rows[]={
+        {2809024u,0x8c0b8ca0u,0x8c078660u,0x8c06ed60u,{
+            0x35,0x3d,0x70,0xbe,0x96,0xa5,0x4b,0xac,0x7d,0x27,0xde,0x0e,0x8c,0xf4,0xa3,0x24,
+            0x96,0x04,0xf8,0xb9,0x60,0x87,0x54,0x99,0x9e,0xde,0x5b,0xe8,0x95,0x84,0xe6,0x79}},
+        {2809440u,0x8c0b8cc0u,0x8c078660u,0x8c06ed60u,{
+            0xf6,0x4a,0xe1,0x48,0xd8,0xed,0x2d,0x50,0x7d,0x5c,0xed,0x9f,0xce,0xd7,0xb4,0x01,
+            0x7f,0x40,0xda,0x92,0x4d,0x2d,0x57,0xc3,0x09,0xd8,0xaf,0x4f,0xc7,0xfc,0x9e,0x94}},
+        {2806112u,0x8c0b8ac0u,0x8c0785c0u,0x8c06ed80u,{
+            0xcd,0x3c,0xee,0x4b,0x22,0x38,0x3c,0x21,0x8d,0xff,0xad,0x0a,0xfd,0xab,0xdb,0x03,
+            0xa8,0xf4,0x64,0x03,0xff,0x4f,0x62,0xce,0x01,0xa4,0x53,0x96,0x4b,0x0d,0x6a,0x21}}
+    };
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(rows[i].bytes==d->image_bytes && !memcmp(rows[i].sha256,d->image_sha256,32u)) return rows+i;
+    return NULL;
+}
+/* The caller owns an immutable verified prefix. All offsets are within the
+ * shortest row. The digest covers the complete instructions, literal pools
+ * and the unique incoming links, including data resembling branches. Check
+ * the live role literals separately before either hook has been installed. */
+static bool split_roles(const uint8_t *p,const struct kui_vmu_native_discovery *d,
+    const struct kui_native_split_start *row) {
+    const uint32_t base=0x8c010000u;
+    const uint8_t *s=p+(row->start-base),*h=p+(row->heap-base),*m=p+(row->maple-base);
+    return d->load_address==base && d->lock_cell==0x8c012124u &&
+        d->initializer==0x8c01d06cu && d->submit==0x8c01d5a8u &&
+        u32(p+0x2124u)==d->lock_cell+4u && u32(s+0x134u)==d->lock_cell &&
+        u32(s+0x138u)==0xa0000000u && u16(s+0x14u)==0x2312u &&
+        u32(s+0x140u)==row->heap && u32(s+0x168u)==row->maple &&
+        u32(h+0x4cu)==0x8c014bc8u && u32(m+0x20u)==0x8c012644u &&
+        u32(p+0x2700u)==0x8c01be3cu && u32(p+0xbf04u)==d->initializer;
+}
+#endif
 static bool early_p2_call_sites(const void *image,size_t n,
     const struct kui_vmu_native_discovery *driver,uint32_t *heap,uint32_t *maple) {
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    if(driver && driver->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1) {
+        const struct kui_native_split_start *row=kui_native_split_start(driver);
+        if(row) {
+            if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
+               n!=row->bytes || !valid(image,n,driver->load_address) || !split_roles(image,driver,row)) return false;
+            *heap=row->heap+0x20u;*maple=row->maple+12u;
+            return true;
+        }
+    }
+#endif
     size_t startup=0;
     if(!driver || driver->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 ||
        driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
@@ -483,6 +530,16 @@ static bool early_server(const uint8_t *p,size_t n,uint32_t base,const struct ku
         pc_word(p,n,base,h+2u,0u,0xfc0u) && pc_word(p,n,base,h+20u,0u,0x10f4u) &&
         pc_literal(p,n,base,h+36u,3u,&lock) && lock==r->lock_cell;
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+static bool split_finish(const uint8_t *p,struct kui_vmu_native_discovery *r) {
+    const struct kui_native_split_start *row=kui_native_split_start(r);
+    if(!row) return true;
+    /* Never override a different complete startup or a prior ambiguity. */
+    if(r->family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1 || !split_roles(p,r,row)) return false;
+    r->family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+    return true;
+}
+#endif
 static bool finish(struct kui_vmu_native_discovery *r,const void *p,size_t n,uint32_t base,
     const struct kui_sha256_prefix *source) {
     r->version=KUI_VMU_NATIVE_DISCOVERY_VERSION;r->bytes=sizeof(*r);
@@ -499,13 +556,21 @@ static bool finish(struct kui_vmu_native_discovery *r,const void *p,size_t n,uin
         if(p!=source->source || n>source->bytes)return false;
         if(n==source->bytes)memcpy(r->image_sha256,source->whole,sizeof(r->image_sha256));
         else if(!kui_sha256_prefix_digest(source,p,n,r->image_sha256,NULL))return false;
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+        return split_finish(p,r);
+#else
         return true;
+#endif
     }
 #else
     (void)source;
 #endif
     hash(p,n,r->image_sha256);
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    return split_finish(p,r);
+#else
     return true;
+#endif
 }
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 enum kui_vmu_native_discovery_result kui_vmu_native_discover_prefixed(

@@ -168,6 +168,15 @@ enum kui_vmu_native_discovery_result kui_vmu_native_discover_pd107(
  * the scan for speed and still supplies no runtime capability. */
 bool kui_vmu_native_discovery_cache_valid(const struct kui_vmu_native_discovery *,
     const void *image,size_t bytes,uint32_t load);
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+/* Group E round 1b. The digest is the reviewed executable prefix, excluding
+ * the independently validated zero tail. The two helpers have separate PCs. */
+struct kui_native_split_start {
+    uint32_t bytes,start,heap,maple;
+    uint8_t sha256[32];
+};
+const struct kui_native_split_start *kui_native_split_start(const struct kui_vmu_native_discovery *);
+#endif
 /* Cold, immutable startup-role binding for EARLY_P2 only. The unique source
  * normalizer dominates the heap-call head; the independently proved heap
  * and Maple calls must be its exact ordered call sites. This is not live
