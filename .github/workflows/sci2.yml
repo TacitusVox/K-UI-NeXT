@@ -48,6 +48,10 @@ jobs:
           make -j2 build/files-image build/test-vmu-app build/storage-test-store-image
           python3 -B tests/test_files_images.py
           python3 -B tests/test_vmu_images.py
+          python3 -B tests/test_vmu_library.py
+          python3 -B tests/test_vmu_collection_pages.py
+          python3 -B tests/test_vmu_delete.py
+          python3 -B tests/test_vmu_delete_dispatch.py
           python3 -B tests/test_storage_test_store_images.py
       - name: Check card discovery, comparison and scan handoffs
         run: make -j2 test-sci2-gui-scans
