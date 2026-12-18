@@ -25,7 +25,11 @@ struct card_view {
 static struct card_view current; /* Sole worker, cleared on every close. */
 
 static bool drive_busy(void) {
+#if KUI_SCI2_BOOT
+    return kui_disc_reset_required() || kui_disc_read_pending(NULL);
+#else
     return kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL);
+#endif
 }
 static bool same_id(const struct kui_vmu_sd_identity *a,const struct kui_vmu_sd_identity *b) {
     return a->sectors && a->sectors==b->sectors && a->high_capacity==b->high_capacity &&

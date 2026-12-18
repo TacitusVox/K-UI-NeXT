@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "sci2_session.h"
+#if KUI_SCI2_BOOT
+#include "boot_storage.h"
+#endif
 #include "sci2_gate.h"
 #if KUI_SCI2_NATIVE_GUI
 #include "sci_audit.h"
@@ -191,7 +194,11 @@ static void record(struct totals *t, size_t count, uint32_t us) {
  * After an unconfirmed abort the engine can still try a checkpoint.
  * Reject that and all later I/O until power off. */
 static bool drive_usable(void) {
+#if KUI_SCI2_BOOT
+    if(!kui_boot_storage_halted()) return true;
+#else
     if (!kui_disc_reset_required()) return true;
+#endif
     kui_sci2_note_failure(kui_disc_read_pending(NULL) ? "GD read still pending" : "GD reset required");
     session.failed = true;
     quarantined = true;
@@ -250,7 +257,7 @@ static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
     if (!usable() || !drive_usable()) return -1;
     if (count > UINT32_MAX / 512u) return fail("read", SCI2_RANGE, lba, count);
     uint64_t start = enter_transfer(&session.reads);
-#if KUI_SCI2_STORAGE_GUI
+#if KUI_SCI2_STORAGE_GUI && !KUI_SCI2_BOOT
     /* Preserve the 15-sector clocking and overlapped CRC work. Short
      * guarded reads have their own bounded G2 protection. */
     bool wide=session.reader.burst_blocks==BURST;
@@ -273,7 +280,7 @@ static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
     if(timeout) rc=retry_verify(lba,count,dst);
 #endif
     uint32_t us = (uint32_t)(timer_us_gettime64() - start);
-#if KUI_SCI2_STORAGE_GUI
+#if KUI_SCI2_STORAGE_GUI && !KUI_SCI2_BOOT
     if(wide) kui_music_rx_end();
 #endif
     kui_sci2_transfer_end();
@@ -302,6 +309,7 @@ static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
     return 0;
 }
 
+#if !KUI_BOOT_READONLY
 static int write_blocks(void *ctx, uint32_t lba, size_t count, const uint8_t *src) {
     (void)ctx;
     if (!usable() || !session.writable || !drive_usable()) return -1;
@@ -347,6 +355,8 @@ static int sync_card(void *ctx) {
     return 0;
 }
 
+#endif
+
 static void report(const char *operation, const struct totals *t) {
     if (!t->calls) return;
     kui_log("SCI2 %s calls=%" PRIu32 " blocks=%" PRIu64 " us=%" PRIu64,
@@ -364,6 +374,7 @@ bool kui_sci2_close(void) {
     if(session.discovered.sectors && (kui_sci2_storage_faulted() || kui_disc_read_pending(NULL)))
         session.failed=true;
 #endif
+#if !KUI_BOOT_READONLY
     if (usable() && session.writable) {
         if(sync_card(NULL)) session.failed=true;
 #if KUI_SCI2_NATIVE_GUI
@@ -375,6 +386,7 @@ bool kui_sci2_close(void) {
         }
 #endif
     }
+#endif
     if (!sci2_sh4_close(&session.port) || session.port.poisoned || session.card.poisoned)
         quarantined = true;
     session.active = false;
@@ -410,6 +422,7 @@ bool kui_sci2_close(void) {
     return !quarantined && !session.failed;
 }
 
+#if !KUI_BOOT_READONLY
 static void install_writer(struct kui_media_ops media) {
     /* Prepare the next frame during TX, release DMA before polling. */
     session.writable = true;
@@ -425,8 +438,18 @@ static void install_writer(struct kui_media_ops media) {
     kui_media_set(&media);
 }
 
+#endif
+
+#if KUI_SCI2_BOOT
+static bool open_boot_device(bool writable, bool stream, unsigned burst,
+                             const struct kui_vmu_sd_identity *id,struct kui_media_ops *raw) {
+#else
 static bool open_device(bool writable, bool stream, unsigned burst,
                         const struct kui_vmu_sd_identity *id) {
+#endif
+#if KUI_BOOT_READONLY
+    if(writable) return false;
+#endif
     if (session.active || quarantined || (writable && !id)) return false;
     memset(&session, 0, sizeof(session));
     if (!sci2_prepare(&session.reader, slots, sizeof(slots), burst)) {
@@ -462,9 +485,21 @@ static bool open_device(bool writable, bool stream, unsigned burst,
 #endif
     struct kui_media_ops media = {.blocks = capacity, .read = read_blocks};
     if (stream) session.card.recovery = &session.recovery;
+#if KUI_SCI2_BOOT
+    /* boot_image owns raw MBR/GPT and ext4 discovery. No FatFs view,
+     * sync or write callback may leak into this path, even in RW builds. */
+    if(raw) {
+        session.discovered=actual;
+        *raw=media;
+        return true;
+    }
+#endif
+#if !KUI_BOOT_READONLY
     if (writable) {
         install_writer(media);
-    } else {
+    } else
+#endif
+    {
         /* The protected FatFs view takes an explicit partition. Apply the
          * same volume discovery as a normal writable disk_initialize. */
         uint8_t sector[512];
@@ -492,6 +527,17 @@ reject:
     (void)kui_sci2_close();
     return false;
 }
+
+#if KUI_SCI2_BOOT
+bool kui_sci2_boot_raw(struct kui_media_ops *raw) {
+    return raw && !kui_sci2_storage_blocked() && !kui_boot_storage_halted() &&
+        open_boot_device(false,true,BURST,NULL,raw);
+}
+static bool open_device(bool writable, bool stream, unsigned burst,
+                        const struct kui_vmu_sd_identity *id) {
+    return open_boot_device(writable,stream,burst,id,NULL);
+}
+#endif
 
 static bool open_session(bool writable, bool stream, uint64_t expected_blocks, unsigned burst) {
     const struct kui_vmu_sd_identity *id = kui_sci2_expected_card();
@@ -569,6 +615,7 @@ void kui_sci2_guard_vmu_writes(void) {
         session.guard_vmu_writes=true;
 }
 
+#if !KUI_BOOT_READONLY
 bool kui_sci2_native_enable_write(void) {
     if(!usable() || !session.stream || session.writable || !session.discovered.sectors ||
        kui_sci2_storage_faulted() || kui_disc_reset_required() || kui_disc_read_pending(NULL))
@@ -576,6 +623,8 @@ bool kui_sci2_native_enable_write(void) {
     install_writer((struct kui_media_ops){.blocks=capacity,.read=read_blocks});
     return true;
 }
+#endif
+
 #endif
 
 bool kui_sci2_media_session(bool writable,uint64_t expected_blocks) {

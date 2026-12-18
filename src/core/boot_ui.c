@@ -38,6 +38,12 @@ enum kui_boot_action kui_boot_ui_input(struct kui_boot_ui *ui,
     }
     if(ui->page==KUI_BOOT_CONFIRM) {
         if(pressed&KUI_BOOT_B) {ui->page=KUI_BOOT_DIAGNOSTICS;return KUI_BOOT_NONE;}
+#if KUI_SCI2_BOOT
+        if(KUI_BOOT_READONLY || ui->transport>=KUI_STORAGE_AUTO) {
+            ui->page=KUI_BOOT_DIAGNOSTICS;
+            return KUI_BOOT_NONE;
+        }
+#endif
         if((pressed&KUI_BOOT_A) && worker_available) {
             enum kui_boot_action action=ui->confirm;
             ui->page=KUI_BOOT_DIAGNOSTICS;
@@ -54,13 +60,24 @@ enum kui_boot_action kui_boot_ui_input(struct kui_boot_ui *ui,
         return KUI_BOOT_NONE;
     }
     if(pressed&KUI_BOOT_Y) {logs(ui);return KUI_BOOT_NONE;}
-    if(ui->page==KUI_BOOT_HOME) {
+    if(ui->page==KUI_BOOT_HOME
+#if KUI_SCI2_BOOT
+       || ui->page==KUI_BOOT_DIAGNOSTICS
+#endif
+    ) {
         if(pressed&KUI_BOOT_LEFT) ui->transport=(ui->transport+3)%4;
         if(pressed&KUI_BOOT_RIGHT) ui->transport=(ui->transport+1)%4;
-        if(pressed&KUI_BOOT_X) {ui->selected=1;return KUI_BOOT_RECOVERY;}
+        if(ui->page==KUI_BOOT_HOME && (pressed&KUI_BOOT_X)) {ui->selected=1;return KUI_BOOT_RECOVERY;}
     }
-    if(pressed&KUI_BOOT_UP) ui->selected=(ui->selected+4)%5;
-    if(pressed&KUI_BOOT_DOWN) ui->selected=(ui->selected+1)%5;
+#if KUI_BOOT_READONLY
+    if(ui->page==KUI_BOOT_DIAGNOSTICS) {
+        if(pressed&(KUI_BOOT_UP|KUI_BOOT_DOWN)) ui->selected=ui->selected==0?4:0;
+    } else
+#endif
+    {
+        if(pressed&KUI_BOOT_UP) ui->selected=(ui->selected+4)%5;
+        if(pressed&KUI_BOOT_DOWN) ui->selected=(ui->selected+1)%5;
+    }
     if(!(pressed&KUI_BOOT_A)) return KUI_BOOT_NONE;
     if(ui->page==KUI_BOOT_HOME) {
         if(ui->selected<3) return (enum kui_boot_action)(KUI_BOOT_RUNTIME+ui->selected);
@@ -70,6 +87,9 @@ enum kui_boot_action kui_boot_ui_input(struct kui_boot_ui *ui,
         if(ui->selected==4) return KUI_BOOT_MEASURE;
         if(!worker_available) return KUI_BOOT_NONE;
         if(ui->selected==0) return KUI_BOOT_PROBE;
+#if KUI_SCI2_BOOT
+        if(KUI_BOOT_READONLY || ui->transport>=KUI_STORAGE_AUTO) return KUI_BOOT_NONE;
+#endif
         ui->confirm=(enum kui_boot_action)(KUI_BOOT_WRITE_TEST+ui->selected-1);
         ui->page=KUI_BOOT_CONFIRM;
     }

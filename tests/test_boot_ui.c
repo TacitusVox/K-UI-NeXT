@@ -30,7 +30,28 @@ int main(void) {
     assert(ui.page==KUI_BOOT_DIAGNOSTICS);
     assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_PROBE);
     input(&ui,KUI_BOOT_DOWN,false,true);
+#if KUI_BOOT_READONLY
+    assert(ui.page==KUI_BOOT_DIAGNOSTICS && ui.selected==4);
+    assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_MEASURE);
+    for(unsigned i=1;i<4;i++) {
+        ui.selected=i;
+        ui.transport=KUI_STORAGE_SCI;
+        assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_NONE);
+        assert(ui.page==KUI_BOOT_DIAGNOSTICS);
+        ui.page=KUI_BOOT_CONFIRM;
+        ui.confirm=(enum kui_boot_action)(KUI_BOOT_WRITE_TEST+i-1);
+        assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_NONE);
+        assert(ui.page==KUI_BOOT_DIAGNOSTICS);
+    }
+#else
     assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_NONE);
+#if KUI_SCI2_BOOT
+    assert(ui.page==KUI_BOOT_DIAGNOSTICS && ui.transport==KUI_STORAGE_AUTO);
+    input(&ui,KUI_BOOT_RIGHT,false,true);
+    input(&ui,KUI_BOOT_RIGHT,false,true);
+    assert(ui.transport==KUI_STORAGE_SCI);
+    assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_NONE);
+#endif
     assert(ui.page==KUI_BOOT_CONFIRM);
     assert(input(&ui,KUI_BOOT_B,false,true)==KUI_BOOT_NONE);
     assert(ui.page==KUI_BOOT_DIAGNOSTICS);
@@ -41,6 +62,7 @@ int main(void) {
         assert(input(&ui,KUI_BOOT_A,false,true)==KUI_BOOT_NONE);
         assert(input(&ui,KUI_BOOT_A,false,true)==(enum kui_boot_action)(KUI_BOOT_SAVE_LOG+i));
     }
+#endif
     input(&ui,KUI_BOOT_B,false,true);
     assert(input(&ui,KUI_BOOT_A,true,true)==KUI_BOOT_NONE); /* no concurrent boot */
     assert(input(&ui,KUI_BOOT_X,true,true)==KUI_BOOT_NONE);

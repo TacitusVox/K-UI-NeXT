@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
 #include "capture_dma.h"
+#if KUI_SCI2_BOOT
+#include "boot_storage.h"
+#endif
 #if KUI_SCI2_STORAGE_GUI
 #include "storage_session.h"
 #include "sci2_gate.h"
@@ -26,6 +29,35 @@ struct kui_options kui_options;   /* last loaded /KUI/bench.cfg; defaults until 
 
 static bool cancelled(void *ctx) { (void)ctx; return kui_cancelled(); }
 
+#if KUI_SCI2_BOOT
+/* The portable sweep calls every nonzero interface SCI. The CD can also
+ * target IDE/CF, which has no SD CRC switch. Keep its reports accurate. */
+static void ide_log(const char *format,...) {
+    char line[256];va_list args;
+    va_start(args,format);vsnprintf(line,sizeof(line),format,args);va_end(args);
+    if(!strncmp(line,"OPTIONS sd_if=",14)) {
+        kui_log("OPTIONS sd_if=ide sd_crc=na");
+        return;
+    }
+    char *tag=strstr(line," if=sci crc=on");
+    if(tag && !strncmp(line,"BENCH ",6))
+        memcpy(tag," if=ide crc=na",sizeof(" if=ide crc=na")-1);
+    kui_log("%s",line);
+}
+
+/* The bootstrap rejects all storage I/O while a GD command is pending.
+ * Complete the capture prefetch here, just as the IDE adapter does, and
+ * return its status through the normal paired capture_read_end callback.
+ * The optical-only pipeline still measures overlapping reads. */
+static bool boot_capture_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
+    struct capture_dma *dma=ctx;
+    if(dma->serialized || !kui_disc_read_begin(ctx,fad,sectors,out)) return false;
+    dma->result=kui_disc_read_end(ctx);
+    dma->serialized=true;
+    return true;
+}
+#endif
+
 /* Explicit benchmark transports fail independently; never silently benchmark
  * a different card than the requested one. The normal boot choice is kept. */
 static int reconnect(void *ctx, unsigned use_sci, bool crc) {
@@ -40,6 +72,13 @@ static int reconnect(void *ctx, unsigned use_sci, bool crc) {
 #else
     (void)ctx;
     kui_sd_disconnect();
+#endif
+#if KUI_SCI2_BOOT
+    /* The portable capture pass always requests SCIF. That default must
+     * never redirect a write away from the confirmed bootstrap device. */
+    if(kui_boot_storage_halted() || kui_cancelled()) return -1;
+    use_sci=kui_options.sd_if[0];
+    if(use_sci>=KUI_STORAGE_AUTO || !crc) return -1;
 #endif
     if(use_sci==KUI_STORAGE_SCI && !crc) {
         kui_log("SCI benchmark skipped: this transport always verifies read CRCs");
@@ -58,6 +97,15 @@ static int reconnect(void *ctx, unsigned use_sci, bool crc) {
     kui_log("BENCH sd driver=%s",worker->card.sci2?"SCI2":kui_storage_name(kui_storage_active()));
 #else
     if(!kui_sd_connect()) return -1;
+#if KUI_SCI2_BOOT
+    if(kui_storage_active()!=use_sci || kui_boot_storage_halted()) {
+        kui_log("BENCH refused: storage changed or unavailable");
+        kui_boot_storage_halt();
+        kui_sd_disconnect();
+        return -1;
+    }
+    kui_log("BENCH driver=%s",kui_storage_name(use_sci));
+#endif
 #endif
     return (int)kui_sd_active_sci();
 }
@@ -82,6 +130,9 @@ enum kui_capture_result kui_capture_bench_run(uint32_t fad,unsigned sectors,bool
         .log=bench_log,.build="000000000000",.now_us=now_us,.read_phase=kui_disc_timing_phase,
         .read_begin=capture_read_begin,.read_end=capture_read_end,.options=options,.stats=stats
     };
+#if KUI_SCI2_BOOT
+    ops.read_begin=boot_capture_begin;
+#endif
     return kui_capture_bench(&ops,fad,sectors,audio,mode);
 }
 static void set_ui(void *ctx, unsigned hz) { (void)ctx; kui_ui_set_hz(hz); }
@@ -135,12 +186,24 @@ static enum kui_capture_result capture_run(void *ctx, uint32_t fad, unsigned sec
  * applied to disc.c here because it affects captures, not just benches. */
 bool kui_options_refresh(void) {
     kui_options_default(&kui_options);
+#if KUI_SCI2_BOOT
+    /* The CD menu has already set the confirmed transport. Read its config
+     * without arming a writer, then close before any measured operation. */
+    if(kui_boot_storage_halted()) return false;
+    kui_boot_config_read(true);
+    bool connected=kui_sd_connect();
+    kui_boot_config_read(false);
+#else
     /* A benchmark's explicit transport never changes the normal card. */
     kui_sd_set_params(KUI_STORAGE_AUTO, true);
+#endif
     bool ok = false;
 #if KUI_SCI2_STORAGE_GUI
     struct kui_storage_session settings_card={0};
     if(!kui_storage_session_open_media(&settings_card,false)) {
+#elif KUI_SCI2_BOOT
+    if(connected) {
+        unsigned link=kui_storage_active();
 #else
     if(kui_sd_connect()) {
 #endif
@@ -160,17 +223,37 @@ bool kui_options_refresh(void) {
                 kui_log("Option precedence: defaults, saved settings, explicit bench.cfg keys");
                 ok = kui_options_overlay(&kui_options, "0:/KUI/bench.cfg", kui_log);
             }
-#if !KUI_SCI2_STORAGE_GUI
+#if !KUI_SCI2_STORAGE_GUI && !KUI_SCI2_BOOT
             f_mount(NULL, "0:", 0);
 #endif
         }
 #if KUI_SCI2_STORAGE_GUI
         if(kui_storage_session_close(&settings_card)) ok=false;
+#elif KUI_SCI2_BOOT
+        /* FatFs registers the local fs even on a failed mount. */
+        if(f_mount(NULL,"0:",0)!=FR_OK || link>=KUI_STORAGE_AUTO)
+            kui_boot_storage_halt();
+        kui_sd_disconnect();
+        if(kui_boot_storage_halted()) return false;
+        if(ok) {
+            kui_sd_set_params(link,true);
+            kui_options.sd_if_count=1;
+            kui_options.sd_if[0]=link;
+            kui_options.sd_crc_count=1;
+            kui_options.sd_crc[0]=true;
+            kui_log("BENCH locked to %s. Transport and CRC sweeps disabled.",kui_storage_name(link));
+            if(kui_options.sections & KUI_SEC_CAPTURE)
+                kui_log("BENCH capture completes GD reads before writing to storage.");
+        }
 #else
         kui_sd_disconnect();
 #endif
     }
+#if KUI_SCI2_BOOT
+    kui_options_log(&kui_options,kui_options.sd_if[0]==KUI_STORAGE_IDE?ide_log:kui_log);
+#else
     kui_options_log(&kui_options, kui_log);
+#endif
     kui_disc_set_yield_us(kui_options.yield_us);
     /* The first ui_hz value applies to the whole operation; a bench overrides it
      * per pass. Defaults to 2 (see kui_options_default for the measurements behind
@@ -226,6 +309,9 @@ enum kui_bench_result kui_bench_start(void) {
 #endif
         .read_begin=disc?capture_read_begin:NULL,.read_end=disc?capture_read_end:NULL
     };
+#if KUI_SCI2_BOOT
+    if(kui_options.sd_if[0]==KUI_STORAGE_IDE) ops.log=ide_log;
+#endif
     enum kui_bench_result result = kui_bench(&ops, &kui_options);
 #if KUI_SCI2_STORAGE_GUI
     const char *error=kui_storage_session_close(&worker.card);
@@ -234,7 +320,12 @@ enum kui_bench_result kui_bench_start(void) {
 #else
     kui_sd_disconnect();
 #endif
+#if KUI_SCI2_BOOT
+    if(kui_boot_storage_halted()) result=KUI_BENCH_FAILED;
+    else kui_sd_set_params(kui_options.sd_if[0],true); /* Same target for the report. */
+#else
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
+#endif
     /* Prints the OPTICAL capture subtimers (submit/poll/wait) for the bench
      * reads, the same breakdown a capture report shows. */
     if(disc) kui_disc_timing_report();

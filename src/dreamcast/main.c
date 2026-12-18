@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
-#if KUI_SCI2_RIPPER
+#if KUI_SCI2_BOOT
+#include "boot_storage.h"
+#endif
+#if KUI_SCI2_RIPPER || KUI_SCI2_BOOT
 #include "sci2_gate.h"
 #include "sci2_session.h"
 #include <kos/sem.h>
@@ -520,7 +523,7 @@ static bool is_capture_action(unsigned action) {
 #define LINE_BYTES 77
 #define VISIBLE_LINES 19
 static mutex_t lock = MUTEX_INITIALIZER;
-#if KUI_SCI2_RIPPER
+#if KUI_SCI2_RIPPER || KUI_SCI2_BOOT
 /* KOS mutex unlock wakes a waiter but permits immediate reacquisition.
  * A single semaphore permit reserves the next turn for the queued thread.
  * Never wait under the UI lock. Release before logging or waiting for VBL. */
@@ -528,6 +531,8 @@ static semaphore_t sci2_bus_window = SEM_INITIALIZER(1);
 void kui_sci2_transfer_begin(void) {sem_wait(&sci2_bus_window);}
 void kui_sci2_transfer_end(void) {sem_signal(&sci2_bus_window);}
 
+#endif
+#if KUI_SCI2_RIPPER
 /* The storage worker publishes a durable on-screen result. A failed
  * attempt must not leave the preceding successful path on display. */
 static char report_notice[96];
@@ -622,7 +627,9 @@ static char lines[LOG_LINES][LINE_BYTES];
 static unsigned line_head,line_count;
 static bool log_truncated, busy, cancel_requested, saving_report;
 static unsigned pending;
+#if !KUI_BOOT_READONLY
 static char report[LOG_LINES * LINE_BYTES + 256];
+#endif
 #ifndef KUI_SD_RUNTIME
 static struct kui_boot_ui boot_ui;
 static bool boot_worker_available,boot_attempt_cancelled;
@@ -630,7 +637,11 @@ static unsigned boot_attempt_previous,boot_held_navigation;
 static uint64_t boot_last_draw,boot_repeat_at;
 static uint64_t boot_draw_us;
 static unsigned boot_draw_count;
+#if KUI_SCI2_BOOT
+static char boot_notice[128]="Left/Right selects a source. Power off before swapping cards.";
+#else
 static char boot_notice[128]="Ready to load K-UI. Choose a source or insert your card.";
+#endif
 #endif
 /* The UI thread is main(). It shares the one CPU with the I/O worker, and a
  * full-screen software redraw plus vid_waitvbl (a busy-wait in this KOS) is a
@@ -763,6 +774,7 @@ bool kui_cancelled(void) {
     return requested;
 }
 
+#if !KUI_BOOT_READONLY
 static void save_report(const char *trigger,const char *outcome,bool automatic) {
 #if KUI_SCI2_RIPPER
     if(kui_sci2_storage_blocked()) {
@@ -773,7 +785,11 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
     /* A new B press can cancel saving. The earlier capture Stop must not
      * suppress its own report. Keep busy set until all report I/O has ended. */
     mutex_lock(&lock);
+#if KUI_SCI2_BOOT
+    if(cancel_requested) {mutex_unlock(&lock);return;}
+#else
     if(automatic) cancel_requested=false;
+#endif
     saving_report=true;
     mutex_unlock(&lock);
 #ifdef KUI_SD_RUNTIME
@@ -811,6 +827,13 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
         if(kui_storage_session_close(&card)) result=KUI_REPORT_FAILED;
 #else
         kui_sd_disconnect();
+#if KUI_SCI2_BOOT
+        if(kui_boot_storage_halted()) result=KUI_REPORT_FAILED;
+        else if(result==KUI_REPORT_SAVED && !kui_boot_verify_report(path,report,used)) {
+            kui_log("Report readback not verified. Check the file before relying on it.");
+            result=KUI_REPORT_FAILED;
+        }
+#endif
 #endif
     }
 #if KUI_SCI2_RIPPER
@@ -828,8 +851,13 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
     {
         if(result==KUI_REPORT_SAVED) kui_log("Report saved: %s",path+2);
         else {
+#if KUI_SCI2_BOOT
+            kui_log("Report save %s.",result==KUI_REPORT_STOPPED?"cancelled":"FAILED");
+            if(automatic) kui_log("Benchmark result remains: %s",outcome);
+#else
             kui_log("Report save %s; diagnostics Y can retry.",result==KUI_REPORT_STOPPED?"cancelled":"FAILED");
             if(automatic) kui_log("Capture result remains: %s",outcome);
+#endif
         }
     }
 #ifdef KUI_SD_RUNTIME
@@ -838,6 +866,7 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
 #endif
     mutex_lock(&lock);saving_report=false;mutex_unlock(&lock);
 }
+#endif
 #ifdef KUI_SD_RUNTIME
 /* Only call after the failed app has released its optical buffers and SD
  * ownership. This keeps the original GD Play message/range visible while the
@@ -4784,6 +4813,7 @@ static void *worker(void *unused) {
         }
         else {
             if(action == 1) kui_disc_probe();
+#if !KUI_BOOT_READONLY
             if(action == 2) {
 #ifdef KUI_SD_RUNTIME
                 struct kui_storage_session card={0};
@@ -4815,9 +4845,18 @@ static void *worker(void *unused) {
 #endif
                 const char *outcome=result==KUI_BENCH_COMPLETE?"complete":result==KUI_BENCH_STOPPED?"stopped":"failed";
                 kui_log("Bench result: %s",outcome);
-                kui_log("Saving diagnostic report automatically; B cancels log save.");
-                save_report("auto bench",outcome,true);
+#if KUI_SCI2_BOOT
+                if(result!=KUI_BENCH_COMPLETE || kui_cancelled() || kui_boot_storage_halted())
+                    kui_log("No automatic report after failure or stop.");
+                else {
+#endif
+                    kui_log("Saving diagnostic report automatically; B cancels log save.");
+                    save_report("auto bench",outcome,true);
+#if KUI_SCI2_BOOT
+                }
+#endif
             }
+#endif
 #ifdef KUI_SD_RUNTIME
             if(action>=65 && action<=67) storage_test_operation(action);
 #if KUI_SCI2_STORAGE_GUI
@@ -5760,8 +5799,18 @@ static void draw_boot(void) {
     if(!boot_canvas_tried) {
         boot_canvas_tried=true;boot_canvas=aligned_alloc(32u,640u*480u*sizeof(*boot_canvas));
     }
+#if KUI_SCI2_BOOT
+    /* Never wait under the UI mutex or hold the transfer permit over VBL. */
+    if(!boot_canvas) kui_sci2_transfer_begin();
+#endif
     kui_boot_ui_draw(boot_canvas?boot_canvas:vram_s,&boot_ui,&view);
+#if KUI_SCI2_BOOT
+    if(boot_canvas) kui_sci2_transfer_begin();
+#endif
     if(boot_canvas) {sq_cpy(vram_s,boot_canvas,640u*480u*sizeof(*boot_canvas));sq_wait();}
+#if KUI_SCI2_BOOT
+    kui_sci2_transfer_end();
+#endif
     /* A busy repaint runs on the loader's thread between reads. It changes
      * only status/log text, so it flips without idling for vertical blank;
      * at most a status line can tear for one refresh. Idle frames wait. */
@@ -6483,17 +6532,25 @@ int main(void) {
     kui_log("CD menu: B stays here; X opens recovery; startup boot begins after 3 seconds.");
     kui_log(kui_storage_boot_from_card()?"Card boot: automatic loader override bypassed.":
         "CD autoboot: optional /KUI/boot.kui first; Start K-UI bypasses it.");
+#if KUI_SCI2_BOOT
+    kui_log("Choose Auto, SCIF, SCI2 or IDE/CF. Power off before swapping cards.");
+#else
     kui_log("Choose Auto, SCIF, SCI or IDE/CF. A retries after inserting an SD card.");
     kui_log("Boot images are read-only. Built-in diagnostics label and confirm writes.");
+#endif
 #endif
     kui_log("Diagnostic code and fonts are loaded entirely in RAM.");
     kui_log("Replace boot CD with a known-good retail GD-ROM; close lid.");
 #ifdef KUI_SD_RUNTIME
     kui_log("Diagnostics page: A disc samples; X SD test; Y save log.");
+#elif KUI_BOOT_READONLY
+    kui_log("Read only. Check optical drive or measure load time. No card writes.");
 #else
     kui_log("Open Diagnostics for disc samples, storage write/read checks, or log saving.");
 #endif
+#if !KUI_BOOT_READONLY
     kui_log("Use a spare test card for write tests. No formatting; existing files preserved.");
+#endif
 #ifdef KUI_SD_RUNTIME
     /* Restore direct CD/root startup: the loaded physical GUI goes straight
      * to its original splash/chime lifecycle, with no version-selection
@@ -6546,6 +6603,11 @@ int main(void) {
 #endif
     kui_log("Diagnostics R trigger: isolated benchmarks from /KUI/bench.cfg.");
     kui_log("The screen redraws 2x a second while working, which frees CPU (ui_hz=full: off).");
+#elif KUI_SCI2_BOOT
+#if !KUI_BOOT_READONLY
+    kui_log("Pick a source before writing. A confirms and B requests Stop.");
+    kui_log("Bench uses /KUI/bench.cfg on that device. Only success auto-saves.");
+#endif
 #else
     kui_log("Configured benchmarks use /KUI/bench.cfg; B stops safely.");
     kui_log("Bench SD sections write temporary test files; results auto-save to SD.");
@@ -7471,6 +7533,12 @@ int main(void) {
             snprintf(boot_notice,sizeof(boot_notice),"Operation finished. View Log for the result.");
         enum kui_boot_action requested=kui_boot_ui_input(&boot_ui,menu_input,
             input_at,working,boot_worker_available);
+#if KUI_SCI2_BOOT
+        if(!working && kui_boot_storage_halted()) {
+            snprintf(boot_notice,sizeof(boot_notice),"Storage halted. Power off. %.36s",kui_sci2_failure());
+            requested=KUI_BOOT_NONE;
+        }
+#endif
         if(requested==KUI_BOOT_STOP) {
             mutex_lock(&lock);if(busy) cancel_requested=true;mutex_unlock(&lock);
         } else if(requested==KUI_BOOT_RUNTIME || requested==KUI_BOOT_RECOVERY ||
@@ -7511,7 +7579,11 @@ int main(void) {
                     boot_ui.page=KUI_BOOT_LOG;boot_ui.return_page=KUI_BOOT_DIAGNOSTICS;
                     boot_ui.selected=4;boot_ui.scroll=boot_ui.log_column=0;
                 } else {
+#if KUI_SCI2_BOOT
+                    snprintf(boot_notice,sizeof(boot_notice),"%s. A retries. Power off before swapping cards.",
+#else
                     snprintf(boot_notice,sizeof(boot_notice),"%s. Insert/check the card, then press A to retry.",
+#endif
                         kui_runtime_result_name(result));
                     boot_ui.page=KUI_BOOT_HOME;boot_ui.selected=requested==KUI_BOOT_AUTOBOOT?0u:
                         (unsigned)requested-(unsigned)KUI_BOOT_RUNTIME;
@@ -7519,8 +7591,18 @@ int main(void) {
                 previous=controller_buttons();boot_held_navigation=0;last_draw=0;was_busy=false;
             }
         } else {
+#if KUI_BOOT_READONLY
+            unsigned action=requested==KUI_BOOT_PROBE?1u:0u;
+#else
             unsigned action=requested==KUI_BOOT_PROBE?1u:requested==KUI_BOOT_WRITE_TEST?2u:
                 requested==KUI_BOOT_SAVE_LOG?3u:requested==KUI_BOOT_BENCH?7u:0u;
+#if KUI_SCI2_BOOT
+            if(action>1 && boot_ui.transport==KUI_STORAGE_AUTO) {
+                snprintf(boot_notice,sizeof(boot_notice),"Choose a source with Left/Right before writing.");
+                action=0;
+            }
+#endif
+#endif
             if(action && boot_worker_available) {
                 mutex_lock(&lock);
                 if(!busy && !pending && !(buttons&CONT_B)) {
