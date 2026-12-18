@@ -1022,10 +1022,14 @@ static void publish_music_if_ready(void) {
     if(!kui_music_status_try_copy(&status)) return;
     mutex_lock(&lock);music_snapshot_store(&status);mutex_unlock(&lock);
 }
-static void disc_launch_release_menu_memory(void) {
+/* Free the cached menu songs before a launch's preparation, and ask for the
+ * current song again in case the launch is refused. An SD game's whole-
+ * program check needs one block the size of its program: with 2.5 MB of
+ * songs held, a 4.9 MB program did not fit (docs/cdda-ab-r3-port.md). */
+static void launch_release_menu_memory(const char *before,const char *after) {
     struct kui_music_status status;
     kui_music_status_copy(&status);
-    kui_memory_log("physical disc preload before menu cache release");
+    kui_memory_log(before);
     /* The single worker has cancelled any idle preload. Clear drains the
      * audio callback before freeing cached songs/decoder allocations. */
     kui_music_clear_cache();publish_music();
@@ -1035,7 +1039,15 @@ static void disc_launch_release_menu_memory(void) {
         (int)status.current_index:-1;
     ++music_request_generation;
     mutex_unlock(&lock);
-    kui_memory_log("physical disc preload after menu cache release");
+    kui_memory_log(after);
+}
+static void disc_launch_release_menu_memory(void) {
+    launch_release_menu_memory("physical disc preload before menu cache release",
+        "physical disc preload after menu cache release");
+}
+static void sd_game_release_menu_memory(void) {
+    launch_release_menu_memory("SD game preparation before menu cache release",
+        "SD game preparation after menu cache release");
 }
 static void configure_music(struct kui_system_settings value,bool volume_only,bool resume) {
     struct kui_music_status status;
@@ -5300,6 +5312,7 @@ static void *worker(void *unused) {
                 if(action==58 || action==121 || action==122) {kui_games_library_clear();(void)kui_games_storage_release();}
                 if(action!=104) (void)games_selection_store(true);
                 else disc_launch_release_menu_memory();
+                if(action==58 || action==121 || action==122) sd_game_release_menu_memory();
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status disc_result;
                 /* Recover on the prepare's mounted owner, after selection
