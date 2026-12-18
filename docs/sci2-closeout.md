@@ -97,6 +97,7 @@ test recovered distributed damage and refused unrecoverable damage.
 
 - Manual ZIP `KUI-SCI2-Menu-17DEC2026-2245CST-d213e874433e.zip`
 - SHA-256 `629388b5f316645f5649d88d5c878d3d3e62988b81e174399529cfd6321efd5d`
-- GUI source `d213e874433e9ad6b90979f3f186ba32aebde08f`
+- Source in the build archive `d213e874433e9ad6b90979f3f186ba32aebde08f`
+- Identical tree on main [`93e9c96962f2`](https://github.com/TacitusVox/K-UI-NeXT/commit/93e9c96962f27607bfbbd83360b4a57ca50ee352)
 - Payload CRC32 `1ce395d4`
 - Reader inputs `e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273`

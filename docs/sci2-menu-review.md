@@ -1,8 +1,8 @@
 # K-UI review of the SCI2 changes
 
 This review covers Main at `2e732f6e29c8` and the menu candidate
-`d213e874433e`. The owner reported that both menu checks passed
-on the candidate.
+`d213e874433e`. The owner confirmed both menu checks, then reported much
+faster Virtual VMU browsing on `67db511b7a9d` on 17 December.
 
 ## 1. Reader preservation
 
@@ -43,6 +43,13 @@ including one behavior per source commit, separate evidence commits,
 preserving reader configurations and distinguishing host checks from
 console results.
 
+At the time of integration, main `2e732f6e29c8` already contained
+the native branch `claude/hopeful-franklin-iw92h9` at `7df019a8c8ab`
+and the Windows CE branch `claude/great-darwin-yjmgfi` at `3f757bc2ac0a`.
+The console-tested ZIPs retain their original build labels. In
+`gui-lines.json`, `source` names the identical Git tree published on main
+and `build_source` records the commit in the corresponding source bundle.
+
 ## 4. Which launches the evidence covers
 
 - The [38 Background launches and 140 CD music routes](https://github.com/TacitusVox/K-UI-NeXT/blob/2e732f6e29c8101aec5f0c1b82e27f6965d0043a/docs/gui-priority-fixes.md)
@@ -59,7 +66,7 @@ console results.
 - The reviewed records include no console launch timing or confirmed CD music run for
   `6ff6c3cfcae9` or `d213e874433e`. The two later menu checks covered
   Games selection, backup browsing and Files paging. They leave game
-  playback and the separate Virtual VMUs browser speed unmeasured.
+  playback unmeasured. The later browsing report covers the new menu.
 
 
 The same hardware question remains for `67db511b7a9d`. If S5 is installed,

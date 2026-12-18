@@ -2,8 +2,9 @@
 
 GUI `67db511b7a9d` changes how the Virtual VMUs list is drawn. The owner
 confirmed the earlier Games, backup list and Files checks on `d213e874433e`.
-The new Virtual VMUs measurements below are host results. Actual wait time
-on a Dreamcast still needs a console run.
+On 17 December the owner confirmed that the Virtual VMU menus were much
+quicker on the Dreamcast with `67db511b7a9d`. No stopwatch time was
+reported. The read counts below come from the host fixture.
 
 ## What to try
 
@@ -62,13 +63,14 @@ boundaries, 1,003 deletion write boundaries, the SCI2 native suite and
 The manual copies passed eight host cold loads and two double-corruption
 refusals on FAT32 and exFAT. Temporary candidate distribution validation
 covered all 137 managed files. The manual ZIP changes only the GUI pair.
-The new workflow steps ran locally. No GitHub run or console result is
-claimed for this version.
+The workflow steps ran locally. The console report covers browsing speed.
+It provides no measurement of launch timing or CD music on this GUI.
 
 ## Delivery
 
 - `KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip`
 - ZIP SHA-256 `cedc8fe4624adb8420f39a7a19080ad6ae7c1eb52d6138c51bae093a30497104`
-- GUI source `67db511b7a9dc958bc221df8ed028db9f549302e`
+- Source in the build archive `67db511b7a9dc958bc221df8ed028db9f549302e`
+- Identical tree on main [`375214250dae`](https://github.com/TacitusVox/K-UI-NeXT/commit/375214250daecb44bca72697c736345795c6bde4)
 - GUI payload CRC32 `C351A138`
 - Unchanged reader inputs `e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273`
