@@ -1,4 +1,8 @@
-# K-UI Bootloader v3
+# K-UI boot discs
+
+[Bootloader V4](../../docs/sci2-boot-candidates.md) adds SCI2 and three randomized pixel backdrops. Build it with `make -f config/sci2-bootstrap.mk boot-v4-cdi` after sourcing the KOS environment. Existing V3 discs remain supported.
+
+## Bootloader V3 reference image
 
 `v3-0e4ab5a.cdi.gz` is the redundant bootstrap CDI from the console-tested
 `K-UI-Bootloader-v3-17NOV2026-1240-CST-0e4ab5a.zip`. The SHA-256 of that

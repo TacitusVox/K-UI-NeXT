@@ -1,6 +1,38 @@
-# SCI2 Card tools and V3 disc candidates
+# SCI2 Card tools and Bootloader V4
 
-Build [42063e7e220c](https://github.com/TacitusVox/K-UI-NeXT/commit/42063e7e220c9201bc562f7f9cffa44957c1f833) was built on 17 December 2026. All four batches are available on `codex/sci2-shared-storage`. Dreamcast acceptance is pending. The installed GUI, stock Card tools, original V3 image and distribution pins stay in place.
+On 17 December 2026 the owner confirmed that Card tools 5A and 5B worked on the Dreamcast, then burned the V4 CD-R (build `f846ecf18e03`) and confirmed it worked. The earlier V3-style 5C image is a separate build. V3 discs remain usable with the same SD installation. V4 requires no card migration or change to the game readers.
+
+## V4 boot disc
+
+Each start selects one of three embedded backdrops using the cached clock and elapsed time. The countdown and boot menu share that choice. Repeats are possible. Selection writes nothing to the card or VMU. If Afterglow or Night Shift cannot be decoded, the loader tries Last Train. The K-UI runtime retains its separate splash.
+
+| Last Train | Afterglow | Night Shift |
+| --- | --- | --- |
+| ![Last Train](../resources/branding/boot-v4/LastTrain.png) | ![Afterglow](../resources/branding/boot-v4/Afterglow.png) | ![Night Shift](../resources/branding/boot-v4/NightShift.png) |
+
+The disc retains the V3 first-stage code, three independently checked copies and two 64 MiB spacers. Each copy contains the complete 1,043,096-byte V4 program, including all three images. A normal start reads one copy and decompresses one image. The original V3 image and default distribution pins remain in place.
+
+To build V4 from a clean checkout with KOS and FatFs installed, run these commands once per output directory.
+
+```sh
+source .deps/kos/environ.sh
+make -j4 -f config/sci2-bootstrap.mk boot-v4-cdi
+```
+
+The disc is `build/boot5/V4-<build-id>.cdi`. The optional `build/boot5/v4/tools.kui` runs the same program from an existing disc's Card tools menu. Back up the current `KUI/tools.kui` before trying it. Burning the disc alone needs no SD file changes.
+
+The [V4 source](https://github.com/TacitusVox/K-UI-NeXT/commit/5f5ffd934995b4656622c4646ca031b40712c63a) has Git tree `4ed8584c00a2713065f7e79d35de8db112abb871`, identical to the hardware build. For exact reproduction use that source revision with the original toolchain and append `BUILD_ID=f846ecf18e03` to the make command. New builds normally use their own commit ID.
+
+| Tested output | Bytes | SHA-256 |
+| --- | ---: | --- |
+| V4 CDI | 158,152,841 | `dc4d5bacb121c173db6cdf41045831bc98fb57572cbd86190ab1a91538c1277a` |
+| V4 Card tools preview | 1,043,160 | `2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e` |
+
+Host tests exercised all three images, repeated countdown initialization, dimming, fallback, load checks on FAT32 and exFAT, and recovery from damage distributed across the three copies. The 5A and 5B packages reproduced byte for byte with their original build ID. Artwork distribution and damage recovery were tested on the host. No console timing comparison was recorded.
+
+## Original SCI2 test series
+
+[Build 42063e7e220c](https://github.com/TacitusVox/K-UI-NeXT/commit/42063e7e220c9201bc562f7f9cffa44957c1f833) covered 5A through 5D. The following procedures and inventory describe that earlier series.
 
 ## Console checks in order
 
@@ -41,7 +73,7 @@ The outputs are `build/boot5/ro/tools.kui`, `build/boot5/rw/tools.kui` and `buil
 
 - Host tests passed 274 isolated SCI2 boot cases on FAT32 and exFAT, 33 standalone benchmark scenarios, both adapter and menu variants, and report readback tests. Native GUI sessions, VMU storage and import, FTP, rip, standalone Verify, and Advanced CRC regression suites passed.
 - The additional final payload matrix ran 86 scenarios twice. There were 112 exact payload matches after the SCI marker patch and 60 expected refusals. Every card hash stayed unchanged. The split-card checks prohibited access to the damaged ext4 data partition. A further 45 recovery and 15 ext4 scenarios passed. The local fixtures used FatFs and vendored lwext4 with synthetic metadata checksums because e2fsprogs was unavailable.
-- The legacy mkdcdisc-dependent test was skipped. The independent V3 rebuild and CDI readback passed, including Mode 2 sector EDC/ECC, the original C stage-one loader, recovery from distributed damage, and refusal of unrecoverable damage. Physical boot, timing and card writes still need console evidence.
+- The legacy mkdcdisc-dependent test was skipped. The independent V3 rebuild and CDI readback passed, including Mode 2 sector EDC/ECC, the original C stage-one loader, recovery from distributed damage, and refusal of unrecoverable damage. The owner subsequently confirmed the two Card tools builds and the separate V4 disc on Dreamcast.
 - Both GUI modes passed the route checks. Seven temporary forbidden callers were rejected. The candidate GUI passed 1,556 standard manifest checks. Its 4,003,124 payload bytes matched the delivered `6ff6c3cfcae9` GUI after accounting for three contiguous and two split build ID constants.
 - Freestanding reader input SHA-256 is unchanged at `e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273`.
 
