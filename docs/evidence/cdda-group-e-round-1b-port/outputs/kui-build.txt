@@ -1,0 +1,8 @@
+  "format": 1,
+  "build": "fc488c22a2ff",
+  "payload_bytes": 4011704,
+  "memory_bytes": 8028964,
+  "crc32": "5daa3618"
+}
+f50a7a64121ed12adca7e28dc1c92734fd23938b914a61f1f2172c3095b5d887  <scratch>/kui/runtime.kui
+4011768 bytes
