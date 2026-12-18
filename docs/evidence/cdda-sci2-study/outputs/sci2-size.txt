@@ -1,0 +1,56 @@
+sh-elf-gcc 15.2.0; flags: -std=c11 -Wall -Wextra -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -DKUI_ON_CONSOLE=1
+
+== -Os: every function compiled (before the link)
+   text	   data	    bss	    dec	    hex	filename
+   8076	      0	      4	   8080	   1f90	sh4.o
+   4590	      0	      0	   4590	   11ee	card.o
+   3356	      0	      0	   3356	    d1c	reader.o
+== -Os: linked behind the harness (--gc-sections): bytes kept per file and kind
+   card.o                       text 2146
+   harness.o                    text 164, bss 25784
+   libgcc.a(_ashldi3.o)         text 44
+   minic.o                      text 54
+   reader.o                     text 3356
+   sh4.o                        text 5746, rodata 728, bss 4
+   all                          text 11510, rodata 728, bss 25788
+   SCI2 code and constants (sh4.o, card.o, reader.o): 11976 bytes
+== -Os: the twelve largest functions kept
+      270  _unpack
+      276  _open_read
+      280  _tx_selected
+      300  _restore
+      312  _stop_owned
+      504  _start_rx
+      544  _read_bursts
+      588  _finish_tx
+      724  _sci2_sh4_open
+      784  _finish
+      816  _sci2_card_init
+     1456  _sci2_read_stream
+
+== -O2: every function compiled (before the link)
+   text	   data	    bss	    dec	    hex	filename
+  10090	      0	      4	  10094	   276e	sh4.o
+   5752	      0	      0	   5752	   1678	card.o
+   4076	      0	      0	   4076	    fec	reader.o
+== -O2: linked behind the harness (--gc-sections): bytes kept per file and kind
+   card.o                       text 2452
+   harness.o                    text 188, bss 25784
+   libgcc.a(_ashldi3.o)         text 44
+   reader.o                     text 3980
+   sh4.o                        text 7100, rodata 728, bss 4
+   all                          text 13764, rodata 728, bss 25788
+   SCI2 code and constants (sh4.o, card.o, reader.o): 14260 bytes
+== -O2: the twelve largest functions kept
+      320  _open_read
+      340  _exchange
+      340  _stop_owned.part.0
+      360  _restore
+      376  _sci2_sh4_close
+      604  _start_rx
+      680  _read_bursts
+      804  _finish_tx
+      984  _sci2_card_init
+     1028  _finish
+     1068  _sci2_sh4_open
+     2116  _sci2_read_stream
