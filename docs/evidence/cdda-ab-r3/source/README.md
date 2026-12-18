@@ -45,9 +45,10 @@ Two older host disassembly checks could interpret literal data as code and exclu
 Begin with [CDDA-AB.md](../../../../CDDA-AB.md) at the repository root.
 The [five patches](../patches) each apply to 4B independently. The
 [verification script](../verify-source.sh) checks their resulting Git
-trees against the source used for the test. The scripts here record the
-historical checks. Some require original build revisions, disc inputs,
-sound drivers, kit ZIPs or SDK records that are outside this branch.
+trees against the source used for the test. The [Git bundle](KUI-CDDA-R3.bundle)
+preserves the [six original refs](refs.txt). Follow the [import instructions](../../../../CDDA-AB.md#restore-the-original-commits)
+to restore the original build revisions. Some checks also require disc
+inputs, sound drivers, kit ZIPs or SDK records supplied separately.
 
 The [original test order](../TEST-ORDER.txt) applies to the separate
 console kit. Compare the build and CRC of the selected reader with

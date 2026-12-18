@@ -7,8 +7,8 @@ this test. Keep the R3 baseline separate when reviewing new menu work.
 
 Read the [technical notes](docs/evidence/cdda-ab-r3/source/README.md)
 and [original console test sheet](docs/evidence/cdda-ab-r3/TEST-ORDER.txt)
-first. The earlier A and B
-kits used different menu builds. R3 selects all three readers from one menu.
+first. R3 selects all three readers from one menu. For the original commits,
+see [Restore the original commits](#restore-the-original-commits).
 
 ## Which code runs
 
@@ -56,40 +56,63 @@ The [launcher checks](docs/evidence/cdda-ab-r3/source/launcher/combined/README.m
 host evidence. The archive makes no claim of audible music or stable
 gameplay on the console.
 
-## Review the five source trees
+## Restore the original commits
 
-This branch publishes the combined menu source and independent patches.
-The build IDs above identify the original test files. The public commits
-have their own IDs. The private Git history, installation ledger and
-private input inventory are excluded.
+The [R3 Git bundle](docs/evidence/cdda-ab-r3/source/KUI-CDDA-R3.bundle)
+contains 16 commits and [six refs](docs/evidence/cdda-ab-r3/source/refs.txt).
+It requires the 4B base `58a04960e5a9cbd572cd660c7f8ce1cb54d1a6c0`.
+Run these commands from the root of a full clone on `codex/cdda-ab-r3`.
+They verify the archive and import its refs locally under `refs/remotes/cdda-r3/`.
+Your checkout and the remote repository stay unchanged.
 
-From the root of a full clone containing the 4B base, run the following
-to check the five patches. The script uses temporary indexes and leaves
-your checkout and staged changes alone.
+```sh
+(
+  set -e
+  D="$PWD/docs/evidence/cdda-ab-r3/source"
+  bundle="$D/KUI-CDDA-R3.bundle"
+  (cd "$D" && sha256sum -c --quiet SHA256SUMS)
+  git bundle verify "$bundle"
+  git fetch --atomic --no-tags --no-write-fetch-head "$bundle" \
+    'refs/heads/private/cdda-r3/*:refs/remotes/cdda-r3/*'
+  while read -r sha ref
+  do
+    name=${ref#refs/heads/private/cdda-r3/}
+    test "$(git rev-parse "refs/remotes/cdda-r3/$name")" = "$sha"
+    printf '%s  %s\n' "$sha" "$name"
+  done < "$D/refs.txt"
+)
+```
+
+For an exact reader A checkout, run
+
+```sh
+git worktree add --detach ../cdda-r3-a refs/remotes/cdda-r3/A-reader
+```
+
+Use separate worktrees for `AB-gui`, `B-reader` and `A-compact`.
+The `routes` ref contains the host routing checks. The `ledger` ref
+records the historical delivery in `docs/gui-lines.json`. Build the
+menu from `AB-gui` and leave the current installation record intact.
+
+The [build recipes](docs/evidence/cdda-ab-r3/source/build) use the
+original commit IDs. See the [rebuild results](docs/evidence/cdda-ab-r3/source/build/recompiled.txt)
+for the original output hashes. Reproduction also depends on the
+historical toolchain, distribution inputs and GUI tracking refs. The
+4B menu predates newer main and SCI2 commits, so current tracking refs
+can fail the original GUI check. A port to current main needs fresh
+build IDs and validation.
+
+## Verify the five source trees
+
+From the branch root, run
 
 ```sh
 sh docs/evidence/cdda-ab-r3/verify-source.sh
 ```
 
-To inspect one reader in a separate directory, start from the same base
-for each patch. For example, to open reader A, run
-
-```sh
-base=58a04960e5a9cbd572cd660c7f8ce1cb54d1a6c0
-patches="$PWD/docs/evidence/cdda-ab-r3/patches"
-git worktree add --detach ../cdda-r3-a "$base" &&
-git -C ../cdda-r3-a apply --index "$patches/A-reader.patch"
-```
-
-Use a different worktree for `B-reader.patch` or `A-compact.patch`.
-The [tree IDs](docs/evidence/cdda-ab-r3/patches/trees.txt) identify the
-complete source snapshots, independently of commit IDs and timestamps.
-The [build recipes](docs/evidence/cdda-ab-r3/source/build) record how
-the original modules were produced. Some check the original commit IDs,
-so they will reject a reconstructed worktree. See the [rebuild
-results](docs/evidence/cdda-ab-r3/source/build/recompiled.txt) for the
-historical output hashes. A port to current main needs its own build
-identifiers, matching selection checks and fresh validation.
+The script checks the evidence hashes and applies each patch independently
+to 4B using a temporary index. It compares the resulting [tree IDs](docs/evidence/cdda-ab-r3/patches/trees.txt)
+with the original source snapshots. You can run it before importing the bundle.
 
 ## Earlier test sheets
 
