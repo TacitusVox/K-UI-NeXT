@@ -1439,6 +1439,11 @@ $(error TOY_REDLINE requires the Group E round 1b reader, late route and pd 1.09
 endif
 FLAGS += -DKUI_NATIVE_REDLINE=1
 NATIVE_FLAGS += -DKUI_NATIVE_REDLINE=1
+# docs/cdda-kit-l-redline-diagnosis.md, fix L1: the late route adds the
+# family finder to the stage after the early-SDK blocks gave the stage's
+# objects the loop and unrolled switches, so name its object here. Redline's
+# pd 1.09 table uses the loop initializer.
+$(BUILD)/stage/src/core/native_sdk_sci_family.o: private FLAGS += -DKUI_NATIVE_SCI_EARLY_LOOP=1 -DKUI_NATIVE_SCI_EARLY_UNROLLED=1
 $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_REDLINE),0)
 $(error TOY_REDLINE must be 0 or 1)

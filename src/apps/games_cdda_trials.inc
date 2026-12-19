@@ -27,7 +27,7 @@ static const struct cdda_trial_reader trial_c={
 static const struct cdda_trial_reader trial_j={
     "0:/KUI/apps/games/retail-native-cdda-j.kui","f9f17ea86b5e",380344u,0x8f2f8357u};
 static const struct cdda_trial_reader trial_l={
-    "0:/KUI/apps/games/retail-native-cdda-l.kui","273f0f6037af",377932u,0xd8e7b67eu};
+    "0:/KUI/apps/games/retail-native-cdda-l.kui","c40c5bbee67a",378792u,0x2c77bc47u};
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
     static const struct cdda_trial trials[]={
         /* Yamazaki, Japan */
