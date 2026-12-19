@@ -1,0 +1,48 @@
+K-UI 3.0 RC1  |  Native CD music J | Airforce
+GUI 462a757c02f1   Reader f9f17ea86b5e
+GUI CRC32 F974C5AB    Reader CRC32 8F2F8357
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+J1  Airforce Delta, US             T9501N     V1.000   AE3D4807
+    Check the title menu and start a mission. Check pad response and
+    music through the transition to flight. Return to the menu. If it
+    stops before play, photograph the screen and skip J2 and J3.
+J2  Airforce Delta, Japan          T9502M     V1.002   29AC1786
+    Enter a mission. Check pad and music, then return to the menu.
+J3  Deadly Skies, Europe           T9501N-50  V1.003   59A75104
+    Check the first mission, pad and music through a return to menu.
+
+CONTROLS
+K1  Wetrix+, US                    T8111N     V1.001   BAF2C701
+    Start play. Check pad response and music. Return to the menu.
+K2  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+J1       |            |       |            |              |
+J2       |            |       |            |              |
+J3       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build f9f17ea86b5e   Payload CRC32 8F2F8357
+Report ID  0B018A96A23B9892B9FCC795A9AA19BF

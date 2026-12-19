@@ -1,0 +1,50 @@
+/tmp/morning/KUI-CDDA.bundle is okay
+The bundle contains these 14 refs:
+e47ba8ed1130854d9b1601b625633ac99f5952c0 refs/heads/integration/revolt-groupe1b
+55ed69ff9660c8f9ba0ac9ad0c5bfa053f279928 refs/heads/integration/native-cdda-shared
+7c22cfd546c1132fd1b35a9fc4b885b14cfe78d6 refs/heads/integration/exit-j
+03257f9f6577887df3ddc55ca0c82be5f70cbd01 refs/heads/integration/batch-lake
+a9b35fb2d11dca6859efe242a03247f8066eb1e8 refs/heads/integration/longmap
+ebb9871242a1b185a522d54c817f159c45248e93 refs/heads/integration/hydro-pal
+0ccfad3329b75a0f64a0138456c0f5d76b7e6697 refs/heads/integration/batch-vp2
+b3ece7eaa825115819d4b6634d4c26dd97150317 refs/heads/integration/batch-burrrn
+c4035efd4aabfb818896e6cd6308908153b745f9 refs/heads/integration/batch-v8final
+3a739b73687dc9187641244a085f503202e55ffe refs/heads/integration/batch-f3p
+462a757c02f108863f66196471914dbd77f44082 refs/heads/integration/batch-airfinal
+d6495be61867e443bf07d87e8ad82c499b3e5313 refs/heads/integration/hydro-us
+273f0f6037af9f132841f605ff196e7e72860607 refs/heads/integration/batch-redline
+e401653f71299207d1b292a8668e68208d7f1ceb refs/heads/integration/wheel-study
+The bundle requires this ref:
+7df019a8c8ab3b31cc1cd935f1a70007adfa0209 
+The bundle uses this hash algorithm: sha1
+PASS e47ba8ed1130854d9b1601b625633ac99f5952c0 refs/heads/integration/revolt-groupe1b
+PASS 55ed69ff9660c8f9ba0ac9ad0c5bfa053f279928 refs/heads/integration/native-cdda-shared
+PASS 7c22cfd546c1132fd1b35a9fc4b885b14cfe78d6 refs/heads/integration/exit-j
+PASS 03257f9f6577887df3ddc55ca0c82be5f70cbd01 refs/heads/integration/batch-lake
+PASS a9b35fb2d11dca6859efe242a03247f8066eb1e8 refs/heads/integration/longmap
+PASS ebb9871242a1b185a522d54c817f159c45248e93 refs/heads/integration/hydro-pal
+PASS 0ccfad3329b75a0f64a0138456c0f5d76b7e6697 refs/heads/integration/batch-vp2
+PASS b3ece7eaa825115819d4b6634d4c26dd97150317 refs/heads/integration/batch-burrrn
+PASS c4035efd4aabfb818896e6cd6308908153b745f9 refs/heads/integration/batch-v8final
+PASS 3a739b73687dc9187641244a085f503202e55ffe refs/heads/integration/batch-f3p
+PASS 462a757c02f108863f66196471914dbd77f44082 refs/heads/integration/batch-airfinal
+PASS d6495be61867e443bf07d87e8ad82c499b3e5313 refs/heads/integration/hydro-us
+PASS 273f0f6037af9f132841f605ff196e7e72860607 refs/heads/integration/batch-redline
+PASS e401653f71299207d1b292a8668e68208d7f1ceb refs/heads/integration/wheel-study
+57
+PASS bundled build 03257f9f6577887df3ddc55ca0c82be5f70cbd01
+PASS bundled build 0ccfad3329b75a0f64a0138456c0f5d76b7e6697
+PASS bundled build 1926a68fb9b877946bf3df972db840b7c821aa25
+PASS bundled build 247d7006651a78b798dcc59041d03e33c7a8e046
+PASS bundled build 24cd3c22df290f5c68552d92a1dc7a0352ffa408
+PASS bundled build 273f0f6037af9f132841f605ff196e7e72860607
+PASS bundled build 3a739b73687dc9187641244a085f503202e55ffe
+PASS bundled build 462a757c02f108863f66196471914dbd77f44082
+PASS bundled build 592990d24355d0b011000f58e6a650eb1358b293
+PASS bundled build b3ece7eaa825115819d4b6634d4c26dd97150317
+PASS bundled build b945d92b2d6af96c4d482091f74197b324b0d437
+PASS bundled build c4035efd4aabfb818896e6cd6308908153b745f9
+PASS bundled build d485bb93f67b5c3cb66ae7173dfa615d8a8292e5
+PASS bundled build f87129fa4b171b98dc4e1b2d4a290f2ed1741082
+PASS bundled build f9f17ea86b5e776385cc82cabb16c1f3ad48c934
+1.5M	/tmp/morning/KUI-CDDA.bundle

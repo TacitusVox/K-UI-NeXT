@@ -1,0 +1,44 @@
+K-UI 3.0 RC1  |  Native CD music E | Hydro PAL
+GUI d485bb93f67b   Reader 247d7006651a
+GUI CRC32 19F784EE    Reader CRC32 E8718BC6
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+E1  Hydro Thunder, Europe          T-9702D-50 V1.009   55E9B520
+    Check if the old early blue page is gone. Listen for speech and
+    effects at the menu. Start a race and check engine sound plus CD
+    music, return and start another race. If it stops, get the entire
+    page including R8 and R9 if visible. No music-off run needed.
+
+CONTROLS
+K1  Suzuki Alstare, US             T17703N    V1.000   3F0D3574
+    Enter a race. Check music and effects, then return to the menu.
+    Existing input lag is already logged.
+K2  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+E1       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build 247d7006651a   Payload CRC32 E8718BC6
+Report ID  8F0B5A93E6D6225BDCE8C72754A81951

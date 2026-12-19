@@ -1,0 +1,42 @@
+K-UI 3.0 RC1  |  Native CD music K | Hydro US
+GUI f87129fa4b17   Reader f87129fa4b17
+GUI CRC32 8EAB6509    Reader CRC32 82551664
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+K1  Hydro Thunder, US              T-9702N    V1.002   0BD36DCB
+    Check the first load, title, speech and menu sounds. Start a race,
+    listen for engine sound and music, then return and race again.
+    Photograph the full page if it stops. No PAL retest on this kit.
+
+CONTROLS
+C1  Wetrix+, US                    T8111N     V1.001   BAF2C701
+    Start play. Check pad response and music. Return to the menu.
+C2  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+K1       |            |       |            |              |
+C1       |            |       |            |              |
+C2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build f87129fa4b17   Payload CRC32 82551664
+Report ID  0BB2FBA90865BAADBDAA63ABD51E3A92

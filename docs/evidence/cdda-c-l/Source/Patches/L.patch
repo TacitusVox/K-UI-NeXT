@@ -1,0 +1,179 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 27f05ad1..87da1673 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -468,6 +468,14 @@ GUI_LATE_ROUTE_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/
+ $(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE=1
+ $(GUI_LATE_ROUTE_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1
++# One reviewed pd 1.09 late program. Require the matching reader's bit 11.
++GUI_REDLINE ?= 1
++ifeq ($(GUI_REDLINE),1)
++$(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_REDLINE=1
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_REDLINE_ALLOWED=1
++else ifneq ($(GUI_REDLINE),0)
++$(error GUI_REDLINE must be 0 or 1)
++endif
+ # The DIRECT32 restart rows (docs/cdda-f1-later-round-2b-spec.md 3.2 to 3.6):
+ # K-UI's rows, Roadsters' routine proof and the launch check; admitted only
+ # for a reader that publishes bit 22. K-UI withdraws them by
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 3578449b..89648f35 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -141,6 +141,7 @@ TOY_HEAP_CALL ?= 0
+ # form (Vigilante 8: Second Offense); stage, worker and entry.
+ TOY_EARLY_P2_FORM2 ?= 0
+ TOY_EARLY_P2_FORM3 ?= 0
++TOY_REDLINE ?= 0
+ # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
+ # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
+ TOY_HEAP_V201 ?= 0
+@@ -1318,6 +1319,16 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_EARLY_P2_FORM3),0)
+ $(error TOY_EARLY_P2_FORM3 must be 0 or 1)
+ endif
++ifeq ($(TOY_REDLINE),1)
++ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_LATE_ROUTE)$(TOY_EARLY_SDK),111)
++$(error TOY_REDLINE requires the Group E round 1b reader, late route and pd 1.09)
++endif
++FLAGS += -DKUI_NATIVE_REDLINE=1
++NATIVE_FLAGS += -DKUI_NATIVE_REDLINE=1
++$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
++else ifneq ($(TOY_REDLINE),0)
++$(error TOY_REDLINE must be 0 or 1)
++endif
+ ifeq ($(TOY_HEAP_V201),1)
+ # docs/cdda-e1-allocator-spec.md 3.7: stage, worker and entry. The record
+ # that carries the bit needs the exit-rule forms; built only on H2-A's reader.
+@@ -1614,7 +1625,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_REDLINE)),'TOY_REDLINE=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/config/distribution.json b/config/distribution.json
+index 032d650b..a8f37df8 100644
+--- a/config/distribution.json
++++ b/config/distribution.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "reader_inputs_sha256": "9d00ad85bdbe2394f4399e7885e62bec65d362b743672599457e7cc69f403b44",
++  "reader_inputs_sha256": "8049fc4a1af07d713929a7b4e8fff7ab22d4b8f64c38d3a9a1f3243b59d383d4",
+   "files": {
+     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+diff --git a/include/kui/native_exit_rule_capability.h b/include/kui/native_exit_rule_capability.h
+index 0ebc64a0..0bb0237a 100644
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -132,6 +132,11 @@
+  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
+  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
+ #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
++/* Bit 11 adds Redline Racer to the late table. Bits 25 and 29 are still required. */
++#define KUI_NATIVE_REDLINE_BIT 0x00000800
++#ifndef KUI_NATIVE_REDLINE_ALLOWED
++#define KUI_NATIVE_REDLINE_ALLOWED 0
++#endif
+ /* Bit 21 admits reviewed split heap and controller startup calls. */
+ #define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
+ #ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED
+diff --git a/include/kui/native_sdk_proof_capability.h b/include/kui/native_sdk_proof_capability.h
+index 62690121..49a514b7 100644
+--- a/include/kui/native_sdk_proof_capability.h
++++ b/include/kui/native_sdk_proof_capability.h
+@@ -13,6 +13,9 @@
+ #include "kui/native_heap_capability.h"
+ #include "kui/native_exit_rule_capability.h"
+ #include "kui/vmu_native_resolution_cache.h"
++#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
++#include "kui/native_sdk_sci_late.h"
++#endif
+ 
+ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
+     const struct kui_vmu_native_resolution *r) {
+@@ -21,6 +24,15 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t
+     /* A record of an exit rule (family 12 or higher), fresh or stored, before
+      * the acceptance of every ordinary record below. */
+     if(!kui_native_exit_rule_admitted(module,bytes,dual,r->exits.family))return false;
++#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
++    /* Fresh or repeated, the reviewed pool is useful only with this
++     * exact image in the reader's late table. Earlier readers have bit
++     * 25 and the pd 1.09 proof but would stop before the first drive call. */
++    if(kui_native_redline_row(r->driver.image_sha256,r->driver.image_bytes) &&
++       (!KUI_NATIVE_REDLINE_ALLOWED || r->driver.family!=KUI_VMU_NATIVE_FAMILY_PD109_V1 ||
++        !kui_native_late_route_allowed(module,bytes,dual) ||
++        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_REDLINE_BIT)))return false;
++#endif
+ #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+     /* A syMalloc2.01 record (docs/cdda-e1-allocator-spec.md 3.2), fresh or
+      * stored, only where K-UI allows the rule for this module. */
+diff --git a/include/kui/native_sdk_sci_late.h b/include/kui/native_sdk_sci_late.h
+index 7e56aaa8..346a3e50 100644
+--- a/include/kui/native_sdk_sci_late.h
++++ b/include/kui/native_sdk_sci_late.h
+@@ -30,7 +30,19 @@ static const struct kui_native_sdk_sci_late_row kui_native_sdk_sci_late_rows[5]
+     {3755200u,{0xbe,0x0e,0xb2,0xe3,0x68,0x9d,0xa9,0x22,0xbf,0x01,0x51,0x4d,0x96,0x0f,0xfe,0xa3,
+                0x05,0x68,0x9a,0xa6,0xbd,0x67,0x21,0xab,0x77,0x51,0x39,0xe9,0x90,0x78,0x06,0xa0}},
+ };
++#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
++static inline bool kui_native_redline_row(const uint8_t sha256[32],uint32_t bytes) {
++    /* Redline Racer (Japan) also requires bit 11. */
++    static const struct kui_native_sdk_sci_late_row row=
++        {901280u,{0xad,0x84,0xbc,0x99,0x53,0x0a,0x38,0x68,0x9f,0xb6,0x01,0x3e,0xcc,0x7b,0x83,0x25,
++                  0xe7,0x02,0x7c,0x3e,0x68,0x58,0x7b,0x5a,0x65,0x06,0x6c,0x47,0x38,0x80,0xef,0x85}};
++    return sha256 && row.bytes==bytes && !memcmp(row.sha256,sha256,32u);
++}
++#endif
+ static inline bool kui_native_sdk_sci_late_row(const uint8_t sha256[32],uint32_t bytes) {
++#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
++    if(kui_native_redline_row(sha256,bytes))return true;
++#endif
+     for(unsigned i=0;sha256 && i<sizeof(kui_native_sdk_sci_late_rows)/sizeof(kui_native_sdk_sci_late_rows[0]);i++)
+         if(kui_native_sdk_sci_late_rows[i].bytes==bytes &&
+            !memcmp(kui_native_sdk_sci_late_rows[i].sha256,sha256,32u))return true;
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 3dc54e41..627f94f5 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1416,6 +1416,12 @@ static const struct start_row start_rows[]={
+     /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's
+      * record builder only; each is also listed in
+      * include/kui/native_sdk_sci_late.h. */
++#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
++    /* Redline Racer (Japan), pd 1.09, one DIRECT32 start before the vector copy. */
++    {901280u,{0xad,0x84,0xbc,0x99,0x53,0x0a,0x38,0x68,0x9f,0xb6,0x01,0x3e,0xcc,0x7b,0x83,0x25,
++              0xe7,0x02,0x7c,0x3e,0x68,0x58,0x7b,0x5a,0x65,0x06,0x6c,0x47,0x38,0x80,0xef,0x85},
++     UINT32_C(0x8c097f22),UINT32_C(0x8c097f24),UINT32_C(0x8c221fa0),UINT32_C(0x00dde060)START_ROW_WHOLE(0u)},
++#endif
+     /* Suzuki Alstare Extreme Racing (PAL, T17703D-50) */
+     {1033152u,{0x35,0xd3,0x05,0x71,0x47,0x69,0xc5,0x0f,0xd2,0x2a,0xc3,0x07,0x7e,0x76,0x50,0xc3,
+                0xc5,0x7c,0x84,0xa4,0x0c,0x65,0x16,0x60,0x85,0xe2,0xfc,0x6c,0x71,0xbf,0xe4,0x8a},
+diff --git a/src/loader/retail_entry.S b/src/loader/retail_entry.S
+index 4a4fe8c8..c61fa6d0 100644
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -243,11 +243,18 @@ _start:
+ #if KUI_NATIVE_HEAP_RESTART_DIRECT && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_HEAP_RESTART_CALL && KUI_NATIVE_LATE_ROUTE)
+ #error "KUI_NATIVE_HEAP_RESTART_DIRECT is built on F-1 later kinds round 3's reader with round 2's call rows (docs/cdda-f1-later-round-2b-spec.md 0, 3.6)"
+ #endif
++#if KUI_NATIVE_REDLINE && !(KUI_NATIVE_EARLY_P2_FORM3 && KUI_NATIVE_LATE_ROUTE && KUI_NATIVE_EARLY_SDK)
++#error "Redline requires the Group E round 1b reader, late route and pd 1.09"
++#endif
+ #if KUI_NATIVE_EARLY_P2_FORM3
+ #if !(KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_LATE_ROUTE && KUI_NATIVE_HEAP_RESTART_CALL)
+ #error "Split startup requires the early P2 and late route reader"
+ #endif
++#if KUI_NATIVE_REDLINE
++#define KUI_SPLIT_START_BITS KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_NATIVE_REDLINE_BIT
++#else
+ #define KUI_SPLIT_START_BITS KUI_NATIVE_EARLY_P2_FORM3_BIT
++#endif
+ #else
+ #define KUI_SPLIT_START_BITS 0
+ #endif

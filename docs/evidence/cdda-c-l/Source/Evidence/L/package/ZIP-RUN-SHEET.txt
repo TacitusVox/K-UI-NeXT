@@ -1,0 +1,43 @@
+K-UI 3.0 RC1  |  Native CD music L | Redline
+GUI 273f0f6037af   Reader 273f0f6037af
+GUI CRC32 2A15135F    Reader CRC32 D8E7B67E
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+L1  Redline Racer, Japan           T15002M    V1.001   48F9DCCB
+    Check input at the title and first race, including steering. Listen
+    for music through a restart or course change. If it hangs, note
+    the last screen and whether the controller still responds.
+
+CONTROLS
+K1  Wetrix+, US                    T8111N     V1.001   BAF2C701
+    Start play. Check pad response and music. Return to the menu.
+K2  Suzuki Alstare, US             T17703N    V1.000   3F0D3574
+    Enter a race. Check music and effects, then return to the menu.
+    Existing input lag is already logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+L1       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build 273f0f6037af   Payload CRC32 D8E7B67E
+Report ID  2730A2C16A43F15D68BC50E12E6792BA

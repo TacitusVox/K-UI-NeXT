@@ -1,0 +1,48 @@
+K-UI 3.0 RC1  |  Native CD music D | Yamazaki
+GUI 1926a68fb9b8   Reader 1926a68fb9b8
+GUI CRC32 74371E2C    Reader CRC32 6729E20C
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+D1  Yamazaki, Japan                HDR-0050   V1.005   D6A1CBD6
+    Reach the title, enter play, and change scene at least once. Note
+    any track that stays silent, repeats, or stops at a transition. If
+    the launcher refuses the track list, photograph the exact message.
+    Leave the files where they are. No need to reorganize the card.
+D2  Rogue Spear, Europe            T45002D-05 V1.001   6FD4BAEC
+    Optional disc-map check only. Use a complete rip. Record whether
+    launch gets past the file map and where it stops, if it stops.
+    The second executable was unavailable for the host checks.
+
+CONTROLS
+K1  Heisei Majansou, Japan         T2202M     V1.012   70C44995
+    Check menu inputs and start a round. Listen through the transition.
+K2  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+D1       |            |       |            |              |
+D2       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build 1926a68fb9b8   Payload CRC32 6729E20C
+Report ID  4EA1E227CF92261C2D0F2BD78CC7BC62

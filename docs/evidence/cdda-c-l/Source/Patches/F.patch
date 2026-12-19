@@ -1,0 +1,704 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 27f05ad1..f10890f5 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -345,6 +345,15 @@ $(GUI_LAYOUT_RULE_OBJECTS): Makefile.dc
+ # prefix rows. Rebuild all four units together if the switch changes.
+ GUI_ENTRY_ROOT ?= 1
+ GUI_ENTRY_ROOT_OBJECTS := $(GUI_LAYOUT_RULE_OBJECTS) build/dc/src/core/vmu_native_heap.o
++# Vanishing Point. The paired reader publishes bit 17 and admits only
++# kind 9 for this owner. Older readers must never arm the ordinary hook.
++GUI_VPOINT ?= 1
++ifeq ($(GUI_VPOINT),1)
++$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VPOINT=1
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VPOINT_ALLOWED=1
++else ifneq ($(GUI_VPOINT),0)
++$(error GUI_VPOINT is 0 or 1)
++endif
+ ifeq ($(GUI_ENTRY_ROOT),1)
+ $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ENTRY_ROOT=1
+ else ifneq ($(GUI_ENTRY_ROOT),0)
+@@ -355,7 +364,7 @@ $(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
+ force-entry-root-config:
+ build/dc/entry-root.config: force-entry-root-config
+ 	@mkdir -p $(@D)
+-	@printf 'entry=%s\n' '$(GUI_ENTRY_ROOT)' > $@.new
++	@printf 'entry=%s\nvpoint=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_VPOINT)' > $@.new
+ 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+ # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
+ # knows the family-5 record form; the scan, the key and the admission are
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 3578449b..7b5141b4 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -141,6 +141,7 @@ TOY_HEAP_CALL ?= 0
+ # form (Vigilante 8: Second Offense); stage, worker and entry.
+ TOY_EARLY_P2_FORM2 ?= 0
+ TOY_EARLY_P2_FORM3 ?= 0
++TOY_VPOINT ?= 0
+ # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
+ # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
+ TOY_HEAP_V201 ?= 0
+@@ -1318,6 +1319,16 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_EARLY_P2_FORM3),0)
+ $(error TOY_EARLY_P2_FORM3 must be 0 or 1)
+ endif
++ifeq ($(TOY_VPOINT),1)
++ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE)$(TOY_HEAP_V201)$(TOY_HOOK_PUTBACK),11111)
++$(error TOY_VPOINT requires the Group E1b CD music reader with syMalloc2.01 and hook restoration)
++endif
++FLAGS += -DKUI_NATIVE_VPOINT=1
++NATIVE_FLAGS += -DKUI_NATIVE_VPOINT=1
++$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
++else ifneq ($(TOY_VPOINT),0)
++$(error TOY_VPOINT must be 0 or 1)
++endif
+ ifeq ($(TOY_HEAP_V201),1)
+ # docs/cdda-e1-allocator-spec.md 3.7: stage, worker and entry. The record
+ # that carries the bit needs the exit-rule forms; built only on H2-A's reader.
+@@ -1614,7 +1625,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_VPOINT)),'TOY_VPOINT=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/config/distribution.json b/config/distribution.json
+index 032d650b..d366ccad 100644
+--- a/config/distribution.json
++++ b/config/distribution.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "reader_inputs_sha256": "9d00ad85bdbe2394f4399e7885e62bec65d362b743672599457e7cc69f403b44",
++  "reader_inputs_sha256": "296d7030847e6f8a1523d3d6e3cb9750cbfbfe6c4ba3cde1f8846ac0923ef80e",
+   "files": {
+     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+diff --git a/include/kui/native_exit_rule_capability.h b/include/kui/native_exit_rule_capability.h
+index 0ebc64a0..302238ec 100644
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -132,6 +132,11 @@
+  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
+  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
+ #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
++/* Bit 17 admits the two reviewed syMalloc2.01 pre-clear continuations. */
++#define KUI_NATIVE_VPOINT_BIT 0x00020000
++#ifndef KUI_NATIVE_VPOINT_ALLOWED
++#define KUI_NATIVE_VPOINT_ALLOWED 0
++#endif
+ /* Bit 21 admits reviewed split heap and controller startup calls. */
+ #define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
+ #ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED
+diff --git a/include/kui/native_sdk_proof_capability.h b/include/kui/native_sdk_proof_capability.h
+index 62690121..ba0283ad 100644
+--- a/include/kui/native_sdk_proof_capability.h
++++ b/include/kui/native_sdk_proof_capability.h
+@@ -13,9 +13,17 @@
+ #include "kui/native_heap_capability.h"
+ #include "kui/native_exit_rule_capability.h"
+ #include "kui/vmu_native_resolution_cache.h"
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++#include "kui/native_vpoint.h"
++#endif
+ 
+ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
+     const struct kui_vmu_native_resolution *r) {
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    if(kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256) &&
++       (!dual || !KUI_NATIVE_VPOINT_ALLOWED ||
++        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_VPOINT_BIT)))return false;
++#endif
+     if(kui_vmu_native_heap_call_is_tail(&r->heap,&r->call) &&
+        (!dual || !kui_native_heap_tail_supported(module,bytes)))return false;
+     /* A record of an exit rule (family 12 or higher), fresh or stored, before
+diff --git a/include/kui/native_vpoint.h b/include/kui/native_vpoint.h
+new file mode 100644
+index 00000000..892cc611
+--- /dev/null
++++ b/include/kui/native_vpoint.h
+@@ -0,0 +1,32 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_VPOINT_H
++#define KUI_NATIVE_VPOINT_H
++#include <stddef.h>
++#include <stdint.h>
++#include <string.h>
++
++/* Two Vanishing Point programs clear the pool immediately before
++ * syMalloc2.01. The whole image and the exact program-specific addresses
++ * select the proof. The reader must also verify the live clear call. */
++#define KUI_VPOINT_PAL_SHA {0xd5,0x30,0xa3,0x45,0x55,0xd1,0x1a,0xc5,0x08,0x0e,0x06,0xe9,0x4b,0x63,0x4b,0xe4, \
++                            0x31,0x12,0x65,0x17,0x09,0x34,0x27,0x57,0xae,0x9c,0x0d,0x83,0xb6,0xee,0x24,0xbd}
++#define KUI_VPOINT_US_SHA  {0xa5,0x10,0x0e,0x07,0x2a,0x74,0xc2,0x5c,0xdd,0x09,0xec,0xe9,0xf9,0x78,0xe0,0x8a, \
++                            0xa1,0x95,0xeb,0x2a,0xc5,0x0f,0x42,0x27,0xed,0x52,0x4b,0x53,0x50,0x32,0xf9,0x5b}
++struct kui_native_vpoint {
++    uint32_t bytes,clear,initializer,sentinel,table;
++    uint8_t digest[32],record[32];
++};
++static inline const struct kui_native_vpoint *kui_native_vpoint_image(size_t bytes,const uint8_t digest[32]) {
++    static const struct kui_native_vpoint rows[]={
++        {1514304u,0x8c133c48u,0x8c133320u,0x8c1844a4u,0x8c1425e0u,KUI_VPOINT_PAL_SHA,
++            {0xd4,0x74,0x63,0x62,0x46,0xf5,0x31,0x2b,0x6e,0x86,0x8e,0xfc,0x69,0xd2,0xcd,0x48,
++             0x2e,0x71,0x3e,0xf8,0x68,0x52,0x74,0xc5,0xa1,0x2b,0x13,0xe4,0xb8,0x1b,0xe3,0xec}},
++        {1512224u,0x8c133488u,0x8c132b60u,0x8c183c84u,0x8c141ea0u,KUI_VPOINT_US_SHA,
++            {0x59,0x20,0x50,0xf6,0x03,0xdc,0xcf,0x31,0x54,0x25,0xfa,0x48,0xf1,0x2d,0x8f,0x73,
++             0x64,0x79,0x2c,0xc3,0x8c,0x3c,0x04,0x9a,0xf0,0xea,0x05,0x32,0x87,0xcc,0xc4,0x9f}}
++    };
++    for(size_t i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
++        if(bytes==rows[i].bytes && digest && !memcmp(rows[i].digest,digest,32u))return &rows[i];
++    return NULL;
++}
++#endif
+diff --git a/include/kui/vmu_native_heap.h b/include/kui/vmu_native_heap.h
+index 716e487a..fb0f9f07 100644
+--- a/include/kui/vmu_native_heap.h
++++ b/include/kui/vmu_native_heap.h
+@@ -236,7 +236,7 @@ static inline bool kui_vmu_native_heap_call_is_wrapper(const struct kui_vmu_nati
+ #else
+ #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
+ #endif
+-/* One reviewed startup clears the complete arena immediately before this
++/* A reviewed startup may clear its complete arena immediately before this
+  * initializer call. That clear also covers a temporary high installer. This
+  * cold, immutable-image proof names its sole clear call and complete original
+  * helper; it does not authorize omitting any game bytes from the clear. The
+diff --git a/include/kui/vmu_native_layout.h b/include/kui/vmu_native_layout.h
+index 876cbcaf..1cef0436 100644
+--- a/include/kui/vmu_native_layout.h
++++ b/include/kui/vmu_native_layout.h
+@@ -59,6 +59,10 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
+  * between the three literal loads, mode zero before the call. */
+ #define KUI_VMU_NATIVE_LAYOUT_RULE_D9 5u
+ #endif
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++/* Vanishing Point's uniform call after JSR @R1 / MOV #8,R8. */
++#define KUI_VMU_NATIVE_LAYOUT_RULE_D10 7u
++#endif
+ /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
+  * binds raw buffers of any alignment). */
+ #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
+diff --git a/src/apps/games_native_cache.inc b/src/apps/games_native_cache.inc
+index dfd8cbe9..de66302d 100644
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -802,7 +802,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+ admit:
+     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
+     /* Cached and freshly discovered proofs have the same reader requirements. */
+-    if(!kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
++    if(
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++       (kui_native_vpoint_image(map->boot_bytes,image_hash) &&
++        (!dual || !rows_allowed || !heap_v201 || !proof ||
++         layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D10 || native_cache_cart_route)) ||
++#endif
++       !kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
+         if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
+             work->resolution.exits.family))
+             log("Native reader: exit rule family %u is not accepted",(unsigned)work->resolution.exits.family);
+@@ -892,6 +898,9 @@ admit:
+ #if KUI_NATIVE_LAYOUT_RULES
+     /* And for a layout a rule found, fresh or stored. */
+     if(log && layout_rule)log("Native reader: layout rule %s",
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D10?"D10":
++#endif
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
+ #if KUI_NATIVE_ENTRY_ROOT
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 3dc54e41..8407ee60 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1,5 +1,8 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "kui/vmu_native_heap.h"
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++#include "kui/native_vpoint.h"
++#endif
+ #include "kui/native_scan_index.h"
+ #include <string.h>
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+@@ -698,6 +701,51 @@ bool kui_vmu_native_heap_call_discover(const void *image,size_t n,
+     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
+     return call_discover(image,n,h,out REVIEWED_SKIP(0u))==1;
+ }
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++/* The clear and the initializer have separate single-use literals. The
++ * helper itself is shared, so only the call site's literal is armed. */
++static int vpoint_preclear(const uint8_t *p,size_t n,const uint8_t sha256[32],
++    const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
++    struct kui_vmu_native_heap_preclear *out,const struct kui_native_vpoint *v,const uint16_t helper[12]) {
++    if(!v || !p || !call || !out || n>UINTPTR_MAX-(uintptr_t)p ||
++       !metadata(h) || h->image_bytes!=n || h->load!=0x8c010000u ||
++       h->family!=KUI_VMU_NATIVE_HEAP_V201 || h->layout!=KUI_VMU_NATIVE_HEAP_LAYOUT_V201 ||
++       h->initializer!=v->initializer || h->initializer_slot!=0x8c08b828u ||
++       h->initializer_target!=v->initializer || h->allocate!=v->initializer+0xe4u ||
++       h->release!=v->initializer+0x1b0u || h->sentinel!=v->sentinel ||
++       h->dispatch_cell!=v->sentinel-4u || h->dispatch_table!=v->table ||
++       h->cursor_cell!=v->sentinel+32u || h->begin_cell!=v->sentinel+36u ||
++       h->bytes_cell!=v->sentinel+40u || h->begin_copy_cell!=v->sentinel+44u ||
++       call->load!=0x8c08b734u || call->call!=0x8c08b738u || call->return_pr!=0x8c08b73cu ||
++       call->entry_begin!=0x8c900000u || call->entry_bytes!=0x006f0000u ||
++       overlaps((uintptr_t)p,n,(uintptr_t)out,sizeof(*out)) ||
++       overlaps((uintptr_t)sha256,32u,(uintptr_t)out,sizeof(*out)) ||
++       overlaps((uintptr_t)h,sizeof(*h),(uintptr_t)out,sizeof(*out)) ||
++       overlaps((uintptr_t)call,sizeof(*call),(uintptr_t)out,sizeof(*out)))return -1;
++    /* MOV.L pool,R8 and clear,R1 / zero R5 / MOV.L size,R6 / JSR with
++     * R8 to R4. No intervening load from the deferred area. The second JSR
++     * reloads its target and R5, with the same R8 to R4. */
++    static const uint16_t path[10]={
++        0xd83c,0xd13d,0xe500,0xd63d,0x410b,0x6483,0xd13c,0xd53b,0x410b,0x6483};
++    for(unsigned i=0;i<10u;i++)if(h16(p+0x7b728u+2u*i)!=path[i])return -1;
++    for(unsigned i=0;i<12u;i++)if(h16(p+(v->clear-h->load)+2u*i)!=helper[i])return -1;
++    if(h32(p+0x7b81cu)!=call->entry_begin || h32(p+0x7b820u)!=v->clear ||
++       h32(p+0x7b824u)!=call->entry_bytes || h32(p+0x7b828u)!=v->initializer)return -1;
++    for(size_t at=0;at+2u<=n;at+=2u) {
++        if(!(at&3u)) {
++            const uint32_t a=phys(h32(p+at));
++            if(a==0x0c08b820u || a==0x0c08b828u)return -1;
++        }
++        const uint16_t op=h16(p+at);
++        if((op&0xf000u)!=0xd000u)continue;
++        const size_t word=((at+4u)&~(size_t)3u)+4u*(op&255u);
++        if((word==0x7b820u && at!=0x7b72au) || (word==0x7b828u && at!=0x7b734u))return -1;
++    }
++    *out=(struct kui_vmu_native_heap_preclear){0x8c08b820u,v->clear,0x8c08b734u,
++        call->entry_begin,call->entry_bytes};
++    return 1;
++}
++#endif
+ int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t sha256[32],
+     const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
+     struct kui_vmu_native_heap_preclear *out) {
+@@ -713,6 +761,11 @@ int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t s
+     static const uint16_t helper[12]={
+         0xe700,0x6373,0x3362,0x8d05,0x6043,0x7701,0x2050,0x3762,0x8ffb,0x7001,0x000b,0x6043};
+     if(!h) return -1;
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,sha256);
++    if(vp || (h->family==KUI_VMU_NATIVE_HEAP_V201 && phys(h->initializer_slot)==0x0c08b828u))
++        return vpoint_preclear(image,n,sha256,h,call,out,vp,helper);
++#endif
+     bool owner_digest=sha256 && !memcmp(sha256,digest,sizeof(digest));
+     if(!owner_digest &&
+        (h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32 || phys(h->initializer)!=UINT32_C(0x0c025840)))
+@@ -1345,6 +1398,12 @@ struct start_row {
+ #define START_ROW_WHOLE(n)
+ #endif
+ static const struct start_row start_rows[]={
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    /* Vanishing Point PAL and US have a real, cleared pool. Neither
++     * executable is shortened. Both require the paired clear proof. */
++    {1514304u,KUI_VPOINT_PAL_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
++    {1512224u,KUI_VPOINT_US_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
++#endif
+     /* Hydro Thunder (PAL, T-9702D-50) */
+     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
+                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
+@@ -1453,6 +1512,9 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
+        overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
+     /* 2. The heap family; with syMalloc 1.01's scan, family 7 as well
+      * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.6). */
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,row->sha256);
++#endif
+     if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32
+ #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+        && !KUI_VMU_NATIVE_HEAP_IS_V101(h->family)
+@@ -1460,6 +1522,9 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+        /* and family 5 for a zero-tail row (round 1 spec 3.4) */
+        && !(row->whole && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
++#endif
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++       && !(vp && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
+ #endif
+        ) return false;
+     /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
+@@ -1491,6 +1556,13 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
+     /* 8. The pool, as call_expression requires of a pool. */
+     if(!span(row->begin,32u) || row->pool_bytes<64u || ((row->begin|row->pool_bytes)&31u) ||
+        !span(row->begin,row->pool_bytes)) return false;
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    if(vp) {
++        const struct kui_vmu_native_heap_call startup={row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
++        struct kui_vmu_native_heap_preclear plan;
++        if(kui_vmu_native_heap_preclear_plan(p,n,row->sha256,h,&startup,&plan)!=1)return false;
++    }
++#endif
+     *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
+     return true;
+ }
+diff --git a/src/core/vmu_native_layout.c b/src/core/vmu_native_layout.c
+index 8ed8b2f9..617a5c1f 100644
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -1,5 +1,8 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "kui/vmu_native_layout.h"
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++#include "kui/native_vpoint.h"
++#endif
+ #include "kui/native_scan_index.h"
+ #include <string.h>
+ #if KUI_NATIVE_LAYOUT_RULES
+@@ -638,6 +641,27 @@ static bool uniform_from_bound(const void *image,size_t n,
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    /* D10. The previous call sets R8 in its delay slot. Reload the entire
++     * target and both arguments from PC-relative literals, then supply R4
++     * in this JSR's delay slot. Count every matching continuation, even
++     * if a second one names the same buffers. */
++    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D10) {
++        KUI_SCAN_FOR(size_t,s,12u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
++            if(u16(p+s)!=0x410bu || u16(p+s+2u)!=0xe400u ||
++               u16(p+s-10u)!=0x410bu || u16(p+s-8u)!=0xe808u ||
++               !target(p,n,base,s-12u,1u,0x8c06bd22u) ||
++               !target(p,n,base,s-6u,1u,base+(uint32_t)upper_site) ||
++               !literal(p,n,base,s-4u,5u,&rx) || !literal(p,n,base,s-2u,6u,&tx))continue;
++            r.input_array=((base+(uint32_t)s)&~3u)+4u*(u16(p+s-4u)&255u);
++            r.index_array=((base+(uint32_t)s+2u)&~3u)+4u*(u16(p+s-2u)&255u);
++            r.initializer_call=base+(uint32_t)s;
++            if(++found>1u)return false;
++        }
++        if(r.initializer_call!=0x8c08b792u || base+upper_site!=0x8c068c8cu ||
++           r.input_array!=0x8c08b860u || r.index_array!=0x8c08b864u)return false;
++    }
++#endif
+ #if KUI_NATIVE_ENTRY_ROOT
+     /* Rule D9: its own pass only. */
+     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D9) {
+@@ -656,7 +680,7 @@ static bool uniform_from_bound(const void *image,size_t n,
+      * safe"): the raw buffers may have any alignment. The initializer
+      * rounds both up to 32 bytes, as the bases below do, and their spans
+      * still allow the up to 31 bytes the rounding skips. */
+-#if KUI_NATIVE_ENTRY_ROOT
++#if KUI_NATIVE_ENTRY_ROOT || (defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT)
+ #define RAW_ALIGNMENT ((unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || \
+     unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D4)?1u:4u)
+ #else
+@@ -779,6 +803,14 @@ static bool layout_from_bound(const void *image,size_t n,
+            KUI_VMU_NATIVE_LAYOUT_RULE_D9)))
+         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D9;
+ #endif
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
++       d->family==KUI_VMU_NATIVE_FAMILY_UNIFORM_V1 && d->load_address==0x8c010000u &&
++       kui_native_vpoint_image(n,d->image_sha256) &&
++       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
++           KUI_VMU_NATIVE_LAYOUT_RULE_D10)))
++        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D10;
++#endif
+ #endif
+     if(variable_found==uniform_found) return false;
+     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
+diff --git a/src/core/vmu_native_resolution_cache.c b/src/core/vmu_native_resolution_cache.c
+index 57324aeb..fbd25255 100644
+--- a/src/core/vmu_native_resolution_cache.c
++++ b/src/core/vmu_native_resolution_cache.c
+@@ -1,5 +1,8 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "kui/vmu_native_resolution_cache.h"
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++#include "kui/native_vpoint.h"
++#endif
+ #include "kui/hash.h"
+ #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
+ #include "kui/sha256_prefix.h"
+@@ -73,7 +76,22 @@ enum {KIND_INITIALIZER_CALL=1u,KIND_FIXED_ARENA=2u,KIND_ARENA_LEASE=3u,KIND_TAIL
+  * reader from before the rules does not know the kind and misses. */
+ enum {KIND_EXIT_RULES=6u};
+ #endif
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++/* Earlier readers must miss this seed before the program clears the stage. */
++enum {KIND_VPOINT_PRECLEAR=9u};
++/* The digest covers the canonical wire, including the clear owner's full
++ * SHA-256, the paired heap call, layout and all guarded exit roles. */
++static bool vpoint_record(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
++    const struct kui_native_vpoint *vp=kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256);
++    if(vp)return !memcmp(vp->record,digest,32u);
++    return r->heap.family!=KUI_VMU_NATIVE_HEAP_V201 ||
++        (r->heap.initializer_slot&0x1fffffffu)!=0x0c08b828u;
++}
++#endif
+ static uint32_t kind(const struct kui_vmu_native_resolution *r) {
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    if(kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256))return KIND_VPOINT_PRECLEAR;
++#endif
+ #if KUI_NATIVE_EXIT_RULE_FORMS
+     if(r->exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)return KIND_EXIT_RULES;
+ #endif
+@@ -261,6 +279,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
+         get32(p+20u)!=KIND_ARENA_LEASE && get32(p+20u)!=KIND_TAIL_INITIALIZER && get32(p+20u)!=KIND_EXTENDED_SDK
+ #if KUI_NATIVE_EXIT_RULE_FORMS
+         && get32(p+20u)!=KIND_EXIT_RULES
++#endif
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++        && get32(p+20u)!=KIND_VPOINT_PRECLEAR
+ #endif
+         )) return false;
+     for(size_t i=CACHE_PAYLOAD_END;i<CACHE_DIGEST_OFFSET;i++) if(p[i]) return false;
+@@ -270,6 +291,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
+     if(codec(&c,r)!=CACHE_PAYLOAD_END || !schema(r) || get32(p+20u)!=kind(r) ||
+        get32(p+24u)!=r->driver.image_bytes ||
+        get32(p+28u)!=r->driver.load_address || memcmp(p+32u,r->driver.image_sha256,32u)) return false;
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    if(!vpoint_record(r,digest))return false;
++#endif
+     return true;
+ }
+ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resolution *r,void *wire,size_t n) {
+@@ -283,7 +307,11 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
+     memcpy(result+32u,r->driver.image_sha256,32u);
+     struct cursor c={.out=result,.at=CACHE_HEADER_BYTES};
+     if(codec(&c,&copy)!=CACHE_PAYLOAD_END) return false;
+-    hash(result,CACHE_DIGEST_OFFSET,result+CACHE_DIGEST_OFFSET);memcpy(wire,result,sizeof(result));return true;
++    hash(result,CACHE_DIGEST_OFFSET,result+CACHE_DIGEST_OFFSET);
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++    if(!vpoint_record(r,result+CACHE_DIGEST_OFFSET))return false;
++#endif
++    memcpy(wire,result,sizeof(result));return true;
+ }
+ bool kui_vmu_native_resolution_cache_record_digest(const void *wire,size_t n,uint8_t digest[32]) {
+     if(!object(digest,32u) || overlap(wire,n,digest,32u)) return false;
+diff --git a/src/loader/retail_entry.S b/src/loader/retail_entry.S
+index 4a4fe8c8..3d8483c7 100644
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -243,11 +243,18 @@ _start:
+ #if KUI_NATIVE_HEAP_RESTART_DIRECT && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_HEAP_RESTART_CALL && KUI_NATIVE_LATE_ROUTE)
+ #error "KUI_NATIVE_HEAP_RESTART_DIRECT is built on F-1 later kinds round 3's reader with round 2's call rows (docs/cdda-f1-later-round-2b-spec.md 0, 3.6)"
+ #endif
++#if KUI_NATIVE_VPOINT && !(KUI_NATIVE_EARLY_P2_FORM3 && KUI_NATIVE_HEAP_V201)
++#error "Vanishing Point needs the Group E1b syMalloc2.01 reader"
++#endif
+ #if KUI_NATIVE_EARLY_P2_FORM3
+ #if !(KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_LATE_ROUTE && KUI_NATIVE_HEAP_RESTART_CALL)
+ #error "Split startup requires the early P2 and late route reader"
+ #endif
++#if KUI_NATIVE_VPOINT
++#define KUI_SPLIT_START_BITS (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_NATIVE_VPOINT_BIT)
++#else
+ #define KUI_SPLIT_START_BITS KUI_NATIVE_EARLY_P2_FORM3_BIT
++#endif
+ #else
+ #define KUI_SPLIT_START_BITS 0
+ #endif
+diff --git a/src/loader/vmu_native_preclear_stage.inc b/src/loader/vmu_native_preclear_stage.inc
+index 592e997f..3945bc32 100644
+--- a/src/loader/vmu_native_preclear_stage.inc
++++ b/src/loader/vmu_native_preclear_stage.inc
+@@ -1,4 +1,10 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if KUI_NATIVE_VPOINT
++#include "kui/native_vpoint.h"
++#if !KUI_STAGE_HOOK_PUTBACK || !KUI_NATIVE_HEAP_V201 || !KUI_NATIVE_DUAL_READERS
++#error "Vanishing Point requires the dual syMalloc2.01 reader and low-reader restoration"
++#endif
++#endif
+ /* The exact reviewed startup clears its heap before the initializer hook.
+  * Keep only this linked temporary stage alive across that clear. The low
+  * installer tail wrapper completes the omitted interval after every high
+@@ -72,11 +78,19 @@ uint32_t __attribute__((noipa)) kui_native_preclear_finish(uint32_t low_pr) {
+     uint32_t first=KUI_RETAIL_STAGE_ADDRESS;
+     uint32_t bytes=(uint32_t)(uintptr_t)__retail_stage_bss_end-first;
+     uint32_t tuple=NATIVE_LOW_HEAP_ORIGINAL+UINT32_C(0x20000000)+16u;
+-    if(native_preclear.slot!=UINT32_C(0x8c0102d0) ||
+-       native_preclear.target!=UINT32_C(0x8c01c6e8) ||
+-       native_preclear.return_pr!=UINT32_C(0x8c010230) ||
+-       native_preclear.begin!=UINT32_C(0x8c3b0000) ||
+-       native_preclear.bytes!=UINT32_C(0x00c50000) ||
++    bool owner=native_preclear.slot==UINT32_C(0x8c0102d0) &&
++        native_preclear.target==UINT32_C(0x8c01c6e8) &&
++        native_preclear.return_pr==UINT32_C(0x8c010230) &&
++        native_preclear.begin==UINT32_C(0x8c3b0000) &&
++        native_preclear.bytes==UINT32_C(0x00c50000);
++#if KUI_NATIVE_VPOINT
++    const struct kui_native_vpoint *vp=kui_native_vpoint_image(exec_bytes,native_driver.image_sha256);
++    if(vp)owner=native_preclear.slot==0x8c08b820u && native_preclear.target==vp->clear &&
++        native_preclear.return_pr==0x8c08b734u && native_preclear.begin==0x8c900000u &&
++        native_preclear.bytes==0x006f0000u && native_heap.initializer_slot==0x8c08b828u &&
++        native_heap.initializer==vp->initializer && native_call.return_pr==0x8c08b73cu;
++#endif
++    if(!owner ||
+        native_preclear_begin!=first || native_preclear_bytes!=bytes ||
+        kui_native_preclear_deferred!=tuple ||
+        (sr&UINT32_C(0x100000f0))!=UINT32_C(0x100000f0) ||
+diff --git a/tests/run_native_vpoint.sh b/tests/run_native_vpoint.sh
+new file mode 100755
+index 00000000..6c8e1213
+--- /dev/null
++++ b/tests/run_native_vpoint.sh
+@@ -0,0 +1,16 @@
++#!/bin/bash
++# SPDX-License-Identifier: GPL-3.0-only
++# Run from the source root. Pass the private corpus containing games/.
++set -euo pipefail
++root=${1:?path to the startup corpus}
++out=$(mktemp -d)
++trap 'rm -rf "$out"' EXIT
++flags=(-std=c11 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections
++    -Iinclude -Isrc/core -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1
++    -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_HEAP_V201_ALLOWED=1
++    -DKUI_NATIVE_SCAN_INDEX=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_DATA_WORD_PROOF=1
++    -DKUI_NATIVE_VPOINT=1 -DKUI_NATIVE_VPOINT_ALLOWED=1)
++"${CC:-cc}" "${flags[@]}" tests/test_vmu_native_vpoint.c \
++    src/core/vmu_native_{program,cache_seed,resolution_cache,discovery,layout,heap,exit,patch}.c \
++    src/core/{native_sdk_sci_family,native_scan_index,hash,data}.c -o "$out/test"
++"$out/test" "$root"/games/{1395-,1396-}*/1ST_READ.BIN
+diff --git a/tests/test_vmu_native_heap_start_row.c b/tests/test_vmu_native_heap_start_row.c
+index 7f8c6ccb..fea58e62 100644
+--- a/tests/test_vmu_native_heap_start_row.c
++++ b/tests/test_vmu_native_heap_start_row.c
+@@ -44,6 +44,11 @@ enum {REVOLT_ROWS=3u};
+ #else
+ enum {REVOLT_ROWS=0u};
+ #endif
++#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
++enum {VPOINT_ROWS=2u};
++#else
++enum {VPOINT_ROWS=0u};
++#endif
+ static unsigned checks;
+ #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
+ enum {BYTES=0x3001};
+@@ -541,9 +546,9 @@ int main(void) {
+     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
+      * zero tail, its four rows after them. */
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+LATE_ROWS+REVOLT_ROWS);
++    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+LATE_ROWS+REVOLT_ROWS);
+ #else
+-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+LATE_ROWS);
++    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+LATE_ROWS);
+ #endif
+     {
+         static const uint8_t monaco_j[32]={
+@@ -554,7 +559,7 @@ int main(void) {
+             row->pool_bytes==0x00b5d7a0u && row->begin+row->pool_bytes==0x8d000000u);
+     }
+ #else
+-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u);
++    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u+VPOINT_ROWS);
+ #endif
+     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+diff --git a/tests/test_vmu_native_vpoint.c b/tests/test_vmu_native_vpoint.c
+new file mode 100644
+index 00000000..ed2ca675
+--- /dev/null
++++ b/tests/test_vmu_native_vpoint.c
+@@ -0,0 +1,106 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* The two complete owner executables are external, read-only inputs. */
++#include "kui/native_sdk_proof_capability.h"
++#include "kui/native_vpoint.h"
++#include "kui/sha256_prefix.h"
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++static unsigned checks;
++#define CHECK(x) do {++checks;if(!(x)){fprintf(stderr,"VP proof failed at %u\n",__LINE__);exit(1);}} while(0)
++static void reseal(uint8_t *wire) {
++    struct kui_sha256 hash;kui_sha256_init(&hash);kui_sha256_update(&hash,wire,992u);
++    kui_sha256_digest(&hash,wire+992u);
++}
++static void check_file(const char *path,unsigned id) {
++    FILE *f=fopen(path,"rb");CHECK(f && !fseek(f,0,SEEK_END));
++    const long bytes=ftell(f);CHECK(bytes>0 && !fseek(f,0,SEEK_SET));
++    const size_t n=(size_t)bytes;
++    uint8_t *p=malloc(n);
++    CHECK(p && fread(p,1u,n,f)==n && !fclose(f));
++    struct kui_sha256_prefix marks={0};uint8_t sha[32];
++    kui_sha256_prefix_hash(&marks,p,n,sha);
++    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,sha);
++    CHECK(vp && n==(id==1395u?1514304u:1512224u));
++    const uint32_t base=0x8c010000u,rules=KUI_NATIVE_EXIT_RULE_KUI_BITS |
++        KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF | KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
++    struct kui_vmu_native_resolution r,replayed;
++    uint8_t wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES],digest[32];
++    uint32_t applied=0;bool proof=false;
++    CHECK(!kui_vmu_native_resolution_cache_build_heap(p,n,base,wire,sizeof(wire),&r,&marks,
++        rules&~KUI_VMU_NATIVE_RESOLUTION_START_ROWS,&proof,&applied,true));
++    CHECK(!kui_vmu_native_resolution_cache_build_heap(p,n,base,wire,sizeof(wire),&r,&marks,
++        rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF,&proof,&applied,true));
++    CHECK(!kui_vmu_native_resolution_cache_build_heap(p,n,base,wire,sizeof(wire),&r,&marks,
++        rules,&proof,&applied,false));
++    CHECK(kui_vmu_native_resolution_cache_build_heap(p,n,base,wire,sizeof(wire),&r,&marks,
++        rules,&proof,&applied,true));
++    CHECK(proof && applied==KUI_VMU_NATIVE_LAYOUT_RULE_D10 && wire[20]==9u);
++    CHECK(r.driver.family==KUI_VMU_NATIVE_FAMILY_UNIFORM_V1 && r.driver.lock_cell==0x8c076220u &&
++        r.driver.image_bytes==n && r.exits.family==4u && r.layout.initializer_call==0x8c08b792u);
++    CHECK(r.heap.family==KUI_VMU_NATIVE_HEAP_V201 && r.heap.initializer==vp->initializer &&
++        r.heap.initializer_slot==0x8c08b828u && r.call.call==0x8c08b738u &&
++        r.call.return_pr==0x8c08b73cu && r.call.entry_begin==0x8c900000u &&
++        r.call.entry_bytes==0x6f0000u && !kui_vmu_native_pool_overlaps_program(&r));
++    CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),digest) &&
++        !memcmp(digest,vp->record,32u));
++    CHECK(kui_vmu_native_resolution_cache_replay(p,n,base,wire,sizeof(wire),digest,&replayed));
++    struct kui_vmu_native_heap_preclear plan;
++    CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&r.call,&plan)==1);
++    CHECK(plan.slot==0x8c08b820u && plan.return_pr==r.call.load && plan.target==vp->clear &&
++        plan.begin==r.call.entry_begin && plan.bytes==r.call.entry_bytes);
++    uint8_t module[0x220]={0},*cap=module+KUI_NATIVE_EXIT_RULE_OFFSET;
++    memcpy(cap,KUI_NATIVE_EXIT_RULE_MAGIC,8u);cap[8]=KUI_NATIVE_EXIT_RULE_VERSION;
++    cap[12]=0xff;cap[13]=0x03;cap[14]=0xa0;cap[15]=0xff;
++    CHECK(!kui_native_reader_admits_sdk_proof(module,sizeof(module),true,&r));
++    cap[14]|=0x02;
++    CHECK(kui_native_reader_admits_sdk_proof(module,sizeof(module),true,&r));
++    CHECK(!kui_native_reader_admits_sdk_proof(module,sizeof(module),false,&r));
++    cap[15]&=0x7fu;CHECK(!kui_native_reader_admits_sdk_proof(module,sizeof(module),true,&r));
++    /* Change the type, owner or roles and recompute the wire seal. */
++    const size_t fields[]={20u,24u,32u,64u+72u,64u+104u+16u,64u+104u+440u+28u,
++        64u+104u+440u+72u+8u,64u+104u+440u+72u+12u};
++    for(size_t i=0;i<sizeof(fields)/sizeof(fields[0]);i++) {
++        uint8_t bad[sizeof(wire)];memcpy(bad,wire,sizeof(bad));
++        bad[fields[i]]^=fields[i]==20u?8u:4u;reseal(bad);
++        CHECK(!kui_vmu_native_resolution_cache_record_digest(bad,sizeof(bad),digest));
++    }
++    const struct kui_vmu_native_heap_preclear saved=plan;
++    sha[31]^=1u;
++    CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&r.call,&plan)==-1);
++    sha[31]^=1u;
++    CHECK(kui_vmu_native_heap_preclear_plan(p,n-1u,sha,&r.heap,&r.call,&plan)==-1);
++    struct kui_vmu_native_heap_call wrong=r.call;wrong.return_pr+=2u;
++    CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&wrong,&plan)==-1);
++    /* Each instruction or literal independently with the old digest. */
++    const size_t first[]={0x7b728u,vp->clear-base,0x7b81cu},count[]={10u,12u,8u};
++    for(size_t block=0;block<3u;block++)for(size_t i=0;i<count[block];i++) {
++        size_t at=first[block]+i*2u;p[at]^=1u;
++        CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&r.call,&plan)==-1);
++        p[at]^=1u;
++    }
++    for(unsigned i=0;i<2u;i++) {
++        uint8_t copy[4];memcpy(copy,p+0x100u,4u);
++        const uint32_t alias=0xac08b820u+8u*i;
++        for(unsigned j=0;j<4u;j++)p[0x100u+j]=(uint8_t)(alias>>(8u*j));
++        CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&r.call,&plan)==-1);
++        memcpy(p+0x100u,copy,4u);
++        memcpy(copy,p+0x7b800u,2u);
++        p[0x7b800u]=(uint8_t)(7u+i*2u);p[0x7b801u]=0xd1u;
++        CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&r.call,&plan)==-1);
++        memcpy(p+0x7b800u,copy,2u);
++    }
++    CHECK(!memcmp(&saved,&plan,sizeof(plan)));
++    p[0x7b78au]^=1u;
++    CHECK(!kui_vmu_native_resolution_cache_replay(p,n,base,wire,sizeof(wire),vp->record,&replayed));
++    p[0x7b78au]^=1u;
++    CHECK(kui_vmu_native_heap_preclear_plan(p,n,sha,&r.heap,&r.call,&plan)==1);
++    printf("%u D10 %08x clear %08x heap %08x PR %08x\n",id,r.layout.initializer_call,
++        plan.target,r.heap.initializer,r.call.return_pr);
++    kui_sha256_prefix_free(&marks);free(p);
++}
++int main(int argc,char **argv) {
++    CHECK(argc==3);
++    check_file(argv[1],1395u);check_file(argv[2],1396u);
++    printf("Vanishing Point passed %u checks\n",checks);
++}

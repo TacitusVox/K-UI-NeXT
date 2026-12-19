@@ -1,0 +1,113 @@
+{
+  "name": "KUI-CD-Music-F-Vanishing-Point-16DEC2026-0014-CST-0ccfad3329b7.zip",
+  "built_from": "0ccfad3329b75a0f64a0138456c0f5d76b7e6697",
+  "reader_revision": "0ccfad3329b75a0f64a0138456c0f5d76b7e6697",
+  "gui_revision": "0ccfad3329b75a0f64a0138456c0f5d76b7e6697",
+  "tested_base": "d485bb93f67b5c3cb66ae7173dfa615d8a8292e5",
+  "packaged": "2026-12-16T00:14:17-06:00",
+  "purpose": "Native CD music. Manual cold CD boot. See RUN-SHEET.txt for titles, regions and controls.",
+  "retained": "All existing card files except the four candidate paths. Save the prior STREAM.TXT before copying.",
+  "checks": {
+    "originals": 426,
+    "base_ready": 199,
+    "ready": 201,
+    "repeat_hits": 197,
+    "added": [
+      1395,
+      1396
+    ],
+    "unchanged": 424,
+    "four_plus_audio_tracks_ready": 116,
+    "four_plus_audio_tracks_total": 183,
+    "stage_replay": 201,
+    "modeled_first_submission_targets": [
+      1395,
+      1396
+    ],
+    "test_discs": [
+      1396,
+      1395
+    ],
+    "controls": [
+      465,
+      1233
+    ],
+    "console": "pending"
+  },
+  "files": [
+    {
+      "path": "KUI/boot.kui",
+      "status": "candidate",
+      "bytes": 3961012,
+      "sha256": "4484c81eaa28a4fbaf33889e4b38c567ea1b6d2ceb81973aa7c26bcbe30d1572",
+      "format": 1,
+      "build": "0ccfad3329b7",
+      "payload_bytes": 3960948,
+      "memory_bytes": 8335108,
+      "crc32": "8069d139"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "status": "candidate",
+      "bytes": 3961012,
+      "sha256": "4484c81eaa28a4fbaf33889e4b38c567ea1b6d2ceb81973aa7c26bcbe30d1572",
+      "format": 1,
+      "build": "0ccfad3329b7",
+      "payload_bytes": 3960948,
+      "memory_bytes": 8335108,
+      "crc32": "8069d139"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "status": "candidate",
+      "bytes": 379892,
+      "sha256": "d77d97b3f4f44a52ef88af2092b9d74fa972f39ec2b04d92087a16ad27e187bc",
+      "format": 1,
+      "build": "0ccfad3329b7",
+      "payload_bytes": 379828,
+      "memory_bytes": 379828,
+      "crc32": "e87b4ddf"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "status": "blank log",
+      "bytes": 154112,
+      "sha256": "5dc8b7e3611eb5b5dbeec92e4a866c86429b065a55bd364b74b45eea15a4033f",
+      "id": "1D6FCF703590AF56977C308553A983DB",
+      "slots": 100
+    },
+    {
+      "path": "CONTROL/KUI/boot.kui",
+      "status": "rollback",
+      "bytes": 3952008,
+      "sha256": "5bcdf2b86bcef639ce234bac4a01ef6922dec2150e4cc725175772982c1646dc",
+      "format": 1,
+      "build": "d485bb93f67b",
+      "payload_bytes": 3951944,
+      "memory_bytes": 8326116,
+      "crc32": "19f784ee"
+    },
+    {
+      "path": "CONTROL/KUI/runtime.kui",
+      "status": "rollback",
+      "bytes": 3952008,
+      "sha256": "5bcdf2b86bcef639ce234bac4a01ef6922dec2150e4cc725175772982c1646dc",
+      "format": 1,
+      "build": "d485bb93f67b",
+      "payload_bytes": 3951944,
+      "memory_bytes": 8326116,
+      "crc32": "19f784ee"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "status": "rollback",
+      "bytes": 377960,
+      "sha256": "a721a646df472e3daa0389ee377ec371e608a8f11cc00f635e667b8d252551a2",
+      "format": 1,
+      "build": "d485bb93f67b",
+      "payload_bytes": 377896,
+      "memory_bytes": 377896,
+      "crc32": "74721b53"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "name": "KUI-CD-Music-L-Redline-16DEC2026-0033-CST-273f0f6037af.zip",
+  "built_from": "273f0f6037af9f132841f605ff196e7e72860607",
+  "reader_revision": "273f0f6037af9f132841f605ff196e7e72860607",
+  "gui_revision": "273f0f6037af9f132841f605ff196e7e72860607",
+  "tested_base": "d485bb93f67b5c3cb66ae7173dfa615d8a8292e5",
+  "packaged": "2026-12-16T00:33:58-06:00",
+  "purpose": "Native CD music. Manual cold CD boot. See RUN-SHEET.txt for titles, regions and controls.",
+  "retained": "All existing card files except the four candidate paths. Save the prior STREAM.TXT before copying.",
+  "checks": {
+    "originals": 426,
+    "base_ready": 199,
+    "ready": 200,
+    "repeat_hits": 197,
+    "added": [
+      987
+    ],
+    "unchanged": 425,
+    "four_plus_audio_tracks_ready": 115,
+    "four_plus_audio_tracks_total": 183,
+    "stage_replay": 200,
+    "modeled_first_submission_targets": [
+      987
+    ],
+    "test_discs": [
+      987
+    ],
+    "controls": [
+      1444,
+      1285
+    ],
+    "console": "pending"
+  },
+  "files": [
+    {
+      "path": "KUI/boot.kui",
+      "status": "candidate",
+      "bytes": 3952100,
+      "sha256": "a8ec8171648bbf44b145feb7083a32ef0a73f3ec235271f304c78f0e9798d3a8",
+      "format": 1,
+      "build": "273f0f6037af",
+      "payload_bytes": 3952036,
+      "memory_bytes": 8326212,
+      "crc32": "2a15135f"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "status": "candidate",
+      "bytes": 3952100,
+      "sha256": "a8ec8171648bbf44b145feb7083a32ef0a73f3ec235271f304c78f0e9798d3a8",
+      "format": 1,
+      "build": "273f0f6037af",
+      "payload_bytes": 3952036,
+      "memory_bytes": 8326212,
+      "crc32": "2a15135f"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "status": "candidate",
+      "bytes": 377996,
+      "sha256": "6eb27c49f8ed149301fb6b8489e151d08757486756dd7c8d63b1277816bbe153",
+      "format": 1,
+      "build": "273f0f6037af",
+      "payload_bytes": 377932,
+      "memory_bytes": 377932,
+      "crc32": "d8e7b67e"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "status": "blank log",
+      "bytes": 154112,
+      "sha256": "96977ed6e59fdaf8fd85df744656712e94a76f908bb0c29d3923f1bcb8258321",
+      "id": "2730A2C16A43F15D68BC50E12E6792BA",
+      "slots": 100
+    },
+    {
+      "path": "CONTROL/KUI/boot.kui",
+      "status": "rollback",
+      "bytes": 3952008,
+      "sha256": "5bcdf2b86bcef639ce234bac4a01ef6922dec2150e4cc725175772982c1646dc",
+      "format": 1,
+      "build": "d485bb93f67b",
+      "payload_bytes": 3951944,
+      "memory_bytes": 8326116,
+      "crc32": "19f784ee"
+    },
+    {
+      "path": "CONTROL/KUI/runtime.kui",
+      "status": "rollback",
+      "bytes": 3952008,
+      "sha256": "5bcdf2b86bcef639ce234bac4a01ef6922dec2150e4cc725175772982c1646dc",
+      "format": 1,
+      "build": "d485bb93f67b",
+      "payload_bytes": 3951944,
+      "memory_bytes": 8326116,
+      "crc32": "19f784ee"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "status": "rollback",
+      "bytes": 377960,
+      "sha256": "a721a646df472e3daa0389ee377ec371e608a8f11cc00f635e667b8d252551a2",
+      "format": 1,
+      "build": "d485bb93f67b",
+      "payload_bytes": 377896,
+      "memory_bytes": 377896,
+      "crc32": "74721b53"
+    }
+  ]
+}

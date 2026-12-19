@@ -1,0 +1,390 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 27f05ad1..cf472431 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -299,6 +299,22 @@ include $(KOS_BASE)/Makefile.rules
+ 
+ CPPFLAGS += -Iinclude -Isrc/dreamcast -Isrc/loader -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include -DKUI_BUILD_ID='"$(BUILD_ID)"'
+ CPPFLAGS += -DKUI_RETAIL_EXTENDED_MAP=1
++# Version 2 of KUINMP01 is consumed only in launch preparation. Leave the
++# allocation and limits of every module without that record alone.
++GUI_LONG_MAP ?= 1
++GUI_LONG_MAP_OBJECTS := build/dc/src/core/retail_image.o build/dc/src/apps/games_retail.o
++ifeq ($(GUI_LONG_MAP),1)
++$(GUI_LONG_MAP_OBJECTS): CPPFLAGS += -DKUI_GUI_LONG_MAP=1
++else ifneq ($(GUI_LONG_MAP),0)
++$(error GUI_LONG_MAP is 0 or 1)
++endif
++$(GUI_LONG_MAP_OBJECTS): build/dc/long-map.config
++.PHONY: force-long-map-config
++force-long-map-config:
++build/dc/long-map.config: force-long-map-config
++	@mkdir -p $(@D)
++	@printf '%s\n' 'long-map=$(GUI_LONG_MAP)' > $@.new
++	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+ CPPFLAGS += -Ithird_party/miniz -Ithird_party/minilzo -DMINIZ_NO_ARCHIVE_APIS \
+     -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_MALLOC -DLZO_CFG_NO_UNALIGNED=1
+ # Shared freestanding buses also serve the CD bootstrap/runtime. Keep the
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 3578449b..f86c158b 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -85,6 +85,7 @@ TOY_CDDA_SHARE ?= 0
+ # the switch, both low readers among them. No behaviour changes but one
+ # start-up check of the new page (docs/cdda-background-test-103.md).
+ TOY_CDDA_PAGE ?= 0
++TOY_LONG_MAP ?= 0
+ # Test 104 (WHOSE): whose the stream's timer is. Between waits the timer
+ # holds what the title left in it, the stream looks before every write, and
+ # a timer the title has touched is let go and not taken again in the session
+@@ -288,6 +289,11 @@ $(error TOY_WIRE_STAND extends the Test 68 reader: use TOY_WIRE_STREAM=1 and Tes
+ endif
+ BUILD ?= build/toy-suite-$(TOY_SUITE_MODE)
+ include Makefile.vmu-native-toy-playback
++ifeq ($(TOY_LONG_MAP),1)
++# Set this before the legacy reader freezes its flags. The shared
++# read-only stamp tracks the capacity on both setting transitions.
++VMU_RESIDENT_MAP_SLOTS := 224
++endif
+ 
+ # The Toy/CD music suite publishes this Background reader directly or as a
+ # numbered copy. Check the actual cold stage before either target is delivered.
+@@ -789,6 +795,9 @@ ifeq ($(TOY_WIRE_VMU),1)
+ $(error TOY_CDDA_PAGE needs the Toy worker: not with TOY_WIRE_VMU=1)
+ endif
+ TOY_CDDA_PAGE_FLAGS := -DKUI_TOY_CDDA_PAGE=1
++ifeq ($(TOY_LONG_MAP),1)
++TOY_CDDA_PAGE_FLAGS += -DKUI_NATIVE_LONG_MAP=1
++endif
+ # The stage, the worker, the auxiliary (its flags are the worker's) and the
+ # legacy low reader.
+ FLAGS += $(TOY_CDDA_PAGE_FLAGS)
+@@ -806,7 +815,12 @@ RA_AUX_SPAN := 0x8000
+ $(BUILD)/native-ra-aux.elf: src/loader/toy_cdda_page_aux.ld
+ # The worker: its span, and with it its stack, one page lower.
+ NATIVE_LAYOUT := src/loader/toy_cdda_page_worker.ld
++ifeq ($(TOY_LONG_MAP),1)
++NATIVE_SPAN := 0x10d00
++$(BUILD)/native-worker.elf: private LINK += -Wl,--defsym=__kui_native_long_map_layout=1
++else
+ NATIVE_SPAN := 0x11000
++endif
+ $(BUILD)/native-worker.elf: src/loader/toy_cdda_page_worker.ld src/loader/vmu_native_performance.ld
+ else ifneq ($(TOY_CDDA_PAGE),0)
+ $(error TOY_CDDA_PAGE must be 0 or 1)
+@@ -1606,6 +1620,14 @@ else ifneq ($(TOY_POOL_WATCH),0)
+ $(error TOY_POOL_WATCH must be 0 or 1)
+ endif
+ 
++ifeq ($(TOY_LONG_MAP),1)
++ifneq ($(TOY_CDDA_PAGE)$(TOY_EARLY_P2_FORM3)$(TOY_CART_LEASE),110)
++$(error TOY_LONG_MAP requires the complete E1b CD music reader and its full lease)
++endif
++else ifneq ($(TOY_LONG_MAP),0)
++$(error TOY_LONG_MAP is 0 or 1)
++endif
++
+ $(BUILD)/toy_return_hardware.o: src/loader/native_return_hardware.S $(BUILD)/readonly-config
+ 	@mkdir -p $(@D)
+ 	$(CC) $(NATIVE_FLAGS) -c $< -o $@
+@@ -1615,6 +1637,9 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+ 	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++ifeq ($(TOY_LONG_MAP),1)
++	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
++endif
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/config/distribution.json b/config/distribution.json
+index 032d650b..fb642214 100644
+--- a/config/distribution.json
++++ b/config/distribution.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "reader_inputs_sha256": "9d00ad85bdbe2394f4399e7885e62bec65d362b743672599457e7cc69f403b44",
++  "reader_inputs_sha256": "d96ab05bf74d37215a3f51a6420aaf7f527abe86a32b3ea9388e89fc2310817e",
+   "files": {
+     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+diff --git a/docs/cdda-long-map-round-1-spec.md b/docs/cdda-long-map-round-1-spec.md
+new file mode 100644
+index 00000000..95352049
+--- /dev/null
++++ b/docs/cdda-long-map-round-1-spec.md
+@@ -0,0 +1,10 @@
++<!-- SPDX-License-Identifier: GPL-3.0-only -->
++# Native CD music • 224-slot map
++
++The base is the working Re-Volt E1b reader and GUI at d485bb93f67b, with the owner's reports at e47ba8ed. Use the same legacy SCI game driver and the same opt-in CD music route. The question is whether Yamazaki (473, 99 tracks) can start, play music and change tracks. Rogue Spear (1326, 98 tracks) is a second map check only. Its available executable is the launcher. The game program needed by the direct-start study is unavailable.
++
++Each track needs one slot plus one slot per extent. Before fragmentation these two discs need 198 and 196 slots. The first version of KUINMP01 has 64, 128 or 160 slots, including the legacy blank form. Keep those contracts and the 4,096-byte KUIRTI03 format. Define version 2 with exactly 224 slots, admitted only in the paired GUI. A mismatched version or capacity fails. The old GUI rejects version 2. Never truncate extents, skip tracks or change the existing refusal path.
++
++The new reader reassigns 768 bytes of unused worker space. Its 1,984-byte stack moves down with the worker end to offset 0x10d00. A 2,940-byte map ends at the original 0x1187c. Shared state starts at the original 0x11880. The 0x47000 lease, auxiliary, stream buffers and cache do not move. Check linked bounds, both low residents, relocation, guards, stack size and cache lines. Require a byte-identical switch-off build. Check old maps, boundaries and overflows, actual module admission, supplied layouts on FAT32 and exFAT, and all 426 programs before private delivery.
++
++The switches are GUI_LONG_MAP=1 and TOY_LONG_MAP=1. The installed inventory, CART and exact adapters stay untouched. Deliver only a paired manual-copy test following the existing console and control conventions.
+diff --git a/include/kui/native_map_capacity.h b/include/kui/native_map_capacity.h
+index 5db3205d..9773a57e 100644
+--- a/include/kui/native_map_capacity.h
++++ b/include/kui/native_map_capacity.h
+@@ -10,6 +10,11 @@
+ #define KUI_NATIVE_MAP_CAP_MAGIC "KUINMP01"
+ #define KUI_NATIVE_MAP_CAP_VERSION 1
+ #define KUI_NATIVE_MAP_CAP_SLOTS 160
++/* The 224-slot reader has a shorter worker span. Require the pair of
++ * values so that changing only one byte of a v1 record cannot enlarge it.
++ * KUIRTI03 and all its offsets, indices and CRC rules stay the same. */
++#define KUI_NATIVE_LONG_MAP_VERSION 2
++#define KUI_NATIVE_LONG_MAP_SLOTS 224
+ #define KUI_NATIVE_MAP_STANDALONE_SLOTS 128
+ #define KUI_NATIVE_MAP_LEGACY_SLOTS 64
+ 
+@@ -24,6 +29,11 @@ static inline unsigned kui_native_map_capacity(const void *module,size_t bytes)
+     const uint8_t *record=(const uint8_t *)module+KUI_NATIVE_MAP_CAP_OFFSET;
+     if(!memcmp(record,empty,sizeof(empty)))return KUI_NATIVE_MAP_LEGACY_SLOTS;
+     const unsigned slots=record[12];
++#if KUI_GUI_LONG_MAP
++    static const uint8_t wide[8]={KUI_NATIVE_LONG_MAP_VERSION,0,0,0,KUI_NATIVE_LONG_MAP_SLOTS,0,0,0};
++    if(!memcmp(record,KUI_NATIVE_MAP_CAP_MAGIC,8u) && !memcmp(record+8u,wide,sizeof(wide)))
++        return KUI_NATIVE_LONG_MAP_SLOTS;
++#endif
+     static const uint8_t version[4]={KUI_NATIVE_MAP_CAP_VERSION,0,0,0};
+     if(memcmp(record,KUI_NATIVE_MAP_CAP_MAGIC,8u) || memcmp(record+8u,version,sizeof(version)) ||
+        record[13] || record[14] || record[15])return 0;
+diff --git a/include/kui/retail_image.h b/include/kui/retail_image.h
+index abe44338..edefd0d9 100644
+--- a/include/kui/retail_image.h
++++ b/include/kui/retail_image.h
+@@ -25,7 +25,13 @@
+ #if KUI_RETAIL_EXTENDED_MAP != 0 && KUI_RETAIL_EXTENDED_MAP != 1
+ #error "KUI_RETAIL_EXTENDED_MAP must be zero or one"
+ #endif
+-#if KUI_RETAIL_EXTENDED_MAP || KUI_RETAIL_MDK2_CDDA
++#if KUI_NATIVE_LONG_MAP
++#if !KUI_NATIVE_BACKGROUND_MAP160 || !KUI_TOY_CDDA_PAGE || KUI_TOY_CART_LEASE || KUI_RETAIL_EXTENDED_MAP
++#error "Long maps require the paired CD music reader with the full lease"
++#endif
++#include "kui/native_map_capacity.h"
++#define KUI_RETAIL_WIRE_SLOTS KUI_NATIVE_LONG_MAP_SLOTS
++#elif KUI_RETAIL_EXTENDED_MAP || KUI_RETAIL_MDK2_CDDA
+ #define KUI_RETAIL_WIRE_SLOTS 256u
+ #else
+ #define KUI_RETAIL_WIRE_SLOTS KUI_RETAIL_IMAGE_SLOTS
+@@ -50,9 +56,13 @@ enum kui_retail_reader { KUI_RETAIL_READER_STANDARD, KUI_RETAIL_READER_ASYNC,
+ #error "The enlarged native map requires the paired compact dual stage and readers"
+ #endif
+ #ifndef KUI_RETAIL_ASYNC_SLOTS
++#if KUI_NATIVE_LONG_MAP
++#define KUI_RETAIL_ASYNC_SLOTS KUI_NATIVE_LONG_MAP_SLOTS
++#else
+ #define KUI_RETAIL_ASYNC_SLOTS KUI_NATIVE_MAP_CAP_SLOTS
+ #endif
+ #endif
++#endif
+ #ifndef KUI_RETAIL_ASYNC_SLOTS
+ /* The generic Windows CE module may be built with a larger map (Makefile.dc
+  * KUI_RETAIL_CE_ASYNC_SLOTS); its stage and reader then agree on that size. */
+@@ -70,7 +80,11 @@ enum kui_retail_reader { KUI_RETAIL_READER_STANDARD, KUI_RETAIL_READER_ASYNC,
+ _Static_assert(KUI_RETAIL_MANIFEST_SLOTS == KUI_NATIVE_MAP_STANDALONE_SLOTS,
+     "Standalone map record must match its decoded low manifest");
+ #endif
+-#if KUI_NATIVE_BACKGROUND_MAP160
++#if KUI_NATIVE_LONG_MAP
++_Static_assert(KUI_RETAIL_ASYNC_SLOTS == KUI_NATIVE_LONG_MAP_SLOTS &&
++    KUI_RETAIL_MANIFEST_SLOTS == KUI_NATIVE_LONG_MAP_SLOTS,
++    "The long map belongs to all reader components");
++#elif KUI_NATIVE_BACKGROUND_MAP160
+ _Static_assert(KUI_RETAIL_ASYNC_SLOTS == KUI_NATIVE_MAP_CAP_SLOTS &&
+     KUI_RETAIL_MANIFEST_SLOTS == KUI_NATIVE_MAP_CAP_SLOTS,
+     "The native map record must match both decoder admission and resident capacity");
+diff --git a/include/kui/vmu_native_background.h b/include/kui/vmu_native_background.h
+index 742858ec..75515f84 100644
+--- a/include/kui/vmu_native_background.h
++++ b/include/kui/vmu_native_background.h
+@@ -26,7 +26,13 @@
+ #if KUI_NATIVE_VMU_LITE || !KUI_NATIVE_BACKGROUND_MAP160
+ #error "Test 103's page move is the compact Background layout with the enlarged map"
+ #endif
++#if KUI_NATIVE_LONG_MAP
++/* Extend the map backwards by 64 slots. Only the worker's unused room
++ * shrinks. Its full 0x7c0 stack moves down by the same 24 cache lines. */
++#define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x10d00)
++#else
+ #define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x11000)
++#endif
+ #define KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET UINT32_C(0x11880)
+ #else
+ #define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x12000)
+@@ -55,7 +61,9 @@
+ #else
+ #define KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES UINT32_C(0x30000)
+ #endif
+-#if KUI_NATIVE_BACKGROUND_MAP160
++#if KUI_NATIVE_LONG_MAP
++#define KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES UINT32_C(2940)
++#elif KUI_NATIVE_BACKGROUND_MAP160
+ #define KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES UINT32_C(2172)
+ #else
+ #define KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES UINT32_C(1020)
+@@ -83,7 +91,20 @@ _Static_assert((KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET & 31u) == 0 &&
+ #endif
+ #endif
+ #if KUI_NATIVE_BACKGROUND_COMPACT
+-#if KUI_TOY_CDDA_PAGE
++#if KUI_NATIVE_LONG_MAP
++_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x10d00) &&
++    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000) &&
++    KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET==UINT32_C(0x11880),
++    "No change to the reader lease or shared region");
++#if KUI_TOY_WIRE_STREAM
++/* Cache lines relative to the arena. The auxiliary's variables end at
++ * 0x2000. The stack uses 0x2540..0x2d00, then the map ends at 0x387c,
++ * before the shared state at 0x3880 and the stream state and aux stack. */
++_Static_assert((KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES-KUI_NATIVE_RA_DATA_OFFSET)%16384u==0x2d00u &&
++    (KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET-KUI_NATIVE_RA_DATA_OFFSET)%16384u==0x3880u,
++    "Keep the map clear of the hot stream buffers, counters and stacks");
++#endif
++#elif KUI_TOY_CDDA_PAGE
+ _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
+     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
+     "Test 103's compact Background keeps a 68 KiB worker inside its complete 284 KiB lease (CART: 220 KiB)");
+diff --git a/include/kui/vmu_native_passive.h b/include/kui/vmu_native_passive.h
+index d14124e9..eec1be8d 100644
+--- a/include/kui/vmu_native_passive.h
++++ b/include/kui/vmu_native_passive.h
+@@ -39,7 +39,9 @@ enum kui_vmu_native_diagnostics {
+ };
+ #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+ #define KUI_VMU_NATIVE_PASSIVE_VERSION 4u
+-#if defined(KUI_TOY_CDDA_PAGE) && KUI_TOY_CDDA_PAGE
++#if KUI_NATIVE_LONG_MAP
++#define KUI_VMU_NATIVE_PASSIVE_SPAN 0x10d00u
++#elif defined(KUI_TOY_CDDA_PAGE) && KUI_TOY_CDDA_PAGE
+ /* Test 103 (PAGE): the worker's span is one page shorter. */
+ #define KUI_VMU_NATIVE_PASSIVE_SPAN 0x11000u
+ #elif KUI_NATIVE_VMU_LITE || KUI_NATIVE_BACKGROUND_COMPACT
+diff --git a/src/apps/games_retail.c b/src/apps/games_retail.c
+index c66dfd9f..515eb65a 100644
+--- a/src/apps/games_retail.c
++++ b/src/apps/games_retail.c
+@@ -339,7 +339,15 @@ static bool zso_path(const char *path) {
+ #define LEGACY_MAP_SLOTS 160u
+ #define LINK_MAP_WORDS (2u+2u*(LEGACY_MAP_SLOTS+1u))
+ #define CDDA_LINK_MAP_MAX_WORDS (2u+2u*8192u)
+-static DWORD link_map[LINK_MAP_WORDS]; /* One I/O worker prepares at a time. */
++/* One I/O worker prepares at a time. Give the long map room for one
++ * run more than its limit. Unchanged readers keep their old table limit. */
++#if KUI_GUI_LONG_MAP
++_Static_assert(KUI_RETAIL_MANIFEST_SLOTS>=KUI_NATIVE_LONG_MAP_SLOTS,
++    "The long-map GUI needs the extended launch workspace");
++static DWORD link_map[2u+2u*(KUI_NATIVE_LONG_MAP_SLOTS+1u)];
++#else
++static DWORD link_map[LINK_MAP_WORDS];
++#endif
+ enum map_result {MAP_OK,MAP_FULL,MAP_FAILED};
+ enum map_reason {MAP_REASON_NONE,MAP_REASON_FILE,MAP_REASON_CANCEL,
+     MAP_REASON_LINK_LIMIT,MAP_REASON_MEMORY,MAP_REASON_CHAIN,
+@@ -399,6 +407,9 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
+     uint32_t total=(uint32_t)total64;
+     DWORD *table=link_map,*allocated=NULL;
+     uint32_t table_words=LINK_MAP_WORDS;
++#if KUI_GUI_LONG_MAP
++    if(capacity==KUI_NATIVE_LONG_MAP_SLOTS)table_words=sizeof(link_map)/sizeof(link_map[0]);
++#endif
+     table[0]=table_words;file.cltbl=table;
+     if(result==MAP_OK) {
+         FRESULT seek=f_lseek(&file,CREATE_LINKMAP);
+diff --git a/src/core/retail_image.c b/src/core/retail_image.c
+index b84c56d0..2113b04f 100644
+--- a/src/core/retail_image.c
++++ b/src/core/retail_image.c
+@@ -240,6 +240,9 @@ enum kui_game_result kui_retail_manifest_validate(const struct kui_retail_manife
+ enum kui_game_result kui_retail_manifest_encode_capacity(const struct kui_retail_manifest *m,
+     uint8_t out[KUI_RETAIL_IMAGE_WIRE_BYTES], uint32_t async_slots) {
+     if(!out || (async_slots != KUI_RETAIL_ASYNC_SLOTS && async_slots != KUI_RETAIL_CE_MAP_SLOTS &&
++#if KUI_GUI_LONG_MAP
++                async_slots != KUI_NATIVE_LONG_MAP_SLOTS &&
++#endif
+                 async_slots != KUI_NATIVE_MAP_STANDALONE_SLOTS && async_slots != KUI_NATIVE_MAP_CAP_SLOTS))
+         return KUI_GAME_INVALID;
+     enum kui_game_result r = validate_capacity(m, async_slots);
+diff --git a/src/loader/retail_entry.S b/src/loader/retail_entry.S
+index 4a4fe8c8..4db639cb 100644
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -183,6 +183,8 @@ _start:
+     .ascii KUI_NATIVE_MAP_CAP_MAGIC
+ #if KUI_NATIVE_STANDALONE_MAP128
+     .long KUI_NATIVE_MAP_CAP_VERSION,KUI_NATIVE_MAP_STANDALONE_SLOTS
++#elif KUI_NATIVE_LONG_MAP
++    .long KUI_NATIVE_LONG_MAP_VERSION,KUI_NATIVE_LONG_MAP_SLOTS
+ #else
+     .long KUI_NATIVE_MAP_CAP_VERSION,KUI_NATIVE_MAP_CAP_SLOTS
+ #endif
+diff --git a/src/loader/vmu_native_heap_probe_stage.c b/src/loader/vmu_native_heap_probe_stage.c
+index e6a42d32..e0a36a41 100644
+--- a/src/loader/vmu_native_heap_probe_stage.c
++++ b/src/loader/vmu_native_heap_probe_stage.c
+@@ -152,7 +152,13 @@ __asm__(".global __kui_native_vmu_only_stage\n"
+         ".global __kui_native_isolation_lease_bytes\n"
+         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
+ #elif KUI_NATIVE_BACKGROUND_COMPACT
+-#if KUI_TOY_CDDA_PAGE
++#if KUI_NATIVE_LONG_MAP
++#include "kui/vmu_native_passive.h"
++_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==KUI_VMU_NATIVE_PASSIVE_SPAN &&
++    KUI_VMU_NATIVE_PASSIVE_SPAN==0x10d00u && KUI_VMU_NATIVE_PASSIVE_STACK_BYTES==0x7c0u &&
++    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==0x47000u,
++    "The 224-slot map preserves the full stack and complete E1b lease");
++#elif KUI_TOY_CDDA_PAGE
+ _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
+     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
+     "Test 103's compact Background stage and its complete reader lease");
+diff --git a/src/loader/vmu_native_passive.c b/src/loader/vmu_native_passive.c
+index 6eb49be3..7f270379 100644
+--- a/src/loader/vmu_native_passive.c
++++ b/src/loader/vmu_native_passive.c
+@@ -136,7 +136,12 @@ __asm__(".global __kui_native_vmu_only_worker\n"
+         ".global __kui_native_isolation_lease_bytes\n"
+         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
+ #elif KUI_NATIVE_BACKGROUND_COMPACT
+-#if KUI_TOY_CDDA_PAGE
++#if KUI_NATIVE_LONG_MAP
++_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==KUI_VMU_NATIVE_PASSIVE_SPAN &&
++    KUI_VMU_NATIVE_PASSIVE_SPAN==0x10d00u && KUI_VMU_NATIVE_PASSIVE_STACK_BYTES==0x7c0u &&
++    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==0x47000u,
++    "The 224-slot map preserves the full stack and complete E1b lease");
++#elif KUI_TOY_CDDA_PAGE
+ _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
+     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
+     "Test 103's compact Background worker and its complete reader lease");
+diff --git a/src/loader/vmu_native_performance.ld b/src/loader/vmu_native_performance.ld
+index cba9aeaa..c901b1c0 100644
+--- a/src/loader/vmu_native_performance.ld
++++ b/src/loader/vmu_native_performance.ld
+@@ -5,7 +5,8 @@
+ OUTPUT_FORMAT("elf32-shl")
+ OUTPUT_ARCH(sh)
+ ENTRY(_kui_vmu_native_passive_arm)
+-__kui_native_worker_span = DEFINED(__kui_toy_cdda_page_worker_layout) ? 0x11000 :
++__kui_native_worker_span = DEFINED(__kui_native_long_map_layout) ? 0x10d00 :
++    DEFINED(__kui_toy_cdda_page_worker_layout) ? 0x11000 :
+     (DEFINED(__kui_native_vmu_lite_worker_layout) ||
+     DEFINED(__kui_native_background_compact_worker_layout)) ? 0x12000 :
+     DEFINED(__kui_native_general_lean_worker_layout) ? 0x1c000 : 0x20000;
+diff --git a/tests/test_ce_virtual_vram_copy.py b/tests/test_ce_virtual_vram_copy.py
+index 1ba0dc60..bb675405 100644
+--- a/tests/test_ce_virtual_vram_copy.py
++++ b/tests/test_ce_virtual_vram_copy.py
+@@ -71,6 +71,9 @@ LATER_HUNKS={'src/loader/retail_async.c':(
+      'enum kui_game_result kui_retail_manifest_encode_capacity(const struct kui_retail_manifest *m,\n'
+      '    uint8_t out[KUI_RETAIL_IMAGE_WIRE_BYTES], uint32_t async_slots) {\n'
+      '    if(!out || (async_slots != KUI_RETAIL_ASYNC_SLOTS && async_slots != KUI_RETAIL_CE_MAP_SLOTS &&\n'
++     '#if KUI_GUI_LONG_MAP\n'
++     '                async_slots != KUI_NATIVE_LONG_MAP_SLOTS &&\n'
++     '#endif\n'
+      '                async_slots != KUI_NATIVE_MAP_STANDALONE_SLOTS && async_slots != KUI_NATIVE_MAP_CAP_SLOTS))\n'
+      '        return KUI_GAME_INVALID;\n'
+      '    enum kui_game_result r = validate_capacity(m, async_slots);\n#else\n'

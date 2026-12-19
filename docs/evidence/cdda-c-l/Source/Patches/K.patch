@@ -1,0 +1,362 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 27f05ad1..75f77f67 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -455,6 +455,13 @@ $(GUI_EARLY_P2_FORM2_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
+ # Group E round 1b. Share the form-2 object set, with separate withdrawal.
+ GUI_EARLY_P2_FORM3 ?= 1
++# Hydro Thunder US. Only the GUI's record builder and reader admission.
++GUI_HYDRO_US ?= 0
++ifeq ($(GUI_HYDRO_US),1)
++GUI_HYDRO_US_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o build/dc/src/apps/games_retail.o
++$(GUI_HYDRO_US_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HYDRO_US=1
++$(GUI_HYDRO_US_OBJECTS): Makefile.dc include/kui/native_hydro_us.h include/kui/native_extension_capability.h
++endif
+ ifeq ($(GUI_EARLY_P2_FORM3),1)
+ $(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM3=1
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM3_ALLOWED=1
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 3578449b..ef283d2d 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -181,6 +181,7 @@ TOY_HEAP_DIRECT ?= 0
+ # worker's sound map, the stage's bind); needs TOY_CDDA_SPARE=1 and
+ # TOY_CDDA_AUDIO64=1 (the refused spans).
+ TOY_GD_SOUND_READ ?= 0
++TOY_HYDRO_US ?= 0
+ # docs/pal-60hz-tv-catalog.md: PAL games at 60 Hz on a TV cable (stage only).
+ TOY_TV60 ?= 0
+ # docs/cdda-speed-devils-5b-spec.md: games that ask for less memory beside
+@@ -1485,6 +1486,20 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_HEAP_DIRECT),0)
+ $(error TOY_HEAP_DIRECT must be 0 or 1)
+ endif
++ifeq ($(TOY_HYDRO_US),1)
++# Only the reviewed US title receives a sound map. The DIRECT32 restart
++# trial is independent, stays off and is never pulled in by this recipe.
++ifneq ($(TOY_GD_SOUND_READ)$(TOY_HEAP_DIRECT)$(TOY_EARLY_P2_FORM3)$(TOY_EARLY_SDK)$(TOY_CART_LEASE),10110)
++$(error TOY_HYDRO_US needs the E1b reader, TOY_GD_SOUND_READ=1 and TOY_HEAP_DIRECT=0)
++endif
++FLAGS += -DKUI_NATIVE_HYDRO_US=1
++NATIVE_FLAGS += -DKUI_NATIVE_HYDRO_US=1
++$(RESIDENT_OBJ) $(BUILD)/resident-sci.elf: private FLAGS += -DKUI_NATIVE_HYDRO_US=1
++$(BUILD)/stage/src/loader/vmu_native_heap_probe_stage.o: include/kui/native_hydro_us.h
++$(BUILD)/entry_asm.o: include/kui/native_extension_capability.h $(BUILD)/toy-suite-config
++else ifneq ($(TOY_HYDRO_US),0)
++$(error TOY_HYDRO_US must be 0 or 1)
++endif
+ ifeq ($(TOY_GD_SOUND_READ),1)
+ # docs/cdda-sound-memory-read-spec.md 4.1 to 4.6: guest() lets the map decide
+ # a VALIDATE destination outside main RAM, the start keeps a read's physical
+@@ -1614,7 +1629,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HYDRO_US)),'TOY_HYDRO_US=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/config/distribution.json b/config/distribution.json
+index 032d650b..44d71a35 100644
+--- a/config/distribution.json
++++ b/config/distribution.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "reader_inputs_sha256": "9d00ad85bdbe2394f4399e7885e62bec65d362b743672599457e7cc69f403b44",
++  "reader_inputs_sha256": "4b2b3d634943dc471463d5f8007d49a1eacb364fdb698998f8541793f97e0b28",
+   "files": {
+     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+diff --git a/include/kui/native_extension_capability.h b/include/kui/native_extension_capability.h
+new file mode 100644
+index 00000000..df28b6c2
+--- /dev/null
++++ b/include/kui/native_extension_capability.h
+@@ -0,0 +1,26 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_EXTENSION_CAPABILITY_H
++#define KUI_NATIVE_EXTENSION_CAPABILITY_H
++
++/* An independent optional word in the combined reader's .entry padding.
++ * KUIXRL01 at +0x150 keeps its established bits and version. */
++#define KUI_NATIVE_EXTENSION_OFFSET 0x0f0
++#define KUI_NATIVE_EXTENSION_MAGIC "KUIXRL02"
++#define KUI_NATIVE_EXTENSION_VERSION 1
++#define KUI_NATIVE_HYDRO_BIT 0x00000002
++
++#ifndef __ASSEMBLER__
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <string.h>
++static inline uint32_t kui_native_extensions_published(const void *module,size_t bytes,bool dual) {
++    static const uint8_t head[12]={ 'K','U','I','X','R','L','0','2',
++        KUI_NATIVE_EXTENSION_VERSION,0,0,0 };
++    if(!dual || !module || bytes<KUI_NATIVE_EXTENSION_OFFSET+16u ||
++       memcmp((const uint8_t *)module+KUI_NATIVE_EXTENSION_OFFSET,head,sizeof(head)))return 0u;
++    const uint8_t *p=(const uint8_t *)module+KUI_NATIVE_EXTENSION_OFFSET+12u;
++    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
++}
++#endif
++#endif
+diff --git a/include/kui/native_hydro_us.h b/include/kui/native_hydro_us.h
+new file mode 100644
+index 00000000..dcc3ee3a
+--- /dev/null
++++ b/include/kui/native_hydro_us.h
+@@ -0,0 +1,31 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_HYDRO_US_H
++#define KUI_NATIVE_HYDRO_US_H
++#include "kui/retail_image.h"
++#include "kui/storage.h"
++#include "kui/vmu_native_discovery.h"
++#include "kui/vmu_native_heap.h"
++#include <string.h>
++
++#define KUI_HYDRO_US_BYTES 1922582u
++#define KUI_HYDRO_US_SHA256 {\
++    0x57,0x49,0x21,0x1d,0xaa,0x4b,0xb3,0x71,0xe4,0xd9,0xda,0x4f,0x60,0x0b,0xcd,0xa3,\
++    0x8f,0xb5,0xb4,0xc1,0xb1,0x45,0x07,0x62,0xf7,0x2a,0x58,0xef,0x33,0x7f,0xb1,0xdc}
++
++static inline bool kui_native_hydro_us_image(const struct kui_vmu_native_discovery *d) {
++    static const uint8_t sha[32]=KUI_HYDRO_US_SHA256;
++    return d && d->image_bytes==KUI_HYDRO_US_BYTES && !memcmp(d->image_sha256,sha,sizeof(sha));
++}
++
++/* Only the original US program and reviewed startup may select the
++ * alternate map, after the existing stage replay and owner checks. */
++static inline bool kui_native_hydro_sound_route(const struct kui_vmu_native_discovery *d,
++    const struct kui_vmu_native_heap_call *c,uint32_t transport,uint32_t reader) {
++    return d && c && transport==KUI_STORAGE_SCI && reader==KUI_RETAIL_READER_ASYNC &&
++        d->load_address==0x8c010000u && d->family==KUI_VMU_NATIVE_FAMILY_PD109_V1 &&
++        d->initializer==0x8c0bb47cu && d->lock_cell==0x8c1e4614u &&
++        c->load==0x8c0a8970u && c->call==0x8c0a897cu && c->return_pr==0x8c0a8980u &&
++        c->entry_begin==0x8c3f1d00u && c->entry_bytes==0x00c0e300u &&
++        kui_native_hydro_us_image(d);
++}
++#endif
+diff --git a/include/kui/native_sdk_proof_capability.h b/include/kui/native_sdk_proof_capability.h
+index 62690121..56154237 100644
+--- a/include/kui/native_sdk_proof_capability.h
++++ b/include/kui/native_sdk_proof_capability.h
+@@ -13,6 +13,10 @@
+ #include "kui/native_heap_capability.h"
+ #include "kui/native_exit_rule_capability.h"
+ #include "kui/vmu_native_resolution_cache.h"
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++#include "kui/native_extension_capability.h"
++#include "kui/native_hydro_us.h"
++#endif
+ 
+ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
+     const struct kui_vmu_native_resolution *r) {
+@@ -60,6 +64,11 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t
+     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-8u &&
+        (!dual || !KUI_NATIVE_EARLY_P2_FORM3_ALLOWED ||
+         !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_EARLY_P2_FORM3_BIT))) return false;
++#endif
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++    /* The reviewed US title needs the guarded DMA map as well as pd 1.09. */
++    if(kui_native_hydro_us_image(&r->driver) &&
++       !(kui_native_extensions_published(module,bytes,dual)&KUI_NATIVE_HYDRO_BIT))return false;
+ #endif
+     if(!kui_vmu_native_extended_sdk_proof(r))return true;
+     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
+diff --git a/src/core/retail_gd.c b/src/core/retail_gd.c
+index cd1e676d..389d53d3 100644
+--- a/src/core/retail_gd.c
++++ b/src/core/retail_gd.c
+@@ -479,7 +479,7 @@ accept_request:
+     if(stream) s->status = KUI_RETAIL_GD_STREAMING;
+     s->xfer_left = 0;
+ #endif
+-#if KUI_NATIVE_GD_SOUND_READ
++#if KUI_NATIVE_GD_SOUND_READ && !KUI_NATIVE_HYDRO_US
+     /* docs/cdda-sound-memory-read-spec.md 4.6, T2: the low resident's room.
+      * Only the GD stop page reads the count, not in this recipe; it stays 0. */
+ #else
+@@ -566,7 +566,7 @@ static void subcode(const struct kui_retail_gd *s, uint8_t *out) {
+     memcpy(out, data, s->request_bytes);
+ }
+ static int32_t execute(struct kui_retail_gd *s) {
+-#if KUI_NATIVE_GD_SOUND_READ
++#if KUI_NATIVE_GD_SOUND_READ && !KUI_NATIVE_HYDRO_US
+     /* docs/cdda-sound-memory-read-spec.md 4.6, T1: the low resident's room.
+      * Nothing in this recipe reads the count; it stays 0. */
+ #else
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 3dc54e41..bfb2e06e 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++#include "kui/native_hydro_us.h"
++#endif
+ #include "kui/vmu_native_heap.h"
+ #include "kui/native_scan_index.h"
+ #include <string.h>
+@@ -1345,6 +1348,11 @@ struct start_row {
+ #define START_ROW_WHOLE(n)
+ #endif
+ static const struct start_row start_rows[]={
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++    /* Hydro Thunder (US, T-9702N V1.002), pd 1.09, F1-reviewed pool. */
++    {KUI_HYDRO_US_BYTES,KUI_HYDRO_US_SHA256,
++     UINT32_C(0x8c0a8970),UINT32_C(0x8c0a897c),UINT32_C(0x8c3f1d00),UINT32_C(0x00c0e300)START_ROW_WHOLE(0u)},
++#endif
+     /* Hydro Thunder (PAL, T-9702D-50) */
+     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
+                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
+diff --git a/src/core/vmu_native_layout.c b/src/core/vmu_native_layout.c
+index 8ed8b2f9..c1388a2a 100644
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++#include "kui/native_hydro_us.h"
++#endif
+ #include "kui/vmu_native_layout.h"
+ #include "kui/native_scan_index.h"
+ #include <string.h>
+@@ -884,13 +887,27 @@ static bool pd109_from_bound(const void *image,size_t n,
+         api_site=s;if(++found>1u) return false;
+     }
+     if(found!=1u) return false;
+-    /* Today's first root form only: exactly one call of the API with
+-     * literal R5 (RX) and R6 (TX) and mode zero, raw buffers 4-aligned. */
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++    /* Keep the ordinary pd 1.09 proof for every other program. In this
++     * image only, also count the reviewed R5 form in the uniqueness pass.
++     * All three literal loads follow the preceding JSR and overwrite R5. */
++    const bool hydro=kui_native_hydro_us_image(d);
++#endif
++    /* Exactly one call of the API with literal R5 (RX) and R6 (TX) and
++     * mode zero, raw buffers 4-aligned. */
+     struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
+     KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
+         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++        if((u16(p+s)&0xf0ffu)!=0x400bu) continue;
++        if(!uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)
++           && !(hydro && uniform_r5_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx))) continue;
++        if(hydro && (base+(uint32_t)s!=0x8c0a8a82u || base+(uint32_t)api_site!=0x8c0ab914u ||
++           rx_at!=0x8c0a8b54u || raw_rx!=0x8c2a19d0u || tx_at!=0x8c0a8b50u || raw_tx!=0x8c2ad9f0u)) return false;
++#else
+         if((u16(p+s)&0xf0ffu)!=0x400bu ||
+            !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
++#endif
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
+diff --git a/src/loader/native_gd_sound.c b/src/loader/native_gd_sound.c
+index d12ab550..ddf9f2cb 100644
+--- a/src/loader/native_gd_sound.c
++++ b/src/loader/native_gd_sound.c
+@@ -102,6 +102,11 @@ static inline __attribute__((always_inline)) bool sound_form(uint32_t address) {
+  * empty, inside sound memory, and meeting neither refused span (3.3). */
+ static inline __attribute__((always_inline)) bool sound_span(uint32_t physical, uint32_t bytes) {
+     if(!bytes || bytes > KUI_NATIVE_GD_SOUND_END - physical) return false;
++#if KUI_NATIVE_HYDRO_US
++    /* The US driver's sound heap begins at 0x30040. The driver's upper
++     * bound is 0x1F4000. Keep both ring exclusions in force as well. */
++    if(physical < 0x00830040u || physical + bytes > 0x009f4000u) return false;
++#endif
+     const uint32_t offset = physical - KUI_NATIVE_GD_SOUND_BEGIN, end = offset + bytes;
+     return !(offset < KUI_NATIVE_GD_SOUND_REFUSED_A_END && KUI_NATIVE_GD_SOUND_REFUSED_A_BEGIN < end) &&
+         !(offset < KUI_NATIVE_GD_SOUND_REFUSED_B_END && KUI_NATIVE_GD_SOUND_REFUSED_B_BEGIN < end);
+@@ -126,7 +131,9 @@ static uint8_t *__attribute__((noinline)) sound_validate(uint32_t address, uint3
+     uint32_t align;
+     if(!sound_form(address)) return 0;
+     if(access == (int)KUI_NATIVE_GD_SOUND_DMA) align = 32u;
++#if !KUI_NATIVE_HYDRO_US
+     else if(access == (int)KUI_NATIVE_GD_SOUND_PIO) align = 4u;
++#endif
+     else return 0; /* GETSCD, and any other code */
+     if((bytes & 3u) || (physical & (align - 1u)) || !sound_span(physical, bytes)) return 0;
+     /* Non-NULL: the service only tests it. */
+diff --git a/src/loader/retail_entry.S b/src/loader/retail_entry.S
+index 4a4fe8c8..56c8fe9f 100644
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -119,6 +119,13 @@ _start:
+ #else
+     .long __retail_map
+ #endif
++#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
++#include "kui/native_extension_capability.h"
++    /* The dual package header follows at 0x100. */
++    .org KUI_NATIVE_EXTENSION_OFFSET
++    .ascii KUI_NATIVE_EXTENSION_MAGIC
++    .long KUI_NATIVE_EXTENSION_VERSION,KUI_NATIVE_HYDRO_BIT
++#endif
+ #if KUI_SMASH_NATIVE_GIN_ADOPT
+     .section .smash_native_gin_capability,"a"
+     .ascii "KUINAD01"
+diff --git a/src/loader/vmu_native_background_resident.c b/src/loader/vmu_native_background_resident.c
+index c0e79647..5c534c4d 100644
+--- a/src/loader/vmu_native_background_resident.c
++++ b/src/loader/vmu_native_background_resident.c
+@@ -58,10 +58,19 @@ static bool native_resident_lease(const volatile struct kui_vmu_observe_boot_con
+ }
+ static bool native_resident_destination(const volatile struct kui_vmu_observe_boot_control *c,
+     uint32_t address,uint32_t bytes) {
++#if KUI_NATIVE_HYDRO_US
++    /* The three allowed main RAM windows have high bytes 0C, 8C or AC.
++     * Combining address and segment checks leaves room for refusal on the
++     * unbound SCI resident. The end check still covers the entire span. */
++    uint32_t high=address>>24,physical=address&UINT32_C(0x1fffffff);
++    if((high!=0x0cu && (high&0xdfu)!=0x8cu) || !bytes ||
++       bytes>UINT32_C(0x0d000000)-physical) return false;
++#else
+     uint32_t area=address&UINT32_C(0xe0000000),physical=address&UINT32_C(0x1fffffff);
+     if((area!=0u && area!=UINT32_C(0x80000000) && area!=UINT32_C(0xa0000000)) ||
+        !bytes || physical<UINT32_C(0x0c000000) || physical>=UINT32_C(0x0d000000) ||
+        bytes>UINT32_C(0x0d000000)-physical) return false;
++#endif
+     uint32_t status=c->status;
+     /* Bootstrap reads precede the allocator hook. No lease has been
+      * published yet, so ordinary resident mapping supplies their guards. */
+@@ -135,6 +144,11 @@ static bool native_resident_transaction(const volatile struct kui_vmu_observe_bo
+ 
+ void kui_vmu_observe_low_failure(void) __attribute__((noreturn));
+ static uint8_t *native_background_map(void *context,uint32_t address,uint32_t bytes,int writing) {
++#if KUI_NATIVE_HYDRO_US
++    /* No sound map is bound before the lease or for any other program.
++     * An out-of-RAM validate must still get the ordinary null answer. */
++    if(writing>=0x40) return NULL;
++#endif
+     const volatile struct kui_vmu_observe_boot_control *c=
+         (const volatile struct kui_vmu_observe_boot_control *)
+         ((uintptr_t)&kui_vmu_observe_boot_control+UINT32_C(0x20000000));
+diff --git a/src/loader/vmu_native_passive_stage.inc b/src/loader/vmu_native_passive_stage.inc
+index f10bf128..c74d4438 100644
+--- a/src/loader/vmu_native_passive_stage.inc
++++ b/src/loader/vmu_native_passive_stage.inc
+@@ -457,6 +457,9 @@ static void __attribute__((noipa)) native_passive_lease_only(
+ #error "The sound map's bind follows the heap restart handler's, in the CD music reader's stage"
+ #endif
+ #include "kui/native_gd_sound.h"
++#if KUI_NATIVE_HYDRO_US
++#include "kui/native_hydro_us.h"
++#endif
+ #include "gd_sound_symbols.h"
+ _Static_assert(__builtin_offsetof(kui_retail_async_region_type,shared.service.ops.map)==
+     KUI_NATIVE_GD_SOUND_MAP_OFFSET,"the live region's map pointer");
+@@ -668,7 +671,10 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
+     native_restart_bind(e,dest,bytes);
+ #endif
+ #if KUI_NATIVE_GD_SOUND_READ
+-    native_gd_sound_bind(e,dest,bytes,lease->payload);
++#if KUI_NATIVE_HYDRO_US
++    if(kui_native_hydro_sound_route(&native_driver,&native_call,manifest.storage_transport,manifest.reader))
++#endif
++        native_gd_sound_bind(e,dest,bytes,lease->payload);
+ #endif
+     uint32_t unused=0;
+ #if KUI_NATIVE_PHYSICAL_DISC

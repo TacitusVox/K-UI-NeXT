@@ -1,5 +1,7 @@
 # K-UI for Dreamcast
 
+> **Native CD music C–L** · [Open the December 16 handoff](CDDA-C-L.md) for the ten builds, original Git history, Re-Volt console report and host checks. This branch archives experiments. [Main](https://github.com/TacitusVox/K-UI-NeXT/tree/main) carries current development.
+
 **3.0 RC1** brings the native and Windows CE loader work into one testing distribution. The full KUP installs the GUI, matching game readers, helpers and factory assets together. The original RC1 SD ZIP installs the same software on the physical card and includes the optional V3 boot disc. Existing games, saves and preferences stay on the card.
 
 [3.0 RC1 installation](docs/release-v3.0.0.md) · [RC1 loader coverage](docs/release-v3.0.0-notes.md) · [Nightly downloads](https://github.com/TacitusVox/K-UI-NeXT/tree/nightly-channel)

@@ -1,0 +1,50 @@
+K-UI 3.0 RC1  |  Native CD music I | Startup
+GUI 3a739b73687d   Reader 3a739b73687d
+GUI CRC32 5F09BD6F    Reader CRC32 85293AD3
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+I1  Disney Magical Racing, US      T36804N    V1.001   F3C7105E
+    Reach the menu and start a race. Check steering and music, then
+    restart once. If it stops before gameplay, skip the other Disney
+    release and proceed to Centipede.
+I2  Disney Magical Racing, Europe  T36809D 50 V1.000   35B5983A
+    Check a race and music through a menu transition.
+I3  Centipede, US                  T40602N    V1.004   711A898A
+    Reach gameplay, check movement and sound, then start another
+    level or a new game.
+
+CONTROLS
+K1  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+K2  Suzuki Alstare, US             T17703N    V1.000   3F0D3574
+    Enter a race. Check music and effects, then return to the menu.
+    Existing input lag is already logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+I1       |            |       |            |              |
+I2       |            |       |            |              |
+I3       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build 3a739b73687d   Payload CRC32 85293AD3
+Report ID  D557E4E9EF645C2A31F83753DA7C5FB7

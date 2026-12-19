@@ -1,0 +1,42 @@
+K-UI 3.0 RC1  |  Native CD music C | Lake Masters
+GUI 03257f9f6577   Reader 03257f9f6577
+GUI CRC32 38F75C24    Reader CRC32 F5F03156
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+C1  Lake Masters Pro DC+, Japan    T42401M    V1.002   C3C62BFC
+    Check the title menu, enter a lake and cast. Check direction and
+    button response while music is playing. Change area or return to
+    the menu once. Note a dead pad, repeated inputs or a music cut.
+
+CONTROLS
+K1  Heisei Majansou, Japan         T2202M     V1.012   70C44995
+    Check menu inputs and start a round. Listen through the transition.
+K2  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+C1       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build 03257f9f6577   Payload CRC32 F5F03156
+Report ID  B3F52237BE62DB14CC3CC7C43791A488

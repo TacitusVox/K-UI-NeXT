@@ -1,0 +1,406 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 27f05ad1..9fb23863 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -453,6 +453,14 @@ GUI_EARLY_P2_FORM2_OBJECTS := build/dc/src/core/vmu_native_discovery.o \
+ $(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1
+ $(GUI_EARLY_P2_FORM2_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
++# Japanese Second Battle, family 25. Reader and GUI both opt in.
++GUI_V8J ?= 1
++ifeq ($(GUI_V8J),1)
++GUI_V8J_OBJECTS := $(GUI_EARLY_P2_FORM2_OBJECTS) $(GUI_EXIT_RULE_OBJECTS)
++$(sort $(GUI_V8J_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_V8J=1
++build/dc/src/core/vmu_native_discovery.o: CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_V8J_ALLOWED=1
++endif
+ # Group E round 1b. Share the form-2 object set, with separate withdrawal.
+ GUI_EARLY_P2_FORM3 ?= 1
+ ifeq ($(GUI_EARLY_P2_FORM3),1)
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 3578449b..04dd9f2c 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -141,6 +141,7 @@ TOY_HEAP_CALL ?= 0
+ # form (Vigilante 8: Second Offense); stage, worker and entry.
+ TOY_EARLY_P2_FORM2 ?= 0
+ TOY_EARLY_P2_FORM3 ?= 0
++TOY_V8J ?= 0
+ # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
+ # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
+ TOY_HEAP_V201 ?= 0
+@@ -1318,6 +1319,15 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_EARLY_P2_FORM3),0)
+ $(error TOY_EARLY_P2_FORM3 must be 0 or 1)
+ endif
++ifeq ($(TOY_V8J),1)
++ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_DISC_CHECK_PASS)$(TOY_ZERO_TAIL_CACHED),111)
++$(error TOY_V8J requires the reviewed Re-Volt reader)
++endif
++FLAGS += -DKUI_NATIVE_V8J=1
++NATIVE_FLAGS += -DKUI_NATIVE_V8J=1
++else ifneq ($(TOY_V8J),0)
++$(error TOY_V8J must be 0 or 1)
++endif
+ ifeq ($(TOY_HEAP_V201),1)
+ # docs/cdda-e1-allocator-spec.md 3.7: stage, worker and entry. The record
+ # that carries the bit needs the exit-rule forms; built only on H2-A's reader.
+@@ -1614,7 +1624,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_V8J)),'TOY_V8J=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/config/distribution.json b/config/distribution.json
+index 032d650b..e103d862 100644
+--- a/config/distribution.json
++++ b/config/distribution.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "reader_inputs_sha256": "9d00ad85bdbe2394f4399e7885e62bec65d362b743672599457e7cc69f403b44",
++  "reader_inputs_sha256": "49f1041545845cdf20436f9ddf11354f320345d740e259441a2eb102af528ed6",
+   "files": {
+     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+diff --git a/include/kui/native_exit_rule_capability.h b/include/kui/native_exit_rule_capability.h
+index 0ebc64a0..6fa3a370 100644
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -21,7 +21,11 @@
+ #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+ /* docs/cdda-early-sdk-pd107-spec.md 3.5: a pd 1.07 reader also takes
+  * records of family 21 (bit 9). */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++#define KUI_NATIVE_EXIT_RULE_READER_BITS 0x23ff
++#else
+ #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3ff
++#endif
+ #else
+ #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x1ff
+ #endif
+@@ -32,7 +36,11 @@
+ /* docs/cdda-early-sdk-pd107-spec.md 3.6: rule 21 (bit 9), offered only to a
+  * module that publishes it; its records are admitted only where
+  * kui_native_pd107_allowed() below. */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x23ff
++#else
+ #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3ff
++#endif
+ #else
+ #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x1ff
+ #endif
+@@ -173,7 +181,11 @@ static inline uint32_t kui_native_exit_rules_published(const void *module,size_t
+ /* The rule bits K-UI's second pass may use for this module: the module's
+  * and K-UI's own, and none unless the module is the combined reader. */
+ static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t bytes,bool dual) {
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && (!defined(KUI_NATIVE_V8J_ALLOWED) || !KUI_NATIVE_V8J_ALLOWED)
++    return dual?kui_native_exit_rules_published(module,bytes)&(KUI_NATIVE_EXIT_RULE_KUI_BITS&~0x2000u):0u;
++#else
+     return dual?kui_native_exit_rules_published(module,bytes)&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS):0u;
++#endif
+ }
+ /* Whether K-UI may build and admit syMalloc2.01 records for this module:
+  * the combined reader only, where it publishes bit 31. */
+diff --git a/include/kui/native_v8j.h b/include/kui/native_v8j.h
+new file mode 100644
+index 00000000..96715f33
+--- /dev/null
++++ b/include/kui/native_v8j.h
+@@ -0,0 +1,16 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_V8J_H
++#define KUI_NATIVE_V8J_H
++#include <stdint.h>
++#include <stdbool.h>
++#include <string.h>
++/* Second Battle (J, T36501M). SHA-256 of the complete executable prefix.
++ * K-UI and the stage independently validate the zero tail and marker. */
++#define V8J_PROGRAM_BYTES 3425280u
++#define V8J_DIGEST {0x80,0x5f,0x04,0x3a,0xc3,0x4d,0x13,0xd8,0x97,0xf4,0x37,0x20,0xec,0x86,0x0a,0x8b, \
++                    0x43,0x21,0x01,0xc7,0xfe,0x45,0xc9,0x1d,0xaa,0xc8,0x23,0xc5,0xcb,0xb5,0xa1,0x52}
++static inline bool kui_native_v8j_owner(const uint8_t digest[32]) {
++    static const uint8_t owner[32]=V8J_DIGEST;
++    return !memcmp(digest,owner,32u);
++}
++#endif
+diff --git a/include/kui/vmu_native_exit.h b/include/kui/vmu_native_exit.h
+index 5364a84a..9fcf937c 100644
+--- a/include/kui/vmu_native_exit.h
++++ b/include/kui/vmu_native_exit.h
+@@ -68,7 +68,13 @@
+ /* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
+  * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
+ #define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++/* Early pair and two post-initialization restart entries. Bit 13. */
++#define KUI_VMU_NATIVE_EXIT_V8J 25u
++#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_V8J
++#else
+ #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PD107_PAIR
++#endif
+ #else
+ #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART
+ #endif
+@@ -145,6 +151,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
+         KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIR48)                /* 20 */
+ #if KUI_NATIVE_PD107
+         ,KUI_EXIT_SHAPE_WORD(2u,THIRD|THUNK|FOURTH,THIRD|THUNK|FOURTH,PAIR18) /* 21 */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++        ,[24]=KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIRED)
++#endif
+ #endif
+ #endif
+     };
+@@ -152,6 +161,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
+     uint32_t family=e->family-1u;
+     if(family>=sizeof(kui_vmu_native_exit_shape_words)/sizeof(kui_vmu_native_exit_shape_words[0])) return false;
+     uint32_t shape=kui_vmu_native_exit_shape_words[family];
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++    if(!shape) return false; /* 22 through 24 are not published here. */
++#endif
+     if(e->count!=(shape&7u)) return false;
+     uint32_t zero=(!e->entries[2])|((!e->exec_thunk)<<1)|((!e->entries[3])<<2);
+     if((zero&((shape>>3)&7u))!=((shape>>6)&7u)) return false;
+@@ -176,6 +188,9 @@ static inline uint32_t kui_vmu_native_exit_window(const struct kui_vmu_native_ex
+         e->family==KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL
+ #if KUI_NATIVE_EXIT_RULE_FORMS
+         || e->family==KUI_VMU_NATIVE_EXIT_EARLY_LOADER
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++        || e->family==KUI_VMU_NATIVE_EXIT_V8J
++#endif
+ #endif
+         ) && !i?8u:12u;
+ }
+diff --git a/src/apps/games_native_cache.inc b/src/apps/games_native_cache.inc
+index dfd8cbe9..ecb73b5d 100644
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -802,7 +802,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+ admit:
+     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
+     /* Cached and freshly discovered proofs have the same reader requirements. */
+-    if(!kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
++    if(
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && KUI_NATIVE_EXIT_RULES
++       /* The exact record is valid only on the proved zero-tail path. */
++       (work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J &&
++        (!zero_tail || !rows_allowed || !proof || map->boot_bytes!=3556324u)) ||
++#endif
++       !kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
+         if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
+             work->resolution.exits.family))
+             log("Native reader: exit rule family %u is not accepted",(unsigned)work->resolution.exits.family);
+diff --git a/src/core/vmu_native_discovery.c b/src/core/vmu_native_discovery.c
+index 5f6e9ffc..498a2e72 100644
+--- a/src/core/vmu_native_discovery.c
++++ b/src/core/vmu_native_discovery.c
+@@ -1,4 +1,8 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++#include "kui/native_v8j.h"
++#include "kui/vmu_native_patch.h"
++#endif
+ #include "kui/vmu_native_discovery.h"
+ #include "kui/hash.h"
+ #include "kui/native_scan_index.h"
+@@ -169,6 +173,30 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
+     *lo=begin;*hi=end;
+     return mask==(1u<<POINTERS)-1u && dec==1u && inc==1u;
+ }
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++/* One program's second P2 form has an apparent BSR to startup+0x80.
++ * The instruction is the low half of JSR's literal after RTS/NOP, in
++ * an island proved in the GUI. The stage already has the verified prefix
++ * digest. Fresh discovery has no driver digest yet. */
++static bool v8j_startup_literal(const uint8_t *p,size_t n,uint32_t base,size_t at,
++    const struct kui_vmu_native_discovery *driver) {
++    if(n!=V8J_PROGRAM_BYTES || base!=0x8c010000u || at!=0x4b564u ||
++       u16(p+0x4b54cu)!=0xd305u || u16(p+0x4b54eu)!=0x430bu ||
++       u16(p+0x4b550u)!=9u || u16(p+0x4b55eu)!=0x000bu ||
++       u16(p+0x4b560u)!=9u || u16(p+0x4b562u)!=0u ||
++       u32(p+0x4b564u)!=0x8c05b11cu) return false;
++    if(driver->image_bytes==n) return kui_native_v8j_owner(driver->image_sha256);
++#if KUI_VMU_NATIVE_PATCH_ISLANDS
++    if(!kui_vmu_native_patch_island_data(p,n,base,(uint32_t)at))return false;
++#endif
++    uint8_t digest[32];
++    hash(p,n,digest);
++    return kui_native_v8j_owner(digest);
++}
++#define V8J_DRIVER(arg) ,arg
++#else
++#define V8J_DRIVER(arg)
++#endif
+ /* No bypass of the lock normalization on the way to the borrowed heap call.
+  * The deferred layout also proves through the later Maple call. Both heads
+  * have no internal branches or literal pools. Only syntactic branches from
+@@ -178,7 +206,8 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
+ /* With the second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2)
+  * the head's length is the caller's: 86 or 130 bytes for the first form,
+  * 0x96 for the second, which passes deferred false (no frame-pool data). */
+-static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred,uint32_t bytes) {
++static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred,uint32_t bytes
++    V8J_DRIVER(const struct kui_vmu_native_discovery *driver)) {
+     uint32_t first=physical(base)+(uint32_t)head,last=first+bytes;
+ #else
+ static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred) {
+@@ -200,6 +229,10 @@ static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size
+         } else if((op&0xff00u)==0xc700u) {
+             target=((physical(base)+(uint32_t)at+4u)&~3u)+4u*(op&255u);transport=true;
+         }
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++        if(transport && head==0x4b720u && bytes==0x96u && !deferred &&
++           target==first+0x80u && v8j_startup_literal(p,n,base,at,driver)) transport=false;
++#endif
+         if(transport && target>first && target<last) {
+             if(!deferred || (op&0xff00u)==0xc700u) return false;
+             if(!(at>=pool_begin && at<pool_end) &&
+@@ -268,7 +301,7 @@ static bool startup_p2_at(const uint8_t *p,size_t n,uint32_t base,size_t s,
+        !pc_literal(p,n,base,tail_base+104u,5u,&rx) || !ram(rx) ||
+        !pc_literal(p,n,base,tail_base+106u,6u,&tx) || !ram(tx)) return false;
+ #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+-    return startup_head_no_entries(p,n,base,s,deferred,deferred?130u:86u);
++    return startup_head_no_entries(p,n,base,s,deferred,deferred?130u:86u V8J_DRIVER(driver));
+ #else
+     return startup_head_no_entries(p,n,base,s,deferred);
+ #endif
+@@ -332,7 +365,7 @@ static bool startup_p2_form2_at(const uint8_t *p,size_t n,uint32_t base,size_t s
+                    kind==FORM2_END?!index_of(value,base,n,4u,&end) || !ram(u32(p+end)):
+                    kind==FORM2_CODE?!source_code(value,base,n):!ram(value))) return false;
+     }
+-    return startup_head_no_entries(p,n,base,s,false,0x96u);
++    return startup_head_no_entries(p,n,base,s,false,0x96u V8J_DRIVER(driver));
+ }
+ #endif
+ static const uint16_t startup_p2_prologue[]={
+diff --git a/src/core/vmu_native_exit.c b/src/core/vmu_native_exit.c
+index 00de30e0..27b5af55 100644
+--- a/src/core/vmu_native_exit.c
++++ b/src/core/vmu_native_exit.c
+@@ -1,4 +1,8 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++#include "kui/native_v8j.h"
++#include "kui/hash.h"
++#endif
+ #include "kui/vmu_native_exit.h"
+ #include "kui/vmu_native_patch.h"
+ #include "kui/native_scan_index.h"
+@@ -698,6 +702,32 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
+             }
+ #endif
+         }
++#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++        /* The additional conditional boot call runs during ordinary
++         * initialization. Hook its head and the primary CRT jump only once
++         * the heap initializer returns. On re-entry the jump is reached
++         * before any clearing and the head before replacing the stack. */
++        if(bytes==V8J_PROGRAM_BYTES && load==0x8c010000u && pair==0x33e94u &&
++           !prologues && !loaders && !used && extra_count<=4u &&
++           (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_V8J))) {
++            struct kui_sha256 h;
++            uint8_t digest[32];
++            kui_sha256_init(&h);kui_sha256_update(&h,image,bytes);kui_sha256_digest(&h,digest);
++            if(!kui_native_v8j_owner(digest) ||
++               u32(p+0x7f528u)!=0x8c008300u || u16(p+0x7f4e6u)!=0x470bu ||
++               u32(p+0x4acd0u)!=0x8c08f4c0u || u32(p+0x4ad88u)!=0x8c08f4c0u ||
++               u32(p+0x2cu)!=0x8c05acd8u || u32(p+0x4ace0u)!=0x8c05ace4u) return false;
++            struct kui_vmu_native_patch_window windows[8]={
++                {0x8c043e94u,8u},{0x8c043e9cu,12u},{0x8c08f4c0u,12u},{0x8c05acd8u,12u}};
++            for(size_t i=0;i<extra_count;i++)windows[4u+i]=additional[i];
++            if(!kui_vmu_native_patch_no_interiors(image,bytes,load,windows,4u+extra_count))return false;
++            *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
++                .family=KUI_VMU_NATIVE_EXIT_V8J,.load=load,.image_bytes=(uint32_t)bytes,.count=4u,
++                .entries={windows[0].begin,windows[1].begin,windows[2].begin,windows[3].begin},
++                .bios_vector_literal=load+(uint32_t)pair+0x1cu,.cleanup=cleanup};
++            return true;
++        }
++#endif
+         /* A corrupted bootstrap literal/thunk must not erase evidence of a
+          * loader and downgrade the image to the pair-only capability. */
+         size_t firmware_entry=SIZE_MAX;
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 3dc54e41..2f6d88e5 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++#include "kui/native_v8j.h"
++#endif
+ #include "kui/vmu_native_heap.h"
+ #include "kui/native_scan_index.h"
+ #include <string.h>
+@@ -1381,6 +1384,12 @@ static const struct start_row start_rows[]={
+     /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4): K-UI's
+      * record builder only. The two Star Wars Demolition rows are syMalloc
+      * 2.01's (family 5). */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++    /* Vigilante 8: Second Battle (Japan). Same closed-form DIRECT32
++     * startup as US and PAL, with its own P2 and restart evidence. */
++    {V8J_PROGRAM_BYTES,V8J_DIGEST,
++     UINT32_C(0x8c05b788),UINT32_C(0x8c05b78a),UINT32_C(0x8c354400),UINT32_C(0x00ca7c00),3556324u},
++#endif
+     /* Vigilante 8: Second Offense (PAL, T13002D) */
+     {3400128u,{0x68,0x80,0x6c,0x19,0x08,0x4e,0x33,0xa9,0x22,0x83,0x59,0x45,0x4d,0xbc,0x23,0x02,
+                0xbc,0x3e,0x08,0x14,0x5b,0x98,0xc4,0x32,0x4d,0x29,0x93,0x52,0x39,0x49,0x8a,0x73},
+diff --git a/src/core/vmu_native_resolution_cache.c b/src/core/vmu_native_resolution_cache.c
+index 57324aeb..62ed94f4 100644
+--- a/src/core/vmu_native_resolution_cache.c
++++ b/src/core/vmu_native_resolution_cache.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++#include "kui/native_v8j.h"
++#endif
+ #include "kui/vmu_native_resolution_cache.h"
+ #include "kui/hash.h"
+ #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
+@@ -251,6 +254,19 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
+         r->exits.load==d->load_address && r->exits.image_bytes==d->image_bytes &&
+         r->exits.count<=KUI_VMU_NATIVE_EXIT_ENTRIES;
+ }
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++/* Family 25 authorizes two specific post-init entries. Tie every role in
++ * both directions to the reviewed LE record, including on repeat launches.
++ * A fresh wire checksum alone cannot substitute a different restart head. */
++static bool v8j_bound(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
++    static const uint8_t record[32]={
++        0xcc,0x76,0x42,0xc2,0x3d,0xd0,0x97,0x6a,0x6f,0x38,0xe8,0x83,0x88,0x3a,0x28,0x16,
++        0xda,0x18,0x72,0x89,0xfa,0x51,0x8c,0x63,0x93,0x95,0x46,0x04,0xf4,0x6d,0x47,0x4d};
++    if(r->exits.family!=KUI_VMU_NATIVE_EXIT_V8J && !kui_native_v8j_owner(r->driver.image_sha256))
++        return true;
++    return !memcmp(digest,record,32u);
++}
++#endif
+ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r,uint8_t digest[32]) {
+     if(n!=KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES || !object(wire,n)) return false;
+     const uint8_t *p=wire;
+@@ -270,6 +286,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
+     if(codec(&c,r)!=CACHE_PAYLOAD_END || !schema(r) || get32(p+20u)!=kind(r) ||
+        get32(p+24u)!=r->driver.image_bytes ||
+        get32(p+28u)!=r->driver.load_address || memcmp(p+32u,r->driver.image_sha256,32u)) return false;
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++    if(!v8j_bound(r,digest)) return false;
++#endif
+     return true;
+ }
+ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resolution *r,void *wire,size_t n) {
+@@ -283,7 +302,11 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
+     memcpy(result+32u,r->driver.image_sha256,32u);
+     struct cursor c={.out=result,.at=CACHE_HEADER_BYTES};
+     if(codec(&c,&copy)!=CACHE_PAYLOAD_END) return false;
+-    hash(result,CACHE_DIGEST_OFFSET,result+CACHE_DIGEST_OFFSET);memcpy(wire,result,sizeof(result));return true;
++    hash(result,CACHE_DIGEST_OFFSET,result+CACHE_DIGEST_OFFSET);
++#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
++    if(!v8j_bound(r,result+CACHE_DIGEST_OFFSET)) return false;
++#endif
++    memcpy(wire,result,sizeof(result));return true;
+ }
+ bool kui_vmu_native_resolution_cache_record_digest(const void *wire,size_t n,uint8_t digest[32]) {
+     if(!object(digest,32u) || overlap(wire,n,digest,32u)) return false;

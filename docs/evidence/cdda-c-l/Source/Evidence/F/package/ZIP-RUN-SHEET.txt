@@ -1,0 +1,45 @@
+K-UI 3.0 RC1  |  Native CD music F | Vanishing Point
+GUI 0ccfad3329b7   Reader 0ccfad3329b7
+GUI CRC32 8069D139    Reader CRC32 E87B4DDF
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+F1  Vanishing Point, US            T-8110N    V1.001   417459B1
+    Check the opening, pad response and music, then enter a race.
+    Restart once. If the reader stops before the menu, photograph
+    the page and skip the other region for now.
+F2  Vanishing Point, Europe        T-8110D-50 V1.002   B0499FC2
+    Check the same startup and one race. Change track or restart.
+
+CONTROLS
+K1  Frogger 2, US                  T40604N    V1.001   BF235618
+    Start a level and listen for music while using the pad.
+K2  Star Wars Demolition, US       T23003N    V1.001   9252350F
+    Enter a match and check pad response through the transition.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+F1       |            |       |            |              |
+F2       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build 0ccfad3329b7   Payload CRC32 E87B4DDF
+Report ID  1D6FCF703590AF56977C308553A983DB

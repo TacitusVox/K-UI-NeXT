@@ -1,0 +1,42 @@
+K-UI 3.0 RC1  |  Native CD music G | Burrrn
+GUI b3ece7eaa825   Reader b3ece7eaa825
+GUI CRC32 6494F4CD    Reader CRC32 AC340624
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+G1  Cool Boarders Burrrn!, Japan   T36901M    V1.002   9807B549
+    Start a run. Use the game’s own retry, then return to the menu and
+    start a second run without powering off. Note where music or input
+    changes. If the opening fails, record the last screen.
+
+CONTROLS
+K1  Rippin’ Riders, US             MK-51010   V1.001   21E782DA
+    Start a run, retry and return to the menu. Check pad and music.
+K2  Re-Volt, US                    T-8109N    V1.010   070F7850
+    Start one race. Check steering and music. The existing lag is logged.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+G1       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build b3ece7eaa825   Payload CRC32 AC340624
+Report ID  3BD31E671EF875A2935F2D4DBA264E77

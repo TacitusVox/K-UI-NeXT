@@ -1,0 +1,42 @@
+K-UI 3.0 RC1  |  Native CD music H | Vigilante
+GUI c4035efd4aab   Reader b945d92b2d6a
+GUI CRC32 8C03C35F    Reader CRC32 6485DBA2
+
+EVERY RUN
+Cold CD boot. Pad in port A. Background loading On - New (X).
+CD music On. Use virtual VMU Off. Same card, cache left in place.
+One launch per available disc. Skip missing releases. No timing retest.
+
+    TITLE                         PRODUCT    VERSION  BOOTCRC
+H1  Vigilante 8 Second Battle, JP  T36501M    V1.002   6F076661
+    Enter a match, check pad and music, then quit to the title screen
+    using the game menu. Start a second match in the same session.
+    Record any unexpected reboot or stop before the report chord.
+
+CONTROLS
+K1  V8 Second Offense, US          T13002N    V1.000   4553A3B1
+    Check a match and return to the title screen with the game menu.
+K2  V8 Second Offense, Europe      T13002D    V1.000   8B124A00
+    Check menu response and music in a match. One region suffices.
+
+END EACH RUN
+While music plays, hold both triggers and A+B+X+Y together for about
+three seconds. Look for REPORT SAVED TO SD, then press Start. Note
+whether you return to K-UI, the Dreamcast menu or somewhere else.
+If a stop page appears, photograph it before powering off. For a hang,
+note the last screen. For a failed report save, photograph both pages.
+If a control regresses, save the report and stop this sheet.
+
+SEND ONCE PER BUILD
+Save KUI/SURVEY/STREAM.TXT unchanged and KUI/apps/games/launch-timing.txt
+if available. Include the run labels, actual releases and notes below.
+No repeat runs needed. Mark an untested item with a dash.
+
+    Boot | Pad or lag | Music | Transition | Report saved | Exit
+H1       |            |       |            |              |
+K1       |            |       |            |              |
+K2       |            |       |            |              |
+
+Expected reader  KUI/apps/games/retail-native-cdda.kui
+Build b945d92b2d6a   Payload CRC32 6485DBA2
+Report ID  DF21F3BFF846E9775A1ED5273064AE4D

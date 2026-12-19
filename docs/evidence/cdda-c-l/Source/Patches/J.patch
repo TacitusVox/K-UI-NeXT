@@ -1,0 +1,670 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 27f05ad1..4f8519eb 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -459,6 +459,16 @@ ifeq ($(GUI_EARLY_P2_FORM3),1)
+ $(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM3=1
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM3_ALLOWED=1
+ endif
++# Three exact pd 1.09 programs. Requires the combined reader's separate
++# extension record. GUI_AIRFORCE=0 drops discovery and replay together.
++GUI_AIRFORCE ?= 1
++ifeq ($(GUI_AIRFORCE),1)
++GUI_AIRFORCE_OBJECTS := build/dc/src/core/vmu_native_layout.o build/dc/src/core/vmu_native_heap.o \
++    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
++$(GUI_AIRFORCE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_AIRFORCE=1
++$(GUI_AIRFORCE_OBJECTS): Makefile.dc
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_AIRFORCE_ALLOWED=1
++endif
+ # The late programs (docs/cdda-f1-later-round-3-spec.md 3.2, 3.3): K-UI's
+ # late table, their start rows and its launch check; admitted only for a
+ # reader that publishes bit 25. K-UI withdraws them by
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 3578449b..ddd4f956 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -141,6 +141,7 @@ TOY_HEAP_CALL ?= 0
+ # form (Vigilante 8: Second Offense); stage, worker and entry.
+ TOY_EARLY_P2_FORM2 ?= 0
+ TOY_EARLY_P2_FORM3 ?= 0
++TOY_AIRFORCE ?= 0
+ # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
+ # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
+ TOY_HEAP_V201 ?= 0
+@@ -1468,6 +1469,16 @@ NATIVE_FLAGS += -DKUI_NATIVE_CACHED_ROUTE_BIND=1
+ else ifneq ($(TOY_ROUTE_BIND_CACHED),0)
+ $(error TOY_ROUTE_BIND_CACHED must be 0 or 1)
+ endif
++# Paired pd 1.09 computed-layout reader, separate from the restart and GD sound experiments.
++ifeq ($(TOY_AIRFORCE),1)
++ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_EARLY_SDK)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),111100)
++$(error TOY_AIRFORCE requires the Group E round 1b reader)
++endif
++FLAGS += -DKUI_NATIVE_AIRFORCE=1
++NATIVE_FLAGS += -DKUI_NATIVE_AIRFORCE=1
++else ifneq ($(TOY_AIRFORCE),0)
++$(error TOY_AIRFORCE must be 0 or 1)
++endif
+ ifeq ($(TOY_HEAP_DIRECT),1)
+ # docs/cdda-f1-later-round-2b-spec.md 3.4 to 3.7: the stage proves the direct
+ # rows (0x5D) and Cool Boarders Burrrn's call row with DIRECT32's six
+@@ -1614,7 +1625,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM3)),'TOY_EARLY_P2_FORM3=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_AIRFORCE)),'TOY_AIRFORCE=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_GD_SOUND_READ)),'TOY_GD_SOUND_READ=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/config/distribution.json b/config/distribution.json
+index 032d650b..463dc358 100644
+--- a/config/distribution.json
++++ b/config/distribution.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "reader_inputs_sha256": "9d00ad85bdbe2394f4399e7885e62bec65d362b743672599457e7cc69f403b44",
++  "reader_inputs_sha256": "eb162ae4c29a89ef6a08ac68a2f7faa9de7078ab86b9905aaa336a01d8a81ac0",
+   "files": {
+     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
+     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
+diff --git a/include/kui/native_airforce.h b/include/kui/native_airforce.h
+new file mode 100644
+index 00000000..53cf18c6
+--- /dev/null
++++ b/include/kui/native_airforce.h
+@@ -0,0 +1,60 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_AIRFORCE_H
++#define KUI_NATIVE_AIRFORCE_H
++#include "kui/vmu_native_layout.h"
++#include <string.h>
++
++/* These are the only computed buffer pairs. The three source identities
++ * also have F1 rows. Each record digest covers bytes [0,992) of the one
++ * canonical resolution, including its driver, four roots, pool and exits. */
++struct kui_native_airforce {
++    uint32_t bytes,call,cell,arena;
++    uint8_t image[32],record[32];
++};
++static inline const struct kui_native_airforce *kui_native_airforce_row(
++    const struct kui_vmu_native_discovery *d) {
++    static const struct kui_native_airforce rows[]={
++        /* 032-T9502M-AIRFORCE-DELTA */
++        {1641376u,0x8c01ff70u,0x8c0c5320u,0x8c250180u,
++          {0x52,0x3d,0x8f,0xd7,0xef,0x31,0xee,0xa7,0x0e,0x3e,0x97,0x8c,0x93,0xa4,0x05,0x9a,
++           0x54,0x28,0xc7,0x55,0xd9,0x42,0x7f,0x93,0x56,0x79,0x80,0x7a,0xa0,0x3b,0x05,0xda},
++          {0xbe,0xa6,0x2d,0x74,0x5b,0xb5,0x9a,0x1a,0x1b,0x22,0x7b,0x40,0x76,0xaa,0xf6,0xbd,
++           0x75,0xe9,0x27,0xc9,0x95,0x10,0x5c,0xcf,0x15,0x61,0x86,0xcb,0x05,0xc7,0x4a,0xe3}},
++        /* 033-T9501N-AIRFORCE-DELTA */
++        {1639040u,0x8c01ff24u,0x8c0c4a90u,0x8c24f860u,
++          {0xed,0xfd,0x6a,0x06,0x91,0x57,0xe5,0x7a,0x71,0x96,0x6d,0xa0,0x14,0xe6,0xd2,0x74,
++           0x92,0x57,0xa2,0x6d,0x16,0x05,0x80,0xd3,0xd1,0x77,0x73,0xaa,0x5a,0xcb,0xdd,0x74},
++          {0xd0,0x8f,0x64,0xbb,0x94,0xb4,0xf8,0xcd,0xb1,0x84,0xee,0xaf,0xe2,0xf8,0x2d,0xfd,
++           0xcd,0xc7,0xfb,0x42,0x58,0x5a,0x67,0x3c,0x3d,0x48,0xb1,0xe5,0xec,0x9b,0xbe,0xbb}},
++        /* 220-T9501N-50-DEADLY-SKIES */
++        {1864896u,0x8c01ff2cu,0x8c0c8470u,0x8c27af20u,
++          {0xd6,0x20,0x70,0x8a,0x91,0x1c,0x5a,0xbf,0x47,0x0f,0xeb,0xfc,0x19,0x92,0xef,0xe6,
++           0xce,0xc5,0x6e,0xb4,0xeb,0x45,0xb3,0xd9,0x5b,0x8e,0x17,0x6d,0x12,0xa8,0x2c,0xbc},
++          {0x3d,0x72,0xf1,0x26,0x62,0xa2,0xaa,0x00,0xa9,0xd1,0x66,0xf5,0x04,0x2d,0x07,0xdb,
++           0x3e,0xca,0x1e,0x2c,0xaa,0x60,0x89,0xfd,0x16,0x05,0xb9,0xbc,0x0a,0xe4,0x2e,0xa1}},
++    };
++    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
++        if(rows[i].bytes==d->image_bytes && !memcmp(rows[i].image,d->image_sha256,32u))return rows+i;
++    return NULL;
++}
++static inline bool kui_native_airforce_pair(const struct kui_vmu_native_layout *l,
++    const struct kui_vmu_native_discovery *d) {
++    const struct kui_native_airforce *r=kui_native_airforce_row(d);
++    return r && d->family==KUI_VMU_NATIVE_FAMILY_PD109_V1 && d->load_address==0x8c010000u &&
++        l->version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION &&
++        l->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 && l->inputs==1u && !l->gun_flag &&
++        l->initializer==d->initializer && l->initializer_call==r->call &&
++        l->index_array==r->call+0xa8u && l->input_array==r->cell &&
++        !(r->arena&31u) && r->arena>=d->load_address+r->bytes && r->arena<=0x8d000000u-0x292f0u &&
++        l->input_values[0]==r->arena+0x112b0u && l->indices[0]==r->arena+0x1d2d0u;
++}
++/* Retain the exact original P1 values, even when an alias would point to
++ * the same RAM. Reused in the cold bind and the cached live checks. */
++static inline void kui_native_airforce_inputs(const struct kui_vmu_native_layout *l,
++    uint32_t address[4],uint32_t expected[4]) {
++    address[0]=l->input_array;expected[0]=l->input_values[0]-0x112b0u;
++    address[1]=l->index_array;expected[1]=l->input_array;
++    address[2]=l->index_array+0x34u;expected[2]=0x1d2d0u;
++    address[3]=l->index_array+0x38u;expected[3]=0x112b0u;
++}
++#endif
+diff --git a/include/kui/native_extension_capability.h b/include/kui/native_extension_capability.h
+new file mode 100644
+index 00000000..5ebd3705
+--- /dev/null
++++ b/include/kui/native_extension_capability.h
+@@ -0,0 +1,26 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_EXTENSION_CAPABILITY_H
++#define KUI_NATIVE_EXTENSION_CAPABILITY_H
++
++/* An independent optional word in the combined reader's .entry padding.
++ * KUIXRL01 at +0x150 keeps its established bits and version. */
++#define KUI_NATIVE_EXTENSION_OFFSET 0x0f0
++#define KUI_NATIVE_EXTENSION_MAGIC "KUIXRL02"
++#define KUI_NATIVE_EXTENSION_VERSION 1
++#define KUI_NATIVE_AIRFORCE_BIT 0x00000001
++
++#ifndef __ASSEMBLER__
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <string.h>
++static inline uint32_t kui_native_extensions_published(const void *module,size_t bytes,bool dual) {
++    static const uint8_t head[12]={ 'K','U','I','X','R','L','0','2',
++        KUI_NATIVE_EXTENSION_VERSION,0,0,0 };
++    if(!dual || !module || bytes<KUI_NATIVE_EXTENSION_OFFSET+16u ||
++       memcmp((const uint8_t *)module+KUI_NATIVE_EXTENSION_OFFSET,head,sizeof(head)))return 0u;
++    const uint8_t *p=(const uint8_t *)module+KUI_NATIVE_EXTENSION_OFFSET+12u;
++    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
++}
++#endif
++#endif
+diff --git a/include/kui/native_sdk_proof_capability.h b/include/kui/native_sdk_proof_capability.h
+index 62690121..3236de28 100644
+--- a/include/kui/native_sdk_proof_capability.h
++++ b/include/kui/native_sdk_proof_capability.h
+@@ -10,6 +10,12 @@
+ #define KUI_NATIVE_SDK_PROOF_EXTENDED 1
+ 
+ #ifndef __ASSEMBLER__
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_extension_capability.h"
++#ifndef KUI_NATIVE_AIRFORCE_ALLOWED
++#define KUI_NATIVE_AIRFORCE_ALLOWED 0
++#endif
++#endif
+ #include "kui/native_heap_capability.h"
+ #include "kui/native_exit_rule_capability.h"
+ #include "kui/vmu_native_resolution_cache.h"
+@@ -60,6 +66,16 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t
+     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-8u &&
+        (!dual || !KUI_NATIVE_EARLY_P2_FORM3_ALLOWED ||
+         !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_EARLY_P2_FORM3_BIT))) return false;
++#endif
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    /* A computed pd 1.09 record requires both the ordinary controller
++     * and start-row permissions and its own independent capability. */
++    if(r->layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION &&
++       (!KUI_NATIVE_AIRFORCE_ALLOWED || !KUI_NATIVE_START_ROWS || !KUI_NATIVE_DATA_WORD_PROOF ||
++        r->driver.family!=KUI_VMU_NATIVE_FAMILY_PD109_V1 ||
++        !kui_native_exit_rules_allowed(module,bytes,dual) ||
++        !kui_native_early_sdk_allowed(module,bytes,dual) ||
++        !(kui_native_extensions_published(module,bytes,dual)&KUI_NATIVE_AIRFORCE_BIT)))return false;
+ #endif
+     if(!kui_vmu_native_extended_sdk_proof(r))return true;
+     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
+diff --git a/include/kui/vmu_native_layout.h b/include/kui/vmu_native_layout.h
+index 876cbcaf..8b98806c 100644
+--- a/include/kui/vmu_native_layout.h
++++ b/include/kui/vmu_native_layout.h
+@@ -4,10 +4,17 @@
+ #include "kui/vmu_native_runtime.h"
+ #define KUI_VMU_NATIVE_LAYOUT_VERSION 1u
+ #define KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION 2u
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++/* Version 3 is a pd 1.09 uniform pair outside the executable. input_array
++ * is the in-file arena pointer cell and index_array the literal naming the
++ * cell, followed at +0x34/+0x38 by the TX/RX offsets. The two raw bases
++ * and the 48 slots retain their ordinary meanings. */
++#define KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION 3u
++#endif
+ #define KUI_VMU_NATIVE_LAYOUT_INPUTS 24u
+ /* Immutable provenance for the reviewed SDK initializers. Explicit mode's
+  * raw pointer array and indices are both in the preloaded executable.
+- * Uniform mode has inputs==1: input_array/index_array name the immutable
++ * Uniform versions 1 and 2 have inputs==1: input_array/index_array name the immutable
+  * RX/TX literal slots, and input_values[0]/indices[0] hold their raw bases.
+  * Binding checks their exact admitted values, reproduces the initializer's
+  * align/P2/two-bank assignment and validates every live manager entry.
+diff --git a/src/apps/games_native_cache.inc b/src/apps/games_native_cache.inc
+index dfd8cbe9..4668bf46 100644
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -802,6 +802,15 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+ admit:
+     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
+     /* Cached and freshly discovered proofs have the same reader requirements. */
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    /* This exact typed variant is always an F1 row, never a VMU mapping. */
++    if(work->resolution.layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION &&
++       (!rows_allowed || !proof || !early_sdk || allow_persistent_cache ||
++        !kui_vmu_native_heap_start_row_image(work->resolution.driver.image_sha256,map->boot_bytes))) {
++        result=NATIVE_CACHE_UNSUPPORTED;
++        goto finished;
++    }
++#endif
+     if(!kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
+         if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
+             work->resolution.exits.family))
+@@ -1000,7 +1009,13 @@ admit:
+         const bool record107=false,wrapper=false;
+ #endif
+         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++           /* These three rows use the existing whole-image row key. */
++           !(controller && ((start_row && work->resolution.layout.version!=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) ||
++                            allocator || layout_rule)) &&
++#else
+            !(controller && (start_row || allocator || layout_rule)) &&
++#endif
+            !(record107 && (start_row || allocator || layout_rule || controller || wrapper))
+ #if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+            && (!tail_row || start_row)
+diff --git a/src/apps/games_native_cache_hint.inc b/src/apps/games_native_cache_hint.inc
+index c2b5ca3b..25a578ec 100644
+--- a/src/apps/games_native_cache_hint.inc
++++ b/src/apps/games_native_cache_hint.inc
+@@ -20,6 +20,10 @@ static bool native_cache_hint_name(const char *name) {
+ }
+ static bool native_cache_hint_admitted(const struct kui_retail_manifest *map,bool dual,
+     const struct kui_runtime_image *package,const struct kui_vmu_native_resolution *r) {
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    /* Computed rings are never admitted through an ordinary stored VMU hint. */
++    if(r->layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION)return false;
++#endif
+     const bool arena=r->heap.family==KUI_VMU_NATIVE_HEAP_ARENA;
+     /* A record may describe a proved live prefix of a larger source file.
+      * This is candidate selection only: the stage independently proves the
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 3dc54e41..cd83f4f7 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1345,6 +1345,20 @@ struct start_row {
+ #define START_ROW_WHOLE(n)
+ #endif
+ static const struct start_row start_rows[]={
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    /* 032-T9502M-AIRFORCE-DELTA */
++    {1641376u,{0x52,0x3d,0x8f,0xd7,0xef,0x31,0xee,0xa7,0x0e,0x3e,0x97,0x8c,0x93,0xa4,0x05,0x9a,
++               0x54,0x28,0xc7,0x55,0xd9,0x42,0x7f,0x93,0x56,0x79,0x80,0x7a,0xa0,0x3b,0x05,0xda},
++     0x8c01ff42u,0x8c01ff4eu,0x8c988a00u,0x00677600u START_ROW_WHOLE(0u)},
++    /* 033-T9501N-AIRFORCE-DELTA */
++    {1639040u,{0xed,0xfd,0x6a,0x06,0x91,0x57,0xe5,0x7a,0x71,0x96,0x6d,0xa0,0x14,0xe6,0xd2,0x74,
++               0x92,0x57,0xa2,0x6d,0x16,0x05,0x80,0xd3,0xd1,0x77,0x73,0xaa,0x5a,0xcb,0xdd,0x74},
++     0x8c01fef6u,0x8c01ff02u,0x8c986f00u,0x00679100u START_ROW_WHOLE(0u)},
++    /* 220-T9501N-50-DEADLY-SKIES */
++    {1864896u,{0xd6,0x20,0x70,0x8a,0x91,0x1c,0x5a,0xbf,0x47,0x0f,0xeb,0xfc,0x19,0x92,0xef,0xe6,
++               0xce,0xc5,0x6e,0xb4,0xeb,0x45,0xb3,0xd9,0x5b,0x8e,0x17,0x6d,0x12,0xa8,0x2c,0xbc},
++     0x8c01fefeu,0x8c01ff0au,0x8c9b4fa0u,0x0064b060u START_ROW_WHOLE(0u)},
++#endif
+     /* Hydro Thunder (PAL, T-9702D-50) */
+     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
+                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
+diff --git a/src/core/vmu_native_layout.c b/src/core/vmu_native_layout.c
+index 8ed8b2f9..e298ae90 100644
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_airforce.h"
++#endif
+ #include "kui/vmu_native_layout.h"
+ #include "kui/native_scan_index.h"
+ #include <string.h>
+@@ -840,6 +843,39 @@ static bool pd109_entry(const uint8_t *p,size_t n,uint32_t base,const struct kui
+         word_literal(p,n,base,c+126u,0u,0xfbcu) && word_literal(p,n,base,c+140u,0u,0x10a0u) &&
+         word_literal(p,n,base,c+146u,0u,0xfc4u);
+ }
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++/* Compute the retained R12 root only after a unique pd 1.09 API/wrapper
++ * and no ordinary literal pair. The F1 caller loads R12 with the arena
++ * pointer cell and clears 0x292f0 bytes there. The API caller dereferences
++ * R12 twice, adds the RX and TX displacements, and calls in mode zero.
++ * All three programs share these PC-relative encodings and one full SHA
++ * per row, including the code between the clear and the two additions. */
++static bool pd109_computed(const uint8_t *p,size_t n,const struct kui_vmu_native_discovery *d,
++    uint32_t api,struct kui_vmu_native_layout *l,uint32_t *rx,uint32_t *tx) {
++    const struct kui_native_airforce *row=kui_native_airforce_row(d);
++    const uint32_t base=d->load_address;
++    size_t start,cell;
++    static const struct witness root[]={
++        {0,0xd649},{2,0xe500},{4,0xdc47},{6,0x4d0b},{8,0x64c2},
++        {78,0xd33f},{90,0x430b},{92,0x7420},
++        {110,0x65c2},{112,0xd23a},{114,0x66c2},{116,0xd338},{118,0x352c},
++        {120,0xd139},{122,0x363c},{124,0x410b},{126,0xe400}
++    };
++    if(!row || n!=row->bytes || base!=0x8c010000u ||
++       !at(row->call-124u,base,n,128u,&start) || !WORDS(p,n,start,root) ||
++       !exact_literal(p,n,base,start,6u,0x292f0u) ||
++       !exact_literal(p,n,base,start+4u,12u,row->cell) ||
++       !at(row->cell,base,n,4u,&cell) || u32(p+cell)!=row->arena ||
++       !ram(row->arena,0x292f0u,32u) || row->arena<base+n ||
++       !exact_literal(p,n,base,start+112u,2u,0x112b0u) ||
++       !exact_literal(p,n,base,start+116u,3u,0x1d2d0u) ||
++       !exact_literal(p,n,base,start+120u,1u,api))return false;
++    l->initializer_call=row->call;
++    l->input_array=row->cell;l->index_array=row->call+0xa8u;
++    *rx=row->arena+0x112b0u;*tx=row->arena+0x1d2d0u;
++    return true;
++}
++#endif
+ static bool pd109_from_bound(const void *image,size_t n,
+     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
+     const uint8_t *p=image;uint32_t base=d->load_address;
+@@ -894,6 +930,10 @@ static bool pd109_from_bound(const void *image,size_t n,
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    const bool computed=!found && pd109_computed(p,n,d,base+(uint32_t)api_site,&r,&rx,&tx);
++    if(computed)found=1u;
++#endif
+     if(found!=1u || !ram(rx,0xc020u,4u) || !ram(tx,0x6020u,4u)) return false;
+     r.version=1u;r.bytes=sizeof(r);r.initializer=d->initializer;r.initializer_wrapper=base+(uint32_t)wrapper;
+     r.rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;r.inputs=1u;r.input_values[0]=rx;r.indices[0]=tx;
+@@ -904,6 +944,12 @@ static bool pd109_from_bound(const void *image,size_t n,
+     bool infile;
+     if(!source_buffers(p,n,d,&r,&infile)) return false;
+     r.version=infile?KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION:KUI_VMU_NATIVE_LAYOUT_VERSION;
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    if(computed) {
++        r.version=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION;
++        if(infile || !kui_native_airforce_pair(&r,d))return false;
++    }
++#endif
+     *out=r;return true;
+ }
+ #endif
+@@ -1241,6 +1287,24 @@ static bool bind_failure(struct kui_vmu_native_layout_diagnostic *diag,uint32_t
+     if(diag) *diag=(struct kui_vmu_native_layout_diagnostic){code,address,value,expected};
+     return false;
+ }
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++/* Repeat the same four reads after checking the manager and all 48 slots.
++ * The first pass admits only exact matches, so no mutable snapshot is needed. */
++static bool computed_inputs(const struct kui_vmu_native_layout *l,kui_vmu_native_runtime_read read,
++    void *context,struct kui_vmu_native_layout_diagnostic *diag,bool recheck) {
++    uint32_t address[4],expected[4];
++    kui_native_airforce_inputs(l,address,expected);
++    for(unsigned i=0;i<4u;i++) {
++        uint32_t value=0u;
++        bool ok=read(context,address[i],4u,&value);
++        if(!ok || value!=expected[i])
++            return bind_failure(diag,recheck?KUI_VMU_LAYOUT_BIND_INPUT_CHANGED:
++                ok?KUI_VMU_LAYOUT_BIND_INPUT_VALUE:KUI_VMU_LAYOUT_BIND_INPUT_READ,
++                address[i],value,expected[i]);
++    }
++    return true;
++}
++#endif
+ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,const struct kui_vmu_native_discovery *d,
+     kui_vmu_native_runtime_read read,void *context,struct kui_vmu_native_runtime_config *out,
+     struct kui_vmu_native_layout_diagnostic *diag) {
+@@ -1251,7 +1315,14 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
+ #define SPAN(address,bytes,align) do {if(!ram((address),(bytes),(align))) \
+     return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SPAN,(address),(bytes),(align));} while(0)
+     bool infile=l->version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION;
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    const bool computed=l->version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION && kui_native_airforce_pair(l,d);
++    const uint32_t uniform_span=computed?0x3cu:4u;
++    if(l->version!=KUI_VMU_NATIVE_LAYOUT_VERSION && !infile && !computed)
++#else
++#define uniform_span 4u
+     if(l->version!=KUI_VMU_NATIVE_LAYOUT_VERSION && !infile)
++#endif
+         return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SCHEMA,(uint32_t)(uintptr_t)&l->version,l->version,KUI_VMU_NATIVE_LAYOUT_VERSION);
+     SCHEMA(l->bytes,sizeof(*l));SCHEMA(d->version,1u);SCHEMA(d->bytes,sizeof(*d));
+     if(!kui_vmu_native_family_valid(d->family)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SCHEMA,
+@@ -1277,7 +1348,7 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
+ #else
+ #define RAW_ALIGNMENT 4u
+ #endif
+-    if(uniform) {SPAN(l->index_array,4u,4u);SPAN(l->input_values[0],0xc020u,RAW_ALIGNMENT);
++    if(uniform) {SPAN(l->index_array,uniform_span,4u);SPAN(l->input_values[0],0xc020u,RAW_ALIGNMENT);
+         SPAN(l->indices[0],0x6020u,RAW_ALIGNMENT);}
+ #undef RAW_ALIGNMENT
+     /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09 has no light-gun flag. */
+@@ -1329,25 +1400,34 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
+            (rx_inside && !infile))
+             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_BUFFER_CONFLICT,l->rx_base,d->load_address,d->image_bytes);
+         any_inside|=rx_inside;
+-        if(overlaps(l->rx_base,0xc000u,l->input_array,4u) || overlaps(l->rx_base,0xc000u,l->index_array,4u))
++        if(overlaps(l->rx_base,0xc000u,l->input_array,4u) || overlaps(l->rx_base,0xc000u,l->index_array,uniform_span))
+             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_BUFFER_CONFLICT,l->rx_base,l->input_array,4u);
+         uint32_t offset=phys(l->index_array)-phys(d->load_address);
+-        if(phys(l->index_array)<phys(d->load_address) || offset>d->image_bytes || d->image_bytes-offset<4u)
++        if(phys(l->index_array)<phys(d->load_address) || offset>d->image_bytes || d->image_bytes-offset<uniform_span)
+             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_ARRAY_LOCATION,l->index_array,offset,d->image_bytes);
+         for(unsigned j=0;j<sizeof(blocked)/sizeof(blocked[0]);j++) {
+-            if(j!=BLOCK_IMAGE && overlaps(l->index_array,4u,blocked[j][0],blocked[j][1]))
++            if(j!=BLOCK_IMAGE && overlaps(l->index_array,uniform_span,blocked[j][0],blocked[j][1]))
+                 return bind_failure(diag,KUI_VMU_LAYOUT_BIND_ARRAY_CONFLICT,l->index_array,blocked[j][0],blocked[j][1]);
+             if(!(j==BLOCK_IMAGE && infile && rx_inside) && overlaps(l->rx_base,0xc000u,blocked[j][0],blocked[j][1]))
+                 return bind_failure(diag,KUI_VMU_LAYOUT_BIND_BUFFER_CONFLICT,l->rx_base,blocked[j][0],blocked[j][1]);
+         }
+-        if(!read(context,l->input_array,4u,&raw[0]))
+-            return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_READ,l->input_array,0u,l->input_values[0]);
+-        if(raw[0]!=l->input_values[0])
+-            return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_VALUE,l->input_array,raw[0],l->input_values[0]);
+-        if(!read(context,l->index_array,4u,&raw[1]))
+-            return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_READ,l->index_array,0u,l->indices[0]);
+-        if(raw[1]!=l->indices[0])
+-            return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_VALUE,l->index_array,raw[1],l->indices[0]);
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++        if(computed) {
++            if(!computed_inputs(l,read,context,diag,false))return false;
++        } else
++#else
++#undef uniform_span
++#endif
++        {
++            if(!read(context,l->input_array,4u,&raw[0]))
++                return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_READ,l->input_array,0u,l->input_values[0]);
++            if(raw[0]!=l->input_values[0])
++                return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_VALUE,l->input_array,raw[0],l->input_values[0]);
++            if(!read(context,l->index_array,4u,&raw[1]))
++                return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_READ,l->index_array,0u,l->indices[0]);
++            if(raw[1]!=l->indices[0])
++                return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_VALUE,l->index_array,raw[1],l->indices[0]);
++        }
+         for(unsigned i=0;i<48u;i++) c.rx_slots[i]=l->rx_base+1024u*i;
+     } else for(unsigned i=0;i<l->inputs;i++) {
+         if(l->indices[i]>=24u) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],24u);
+@@ -1395,13 +1475,20 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
+         if(!read(context,address,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SLOT_READ,address,0u,c.rx_slots[i]);
+         if(value!=c.rx_slots[i]) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SLOT_VALUE,address,value,c.rx_slots[i]);
+     }
+-    for(unsigned i=0;i<l->inputs;i++) {
+-        value=0u;
+-        if(!read(context,l->input_array+4u*i,4u,&value) || value!=raw[i])
+-            return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_CHANGED,l->input_array+4u*i,value,raw[i]);
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    if(computed) {
++        if(!computed_inputs(l,read,context,diag,true))return false;
++    } else
++#endif
++    {
++        for(unsigned i=0;i<l->inputs;i++) {
++            value=0u;
++            if(!read(context,l->input_array+4u*i,4u,&value) || value!=raw[i])
++                return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_CHANGED,l->input_array+4u*i,value,raw[i]);
++        }
++        if(uniform && (!read(context,l->index_array,4u,&value) || value!=raw[1]))
++            return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_CHANGED,l->index_array,value,raw[1]);
+     }
+-    if(uniform && (!read(context,l->index_array,4u,&value) || value!=raw[1]))
+-        return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_CHANGED,l->index_array,value,raw[1]);
+     *out=c;return true;
+ }
+ bool kui_vmu_native_layout_bind(const struct kui_vmu_native_layout *l,const struct kui_vmu_native_discovery *d,
+diff --git a/src/core/vmu_native_live.c b/src/core/vmu_native_live.c
+index 005c16c1..4f2cb574 100644
+--- a/src/core/vmu_native_live.c
++++ b/src/core/vmu_native_live.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_airforce.h"
++#endif
+ #include "kui/vmu_native_live.h"
+ #include <string.h>
+ #define READY UINT32_C(0x4e4c5031)
+@@ -38,6 +41,12 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_prepare(
+     p.lease_begin=physical(bound.lease_address);p.lease_bytes=bound.lease_bytes;
+     p.guard_begin=sample.lease_guard_physical;p.guard_bytes=sample.lease_guard_bytes;
+     p.gun=bound.gun_flag;p.timer1=bound.timer1_callback;p.timer2=bound.timer2_callback;
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    if(l->version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) {
++        p.input_count=4u;
++        kui_native_airforce_inputs(l,p.input_address,p.input_value);
++    } else
++#endif
+     if(l->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48) {
+         p.input_count=2u;p.input_address[0]=l->input_array;p.input_value[0]=l->input_values[0];
+         p.input_address[1]=l->index_array;p.input_value[1]=l->indices[0];
+diff --git a/src/core/vmu_native_resolution_cache.c b/src/core/vmu_native_resolution_cache.c
+index 57324aeb..1d7972b2 100644
+--- a/src/core/vmu_native_resolution_cache.c
++++ b/src/core/vmu_native_resolution_cache.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_airforce.h"
++#endif
+ #include "kui/vmu_native_resolution_cache.h"
+ #include "kui/hash.h"
+ #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
+@@ -242,7 +245,11 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
+         d->image_bytes>=0x300u && d->image_bytes<=UINT32_C(0xc00000) &&
+         (d->gate_register==12u || d->gate_register==13u) &&
+         (r->layout.version==KUI_VMU_NATIVE_LAYOUT_VERSION ||
+-         r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) && r->layout.bytes==sizeof(r->layout) &&
++         r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++         || kui_native_airforce_pair(&r->layout,d)
++#endif
++        ) && r->layout.bytes==sizeof(r->layout) &&
+         ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && r->layout.inputs==12u) ||
+          (r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 && r->layout.inputs==1u)) &&
+         heap_schema(r) &&
+@@ -251,6 +258,16 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
+         r->exits.load==d->load_address && r->exits.image_bytes==d->image_bytes &&
+         r->exits.count<=KUI_VMU_NATIVE_EXIT_ENTRIES;
+ }
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++/* A typed record must be the reviewed wire for its complete program.
++ * Reject substitutions even when a saved record has been re-checksummed,
++ * including an old layout relabelled with one of the three image hashes. */
++static bool computed_record(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
++    const struct kui_native_airforce *row=kui_native_airforce_row(&r->driver);
++    if(!row)return r->layout.version!=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION;
++    return r->layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION && !memcmp(row->record,digest,32u);
++}
++#endif
+ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r,uint8_t digest[32]) {
+     if(n!=KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES || !object(wire,n)) return false;
+     const uint8_t *p=wire;
+@@ -268,6 +285,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
+     if(memcmp(digest,p+CACHE_DIGEST_OFFSET,32u)) return false;
+     memset(r,0,sizeof(*r));struct cursor c={.in=p,.at=CACHE_HEADER_BYTES};
+     if(codec(&c,r)!=CACHE_PAYLOAD_END || !schema(r) || get32(p+20u)!=kind(r) ||
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++       !computed_record(r,digest) ||
++#endif
+        get32(p+24u)!=r->driver.image_bytes ||
+        get32(p+28u)!=r->driver.load_address || memcmp(p+32u,r->driver.image_sha256,32u)) return false;
+     return true;
+@@ -283,7 +303,11 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
+     memcpy(result+32u,r->driver.image_sha256,32u);
+     struct cursor c={.out=result,.at=CACHE_HEADER_BYTES};
+     if(codec(&c,&copy)!=CACHE_PAYLOAD_END) return false;
+-    hash(result,CACHE_DIGEST_OFFSET,result+CACHE_DIGEST_OFFSET);memcpy(wire,result,sizeof(result));return true;
++    hash(result,CACHE_DIGEST_OFFSET,result+CACHE_DIGEST_OFFSET);
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++    if(!computed_record(r,result+CACHE_DIGEST_OFFSET))return false;
++#endif
++    memcpy(wire,result,sizeof(result));return true;
+ }
+ bool kui_vmu_native_resolution_cache_record_digest(const void *wire,size_t n,uint8_t digest[32]) {
+     if(!object(digest,32u) || overlap(wire,n,digest,32u)) return false;
+diff --git a/src/loader/retail_entry.S b/src/loader/retail_entry.S
+index 4a4fe8c8..c6f7936e 100644
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -119,6 +119,14 @@ _start:
+ #else
+     .long __retail_map
+ #endif
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_extension_capability.h"
++    /* .org rejects any future overlap with the entry program. The package
++     * header begins at 0x100, immediately after these sixteen bytes. */
++    .org KUI_NATIVE_EXTENSION_OFFSET
++    .ascii KUI_NATIVE_EXTENSION_MAGIC
++    .long KUI_NATIVE_EXTENSION_VERSION,KUI_NATIVE_AIRFORCE_BIT
++#endif
+ #if KUI_SMASH_NATIVE_GIN_ADOPT
+     .section .smash_native_gin_capability,"a"
+     .ascii "KUINAD01"
+diff --git a/src/loader/vmu_native_passive.c b/src/loader/vmu_native_passive.c
+index 6eb49be3..1bbd703f 100644
+--- a/src/loader/vmu_native_passive.c
++++ b/src/loader/vmu_native_passive.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_airforce.h"
++#endif
+ #include "kui/toy_test_build.h"
+ /* Passive one-pair proof, or a separately enabled bounded read-only bridge. */
+ #include "kui/vmu_native_passive.h"
+@@ -1041,7 +1044,12 @@ static bool protect_sdk(void) {
+        !protect_range(config.driver.completion_slot,4u) ||
+        !protect_range(config.layout.rx_base,4u) ||
+        !protect_range(config.layout.input_array,config.layout.inputs*4u) ||
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++       !protect_range(config.layout.index_array,
++            config.layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION?0x3cu:config.layout.inputs*4u) ||
++#else
+        !protect_range(config.layout.index_array,config.layout.inputs*4u) ||
++#endif
+        (kui_vmu_native_has_gun(config.driver.family) && !protect_range(config.layout.gun_flag,4u)) ||
+        !protect_range(config.layout.timer1_callback,4u) ||
+        !protect_range(config.layout.timer2_callback,4u)) return false;
+@@ -2090,7 +2098,11 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
+        c->driver.version!=1u || c->driver.bytes!=sizeof(c->driver) ||
+        !kui_vmu_native_family_valid(c->driver.family) || c->driver.requirements!=KUI_VMU_NATIVE_REQUIREMENTS ||
+        (c->layout.version!=KUI_VMU_NATIVE_LAYOUT_VERSION &&
+-        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) || c->layout.bytes!=sizeof(c->layout) ||
++        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++        && !kui_native_airforce_pair(&c->layout,&c->driver)
++#endif
++       ) || c->layout.bytes!=sizeof(c->layout) ||
+        c->layout.tx_base!=c->tx_base || c->layout.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
+        c->lease.lease_bytes!=KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES ||
+        !ram(c->lease.payload,c->lease.lease_bytes,32u) ||
+diff --git a/src/loader/vmu_native_sdk_coherence.c b/src/loader/vmu_native_sdk_coherence.c
+index c34de6f7..f9ffb602 100644
+--- a/src/loader/vmu_native_sdk_coherence.c
++++ b/src/loader/vmu_native_sdk_coherence.c
+@@ -1,4 +1,7 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++#include "kui/native_airforce.h"
++#endif
+ #include "vmu_native_sdk_coherence.h"
+ 
+ volatile uint32_t kui_vmu_native_sdk_coherence_state[12];
+@@ -18,7 +21,11 @@ int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_con
+        !kui_vmu_native_family_valid(c->driver.family) ||
+        c->driver.requirements!=KUI_VMU_NATIVE_REQUIREMENTS ||
+        (c->layout.version!=KUI_VMU_NATIVE_LAYOUT_VERSION &&
+-        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) || c->layout.bytes!=sizeof(c->layout) ||
++        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
++#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
++        && !kui_native_airforce_pair(&c->layout,&c->driver)
++#endif
++       ) || c->layout.bytes!=sizeof(c->layout) ||
+        c->layout.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
+        !ram(c->driver.load_address,c->driver.image_bytes,4u) ||
+        !ram(c->driver.lock_cell,5u,4u) || !ram(c->driver.manager_cell,4u,4u) ||
