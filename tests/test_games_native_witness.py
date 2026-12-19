@@ -42,9 +42,13 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # The merged readers (docs/cdda-r3-merge-spec.md): the Expendable allowlist
 # can only refuse a program, and Rush 2049 EU beta's edits run only after its
 # whole-file SHA-256 matches and leave discovery as it was.
+# C-L kits H and I (docs/cdda-cl-batch1-port.md) act only in finish(), after
+# sdk_at has matched: H treats one literal as data in V8 Second Battle J
+# alone (size and SHA-256), I moves three SHA-pinned programs from the early
+# family to its P2 form. Each can only reclassify or refuse a found driver.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
-     "0e413b2b2646afc47dc4fe205a99d3e725c5df8d5fc03287ce5a04958b956604"),
+     "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
     ("the program extent", "src/core/vmu_native_program.c", "static size_t arena_tail(", None,
      "2d46a919acae80b3e4fe74209145ce0c16b2d5383b6460185a909fcbe187e719"),
     ("the layout step", "src/core/vmu_native_layout.c", "bool kui_vmu_native_layout_discover(",
@@ -368,10 +372,21 @@ def main():
     # recipe flag (its stage, worker and entry), and in no other makefile.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    # C-L kit G (docs/cdda-cl-batch1-port.md): Cool Boarders Burrrn's own
+    # trial reader, TOY_BURRRN, also sets it on its stage and worker, and
+    # never on its entry, so that reader does not publish bit 22.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT") == \
         {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
-         "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
+         "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ",
+                                           "NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 ",
+                                           "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
                                            "$(BUILD)/entry_asm.o: private FLAGS += "]}
+    burrrn = toy[toy.index("ifeq ($(TOY_BURRRN),1)"):]
+    burrrn = burrrn[:burrrn.index("else ifneq ($(TOY_BURRRN),0)")]
+    assert burrrn.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2
+    assert "entry_asm.o" not in burrrn
+    assert "$(TOY_HEAP_DIRECT)" in burrrn and toy.index("ifeq ($(TOY_BURRRN),1)") < \
+        toy.index("ifeq ($(TOY_HEAP_DIRECT),1)")
     assert re.findall(r"^GUI_RESTART_DIRECT_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
          "build/dc/src/apps/games_retail.o"]
