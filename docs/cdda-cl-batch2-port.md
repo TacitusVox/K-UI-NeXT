@@ -62,3 +62,11 @@ failed at the 64-slot New map, as the host check found
 ([cdda-yamazaki-roguespear-off-refusal.md](cdda-yamazaki-roguespear-off-refusal.md)).
 Kits C, J and L remain untested on a console. The host diagnosis is
 [cdda-cl-batch2-failure.md](cdda-cl-batch2-failure.md).
+
+## Rerun asked, 19 December 2026
+
+The owner chose to rerun batch 2 with the same ZIP. The chat list
+replaces the README's runs 6 and 7 (Yamazaki and Rogue Spear with CD
+music Off): the New map refuses those discs, so they are dropped. The
+runs are 1-5 and the control Re-Volt (US), CD music On. Bring back
+`launch-timing.txt` first, then `STREAM.TXT` (ID `B93C476D…`).
