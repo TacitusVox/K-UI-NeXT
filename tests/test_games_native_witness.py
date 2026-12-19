@@ -96,14 +96,20 @@ def production_recipes():
     )
     assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
     host = host.replace(f"{fixture} := {declaration}", "", 1)
-    # The only consumers are three K2 test binaries (the third with group E
-    # round 1's entry root, docs/cdda-group-e-round-1-spec.md 4) and S3's
-    # test script.
+    # The only consumers are five K2 test binaries (the third with group E
+    # round 1's entry root, docs/cdda-group-e-round-1-spec.md 4; the fourth
+    # and fifth with Looney Tunes round A's D13 and then E2 as well,
+    # docs/cdda-looney-tunes-round-a-spec.md 2.2 and 2.3) and S3's test
+    # script.
     uses = [line for line in host.splitlines() if fixture in line]
-    assert len(uses) == 4 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
-    assert all("tests/test_games_native_cache.c" in line for line in uses[:3])
-    assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1] and "-DKUI_NATIVE_ENTRY_ROOT=1" in uses[2]
-    assert "tests/run_native_cache_s3.sh" in uses[3]
+    assert len(uses) == 6 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
+    assert all("tests/test_games_native_cache.c" in line for line in uses[:5])
+    assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1]
+    assert all("-DKUI_NATIVE_ENTRY_ROOT=1" in line for line in uses[2:5])
+    assert "-DKUI_NATIVE_HOOK_ENTRY_ROOT=1" not in uses[0] + uses[1] + uses[2]
+    assert all("-DKUI_NATIVE_HOOK_ENTRY_ROOT=1" in line for line in uses[3:5])
+    assert "-DKUI_NATIVE_CRT_ZERO_BSS=1" not in "".join(uses[:4]) and "-DKUI_NATIVE_CRT_ZERO_BSS=1" in uses[4]
+    assert "tests/run_native_cache_s3.sh" in uses[5]
     assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
     # The twin start-up row's host test (docs/cdda-early-sdk-leftovers-spec.md
     # 4): its own fixture, used only by test-native-twin-start's two compiles.
