@@ -119,6 +119,14 @@ _start:
 #else
     .long __retail_map
 #endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_extension_capability.h"
+    /* .org rejects any future overlap with the entry program. The package
+     * header begins at 0x100, immediately after these sixteen bytes. */
+    .org KUI_NATIVE_EXTENSION_OFFSET
+    .ascii KUI_NATIVE_EXTENSION_MAGIC
+    .long KUI_NATIVE_EXTENSION_VERSION,KUI_NATIVE_AIRFORCE_BIT
+#endif
 #if KUI_SMASH_NATIVE_GIN_ADOPT
     .section .smash_native_gin_capability,"a"
     .ascii "KUINAD01"

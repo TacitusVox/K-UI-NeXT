@@ -154,6 +154,8 @@ TOY_VPOINT ?= 0
 TOY_V8J ?= 0
 # C-L kit C: Lake Masters Pro's 13 inputs (docs/cdda-cl-batch2-review.md).
 TOY_LAKE13 ?= 0
+# C-L kit J: the computed pd 1.09 layout (docs/cdda-cl-batch2-review.md).
+TOY_AIRFORCE ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1591,6 +1593,16 @@ NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 else ifneq ($(TOY_BURRRN),0)
 $(error TOY_BURRRN must be 0 or 1)
 endif
+# Paired pd 1.09 computed-layout reader, separate from the restart and GD sound experiments.
+ifeq ($(TOY_AIRFORCE),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_EARLY_SDK)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),111100)
+$(error TOY_AIRFORCE requires the Group E round 1b reader)
+endif
+FLAGS += -DKUI_NATIVE_AIRFORCE=1
+NATIVE_FLAGS += -DKUI_NATIVE_AIRFORCE=1
+else ifneq ($(TOY_AIRFORCE),0)
+$(error TOY_AIRFORCE must be 0 or 1)
+endif
 ifeq ($(TOY_HEAP_DIRECT),1)
 # docs/cdda-f1-later-round-2b-spec.md 3.4 to 3.7: the stage proves the direct
 # rows (0x5D) and Cool Boarders Burrrn's call row with DIRECT32's six
@@ -1760,6 +1772,9 @@ ifeq ($(TOY_LONG_MAP),1)
 endif
 ifeq ($(TOY_LAKE13),1)
 	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp
+endif
+ifeq ($(TOY_AIRFORCE),1)
+	@printf '%s\n' 'TOY_AIRFORCE=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp

@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "kui/vmu_native_live.h"
 #include <string.h>
 #define READY UINT32_C(0x4e4c5031)
@@ -38,6 +41,12 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_prepare(
     p.lease_begin=physical(bound.lease_address);p.lease_bytes=bound.lease_bytes;
     p.guard_begin=sample.lease_guard_physical;p.guard_bytes=sample.lease_guard_bytes;
     p.gun=bound.gun_flag;p.timer1=bound.timer1_callback;p.timer2=bound.timer2_callback;
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    if(l->version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) {
+        p.input_count=4u;
+        kui_native_airforce_inputs(l,p.input_address,p.input_value);
+    } else
+#endif
     if(l->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48) {
         p.input_count=2u;p.input_address[0]=l->input_array;p.input_value[0]=l->input_values[0];
         p.input_address[1]=l->index_array;p.input_value[1]=l->indices[0];

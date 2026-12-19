@@ -558,6 +558,16 @@ ifeq ($(GUI_F3_TAILS),1)
 $(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_F3_TAILS=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_F3_ALLOWED=1
 endif
+# Three exact pd 1.09 programs. Requires the combined reader's separate
+# extension record. GUI_AIRFORCE=0 drops discovery and replay together.
+GUI_AIRFORCE ?= 1
+ifeq ($(GUI_AIRFORCE),1)
+GUI_AIRFORCE_OBJECTS := build/dc/src/core/vmu_native_layout.o build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+$(GUI_AIRFORCE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_AIRFORCE=1
+$(GUI_AIRFORCE_OBJECTS): Makefile.dc
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_AIRFORCE_ALLOWED=1
+endif
 # The late programs (docs/cdda-f1-later-round-3-spec.md 3.2, 3.3): K-UI's
 # late table, their start rows and its launch check; admitted only for a
 # reader that publishes bit 25. K-UI withdraws them by

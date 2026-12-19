@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "vmu_native_sdk_coherence.h"
 
 volatile uint32_t kui_vmu_native_sdk_coherence_state[12];
@@ -18,7 +21,11 @@ int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_con
        !kui_vmu_native_family_valid(c->driver.family) ||
        c->driver.requirements!=KUI_VMU_NATIVE_REQUIREMENTS ||
        (c->layout.version!=KUI_VMU_NATIVE_LAYOUT_VERSION &&
-        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) || c->layout.bytes!=sizeof(c->layout) ||
+        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+        && !kui_native_airforce_pair(&c->layout,&c->driver)
+#endif
+       ) || c->layout.bytes!=sizeof(c->layout) ||
        c->layout.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
        !ram(c->driver.load_address,c->driver.image_bytes,4u) ||
        !ram(c->driver.lock_cell,5u,4u) || !ram(c->driver.manager_cell,4u,4u) ||

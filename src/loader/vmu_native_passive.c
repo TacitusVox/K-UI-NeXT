@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "kui/toy_test_build.h"
 /* Passive one-pair proof, or a separately enabled bounded read-only bridge. */
 #include "kui/vmu_native_passive.h"
@@ -1046,7 +1049,12 @@ static bool protect_sdk(void) {
        !protect_range(config.driver.completion_slot,4u) ||
        !protect_range(config.layout.rx_base,4u) ||
        !protect_range(config.layout.input_array,config.layout.inputs*4u) ||
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+       !protect_range(config.layout.index_array,
+            config.layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION?0x3cu:config.layout.inputs*4u) ||
+#else
        !protect_range(config.layout.index_array,config.layout.inputs*4u) ||
+#endif
        (kui_vmu_native_has_gun(config.driver.family) && !protect_range(config.layout.gun_flag,4u)) ||
        !protect_range(config.layout.timer1_callback,4u) ||
        !protect_range(config.layout.timer2_callback,4u)) return false;
@@ -2095,7 +2103,11 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
        c->driver.version!=1u || c->driver.bytes!=sizeof(c->driver) ||
        !kui_vmu_native_family_valid(c->driver.family) || c->driver.requirements!=KUI_VMU_NATIVE_REQUIREMENTS ||
        (c->layout.version!=KUI_VMU_NATIVE_LAYOUT_VERSION &&
-        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) || c->layout.bytes!=sizeof(c->layout) ||
+        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+        && !kui_native_airforce_pair(&c->layout,&c->driver)
+#endif
+       ) || c->layout.bytes!=sizeof(c->layout) ||
        c->layout.tx_base!=c->tx_base || c->layout.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
        c->lease.lease_bytes!=KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES ||
        !ram(c->lease.payload,c->lease.lease_bytes,32u) ||

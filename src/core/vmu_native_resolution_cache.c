@@ -2,6 +2,9 @@
 #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
 #include "kui/native_v8j.h"
 #endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "kui/vmu_native_resolution_cache.h"
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
@@ -326,7 +329,11 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
         d->image_bytes>=0x300u && d->image_bytes<=UINT32_C(0xc00000) &&
         (d->gate_register==12u || d->gate_register==13u) &&
         (r->layout.version==KUI_VMU_NATIVE_LAYOUT_VERSION ||
-         r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) && r->layout.bytes==sizeof(r->layout) &&
+         r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+         || kui_native_airforce_pair(&r->layout,d)
+#endif
+        ) && r->layout.bytes==sizeof(r->layout) &&
         #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
         ((r->layout.inputs==13u)==kui_native_lake13_image(d)) &&
         ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u || r->layout.inputs==13u)) ||
@@ -402,6 +409,16 @@ static bool v8j_bound(const struct kui_vmu_native_resolution *r,const uint8_t di
     return !memcmp(digest,record,32u);
 }
 #endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+/* A typed record must be the reviewed wire for its complete program.
+ * Reject substitutions even when a saved record has been re-checksummed,
+ * including an old layout relabelled with one of the three image hashes. */
+static bool computed_record(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
+    const struct kui_native_airforce *row=kui_native_airforce_row(&r->driver);
+    if(!row)return r->layout.version!=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION;
+    return r->layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION && !memcmp(row->record,digest,32u);
+}
+#endif
 static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r,uint8_t digest[32]) {
     if(n!=KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES || !object(wire,n)) return false;
     const uint8_t *p=wire;
@@ -428,6 +445,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
     if(memcmp(digest,p+CACHE_DIGEST_OFFSET,32u)) return false;
     memset(r,0,sizeof(*r));struct cursor c={.in=p,.at=CACHE_HEADER_BYTES};
     if(codec(&c,r)!=CACHE_PAYLOAD_END || !schema(r) || get32(p+20u)!=kind(r) ||
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+       !computed_record(r,digest) ||
+#endif
        get32(p+24u)!=r->driver.image_bytes ||
        get32(p+28u)!=r->driver.load_address || memcmp(p+32u,r->driver.image_sha256,32u)) return false;
 #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
@@ -479,6 +499,9 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
 #endif
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
     if(!lake_record(r,result+CACHE_DIGEST_OFFSET)) return false;
+#endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    if(!computed_record(r,result+CACHE_DIGEST_OFFSET))return false;
 #endif
     memcpy(wire,result,sizeof(result));return true;
 }
