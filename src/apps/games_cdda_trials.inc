@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* C-L trial readers, batches 1 and 2 (docs/cdda-cl-batch1-port.md,
- * docs/cdda-cl-batch2-review.md). Each listed
+ * docs/cdda-cl-batch2-review.md), and group E round 3's reader V
+ * (docs/cdda-group-e-round-3-spec.md). Each listed
  * pressing takes its own kit's reader file; a missing or mismatched file
  * refuses the launch and no other reader is used. Disc metadata shortlists
  * a route; the SDK scan proves the whole executable (size, CRC-32 and
@@ -28,6 +29,8 @@ static const struct cdda_trial_reader trial_j={
     "0:/KUI/apps/games/retail-native-cdda-j.kui","f9f17ea86b5e",380344u,0x8f2f8357u};
 static const struct cdda_trial_reader trial_l={
     "0:/KUI/apps/games/retail-native-cdda-l.kui","c40c5bbee67a",378792u,0x2c77bc47u};
+static const struct cdda_trial_reader trial_v={
+    "0:/KUI/apps/games/retail-native-cdda-v.kui","eefb4ae97ab7",380320u,0x7b390bdcu};
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
     static const struct cdda_trial trials[]={
         /* Yamazaki, Japan */
@@ -86,6 +89,10 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T15002M","V1.001","J",901280u,0x48f9dccbu,
             {0xad,0x84,0xbc,0x99,0x53,0x0a,0x38,0x68,0x9f,0xb6,0x01,0x3e,0xcc,0x7b,0x83,0x25,
              0xe7,0x02,0x7c,0x3e,0x68,0x58,0x7b,0x5a,0x65,0x06,0x6c,0x47,0x38,0x80,0xef,0x85},&trial_l},
+        /* The Flintstones in Viva Rock Vegas, Europe (group E round 3) */
+        {"T-45003D50","V1.002","E",1581356u,0x148a42b9u,
+            {0xde,0x2e,0x2d,0x76,0xfb,0x01,0xb5,0x0d,0xf1,0xb8,0x2b,0x51,0x57,0x6f,0xcb,0xad,
+             0x88,0xb3,0x26,0x64,0x48,0xa4,0x80,0x11,0x33,0x31,0x7b,0x54,0x17,0x8b,0x88,0x4c},&trial_v},
     };
     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
         const struct cdda_trial *t=&trials[i];
