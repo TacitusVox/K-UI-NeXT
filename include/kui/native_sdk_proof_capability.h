@@ -13,9 +13,17 @@
 #include "kui/native_heap_capability.h"
 #include "kui/native_exit_rule_capability.h"
 #include "kui/vmu_native_resolution_cache.h"
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+#include "kui/native_vpoint.h"
+#endif
 
 static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
     const struct kui_vmu_native_resolution *r) {
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if(kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256) &&
+       (!dual || !KUI_NATIVE_VPOINT_ALLOWED ||
+        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_VPOINT_BIT)))return false;
+#endif
     if(kui_vmu_native_heap_call_is_tail(&r->heap,&r->call) &&
        (!dual || !kui_native_heap_tail_supported(module,bytes)))return false;
     /* A record of an exit rule (family 12 or higher), fresh or stored, before

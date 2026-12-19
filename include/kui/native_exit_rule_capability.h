@@ -156,6 +156,11 @@
 #ifndef KUI_NATIVE_DIRECT_TAIL_ALLOWED
 #define KUI_NATIVE_DIRECT_TAIL_ALLOWED 0
 #endif
+/* Bit 17 admits the two reviewed syMalloc2.01 pre-clear continuations. */
+#define KUI_NATIVE_VPOINT_BIT 0x00020000
+#ifndef KUI_NATIVE_VPOINT_ALLOWED
+#define KUI_NATIVE_VPOINT_ALLOWED 0
+#endif
 /* Bit 21 admits reviewed split heap and controller startup calls. */
 #define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
 #ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED

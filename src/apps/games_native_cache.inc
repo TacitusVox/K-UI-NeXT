@@ -882,6 +882,11 @@ admit:
          work->resolution.exits.family!=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART ||
          !(kui_native_exit_rules_published(package->data,package->info.payload_bytes)&KUI_NATIVE_EARLY_P2_FORM3_BIT))) ||
 #endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+       (kui_native_vpoint_image(map->boot_bytes,image_hash) &&
+        (!dual || !rows_allowed || !heap_v201 || !proof ||
+         layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D10 || native_cache_cart_route)) ||
+#endif
        !kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
         if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
             work->resolution.exits.family))
@@ -974,6 +979,9 @@ admit:
     if(log && layout_rule)log("Native reader: layout rule %s",
 #if KUI_NATIVE_MH2_LAYOUT
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D11?"D11":
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D10?"D10":
 #endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT

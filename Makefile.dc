@@ -378,6 +378,15 @@ $(GUI_LAYOUT_RULE_OBJECTS): Makefile.dc
 # check); the four objects rebuild when the switch changes.
 GUI_ENTRY_ROOT ?= 1
 GUI_ENTRY_ROOT_OBJECTS := $(GUI_LAYOUT_RULE_OBJECTS) build/dc/src/core/vmu_native_heap.o
+# Vanishing Point. The paired reader publishes bit 17 and admits only
+# kind 9 for this owner. Older readers must never arm the ordinary hook.
+GUI_VPOINT ?= 1
+ifeq ($(GUI_VPOINT),1)
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VPOINT=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VPOINT_ALLOWED=1
+else ifneq ($(GUI_VPOINT),0)
+$(error GUI_VPOINT is 0 or 1)
+endif
 ifeq ($(GUI_ENTRY_ROOT),1)
 $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ENTRY_ROOT=1
 else ifneq ($(GUI_ENTRY_ROOT),0)
@@ -396,7 +405,7 @@ $(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
 force-entry-root-config:
 build/dc/entry-root.config: force-entry-root-config
 	@mkdir -p $(@D)
-	@printf 'entry=%s\nmh2=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' > $@.new
+	@printf 'entry=%s\nmh2=%s\nvpoint=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
 # knows the family-5 record form; the scan, the key and the admission are

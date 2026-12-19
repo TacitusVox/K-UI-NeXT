@@ -241,7 +241,7 @@ static inline bool kui_vmu_native_heap_call_is_wrapper(const struct kui_vmu_nati
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
 #endif
-/* One reviewed startup clears the complete arena immediately before this
+/* A reviewed startup may clear its complete arena immediately before this
  * initializer call. That clear also covers a temporary high installer. This
  * cold, immutable-image proof names its sole clear call and complete original
  * helper; it does not authorize omitting any game bytes from the clear. The

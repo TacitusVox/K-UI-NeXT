@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_resolution_cache.h"
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+#include "kui/native_vpoint.h"
+#endif
 #include "kui/hash.h"
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 #include "kui/sha256_prefix.h"
@@ -90,9 +93,24 @@ static bool viva_bound(const struct kui_vmu_native_resolution *r,const uint8_t d
         !memcmp(digest,record,32u);
 }
 #endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+/* Earlier readers must miss this seed before the program clears the stage. */
+enum {KIND_VPOINT_PRECLEAR=9u};
+/* The digest covers the canonical wire, including the clear owner's full
+ * SHA-256, the paired heap call, layout and all guarded exit roles. */
+static bool vpoint_record(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
+    const struct kui_native_vpoint *vp=kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256);
+    if(vp)return !memcmp(vp->record,digest,32u);
+    return r->heap.family!=KUI_VMU_NATIVE_HEAP_V201 ||
+        (r->heap.initializer_slot&0x1fffffffu)!=0x0c08b828u;
+}
+#endif
 static uint32_t kind(const struct kui_vmu_native_resolution *r) {
 #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
     if(kui_native_viva_start(r))return KIND_VIVA_INITIALIZER;
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if(kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256))return KIND_VPOINT_PRECLEAR;
 #endif
 #if KUI_NATIVE_EXIT_RULE_FORMS
     if(r->exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)return KIND_EXIT_RULES;
@@ -320,6 +338,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
 #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
         && get32(p+20u)!=KIND_VIVA_INITIALIZER
 #endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+        && get32(p+20u)!=KIND_VPOINT_PRECLEAR
+#endif
         )) return false;
     for(size_t i=CACHE_PAYLOAD_END;i<CACHE_DIGEST_OFFSET;i++) if(p[i]) return false;
     hash(p,CACHE_DIGEST_OFFSET,digest);
@@ -333,6 +354,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
 #endif
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
     if(!exit_j_record(r,digest)) return false;
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if(!vpoint_record(r,digest))return false;
 #endif
     return true;
 }
@@ -353,6 +377,9 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
 #endif
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
     if(!exit_j_record(r,result+CACHE_DIGEST_OFFSET)) return false;
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if(!vpoint_record(r,result+CACHE_DIGEST_OFFSET))return false;
 #endif
     memcpy(wire,result,sizeof(result));return true;
 }

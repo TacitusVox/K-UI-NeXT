@@ -47,6 +47,11 @@ enum {ENTRY_ROWS=3u};
 #else
 enum {ENTRY_ROWS=0u};
 #endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+enum {VPOINT_ROWS=2u};
+#else
+enum {VPOINT_ROWS=0u};
+#endif
 static unsigned checks;
 #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
 enum {BYTES=0x3001};
@@ -563,9 +568,9 @@ int main(void) {
     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
      * zero tail, its four rows after them. */
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+LATE_ROWS+ENTRY_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+LATE_ROWS+ENTRY_ROWS);
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+LATE_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+LATE_ROWS);
 #endif
     {
         static const uint8_t monaco_j[32]={
@@ -576,7 +581,7 @@ int main(void) {
             row->pool_bytes==0x00b5d7a0u && row->begin+row->pool_bytes==0x8d000000u);
     }
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u+VPOINT_ROWS);
 #endif
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL

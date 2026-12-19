@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_heap.h"
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+#include "kui/native_vpoint.h"
+#endif
 #include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
@@ -698,6 +701,51 @@ bool kui_vmu_native_heap_call_discover(const void *image,size_t n,
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
     return call_discover(image,n,h,out REVIEWED_SKIP(0u))==1;
 }
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+/* The clear and the initializer have separate single-use literals. The
+ * helper itself is shared, so only the call site's literal is armed. */
+static int vpoint_preclear(const uint8_t *p,size_t n,const uint8_t sha256[32],
+    const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_preclear *out,const struct kui_native_vpoint *v,const uint16_t helper[12]) {
+    if(!v || !p || !call || !out || n>UINTPTR_MAX-(uintptr_t)p ||
+       !metadata(h) || h->image_bytes!=n || h->load!=0x8c010000u ||
+       h->family!=KUI_VMU_NATIVE_HEAP_V201 || h->layout!=KUI_VMU_NATIVE_HEAP_LAYOUT_V201 ||
+       h->initializer!=v->initializer || h->initializer_slot!=0x8c08b828u ||
+       h->initializer_target!=v->initializer || h->allocate!=v->initializer+0xe4u ||
+       h->release!=v->initializer+0x1b0u || h->sentinel!=v->sentinel ||
+       h->dispatch_cell!=v->sentinel-4u || h->dispatch_table!=v->table ||
+       h->cursor_cell!=v->sentinel+32u || h->begin_cell!=v->sentinel+36u ||
+       h->bytes_cell!=v->sentinel+40u || h->begin_copy_cell!=v->sentinel+44u ||
+       call->load!=0x8c08b734u || call->call!=0x8c08b738u || call->return_pr!=0x8c08b73cu ||
+       call->entry_begin!=0x8c900000u || call->entry_bytes!=0x006f0000u ||
+       overlaps((uintptr_t)p,n,(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)sha256,32u,(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)h,sizeof(*h),(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)call,sizeof(*call),(uintptr_t)out,sizeof(*out)))return -1;
+    /* MOV.L pool,R8 and clear,R1 / zero R5 / MOV.L size,R6 / JSR with
+     * R8 to R4. No intervening load from the deferred area. The second JSR
+     * reloads its target and R5, with the same R8 to R4. */
+    static const uint16_t path[10]={
+        0xd83c,0xd13d,0xe500,0xd63d,0x410b,0x6483,0xd13c,0xd53b,0x410b,0x6483};
+    for(unsigned i=0;i<10u;i++)if(h16(p+0x7b728u+2u*i)!=path[i])return -1;
+    for(unsigned i=0;i<12u;i++)if(h16(p+(v->clear-h->load)+2u*i)!=helper[i])return -1;
+    if(h32(p+0x7b81cu)!=call->entry_begin || h32(p+0x7b820u)!=v->clear ||
+       h32(p+0x7b824u)!=call->entry_bytes || h32(p+0x7b828u)!=v->initializer)return -1;
+    for(size_t at=0;at+2u<=n;at+=2u) {
+        if(!(at&3u)) {
+            const uint32_t a=phys(h32(p+at));
+            if(a==0x0c08b820u || a==0x0c08b828u)return -1;
+        }
+        const uint16_t op=h16(p+at);
+        if((op&0xf000u)!=0xd000u)continue;
+        const size_t word=((at+4u)&~(size_t)3u)+4u*(op&255u);
+        if((word==0x7b820u && at!=0x7b72au) || (word==0x7b828u && at!=0x7b734u))return -1;
+    }
+    *out=(struct kui_vmu_native_heap_preclear){0x8c08b820u,v->clear,0x8c08b734u,
+        call->entry_begin,call->entry_bytes};
+    return 1;
+}
+#endif
 int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t sha256[32],
     const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
     struct kui_vmu_native_heap_preclear *out) {
@@ -713,6 +761,11 @@ int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t s
     static const uint16_t helper[12]={
         0xe700,0x6373,0x3362,0x8d05,0x6043,0x7701,0x2050,0x3762,0x8ffb,0x7001,0x000b,0x6043};
     if(!h) return -1;
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,sha256);
+    if(vp || (h->family==KUI_VMU_NATIVE_HEAP_V201 && phys(h->initializer_slot)==0x0c08b828u))
+        return vpoint_preclear(image,n,sha256,h,call,out,vp,helper);
+#endif
     bool owner_digest=sha256 && !memcmp(sha256,digest,sizeof(digest));
     if(!owner_digest &&
        (h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32 || phys(h->initializer)!=UINT32_C(0x0c025840)))
@@ -1361,6 +1414,12 @@ static const struct start_row start_rows[]={
                0x88,0xb3,0x26,0x64,0x48,0xa4,0x80,0x11,0x33,0x31,0x7b,0x54,0x17,0x8b,0x88,0x4c},
      UINT32_C(0x8c0b1480),UINT32_C(0x8c0b14d0),UINT32_C(0x8c20b4e0),UINT32_C(0x00df4b20)START_ROW_WHOLE(0u)},
 #endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    /* Vanishing Point PAL and US have a real, cleared pool. Neither
+     * executable is shortened. Both require the paired clear proof. */
+    {1514304u,KUI_VPOINT_PAL_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
+    {1512224u,KUI_VPOINT_US_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
+#endif
     /* Hydro Thunder (PAL, T-9702D-50) */
     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
@@ -1487,6 +1546,9 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
        overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
     /* 2. The heap family; with syMalloc 1.01's scan, family 7 as well
      * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.6). */
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,row->sha256);
+#endif
     if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
        && !KUI_VMU_NATIVE_HEAP_IS_V101(h->family)
@@ -1494,6 +1556,9 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
        /* and family 5 for a zero-tail row (round 1 spec 3.4) */
        && !(row->whole && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+       && !(vp && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
 #endif
        ) return false;
     /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
@@ -1549,6 +1614,13 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
     /* 8. The pool, as call_expression requires of a pool. */
     if(!span(row->begin,32u) || row->pool_bytes<64u || ((row->begin|row->pool_bytes)&31u) ||
        !span(row->begin,row->pool_bytes)) return false;
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if(vp) {
+        const struct kui_vmu_native_heap_call startup={row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
+        struct kui_vmu_native_heap_preclear plan;
+        if(kui_vmu_native_heap_preclear_plan(p,n,row->sha256,h,&startup,&plan)!=1)return false;
+    }
+#endif
     *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
     return true;
 }

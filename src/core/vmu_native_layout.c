@@ -3,6 +3,9 @@
 #if KUI_NATIVE_MH2_LAYOUT && KUI_NATIVE_MH2_WRAPPER
 #include "kui/vmu_native_heap.h"
 #endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+#include "kui/native_vpoint.h"
+#endif
 #include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
@@ -693,6 +696,27 @@ static bool uniform_from_bound(const void *image,size_t n,
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    /* D10. The previous call sets R8 in its delay slot. Reload the entire
+     * target and both arguments from PC-relative literals, then supply R4
+     * in this JSR's delay slot. Count every matching continuation, even
+     * if a second one names the same buffers. */
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D10) {
+        KUI_SCAN_FOR(size_t,s,12u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
+            if(u16(p+s)!=0x410bu || u16(p+s+2u)!=0xe400u ||
+               u16(p+s-10u)!=0x410bu || u16(p+s-8u)!=0xe808u ||
+               !target(p,n,base,s-12u,1u,0x8c06bd22u) ||
+               !target(p,n,base,s-6u,1u,base+(uint32_t)upper_site) ||
+               !literal(p,n,base,s-4u,5u,&rx) || !literal(p,n,base,s-2u,6u,&tx))continue;
+            r.input_array=((base+(uint32_t)s)&~3u)+4u*(u16(p+s-4u)&255u);
+            r.index_array=((base+(uint32_t)s+2u)&~3u)+4u*(u16(p+s-2u)&255u);
+            r.initializer_call=base+(uint32_t)s;
+            if(++found>1u)return false;
+        }
+        if(r.initializer_call!=0x8c08b792u || base+upper_site!=0x8c068c8cu ||
+           r.input_array!=0x8c08b860u || r.index_array!=0x8c08b864u)return false;
+    }
+#endif
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_R14) {
@@ -723,6 +747,10 @@ static bool uniform_from_bound(const void *image,size_t n,
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
     /* Only D3 and D4: rule D9's buffers stay 4-aligned (spec 3.2). */
 #define RAW_ALIGNMENT raw_alignment(unaligned)
+#elif defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    /* Rule D10's buffers stay 4-aligned: only D3 and D4 take any alignment. */
+#define RAW_ALIGNMENT ((unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || \
+    unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D4)?1u:4u)
 #else
 #define RAW_ALIGNMENT (unaligned?1u:4u)
 #endif
@@ -862,6 +890,14 @@ static bool layout_from_bound(const void *image,size_t n,
        kui_vmu_native_heap_mh2_image(d->image_sha256,d->image_bytes) &&
        (variable_found=variable_from_bound(image,n,d,&variable_layout,false,false,KUI_VMU_NATIVE_LAYOUT_RULE_D11)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D11;
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
+       d->family==KUI_VMU_NATIVE_FAMILY_UNIFORM_V1 && d->load_address==0x8c010000u &&
+       kui_native_vpoint_image(n,d->image_sha256) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D10)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D10;
 #endif
 #endif
     if(variable_found==uniform_found) return false;
