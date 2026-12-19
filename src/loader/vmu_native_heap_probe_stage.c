@@ -50,7 +50,12 @@ extern const uint8_t kui_native_session_descriptor[KUI_NATIVE_SESSION_WIRE_BYTES
 #endif
 #include "kui/vmu_native_startup_stack.h"
 #include "kui/vmu_native_toggle.h"
-#if KUI_TOY_CART_LEASE
+#if defined(KUI_TOY_EXP_LEASE) && KUI_TOY_EXP_LEASE
+#if !KUI_TOY_CART_LEASE || !KUI_NATIVE_DIRECT_TAIL
+#error "Expendable needs the small layout and direct tail proof"
+#endif
+#include "kui/native_exp_lease.h"
+#elif KUI_TOY_CART_LEASE
 #include "kui/native_cart_lease.h"
 #endif
 __asm__(".global __kui_native_owner_stack_ip_stage\n"
@@ -743,6 +748,9 @@ static void __attribute__((noipa)) native_allocate_bottom(
         native_report(6u,0x62u);
     control()->lease=payload;
 }
+#if KUI_NATIVE_EXIT_J
+#include "native_exit_j_memory.inc"
+#endif
 #endif
 #if KUI_NATIVE_DUAL_READERS
 /* An arena lease's installation. The low heap hook's call was the no-op, so
@@ -924,6 +932,9 @@ void kui_vmu_observe_stage_install(void) {
     native_budget_prepare(&lease,&budget);
     native_allocate_bottom(&lease);
     native_budget_publish(&lease,&budget);
+#if KUI_NATIVE_EXIT_J
+    native_uefa_prepare(&lease);
+#endif
 #else
     void *(*allocate)(uint32_t)=(void *(*)(uint32_t))(uintptr_t)native_heap.allocate;
     c->lease=(uint32_t)(uintptr_t)allocate(lease.lease_bytes);
@@ -1166,7 +1177,16 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
        (manifest.flags&(KUI_RETAIL_IMAGE_CD|KUI_RETAIL_IMAGE_SCRAMBLED)) ||
        !kui_retail_observe_native_ip((const uint8_t *)(uintptr_t)KUI_RETAIL_IP_ADDRESS))
         native_report(1u,manifest.storage_transport);
-#if KUI_TOY_CART_LEASE
+#if defined(KUI_TOY_EXP_LEASE) && KUI_TOY_EXP_LEASE
+    /* Check the entire verified file before shrinking its live extent.
+     * The direct tail path still verifies the suffix and prefix SHA-256. */
+    if(!kui_native_exp_lease_program(exec_bytes,boot_crc)) {
+        retail_display_restore(&display);
+        retail_display_line("CD MUSIC FOR EXPENDABLE US AND EUROPE");
+        retail_display_hex("PROGRAM CRC32",boot_crc);
+        stopped("EXPENDABLE READER REFUSED THE PROGRAM",exec_bytes);
+    }
+#elif KUI_TOY_CART_LEASE
     /* The CART lease reader (kui/native_cart_lease.h) runs two programs
      * only: the whole loaded file, as the base relay has just verified it,
      * by its size and CRC-32. Any other stops here, before a hook or a
@@ -1300,6 +1320,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #endif
 #if KUI_NATIVE_CURRENT_BOTTOM_HEAP && !KUI_NATIVE_PHYSICAL_DISC
     native_preclear_prepare();
+#endif
+#if KUI_NATIVE_EXIT_J && KUI_NATIVE_CURRENT_BOTTOM_HEAP
+    native_rush_prepare();
 #endif
     code_sha(native_heap_code_sha);
 #if KUI_SMASH_PHASE_DIAGNOSTIC

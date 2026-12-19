@@ -67,17 +67,33 @@ static const struct kui_game_vga_edit kui_port_split_bangai_o_us[] = {
     {0x0416f0, 0xe01d, 0xe01c},
 };
 
-/* A+B R3: only the readers built with the direct tail (trial A and the
- * compact reader) carry this row, so that the accepted Group E1b reader
- * rebuilds to its delivered bytes. K-UI routes Marionette Handler 2 J to
- * trial A. */
-#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+/* A+B R3: the Expendable reader (direct tail) and the merged standard
+ * reader (docs/cdda-r3-merge-spec.md, KUI_NATIVE_R3_ROWS) carry this row;
+ * the Group E1b recipe has neither, so it rebuilds to its delivered bytes. */
+#if (defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL) || \
+    (defined(KUI_NATIVE_R3_ROWS) && KUI_NATIVE_R3_ROWS)
 /* Marionette Handler 2 J requests 8 MIDI voices, 32 one-shot ports and
  * no streams. Keep the first two arguments. Its library accepts two
  * streams and still opens all 32 one-shot handles. MANATEE 2.02.07
  * assigns unused voices to MIDI, giving 30/32/2 and channels 62, 63. */
 static const struct kui_game_vga_edit kui_port_split_marionette_handler_2_jp[] = {
     {0x038684, 0xe600, 0xe602},
+};
+#endif
+
+#if defined(KUI_NATIVE_R3_ROWS) && KUI_NATIVE_R3_ROWS
+/* Reader A of A+B R3 (cdda-r3/A-reader 88627460, 15237350), only in the
+ * merged standard reader, so that the Expendable reader keeps its bytes.
+ * MagForce Racing US builds a stereo pair from slots n and n+32.
+ * Delay using 30 and 31, whose upper channels carry CD audio. The first
+ * scan takes unused slots 12..29. The second retains 12..31, checks the
+ * position of each unused or one-shot slot, and still skips loops.
+ * tst #0xfe,r0 after extu.b accepts exactly flags 0 and 1. This does not
+ * depend on a controller sample between initialization and the first
+ * effect. The same rule applies after a sound reset or scene change. */
+static const struct kui_game_vga_edit kui_port_split_magforce_us[] = {
+    {0x03875e, 0xe320, 0xe31e},
+    {0x038792, 0x8801, 0xc8fe},
 };
 #endif
 
@@ -110,10 +126,17 @@ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
         kui_port_split_bangai_o_us,
         sizeof(kui_port_split_bangai_o_us) / sizeof(kui_port_split_bangai_o_us[0]),
         NULL, 0, NULL, 0},
-#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+#if (defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL) || \
+    (defined(KUI_NATIVE_R3_ROWS) && KUI_NATIVE_R3_ROWS)
     {"T2204M", "V1.004", 'J', 1650382u, 0x0c19faeau,
         kui_port_split_marionette_handler_2_jp,
         sizeof(kui_port_split_marionette_handler_2_jp) / sizeof(kui_port_split_marionette_handler_2_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_R3_ROWS) && KUI_NATIVE_R3_ROWS
+    {"T40208N", "V1.001", 'U', 535880u, 0xff1143d5u,
+        kui_port_split_magforce_us,
+        sizeof(kui_port_split_magforce_us) / sizeof(kui_port_split_magforce_us[0]),
         NULL, 0, NULL, 0},
 #endif
 };

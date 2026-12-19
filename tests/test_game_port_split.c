@@ -37,11 +37,14 @@ static const struct spec_row spec[] = {
         {0x041526, 0x0415A8, 0x0416F0}},
     {"T2204M    ", "V1.004", 'J', 1650382u, 0x0c19faeau,
         "4526090cb90840370518beb404fe1ec45c6aa20ef0247c46134573a595a969bf", 0x038684, {0, 0, 0}},
+    {"T40208N   ", "V1.001", 'U', 535880u, 0xff1143d5u,
+        "8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3", 0x03875E, {0, 0, 0}},
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 #define MAX_EDITS 6u
 #define BANGAI_O_US 6u
 #define MH2_JP 7u
+#define MAGFORCE_US 8u
 
 /* The call's three edits, at first, first + 2 and first + 6 (the jsr at
  * first + 4 is not edited): one-shot ports, stream ports, MIDI voices. */
@@ -55,6 +58,11 @@ static const struct { uint16_t expected, written; } voice_edits[] = {
 
 /* A row's edits, from section 3's tables. */
 static size_t spec_edits(const struct spec_row *r, struct kui_game_vga_edit out[MAX_EDITS]) {
+    if (r == &spec[MAGFORCE_US]) {
+        out[0] = (struct kui_game_vga_edit){r->first, 0xE320, 0xE31E};
+        out[1] = (struct kui_game_vga_edit){0x038792, 0x8801, 0xC8FE};
+        return 2;
+    }
     if (r == &spec[MH2_JP]) {
         out[0] = (struct kui_game_vga_edit){r->first, 0xE600, 0xE602};
         return 1;
@@ -129,9 +137,13 @@ static void check_meaning(void) {
         if (i == MH2_JP) {
             assert(p->count == 1 && p->edits[0].offset == 0x038684);
             assert(p->edits[0].expected == 0xE600 && p->edits[0].replacement == 0xE602);
+        } else if (i == MAGFORCE_US) {
+            assert(p->count == 2 && p->edits[0].replacement == 0xE31E);
+            for (unsigned flag = 0; flag < 256; ++flag)
+                assert((!(flag & (p->edits[1].replacement & 255u))) == (flag < 2u));
         } else assert(p->count == 3 || p->count == 6);
         uint32_t o = p->edits[0].offset;
-        for (size_t k = 0; i != MH2_JP && k < 3; ++k) {
+        for (size_t k = 0; i < MH2_JP && k < 3; ++k) {
             assert(p->edits[k].offset == o + call_edits[k].at);
             assert(p->edits[k].expected == call_edits[k].expected);
             assert(p->edits[k].replacement == call_edits[k].written);
@@ -184,7 +196,12 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         }
     }
     if (n & 1u) assert(x[n - 1] == original[n - 1]);
-    if (real && index == MH2_JP) {
+    if (real && index == MAGFORCE_US) {
+        assert(word(original + 0x038762) == 0xEE0C && word(x + 0x03875E) == 0xE31E);
+        assert(word(original + 0x038784) == 0xEE0C && word(original + 0x038786) == 0xE020);
+        assert(word(original + 0x038790) == 0x600C && word(x + 0x038792) == 0xC8FE);
+        assert(word(original + 0x038794) == 0x8B0B && word(original + 0x0387B0) == 0xE020);
+    } else if (real && index == MH2_JP) {
         const uint8_t *c = original + r->first - 2;
         assert(word(c) == 0xD052 && word(c+2) == 0xE600 && word(c+4) == 0xE520 &&
                word(c+6) == 0x400B && word(c+8) == 0xE408);
@@ -324,7 +341,7 @@ static void originals(char **paths, size_t count) {
     uint8_t *exec[SPEC_COUNT], *ip[SPEC_COUNT];
     size_t bytes[SPEC_COUNT];
     uint32_t crc[SPEC_COUNT];
-    const size_t start = count == 1 ? MH2_JP : 0, end = start + count;
+    const size_t start = count <= 2 ? MH2_JP : 0, end = start + count;
     for (size_t i = start; i < end; ++i) {
         size_t ipn;
         exec[i] = load(paths[2 * (i-start)], &bytes[i]);
@@ -356,7 +373,8 @@ static void originals(char **paths, size_t count) {
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 1 || argc == 3 || argc == 1 + 2 * (int)MH2_JP || argc == 1 + 2 * (int)SPEC_COUNT);
+    assert(argc == 1 || argc == 3 || argc == 5 || argc == 1 + 2 * (int)MH2_JP ||
+           argc == 1 + 2 * (int)MAGFORCE_US || argc == 1 + 2 * (int)SPEC_COUNT);
     check_catalog();
     check_meaning();
     printf("table and meaning: %zu rows, as section 3\n", SPEC_COUNT);
