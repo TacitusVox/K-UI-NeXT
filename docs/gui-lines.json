@@ -28,7 +28,7 @@
     "source": "080868ab4032fcbd643b4cce13629223f0061c5a",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026. KUI-splash-music-18DEC2026-1901-CST-080868ab4032.zip. Host verified; no console run yet. K-UI only: a cancelled menu song read keeps its bytes and continues on the next preload (26589805); the first song is read before the Games page's background card work (080868ab). Every reader, including 78b9fec622e6 and 1ad3ccc4bb61, stays on the card. See docs/kui-splash-music.md.",
+    "delivered": "18 December 2026. KUI-splash-music-18DEC2026-1901-CST-080868ab4032.zip. Host verified. Console, 19 December 2026: the menu music starts right away after the splash. Accepted. K-UI only: a cancelled menu song read keeps its bytes and continues on the next preload (26589805); the first song is read before the Games page's background card work (080868ab). Every reader, including 78b9fec622e6 and 1ad3ccc4bb61, stays on the card. See docs/kui-splash-music.md.",
     "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 080868ab4032, in a clean worktree at 080868ab (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's R3 switches (GUI_MH2, GUI_ISLAND_PAIR, GUI_DIRECT_TAIL, GUI_VIVA_START, GUI_EXIT_J) default to 1.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",

@@ -59,3 +59,8 @@ Console checks asked for: B at the splash then straight into Games;
 the same while doing actions; the splash played out; and one control,
 Re-Volt US with CD music (an ordinary SD launch, which now also frees a
 held partial song).
+
+## Console result, 19 December 2026
+
+[console, owner] "Music starts right away now, accept." K-UI
+`080868ab4032` is accepted as the installed K-UI.
