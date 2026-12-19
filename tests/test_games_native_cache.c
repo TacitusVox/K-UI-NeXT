@@ -1761,8 +1761,25 @@ static enum native_cache_result rule_launch(const uint8_t *boot,size_t bytes,uin
     CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
     return result;
 }
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* Exit widening E2 (docs/cdda-looney-tunes-round-a-spec.md 2.3): a family
+ * 19 or 20 record whose restart routine's begin literal (+ 0x44; the routine
+ * at entries[2], or entries[3] for family 20) is not the image's end. The
+ * authored image puts that literal at the end, as Kao's, or inside. */
+static void crt_begin(uint8_t *boot,size_t bytes,uint32_t family,uint32_t begin) {
+    const size_t at=(family==KUI_VMU_NATIVE_EXIT_PAIR_RESTART?0x300u:0x380u)+0x44u;CHECK(at+4u<=bytes);
+    for(unsigned i=0;i<4u;i++)boot[at+i]=(uint8_t)(begin>>(8u*i));
+}
+#endif
 static void exit_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+    /* With E2, families 19 and 20 are authored in Kao's form (the clear
+     * begins at the image's end), so their records are stored as today;
+     * E2's own form is crt_zero_bss_tests'. */
+    crt_begin(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,load+(uint32_t)sizeof(boot));
+    crt_begin(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART,load+(uint32_t)sizeof(boot));
+#endif
     const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
     char line[80],refused[80];
     /* Rule 21 (bit 9) with the pd 1.07 forms (docs/cdda-early-sdk-pd107-spec.md 3.5). */
@@ -2882,6 +2899,116 @@ static void allocator_tests(void) {
         "the proof's switch and bits, no record stored for a rule's layout");
 }
 #endif
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* E2 in K-UI's launch check: a family 19 or 20 record whose clear begins
+ * inside the image is admitted and never stored, so each launch builds it
+ * again; one whose clear begins at the image's end (Kao's form) is stored
+ * and read back as today. */
+static void crt_zero_bss_tests(void) {
+    uint8_t boot[1024];
+    const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
+    test_kui_exit_rule_bits=all;
+    for(uint32_t family=KUI_VMU_NATIVE_EXIT_PAIR_RESTART;family<=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART;family++) {
+        char line[80];snprintf(line,sizeof(line),"Native reader: exit rule family %u",(unsigned)family);
+        for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*19u+3u);
+        /* Kao's form: stored, then read back. */
+        crt_begin(boot,sizeof(boot),family,load+(uint32_t)sizeof(boot));
+        for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+        CHECK(io.rule_builds==1u && logged(line) && stored_count()==1u);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+        CHECK(!io.rule_builds && io.replays==1u && logged(line));
+        /* E2's form, in each alias of the begin: READY with the line, nothing
+         * stored, built again on the next launch. */
+        for(unsigned a=0;a<3u;a++) {
+            static const uint32_t areas[]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
+            crt_begin(boot,sizeof(boot),family,((load+0x3f0u)&UINT32_C(0x1fffffff))|areas[a]);
+            for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+            rule_module(boot,sizeof(boot),true,all);
+            for(unsigned launch=0;launch<2u;launch++) {
+                CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+                CHECK(io.rule_builds==1u && !io.replays && logged(line) && !stored_count());
+            }
+        }
+    }
+    for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+    test_kui_exit_rule_bits=0u;
+    puts("PASS exit widening E2 in the launch check: a family 19 or 20 record whose clear begins inside the image "
+        "is admitted and never stored (built again on each launch); Kao's form, begin at the image's end, stored "
+        "and read back as today");
+}
+#endif
+#if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
+    defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+/* Layout rule D13 in K-UI's launch check (docs/cdda-looney-tunes-round-a-spec.md
+ * 2.2): the record is admitted with its line and never stored, with or
+ * without an allocator, so each launch builds it again; no key is added, and
+ * a D9 or a D2 record is stored and read under its own key as before. */
+/* The launch's own lookups: the names asked before a publication's
+ * temporary file (a stored record's writes follow them). */
+static unsigned launch_lookups(void) {
+    unsigned n=0;
+    while(n<io.gmcache_stats && n<GMCACHE_NAMES && !strstr(io.gmcache[n],".tmp"))++n;
+    return n;
+}
+static bool same_lookups(char asked[GMCACHE_NAMES][120],unsigned count) {
+    if(launch_lookups()!=count)return false;
+    for(unsigned i=0;i<count;i++)if(strcmp(io.gmcache[i],asked[i]))return false;
+    return true;
+}
+static void hook_entry_root_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*31u+9u);
+    const uint32_t all=63u,bit=UINT32_C(0x80000000);const char *line="Native reader: layout rule D13";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_v201_allowed=true;
+    /* The paths a fresh launch asks with D2's record, from a card whose
+     * records were all removed (the folder left, as after any store); D9's
+     * and D13's fresh launches below ask the same paths, so D13 adds no key. */
+    char asked_d2[GMCACHE_NAMES][120];unsigned asked_d2_count;
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && !io.replays);
+    asked_d2_count=launch_lookups();memcpy(asked_d2,io.gmcache,sizeof(asked_d2));
+    CHECK(asked_d2_count>=3u && asked_d2_count<io.gmcache_stats);
+    CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,KUI_VMU_NATIVE_LAYOUT_RULE_D2));
+    /* D2's record is read back under its key, as before. */
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged("Native reader: layout rule D2"));
+    /* D9's record: stored under D9's key and read back, as before. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D9,false,0u)==NATIVE_CACHE_READY);
+    CHECK(same_lookups(asked_d2,asked_d2_count));
+    CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,KUI_VMU_NATIVE_LAYOUT_RULE_D9));
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D9,false,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged("Native reader: layout rule D9"));
+    /* D13's record without an allocator: READY with its line, the same paths
+     * asked, nothing stored; the next launch builds it again. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    for(unsigned launch=0;launch<2u;launch++) {
+        CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D13,false,0u)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && !io.replays && logged(line) && !stored_count());
+        CHECK(same_lookups(asked_d2,asked_d2_count));
+    }
+    /* D13's record with syMalloc 2.01 (Looney Tunes Space Race's): READY with
+     * both lines, nothing stored, built again. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    for(unsigned launch=0;launch<2u;launch++) {
+        CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,KUI_VMU_NATIVE_LAYOUT_RULE_D13)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && !io.replays && logged(line) && logged("Native reader: allocator syMalloc 2.01") &&
+            !stored_count());
+    }
+    /* The pool rule refuses after D13's line. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D13,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
+    CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the") && !stored_count());
+    allocator_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS layout rule D13 in the launch check: admitted with its line, never stored with or without "
+        "syMalloc 2.01 (built again on each launch), no key added; D2's and D9's records stored and read as before");
+}
+#endif
 #if NATIVE_REPEAT_EARLY_SDK
 /* pd 1.09 in K-UI's launch check (docs/cdda-early-sdk-spec.md 3.4). The
  * reader publishes bit 29 beside its exit-rule bits. */
@@ -3415,6 +3542,13 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #endif
 #if NATIVE_REPEAT_HEAP_V201
     allocator_tests();
+#endif
+#if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
+    defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+    hook_entry_root_tests();
+#endif
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+    crt_zero_bss_tests();
 #endif
 #if NATIVE_REPEAT_EARLY_SDK
     controller_tests();

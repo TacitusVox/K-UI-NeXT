@@ -1499,7 +1499,13 @@ static const struct start_row start_rows[]={
     /* Viva Rock Vegas (Europe, T-45003D-50), R13 saved across two calls. */
     {1581356u,{0xde,0x2e,0x2d,0x76,0xfb,0x01,0xb5,0x0d,0xf1,0xb8,0x2b,0x51,0x57,0x6f,0xcb,0xad,
                0x88,0xb3,0x26,0x64,0x48,0xa4,0x80,0x11,0x33,0x31,0x7b,0x54,0x17,0x8b,0x88,0x4c},
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 3: the stage's memory-fit row cuts the
+     * pool's RAM end to 0CFF0000, 64 KiB below the stack it moves there. */
+     UINT32_C(0x8c0b1480),UINT32_C(0x8c0b14d0),UINT32_C(0x8c20b4e0),UINT32_C(0x00de4b20)START_ROW_WHOLE(0u)},
+#else
      UINT32_C(0x8c0b1480),UINT32_C(0x8c0b14d0),UINT32_C(0x8c20b4e0),UINT32_C(0x00df4b20)START_ROW_WHOLE(0u)},
+#endif
 #endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
     /* Vanishing Point PAL and US have a real, cleared pool. Neither

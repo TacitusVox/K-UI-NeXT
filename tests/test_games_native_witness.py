@@ -46,6 +46,9 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # sdk_at has matched: H treats one literal as data in V8 Second Battle J
 # alone (size and SHA-256), I moves three SHA-pinned programs from the early
 # family to its P2 form. Each can only reclassify or refuse a found driver.
+# Viva's top stack (docs/cdda-viva-stack-spec.md 4.1, TOY_VIVA_STACK): after
+# the replay, a stage that moved Viva's stack stops unless the replayed record
+# is Viva's. It can only refuse a program; discovery is as it was.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
      "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
@@ -59,7 +62,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "def716515927c95b5a128aeda6432c502d444617d75e98700c19d4153315df71"),
+     "8eab6e17fa4cbd242fc5f6e8c6686391525bedf5efc1a94f322c6f5608aa1910"),
 )
 
 
@@ -96,14 +99,20 @@ def production_recipes():
     )
     assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
     host = host.replace(f"{fixture} := {declaration}", "", 1)
-    # The only consumers are three K2 test binaries (the third with group E
-    # round 1's entry root, docs/cdda-group-e-round-1-spec.md 4) and S3's
-    # test script.
+    # The only consumers are five K2 test binaries (the third with group E
+    # round 1's entry root, docs/cdda-group-e-round-1-spec.md 4; the fourth
+    # and fifth with Looney Tunes round A's D13 and then E2 as well,
+    # docs/cdda-looney-tunes-round-a-spec.md 2.2 and 2.3) and S3's test
+    # script.
     uses = [line for line in host.splitlines() if fixture in line]
-    assert len(uses) == 4 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
-    assert all("tests/test_games_native_cache.c" in line for line in uses[:3])
-    assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1] and "-DKUI_NATIVE_ENTRY_ROOT=1" in uses[2]
-    assert "tests/run_native_cache_s3.sh" in uses[3]
+    assert len(uses) == 6 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
+    assert all("tests/test_games_native_cache.c" in line for line in uses[:5])
+    assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1]
+    assert all("-DKUI_NATIVE_ENTRY_ROOT=1" in line for line in uses[2:5])
+    assert "-DKUI_NATIVE_HOOK_ENTRY_ROOT=1" not in uses[0] + uses[1] + uses[2]
+    assert all("-DKUI_NATIVE_HOOK_ENTRY_ROOT=1" in line for line in uses[3:5])
+    assert "-DKUI_NATIVE_CRT_ZERO_BSS=1" not in "".join(uses[:4]) and "-DKUI_NATIVE_CRT_ZERO_BSS=1" in uses[4]
+    assert "tests/run_native_cache_s3.sh" in uses[5]
     assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
     # The twin start-up row's host test (docs/cdda-early-sdk-leftovers-spec.md
     # 4): its own fixture, used only by test-native-twin-start's two compiles.
@@ -118,6 +127,24 @@ def production_recipes():
     uses = [line for line in host.splitlines() if fixture in line]
     assert len(uses) == 2 and all(line.startswith("\t") and line.count(fixture) == 1
                                   and "tests/test_vmu_native_twin_start.c" in line for line in uses)
+    assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
+    # The Viva stack's host test (docs/cdda-viva-stack-spec.md 4.1): its own
+    # fixture, K-UI's exit-rule state with Viva's start row, used only by
+    # test-native-viva-stack's two resolution-cache compiles (the second
+    # with KUI_NATIVE_VIVA_STACK).
+    fixture = "VIVA_STACK_CACHE_FLAGS"
+    declaration, = re.findall(r"^VIVA_STACK_CACHE_FLAGS := (.*)$", host, re.M)
+    expected = (
+        "EXIT_RULE_FORMS EXIT_RULES LAYOUT_RULES HEAP_V201 EARLY_SDK EARLY_SDK_DISCOVERY PD107 "
+        "PD107_DISCOVERY PD107_RAM_END ZERO_TAIL HEAP_RESTART_CALL EARLY_P2_FORM2 LATE_ROUTE "
+        "DISC_CHECK_PASS HEAP_RESTART_DIRECT ENTRY_ROOT HOOK_ENTRY_ROOT CRT_ZERO_BSS VIVA_START"
+    )
+    assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
+    host = host.replace(f"{fixture} := {declaration}", "", 1)
+    uses = [line for line in host.splitlines() if fixture in line]
+    assert len(uses) == 2 and all(line.startswith("\t") and line.count(fixture) == 1
+                                  and "tests/test_vmu_native_resolution_cache.c" in line for line in uses)
+    assert "-DKUI_NATIVE_VIVA_STACK=1" not in uses[0] and "-DKUI_NATIVE_VIVA_STACK=1" in uses[1]
     assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
     recipes["Makefile"] = host
     return recipes

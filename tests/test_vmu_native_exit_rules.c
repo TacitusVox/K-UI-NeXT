@@ -598,7 +598,14 @@ static void rule_h_tests(void) {
     pair_restart();word(image+restart+0x40u,load+0x10002u);no_rule(image,sizeof(image));
     pair_restart();word(image+restart+0x40u,UINT32_C(0x00010000));no_rule(image,sizeof(image));
     pair_restart();word(image+restart+0x44u,load+sizeof(image)+4u);no_rule(image,sizeof(image));
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+    /* With E2 a begin inside the image over zeros is the rule's
+     * (zero_bss_tests); a nonzero byte after it still refuses. */
+    pair_restart();word(image+restart+0x44u,load+sizeof(image)-4u);image[sizeof(image)-1u]=1u;
+    no_rule(image,sizeof(image));
+#else
     pair_restart();word(image+restart+0x44u,load+sizeof(image)-4u);no_rule(image,sizeof(image));
+#endif
     pair_restart();word(image+restart+0x44u,(load|UINT32_C(0x20000000))+sizeof(image));no_rule(image,sizeof(image));
     pair_restart();word(image+restart+0x48u,load+sizeof(image)+32u);no_rule(image,sizeof(image));
     pair_restart();word(image+restart+0x48u,load+sizeof(image)+33u);word(image+restart+0x40u,load+sizeof(image)+4u);
@@ -710,6 +717,77 @@ static void rule_i_tests(void) {
      memcpy(image,program,sizeof(image));memcpy(image+late_restart,routine,sizeof(routine));}
     no_rule(image,sizeof(image));
 }
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* Exit widening E2 (docs/cdda-looney-tunes-round-a-spec.md 2.3): rule h's
+ * and rule i's restart routine may begin its clear inside the image when
+ * every byte from there to the image's end is zero. The routine's begin
+ * literal is at + 0x44. */
+static unsigned zero_from(void) {
+    unsigned z=sizeof(image);
+    while(z && !image[z-1u]) --z;
+    return (z+3u)&~3u;
+}
+static void zero_bss_case(void (*build)(void),unsigned routine,uint32_t family) {
+    struct kui_vmu_native_exit out;
+    build();const unsigned z=zero_from();
+    CHECK(z>=routine+0x4cu && z+8u<sizeof(image));
+    /* Begin at the image's end: found, as today; the helper is false. */
+    is_rule(image,sizeof(image),family,&out);
+    CHECK(!kui_vmu_native_exit_crt_zero_bss(image,sizeof(image),&out));
+    /* Begin inside, zeros to the end: the rules call finds it with the
+     * same entries, the bare check refuses; the helper is true. */
+    for(unsigned at=z;at<sizeof(image);at+=4u) {
+        build();word(image+routine+0x44u,load+at);
+        is_rule(image,sizeof(image),family,&out);
+        CHECK(out.entries[family==KUI_VMU_NATIVE_EXIT_PAIR_RESTART?2u:3u]==load+routine);
+        CHECK(kui_vmu_native_exit_crt_zero_bss(image,sizeof(image),&out));
+        /* In every alias of the load address (the literals as authored). */
+        for(unsigned a=0u;a<3u;a++) {
+            const uint32_t base=(load&UINT32_C(0x1fffffff))|aliases[a];
+            build();word(image+routine+0x44u,load+at);
+            CHECK(rules_pass(image,sizeof(image),base,NULL,0u,KUI_VMU_NATIVE_EXIT_RULE_BIT(family),&out));
+            CHECK(out.family==family && kui_vmu_native_exit_crt_zero_bss(image,sizeof(image),&out));
+        }
+    }
+    /* One nonzero byte anywhere after begin: refused. */
+    for(unsigned at=z;at<sizeof(image);at++) {
+        build();word(image+routine+0x44u,load+z);image[at]=1u;no_rule(image,sizeof(image));
+    }
+    /* Begin where a nonzero byte follows (inside the routine or before the
+     * zeros), at the load address or before it, or past the end: refused. */
+    build();word(image+routine+0x44u,load+z-4u);no_rule(image,sizeof(image));
+    build();word(image+routine+0x44u,load+routine);no_rule(image,sizeof(image));
+    build();word(image+routine+0x44u,load);no_rule(image,sizeof(image));
+    build();word(image+routine+0x44u,load-4u);no_rule(image,sizeof(image));
+    build();word(image+routine+0x44u,load+sizeof(image)+4u);no_rule(image,sizeof(image));
+    /* Begin and end in different areas, or end within 32 bytes of begin:
+     * refused, as at the image's end. */
+    build();word(image+routine+0x44u,(load|UINT32_C(0x20000000))+z);no_rule(image,sizeof(image));
+    build();word(image+routine+0x44u,load+z);word(image+routine+0x48u,load+z+32u);no_rule(image,sizeof(image));
+}
+static void zero_bss_tests(void) {
+    zero_bss_case(pair_restart,restart,KUI_VMU_NATIVE_EXIT_PAIR_RESTART);
+    zero_bss_case(pair_firmware_restart,late_restart,KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART);
+    /* The helper: false for no record, for another family (family 6's
+     * routine, today's; the pair alone), and for a short image. */
+    struct kui_vmu_native_exit out;
+    CHECK(!kui_vmu_native_exit_crt_zero_bss(image,sizeof(image),NULL));
+    pair_restart();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    CHECK(!kui_vmu_native_exit_crt_zero_bss(NULL,sizeof(image),&out));
+    CHECK(!kui_vmu_native_exit_crt_zero_bss(image,restart+0x40u,&out));
+    crt_fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_CRT_BOOTSTRAP);
+    word(image+restart+0x44u,load+zero_from());
+    CHECK(!kui_vmu_native_exit_crt_zero_bss(image,sizeof(image),&out));
+    /* Family 6's routine is the bare check's: begin inside the image
+     * refuses there, whatever follows. */
+    crt_fixture();word(image+restart+0x44u,load+zero_from());CHECK(!today(image,sizeof(image),&out));
+    fixture();memset(image+exec,0,0x9cu);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_PAIR_ONLY);
+    CHECK(!kui_vmu_native_exit_crt_zero_bss(image,sizeof(image),&out));
+    puts("Exit rules: E2, rules h and i take a clear that begins inside the image over zeros only, in every alias; "
+        "the bare check refuses it; one nonzero byte, begin at or before the load, past the end or in another area "
+        "refuses; the helper is true only for such a record");
+}
+#endif
 /* The data-word proof pass (docs/cdda-data-word-proof.md): the same check
  * with the literal island proof in every interior scan. An island at 0x5a0
  * whose 2-byte constant reads as a BRA into the pair's first window: today's
@@ -926,6 +1004,9 @@ int main(void) {
     rule_g_tests();
     rule_h_tests();
     rule_i_tests();
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+    zero_bss_tests();
+#endif
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
     rule_pd107_tests();
 #endif

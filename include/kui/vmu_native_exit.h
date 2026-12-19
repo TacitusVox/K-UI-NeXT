@@ -250,6 +250,10 @@ static inline bool kui_vmu_native_exit_hooked(const struct kui_vmu_native_exit *
  * Does not install hooks or prove arbitrary synthesized/indirect control flow.
  * Caller must terminally intercept all returned entries before gameplay. Out
  * clears on failure except overlapping image/output, which is untouched. */
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* E2: whether a family 19 or 20 record's restart routine clears from inside the image. */
+bool kui_vmu_native_exit_crt_zero_bss(const void *image,size_t bytes,const struct kui_vmu_native_exit *);
+#endif
 bool kui_vmu_native_exit_discover(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_exit *out);
 /* Rebind the early SDK's terminal heads and bounded literal-pool witnesses

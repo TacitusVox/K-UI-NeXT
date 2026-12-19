@@ -84,7 +84,8 @@ test-ce-crc16-factoring:
 test-package-universal-loader:
 	python3 tests/test_package_universal_loader_test.py
 
-test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2 test-games-native-cache-s3 test-games-native-cache-entry-root
+test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2 test-games-native-cache-s3 test-games-native-cache-entry-root \
+    test-games-native-cache-hook-entry-root test-games-native-cache-crt-zero-bss
 	python3 tests/test_vmu_game_card_service.py
 	python3 tests/test_vmu_launch_history.py
 	python3 tests/test_frontend_job_fences.py
@@ -127,6 +128,46 @@ test-games-native-cache-entry-root:
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-entry-root
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-entry-root
+
+# Looney Tunes round A (docs/cdda-looney-tunes-round-a-spec.md 2.2): the same
+# fixture with K-UI's KUI_NATIVE_HOOK_ENTRY_ROOT (layout rule D13) as well.
+.PHONY: test-games-native-cache-hook-entry-root
+test-games-native-cache-hook-entry-root:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-hook-entry-root
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hook-entry-root
+
+# And with K-UI's KUI_NATIVE_CRT_ZERO_BSS (exit widening E2, spec 2.3) too.
+.PHONY: test-games-native-cache-crt-zero-bss
+test-games-native-cache-crt-zero-bss:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-crt-zero-bss
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-crt-zero-bss
+
+# Viva Rock Vegas's stack at the top of RAM (docs/cdda-viva-stack-spec.md
+# 4.1): the header, the relay's added frame and the memory-fit row, with and
+# without the switch; and the resolution cache in K-UI's exit-rule state with
+# Viva's start row, with and without the switch. With KUI_TEST_VIVA (the
+# owner's 1ST_READ.BIN, read in place) the record replays under each pin.
+VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
+    -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
+    -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 -DKUI_NATIVE_LATE_ROUTE=1 \
+    -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_ENTRY_ROOT=1 \
+    -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1 -DKUI_NATIVE_VIVA_START=1
+.PHONY: test-native-viva-stack
+test-native-viva-stack:
+	@mkdir -p build
+	python3 tests/test_native_viva_stack.py
+	python3 tests/test_game_memory_fit.py --viva
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+		tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c \
+		-o build/test-native-viva-stack-cache-off
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-viva-stack-cache-off
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+		-DKUI_NATIVE_VIVA_STACK=1 tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) \
+		src/core/hash.c src/core/data.c -o build/test-native-viva-stack-cache-on
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-viva-stack-cache-on
 
 # The enabled and rollback launchers use the same generated tail record.
 .PHONY: test-games-native-cache-s3

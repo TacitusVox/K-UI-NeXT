@@ -318,6 +318,125 @@ static void d9_tests(void) {
     puts("Layout rules: D9's entry root through R0 to R3 only, found by its own pass alone; refused for a delay "
         "slot or mode that changes an argument, a third push, a second word or caller, two roots, an unaligned buffer");
 }
+#if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+/* Rule D13 (docs/cdda-looney-tunes-round-a-spec.md 2.2): the uniform root
+ * as a hook function's whole entry. An authored image: the function at HOOK
+ * (R6 from TX's literal, R5 from RX's, push PR, the target register from the
+ * upper wrapper's literal, JSR, MOV #0,R4), named by one word at NAME_SLOT
+ * and entered at no other address. */
+enum {HOOK=0x80u,HOOK_CALL=HOOK+8u,HOOK_POOL=HOOK+0x20u};
+static void h_function(size_t at,size_t pool,unsigned t,uint32_t rx,uint32_t tx) {
+    e_load(at,6u,pool+8u);e_load(at+2u,5u,pool);e_op(at+4u,0x4f22u);e_load(at+6u,t,pool+4u);
+    e_op(at+8u,(uint16_t)(0x400bu|t<<8));e_op(at+10u,0xe400u);
+    /* The function's tail: LDS.L @R15+,PR; RTS; no-op. Not checked. */
+    e_op(at+12u,0x4f26u);e_op(at+14u,0x000bu);e_op(at+16u,0x0009u);
+    e_word(pool,rx);e_word(pool+4u,UPPER);e_word(pool+8u,tx);
+}
+static void h_image(unsigned t) {
+    memset(entry_code,0,sizeof(entry_code));
+    h_function(HOOK,HOOK_POOL,t,RX,TX);e_word(NAME_SLOT,BASE+HOOK);
+}
+static bool h_root(size_t call,uint32_t *rx,uint32_t *tx) {
+    uint32_t rx_slot=0,tx_slot=0;
+    return uniform_hook_root(entry_code,sizeof(entry_code),BASE,call,UPPER,&rx_slot,rx,&tx_slot,tx);
+}
+static unsigned h_roots(struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    memset(r,0,sizeof(*r));*rx=*tx=0;
+    return uniform_hook_roots(entry_code,sizeof(entry_code),BASE,UPPER,r,rx,tx);
+}
+/* Refused at the call and by the pass. */
+static bool h_refused(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    return !h_root(HOOK_CALL,&rx,&tx) && h_roots(&r,&rx,&tx)==0u;
+}
+/* A branch at 0x10 (opcode with its displacement) to `to`. */
+static void h_branch(uint16_t opcode,bool wide,size_t to) {
+    const size_t from=0x10u;const uint32_t d=(uint32_t)((to-from-4u)/2u);
+    CHECK(to>=from+4u && !((to-from)&1u) && d<=(wide?2047u:127u));
+    e_op(from,(uint16_t)(opcode|d));
+}
+static void d13_tests(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13==9u);
+    const uint32_t others[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,KUI_VMU_NATIVE_LAYOUT_RULE_D3,
+        KUI_VMU_NATIVE_LAYOUT_RULE_D4,KUI_VMU_NATIVE_LAYOUT_RULE_D9
+#if KUI_NATIVE_MH2_LAYOUT
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D11
+#endif
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_R14
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D10
+#endif
+        ,6u,7u,8u};
+    for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
+    /* Found through each target register R0 to R3, by D13 only: the root,
+     * its slots and literals, one root in the pass; D9's root and every
+     * earlier pass refuse it. Named by one word, then by three. */
+    for(unsigned words=1u;words<=3u;words+=2u) for(unsigned t=0;t<4u;t++) {
+        h_image(t);
+        for(unsigned w=1u;w<words;w++) e_word(NAME_SLOT+4u*w,BASE+HOOK);
+        uint32_t rx_slot=0,tx_slot=0;
+        CHECK(uniform_hook_root(entry_code,sizeof(entry_code),BASE,HOOK_CALL,UPPER,&rx_slot,&rx,&tx_slot,&tx));
+        CHECK(rx==RX && tx==TX && rx_slot==BASE+HOOK_POOL && tx_slot==BASE+HOOK_POOL+8u);
+        CHECK(h_roots(&r,&rx,&tx)==1u && r.initializer_call==BASE+HOOK_CALL && rx==RX && tx==TX &&
+            r.input_array==BASE+HOOK_POOL && r.index_array==BASE+HOOK_POOL+8u);
+        CHECK(!e_other_passes(HOOK_CALL) && !e_root(HOOK_CALL,&rx,&tx) && e_roots(&r,&rx,&tx)==0u);
+    }
+    /* A word naming the entry through P2, and a branch to the entry itself
+     * or past the function's end: still found. */
+    h_image(3u);e_word(NAME_SLOT,(BASE+HOOK)|0x20000000u);CHECK(h_root(HOOK_CALL,&rx,&tx));
+    h_image(3u);h_branch(0xa000u,true,HOOK);CHECK(h_root(HOOK_CALL,&rx,&tx));
+    h_image(3u);h_branch(0x8900u,false,HOOK_CALL+4u);CHECK(h_root(HOOK_CALL,&rx,&tx));
+    /* Refused: a word naming an interior address, cached or uncached. */
+    for(size_t in=HOOK+2u;in<HOOK_CALL+4u;in+=2u) {
+        h_image(3u);e_word(NAME_SLOT+4u,BASE+(uint32_t)in);CHECK(h_refused());
+        h_image(3u);e_word(NAME_SLOT+4u,(BASE+(uint32_t)in)|0x20000000u);CHECK(h_refused());
+    }
+    /* Refused: a BRA, BSR, BT, BF, BT/S or BF/S into the function. */
+    const uint16_t branches[]={0xa000u,0xb000u,0x8900u,0x8b00u,0x8d00u,0x8f00u};
+    for(unsigned i=0;i<sizeof(branches)/sizeof(branches[0]);i++) for(size_t in=HOOK+2u;in<HOOK_CALL+4u;in+=2u) {
+        h_image(3u);h_branch(branches[i],branches[i]>=0xa000u,in);CHECK(h_refused());
+    }
+    /* Refused: no word naming the entry. */
+    h_image(3u);e_word(NAME_SLOT,0u);CHECK(h_refused());
+    /* Refused: R5 loaded before R6; either load in another register. */
+    h_image(3u);e_load(HOOK,5u,HOOK_POOL);e_load(HOOK+2u,6u,HOOK_POOL+8u);CHECK(h_refused());
+    h_image(3u);e_load(HOOK,7u,HOOK_POOL+8u);CHECK(h_refused());
+    h_image(3u);e_load(HOOK+2u,4u,HOOK_POOL);CHECK(h_refused());
+    /* Refused: no PR push, or another push in its place. */
+    const uint16_t pushes[]={0x0009u,0x2fe6u,0x4f12u,0x4f26u};
+    for(unsigned i=0;i<sizeof(pushes)/sizeof(pushes[0]);i++) {h_image(3u);e_op(HOOK+4u,pushes[i]);CHECK(h_refused());}
+    /* Refused: a delay slot other than MOV #0,R4. */
+    const uint16_t delays[]={0xe401u,0xe4ffu,0xe500u,0xe600u,0xe300u,0x0009u,0x6403u,0x64f3u,0x6ef3u};
+    for(unsigned i=0;i<sizeof(delays)/sizeof(delays[0]);i++) {h_image(3u);e_op(HOOK+10u,delays[i]);CHECK(h_refused());}
+    for(unsigned mode=1u;mode<256u;mode+=15u) {h_image(3u);e_op(HOOK+10u,(uint16_t)(0xe400u|mode));CHECK(h_refused());}
+    /* Refused: the target register R4 or above. */
+    for(unsigned t=4u;t<16u;t++) {h_image(t);CHECK(h_refused());}
+    /* Refused: a JSR target other than the upper wrapper; a JMP. */
+    h_image(3u);e_word(HOOK_POOL+4u,UPPER+4u);CHECK(h_refused());
+    h_image(3u);e_op(HOOK_CALL,0x432bu);CHECK(h_refused());
+    /* Two matching roots, each named by its own word: the pass refuses. */
+    h_image(3u);h_function(0x100u,0x120u,2u,RX+0x20000u,TX+0x20000u);e_word(NAME_SLOT+8u,BASE+0x100u);
+    CHECK(h_root(HOOK_CALL,&rx,&tx) && h_root(0x108u,&rx,&tx) && h_roots(&r,&rx,&tx)==2u);
+    /* The window at the image's start is refused, not read before it. */
+    CHECK(!h_root(6u,&rx,&tx) && !h_root(sizeof(entry_code)-2u,&rx,&tx));
+    /* Its buffers stay 4-aligned: an unaligned buffer is found, then
+     * refused by the aligned check, as D9's. */
+    CHECK(raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D13)==4u);
+    for(uint32_t off=1u;off<4u;off++) {
+        h_image(3u);e_word(HOOK_POOL,RX+off);
+        CHECK(h_roots(&r,&rx,&tx)==1u && rx==RX+off && !ram(rx,0xc020u,raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D13)));
+        h_image(3u);e_word(HOOK_POOL+8u,TX+off);
+        CHECK(h_roots(&r,&rx,&tx)==1u && tx==TX+off && !ram(tx,0x6020u,raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D13)));
+    }
+    h_image(3u);CHECK(h_roots(&r,&rx,&tx)==1u && ram(rx,0xc020u,4u) && ram(tx,0x6020u,4u));
+    puts("Layout rules: D13's hook entry root through R0 to R3 only, found by its own pass alone, named by one or "
+        "three words; refused for an interior word or branch, no naming word, R5 before R6, no PR push, another "
+        "delay slot, R4 or above, another target, two roots; buffers 4-aligned");
+}
+#endif
 #endif
 #if KUI_NATIVE_PD107_DISCOVERY
 /* Layout rule D2 for the pd 1.07 layout (family 5,
@@ -436,6 +555,9 @@ int main(void) {
     d4_tests();
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
     d9_tests();
+#if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+    d13_tests();
+#endif
 #endif
 #if KUI_NATIVE_PD107_DISCOVERY
     pd107_tests();

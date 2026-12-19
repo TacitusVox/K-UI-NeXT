@@ -1,0 +1,6 @@
+sh ../rerun.sh VIVA_DIR GAMES_DIR build/r-V2 SCRATCH (V′'s build folder at commit 2), on the final tree:
+windows.txt: same
+boot2.txt: same
+others.txt: same
+top-symbols.txt: differs from V's (top-symbols-vprime.txt): 0 sections and 0 symbols in 0CFF0000-0CFFFFFF in every part;
+  new words 8CFFFFAC (stage .text, the frame) and 0CFF0D00 (stage .rodata, the memory-fit edit's halfwords 0x0D00 and 0x0CFF), each also in the entry's stage blob

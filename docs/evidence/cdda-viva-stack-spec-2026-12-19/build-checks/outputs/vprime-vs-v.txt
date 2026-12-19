@@ -1,0 +1,32 @@
+V′ against V (docs/cdda-viva-stack-spec.md 5), built at commit 2 (639839a7) in one clean worktree.
+V   = build/r-V   (reader V's recipe, label eefb4ae97ab7): SHA-256 adcbd5d0f806f8178cc81dbf9f7064665bfb1f944769b816c22068c3335915bb
+V′  = build/r-V2  (build_v2.sh, label 639839a7adba):       SHA-256 ece1b1482a1c53408520535879179b4039bf7dad2bc71751f11d9724d1bf1da3
+V′L = build/r-V2L (build_v2.sh with V's label eefb4ae97ab7), to compare without the label (amendment 5)
+
+Packaged parts, V against V′L:
+same native-ra-aux.bin
+same native-ra-aux.reloc
+same native-worker.bin
+same native-worker.reloc
+same resident-legacy.bin
+same resident-sci.bin
+DIFF stage.bin
+same vmu-sd-profile.bin
+same worker.bin
+
+Objects without debug sections (objcmp.py), V against V′L, 122 objects, lists equal; differ:
+  entry_asm.o (holds stage.bin)
+  stage/src/core/vmu_native_resolution_cache.o, stage/src/loader/vmu_native_heap_probe_stage.o
+  legacy/ and resident/ objects: retail_cursor, retail_gd, retail_image, retail_pace, minic, retail_async,
+  retail_display, sci_sd_bus, sci_stream, vmu_native_background_resident. These are link-time-optimisation
+  objects (35 .gnu.lto sections in each), which carry the compile options; the linked resident-legacy.bin
+  and resident-sci.bin above are byte-identical.
+
+With V′'s own label (r-V2) the label also moves native-worker, worker, both residents and the display
+objects, as for any two labels.
+
+toy-suite-config, V against V′: one added line, TOY_VIVA_STACK=1.
+
+V′'s package (tools/runtime_package.py verify): build 639839a7adba, payload 380,696, memory 380,696,
+CRC-32 7584908e; file 380,760 bytes. V's: build eefb4ae97ab7, payload 380,320, CRC-32 7b390bdc.
+V′ rebuilt from empty build folders at commit 3 (9b8b6e62) gives the same bytes (reader-builds-c3.txt).

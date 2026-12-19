@@ -1,0 +1,8 @@
+reader_inputs_sha256 (PYTHONPATH=tools python3 tools/stage_distribution.py --print-reader-inputs)
+190f0b61 (Looney Tunes round A, base)   2c5e709079141279f560deb9795eceea9bc7ec5045c0ea565d73d82022072ed5 (pinned)
+0342270b (commit 1, switches off)       2522d84745fe96d940b8658f8036036b44f3dd5de42fa51cf24558a9171a44c3
+34aa7080 (commit 1b, the pin)           2522d84745fe96d940b8658f8036036b44f3dd5de42fa51cf24558a9171a44c3 (pinned)
+639839a7 (commit 2, V′'s recipe)        2522d84745fe96d940b8658f8036036b44f3dd5de42fa51cf24558a9171a44c3
+9b8b6e62 (commit 3, GUI_VIVA_STACK on)  84dc63cc69f0d11e1d29e9c4315011ccade9dbefb3a01e41c4d9311b9bda5572
+6cb08771 (commit 3b, the pin)           84dc63cc69f0d11e1d29e9c4315011ccade9dbefb3a01e41c4d9311b9bda5572 (pinned)
+352d266f (witness, test only)           84dc63cc69f0d11e1d29e9c4315011ccade9dbefb3a01e41c4d9311b9bda5572

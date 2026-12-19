@@ -358,6 +358,17 @@ static uint32_t exec_bytes;
 #if defined(KUI_GAME_MEMORY_FIT) && KUI_GAME_MEMORY_FIT && !KUI_NATIVE_GAME_VGA_STAGE
 #error "KUI_GAME_MEMORY_FIT needs the VGA catalog's stage (docs/cdda-speed-devils-5b-spec.md)"
 #endif
+/* docs/cdda-viva-stack-spec.md 1: Viva Rock Vegas's stack at the top of
+ * RAM, in a stage with the memory-fit catalog only (its row decides). */
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK && KUI_NATIVE_GAME_VGA_STAGE && \
+    defined(KUI_GAME_MEMORY_FIT) && KUI_GAME_MEMORY_FIT
+#define KUI_STAGE_VIVA_STACK 1
+#include "kui/native_viva_stack.h"
+/* Set when this launch's stage wrote bootstrap 2's r15 literal. */
+static bool viva_stack_ip_edited;
+#else
+#define KUI_STAGE_VIVA_STACK 0
+#endif
 #if defined(KUI_GAME_LOW_KEEP) && KUI_GAME_LOW_KEEP && !KUI_NATIVE_GAME_VGA_STAGE
 #error "KUI_GAME_LOW_KEEP needs the VGA catalog's stage (docs/freestyle-low-keep-spec.md)"
 #endif
@@ -1861,6 +1872,21 @@ void kui_retail_stage_main(const uint8_t *wire) {
      * working launch has had it cleared; Windows CE gets the same (its
      * first boot test, with the flag left set, reset during bootstrap 2). */
     ip[0xfcu]&=(uint8_t)~0x20u;
+#if KUI_STAGE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 1: Viva's memory-fit row matched (its
+     * halfword read as expected in the loaded copy), so move its stack to
+     * the top of RAM: bootstrap 2 reads this word once into r15. Only this
+     * RAM copy changes, after K-UI's IP checksum; no later check reads it. */
+    if(native_memory_fit_profile && native_memory_fit_profile->edits==kui_memory_fit_viva_pal) {
+        uint8_t *word=ip+KUI_NATIVE_VIVA_STACK_IP_OFFSET;
+        const uint32_t old=(uint32_t)word[0]|(uint32_t)word[1]<<8|(uint32_t)word[2]<<16|(uint32_t)word[3]<<24;
+        if(old==KUI_NATIVE_VIVA_STACK_OLD_R15) {
+            for(unsigned i=0u;i<4u;++i) word[i]=(uint8_t)(KUI_NATIVE_VIVA_STACK_NEW_R15>>(8u*i));
+            viva_stack_ip_edited=true;
+            retail_display_line("VIVA STACK AT RAM TOP");
+        }
+    }
+#endif
     install_resident();
     retail_display_line("READER INSTALLED BEFORE BOOTSTRAP 2");
     retail_display_line("ENTERING OWNER BOOTSTRAP 2");
@@ -2697,8 +2723,16 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #endif
     uintptr_t address=(uintptr_t)frame;
     address=(address&0x1fffffffu)|0x80000000u;
+#if KUI_STAGE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 1: also the frame on the r15 this
+     * launch's stage gave Viva's bootstrap 2, and no other. */
+    if(((address&3u) || address<KUI_RETAIL_BOOT2_ADDRESS ||
+        address>KUI_RETAIL_EXEC_ADDRESS-21u*4u) &&
+       !kui_native_viva_stack_frame_ok((uint32_t)address,viva_stack_ip_edited))
+#else
     if((address&3u) || address<KUI_RETAIL_BOOT2_ADDRESS ||
        address>KUI_RETAIL_EXEC_ADDRESS-21u*4u)
+#endif
         relay_stopped("UNSUPPORTED BOOT STACK",(uint32_t)(uintptr_t)frame);
 #ifdef KUI_RETAIL_CE
     /* Bootstrap 2 ran under the stage's exception table with SR.BL clear;

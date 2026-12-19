@@ -1,0 +1,5 @@
+reader_inputs_sha256 (PYTHONPATH=tools python3 tools/stage_distribution.py --print-reader-inputs)
+7ad39aa8 (design M, base)      b69112361c34d0d653948a9fedbd75edbb0d59c97d8f774b15784ead64df7ac3 (pinned)
+bef95161 (commit 3, E2)        2c5e709079141279f560deb9795eceea9bc7ec5045c0ea565d73d82022072ed5
+e85f07a2 (commit 4, the pin)   2c5e709079141279f560deb9795eceea9bc7ec5045c0ea565d73d82022072ed5 (pinned)
+190f0b61 (witness, test only)  2c5e709079141279f560deb9795eceea9bc7ec5045c0ea565d73d82022072ed5

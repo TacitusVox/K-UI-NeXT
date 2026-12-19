@@ -106,6 +106,9 @@ static bool toy_survey_wrote;
 #define kui_retail_stage_relay kui_native_heap_base_relay
 #include "retail_stage.c"
 #undef kui_retail_stage_relay
+#if KUI_STAGE_VIVA_STACK && !(KUI_VMU_NATIVE_CACHE_PROBE && defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START)
+#error "Viva's top stack needs the replayed record's check (docs/cdda-viva-stack-spec.md 4.1)"
+#endif
 #if KUI_NATIVE_TOY_MOVIE_CAPTURE
 #include "toy_movie_iso_stage.inc"
 #endif
@@ -1266,6 +1269,15 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #endif
 #else
     bool mapping_cached=native_resolution_replay();
+#endif
+#if KUI_STAGE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 4.1: the IP write and the memory-fit
+     * row are for one program. The replayed record's SHA-256 is the last
+     * key: with any other record, or none, the launch stops here. */
+    if(viva_stack_ip_edited && (!mapping_cached || !kui_native_viva_start(&native_cached_resolution) ||
+       !kui_native_viva_stack_image(native_cached_resolution.driver.image_sha256,
+           native_cached_resolution.driver.image_bytes)))
+        relay_stopped("VIVA STACK WITHOUT ITS RECORD",exec_bytes);
 #endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {

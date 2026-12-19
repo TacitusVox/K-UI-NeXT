@@ -1,0 +1,8 @@
+Looney Tunes round A's K-UI at commit 4 (e85f07a2), build ID e85f07a23422. An intermediate
+build for this round's checks; the delivered K-UI also carries the Viva stack spec
+(../../../cdda-viva-stack-spec-2026-12-19/build-checks/outputs/identities.txt).
+runtime.kui  4,046,988 bytes, payload 4,046,924, memory 8,064,740, payload CRC-32 fa182d6c
+             SHA-256 600f919a210867e01ee70b053a444e5357e83aed48ee509c09be71a0a7048e2a
+boot.kui     identical to runtime.kui
+make.log     451,595 bytes, SHA-256 8026366b64120b1c43010e045619358d58f30df02b6ebb26957f4e4f95248041 (not stored)
+SCI2 GUI link (tests/test_sci2_gui_link.py, in kui_build.sh): PASS

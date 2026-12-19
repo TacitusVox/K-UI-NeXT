@@ -374,3 +374,97 @@ unknown); the lease and the cut take from a full pool. A pass adds Viva
   start row, trial row, top window). The relay change is one admitted
   address. No step needs max effort or the strongest model.
 - Packaging, the test list and records: medium.
+
+## 12. Amendments from the build
+
+Written 19 December 2026, CST, by the build of sections 4 and 5 (branch
+`ltv-build`, commits `0342270b` to `352d266f`), which shares one K-UI
+with design M and Looney Tunes round A. Each is the smallest choice
+consistent with precedent where the spec did not fit. None changes the
+design. Evidence:
+[evidence/cdda-viva-stack-spec-2026-12-19/build-checks/](evidence/cdda-viva-stack-spec-2026-12-19/build-checks/README.md).
+
+1. **The base is Looney Tunes round A's last commit, `190f0b61`.** It is
+   design M's K-UI source (`7ad39aa8`, N1 on) plus round A's K-UI
+   commits, as section 4 intends. The base K-UI for the comparisons is
+   `190f0b61` built with this build's ID (`6cb08771e479`).
+2. **`trial_v` takes V′'s pins under `#if KUI_NATIVE_VIVA_STACK`**
+   (commit 3), with reader V's pins in `#else`. `games_retail.o` is in
+   `GUI_VIVA_OBJECTS`, so `GUI_VIVA_STACK=0` keeps reader V's row. Without
+   this, "K-UI with the switch at 0 equals the base" and "`trial_v`
+   changes in commit 3" could not both hold.
+3. **The host-only define is `KUI_TEST_VIVA_RECORD_UNPINNED`.** With
+   `KUI_TEST_VIVA` (the owner's `1ST_READ.BIN`, read in place) the
+   resolution-cache test builds Viva's own record. With the switch off it
+   replays under `696c99f4…567b`, the pin K-UI already had. With it on it
+   replays under
+   `87053480eacab54826f61ac781251cc6f87330ce3243d6af79661a8fbe2e0f32`.
+   The untrusted-record check refuses every start-row record. So the test
+   instead checks that a hand-sealed record with the other pool size is
+   refused, by the digest and by the replay.
+4. **The relay's frame sweep covers P1 `8C010000`–`8D000000`.** The IP
+   window's aliases would count one frame several times. With the switch
+   on, one frame is added (`8CFFFFAC`); with it off, none.
+5. **V′ against V uses V′ rebuilt with V's label.** The label is in the
+   residents' and the display objects. With V's label, of the packaged
+   parts only `stage.bin` differs, and the entry, which holds it.
+   `native-worker`, `native-ra-aux`, `worker`, both residents and the SD
+   profile are byte-identical. The resident objects themselves differ:
+   they are link-time-optimisation objects, which record the new `-D`
+   option. The linked residents do not differ [host-checked].
+6. **Top symbols.** Still 0 sections and 0 symbols in
+   `8CFF0000`–`8CFFFFFF`. Two new words, both expected:
+   - `8CFFFFAC`, the frame, in the stage's `.text`;
+   - `0CFF0D00`, the memory-fit edit's two halfwords, in the stage's
+     `.rodata`.
+   Each is also in the entry's copy of the stage.
+7. **The halfword check is a catalog search, as design M's was.** No
+   VGA, TV60, low-keep or port-split row matches Viva's product, size,
+   CRC-32 or SHA-256. So no other edit can meet `0x0A15FE`.
+8. **The production route.** With the standard reader and with M, at no
+   limit and at both limits, every row equals round A's except Viva's
+   `asked_digest`. That digest hashes the record names K-UI asks of the
+   card, and Viva's repeat key gains "viva top stack 1" (section 2).
+   Viva's result stays READER_TOO_OLD. The spec's comparison for Viva's
+   own reader holds one reader fixed: V′ under the base K-UI and under the
+   new one. At every limit only Viva's row moves: record, stored key, the
+   names asked. Its result (READY) and route lines are unchanged. Moving
+   from V to V′ changes every program's repeat key, because the key binds
+   the reader's build, size and CRC. So that pair moves key-derived
+   fields everywhere, and no result or record but Viva's.
+9. **The trial routing reads the build's own `trial_v`.** Design M's
+   `trial_route.py` keeps the last `trial_v` it finds, which is the
+   `#else` branch, and its override patch no longer applies to commit
+   3's file. So the evidence has a copy that keeps only the branch the
+   make log's `games_retail.o` compiles, and the patch is regenerated
+   against commit 3. 17 rows equal design M's. Kit V's row moves: build,
+   CRC-32, payload, its trial line, and the staging offsets (+224 bytes,
+   V′'s larger stage). The pins hold; run A refuses at the checksum, and
+   run C at the reader.
+10. **The witness test needed a test-only commit (`352d266f`).** Commit
+    1 added a host fixture (`VIVA_STACK_CACHE_FLAGS`) and changed the
+    pinned stage relay, so the witness test failed on the final tree.
+    The witness was not run at commit 1. The commit:
+    - accounts for the fixture;
+    - re-pins the relay, answering the file's question first. The added
+      check can only stop a launch whose replayed record is not Viva's.
+      So the stage still cannot start a program the launcher's witness
+      refuses.
+    The reader-inputs fingerprint does not move.
+11. **`main.c` needs no define.** The make log compiles
+    `main-runtime.o` without `KUI_NATIVE_VIVA_STACK`. `main.c` does not
+    include `games_native_repeat.inc`; a comment names
+    `games_native_cache.inc`, nothing more. The define reaches the four
+    `GUI_VIVA_OBJECTS`. Of these, `vmu_native_patch.o` does not change,
+    because no code of it is under the switch.
+12. **K-UI bytes.** With `GUI_VIVA_STACK=0` the K-UI is byte-identical
+    to round A's built with the same ID. With it on, only
+    `games_retail.o`, `vmu_native_heap.o` and
+    `vmu_native_resolution_cache.o` differ (stripped objects).
+    `media_download.o` differs raw in its debug data between any two
+    builds, even where the packages are identical.
+13. **The readers at commit 3 were rebuilt from empty build folders.**
+    `make` had found every reader up to date. V′ rebuilt to the same
+    bytes as at commit 2.
+14. **Delivery is held.** No ZIP and no `installed` entry in
+    `docs/gui-lines.json` yet. The K-UI to deliver is `6cb08771e479`.
