@@ -41,6 +41,12 @@
 #error "pd 1.07 records are allowed only in K-UI's launch check with its discovery and pd 1.09's"
 #endif
 #endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+#if !(defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START)
+#error "Viva's top stack is Viva's start row's (docs/cdda-viva-stack-spec.md 3)"
+#endif
+#include "kui/native_viva_stack.h"
+#endif
 struct native_repeat_record {
     uint8_t key[32],seal[32],wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
 };
@@ -158,6 +164,14 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
      * it. Adding or removing a row needs no change. */
     static const char start_row_text[]="start-up pool row 1";
     if(start_row)kui_sha256_update(&hash,start_row_text,sizeof(start_row_text));
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 2: Viva's record with the top stack's
+     * pool size has a key of its own. Only Viva's image hash asks for it:
+     * no other program's key changes. */
+    static const char viva_stack_text[]="viva top stack 1";
+    if(kui_native_viva_stack_image(image_hash,map->boot_bytes))
+        kui_sha256_update(&hash,viva_stack_text,sizeof(viva_stack_text));
+#endif
 #endif
     /* Give each title route its own key, keeping existing CART records. */
     static const char cart_route_text[]="CART lease route 1";

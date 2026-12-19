@@ -3,7 +3,7 @@
 """docs/cdda-speed-devils-5b-spec.md, check 3: the memory-fit catalog in a
 linked build.
 
-usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2]
+usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva]
 
 DIR is a TOY_MEMORY_FIT=1 build. Checks: the table and the three edit lists
 are in the stage with the spec's values and reach the packaged module; the
@@ -16,6 +16,11 @@ the stage's memory ends below 8CF00000.
 its six edits, and the entry's extension word is KUIXRL02, version 1, bit 2
 (0x4) at payload offset 0x0F0. Without it the build must not be TOY_SG2=1 and
 the table holds the three above only.
+--viva: DIR is trial reader V′'s build (TOY_VIVA_STACK=1,
+docs/cdda-viva-stack-spec.md 2): the table holds Viva Rock Vegas (E)'s row
+after the three above, with its one halfword, and the stage holds both of
+its lines' texts. Without it the build must not be TOY_VIVA_STACK=1, and the
+stage holds neither text.
 (tests/test_stage_tv60.py and tests/test_stage_hook_putback.py --build are
 run separately.)"""
 import argparse
@@ -48,6 +53,11 @@ SG2 = [
      [(0x7F68BC, 0x7000, 0x5000), (0x7F68BE, 0x0017, 0x0016), (0x852D6C, 0x0900, 0x2C60),
       (0x852D6E, 0x0900, 0x8C92), (0x852D8C, 0x06B4, 0x2D6C), (0x852D8E, 0x8C0A, 0x8C86)]),
 ]
+VIVA = [
+    ('T-45003D50', 'V1.002', 'E', 1581356, 0x148A42B9, '_kui_memory_fit_viva_pal',
+     [(0x0A15FE, 0x0D00, 0x0CFF)]),
+]
+VIVA_LINES = (b'VIVA STACK AT RAM TOP\0', b'VIVA STACK WITHOUT ITS RECORD\0')
 LINES = (b'MEMORY FIT: \0', b'MEMORY FIT: NOT APPLIED - \0')
 EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload offset
 
@@ -57,12 +67,15 @@ def main():
     parser.add_argument('--build', type=Path, required=True)
     parser.add_argument('--tools', default='sh-elf-')
     parser.add_argument('--sg2', action='store_true')
+    parser.add_argument('--viva', action='store_true')
     args = parser.parse_args()
+    require(not (args.sg2 and args.viva), '--sg2 and --viva are two readers')
     build = args.build
     config = (build / 'toy-suite-config').read_text().split()
     require('TOY_MEMORY_FIT=1' in config, 'not a TOY_MEMORY_FIT=1 build')
     require(('TOY_SG2=1' in config) == args.sg2, 'TOY_SG2=1 build without --sg2, or --sg2 without it')
-    spec = SPEC + (SG2 if args.sg2 else [])
+    require(('TOY_VIVA_STACK=1' in config) == args.viva, 'TOY_VIVA_STACK=1 build without --viva, or --viva without it')
+    spec = SPEC + (SG2 if args.sg2 else []) + (VIVA if args.viva else [])
     module = (build / 'retail-toy-test-105.kui').read_bytes()
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
@@ -85,6 +98,8 @@ def main():
         require(got == edits, f'entry {i} edit values {got}')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
+    for text in VIVA_LINES:
+        require((text in image) == args.viva, f'line text {text!r} ' + ('missing' if args.viva else 'present'))
 
     dis = subprocess.run([args.tools + 'objdump', '-d', str(elf)], check=True,
                          capture_output=True, text=True).stdout
@@ -122,7 +137,8 @@ def main():
                 'an extension word in a build that is neither kit J nor M')
     print(f'PASS memory-fit catalog linked: {len(spec)} entries, {sum(len(e[6]) for e in spec)} edits, '
           f'both line texts, handoff order, identify loads, stage end {end:08X}'
-          + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else ''))
+          + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else '')
+          + (", Viva's two line texts" if args.viva else ''))
 
 
 if __name__ == '__main__':

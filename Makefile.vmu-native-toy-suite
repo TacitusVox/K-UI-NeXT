@@ -145,6 +145,9 @@ TOY_EARLY_P2_FORM2 ?= 0
 TOY_F3_TAILS ?= 0
 TOY_EARLY_P2_FORM3 ?= 0
 TOY_VIVA_START ?= 0
+# docs/cdda-viva-stack-spec.md: trial reader V′ (Viva Rock Vegas EU): its
+# memory-fit row, the stack at the top of RAM and the start row's pool size.
+TOY_VIVA_STACK ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
 # beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.
@@ -1381,6 +1384,16 @@ FLAGS += -DKUI_NATIVE_VIVA_START=1
 else ifneq ($(TOY_VIVA_START),0)
 $(error TOY_VIVA_START must be 0 or 1)
 endif
+ifeq ($(TOY_VIVA_STACK),1)
+# docs/cdda-viva-stack-spec.md 3: on the same lines as TOY_VIVA_START. The
+# memory-fit row decides the stage's IP write; the top window admits the stack.
+ifneq ($(TOY_VIVA_START)$(TOY_TOP_STACK)$(TOY_MEMORY_FIT),111)
+$(error TOY_VIVA_STACK is trial reader V′'s: it needs TOY_VIVA_START=1, TOY_TOP_STACK=1 and TOY_MEMORY_FIT=1)
+endif
+FLAGS += -DKUI_NATIVE_VIVA_STACK=1
+else ifneq ($(TOY_VIVA_STACK),0)
+$(error TOY_VIVA_STACK must be 0 or 1)
+endif
 ifeq ($(TOY_DIRECT_TAIL),1)
 ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE),111)
 $(error TOY_DIRECT_TAIL requires the Group E1b CD music reader)
@@ -1815,6 +1828,9 @@ ifeq ($(TOY_REDLINE),1)
 endif
 ifeq ($(TOY_SG2),1)
 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
+endif
+ifeq ($(TOY_VIVA_STACK),1)
+	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp

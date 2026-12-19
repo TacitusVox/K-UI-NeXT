@@ -63,6 +63,17 @@ static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+/* Viva Rock Vegas (Europe) with CD music On: docs/cdda-viva-stack-spec.md 2,
+ * in trial reader V′ only. One halfword: the pool's RAM-end literal (one
+ * load reads it) from 0D000000 to 0CFF0000, so that the pool ends below
+ * the game's stack at the top 64 KiB of RAM. The stage moves the stack
+ * there (kui/native_viva_stack.h) only when this row matched. */
+static const struct kui_game_vga_edit kui_memory_fit_viva_pal[] = {
+    {0x0a15fe, 0x0d00, 0x0cff},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -88,6 +99,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T1207N", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
         kui_memory_fit_plasma_us,
         sizeof(kui_memory_fit_plasma_us) / sizeof(kui_memory_fit_plasma_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
+        kui_memory_fit_viva_pal,
+        sizeof(kui_memory_fit_viva_pal) / sizeof(kui_memory_fit_viva_pal[0]),
         NULL, 0, NULL, 0},
 #endif
 };

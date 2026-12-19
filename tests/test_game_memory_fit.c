@@ -7,7 +7,11 @@
  * reader M's catalog) it also checks design M's three rows; its optional
  * arguments are then twelve: the six above, then Star Gladiator 2 trial
  * (J), Star Gladiator 2 (J) and Plasma Sword (U), each 1ST_READ.BIN and
- * IP.BIN. */
+ * IP.BIN.
+ * Built with -DKUI_NATIVE_VIVA_STACK=1 (docs/cdda-viva-stack-spec.md 2, trial
+ * reader V′'s catalog) it also checks Viva Rock Vegas (E)'s row; its optional
+ * arguments are then the six Speed Devils files, then Viva's 1ST_READ.BIN
+ * and IP.BIN. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +28,8 @@ struct spec_entry {
     uint32_t channel0, channel1;    /* the two words after the edits */
     /* Design M (0 for Speed Devils): the translucent list's size literal,
      * the padding that takes the new end word, that word, and the
-     * start-up's end-word literal. */
+     * start-up's end-word literal. Viva (pad 0): literal is the pool's
+     * RAM-end literal. */
     uint32_t cut, pad, end_word, literal;
 };
 static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
@@ -40,6 +45,9 @@ static const struct spec_edit spec_sg2_jp[] = {
 static const struct spec_edit spec_plasma_us[] = {
     {0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
     {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}};
+#endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+static const struct spec_edit spec_viva_pal[] = {{0x0A15FE, 0x0D00, 0x0CFF}};
 #endif
 static const struct spec_entry spec[] = {
     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
@@ -62,6 +70,12 @@ static const struct spec_entry spec[] = {
     {"T1207N    ", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
         "925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d",
         spec_plasma_us, 6, 0, 0, 0, 0x7f68bc, 0x852d6c, 0x8c922c60u, 0x852d8c},
+#endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 2. */
+    {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
+        "de2e2d76fb01b50df1b82b51576fcbad88b3266448a4801133317b54178b884c",
+        spec_viva_pal, 1, 0, 0, 0, 0, 0, 0, 0x0a15fc},
 #endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
@@ -155,6 +169,9 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
          * byte 32 past its 32-byte unit, to 8D000000. */
         const uint32_t begin = (e->end_word | 0x80000000u) & ~31u;
         assert(begin == e->end_word && begin + 32u > 0x8c010000u + e->bytes);
+    } else if (real && e->literal) {
+        /* Viva: the pool's RAM-end literal, 0D000000 -> 0CFF0000. */
+        assert(long_word(original + e->literal) == 0x0d000000u && long_word(x + e->literal) == 0x0cff0000u);
     } else if (real) {
         /* The game's own words before and after: 0x00066800, 0x00900000. */
         assert(long_word(original + e->words) == 0x00066800u);
@@ -260,7 +277,10 @@ static void originals(char **paths) {
         /* Each file matches only its own entry, under any IP. */
         for (size_t j = 0; j < SPEC_COUNT; ++j)
             assert((kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) != NULL) == (i == j));
-        if (spec[i].pad)
+        if (spec[i].literal && !spec[i].pad)
+            printf("original %s %s: %zu edit, RAM-end literal 0CFF0000, applied and refused as specified\n",
+                spec[i].product, spec[i].version, spec[i].count);
+        else if (spec[i].pad)
             printf("original %s %s: %zu edits, end word %08X, applied and refused as specified\n",
                 spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].end_word);
         else

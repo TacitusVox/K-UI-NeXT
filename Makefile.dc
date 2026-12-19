@@ -363,7 +363,7 @@ $(GUI_EXIT_RULE_OBJECTS) build/dc/src/core/vmu_native_program.o: build/dc/island
 force-island-pair-config:
 build/dc/island-pair.config: force-island-pair-config
 	@mkdir -p $(@D)
-	@printf 'pair=%s\nviva=%s\ndirect=%s\nzerobss=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' > $@.new
+	@printf 'pair=%s\nviva=%s\nstack=%s\ndirect=%s\nzerobss=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_VIVA_STACK)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1
@@ -567,6 +567,18 @@ $(GUI_VIVA_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VIVA_START_ALLOWED=1
 else ifneq ($(GUI_VIVA_START),0)
 $(error GUI_VIVA_START is 0 or 1)
+endif
+# Viva's stack at the top of RAM (docs/cdda-viva-stack-spec.md 3): the start
+# row's pool size, the record's pin and the repeat key's text, for trial
+# reader V′. K-UI withdraws it by 0.
+GUI_VIVA_STACK ?= 0
+ifeq ($(GUI_VIVA_STACK),1)
+ifneq ($(GUI_VIVA_START),1)
+$(error GUI_VIVA_STACK needs GUI_VIVA_START=1)
+endif
+$(GUI_VIVA_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VIVA_STACK=1
+else ifneq ($(GUI_VIVA_STACK),0)
+$(error GUI_VIVA_STACK is 0 or 1)
 endif
 # Exit j and its paired late uniform root.
 GUI_EXIT_J ?= 1
