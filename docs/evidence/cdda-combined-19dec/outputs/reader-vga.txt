@@ -1,0 +1,4 @@
+L: python3 tools/check_native_test_vga.py build/r-L
+L: PASS native test reader VGA handoff, catalog and packaged boot stage
+V: python3 tools/check_native_test_vga.py build/r-V
+V: PASS native test reader VGA handoff, catalog and packaged boot stage
