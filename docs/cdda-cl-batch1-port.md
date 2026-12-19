@@ -168,14 +168,20 @@ The owner's run on K-UI `91be66b004e8`, one launch per game
   is not ported.
 
 The input lag is shelved for a later study ([shelved.md](shelved.md)).
-Not yet accepted: the owner has not said which kits to accept.
+Accepted 19 December 2026 (the owner: "Accept those four"): kit G for
+Burrrn (J), kit F for Vanishing Point (US and EU), kit H for Vigilante 8
+Second Battle (J) and kit I for Disney (US and EU), with K-UI
+`91be66b004e8`. Not accepted: kit I for Centipede (shelved) and kit D
+(Yamazaki and Rogue Spear; see `docs/cdda-kit-d-diagnosis.md`).
 
 ## What stays open
 
 - Centipede: diagnosed (a disc read into sound memory refused, as for
   Roadsters); left out by the owner on 19 December and shelved
   ([shelved.md](shelved.md)).
-- Yamazaki and Rogue Spear: under diagnosis.
+- Yamazaki and Rogue Spear: diagnosed (`docs/cdda-kit-d-diagnosis.md`):
+  the 0x47000 lease starves Yamazaki's pool, and Rogue Spear's launcher
+  copies its game over the lease. No fix chosen.
 - Batch 2 (C, J, L) is built on branch `cl-batch2` and is not yet rebased
   onto this port. E and K are not ported: see
   `docs/cdda-cl-batch2-review.md`.

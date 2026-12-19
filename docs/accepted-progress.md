@@ -128,6 +128,25 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## C-L batch 1 trial readers: on the console 19 December, K-UI 91be66b004e8 with kits F, G, H and I, 2026-12-19
+
+One launch per game, no video ([port record](cdda-cl-batch1-port.md),
+[console evidence](evidence/cdda-cl-batch1-port/console-2026-12-19/README.md)).
+CD music On. The owner: "Accept those four". **Accepted: kit G `b3ece7eaa825`
+for Cool Boarders Burrrn (J); kit F `0ccfad3329b7` for Vanishing Point (US and
+EU); kit H `b945d92b2d6a` for Vigilante 8 Second Battle (J); kit I
+`3a739b73687d` for Disney's Magical Racing Tour (US and EU). K-UI
+`91be66b004e8` is accepted for those routes.** The standard `78b9fec622e6`,
+Expendable `1ad3ccc4bb61` and CART `be05b52800ec` readers stay; the control
+Re-Volt (US) played. Vanishing Point, Vigilante 8 and Disney play with input
+lag or choppiness; the owner thinks Disney is slow with CD music Off too, so
+the lag is shelved as deeper than CD music ([shelved.md](shelved.md)). Not
+accepted: kit I for Centipede (US), which stops with 0x100 and is shelved
+([diagnosis](cdda-kit-i-centipede-diagnosis.md)); kit D `1926a68fb9b8` for
+Yamazaki (J) and Rogue Spear (EU), under diagnosis
+([diagnosis](cdda-kit-d-diagnosis.md)). Not measured: CD music Off for the
+accepted games, repeat launches, Virtual VMU On.
+
 ## The combined build: the installed pair K-UI 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
 
 The combining spec ([cdda-combining-build-spec.md](cdda-combining-build-spec.md)) found [code] [record] that
