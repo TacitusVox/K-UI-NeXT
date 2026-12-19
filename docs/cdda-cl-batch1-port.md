@@ -182,9 +182,9 @@ Second Battle (J) and kit I for Disney (US and EU), with K-UI
 - Yamazaki and Rogue Spear: diagnosed (`docs/cdda-kit-d-diagnosis.md`):
   the 0x47000 lease starves Yamazaki's pool, and Rogue Spear's launcher
   copies its game over the lease. No fix chosen.
-- Batch 2 (C, J, L) is built on branch `cl-batch2` and is not yet rebased
-  onto this port. E and K are not ported: see
-  `docs/cdda-cl-batch2-review.md`.
+- Batch 2 (C, J, L) was rebased onto this port and delivered with K-UI
+  `0bc8f83d42a4` ([cdda-cl-batch2-port.md](cdda-cl-batch2-port.md)).
+  E and K are not ported: see `docs/cdda-cl-batch2-review.md`.
 - The 4B cross-check (`inspect-4b.sh`) has not yet been run against
   these ports.
 - Not done in this round: a second review pass. The owner did not ask
