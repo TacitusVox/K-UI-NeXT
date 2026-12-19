@@ -28,7 +28,6 @@ enum ftp_rx_mode { FTP_RX_IDLE, FTP_RX_DMA, FTP_RX_PIO };
 
 static struct {
     struct sci2_io port;
-    const uint8_t *reverse;
     uint32_t mask, polled;
     enum ftp_rx_mode mode;
 } ftp_rx;
@@ -62,10 +61,7 @@ static bool ftp_rx_enter(void) {
  * byte). The usual decoder still checks tokens and every sector CRC. */
 static bool ftp_rx_poll(void *ctx, uint8_t *wire, uint32_t bytes, bool stream) {
     uint8_t value;
-    for (uint32_t i = 0; i < bytes; ++i) {
-        if (!ftp_rx.port.exchange(ctx, 0xff, &value)) return false;
-        wire[i] = ftp_rx.reverse[value];
-    }
+    if (!ftp_rx.port.receive(ctx, wire, bytes)) return false;
     if (stream && !ftp_rx.port.exchange(ctx, 0xff, &value)) return false;
     ++ftp_rx.polled;
     return true;
@@ -111,9 +107,8 @@ static enum sci2_result ftp_rx_finish(void *ctx) {
     return result;
 }
 
-static void ftp_rx_install(struct sci2_io *io, const uint8_t *reverse) {
+static void ftp_rx_install(struct sci2_io *io) {
     ftp_rx.port = *io;
-    ftp_rx.reverse = reverse;
     ftp_rx.polled = 0;
     io->start = ftp_rx_bounded;
     if (io->start_stream) io->start_stream = ftp_rx_stream;

@@ -22,6 +22,9 @@ struct sci2_io {
     bool (*select)(void *ctx, bool selected);
     bool (*fast)(void *ctx, bool fast);
     bool (*exchange)(void *ctx, uint8_t tx, uint8_t *rx);
+    /* Clock n idle bytes and store them raw, still bit-reversed. A failure
+     * poisons the port as exchange does. */
+    bool (*receive)(void *ctx, uint8_t *raw, uint32_t n);
     bool (*start)(void *ctx, uint8_t *wire, uint32_t size);
     enum sci2_result (*finish)(void *ctx);
     /* Optional exact capture. The final raw byte comes from RDR. The

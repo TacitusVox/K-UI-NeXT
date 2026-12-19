@@ -61,11 +61,22 @@ static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
     return exchanges != fail_at;
 }
 
+/* Raw wire bytes, as the port's bulk receive returns them. */
+static bool receive(void *ctx, uint8_t *raw, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+        uint8_t b;
+        if (!exchange(ctx, 0xff, &b)) return false;
+        raw[i] = reverse[b];
+    }
+    return true;
+}
+
 int main(void) {
-    struct sci2_io io = {.ctx=&mask, .start=arm, .start_stream=arm, .finish=finish, .exchange=exchange};
+    struct sci2_io io = {.ctx=&mask, .start=arm, .start_stream=arm, .finish=finish,
+                         .exchange=exchange, .receive=receive};
     for (unsigned i=0; i<256; ++i)
         for (unsigned j=0; j<8; ++j) reverse[i] |= ((i>>j)&1u) << (7-j);
-    ftp_rx_install(&io, reverse);
+    ftp_rx_install(&io);
     for (caller = 0; caller <= 0xf0; caller += 0x10) {
         mask = caller;
         assert(!io.start(io.ctx, wire, sizeof wire));

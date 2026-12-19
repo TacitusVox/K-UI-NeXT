@@ -114,18 +114,18 @@ static enum sci2_result token(struct sci2_card *c) {
     return SCI2_TIMEOUT;
 }
 
-/* Consume exactly the data and both CRC bytes after a start token. */
+/* Consume exactly the data and both CRC bytes after a start token,
+ * then decode and check them once the bus is quiet. */
 static enum sci2_result payload(struct sci2_card *c, uint8_t *out, unsigned n) {
+    uint8_t tail[2];
+    if (!c->io.receive(c->io.ctx, out, n) || !c->io.receive(c->io.ctx, tail, 2))
+        return SCI2_IO;
     uint16_t crc = 0;
-    uint8_t hi, lo;
     for (unsigned i = 0; i < n; ++i) {
-        if (!recv_byte(c, &out[i]))
-            return SCI2_IO;
+        out[i] = sci2_reverse(out[i]);
         crc = sci2_crc16(crc, out[i]);
     }
-    if (!recv_byte(c, &hi) || !recv_byte(c, &lo))
-        return SCI2_IO;
-    return crc == ((hi << 8) | lo) ? SCI2_OK : SCI2_CRC;
+    return crc == ((sci2_reverse(tail[0]) << 8) | sci2_reverse(tail[1])) ? SCI2_OK : SCI2_CRC;
 }
 
 static enum sci2_result capacity(struct sci2_card *c) {
@@ -221,7 +221,7 @@ static enum sci2_result identify(struct sci2_card *c) {
 }
 
 enum sci2_result sci2_card_init(struct sci2_card *c, const struct sci2_io *io) {
-    if (!c || !io || !io->exchange || !io->select || !io->fast)
+    if (!c || !io || !io->exchange || !io->receive || !io->select || !io->fast)
         return SCI2_ARGUMENT;
     if (c->poisoned)
         return SCI2_POISONED;

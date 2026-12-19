@@ -492,7 +492,7 @@ static bool open_device(bool writable, bool stream, unsigned burst,
     }
 #if KUI_SCI2_FTP
     /* Install before a protected view reads its partition table, too. */
-    if(burst==FTP_RX_BLOCKS) ftp_rx_install(&session.card.io, session.reader.reverse);
+    if(burst==FTP_RX_BLOCKS) ftp_rx_install(&session.card.io);
 #endif
     struct kui_media_ops media = {.blocks = capacity, .read = read_blocks};
     if (stream) session.card.recovery = &session.recovery;

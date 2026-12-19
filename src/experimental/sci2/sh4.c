@@ -270,6 +270,25 @@ static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
     return false;
 }
 
+/* Data blocks in PIO. Port state is checked once per call, the SSR
+ * read that must precede each send and each receive status per byte. */
+static bool receive(void *ctx, uint8_t *raw, uint32_t n) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p) || !raw)
+        return false;
+    if (clocks_on() && r8(SCR) == DUPLEX) {
+        uint32_t i = 0;
+        while (i < n && idle()) {
+            send_raw(0xff);
+            if (!receive_raw(raw + i)) break;
+            ++i;
+        }
+        if (i == n) return true;
+    }
+    (void)byte_failure(p, "SCI byte");
+    return false;
+}
+
 static bool tx_selected(struct sci2_arm_issue *issue) {
     return matches(issue, "IPRB", r16(IPRB) & SCI_PRIORITY, 0) &&
            matches(issue, "GPIOIC", r16(GPIOIC) & CS, 0) &&
@@ -709,7 +728,7 @@ bool sci2_sh4_open(struct sci2_sh4 *p, struct sci2_io *out) {
     }
     unblock_irqs(sr);
     if (ok)
-        *out = (struct sci2_io){p, select_card, speed, exchange, start, finish, start_stream};
+        *out = (struct sci2_io){p, select_card, speed, exchange, receive, start, finish, start_stream};
     return ok;
 }
 

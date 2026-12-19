@@ -383,6 +383,15 @@ static void transfers(void) {
         assert(bus.exchange(&port, (uint8_t)tx, &rx));
         assert(m.sent == flipped && rx == flipped);
     }
+    /* Bulk receive keeps the raw wire order and sends idle bytes. */
+    uint8_t raw[5];
+    unsigned sent = m.sent_count;
+    m.response = 0x35;
+    assert(bus.receive(&port, raw, sizeof raw) && m.sent_count == sent + sizeof raw);
+    assert(m.sent == 0xff && !m.blocked);
+    for (unsigned i = 0; i < sizeof raw; ++i) assert(raw[i] == 0x35);
+    assert(bus.receive(&port, raw, 0) && m.sent_count == sent + sizeof raw);
+    assert(!bus.receive(&port, NULL, 1) && !port.poisoned);
     assert(!bus.start(&port, slot + 1, 32) && !bus.start(&port, slot, 33));
     assert(!bus.start(&port, slot, 0));
     m.addr = 0x8cffffe0u;
@@ -958,6 +967,20 @@ static void failures(void) {
     uint8_t rx = 17;
     assert(!bus.exchange(&port, 0xff, &rx) && rx == 17 && !sci2_sh4_close(&port));
     assert(m.pa & 128);
+    /* A bulk receive stops on the first lost or overrun byte. */
+    for (unsigned overrun = 0; overrun < 2; ++overrun) {
+        uint8_t raw[8];
+        open_fast();
+        if (overrun) m.overrun_byte = 3;
+        else m.stall_byte = 3;
+        assert(!bus.receive(&port, raw, sizeof raw) && m.sent_count == 3);
+        assert(port.poisoned && (m.pa & 128) && !strcmp(port.fault, "SCI byte"));
+        assert(!bus.receive(&port, raw, 1) && m.sent_count == 3 && !sci2_sh4_close(&port));
+    }
+    open_fast();
+    m.stb |= MSTP_SCI;
+    uint8_t raw[2];
+    assert(!bus.receive(&port, raw, 2) && !m.sent_count && port.poisoned);
 }
 
 int main(void) {
