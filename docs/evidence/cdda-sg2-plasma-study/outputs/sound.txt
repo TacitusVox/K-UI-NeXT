@@ -1,0 +1,16 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+sound library text at 8c0a1125: sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+0/64/0 split call forms: 0
+driver: 33568 bytes, SHA-256 64c38a8d253c82ee23a183f792e2b8783604ae676cc75d4b9a7bb15b70d5f423
+######## 1231-T1204M-STAR-GLADIATOR-2
+sound library text at 8c0a1165: sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+0/64/0 split call forms: 0
+driver: 33568 bytes, SHA-256 64c38a8d253c82ee23a183f792e2b8783604ae676cc75d4b9a7bb15b70d5f423
+######## 890-T7005D-50-PLASMA-SWORD
+sound library text at 8c0a1245: sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+0/64/0 split call forms: 0
+driver: 33568 bytes, SHA-256 64c38a8d253c82ee23a183f792e2b8783604ae676cc75d4b9a7bb15b70d5f423
+######## 891-T1207N-PLASMA-SWORD
+sound library text at 8c0a1245: sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+0/64/0 split call forms: 0
+driver: 33568 bytes, SHA-256 64c38a8d253c82ee23a183f792e2b8783604ae676cc75d4b9a7bb15b70d5f423

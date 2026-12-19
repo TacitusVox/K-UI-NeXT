@@ -1,0 +1,4 @@
+1230-6107181-STAR-GLADIATOR-2: VGA profile "6107181" V1.000 J, 9 spans 074a68+340 074bbc+36 074be0+55 074c17+7 074c1e+63 8a6db0+4 8b85e6+2 8cc960+16 8ccbf4+3; 6 memory-fit halfwords 852dac 852dae 852dcc 852dce 7f68dc 7f68de; overlaps: none
+1231-T1204M-STAR-GLADIATOR-2: VGA profile "T1204M" V1.002 J, 9 spans 8a7300+4 8b86e6+2 8cca60+16 8cccf4+2 8fe7c0+340 8fe914+36 8fe938+55 8fe96f+7 8fe976+63; 6 memory-fit halfwords 852d8c 852d8e 852dac 852dae 7f68dc 7f68de; overlaps: none
+891-T1207N-PLASMA-SWORD: VGA profile "T1207N" V1.001 U, 9 spans 8a7320+4 8b8706+2 8cca80+16 8ccd14+2 8fe7e0+340 8fe934+36 8fe958+55 8fe98f+7 8fe996+63; 6 memory-fit halfwords 852d6c 852d6e 852d8c 852d8e 7f68bc 7f68be; overlaps: none
+890-T7005D-50-PLASMA-SWORD: VGA profile "T7005D  50" V1.001 E, 9 spans 8a5880+4 8b9926+2 8cdd60+16 8cdff4+2 8ffac0+340 8ffc14+36 8ffc38+55 8ffc6f+7 8ffc76+63; 6 memory-fit halfwords 85368c 85368e 8536ac 8536ae 7f6fa0 7f6fa2; overlaps: none

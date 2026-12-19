@@ -1,0 +1,75 @@
+######## 1230-6107181-STAR-GLADIATOR-2 (main set-up, start-up)
+== 8c806760
+  8c806778: jsr 8c8c974a
+  8c806780: jsr 8c8c805c
+  8c80678a: jsr 8c862d00
+  8c806796: jsr 8c8d097c
+  8c8067a6: jsr 8c8c8952
+  8c8067b2: jsr 8c8d0ad8
+  8c8067bc: jsr 8c8c8dc2
+  8c8067c6: jsr 8c8ca974
+== 8c862d00
+  8c862d1e: ldc r0,sr
+  8c862d22: jsr 8c8b42c0
+  8c862d48: jsr 8c8c5bc4
+  8c862d52: jsr 8c8c8252
+  8c862d58: jsr 8c8b42ea
+  8c862d62: jsr 8c8b3840
+  8c862d68: jsr 8c8b3cd8
+  8c862d72: ldc r0,sr
+######## 890-T7005D-50-PLASMA-SWORD (main, 50/60 Hz screen, shut-down, main set-up, start-up)
+== 8c807280
+  8c807294: jsr 8c8b3f60
+  8c80729a: jsr 8c863728
+  8c8072a0: jsr 8c8a0d20
+  8c8072b8: jsr 8c866b80
+  8c8072be: jsr 8c89ff60
+  8c8072c2: jsr 8c8a0e20
+  8c80730a: jsr 8c867500
+  8c807314: jsr 8c8608a0
+== 8c8b3f60
+  8c8b3f6c: jsr 8c8caa8a
+  8c8b3f76: jsr 8c8b5880
+  8c8b3fca: jsr 8c8635e0
+  8c8b3fd8: jsr 8c8c9c92
+  8c8b3fe4: bsr 8c8b4120
+  8c8b3fea: jsr 8c8caa2c
+  8c8b3ff0: jsr 8c8cb220
+  8c8b4024: jsr 8c8c97ec
+== 8c863728
+  8c86372c: jsr 8c8c6cbe
+  8c863732: jsr 8c8b5042
+  8c863738: jsr 8c8b4f5c
+  8c86373e: jsr 8c8ca178
+  8c863744: jsr 8c8c6f3a
+  8c86374a: jsr 8c8b563a
+  8c863756: ldc r0,sr
+== 8c8a0d20
+  8c8a0d24: jsr 8c806bb4
+  8c8a0d2a: jsr 8c805952
+  8c8a0d30: jsr 8c8672d0
+  8c8a0d36: jsr 8c867374
+  8c8a0d3c: jsr 8c806bac
+  8c8a0d42: jsr 8c806ba0
+  8c8a0d48: jsr 8c806ba4
+  8c8a0d4e: jsr 8c806ba8
+== 8c806bb4
+  8c806bb4: bra 8c806e20 (leaves)
+== 8c806e20
+  8c806e38: jsr 8c8caa8a
+  8c806e40: jsr 8c8c939c
+  8c806e4c: jsr 8c8635e0
+  8c806e58: jsr 8c8d1d68
+  8c806e68: jsr 8c8c9c92
+  8c806e74: jsr 8c8d1ec4
+  8c806e7e: jsr 8c8ca102
+  8c806e88: jsr 8c8cbcb4
+== 8c8635e0
+  8c8635fe: ldc r0,sr
+  8c863602: jsr 8c8b5600
+  8c863628: jsr 8c8c6f04
+  8c863632: jsr 8c8c9592
+  8c863638: jsr 8c8b562a
+  8c863642: jsr 8c8b4b80
+  8c863648: jsr 8c8b5018
+  8c863652: ldc r0,sr

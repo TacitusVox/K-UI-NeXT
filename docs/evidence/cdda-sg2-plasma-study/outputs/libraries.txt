@@ -1,0 +1,35 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+pd       8c09f229 pd Ver 1.09 Build:Dec 01 1998 17:10:32
+syInt    8c0a0f61 syInt Ver 1.05 Build:Nov 26 1998 22:34:35
+syMalloc 8c0a0771 syMalloc Ver 1.05 Build:Dec 04 1998 12:08:35
+sd       8c0a1125 sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+KAMUI    8c0a17e1 KAMUI Ver 1.05 Build:Feb 10 1999 19:41:08
+Ninja    8c0a0c41 Ninja Ver 01000078 Build:Feb 12 1999 11:49:02
+######## 1231-T1204M-STAR-GLADIATOR-2
+pd       8c09f261 pd Ver 1.09 Build:Dec 01 1998 17:10:32
+syInt    8c0a0fa1 syInt Ver 1.05 Build:Nov 26 1998 22:34:35
+syMalloc 8c0a07b1 syMalloc Ver 1.05 Build:Dec 04 1998 12:08:35
+sd       8c0a1165 sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+KAMUI    8c0a1821 KAMUI Ver 1.05 Build:Feb 10 1999 19:41:08
+Ninja    8c0a0c81 Ninja Ver 01000078 Build:Feb 12 1999 11:49:02
+######## 890-T7005D-50-PLASMA-SWORD
+pd       8c09f351 pd Ver 1.09 Build:Dec 01 1998 17:10:32
+syInt    8c0a1081 syInt Ver 1.05 Build:Nov 26 1998 22:34:35
+syMalloc 8c0a0891 syMalloc Ver 1.05 Build:Dec 04 1998 12:08:35
+sd       8c0a1245 sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+KAMUI    8c0a1901 KAMUI Ver 1.05 Build:Feb 10 1999 19:41:08
+Ninja    8c0a0d61 Ninja Ver 01000078 Build:Feb 12 1999 11:49:02
+######## 891-T1207N-PLASMA-SWORD
+pd       8c09f349 pd Ver 1.09 Build:Dec 01 1998 17:10:32
+syInt    8c0a1081 syInt Ver 1.05 Build:Nov 26 1998 22:34:35
+syMalloc 8c0a0891 syMalloc Ver 1.05 Build:Dec 04 1998 12:08:35
+sd       8c0a1245 sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+KAMUI    8c0a1901 KAMUI Ver 1.05 Build:Feb 10 1999 19:41:08
+Ninja    8c0a0d61 Ninja Ver 01000078 Build:Feb 12 1999 11:49:02
+######## 1444-T8111N-WETRIXPLUS
+pd       8c0458d1 pd Ver 1.09 Build:Dec 01 1998 17:10:32
+syInt    8c16d391 syInt Ver 1.05 Build:Nov 26 1998 22:34:35
+syMalloc 8c16cc49 syMalloc Ver 1.05 Build:Dec 04 1998 12:08:35
+sd       8c16d095 sd Ver 1.00.15 Build:Nov 26 1998 23:23:23
+KAMUI    8c16d8ed KAMUI Ver 1.10 Build:Jul 02 1999 10:22:41
+Ninja    8c16ce9d Ninja Ver 01100098 Build:Jul 09 1999 15:36:28
