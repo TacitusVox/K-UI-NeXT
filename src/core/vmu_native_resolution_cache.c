@@ -6,6 +6,7 @@
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
+#include "kui/native_lake13.h"
 #include "kui/hash.h"
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 #include "kui/sha256_prefix.h"
@@ -108,12 +109,26 @@ static bool vpoint_record(const struct kui_vmu_native_resolution *r,const uint8_
         (r->heap.initializer_slot&0x1fffffffu)!=0x0c08b828u;
 }
 #endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+enum {KIND_LAKE13=8u};
+/* This one record carries a different TX stride. Bind its entire payload
+ * and header in both directions, even if an edited record is rehashed. */
+static bool lake_record(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
+    static const uint8_t reviewed[32]={
+        0x27,0xc1,0xc5,0xb3,0x2c,0xf2,0xdf,0x6d,0x57,0xce,0x57,0xba,0x2a,0xef,0x7f,0xc9,
+        0x06,0x21,0x73,0x97,0x12,0xb7,0x8a,0x44,0x53,0x19,0x81,0x26,0x82,0xf6,0xbc,0x5c};
+    return r->layout.inputs!=13u || !memcmp(digest,reviewed,32u);
+}
+#endif
 static uint32_t kind(const struct kui_vmu_native_resolution *r) {
 #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
     if(kui_native_viva_start(r))return KIND_VIVA_INITIALIZER;
 #endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
     if(kui_native_vpoint_image(r->driver.image_bytes,r->driver.image_sha256))return KIND_VPOINT_PRECLEAR;
+#endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    if(r->layout.inputs==13u) return KIND_LAKE13;
 #endif
 #if KUI_NATIVE_EXIT_RULE_FORMS
     if(r->exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)return KIND_EXIT_RULES;
@@ -312,7 +327,12 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
         (d->gate_register==12u || d->gate_register==13u) &&
         (r->layout.version==KUI_VMU_NATIVE_LAYOUT_VERSION ||
          r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) && r->layout.bytes==sizeof(r->layout) &&
+        #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+        ((r->layout.inputs==13u)==kui_native_lake13_image(d)) &&
+        ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && (r->layout.inputs==12u || r->layout.inputs==13u)) ||
+#else
         ((r->layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && r->layout.inputs==12u) ||
+#endif
          (r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 && r->layout.inputs==1u)) &&
         heap_schema(r) &&
         early_startup_schema(r) &&
@@ -399,6 +419,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
         && get32(p+20u)!=KIND_VPOINT_PRECLEAR
 #endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+        && get32(p+20u)!=KIND_LAKE13
+#endif
         )) return false;
     for(size_t i=CACHE_PAYLOAD_END;i<CACHE_DIGEST_OFFSET;i++) if(p[i]) return false;
     hash(p,CACHE_DIGEST_OFFSET,digest);
@@ -421,6 +444,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
 #endif
 #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
     if(!v8j_bound(r,digest)) return false;
+#endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    if(!lake_record(r,digest)) return false;
 #endif
     return true;
 }
@@ -450,6 +476,9 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
 #endif
 #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
     if(!v8j_bound(r,result+CACHE_DIGEST_OFFSET)) return false;
+#endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    if(!lake_record(r,result+CACHE_DIGEST_OFFSET)) return false;
 #endif
     memcpy(wire,result,sizeof(result));return true;
 }

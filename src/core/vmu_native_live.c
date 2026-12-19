@@ -68,11 +68,11 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_check(
         return KUI_VMU_NATIVE_RUNTIME_CONTEXT;
     unsigned bank;
     if(b->sdk_source_physical==physical(p->tx)) bank=0u;
-    else if(b->sdk_source_physical==physical(p->tx)+KUI_VMU_NATIVE_TX_BANK_BYTES) bank=1u;
+    else if(b->sdk_source_physical==physical(p->tx)+KUI_NATIVE_TX_STRIDE(p->input_count)) bank=1u;
     else return KUI_VMU_NATIVE_RUNTIME_POINTER;
     uint32_t dma=b->dma_source_physical;
     if(dma!=physical(dma) || (dma&31u) || b->dma_bytes<12u ||
-       b->dma_bytes>KUI_VMU_NATIVE_TX_BANK_BYTES || (b->dma_bytes&3u) ||
+       b->dma_bytes>KUI_NATIVE_TX_STRIDE(p->input_count) || (b->dma_bytes&3u) ||
        (dma!=b->sdk_source_physical && (b->phase!=KUI_VMU_NATIVE_BEFORE_CONSUMER ||
         dma<p->lease_begin || dma-p->lease_begin>=p->lease_bytes ||
         b->dma_bytes>p->lease_bytes-(dma-p->lease_begin))))
@@ -90,7 +90,7 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_check(
     /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
     const uint32_t shift=kui_vmu_native_manager_shift(d->family);
     EXPECT(p->lock_cell,p->lock);EXPECT(manager+0xfc4u-shift,p->tx);EXPECT(manager+0xfc8u-shift,p->rx);
-    EXPECT(manager+0x10a8u-shift,p->tx);EXPECT(manager+0x10acu-shift,p->tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    EXPECT(manager+0x10a8u-shift,p->tx);EXPECT(manager+0x10acu-shift,p->tx+KUI_NATIVE_TX_STRIDE(p->input_count));
     EXPECT(manager+0x10b0u-shift,b->sdk_source_physical|UINT32_C(0xa0000000));
     EXPECT(manager+0x10b4u-shift,bank^b->phase);EXPECT(manager+0x10b8u-shift,bank^b->phase);
     EXPECT(manager+0x10c4u-shift,0u);EXPECT(manager+0xfc0u-shift,b->phase?0u:1u);

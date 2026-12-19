@@ -205,6 +205,11 @@
 #define KUI_NATIVE_F3_ALLOWED 0
 #endif
 #define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
+/* Bit 14 advertises the reviewed 13-pair controller layout. */
+#define KUI_NATIVE_LAKE13_BIT 0x00004000
+#ifndef KUI_NATIVE_LAKE13_ALLOWED
+#define KUI_NATIVE_LAKE13_ALLOWED 0
+#endif
 #ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED
 #define KUI_NATIVE_EARLY_P2_FORM3_ALLOWED 0
 #endif

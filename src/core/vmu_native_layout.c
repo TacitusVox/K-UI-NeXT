@@ -6,6 +6,7 @@
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
+#include "kui/native_lake13.h"
 #include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
@@ -369,9 +370,15 @@ static bool variable_from_bound(const void *image,size_t n,
     }
 #endif
 #endif
-    /* This runtime family uses two 0x3000 TX banks; the variable initializer
-     * computes the bank distance as input count * 1024. */
+    /* The variable initializer computes the bank distance as count * 1024. */
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13 && KUI_NATIVE_LAYOUT_RULES
+    if(count==13u && (!after_call || !kui_native_lake13_image(d) ||
+       r.initializer_call!=0x8c010808u || input!=0x8c067a14u ||
+       index!=0x8c064a20u || tx!=0x8c14f1e4u)) return false;
+    if(found!=1u || (count!=12u && count!=13u) || !ram(tx,2u*KUI_NATIVE_TX_STRIDE(count)+32u,4u) ||
+#else
     if(found!=1u || count!=12u || !ram(tx,0x6020u,4u) ||
+#endif
        !ram(input,count*4u,4u) || !ram(index,count*4u,4u)) return false;
     size_t indices,inputs;
     if(!at(index,base,n,count*4u,&indices) || !at(input,base,n,count*4u,&inputs)) return false;
@@ -794,12 +801,26 @@ static bool source_ring(const uint8_t *p,size_t n,uint32_t load,uint32_t address
     for(uint32_t i=0;i<bytes;i++) if(p[at_+i]) return false;
     return true;
 }
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+static bool lake_layout(const struct kui_vmu_native_discovery *d,const struct kui_vmu_native_layout *l) {
+    static const uint8_t slots[13]={0,1,2,5,7,8,13,14,19,20,6,12,18};
+    if(!kui_native_lake13_image(d) || l->rx_layout!=KUI_VMU_NATIVE_RX_EXPLICIT48 ||
+       l->inputs!=13u || l->initializer_call!=0x8c010808u || l->tx_base!=0xac14f200u ||
+       l->input_array!=0x8c067a14u || l->index_array!=0x8c064a20u) return false;
+    for(unsigned i=0;i<13u;i++)
+        if(l->indices[i]!=slots[i] || l->input_values[i]!=0x8c148844u+i*0x820u) return false;
+    return true;
+}
+#define LAYOUT_INPUTS(d,l,uniform) (lake_layout(d,l)?13u:((uniform)?1u:12u))
+#else
+#define LAYOUT_INPUTS(d,l,uniform) ((uniform)?1u:12u)
+#endif
 static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native_discovery *d,
     const struct kui_vmu_native_layout *l,bool *infile) {
     struct span {uint32_t address,bytes;} rings[KUI_VMU_NATIVE_LAYOUT_INPUTS+1u];
-    unsigned count=1u;rings[0]=(struct span){l->tx_base,0x6000u};*infile=false;
+    unsigned count=1u;rings[0]=(struct span){l->tx_base,2u*KUI_NATIVE_TX_STRIDE(l->inputs)};*infile=false;
     bool uniform=l->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48;
-    if(l->rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 || l->inputs!=(uniform?1u:12u)) return false;
+    if(l->rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 || l->inputs!=LAYOUT_INPUTS(d,l,uniform)) return false;
     if(uniform) rings[count++]=(struct span){l->rx_base,0xc000u};
     else for(unsigned i=0;i<l->inputs;i++) {
         if(l->indices[i]>=24u) return false;
@@ -1381,7 +1402,7 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
     bool uniform=l->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48;
     if(l->rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48)
         return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SCHEMA,0u,l->rx_layout,KUI_VMU_NATIVE_RX_EXPLICIT48);
-    SCHEMA(l->inputs,uniform?1u:12u);
+    SCHEMA(l->inputs,LAYOUT_INPUTS(d,l,uniform));
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
     uint32_t rx=l->input_values[0],tx=l->indices[0];
     if(uniform && uefa_image(d)) {
@@ -1399,7 +1420,7 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
     SPAN(d->load_address,d->image_bytes,4u);SPAN(d->manager_cell,4u,4u);SPAN(d->lock_cell,5u,4u);
     SPAN(out->lease_address,out->lease_bytes,32u);
     SPAN(out->lease_address-out->lease_header_bytes,out->lease_bytes+out->lease_header_bytes,1u);
-    SPAN(l->input_array,l->inputs*4u,4u);SPAN(l->tx_base,0x6000u,32u);SPAN(d->manager_initial,0x1100u,4u);
+    SPAN(l->input_array,l->inputs*4u,4u);SPAN(l->tx_base,2u*KUI_NATIVE_TX_STRIDE(l->inputs),32u);SPAN(d->manager_initial,0x1100u,4u);
 #if KUI_NATIVE_EXIT_RULE_FORMS
     /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec", commit
      * 7): the uniform form's two raw buffers may have any alignment (layout
@@ -1425,17 +1446,17 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
 #undef SCHEMA
     uint32_t guard=out->lease_address-out->lease_header_bytes,guard_bytes=out->lease_bytes+out->lease_header_bytes;
     bool tx_inside,any_inside;
-    if(!ring_image_location(d->load_address,d->image_bytes,l->tx_base,0x6000u,&tx_inside) ||
+    if(!ring_image_location(d->load_address,d->image_bytes,l->tx_base,2u*KUI_NATIVE_TX_STRIDE(l->inputs),&tx_inside) ||
        (tx_inside && !infile))
         return bind_failure(diag,KUI_VMU_LAYOUT_BIND_BUFFER_CONFLICT,l->tx_base,d->load_address,d->image_bytes);
     any_inside=tx_inside;
     enum {BLOCK_TX=1,BLOCK_IMAGE=4};
-    const uint32_t blocked[][2]={{guard,guard_bytes},{l->tx_base,0x6000u},{d->manager_initial,0x1100u},{d->lock_cell,5u},
+    const uint32_t blocked[][2]={{guard,guard_bytes},{l->tx_base,2u*KUI_NATIVE_TX_STRIDE(l->inputs)},{d->manager_initial,0x1100u},{d->lock_cell,5u},
         {d->load_address,d->image_bytes},{l->gun_flag,kui_vmu_native_has_gun(d->family)?4u:0u},
         {l->timer1_callback,8u},{l->timer2_callback,8u},{d->manager_cell,4u}};
     for(unsigned j=0;j<sizeof(blocked)/sizeof(blocked[0]);j++)
         if(j!=BLOCK_TX && !(j==BLOCK_IMAGE && infile && tx_inside) &&
-           overlaps(l->tx_base,0x6000u,blocked[j][0],blocked[j][1]))
+           overlaps(l->tx_base,2u*KUI_NATIVE_TX_STRIDE(l->inputs),blocked[j][0],blocked[j][1]))
             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_BUFFER_CONFLICT,l->tx_base,blocked[j][0],blocked[j][1]);
     /* The reviewed caller passes the original 4-byte-aligned immutable
      * pointer array. The SDK stores an aligned alias in fc8, but its loop
@@ -1490,6 +1511,13 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
         if(l->indices[i]>=24u) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],24u);
         for(unsigned j=0;j<i;j++) if(l->indices[i]==l->indices[j])
             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,l->indices[i],l->indices[j]);
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+        if(l->inputs==13u) {
+            uint32_t index=0u;
+            if(!read(context,l->index_array+4u*i,4u,&index) || index!=l->indices[i])
+                return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INDEX,l->index_array+4u*i,index,l->indices[i]);
+        }
+#endif
         if(!read(context,l->input_array+4u*i,4u,&raw[i]))
             return bind_failure(diag,KUI_VMU_LAYOUT_BIND_INPUT_READ,l->input_array+4u*i,0u,l->input_values[i]);
         if(raw[i]!=l->input_values[i])

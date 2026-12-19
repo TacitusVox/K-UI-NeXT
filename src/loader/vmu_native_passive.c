@@ -1040,7 +1040,7 @@ static bool protect_sdk(void) {
     if(config.layout.inputs>KUI_VMU_NATIVE_LAYOUT_INPUTS || !config.layout.inputs) return false;
     protected_count=0u;
     if(!protect_range(config.driver.load_address,config.driver.image_bytes) ||
-       !protect_range(config.tx_base,2u*KUI_VMU_NATIVE_TX_BANK_BYTES) ||
+       !protect_range(config.tx_base,2u*KUI_NATIVE_TX_STRIDE(config.layout.inputs)) ||
        !protect_range(config.driver.manager_initial,0x1100u) ||
        !protect_range(config.driver.manager_cell,4u) || !protect_range(config.driver.lock_cell,5u) ||
        !protect_range(config.driver.completion_slot,4u) ||
@@ -2107,7 +2107,7 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
        c->runtime.lease_header_bytes!=32u || c->runtime.required_lease_bytes<WORKER_SPAN ||
        c->runtime.required_lease_bytes>c->runtime.lease_bytes ||
        c->runtime.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
-       !ram(c->tx_base,UINT32_C(0x6000),32u) || (c->tx_base&UINT32_C(0xe0000000))!=UINT32_C(0xa0000000) ||
+       !ram(c->tx_base,2u*KUI_NATIVE_TX_STRIDE(c->layout.inputs),32u) || (c->tx_base&UINT32_C(0xe0000000))!=UINT32_C(0xa0000000) ||
        kui_vmu_native_passive_resume!=c->driver.resume || kui_vmu_native_passive_consumer!=c->driver.consumer)
         return -1;
     /* The stage-owned input object is copied, not retained. */
@@ -2511,7 +2511,7 @@ static bool transfer_frame_valid(const struct kui_vmu_native_passive_frame *f,
      * witnessed below instead. */
     if(mask!=6u && mask!=15u && !kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family))
         return context_reject(8u,0u,f->sr,0xf0u);
-    uint32_t source=physical(NATIVE_HOT_CONFIG.tx_base)+bank*KUI_VMU_NATIVE_TX_BANK_BYTES;
+    uint32_t source=physical(NATIVE_HOT_CONFIG.tx_base)+bank*KUI_NATIVE_TX_STRIDE(NATIVE_HOT_CONFIG.layout.inputs);
     if(state.source!=source) return context_reject(9u,0u,state.source,source);
     if(!phase) {
         if(kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u)
@@ -2627,7 +2627,7 @@ static bool controller_layout_valid(void) {
     CONTROLLER_EXPECT(0u,manager+0xfc4u-shift,NATIVE_HOT_LIVE.tx);
     CONTROLLER_EXPECT(1u,manager+0xfc8u-shift,NATIVE_HOT_LIVE.rx);
     CONTROLLER_EXPECT(2u,manager+0x10a8u-shift,NATIVE_HOT_LIVE.tx);
-    CONTROLLER_EXPECT(3u,manager+0x10acu-shift,NATIVE_HOT_LIVE.tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    CONTROLLER_EXPECT(3u,manager+0x10acu-shift,NATIVE_HOT_LIVE.tx+KUI_NATIVE_TX_STRIDE(NATIVE_HOT_LIVE.input_count));
     if(kui_vmu_native_has_gun(NATIVE_HOT_CONFIG.driver.family))
         CONTROLLER_EXPECT(4u,NATIVE_HOT_LIVE.gun,0u);
     for(unsigned i=0;i<2u;i++) {
@@ -2664,7 +2664,7 @@ static bool controller_prepare(const struct kui_vmu_native_passive_frame *f) {
     controller_pair.count=controller_pair.nops=controller_pair.words=0u;
     controller_pair.source=state.source;controller_pair.parent=CONTROLLER_FRAMES;
     if(state.source==physical(NATIVE_HOT_CONFIG.tx_base)) controller_pair.bank=0u;
-    else if(state.source==physical(NATIVE_HOT_CONFIG.tx_base)+KUI_VMU_NATIVE_TX_BANK_BYTES) controller_pair.bank=1u;
+    else if(state.source==physical(NATIVE_HOT_CONFIG.tx_base)+KUI_NATIVE_TX_STRIDE(NATIVE_HOT_CONFIG.layout.inputs)) controller_pair.bank=1u;
     else return false;
     unsigned at=0u,ports=0u;
     while(at<CONTROLLER_WORDS) {
@@ -2902,7 +2902,7 @@ void kui_vmu_native_passive_submit(const struct kui_vmu_native_passive_frame *f)
 #endif
     uint32_t source;
     if(!read_value(NULL,UINT32_C(0xa05f6c04),4u,&source) || source!=physical(source) ||
-       !ram(source,KUI_VMU_NATIVE_TX_BANK_BYTES,32u)) fail(4u);
+       !ram(source,KUI_NATIVE_TX_STRIDE(config.layout.inputs),32u)) fail(4u);
     state.source=source;
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     /* Finish may land between completed transfers, so no canceled capture

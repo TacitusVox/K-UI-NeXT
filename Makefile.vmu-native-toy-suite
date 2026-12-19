@@ -152,6 +152,8 @@ TOY_EXIT_J ?= 0
 TOY_R3_ROWS ?= 0
 TOY_VPOINT ?= 0
 TOY_V8J ?= 0
+# C-L kit C: Lake Masters Pro's 13 inputs (docs/cdda-cl-batch2-review.md).
+TOY_LAKE13 ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1417,6 +1419,16 @@ NATIVE_FLAGS += -DKUI_NATIVE_V8J=1
 else ifneq ($(TOY_V8J),0)
 $(error TOY_V8J must be 0 or 1)
 endif
+ifeq ($(TOY_LAKE13),1)
+ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_PORT_SPLIT)$(TOY_CDDA_SHARE)$(TOY_HEAP_DIRECT),1110)
+$(error TOY_LAKE13 requires the split Re-Volt reader)
+endif
+FLAGS += -DKUI_NATIVE_LAKE13=1
+NATIVE_FLAGS += -DKUI_NATIVE_LAKE13=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_LAKE13),0)
+$(error TOY_LAKE13 must be 0 or 1)
+endif
 ifeq ($(TOY_HEAP_V201),1)
 # docs/cdda-e1-allocator-spec.md 3.7: stage, worker and entry. The record
 # that carries the bit needs the exit-rule forms; built only on H2-A's reader.
@@ -1745,6 +1757,9 @@ ifeq ($(TOY_R3_ROWS),1)
 endif
 ifeq ($(TOY_LONG_MAP),1)
 	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
+endif
+ifeq ($(TOY_LAKE13),1)
+	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
