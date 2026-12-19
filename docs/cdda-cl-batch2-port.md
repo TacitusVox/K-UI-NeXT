@@ -52,15 +52,13 @@ start.
 
 ## Console result, 19 December 2026
 
-The owner: none of the batch 2 games launched; the control was not run.
-The report file sent back is blank in all 100 slots and carries batch 1's
-ID (`CBC38109…`), not this round's (`B93C476D…`). With no slot written,
-no reader started for any game, so each stop came before the reader, in
-K-UI or at the bootstrap [inference]. The owner: K-UI showed a refusal message for
-Yamazaki and Rogue Spear with CD music Off (the message text is not yet
-recorded). With CD music Off, K-UI does not consult the C-L trial
-selector (`games_retail.c`, the CD music branch only), so this refusal
-is on the ordinary route, which the kit D diagnosis left unmeasured
-[code]. What the five batch 2 games showed is not yet recorded. Not accepted. Kits C, J and L came from ChatGPT's kit builds
-byte for byte; this port added the rebase, K-UI's routing and host checks
-only, and host checks did not predict this.
+**Batch 2 did not run.** The card's `launch-timing.txt`
+([evidence](evidence/cdda-cl-batch2-port/console-2026-12-19/README.md))
+names K-UI `91be66b004e8` on all seven attempts of this round [console].
+Batch 1's K-UI has no route for the five batch 2 programs, so each
+ended "preparation failed"; the report file sent back was batch 1's
+packaged blank. Yamazaki and Rogue Spear (CD music Off, Background New)
+failed at the 64-slot New map, as the host check found
+([cdda-yamazaki-roguespear-off-refusal.md](cdda-yamazaki-roguespear-off-refusal.md)).
+Kits C, J and L remain untested on a console. The host diagnosis is
+[cdda-cl-batch2-failure.md](cdda-cl-batch2-failure.md).

@@ -218,3 +218,11 @@ At most two items, one launch at most.
 5. Say in each README which kit code has run on a console and which has
    only been built. Kits C, J and L had never run. The host cannot see
    a reader's stage.
+
+## Settled by the card's launch-timing.txt [console]
+
+The owner sent the card's `launch-timing.txt` on 19 December. All seven
+attempts of this round name K-UI `91be66b004e8`, batch 1's build, and end
+"preparation failed" ([evidence](evidence/cdda-cl-batch2-port/console-2026-12-19/README.md)).
+Cause (a) holds: batch 2's K-UI was not the one that ran. Kits C, J and L
+remain untested; nothing above found a fault in them.
