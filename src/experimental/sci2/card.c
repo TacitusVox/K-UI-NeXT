@@ -339,8 +339,8 @@ static enum sci2_result writable(const struct sci2_card *c) {
     if (!c) return SCI2_ARGUMENT;
     if (c->poisoned) return SCI2_POISONED;
     if (c->active) return SCI2_BUSY;
-    if (!c->ready) return SCI2_CARD;
-    return c->io.select && c->io.exchange ? SCI2_OK : SCI2_ARGUMENT;
+    /* Only sci2_card_init sets ready, after checking the callbacks. */
+    return c->ready ? SCI2_OK : SCI2_CARD;
 }
 
 enum wait_point { WAIT_COMMAND, WAIT_DATA, WAIT_PREVIEW_DATA, WAIT_STOP };

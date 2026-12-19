@@ -153,21 +153,15 @@ static bool parked(const struct sci2_sh4 *p, struct sci2_arm_issue *issue) {
            matches(issue, "TCR", r32(TCR), p->count);
 }
 
-static bool restore_channel(const struct sci2_sh4 *p) {
+/* Only after a successful stop_owned in the same IRQ-blocked section,
+ * which has already checked the clocks, DMAOR and the other channels. */
+static __attribute__((noinline)) bool restore_channel(const struct sci2_sh4 *p) {
     w32(SAR, p->sar);
     w32(DAR, p->dar);
     w32(TCR, p->count);
     w32(CHCR(1), p->channel);
-    return parked(p, NULL);
-}
-
-static bool tx_matches(uint32_t source, uint32_t count, struct sci2_arm_issue *issue) {
-    return matches(issue, "TCR", r32(TCR), count) && matches(issue, "SAR", r32(SAR), source) &&
-           matches(issue, "DAR", r32(DAR), TX_TARGET) && matches(issue, "CH1", r32(CHCR(1)), TX_CHANNEL);
-}
-
-static bool tx_terminal(const struct sci2_sh4 *p) {
-    return tx_matches(p->physical + p->size, 0, NULL);
+    return r32(CHCR(1)) == p->channel && r32(SAR) == p->sar &&
+           r32(DAR) == p->dar && r32(TCR) == p->count;
 }
 
 static bool set_cs(bool low) {
@@ -438,10 +432,10 @@ static bool start_stream(void *ctx, uint8_t *wire, uint32_t bytes) {
 }
 
 /* Clearing DE is not a drain acknowledgement (§14.3.6). Even a stable
- * partial count cannot authorize reset, slot reuse or a second transfer. */
-static bool rx_terminal(const struct sci2_sh4 *p) {
-    return !r32(TCR) && r32(DAR) == p->physical + p->size &&
-           r32(SAR) == RX_SOURCE && r32(CHCR(1)) == RX_CHANNEL;
+ * partial count cannot authorize reset, slot reuse or a second transfer.
+ * stop_owned has already matched the control word and the port address. */
+static bool terminal(const struct sci2_sh4 *p) {
+    return !r32(TCR) && r32(p->transmitting ? SAR : DAR) == p->physical + p->size;
 }
 
 static bool standby(uint8_t value) {
@@ -507,7 +501,7 @@ static enum sci2_result finish(void *ctx) {
         p->fault = "SCI capture";
     else if (!complete)
         p->fault = "DMA short";
-    else if (!rx_terminal(p))
+    else if (!terminal(p))
         p->fault = "DMA end mismatch";
     else if (p->keep_tail && !(status & RDRF))
         p->fault = "Missing SCI tail";
@@ -622,7 +616,7 @@ enum sci2_result sci2_sh4_tx_finish(void *ctx) {
         p->fault = reason;
     else if (!good)
         p->fault = drained ? "TX SCI state" : "TX error or timeout";
-    else if (!complete || !tx_terminal(p))
+    else if (!complete || !terminal(p))
         p->fault = "TX DMA end mismatch";
     else if (!restore_channel(p))
         p->fault = "TX DMA restore";
