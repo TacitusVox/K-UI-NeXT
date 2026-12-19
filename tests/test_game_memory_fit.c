@@ -2,7 +2,12 @@
 /* docs/cdda-speed-devils-5b-spec.md, check 1. Synthetic cases always run.
  * With the six optional arguments (Speed Devils US, PAL and JP 1ST_READ.BIN
  * and IP.BIN, in that order; the owner's files, never committed) it also
- * runs the original-backed cases. */
+ * runs the original-backed cases.
+ * Built with -DKUI_NATIVE_SG2=1 (docs/cdda-sg2-plasma-study.md 7.1, trial
+ * reader M's catalog) it also checks design M's three rows; its optional
+ * arguments are then twelve: the six above, then Star Gladiator 2 trial
+ * (J), Star Gladiator 2 (J) and Plasma Sword (U), each 1ST_READ.BIN and
+ * IP.BIN. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,20 +22,47 @@ struct spec_entry {
     const struct spec_edit *edits; size_t count;
     uint32_t words;                 /* offset of the channel 0 size word */
     uint32_t channel0, channel1;    /* the two words after the edits */
+    /* Design M (0 for Speed Devils): the translucent list's size literal,
+     * the padding that takes the new end word, that word, and the
+     * start-up's end-word literal. */
+    uint32_t cut, pad, end_word, literal;
 };
 static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
 static const struct spec_edit spec_pal[] = {{0x00E33E, 0x0090, 0x008C}};
 static const struct spec_edit spec_jp[] = {{0x00E178, 0x6800, 0x6000}, {0x00E17E, 0x0090, 0x008C}};
+#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+static const struct spec_edit spec_sg2_trial_jp[] = {
+    {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
+    {0x852DAE, 0x0900, 0x8C92}, {0x852DCC, 0x0594, 0x2DAC}, {0x852DCE, 0x8C0A, 0x8C86}};
+static const struct spec_edit spec_sg2_jp[] = {
+    {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
+    {0x852D8E, 0x0900, 0x8C92}, {0x852DAC, 0x05D4, 0x2D8C}, {0x852DAE, 0x8C0A, 0x8C86}};
+static const struct spec_edit spec_plasma_us[] = {
+    {0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
+    {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}};
+#endif
 static const struct spec_entry spec[] = {
     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
         "622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd",
-        spec_us, 2, 0x00E198, 417792u, 9175040u},
+        spec_us, 2, 0x00E198, 417792u, 9175040u, 0, 0, 0, 0},
     {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
         "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a",
-        spec_pal, 1, 0x00E338, 419840u, 9175040u},
+        spec_pal, 1, 0x00E338, 419840u, 9175040u, 0, 0, 0, 0},
     {"T17702M   ", "V1.005", 'J', 3564678u, 0x6d8d7037u,
         "ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7",
-        spec_jp, 2, 0x00E178, 417792u, 9175040u},
+        spec_jp, 2, 0x00E178, 417792u, 9175040u, 0, 0, 0, 0},
+#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+    /* docs/cdda-sg2-plasma-study.md 6.1. */
+    {"6107181   ", "V1.000", 'J', 9513816u, 0x780dcabau,
+        "21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f",
+        spec_sg2_trial_jp, 6, 0, 0, 0, 0x7f68dc, 0x852dac, 0x8c922b40u, 0x852dcc},
+    {"T1204M    ", "V1.002", 'J', 9514072u, 0x3235bbf6u,
+        "7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037",
+        spec_sg2_jp, 6, 0, 0, 0, 0x7f68dc, 0x852d8c, 0x8c922c40u, 0x852dac},
+    {"T1207N    ", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
+        "925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d",
+        spec_plasma_us, 6, 0, 0, 0, 0x7f68bc, 0x852d6c, 0x8c922c60u, 0x852d8c},
+#endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 
@@ -111,7 +143,19 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         }
     }
     if (n & 1u) assert(x[n - 1] == original[n - 1]);
-    if (real) {
+    if (real && e->pad) {
+        /* Design M: the translucent list 0x00177000 -> 0x00165000; the new
+         * word over two padding halfwords; the start-up's literal, which
+         * named crt0's end word, names the new word (load 8C010000). */
+        assert(long_word(original + e->cut) == 0x00177000u && long_word(x + e->cut) == 0x00165000u);
+        assert(long_word(original + e->pad) == 0x09000900u && long_word(x + e->pad) == e->end_word);
+        assert((long_word(original + e->literal) & 0xffff0000u) == 0x8c0a0000u);
+        assert(long_word(x + e->literal) == 0x8c010000u + e->pad);
+        /* The start-up's arithmetic from the new word: the pool's first
+         * byte 32 past its 32-byte unit, to 8D000000. */
+        const uint32_t begin = (e->end_word | 0x80000000u) & ~31u;
+        assert(begin == e->end_word && begin + 32u > 0x8c010000u + e->bytes);
+    } else if (real) {
         /* The game's own words before and after: 0x00066800, 0x00900000. */
         assert(long_word(original + e->words) == 0x00066800u);
         assert(long_word(original + e->words + 4) == 0x00900000u);
@@ -216,8 +260,12 @@ static void originals(char **paths) {
         /* Each file matches only its own entry, under any IP. */
         for (size_t j = 0; j < SPEC_COUNT; ++j)
             assert((kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) != NULL) == (i == j));
-        printf("original %s %s: %zu edits, words %u and %u, applied and refused as specified\n",
-            spec[i].product, spec[i].version, spec[i].count, spec[i].channel0, spec[i].channel1);
+        if (spec[i].pad)
+            printf("original %s %s: %zu edits, end word %08X, applied and refused as specified\n",
+                spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].end_word);
+        else
+            printf("original %s %s: %zu edits, words %u and %u, applied and refused as specified\n",
+                spec[i].product, spec[i].version, spec[i].count, spec[i].channel0, spec[i].channel1);
     }
     for (size_t i = 0; i < SPEC_COUNT; ++i) { free(exec[i]); free(ip[i]); }
 }

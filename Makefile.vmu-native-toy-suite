@@ -158,6 +158,10 @@ TOY_LAKE13 ?= 0
 TOY_AIRFORCE ?= 0
 # C-L kit L: Redline Racer in the late table (docs/cdda-cl-batch2-review.md).
 TOY_REDLINE ?= 0
+# docs/cdda-sg2-plasma-study.md 7.1: trial reader M (Star Gladiator 2 J, two
+# pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
+# stage and entry only.
+TOY_SG2 ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1711,6 +1715,19 @@ $(STAGE_OBJ): include/kui/game_memory_fit.h include/kui/game_memory_fit_catalog.
 else ifneq ($(TOY_MEMORY_FIT),0)
 $(error TOY_MEMORY_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_SG2),1)
+# docs/cdda-sg2-plasma-study.md 7.1: the three rows of design M in the
+# memory-fit catalog, and the extension word with bit 2 (kit J's word keeps
+# its own bit, so the two never share a build).
+ifneq ($(TOY_MEMORY_FIT)$(TOY_EARLY_SDK)$(TOY_AIRFORCE),110)
+$(error TOY_SG2 is trial reader M's: it needs TOY_MEMORY_FIT=1, TOY_EARLY_SDK=1 and TOY_AIRFORCE=0)
+endif
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_SG2=1
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: include/kui/native_extension_capability.h include/kui/game_memory_fit_catalog.inc
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SG2),0)
+$(error TOY_SG2 must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -1795,6 +1812,9 @@ ifeq ($(TOY_AIRFORCE),1)
 endif
 ifeq ($(TOY_REDLINE),1)
 	@printf '%s\n' 'TOY_REDLINE=1' >> $@.tmp
+endif
+ifeq ($(TOY_SG2),1)
+	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
