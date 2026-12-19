@@ -459,10 +459,16 @@ def main():
         "\n".join(f"  {name}: {path} is now {digest}" for name, path, digest in moved)
 
     # The launcher searches only where it could not hold the program, and only
-    # for a combined module whose launch reads the program anyway.
+    # for a combined module whose launch reads the program anyway. N1
+    # (docs/cdda-sg2-plasma-study.md 7.3) hands the same pass the package,
+    # seed slot and lease (empty without KUI_NATIVE_LARGE_ROWS): with a reader
+    # that publishes bit 2 it can only admit a reviewed record of a program
+    # whose size, CRC-32 and SHA-256 equal its row's; any other program gets
+    # the witness answer as before.
     assert preflight.count("native_cache_scan_large(") == 2
     assert ("return too_large && dual && source_proof?\n"
-            "            native_cache_scan_large(image,map,log,cancel,source_proof):NATIVE_CACHE_SKIPPED;") in preflight
+            "            native_cache_scan_large(image,map,log,cancel,source_proof NATIVE_LARGE_ROWS_ARGS):"
+            "NATIVE_CACHE_SKIPPED;") in preflight
     print("PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; "
           "sdk_at tests the table first and is the only way to a resolved driver; "
           f"the launcher's and the stage's checks start with that discovery; {len(PINS)} pieces of that code are pinned whole")
