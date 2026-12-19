@@ -6,6 +6,7 @@
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
+#include "kui/native_lake13.h"
 #include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
@@ -1435,6 +1436,25 @@ static const struct start_row start_rows[]={
     {1514304u,KUI_VPOINT_PAL_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
     {1512224u,KUI_VPOINT_US_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
 #endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    /* Lake Masters Pro Dreamcast Plus (C-L kit C). The second D7CC is a literal. */
+    {KUI_LAKE13_BYTES,KUI_LAKE13_SHA256,
+     0x8c0107dcu,0x8c0107e8u,0x8c2bc080u,0x00d43f80u START_ROW_WHOLE(0u)},
+#endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    /* 032-T9502M-AIRFORCE-DELTA */
+    {1641376u,{0x52,0x3d,0x8f,0xd7,0xef,0x31,0xee,0xa7,0x0e,0x3e,0x97,0x8c,0x93,0xa4,0x05,0x9a,
+               0x54,0x28,0xc7,0x55,0xd9,0x42,0x7f,0x93,0x56,0x79,0x80,0x7a,0xa0,0x3b,0x05,0xda},
+     0x8c01ff42u,0x8c01ff4eu,0x8c988a00u,0x00677600u START_ROW_WHOLE(0u)},
+    /* 033-T9501N-AIRFORCE-DELTA */
+    {1639040u,{0xed,0xfd,0x6a,0x06,0x91,0x57,0xe5,0x7a,0x71,0x96,0x6d,0xa0,0x14,0xe6,0xd2,0x74,
+               0x92,0x57,0xa2,0x6d,0x16,0x05,0x80,0xd3,0xd1,0x77,0x73,0xaa,0x5a,0xcb,0xdd,0x74},
+     0x8c01fef6u,0x8c01ff02u,0x8c986f00u,0x00679100u START_ROW_WHOLE(0u)},
+    /* 220-T9501N-50-DEADLY-SKIES */
+    {1864896u,{0xd6,0x20,0x70,0x8a,0x91,0x1c,0x5a,0xbf,0x47,0x0f,0xeb,0xfc,0x19,0x92,0xef,0xe6,
+               0xce,0xc5,0x6e,0xb4,0xeb,0x45,0xb3,0xd9,0x5b,0x8e,0x17,0x6d,0x12,0xa8,0x2c,0xbc},
+     0x8c01fefeu,0x8c01ff0au,0x8c9b4fa0u,0x0064b060u START_ROW_WHOLE(0u)},
+#endif
     /* Hydro Thunder (PAL, T-9702D-50) */
     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
@@ -1514,6 +1534,12 @@ static const struct start_row start_rows[]={
     /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's
      * record builder only; each is also listed in
      * include/kui/native_sdk_sci_late.h. */
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+    /* Redline Racer (Japan), pd 1.09, one DIRECT32 start before the vector copy. */
+    {901280u,{0xad,0x84,0xbc,0x99,0x53,0x0a,0x38,0x68,0x9f,0xb6,0x01,0x3e,0xcc,0x7b,0x83,0x25,
+              0xe7,0x02,0x7c,0x3e,0x68,0x58,0x7b,0x5a,0x65,0x06,0x6c,0x47,0x38,0x80,0xef,0x85},
+     UINT32_C(0x8c097f22),UINT32_C(0x8c097f24),UINT32_C(0x8c221fa0),UINT32_C(0x00dde060)START_ROW_WHOLE(0u)},
+#endif
     /* Suzuki Alstare Extreme Racing (PAL, T17703D-50) */
     {1033152u,{0x35,0xd3,0x05,0x71,0x47,0x69,0xc5,0x0f,0xd2,0x2a,0xc3,0x07,0x7e,0x76,0x50,0xc3,
                0xc5,0x7c,0x84,0xa4,0x0c,0x65,0x16,0x60,0x85,0xe2,0xfc,0x6c,0x71,0xbf,0xe4,0x8a},
@@ -1547,12 +1573,27 @@ bool kui_vmu_native_heap_mh2_image(const uint8_t sha256[32],uint32_t image_bytes
     return sha256 && start_row_for(sha256,image_bytes)==&start_rows[MH2_ROW];
 }
 #endif
-static bool row_slot_exclusive(const uint8_t *p,size_t n,const struct kui_vmu_native_heap *h,size_t at) {
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+/* `literal` is a reviewed literal word's offset that line 7 passes over
+ * (Lake Masters Pro alone), or ROW_NO_LITERAL. Without the switch the
+ * function is unchanged. */
+#define ROW_NO_LITERAL SIZE_MAX
+#define ROW_LITERAL_PARAM ,size_t literal
+#define ROW_LITERAL(x) ,x
+#else
+#define ROW_LITERAL_PARAM
+#define ROW_LITERAL(x)
+#endif
+static bool row_slot_exclusive(const uint8_t *p,size_t n,const struct kui_vmu_native_heap *h,size_t at
+    ROW_LITERAL_PARAM) {
     /* 7. No word naming the slot, and the row's load the slot's only
      * PC-relative consumer, as the ordinary proof requires. */
     KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),4u)) || (h16(p+i)&0xf000u)==0xd000u) {
         if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
         const uint16_t o=h16(p+i);
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+        if(i==literal) continue;
+#endif
         if((o&0xf000u)==0xd000u && i!=at &&
            phys(((h->load+(uint32_t)i+4u)&~3u)+4u*(o&255u))==phys(h->initializer_slot)) return false;
     }
@@ -1611,7 +1652,7 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
            h16(p+at)!=0xd02cu || h16(p+call+2u)!=0x3548u ||
            !call_expression(p,n,&via,0x395f8u,at,call,0u,&first,&bytes) ||
            first!=row->begin || bytes!=row->pool_bytes ||
-           !row_slot_exclusive(p,n,h,0x79464u)) return false;
+           !row_slot_exclusive(p,n,h,0x79464u ROW_LITERAL(ROW_NO_LITERAL))) return false;
         h=&via;
     }
 #endif
@@ -1631,7 +1672,25 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
        !literal(p,n,h->load,at,reg,&target) || target!=h->initializer_target) return false;
     /* 6. The call: jsr @Rn with the same n. */
     if(h16(p+call)!=(0x400bu|(reg<<8))) return false;
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    /* Lake Masters Pro's row alone (C-L kit C). BRA back to 02bc and its
+     * delay close the block. The long at 0594 is the target loaded at 04e6
+     * and called at 04ea, fully covered by the reviewed source hash. Its low
+     * half D7CC only resembles another PC-relative load of the allocator
+     * slot, so line 7 passes over that one word. */
+    static const uint8_t lake_sha[32]=KUI_LAKE13_SHA256;
+    const bool lake=row->bytes==KUI_LAKE13_BYTES && row->load==0x8c0107dcu &&
+        !memcmp(row->sha256,lake_sha,32u);
+    if(lake && (h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 || h->load!=0x8c010000u ||
+       n!=KUI_LAKE13_BYTES || h->initializer_slot!=0x8c0108c8u || target!=0x8c0a1f3cu ||
+       h16(p+0x4e6)!=0xd32bu || h16(p+0x4e8)!=0xe514u ||
+       h16(p+0x4ea)!=0x430bu || h16(p+0x4ec)!=0x6422u ||
+       h16(p+0x522)!=0xaecbu || h16(p+0x524)!=0x6ef6u ||
+       h32(p+0x594)!=0x8c0bd7ccu)) return false;
+    if(!row_slot_exclusive(p,n,h,at,lake?0x594u:ROW_NO_LITERAL)) return false;
+#else
     if(!row_slot_exclusive(p,n,h,at)) return false;
+#endif
     /* 8. The pool, as call_expression requires of a pool. */
     if(!span(row->begin,32u) || row->pool_bytes<64u || ((row->begin|row->pool_bytes)&31u) ||
        !span(row->begin,row->pool_bytes)) return false;

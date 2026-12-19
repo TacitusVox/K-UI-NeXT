@@ -4,10 +4,17 @@
 #include "kui/vmu_native_runtime.h"
 #define KUI_VMU_NATIVE_LAYOUT_VERSION 1u
 #define KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION 2u
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+/* Version 3 is a pd 1.09 uniform pair outside the executable. input_array
+ * is the in-file arena pointer cell and index_array the literal naming the
+ * cell, followed at +0x34/+0x38 by the TX/RX offsets. The two raw bases
+ * and the 48 slots retain their ordinary meanings. */
+#define KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION 3u
+#endif
 #define KUI_VMU_NATIVE_LAYOUT_INPUTS 24u
 /* Immutable provenance for the reviewed SDK initializers. Explicit mode's
  * raw pointer array and indices are both in the preloaded executable.
- * Uniform mode has inputs==1: input_array/index_array name the immutable
+ * Uniform versions 1 and 2 have inputs==1: input_array/index_array name the immutable
  * RX/TX literal slots, and input_values[0]/indices[0] hold their raw bases.
  * Binding checks their exact admitted values, reproduces the initializer's
  * align/P2/two-bank assignment and validates every live manager entry.

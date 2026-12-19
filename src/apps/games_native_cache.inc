@@ -920,6 +920,15 @@ admit:
     }
 #endif
     /* Cached and freshly discovered proofs have the same reader requirements. */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    /* This exact typed variant is always an F1 row, never a VMU mapping. */
+    if(work->resolution.layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION &&
+       (!rows_allowed || !proof || !early_sdk || allow_persistent_cache ||
+        !kui_vmu_native_heap_start_row_image(work->resolution.driver.image_sha256,map->boot_bytes))) {
+        result=NATIVE_CACHE_UNSUPPORTED;
+        goto finished;
+    }
+#endif
     if(
 #if KUI_NATIVE_MH2_LAYOUT && KUI_NATIVE_MH2_WRAPPER && KUI_NATIVE_EXIT_RULES
        (kui_vmu_native_heap_mh2_image(work->resolution.driver.image_sha256,map->boot_bytes) &&
@@ -1160,7 +1169,13 @@ admit:
         const bool record107=false,wrapper=false;
 #endif
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+           /* These three rows use the existing whole-image row key. */
+           !(controller && ((start_row && work->resolution.layout.version!=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) ||
+                            allocator || layout_rule)) &&
+#else
            !(controller && (start_row || allocator || layout_rule)) &&
+#endif
            !(record107 && (start_row || allocator || layout_rule || controller || wrapper))
 #if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
            && (!tail_row || start_row)

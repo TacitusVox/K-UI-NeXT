@@ -20,6 +20,10 @@ static bool native_cache_hint_name(const char *name) {
 }
 static bool native_cache_hint_admitted(const struct kui_retail_manifest *map,bool dual,
     const struct kui_runtime_image *package,const struct kui_vmu_native_resolution *r) {
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    /* Computed rings are never admitted through an ordinary stored VMU hint. */
+    if(r->layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION)return false;
+#endif
     const bool arena=r->heap.family==KUI_VMU_NATIVE_HEAP_ARENA;
     /* A record may describe a proved live prefix of a larger source file.
      * This is candidate selection only: the stage independently proves the

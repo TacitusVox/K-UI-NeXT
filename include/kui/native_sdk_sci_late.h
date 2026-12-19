@@ -35,7 +35,19 @@ static const struct kui_native_sdk_sci_late_row kui_native_sdk_sci_late_rows[] _
     {3755200u,{0xbe,0x0e,0xb2,0xe3,0x68,0x9d,0xa9,0x22,0xbf,0x01,0x51,0x4d,0x96,0x0f,0xfe,0xa3,
                0x05,0x68,0x9a,0xa6,0xbd,0x67,0x21,0xab,0x77,0x51,0x39,0xe9,0x90,0x78,0x06,0xa0}},
 };
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+static inline bool kui_native_redline_row(const uint8_t sha256[32],uint32_t bytes) {
+    /* Redline Racer (Japan) also requires bit 11. */
+    static const struct kui_native_sdk_sci_late_row row=
+        {901280u,{0xad,0x84,0xbc,0x99,0x53,0x0a,0x38,0x68,0x9f,0xb6,0x01,0x3e,0xcc,0x7b,0x83,0x25,
+                  0xe7,0x02,0x7c,0x3e,0x68,0x58,0x7b,0x5a,0x65,0x06,0x6c,0x47,0x38,0x80,0xef,0x85}};
+    return sha256 && row.bytes==bytes && !memcmp(row.sha256,sha256,32u);
+}
+#endif
 static inline bool kui_native_sdk_sci_late_row(const uint8_t sha256[32],uint32_t bytes) {
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+    if(kui_native_redline_row(sha256,bytes))return true;
+#endif
     for(unsigned i=0;sha256 && i<sizeof(kui_native_sdk_sci_late_rows)/sizeof(kui_native_sdk_sci_late_rows[0]);i++)
         if(kui_native_sdk_sci_late_rows[i].bytes==bytes &&
            !memcmp(kui_native_sdk_sci_late_rows[i].sha256,sha256,32u))return true;

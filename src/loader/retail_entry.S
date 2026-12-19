@@ -119,6 +119,14 @@ _start:
 #else
     .long __retail_map
 #endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_extension_capability.h"
+    /* .org rejects any future overlap with the entry program. The package
+     * header begins at 0x100, immediately after these sixteen bytes. */
+    .org KUI_NATIVE_EXTENSION_OFFSET
+    .ascii KUI_NATIVE_EXTENSION_MAGIC
+    .long KUI_NATIVE_EXTENSION_VERSION,KUI_NATIVE_AIRFORCE_BIT
+#endif
 #if KUI_SMASH_NATIVE_GIN_ADOPT
     .section .smash_native_gin_capability,"a"
     .ascii "KUINAD01"
@@ -261,6 +269,22 @@ _start:
 #else
 #define KUI_VPOINT_BITS 0
 #endif
+/* Lake Masters Pro's 13 inputs (C-L kit C): bit 14 beside the split start. */
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+#define KUI_LAKE13_BITS KUI_NATIVE_LAKE13_BIT
+#else
+#define KUI_LAKE13_BITS 0
+#endif
+#if KUI_NATIVE_REDLINE && !(KUI_NATIVE_EARLY_P2_FORM3 && KUI_NATIVE_LATE_ROUTE && KUI_NATIVE_EARLY_SDK)
+#error "Redline requires the Group E round 1b reader, late route and pd 1.09"
+#endif
+/* Redline Racer in the late table (C-L kit L): bit 11 beside the split start.
+ * Bit 11 is not an exit family here: KUI_NATIVE_EXIT_RULE_KUI_BITS masks it. */
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+#define KUI_REDLINE_BITS KUI_NATIVE_REDLINE_BIT
+#else
+#define KUI_REDLINE_BITS 0
+#endif
 #if KUI_NATIVE_EARLY_P2_FORM3
 #if !(KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_LATE_ROUTE && KUI_NATIVE_HEAP_RESTART_CALL)
 #error "Split startup requires the early P2 and late route reader"
@@ -271,9 +295,9 @@ _start:
 #define KUI_F3_BITS 0
 #endif
 #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
-#define KUI_SPLIT_START_BITS (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_NATIVE_VIVA_START_BIT|KUI_DIRECT_TAIL_BITS|KUI_VPOINT_BITS|KUI_F3_BITS)
+#define KUI_SPLIT_START_BITS (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_NATIVE_VIVA_START_BIT|KUI_DIRECT_TAIL_BITS|KUI_VPOINT_BITS|KUI_F3_BITS|KUI_LAKE13_BITS|KUI_REDLINE_BITS)
 #else
-#define KUI_SPLIT_START_BITS (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_DIRECT_TAIL_BITS|KUI_VPOINT_BITS|KUI_F3_BITS)
+#define KUI_SPLIT_START_BITS (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_DIRECT_TAIL_BITS|KUI_VPOINT_BITS|KUI_F3_BITS|KUI_LAKE13_BITS|KUI_REDLINE_BITS)
 #endif
 #else
 #define KUI_SPLIT_START_BITS 0

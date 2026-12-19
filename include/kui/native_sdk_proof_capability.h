@@ -10,11 +10,21 @@
 #define KUI_NATIVE_SDK_PROOF_EXTENDED 1
 
 #ifndef __ASSEMBLER__
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_extension_capability.h"
+#ifndef KUI_NATIVE_AIRFORCE_ALLOWED
+#define KUI_NATIVE_AIRFORCE_ALLOWED 0
+#endif
+#endif
 #include "kui/native_heap_capability.h"
 #include "kui/native_exit_rule_capability.h"
 #include "kui/vmu_native_resolution_cache.h"
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
+#endif
+#include "kui/native_lake13.h"
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+#include "kui/native_sdk_sci_late.h"
 #endif
 
 static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
@@ -29,6 +39,15 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     /* A record of an exit rule (family 12 or higher), fresh or stored, before
      * the acceptance of every ordinary record below. */
     if(!kui_native_exit_rule_admitted(module,bytes,dual,r->exits.family))return false;
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+    /* Fresh or repeated, the reviewed pool is useful only with this
+     * exact image in the reader's late table. Earlier readers have bit
+     * 25 and the pd 1.09 proof but would stop before the first drive call. */
+    if(kui_native_redline_row(r->driver.image_sha256,r->driver.image_bytes) &&
+       (!KUI_NATIVE_REDLINE_ALLOWED || r->driver.family!=KUI_VMU_NATIVE_FAMILY_PD109_V1 ||
+        !kui_native_late_route_allowed(module,bytes,dual) ||
+        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_REDLINE_BIT)))return false;
+#endif
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
     /* A syMalloc2.01 record (docs/cdda-e1-allocator-spec.md 3.2), fresh or
      * stored, only where K-UI allows the rule for this module. */
@@ -77,6 +96,21 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     if(kui_native_f3_start(&r->driver) &&
        (!dual || !KUI_NATIVE_F3_ALLOWED || !kui_native_zero_tail_allowed(module,bytes,dual) ||
         !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_F3_BIT))) return false;
+#endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    if(r->layout.inputs==13u &&
+       (!kui_native_lake13_image(&r->driver) || !dual || !KUI_NATIVE_LAKE13_ALLOWED ||
+        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_LAKE13_BIT))) return false;
+#endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    /* A computed pd 1.09 record requires both the ordinary controller
+     * and start-row permissions and its own independent capability. */
+    if(r->layout.version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION &&
+       (!KUI_NATIVE_AIRFORCE_ALLOWED || !KUI_NATIVE_START_ROWS || !KUI_NATIVE_DATA_WORD_PROOF ||
+        r->driver.family!=KUI_VMU_NATIVE_FAMILY_PD109_V1 ||
+        !kui_native_exit_rules_allowed(module,bytes,dual) ||
+        !kui_native_early_sdk_allowed(module,bytes,dual) ||
+        !(kui_native_extensions_published(module,bytes,dual)&KUI_NATIVE_AIRFORCE_BIT)))return false;
 #endif
     if(!kui_vmu_native_extended_sdk_proof(r))return true;
     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
