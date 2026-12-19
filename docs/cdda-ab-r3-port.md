@@ -278,3 +278,25 @@ payload CRC32 `02DF1DD2`) and a blank report file (ID
 and Re-Volt US as the one control, the ordinary launch whose menu
 music must now play on. Millennium Soldier takes Expendable's path
 and is not asked for.
+
+### Console result, 18-19 December 2026
+
+[console, owner] "Music cuts for expendables, as expected as it's a big
+boy. Music doesn't cut for re-volt." Files:
+[evidence/kui-sd-menu-release-2/console-19dec/](evidence/kui-sd-menu-release-2/console-19dec/).
+
+| Game | Reader (report) | BOOTCRC | CD blocks | Underruns |
+|---|---|---|---|---|
+| Expendable US | compact `1ad3ccc4bb61` | `593BB9E7` | 18,887 | 0 |
+| Re-Volt US (control) | standard `d485bb93f67b` | `070F7850` | 6,200 | 0 |
+
+- The menu music plays on through an ordinary SD launch again, and is
+  freed only for the program too large to fit. Accepted as the
+  installed K-UI.
+- The owner also reported: pressing B at the splash and going straight
+  into Games leaves the menu music silent, "a recent change". [host,
+  code reading] Neither 7a8042b1 nor 05328bcd touches start-up; they act
+  only inside an SD launch. The start-up music path was rewritten on
+  Main on 17 December (`9321c16d`, the NeXT and Classic soundtracks; and
+  `d956a8b3`, the start-up settings mount), both in this K-UI. Not
+  diagnosed further here; see the owner's report of 19 December.
