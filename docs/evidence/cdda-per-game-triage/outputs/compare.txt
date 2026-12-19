@@ -1,0 +1,14 @@
+Compare with the group E round 3 recount (K-UI 0bc8f83d42a4's make log, kit L 273f0f6037af):
+  prod-std-426.jsonl: identical, byte for byte (fbb6d1ca4aec8796…)
+  kitC.jsonl: identical, byte for byte (182fd1e4c106af83…)
+  kitD.jsonl: identical, byte for byte (b02ca33fc6f3d0ba…)
+  kitF.jsonl: identical, byte for byte (081acd95f1e87bdc…)
+  kitG.jsonl: identical, byte for byte (31f329dc6f71232c…)
+  kitH.jsonl: identical, byte for byte (c516f7d95bc8650b…)
+  kitI.jsonl: identical, byte for byte (5f3959ed47e7a4b0…)
+  kitJ.jsonl: identical, byte for byte (11c6c8af5aeda781…)
+  kitL.jsonl: differs (e32d32a630cbcf52…)
+  routed426.jsonl: identical, byte for byte (87d1b327c80b2c6f…)
+  gates426.jsonl: identical, byte for byte (b87d65fcc7918706…)
+  kitL.jsonl differs only in asked_digest (5e277a595ebca381 here, d7d68cea9ef359c3 there): the GMCACHE key binds the reader file. Result and record (33ee8b8e…) are the same.
+READY (routed): 215 of 426
