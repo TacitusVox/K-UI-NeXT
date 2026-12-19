@@ -31,8 +31,16 @@ static const struct cdda_trial_reader trial_j={
     "0:/KUI/apps/games/retail-native-cdda-j.kui","f9f17ea86b5e",380344u,0x8f2f8357u};
 static const struct cdda_trial_reader trial_l={
     "0:/KUI/apps/games/retail-native-cdda-l.kui","c40c5bbee67a",378792u,0x2c77bc47u};
+/* With Viva's stack at the top of RAM (docs/cdda-viva-stack-spec.md, 4.4),
+ * the same path takes trial reader V′; K-UI built with GUI_VIVA_STACK=0
+ * keeps reader V's pins. */
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+static const struct cdda_trial_reader trial_v={
+    "0:/KUI/apps/games/retail-native-cdda-v.kui","639839a7adba",380696u,0x7584908eu};
+#else
 static const struct cdda_trial_reader trial_v={
     "0:/KUI/apps/games/retail-native-cdda-v.kui","eefb4ae97ab7",380320u,0x7b390bdcu};
+#endif
 static const struct cdda_trial_reader trial_m={
     "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {

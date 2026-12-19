@@ -571,7 +571,7 @@ endif
 # Viva's stack at the top of RAM (docs/cdda-viva-stack-spec.md 3): the start
 # row's pool size, the record's pin and the repeat key's text, for trial
 # reader V′. K-UI withdraws it by 0.
-GUI_VIVA_STACK ?= 0
+GUI_VIVA_STACK ?= 1
 ifeq ($(GUI_VIVA_STACK),1)
 ifneq ($(GUI_VIVA_START),1)
 $(error GUI_VIVA_STACK needs GUI_VIVA_START=1)
