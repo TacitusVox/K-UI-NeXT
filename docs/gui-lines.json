@@ -24,12 +24,12 @@
     }
   ],
   "installed": {
-    "build": "0bc8f83d42a4",
-    "source": "0bc8f83d42a4bdc23f365eddfa0d1f223fe36d08",
+    "build": "3b9385f0698b",
+    "source": "3b9385f0698b2e0bdfa0eec8451a101483272514",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026 (CST). KUI-CD-Music-CL-batch2-18DEC2026-2240-CST-0bc8f83d42a4.zip, with three C-L kit trial readers at retail-native-cdda-c/j/l.kui (C 03257f9f6577, J f9f17ea86b5e, L 273f0f6037af). Batch 1's five kit files (D, F, G, H, I) stay on the card, bound unchanged. Host verified; byte for byte the rebased build b83e285f15e4 apart from the build ID and header checksum. The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-cl-batch2-port.md. Console, 19 December 2026: a first attempt ran 91be66b004e8 (batch 2 not yet copied); the rerun ran this build: Lake Masters Pro, Airforce Delta J and US play; Deadly Skies plays (its PAL picture a third low, the known 50 Hz picture); Redline Racer stops at kit L's allocator probe; the control Re-Volt US plays. Accepted 19 December 2026 for kits C and J; not for kit L.",
-    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 0bc8f83d42a4, in a clean worktree at 0bc8f83d (docs/evidence/cdda-group-e-round-1/kui_build.sh).",
+    "delivered": "19 December 2026 (CST). KUI-CD-Music-Combined-19DEC2026-1258-CST-3b9385f0698b.zip, with kit L's fix L1 replacing retail-native-cdda-l.kui (c40c5bbee67a, for Redline Racer J) and the new trial reader V at retail-native-cdda-v.kui (eefb4ae97ab7, for Viva Rock Vegas PAL). The kit files C, D, F, G, H, I and J stay on the card, bound unchanged. Host verified: every reader rebuilds byte for byte; the production route over the 426 moves only Viva (READY on V); Jet Coaster Dream J, MagForce Racing US and the 17 copies READY on the standard reader; Shutokou Battle 6107134 refused as before (twin start-up row switched off). The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-combined-19dec.md. No console run yet.",
+    "recipe": "Power off, keep a backup of the physical GUI pair and of retail-native-cdda-l.kui, copy boot.kui and runtime.kui together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 3b9385f0698b, in a clean worktree at 3b9385f0 (docs/evidence/cdda-group-e-round-1/kui_build.sh).",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -39,15 +39,18 @@
       "The R3 merge: reader switches TOY_EXIT_J, TOY_R3_ROWS and TOY_EXP_LEASE 78b9fec6, the relay pin 0ac24002, CD music routed by reader d2f05a9b (the trial selector removed), the reader-inputs record a95d2975.",
       "Splash music: a cancelled menu song read continues from its bytes 26589805; the first song before Games' background card work 080868ab.",
       "C-L batch 1 (ChatGPT's 16 December kits): D 005e413c (224-slot map), F efb0b6d8 (rule D10, renumbered to 8 beside R14 = 7), G c7535963 (family 24), H 438ff47b (family 25), I 7b0ed011 (F3 tails); the trial selector games_cdda_trials.inc c574e564; the reader-inputs record 91be66b0.",
-      "C-L batch 2 (ChatGPT's 16 December kits, rebased onto batch 1): the review 59a5f340; C d8cce075 (13 inputs), J 197e3bd0 (computed layout), L 08462737 (the late table); the trial selector rows 6e3adf79; the reader-inputs record b83e285f; merged as 0bc8f83d."
+      "C-L batch 2 (ChatGPT's 16 December kits, rebased onto batch 1): the review 59a5f340; C d8cce075 (13 inputs), J 197e3bd0 (computed layout), L 08462737 (the late table); the trial selector rows 6e3adf79; the reader-inputs record b83e285f; merged as 0bc8f83d.",
+      "Kit L fix L1: the stage's family finder gets the loop and unrolled switches c40c5bbe; the selector pin fa74c963; the reader-inputs record 63c4f716; merged as 9651d4ab.",
+      "Group E round 3: reader V's recipe eefb4ae9; Viva Rock Vegas (PAL) routed to trial reader V 477cbc88; merged as 24ef64e2.",
+      "Early SDK leftovers: the Shutokou Battle twin start-up row, merged as cea240a2 and switched off in f38348df."
     ],
     "previous": {
-      "build": "91be66b004e8",
-      "source": "91be66b004e83d617a660fabf07ef9f4ba35ce00",
+      "build": "0bc8f83d42a4",
+      "source": "0bc8f83d42a4bdc23f365eddfa0d1f223fe36d08",
       "line": "claude/hopeful-franklin-iw92h9",
-      "history": "18 December 2026 (CST). KUI-CD-Music-CL-batch1-18DEC2026-2111-CST-91be66b004e8.zip, with five C-L kit trial readers at retail-native-cdda-d/f/g/h/i.kui (D 1926a68fb9b8, F 0ccfad3329b7, G b3ece7eaa825, H b945d92b2d6a, I 3a739b73687d). Host verified. The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-cl-batch1-port.md. Console, 19 December 2026: launch-timing.txt names this build; Burrrn! plays; Vanishing Point ×2, Vigilante 8 Second Battle and Disney ×2 play with lag or choppiness; Centipede stops (0x100); Yamazaki's picture is garbled and Rogue Spear reboots; the control Re-Volt US plays. Accepted 19 December 2026 for kits G, F, H and I (Disney); not for kit I on Centipede (shelved) or kit D (diagnosed in docs/cdda-kit-d-diagnosis.md).",
-      "build_source": "91be66b004e83d617a660fabf07ef9f4ba35ce00"
+      "history": "18 December 2026 (CST). KUI-CD-Music-CL-batch2-18DEC2026-2240-CST-0bc8f83d42a4.zip, with three C-L kit trial readers at retail-native-cdda-c/j/l.kui (C 03257f9f6577, J f9f17ea86b5e, L 273f0f6037af). Batch 1's five kit files (D, F, G, H, I) stay on the card, bound unchanged. Host verified; byte for byte the rebased build b83e285f15e4 apart from the build ID and header checksum. The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-cl-batch2-port.md. Console, 19 December 2026: a first attempt ran 91be66b004e8 (batch 2 not yet copied); the rerun ran this build: Lake Masters Pro, Airforce Delta J and US play; Deadly Skies plays (its PAL picture a third low, the known 50 Hz picture); Redline Racer stops at kit L's allocator probe; the control Re-Volt US plays. Accepted 19 December 2026 for kits C and J; not for kit L.",
+      "build_source": "0bc8f83d42a4bdc23f365eddfa0d1f223fe36d08"
     },
-    "build_source": "0bc8f83d42a4bdc23f365eddfa0d1f223fe36d08"
+    "build_source": "3b9385f0698b2e0bdfa0eec8451a101483272514"
   }
 }
