@@ -172,7 +172,10 @@ Not yet accepted: the owner has not said which kits to accept.
 
 ## What stays open
 
-- Centipede, Yamazaki and Rogue Spear: under diagnosis.
+- Centipede: diagnosed (a disc read into sound memory refused, as for
+  Roadsters); left out by the owner on 19 December and shelved
+  ([shelved.md](shelved.md)).
+- Yamazaki and Rogue Spear: under diagnosis.
 - Batch 2 (C, J, L) is built on branch `cl-batch2` and is not yet rebased
   onto this port. E and K are not ported: see
   `docs/cdda-cl-batch2-review.md`.
