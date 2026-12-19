@@ -212,7 +212,7 @@ static enum sci2_result poll(void *ctx, uint32_t limit, uint32_t *busy) {
     /* No command, stop or unrecognized response may use this callback. */
     unsigned reply = rx[p.pos - 1] & 0x1fu;
     assert(reply == 5 || reply == 0x0b || reply == 0x0d);
-    assert(limit == (writer.preview_wait && reply == 5 ? 2u : 1u) * NORMAL_POLLS);
+    assert(limit == (writer.preview_wait && reply == 5 ? 4u : 1u) * NORMAL_POLLS);
     if (p.waits == 2 && p.fault == POLL_OVERRUN) {
         *busy = limit;
         return SCI2_OK;
@@ -334,7 +334,7 @@ static void check_rejection(enum mode mode, unsigned count, enum fault fault, en
         assert(p.waits == (count > 1 ? 2u : 1u));
     if (fault == STUCK_BUSY || fault == STUCK_STOP) {
         assert(p.polls + (fault == STUCK_STOP) ==
-               (preview && fault == STUCK_BUSY ? 2u : 1u) * NORMAL_POLLS);
+               (preview && fault == STUCK_BUSY ? 4u : 1u) * NORMAL_POLLS);
     }
     unsigned pos = p.pos, starts = p.starts, polls = p.polls, trailing = p.trailing;
     enum sci2_result latched = card.poisoned ? SCI2_POISONED : SCI2_CARD;
@@ -348,7 +348,7 @@ static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_r
 }
 
 static void preview_waits(void) {
-    const unsigned busy[] = { NORMAL_POLLS - 1, NORMAL_POLLS, 2 * NORMAL_POLLS - 1 };
+    const unsigned busy[] = { NORMAL_POLLS - 1, NORMAL_POLLS, 2 * NORMAL_POLLS, 4 * NORMAL_POLLS - 1 };
     for (unsigned i = 0; i < sizeof busy / sizeof busy[0]; ++i) {
         setup(FRAME_POLL, true);
         writer.preview_wait = true;

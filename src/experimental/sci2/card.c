@@ -350,8 +350,10 @@ static enum sci2_result poll_ready(struct sci2_card *c, struct sci2_writer *w,
     if ((point == WAIT_DATA || point == WAIT_PREVIEW_DATA) && w->poll) {
         /* One continuous polling window. A callback timeout poisons the
          * port, so a second poll or command is never safe. Keep the normal
-         * limit on rejections, stops, syncs and every other writer. */
-        uint32_t limit = point == WAIT_PREVIEW_DATA ? 2u * PROGRAM_POLLS : PROGRAM_POLLS;
+         * limit on rejections, stops, syncs and every other writer.
+         * Artwork saves wait about 5 s: cards can stall past 2.5 s while
+         * tidying after many small files (console, 19 Dec 2026). */
+        uint32_t limit = point == WAIT_PREVIEW_DATA ? 4u * PROGRAM_POLLS : PROGRAM_POLLS;
         uint32_t busy = UINT32_MAX;
         ++w->poll_calls;
         enum sci2_result rc = w->poll(c->io.ctx, limit, &busy);
