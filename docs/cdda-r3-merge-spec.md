@@ -156,3 +156,24 @@ Virtual VMU Off). One launch each:
 
 MagForce US is not run (the owner has the EU disc). Millennium Soldier EU
 takes Expendable's route and reader.
+
+## 8. Built and delivered (18 December 2026, host checks only)
+
+Commits: reader `78b9fec6`, relay pin `0ac24002`, K-UI route
+`d2f05a9b`, reader-inputs record `a95d2975`. Evidence:
+[docs/evidence/cdda-r3-merge](evidence/cdda-r3-merge/README.md).
+
+| Check | Result |
+|---|---|
+| 1 | The E1b recipe rebuilds `d485bb93f67b` byte for byte |
+| 2 | The Expendable recipe rebuilds the compact reader byte for byte |
+| 3 | Standard reader `78b9fec622e6`: 380,096 bytes, payload CRC32 `cba66e0a`, word `0xFFA407FF`, VGA PASS, port split 9 profiles / 33 edits |
+| 4 | Step 0: 426 programs, 200 READY, 0 changed against R3's `std` and `B` runs |
+| 5 | Reader-inputs digest `bd7bc294…0bde2` |
+| 6 | gui lines PASS; K-UI `a95d29752500` (payload CRC32 `c634826a`); verify-gui 1,556; handoff, cache (150,093), CD music route (144) and witness PASS |
+| 7 | Read from the code; check 4 unchanged |
+
+Delivered as `KUI-CD-Music-R3-merge-18DEC2026-1817-CST-a95d29752500.zip`
+(6,368,249 bytes, SHA-256 `99f8a274…e842`), report file ID
+`D12816641FD6C2192A3EDCEF3D5D715F`. Console runs as in section 7. Not
+run: a review pass and `make test-shared-game-launch`.
