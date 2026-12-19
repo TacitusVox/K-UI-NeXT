@@ -1173,6 +1173,9 @@ admit:
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_R14?"R14":
 #endif
+#if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D13?"D13":
+#endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9?"D9":"D4");
 #else
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":"D4");
@@ -1283,6 +1286,9 @@ admit:
         const bool record107=false,wrapper=false;
 #endif
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
+#if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+           layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
+#endif
 #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
            /* These three rows use the existing whole-image row key. */
            !(controller && ((start_row && work->resolution.layout.version!=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) ||

@@ -2882,6 +2882,76 @@ static void allocator_tests(void) {
         "the proof's switch and bits, no record stored for a rule's layout");
 }
 #endif
+#if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
+    defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+/* Layout rule D13 in K-UI's launch check (docs/cdda-looney-tunes-round-a-spec.md
+ * 2.2): the record is admitted with its line and never stored, with or
+ * without an allocator, so each launch builds it again; no key is added, and
+ * a D9 or a D2 record is stored and read under its own key as before. */
+/* The launch's own lookups: the names asked before a publication's
+ * temporary file (a stored record's writes follow them). */
+static unsigned launch_lookups(void) {
+    unsigned n=0;
+    while(n<io.gmcache_stats && n<GMCACHE_NAMES && !strstr(io.gmcache[n],".tmp"))++n;
+    return n;
+}
+static bool same_lookups(char asked[GMCACHE_NAMES][120],unsigned count) {
+    if(launch_lookups()!=count)return false;
+    for(unsigned i=0;i<count;i++)if(strcmp(io.gmcache[i],asked[i]))return false;
+    return true;
+}
+static void hook_entry_root_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*31u+9u);
+    const uint32_t all=63u,bit=UINT32_C(0x80000000);const char *line="Native reader: layout rule D13";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_v201_allowed=true;
+    /* The paths a fresh launch asks with D2's record, from a card whose
+     * records were all removed (the folder left, as after any store); D9's
+     * and D13's fresh launches below ask the same paths, so D13 adds no key. */
+    char asked_d2[GMCACHE_NAMES][120];unsigned asked_d2_count;
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && !io.replays);
+    asked_d2_count=launch_lookups();memcpy(asked_d2,io.gmcache,sizeof(asked_d2));
+    CHECK(asked_d2_count>=3u && asked_d2_count<io.gmcache_stats);
+    CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,KUI_VMU_NATIVE_LAYOUT_RULE_D2));
+    /* D2's record is read back under its key, as before. */
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged("Native reader: layout rule D2"));
+    /* D9's record: stored under D9's key and read back, as before. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D9,false,0u)==NATIVE_CACHE_READY);
+    CHECK(same_lookups(asked_d2,asked_d2_count));
+    CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,KUI_VMU_NATIVE_LAYOUT_RULE_D9));
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D9,false,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged("Native reader: layout rule D9"));
+    /* D13's record without an allocator: READY with its line, the same paths
+     * asked, nothing stored; the next launch builds it again. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    for(unsigned launch=0;launch<2u;launch++) {
+        CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D13,false,0u)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && !io.replays && logged(line) && !stored_count());
+        CHECK(same_lookups(asked_d2,asked_d2_count));
+    }
+    /* D13's record with syMalloc 2.01 (Looney Tunes Space Race's): READY with
+     * both lines, nothing stored, built again. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    for(unsigned launch=0;launch<2u;launch++) {
+        CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,KUI_VMU_NATIVE_LAYOUT_RULE_D13)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && !io.replays && logged(line) && logged("Native reader: allocator syMalloc 2.01") &&
+            !stored_count());
+    }
+    /* The pool rule refuses after D13's line. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D13,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
+    CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the") && !stored_count());
+    allocator_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS layout rule D13 in the launch check: admitted with its line, never stored with or without "
+        "syMalloc 2.01 (built again on each launch), no key added; D2's and D9's records stored and read as before");
+}
+#endif
 #if NATIVE_REPEAT_EARLY_SDK
 /* pd 1.09 in K-UI's launch check (docs/cdda-early-sdk-spec.md 3.4). The
  * reader publishes bit 29 beside its exit-rule bits. */
@@ -3415,6 +3485,10 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #endif
 #if NATIVE_REPEAT_HEAP_V201
     allocator_tests();
+#endif
+#if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
+    defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+    hook_entry_root_tests();
 #endif
 #if NATIVE_REPEAT_EARLY_SDK
     controller_tests();

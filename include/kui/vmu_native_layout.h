@@ -66,6 +66,9 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
  * between the three literal loads, mode zero before the call. K-UI only
  * (KUI_NATIVE_ENTRY_ROOT), never a reader's recipe. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D9 5u
+#if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D13 9u
+#endif
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 #define KUI_VMU_NATIVE_LAYOUT_RULE_R14 7u
 #endif
