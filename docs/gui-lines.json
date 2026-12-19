@@ -24,12 +24,12 @@
     }
   ],
   "installed": {
-    "build": "080868ab4032",
-    "source": "080868ab4032fcbd643b4cce13629223f0061c5a",
+    "build": "91be66b004e8",
+    "source": "91be66b004e83d617a660fabf07ef9f4ba35ce00",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026. KUI-splash-music-18DEC2026-1901-CST-080868ab4032.zip. Host verified. Console, 19 December 2026: the menu music starts right away after the splash. Accepted. K-UI only: a cancelled menu song read keeps its bytes and continues on the next preload (26589805); the first song is read before the Games page's background card work (080868ab). Every reader, including 78b9fec622e6 and 1ad3ccc4bb61, stays on the card. See docs/kui-splash-music.md.",
-    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 080868ab4032, in a clean worktree at 080868ab (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's R3 switches (GUI_MH2, GUI_ISLAND_PAIR, GUI_DIRECT_TAIL, GUI_VIVA_START, GUI_EXIT_J) default to 1.",
+    "delivered": "18 December 2026 (CST). KUI-CD-Music-CL-batch1-18DEC2026-2111-CST-91be66b004e8.zip, with five C-L kit trial readers at retail-native-cdda-d/f/g/h/i.kui (D 1926a68fb9b8, F 0ccfad3329b7, G b3ece7eaa825, H b945d92b2d6a, I 3a739b73687d). Host verified; not run on a console. The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-cl-batch1-port.md.",
+    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 91be66b004e8, in a clean worktree at 91be66b0 (docs/evidence/cdda-group-e-round-1/kui_build.sh).",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -37,15 +37,16 @@
       "A+B revision 3 (ChatGPT codex/cdda-ab-r3, AB-gui 07f863a119b8), ported as is as 7c7b3055: the per-pressing trial reader selector, layout rules D11 and R14, the island pair, the direct tail, Viva start and exit j; the MH2 port-split row gated to the direct-tail readers 45d8fcdb; the reader-inputs record 85eb1c0e.",
       "SD menu release 2, 05328bcd (replacing 7a8042b1): an SD game launch frees the cached menu songs only when the program does not fit for the whole-program check.",
       "The R3 merge: reader switches TOY_EXIT_J, TOY_R3_ROWS and TOY_EXP_LEASE 78b9fec6, the relay pin 0ac24002, CD music routed by reader d2f05a9b (the trial selector removed), the reader-inputs record a95d2975.",
-      "Splash music: a cancelled menu song read continues from its bytes 26589805; the first song before Games' background card work 080868ab."
+      "Splash music: a cancelled menu song read continues from its bytes 26589805; the first song before Games' background card work 080868ab.",
+      "C-L batch 1 (ChatGPT's 16 December kits): D 005e413c (224-slot map), F efb0b6d8 (rule D10, renumbered to 8 beside R14 = 7), G c7535963 (family 24), H 438ff47b (family 25), I 7b0ed011 (F3 tails); the trial selector games_cdda_trials.inc c574e564; the reader-inputs record 91be66b0."
     ],
     "previous": {
-      "build": "a95d29752500",
-      "source": "a95d29752500a198baba93971cf6f0574a267e5c",
+      "build": "080868ab4032",
+      "source": "080868ab4032fcbd643b4cce13629223f0061c5a",
       "line": "claude/hopeful-franklin-iw92h9",
-      "history": "18 December 2026. KUI-CD-Music-R3-merge-18DEC2026-1817-CST-a95d29752500.zip, with the merged CD music reader 78b9fec622e6 at retail-native-cdda.kui and the Expendable reader 1ad3ccc4bb61 at retail-native-cdda-exp.kui. Host verified. Console, 19 December 2026: MH2 J, UEFA EU, Rush 2049 EU beta, Expendable US and the control Re-Volt US all played on the readers the merge routes them to. Accepted. K-UI: CD music is routed by reader (the Expendable reader by the program's checksum, then CART, else the standard reader) instead of by R3 trial file (d2f05a9b); it no longer reads the a3, b3 and exp3 trial files. See docs/cdda-r3-merge-spec.md and docs/evidence/cdda-r3-merge. Replaced by 080868ab4032.",
-      "build_source": "a95d29752500a198baba93971cf6f0574a267e5c"
+      "history": "18 December 2026. KUI-splash-music-18DEC2026-1901-CST-080868ab4032.zip. Host verified. Console, 19 December 2026: the menu music starts right away after the splash. Accepted. K-UI only: a cancelled menu song read keeps its bytes and continues on the next preload (26589805); the first song is read before the Games page's background card work (080868ab). Every reader, including 78b9fec622e6 and 1ad3ccc4bb61, stays on the card. See docs/kui-splash-music.md. Replaced by 91be66b004e8.",
+      "build_source": "080868ab4032fcbd643b4cce13629223f0061c5a"
     },
-    "build_source": "080868ab4032fcbd643b4cce13629223f0061c5a"
+    "build_source": "91be66b004e83d617a660fabf07ef9f4ba35ce00"
   }
 }
