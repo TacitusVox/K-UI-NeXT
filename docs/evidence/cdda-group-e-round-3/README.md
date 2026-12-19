@@ -33,6 +33,7 @@ the outputs read `<corpus>` and `<tree>`.
 | `pdver.py` | The Maple library (`pd Ver`) and allocator (`syMalloc Ver`) version strings of every program, with the routed answer |
 | `peek.py` | For one program: where the uniform Maple SDK body's opening pair sits, and the SDK version strings |
 | `build_gates.sh` | The group E study's gate build, with `native_scan_index.c` linked (needed by today's tree) |
+| `build_v.sh` | Reader V's recipe (spec 4.1): the standard recipe plus `TOY_VIVA_START=1`, labelled with the commit that adds this file |
 | `probe_word.py` | A host-only probe: a reader copy with bits OR-ed into its published word and the header CRC fixed. Never a deliverable |
 | `summarize.py` | Writes `outputs/recount.txt` from the outputs |
 | `SHA256SUMS` | The SHA-256 of every file here |
