@@ -39,6 +39,9 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # A+B R3's direct tail (trial A and compact readers only) can also only shorten
 # the file, by its six-byte suffix after a replayed record; an unreplayed one
 # restores the whole file before discovery, as the zero tail does.
+# The merged readers (docs/cdda-r3-merge-spec.md): the Expendable allowlist
+# can only refuse a program, and Rush 2049 EU beta's edits run only after its
+# whole-file SHA-256 matches and leave discovery as it was.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
      "0e413b2b2646afc47dc4fe205a99d3e725c5df8d5fc03287ce5a04958b956604"),
@@ -52,7 +55,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "9ce44646d773f5dc90e88c958bb5fcaf0e68584d4a9a60c740441312122b1712"),
+     "def716515927c95b5a128aeda6432c502d444617d75e98700c19d4153315df71"),
 )
 
 
