@@ -1,0 +1,19 @@
+same  c T42401M
+same  d HDR-0050
+same  d T45002D-05
+same  f T-8110D-50
+same  f T-8110N
+same  g T36901M
+same  h T36501M
+same  i T36804N
+same  i T36809D 50
+same  i T40602N
+same  j T9501N
+same  j T9501N-50
+same  j T9502M
+same  l T15002M
+same  m 6107181
+same  m T1204M
+same  m T1207N
+moved v T-45003D50: B_mode [[161184, 7]] -> [[161408, 7]]; B_report {'package': '/kui/apps/games/retail-native-cdda-v.kui', 'source module build': 'eefb4ae97ab7', 'source module crc32': '7B390BDC', 'source module payload bytes': '380320', 'reader': 'CD music reader, New (X)'} -> {'package': '/kui/apps/games/retail-native-cdda-v.kui', 'source module build': '639839a7adba', 'source module crc32': '7584908E', 'source module payload bytes': '380696', 'reader': 'CD music reader, New (X)'}; B_seed [259200, True] -> [259424, True]; B_staged {'build': 'eefb4ae97ab7', 'crc32': '7B390BDC', 'payload': 380320} -> {'build': '639839a7adba', 'crc32': '7584908E', 'payload': 380696}; trial_line 'CD music C-L trial: T-45003D50 eefb4ae97ab7' -> 'CD music C-L trial: T-45003D50 639839a7adba'
+18 rows; PASS: only kit V's row moves

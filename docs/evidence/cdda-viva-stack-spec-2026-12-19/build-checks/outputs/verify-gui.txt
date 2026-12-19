@@ -1,0 +1,3 @@
+PYTHONPATH=tools python3 tools/stage_distribution.py --output STAGE; then --verify-gui runtime.kui --stage STAGE (K-UI 6cb08771e479)
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+exit 0

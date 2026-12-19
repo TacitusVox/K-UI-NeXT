@@ -1,0 +1,37 @@
+diff --git a/src/apps/games_cdda_trials.inc b/src/apps/games_cdda_trials.inc
+--- a/src/apps/games_cdda_trials.inc
++++ b/src/apps/games_cdda_trials.inc
+@@ -43,6 +43,19 @@
+ #endif
+ static const struct cdda_trial_reader trial_m={
+     "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
++#ifdef B2DIAG_TRIAL_OVERRIDE
++/* Diagnosis harness only (scratch tree): B2DIAG_CRC / B2DIAG_SHA replace a matched row's pins. */
++#include <stdio.h>
++#include <stdlib.h>
++static const struct cdda_trial *b2diag_trial_override(const struct cdda_trial *t) {
++    static struct cdda_trial copy;copy=*t;
++    const char *crc=getenv("B2DIAG_CRC"),*sha=getenv("B2DIAG_SHA");
++    if(!crc || !sha || strlen(sha)!=64u)return t;
++    copy.crc=(uint32_t)strtoul(crc,NULL,16);
++    for(unsigned i=0;i<32u;i++){unsigned v;sscanf(sha+2u*i,"%2x",&v);copy.sha256[i]=(uint8_t)v;}
++    return &copy;
++}
++#endif
+ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
+     static const struct cdda_trial trials[]={
+         /* Yamazaki, Japan */
+@@ -121,7 +134,12 @@
+     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
+         const struct cdda_trial *t=&trials[i];
+         if(!strcmp(m->product,t->product) &&
+-           !strcmp(m->version,t->version) && !strcmp(m->region,t->region))return t;
++           !strcmp(m->version,t->version) && !strcmp(m->region,t->region)) {
++#ifdef B2DIAG_TRIAL_OVERRIDE
++            return b2diag_trial_override(t);
++#endif
++            return t;
++        }
+     }
+     return NULL;
+ }
