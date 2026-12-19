@@ -1159,6 +1159,14 @@ static void music_idle_work(void) {
     } else return;
     publish_music();
 }
+/* No song has loaded yet (start-up, or after a launch freed the songs) and
+ * one is asked for. */
+static bool music_first_song_pending(void) {
+    struct kui_music_status status;
+    kui_music_status_copy(&status);
+    mutex_lock(&lock);bool wanted=music_requested>=0;mutex_unlock(&lock);
+    return wanted && !status.loaded && status.enabled && status.volume;
+}
 static void music_playlist_changed(void) {
     struct kui_music_status s;
     kui_music_status_copy(&s);
@@ -4543,6 +4551,12 @@ static void *worker(void *unused) {
                 if(theme_picker_idle_work()) {thd_sleep(12);continue;}
                 if(!salvage_session.parked) {
                     games_storage_idle();
+                    /* The first menu song is read before the Games page's
+                     * background card work. Entering Games straight from the
+                     * splash otherwise queued it behind every art, layout and
+                     * hover read, and the menu stayed silent. Later songs are
+                     * preloaded while one plays, so they keep the old order. */
+                    if(idle && music_first_song_pending()) music_idle_work();
                     if(idle && games_hover_idle_work()) {thd_sleep(1);continue;}
                     if(idle && !games_layout_idle_work() && !games_flow_idle_work() && !games_art_idle_work() && !games_selection_store(false)) {
                         music_idle_work();games_warm_idle_work();(void)games_prefetch_idle_work();
