@@ -496,3 +496,64 @@ How to read the result:
 | Round B spec, if triggered | max by the 14 December rule (no precedent), or high (a 14-byte write at a fixed place); the owner's call | off | a new mechanism |
 
 No step here is judged to need the strongest model.
+
+
+## 11. Amendments from the round A build
+
+Written 19 December 2026, CST, by the build of sections 2 to 4 (branch
+`ltv-build`, commits `24cd9e0d` to `190f0b61`), which shares one K-UI
+with design M (section 5) and the Viva stack spec. Each is the smallest
+choice consistent with precedent where the spec did not fit the base.
+None changes the design. Evidence:
+[evidence/cdda-looney-tunes-round-a-2026-12-19/build-checks/](evidence/cdda-looney-tunes-round-a-2026-12-19/build-checks/README.md).
+
+1. **The base is design M's K-UI source, not `efabb32f`.** The commits
+   sit on `7ad39aa8` (K-UI `6e6ba115ca11`'s source, N1 on), as section
+   5 allows. Check 3 compares commit 3 with `7ad39aa8`. Check 7's base
+   is `7ad39aa8` built in the same worktree with the same build ID as
+   the new K-UI, so that only source can differ.
+2. **Check 7 compares objects without debug sections**
+   (`sh-elf-objcopy -R .comment -g`), as design M's record did. Raw
+   objects also differ in debug line numbers wherever a header moved
+   (`vmu_native_exit.h` gains a declaration under the switch). Without
+   them, only `native_direct_start.o` differs [host-checked].
+3. **Check 2 rebuilds 13 readers:** the combined round's 12 (standard,
+   Expendable, CART, C, D, F, G, H, I, J, L, V) and reader M, each by
+   its own recipe, against design M's list
+   (`evidence/cdda-sg2-round-1/outputs/reader-builds-c4.txt`).
+4. **Check 4 with design M.** Besides the 426 with the standard reader
+   (no limit), the standard reader and reader M run at the two boot
+   limits design M used (7,704,576 and 4,730,880 bytes). Every file
+   equals design M's own run with its K-UI. So, against the combined
+   round, only design M's three targets (1230, 1231, 891) move in the
+   corpus, and `SPACERACE.BIN` outside it [host-checked].
+5. **Check 9 is the runs of checks 4 and 5.** The combined round's
+   `realprod.sh` is `real_route_prod.sh` over the 426 and the kits with
+   the packaged reader files. Checks 4 and 5 use the same packaged
+   bytes (standard `3d55f24f…`, M `f64a4fc7…`, the kits from their
+   evidence folders). The standard reader takes `SPACERACE.BIN`'s
+   record there (check 5).
+6. **Two existing fixtures change under the E2 switch** (commit 3),
+   each with the original kept in `#else`:
+   - `tests/test_vmu_native_exit_rules.c`: rule h's refusal with begin
+     at the image end − 4 had zeros after begin, which E2 now admits in
+     the rules call. Its last byte is made nonzero, so it stays a
+     refusal case.
+   - `tests/test_games_native_cache.c`: the exit-rule tests author
+     families 19 and 20 with an arbitrary begin literal. They are
+     written in Kao's form (begin at the image end), so "stored as
+     today" is what they test.
+7. **Test wiring.** Two cache builds (`test-games-native-cache-hook-entry-root`,
+   `test-games-native-cache-crt-zero-bss`, both in
+   `test-gui-launch-preparation`) and two states in
+   `tests/run_native_exit_rules.sh` (`hook`, `zerobss`). The witness
+   test counts the users of `GMCACHE_LIST_FIXTURE_FLAGS`, so it names
+   the two builds, in a test-only commit (`190f0b61`) after the pin.
+   That file is not a reader input [host-checked].
+8. **Delivery is held.** The build stops before packaging: no ZIP and
+   no `installed` entry in `docs/gui-lines.json`. The delivered K-UI is
+   the one that also carries the Viva stack spec (its section 6).
+9. **`--verify-gui` runs on the delivered K-UI.** Check 6's
+   `tools/stage_distribution.py --verify-gui` ran on the K-UI that
+   carries this round and the Viva stack (`6cb08771e479`), not on
+   commit 4's intermediate build. It passes.
