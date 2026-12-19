@@ -177,3 +177,27 @@ Delivered as `KUI-CD-Music-R3-merge-18DEC2026-1817-CST-a95d29752500.zip`
 (6,368,249 bytes, SHA-256 `99f8a274…e842`), report file ID
 `D12816641FD6C2192A3EDCEF3D5D715F`. Console runs as in section 7. Not
 run: a review pass and `make test-shared-game-launch`.
+
+## 9. Console result, 19 December 2026
+
+[console, owner] "Everything worked." K-UI `a95d29752500`. Report file:
+[evidence/cdda-r3-merge/console-19dec/](evidence/cdda-r3-merge/console-19dec/).
+
+| Run | Game | Reader (report) | BOOTCRC | CD blocks | Underruns |
+|---|---|---|---|---|---|
+| 1 | Marionette Handler 2 J | `78b9fec622e6` | `0C19FAEA` | 184,373 | 0 |
+| 2 | UEFA Dream Soccer EU | `78b9fec622e6` | `8F9E3F5F` | 12,332 | 0 |
+| 3 | Rush 2049 EU beta | `78b9fec622e6` | `4567201C` | 0 | 0 |
+| 4 | Expendable US | `1ad3ccc4bb61` | `593BB9E7` | 4,937 | 0 |
+| C | Re-Volt US (control) | `78b9fec622e6` | `070F7850` | 19,735 | 1 (1 restart) |
+
+- Every run used the reader the merge routes it to. The merge is
+  accepted: `78b9fec622e6` is the CD music reader and `1ad3ccc4bb61` the
+  Expendable reader. The trial files `-a3`, `-b3` and `-exp3` can be
+  deleted from the card.
+- Rush 2049 beta asks for no CD audio in the time played, as on reader B
+  last round.
+- Re-Volt's one underrun and restart match its 18 December run on `d485`.
+- The owner's B-at-splash silence was a delay, not a stop: the menu music
+  started late, and each action pushed it later. Fixed in
+  [docs/kui-splash-music.md](kui-splash-music.md).
