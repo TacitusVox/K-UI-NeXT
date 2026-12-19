@@ -28,7 +28,7 @@
     "source": "91be66b004e83d617a660fabf07ef9f4ba35ce00",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026 (CST). KUI-CD-Music-CL-batch1-18DEC2026-2111-CST-91be66b004e8.zip, with five C-L kit trial readers at retail-native-cdda-d/f/g/h/i.kui (D 1926a68fb9b8, F 0ccfad3329b7, G b3ece7eaa825, H b945d92b2d6a, I 3a739b73687d). Host verified; not run on a console. The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-cl-batch1-port.md.",
+    "delivered": "18 December 2026 (CST). KUI-CD-Music-CL-batch1-18DEC2026-2111-CST-91be66b004e8.zip, with five C-L kit trial readers at retail-native-cdda-d/f/g/h/i.kui (D 1926a68fb9b8, F 0ccfad3329b7, G b3ece7eaa825, H b945d92b2d6a, I 3a739b73687d). Host verified. The standard reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61 and the CART reader be05b52800ec stay. See docs/cdda-cl-batch1-port.md. Console, 19 December 2026: launch-timing.txt names this build; Burrrn! plays; Vanishing Point ×2, Vigilante 8 Second Battle and Disney ×2 play with lag or choppiness; Centipede stops (0x100); Yamazaki's picture is garbled and Rogue Spear reboots; the control Re-Volt US plays. Not yet accepted.",
     "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 91be66b004e8, in a clean worktree at 91be66b0 (docs/evidence/cdda-group-e-round-1/kui_build.sh).",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",

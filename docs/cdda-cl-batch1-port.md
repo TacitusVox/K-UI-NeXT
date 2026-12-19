@@ -143,9 +143,36 @@ only addresses, values and hashes. All five are **sound with caveats**.
 - Caveat: Centipede's stack was derived from the code, not traced on a
   console. [inference]
 
+## Console result, 19 December 2026
+
+The owner's run on K-UI `91be66b004e8`, one launch per game
+([evidence](evidence/cdda-cl-batch1-port/console-2026-12-19/README.md)).
+[console, owner]
+
+- G, Cool Boarders Burrrn! (J): plays with music.
+- F, Vanishing Point US and EU: play with music, with input lag.
+- H, Vigilante 8 Second Battle (J): plays with music, with very bad
+  input lag.
+- I, Disney Magical Racing US and EU: play, music holds; movies stutter
+  and play is choppy. The owner recalls Disney is slow with CD music Off
+  too.
+- I, Centipede (US): stops on the reader's 0x100 page. Under diagnosis
+  (`docs/cdda-kit-i-centipede-diagnosis.md`).
+- D, Yamazaki (J): music plays, but the picture is a repeated tile
+  pattern. D, Rogue Spear (EU): black, then a reboot after the
+  bootstrap. Under diagnosis together (`docs/cdda-kit-d-diagnosis.md`).
+- Control, Re-Volt (US) on the standard reader: plays, with its usual
+  minor input lag. The new K-UI keeps the ordinary route.
+- Not on the list: Hydro Thunder (EU) on the standard reader passed the
+  bootstrap and crashed in the intro credits. Kit E targets this disc and
+  is not ported.
+
+The input lag is shelved for a later study ([shelved.md](shelved.md)).
+Not yet accepted: the owner has not said which kits to accept.
+
 ## What stays open
 
-- No console run yet. The test list is in the archive's README.
+- Centipede, Yamazaki and Rogue Spear: under diagnosis.
 - Batch 2 (C, J, L) is built on branch `cl-batch2` and is not yet rebased
   onto this port. E and K are not ported: see
   `docs/cdda-cl-batch2-review.md`.
