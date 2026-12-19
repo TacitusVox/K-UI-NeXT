@@ -40,6 +40,7 @@ jobs:
       - name: Exercise native storage, VMU backups and imports
         run: |
           make test-sci2-native
+          bash tests/run_sci2_compat.sh
           python3 -B tests/test_sci2_fault_notice.py
           python3 -B tests/test_startup_first_frame.py
           python3 -B tests/test_music_dispatch.py
