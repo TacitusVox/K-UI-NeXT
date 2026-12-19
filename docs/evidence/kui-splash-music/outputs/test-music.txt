@@ -1,0 +1,6 @@
+PASS six Classic AICA loops, cached switches, restart, corruption, cancel, custom Ogg and PCM
+PASS audible titles, gain and progress, ADPCM byte continuity through Classic, repeat, NeXT sequential and shuffled rotations
+PASS a cancelled song read continues from its bytes, and is freed by another song, a failure, release and shutdown
+PASS stereo custom Ogg, mono preview, native stream reconfiguration and PCM allocation recovery
+PASS old-card fallback, true zero-volume suspension and explicit Stop
+PASS background music: independent polling, no playback I/O, preserved replacements, 1000 cached switches, 300 replacements/failures, exact 8MiB staging budget, allocation cleanup, replacement/resume interleaving, bundled Oggs sharing one decoder arena, 1.5 WAV fallback, missing songs skipped, shared-mount preload, nonblocking song requests
