@@ -463,10 +463,52 @@ static bool split_roles(const uint8_t *p,const struct kui_vmu_native_discovery *
         u32(p+0x2700u)==0x8c01be3cu && u32(p+0xbf04u)==d->initializer;
 }
 #endif
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+/* An ordinary heap call follows an in-place normalization of the
+ * controller lock. Only these reviewed executable prefixes qualify. */
+const struct kui_native_f3_start *kui_native_f3_start(const struct kui_vmu_native_discovery *d) {
+    static const struct kui_native_f3_start rows[]={
+        {3201376u,0x8c021c64u,0x8c02c8d0u,0x8c02ce0cu,0x8c02b6a0u,
+            0x8c066c44u,0x8c066d9cu,0x8c066c6eu,0x8c066db8u,0x8c02442cu,0x8c066cbeu,{
+            0xdb,0x71,0x88,0xb8,0x52,0xd0,0xdd,0x9c,0xee,0x7d,0x1f,0xd5,0x2a,0x03,0xac,0x30,
+            0x1b,0x38,0xe1,0xf0,0xc8,0x9e,0xb3,0x77,0x90,0xf4,0x44,0x78,0xcc,0x19,0xa1,0xb1}},
+        {2379424u,0x8c04631cu,0x8c0519e4u,0x8c051f20u,0x8c0507b4u,
+            0x8c0670beu,0x8c0671c0u,0x8c0670ecu,0x8c0671dcu,0x8c049540u,0x8c06711cu,{
+            0xb2,0xa6,0xf8,0x92,0x9e,0x7d,0x83,0x49,0x37,0xbc,0xeb,0xb1,0x8f,0x3b,0x8f,0xe1,
+            0x6e,0x76,0xeb,0xbc,0x2f,0x00,0xe7,0xb8,0xee,0x2b,0x4c,0x5c,0x0d,0xbb,0x99,0x17}},
+        {2379296u,0x8c04631cu,0x8c0519e4u,0x8c051f20u,0x8c0507b4u,
+            0x8c0670feu,0x8c067200u,0x8c06712cu,0x8c06721cu,0x8c049540u,0x8c06715cu,{
+            0x3e,0xb8,0x4a,0x4b,0x43,0xbb,0x2e,0xe7,0x34,0x4b,0xe1,0x88,0xd4,0x3a,0x04,0xd7,
+            0x6b,0xb2,0x5b,0x92,0xd2,0xf1,0xfb,0x26,0xff,0x7e,0xc3,0x5c,0x7d,0x6b,0x5d,0x56}}
+    };
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].digest,32u))
+            return rows+i;
+    return NULL;
+}
+static bool f3_roles(const uint8_t *p,const struct kui_vmu_native_discovery *d,
+    const struct kui_native_f3_start *r) {
+    const uint32_t base=0x8c010000u;
+    return d->load_address==base && d->lock_cell==r->cell && d->initializer==r->init &&
+        d->submit==r->submit && u32(p+(r->cell-base))==r->cell+4u &&
+        u32(p+(r->literals-base))==r->cell && u32(p+(r->literals-base)+4u)==0xa0000000u &&
+        u16(p+(r->store-base))==0x2312u && u32(p+(r->slot-base))==r->allocator &&
+        u16(p+(r->heap-base))==0x410bu && u16(p+(r->controller-base))==0x410bu;
+}
+#endif
 static bool early_p2_call_sites(const void *image,size_t n,
     const struct kui_vmu_native_discovery *driver,uint32_t *heap,uint32_t *maple) {
 #if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
     if(driver && driver->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+        const struct kui_native_f3_start *f3=kui_native_f3_start(driver);
+        if(f3) {
+            if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
+               n!=f3->bytes || !valid(image,n,driver->load_address) || !f3_roles(image,driver,f3))return false;
+            *heap=f3->heap;*maple=f3->controller;
+            return true;
+        }
+#endif
         const struct kui_native_split_start *row=kui_native_split_start(driver);
         if(row) {
             if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
@@ -565,6 +607,14 @@ static bool early_server(const uint8_t *p,size_t n,uint32_t base,const struct ku
 }
 #if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
 static bool split_finish(const uint8_t *p,struct kui_vmu_native_discovery *r) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    const struct kui_native_f3_start *f3=kui_native_f3_start(r);
+    if(f3) {
+        if(r->family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1 || !f3_roles(p,r,f3))return false;
+        r->family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+        return true;
+    }
+#endif
     const struct kui_native_split_start *row=kui_native_split_start(r);
     if(!row) return true;
     /* Never override a different complete startup or a prior ambiguity. */

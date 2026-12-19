@@ -333,6 +333,42 @@ static enum native_cache_result native_cache_scan_large(const struct kui_game_im
 finished:
     free(data);return result;
 }
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EXIT_RULES
+/* These ordinary allocator calls run on another stack. Only a reviewed
+ * whole image may propose a prefix. Prove the marker, incoming references
+ * and exact zero span again, including in the reader at launch. */
+static bool native_cache_f3_extent(const void *boot,size_t bytes,const uint8_t digest[32],
+    size_t *cut) {
+    static const struct {uint32_t size; uint8_t digest[32];} images[]={
+        /* 131-T40602N-CENTIPEDE */
+        {3332420u,{
+            0x02,0xc3,0xa4,0xd1,0x1a,0xb7,0x81,0x4e,
+            0x42,0xbd,0xb0,0xd9,0xde,0x08,0x6b,0x4a,
+            0x33,0x0b,0xc0,0xf1,0xe7,0x3f,0x3a,0xb4,
+            0x1b,0x52,0xb0,0x1e,0xbb,0xaf,0xad,0x2e}},
+        /* 1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR */
+        {2510468u,{
+            0x90,0xfa,0x5c,0xec,0xff,0x68,0x30,0xa2,
+            0x3f,0xfa,0x87,0x61,0x26,0x96,0xb8,0x2a,
+            0x38,0x2f,0xb6,0x2c,0x5e,0xbb,0x66,0xdc,
+            0x9f,0x59,0xcd,0x2e,0xd1,0xac,0x8d,0x2c}},
+        /* 1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR */
+        {2510340u,{
+            0xed,0x5b,0xc9,0xd0,0xa2,0xa1,0x91,0x4a,
+            0x77,0xcb,0x90,0xa9,0x89,0x64,0x2c,0xe3,
+            0x83,0x80,0x8f,0x86,0x39,0x36,0x2f,0xc2,
+            0x9d,0x63,0xa2,0xa2,0x40,0x73,0xe6,0xdb}}
+    };
+    for(size_t i=0;i<sizeof(images)/sizeof(images[0]);i++) {
+        if(bytes!=images[i].size || memcmp(digest,images[i].digest,32u)!=0)continue;
+        if(!kui_vmu_native_program_zero_tail(boot,bytes,KUI_RETAIL_EXEC_ADDRESS,bytes-131044u))
+            return false;
+        *cut=bytes-131044u;
+        return true;
+    }
+    return false;
+}
+#endif
 static enum native_cache_result native_cache_prepare_repeat(const struct kui_game_image *image,
     const struct kui_retail_manifest *map,bool native,uint32_t options,bool patched,
     struct kui_runtime_image *package,const char *source_root,bool allow_persistent_cache,kui_log_fn log,kui_cancel_fn cancel,
@@ -739,6 +775,20 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 (unsigned)program_bytes);
             program_bytes=cut;tail_row=true;
         }
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+        /* Require at least the Re-Volt reader generation in addition to
+         * the zero-tail contract. Do not create a start-row cache entry
+         * for a call proved by the ordinary discovery path. */
+        else if(KUI_NATIVE_F3_ALLOWED && !allow_persistent_cache && kui_native_reader_uses_sdk(map->reader) &&
+                (kui_native_exit_rules_published(package->data,package->info.payload_bytes)&
+                    (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_NATIVE_F3_BIT))==
+                    (KUI_NATIVE_EARLY_P2_FORM3_BIT|KUI_NATIVE_F3_BIT) &&
+                native_cache_f3_extent(boot,program_bytes,image_hash,&cut)) {
+            if(log)log("Native reader: reviewed F3 stack; executable %u of %u bytes",
+                (unsigned)cut,(unsigned)program_bytes);
+            program_bytes=cut;tail_row=true;
+        }
+#endif
     }
 #endif
 #if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL

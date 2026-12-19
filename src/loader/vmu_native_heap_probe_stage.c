@@ -639,9 +639,18 @@ static uint32_t __attribute__((noipa)) native_game_stack_high(uint32_t clear_end
  * hook in R4/R5). None on the other low reader and for a launch bound to a
  * reviewed plan. */
 static struct kui_native_stack_window __attribute__((noipa)) native_game_window(void) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    struct kui_native_stack_window game=kui_native_game_stack_window(
+        native_game_stack_low(leftover_clear_begin,leftover_clear_end),
+        native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
+        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+    return kui_native_f3_window(game,&native_driver,&native_call,leftover_clear_begin,leftover_clear_end,
+        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+#else
     return kui_native_game_stack_window(native_game_stack_low(leftover_clear_begin,leftover_clear_end),
         native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
         kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+#endif
 }
 /* The put-back's C part, for a caller's stack in the game window, after the
  * put-back: the low area as armed (INTACT or RESTORED), the two words as

@@ -73,6 +73,11 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     if(kui_native_viva_start(r) && (!dual || !KUI_NATIVE_VIVA_START_ALLOWED ||
        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_VIVA_START_BIT))) return false;
 #endif
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    if(kui_native_f3_start(&r->driver) &&
+       (!dual || !KUI_NATIVE_F3_ALLOWED || !kui_native_zero_tail_allowed(module,bytes,dual) ||
+        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_F3_BIT))) return false;
+#endif
     if(!kui_vmu_native_extended_sdk_proof(r))return true;
     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
         KUI_NATIVE_SDK_PROOF_VERSION,0,0,0,KUI_NATIVE_SDK_PROOF_EXTENDED,0,0,0 };

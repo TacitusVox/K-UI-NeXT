@@ -171,6 +171,13 @@ bool kui_vmu_native_discovery_cache_valid(const struct kui_vmu_native_discovery 
 #if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
 /* Group E round 1b. The digest is the reviewed executable prefix, excluding
  * the independently validated zero tail. The two helpers have separate PCs. */
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+struct kui_native_f3_start {
+    uint32_t bytes,cell,init,submit,wrapper,store,literals,heap,slot,allocator,controller;
+    uint8_t digest[32];
+};
+const struct kui_native_f3_start *kui_native_f3_start(const struct kui_vmu_native_discovery *);
+#endif
 struct kui_native_split_start {
     uint32_t bytes,start,heap,maple;
     uint8_t sha256[32];

@@ -250,6 +250,20 @@ static bool early_startup_schema(const struct kui_vmu_native_resolution *r) {
 #if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
     /* Also reached for GUI hints and stored records. Reject the old cached
      * family for these identities before its ordinary non-tail fast path. */
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    const struct kui_native_f3_start *f3=kui_native_f3_start(d);
+    if(f3) {
+        uint32_t first=0x8c010000u+f3->bytes;
+        return d->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && d->load_address==0x8c010000u &&
+            d->lock_cell==f3->cell && d->initializer==f3->init && d->submit==f3->submit &&
+            r->layout.initializer==d->initializer && r->layout.initializer_wrapper==f3->wrapper &&
+            r->layout.initializer_call==f3->controller && r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 &&
+            r->heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 && r->heap.initializer_slot==f3->slot &&
+            r->heap.initializer_target==f3->allocator && r->heap.initializer==f3->allocator &&
+            r->call.load==f3->heap-8u && r->call.call==f3->heap && r->call.return_pr==f3->heap+4u &&
+            r->call.entry_begin==first && r->call.entry_bytes==0x8d000000u-first;
+    }
+#endif
     const struct kui_native_split_start *row=kui_native_split_start(d);
     if(row) {
         uint32_t first=0x8c010000u+row->bytes;

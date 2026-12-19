@@ -543,6 +543,12 @@ ifeq ($(GUI_EXIT_J),1)
 $(sort $(GUI_EXIT_RULE_OBJECTS) $(GUI_LAYOUT_RULE_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_EXIT_J=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EXIT_J_ALLOWED=1
 endif
+# F3. Only games_retail selects these exact, cold-only extents.
+GUI_F3_TAILS ?= 1
+ifeq ($(GUI_F3_TAILS),1)
+$(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_F3_TAILS=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_F3_ALLOWED=1
+endif
 # The late programs (docs/cdda-f1-later-round-3-spec.md 3.2, 3.3): K-UI's
 # late table, their start rows and its launch check; admitted only for a
 # reader that publishes bit 25. K-UI withdraws them by

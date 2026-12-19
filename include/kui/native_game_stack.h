@@ -45,6 +45,24 @@ static inline struct kui_native_stack_window kui_native_game_stack_window(uint32
         return (struct kui_native_stack_window){KUI_NATIVE_GAME_STACK_NONE_LOW,KUI_NATIVE_GAME_STACK_NONE_HIGH};
     return (struct kui_native_stack_window){low,high};
 }
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+#include "kui/vmu_native_discovery.h"
+#include "kui/vmu_native_heap.h"
+/* Centipede moves R15 to cleared storage in the prefix before reserving
+ * its heap. Only the observed first call gets one physical SP. The
+ * original game, IP and top windows remain unchanged for other calls. */
+static inline struct kui_native_stack_window kui_native_f3_window(
+        struct kui_native_stack_window game,const struct kui_vmu_native_discovery *d,
+        const struct kui_vmu_native_heap_call *call,uint32_t clear_begin,uint32_t clear_end,
+        bool sci,bool plan) {
+    if(!sci || plan || clear_begin!=0x8c33d944u || clear_end!=KUI_RETAIL_STAGE_ADDRESS ||
+       d->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 || d->load_address!=0x8c010000u ||
+       d->lock_cell!=0x8c021c64u || call->call!=0x8c066c6eu || call->return_pr!=0x8c066c72u ||
+       call->entry_begin!=0x8c31d960u || call->entry_bytes!=0xce26a0u || !kui_native_f3_start(d))
+        return game;
+    return (struct kui_native_stack_window){0x0c29d19cu,0x0c29d19cu};
+}
+#endif
 /* The put-back's window: the game window when it holds sp, otherwise
  * today's choice (kui_native_putback_window). */
 static inline struct kui_native_stack_window kui_native_game_putback_window(uint32_t sp,
