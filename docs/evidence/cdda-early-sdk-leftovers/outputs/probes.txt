@@ -1,0 +1,108 @@
+== 1146-6107134-SHUTOKOU-BATTLE
+-- heap_probe
+discover -2
+candidate at 8c0a9784 family 3 init 8c0a9784 release 8c0a98e4
+  slot 8c010278 -> 8c0a9784 call 1 pool 8c42caa0+00bd3560 at 8c0101e8
+  slot 8c010418 -> 8c0a9784 call 1 pool 8c42caa0+00bd3560 at 8c010388
+-- pd109_probe
+window at 8c048e5a (mod4 2)
+ block_at 1
+ block words 1; window literal 10ec 1; 0fd0 1
+ cell 1 lock 1
+ cell 8c198bfc lock 8c0d00f4
+ entry head 1
+ lock word 8c0d00f8 (want lock+4 8c0d00f8) never stored 1
+ server 1
+whole 1
+-- gates, baseline tree
+layout_pd109 0 family 0 submit 00000000 call 00000000 rx 00000000 tx 00000000
+discover_pd109 1 submit 00000000
+heap -2 family 0 init 00000000 slot 00000000 release 00000000
+-- gates, scratch patch
+layout_pd109 1 family 4 submit 8c048e5a call 8c01020a rx 8c127748 tx 8c133768
+heap 1 family 3 init 8c0a9784 slot 8c010278 release 8c0a98e4
+call 1 at 8c0101e8 pool 8c42caa0+00bd3560
+exit guarded 1 family 7
+exit bare 1 family 0
+== 243-T37001M-MY-TRACKMAN
+-- heap_probe
+discover -2
+candidate at 8c3abbe4 family 3 init 8c3abbe4 release 8c3abd44
+  slot 8c010714 -> 8c3abbe4 call 1 pool 8cb6d3e0+00492c20 at 8c0106b2
+  slot 8c010874 -> 8c3abbe4 call 1 pool 8cb6d3e0+00492c20 at 8c01085a
+-- pd109_probe
+window at 8c09221a (mod4 2)
+ block_at 1
+ block words 1; window literal 10ec 1; 0fd0 1
+ cell 1 lock 1
+ cell 8c6e2574 lock 8c3c7a1c
+ entry head 1
+ lock word 8c3c7a20 (want lock+4 8c3c7a20) never stored 1
+ server 1
+whole 1
+-- gates, baseline tree
+layout_pd109 1 family 4 submit 8c09221a call 8c0106d0 rx 8c454220 tx 8c460240
+heap -2 family 0 init 00000000 slot 00000000 release 00000000
+-- gates, scratch patch
+layout_pd109 1 family 4 submit 8c09221a call 8c0106d0 rx 8c454220 tx 8c460240
+heap -2 family 0 init 00000000 slot 00000000 release 00000000
+== 573-T-9702N-HYDRO-THUNDER
+-- heap_probe
+discover 1
+candidate at 8c1d9e04 family 3 init 8c1d9e04 release 8c1d9f64
+  slot 8c0a89e0 -> 8c1d9e04 call 0 pool 00000000+00000000 at 00000000
+-- pd109_probe
+window at 8c0bb84e (mod4 2)
+ block_at 1
+ block words 1; window literal 10ec 1; 0fd0 1
+ cell 1 lock 1
+ cell 8c3c5014 lock 8c1e4614
+ entry head 1
+ lock word 8c1e4618 (want lock+4 8c1e4618) never stored 1
+ server 1
+whole 1
+-- gates, baseline tree
+layout_pd109 0 family 0 submit 00000000 call 00000000 rx 00000000 tx 00000000
+discover_pd109 1 submit 00000000
+heap 1 family 3 init 8c1d9e04 slot 8c0a89e0 release 8c1d9f64
+call 0 at 00000000 pool 00000000+00000000
+exit guarded 0 family 0
+exit rules 0 family 0
+exit proof 0 family 0
+exit bare 1 family 0
+-- gates, scratch patch
+layout_pd109 0 family 0 submit 00000000 call 00000000 rx 00000000 tx 00000000
+discover_pd109 1 submit 00000000
+heap 1 family 3 init 8c1d9e04 slot 8c0a89e0 release 8c1d9f64
+call 0 at 00000000 pool 00000000+00000000
+exit guarded 0 family 0
+exit rules 0 family 0
+exit proof 0 family 0
+exit bare 1 family 0
+== 1230-6107181-STAR-GLADIATOR-2
+-- heap_probe
+discover 1
+candidate at 8c8c5bc4 family 3 init 8c8c5bc4 release 8c8c5d24
+  slot 8c862dd8 -> 8c8c5bc4 call 1 pool 8c804ec0+007fb140 at 8c862d48
+-- pd109_probe
+window at 8c8be042 (mod4 2)
+ block_at 1
+ block words 1; window literal 10ec 1; 0fd0 1
+ cell 1 lock 1
+ cell 8c7cc2fc lock 8c8e4acc
+ entry head 1
+ lock word 8c8e4ad0 (want lock+4 8c8e4ad0) never stored 1
+ server 1
+whole 1
+-- gates, baseline tree
+layout_pd109 1 family 4 submit 8c8be042 call 8c862d62 rx 8c6c6080 tx 8c6d20a0
+heap 1 family 3 init 8c8c5bc4 slot 8c862dd8 release 8c8c5d24
+call 1 at 8c862d48 pool 8c804ec0+007fb140
+exit guarded 1 family 7
+exit bare 1 family 0
+-- gates, scratch patch
+layout_pd109 1 family 4 submit 8c8be042 call 8c862d62 rx 8c6c6080 tx 8c6d20a0
+heap 1 family 3 init 8c8c5bc4 slot 8c862dd8 release 8c8c5d24
+call 1 at 8c862d48 pool 8c804ec0+007fb140
+exit guarded 1 family 7
+exit bare 1 family 0

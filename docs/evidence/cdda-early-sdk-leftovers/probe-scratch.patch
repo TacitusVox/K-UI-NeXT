@@ -1,0 +1,26 @@
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index e7a01292..34e12577 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -246,6 +246,8 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover(
+             int result=call_discover(image,n,&trial,&call REVIEWED_SKIP(0u));
+             if(result<0) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+             if(!result) continue;
++            /* SCRATCH PROBE ONLY: Shutokou Battle 6107134 copy B (slot 8C010418) excused. */
++            if(n==1089504u && slots[i]==UINT32_C(0x8c010418)) continue;
+             if(++calls>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+             chosen=trial;
+         }
+diff --git a/src/core/vmu_native_layout.c b/src/core/vmu_native_layout.c
+index 3bd2c5a8..78f59fca 100644
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -1068,6 +1068,8 @@ static bool pd109_from_bound(const void *image,size_t n,
+         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+         if((u16(p+s)&0xf0ffu)!=0x400bu ||
+            !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
++        /* SCRATCH PROBE ONLY: Shutokou Battle 6107134's copy B call, same buffers, passed over. */
++        if(n==1089504u && found==1u && raw_rx==rx && raw_tx==tx) continue;
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
