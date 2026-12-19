@@ -21,6 +21,13 @@
 #if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE && !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
 #error "Stored zero-tail records require the zero-tail rows"
 #endif
+#ifndef KUI_NATIVE_TWIN_START
+#define KUI_NATIVE_TWIN_START 0
+#endif
+#if KUI_NATIVE_TWIN_START && !(KUI_VMU_NATIVE_HEAP_REVIEWED && \
+    defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL)
+#error "twin start-up rows use the reviewed call-row checks"
+#endif
 
 struct heap_word {uint16_t offset,value;};
 /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
@@ -1387,6 +1394,70 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
        a.entry_begin!=b.entry_begin || a.entry_bytes!=b.entry_bytes) return false;
     *out=first;*call=a;return true;
 }
+#if KUI_NATIVE_TWIN_START
+/* docs/cdda-early-sdk-leftovers-spec.md 3.2: a twin start-up row. The
+ * program holds two identical copies of the system start-up, each with its
+ * own initializer slot and API call; it calls only the first. K-UI keeps the
+ * first copy's slot. Not a second heap start: no reader bit is asked. */
+static const struct kui_vmu_native_twin_start twin_start_rows[]={
+    /* Shutokou Battle (J, trial, 6107134 V1.002) */
+    {1089504u,{0xe7,0xd6,0x1e,0x11,0xa1,0xe9,0x17,0xc7,0x65,0x2d,0xce,0x94,0x4e,0x75,0x33,0x81,
+               0x73,0xff,0x0b,0x82,0x9c,0xa0,0xeb,0x04,0x62,0x5f,0x0b,0x9b,0xad,0xa7,0xea,0x41},
+     UINT32_C(0x8c010278),UINT32_C(0x8c0101e8),UINT32_C(0x8c010418),UINT32_C(0x8c010388),
+     UINT32_C(0x8c42caa0),UINT32_C(0x00bd3560),UINT32_C(0x8c01020a),UINT32_C(0x8c0103aa)},
+#ifdef KUI_VMU_NATIVE_TWIN_START_TEST_ROWS
+    KUI_VMU_NATIVE_TWIN_START_TEST_ROWS,
+#endif
+};
+const struct kui_vmu_native_twin_start *kui_vmu_native_twin_start_row(
+    const uint8_t sha256[32],uint32_t image_bytes) {
+    for(size_t i=0;sha256 && i<sizeof(twin_start_rows)/sizeof(twin_start_rows[0]);i++)
+        if(twin_start_rows[i].bytes==image_bytes && !memcmp(twin_start_rows[i].sha256,sha256,32u))
+            return &twin_start_rows[i];
+    return NULL;
+}
+bool kui_vmu_native_heap_twin_start(const void *image,size_t n,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *out) {
+    if(!image || !sha256 || !out || n>UINT32_MAX ||
+       overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
+    const struct kui_vmu_native_twin_start *row=kui_vmu_native_twin_start_row(sha256,(uint32_t)n);
+    struct kui_vmu_native_heap ordinary;
+    if(!row || kui_vmu_native_heap_discover(image,n,base,&ordinary)!=KUI_VMU_NATIVE_HEAP_AMBIGUOUS)
+        return false;
+    /* The one allocator, found as the discovery finds it: DIRECT32. */
+    const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=0x1d0u,2u,KUI_SCAN_2FE6|KUI_SCAN_741F,p,n,
+        h16(p+at)==0x2fe6u || h16(p+at)==0x741fu) {
+        uint16_t op=h16(p+at);
+        bool dispatch=op==0x2fe6u && h16(p+at+2u)==0x6e53u;
+        if(!dispatch && op!=0x741fu) continue;
+        struct kui_vmu_native_heap h={0};
+        if(dispatch?!candidate(p,n,base,at,&h):!direct_candidate(p,n,base,at,&h)) continue;
+        if(++count>1u) return false;
+        found=h;
+    }
+    if(count!=1u || found.family!=KUI_VMU_NATIVE_HEAP_DIRECT32) return false;
+    /* Exactly the row's two pointer copies. */
+    unsigned references=0u;
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=4u,4u,KUI_SCAN_WORD,p,n,span(h32(p+at),2u)) {
+        uint32_t value=h32(p+at),address=base+(uint32_t)at;
+        if(!span(value,2u) || phys(value)!=phys(found.initializer)) continue;
+        if(address!=row->slot && address!=row->twin_slot) return false;
+        ++references;
+    }
+    /* Both calls proved, each at the row's address, each with the row's pool. */
+    struct kui_vmu_native_heap kept,twin;struct kui_vmu_native_heap_call a,b;
+    if(references!=2u ||
+       !reviewed_slot(p,n,base,&found,row->slot,0u,0u,&kept) ||
+       !reviewed_slot(p,n,base,&found,row->twin_slot,0u,0u,&twin) ||
+       call_discover(image,n,&kept,&a REVIEWED_SKIP(0u))!=1 ||
+       call_discover(image,n,&twin,&b REVIEWED_SKIP(0u))!=1 ||
+       a.call!=row->call || b.call!=row->twin_call ||
+       a.entry_begin!=row->pool || a.entry_bytes!=row->pool_bytes ||
+       b.entry_begin!=row->pool || b.entry_bytes!=row->pool_bytes) return false;
+    *out=kept;return true;
+}
+#endif
 /* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.1 and 7.2). For
  * each listed program the ordinary call proof stops at an instruction it
  * cannot follow, so it finds no call. The host review of each row ran the

@@ -127,6 +127,15 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
      * asks for those keys. */
     static const char early_sdk_text[]="controller pd 1.09 1";
     if(early_sdk)kui_sha256_update(&hash,early_sdk_text,sizeof(early_sdk_text));
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+    /* A twin start-up row's record (docs/cdda-early-sdk-leftovers-spec.md
+     * 3.5): its own key. The number is the table's version: a stored
+     * record is replayed without these checks, so a change to a listed
+     * row's values raises it. */
+    static const char twin_text[]="twin start-up row 1";
+    if(early_sdk && kui_vmu_native_twin_start_row(image_hash,map->boot_bytes))
+        kui_sha256_update(&hash,twin_text,sizeof(twin_text));
+#endif
 #endif
 #if NATIVE_REPEAT_PD107
     /* A pd 1.07 record (driver family 5, heap family 7 or exit family 21):

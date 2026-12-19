@@ -6,6 +6,12 @@
 #if KUI_NATIVE_MH2_LAYOUT && KUI_NATIVE_MH2_WRAPPER
 #include "kui/vmu_native_heap.h"
 #endif
+#ifndef KUI_NATIVE_TWIN_START
+#define KUI_NATIVE_TWIN_START 0
+#endif
+#if KUI_NATIVE_TWIN_START
+#include "kui/vmu_native_heap.h"
+#endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
@@ -1064,10 +1070,21 @@ static bool pd109_from_bound(const void *image,size_t n,
     /* Today's first root form only: exactly one call of the API with
      * literal R5 (RX) and R6 (TX) and mode zero, raw buffers 4-aligned. */
     struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
+#if KUI_NATIVE_TWIN_START
+    const struct kui_vmu_native_twin_start *twin=
+        kui_vmu_native_twin_start_row(d->image_sha256,d->image_bytes);
+#endif
     KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu ||
            !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+#if KUI_NATIVE_TWIN_START
+        /* The twin copy's call (docs/cdda-early-sdk-leftovers-spec.md 3.4):
+         * the row's address, after the kept call, with the kept call's
+         * buffers. Any other second call still refuses. */
+        if(twin && found==1u && base+(uint32_t)s==twin->twin_api_call &&
+           r.initializer_call==twin->api_call && raw_rx==rx && raw_tx==tx) continue;
+#endif
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }

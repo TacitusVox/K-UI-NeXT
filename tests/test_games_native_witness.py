@@ -105,6 +105,20 @@ def production_recipes():
     assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1] and "-DKUI_NATIVE_ENTRY_ROOT=1" in uses[2]
     assert "tests/run_native_cache_s3.sh" in uses[3]
     assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
+    # The twin start-up row's host test (docs/cdda-early-sdk-leftovers-spec.md
+    # 4): its own fixture, used only by test-native-twin-start's two compiles.
+    fixture = "TWIN_START_TEST_FLAGS"
+    declaration, = re.findall(r"^TWIN_START_TEST_FLAGS := (.*)$", host, re.M)
+    expected = (
+        "EXIT_RULE_FORMS EXIT_RULES HEAP_V201 EARLY_SDK EARLY_SDK_DISCOVERY PD107 "
+        "PD107_DISCOVERY HEAP_RESTART_CALL HEAP_RESTART_DIRECT TWIN_START"
+    )
+    assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
+    host = host.replace(f"{fixture} := {declaration}", "", 1)
+    uses = [line for line in host.splitlines() if fixture in line]
+    assert len(uses) == 2 and all(line.startswith("\t") and line.count(fixture) == 1
+                                  and "tests/test_vmu_native_twin_start.c" in line for line in uses)
+    assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
     recipes["Makefile"] = host
     return recipes
 

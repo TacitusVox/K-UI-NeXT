@@ -11,6 +11,12 @@
 #endif
 #include "kui/native_lake13.h"
 #include "kui/hash.h"
+#ifndef KUI_NATIVE_TWIN_START
+#define KUI_NATIVE_TWIN_START 0
+#endif
+#if KUI_NATIVE_TWIN_START && !KUI_NATIVE_EARLY_SDK_DISCOVERY
+#error "twin start-up rows are pd 1.09 records: K-UI's record builder only"
+#endif
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 #include "kui/sha256_prefix.h"
 /* Detached builds keep the original discover signature and call graph. */
@@ -597,6 +603,14 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
         kui_vmu_native_heap_reviewed_reinit(image,n,load,r->driver.image_sha256,&r->heap,&r->call);
     if(reviewed) heap=KUI_VMU_NATIVE_HEAP_FOUND;
+#if KUI_NATIVE_TWIN_START
+    /* A twin start-up row (docs/cdda-early-sdk-leftovers-spec.md 3.3): a
+     * pd 1.09 record only, only where the reviewed second start did not
+     * take it. The kept slot alone: the call proof below runs on it. */
+    if(heap==KUI_VMU_NATIVE_HEAP_AMBIGUOUS && early_sdk && kui_vmu_native_pd109(r->driver.family) &&
+       kui_vmu_native_heap_twin_start(image,n,load,r->driver.image_sha256,&r->heap))
+        heap=KUI_VMU_NATIVE_HEAP_FOUND;
+#endif
     /* A reviewed start-up pool (docs/cdda-f1-pool-table.md, 7.3): only when
      * asked, where the data-word proof may run beside a rule bit, never for
      * the early P2 family (its replay proves the call again), and only where
