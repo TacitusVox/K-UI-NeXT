@@ -23,6 +23,9 @@
 #include "kui/native_vpoint.h"
 #endif
 #include "kui/native_lake13.h"
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+#include "kui/native_sdk_sci_late.h"
+#endif
 
 static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
     const struct kui_vmu_native_resolution *r) {
@@ -36,6 +39,15 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     /* A record of an exit rule (family 12 or higher), fresh or stored, before
      * the acceptance of every ordinary record below. */
     if(!kui_native_exit_rule_admitted(module,bytes,dual,r->exits.family))return false;
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+    /* Fresh or repeated, the reviewed pool is useful only with this
+     * exact image in the reader's late table. Earlier readers have bit
+     * 25 and the pd 1.09 proof but would stop before the first drive call. */
+    if(kui_native_redline_row(r->driver.image_sha256,r->driver.image_bytes) &&
+       (!KUI_NATIVE_REDLINE_ALLOWED || r->driver.family!=KUI_VMU_NATIVE_FAMILY_PD109_V1 ||
+        !kui_native_late_route_allowed(module,bytes,dual) ||
+        !(kui_native_exit_rules_published(module,bytes)&KUI_NATIVE_REDLINE_BIT)))return false;
+#endif
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
     /* A syMalloc2.01 record (docs/cdda-e1-allocator-spec.md 3.2), fresh or
      * stored, only where K-UI allows the rule for this module. */

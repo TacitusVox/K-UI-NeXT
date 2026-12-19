@@ -199,6 +199,11 @@
 #ifndef KUI_NATIVE_VPOINT_ALLOWED
 #define KUI_NATIVE_VPOINT_ALLOWED 0
 #endif
+/* Bit 11 adds Redline Racer to the late table. Bits 25 and 29 are still required. */
+#define KUI_NATIVE_REDLINE_BIT 0x00000800
+#ifndef KUI_NATIVE_REDLINE_ALLOWED
+#define KUI_NATIVE_REDLINE_ALLOWED 0
+#endif
 /* Bit 21 admits reviewed split heap and controller startup calls. */
 #define KUI_NATIVE_F3_BIT 0x00010000
 #ifndef KUI_NATIVE_F3_ALLOWED
