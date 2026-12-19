@@ -1,0 +1,43 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-B1-RAM-Map-19DEC2026-1358-CST-51494846b661.zip",
+  "prepared": "2026-12-19 13:58 CST (America/Chicago)",
+  "round": "CD music B1: the RAM-map round with CD music Off, 9 required and 4 optional discs (docs/cdda-b1-lease-home-study.md section 6; record docs/cdda-b1-map-round.md)",
+  "packaged_at": "924388cd089ed8d34f9b41937d037bf247ebcff8",
+  "gui": {
+    "build": "3b9385f0698b",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 3b9385f0698b, 618a538c14e8 (layout rule D1) and 6a3aecb173cf (the quarter rule): PASS. K-UI 3b9385f0698b's own admission functions admit the map build on the standalone route with the installed standalone's answers (outputs/admission.txt)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 74192,
+      "sha256": "1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847",
+      "runtime": {
+        "build": "51494846b661",
+        "payload_bytes": 74128,
+        "crc32": "1ece2350"
+      },
+      "route": "Background loading On - New (X), CD music Off, Virtual VMU Off, when the combined module refuses the game and its SDK SCI family is found (the 13 discs of this round)",
+      "status": "replaced, for this test only: the Speed Devils RAM-map build of 7 December 2026 (docs/cdda-speed-devils-ram-map-delivery.md), unchanged. Before the game the stage marks free RAM (RAM MAP TEST - FREE PAGES MARKED); its stop page shows a RAM row (128 KiB pages) and a LOW row, and has no FN CMD or LBA COUNT DEST rows. It has no low-area keep list, which lists only Freestyle Scooter (PAL), not one of the 13. Manual copy only, no updater catalog entry"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 74476,
+      "sha256": "108f52509a6357aec454ee49730e220386584179b5ee55b9351cd1d1b596c88d",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 74412,
+        "crc32": "beca2782"
+      },
+      "status": "to go back: the installed standalone, the exact bytes of the Freestyle low-keep delivery (9 December 2026), rebuilt with tools/build_startup_fixes.py at 116aa23527c4 and equal to its delivered SHA-256; the same file name as the map build. Not loaded from CONTROL/"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 3b9385f0698b), the combined module retail-native-dual.kui (116aa23527c4, 64 map slots), the CD music readers and kit files, every other reader, adapter and helper, banks and selection records, settings, report files, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 3b9385f0698b",
+  "console": "not run on a console in this round; the map build ran on the console for Speed Devils (7 December)"
+}
