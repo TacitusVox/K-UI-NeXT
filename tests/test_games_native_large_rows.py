@@ -12,9 +12,16 @@ is checked against it and its record replayed on it; with --makelog and
 --module as well, tools/native_large_rows.sh --check regenerates the rows
 from the two discoveries (steps 1 to 5) and compares them with
 src/apps/games_native_large_rows.inc. An epoch change fails the row check
-until the tool regenerates the rows."""
+until the tool regenerates the rows.
+
+The trial table (src/apps/games_cdda_trials.inc, 7.4): the pressings that
+take reader M are exactly the rows' programs (size, CRC-32, SHA-256); with
+--module, trial_m's build, payload size and CRC are that file's."""
 import argparse
 import os
+import re
+import struct
+import zlib
 import subprocess
 import sys
 import tempfile
@@ -36,14 +43,47 @@ SOURCES = ["src/core/vmu_native_program.c", "src/core/vmu_native_cache_seed.c", 
            "src/core/hash.c", "src/core/data.c"]
 
 
+def hexes(text):
+    return bytes(int(x, 16) for x in re.findall(r"0x([0-9a-f]{2})\b", text))
+
+
+def trial_check(module):
+    rows_text = open(os.path.join(ROOT, "src/apps/games_native_large_rows.inc")).read()
+    rows = set()
+    for m in re.finditer(r"\{(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\}", rows_text):
+        sha = hexes(m.group(3))
+        assert len(sha) == 32
+        rows.add((int(m.group(1)), int(m.group(2), 16), sha))
+    trials_text = open(os.path.join(ROOT, "src/apps/games_cdda_trials.inc")).read()
+    reader = re.search(r'trial_m=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials_text)
+    if not reader or reader.group(1) != "0:/KUI/apps/games/retail-native-cdda-m.kui":
+        sys.exit("FAIL: trial_m")
+    trials = set()
+    for m in re.finditer(r'\{"[^"]+","[^"]+","[A-Z]",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&trial_m\}',
+                         trials_text):
+        trials.add((int(m.group(1)), int(m.group(2), 16), hexes(m.group(3))))
+    if len(rows) != 3 or trials != rows:
+        sys.exit("FAIL: the pressings that take reader M are not the rows' programs")
+    if module:
+        data = open(module, "rb").read()
+        payload = data[64:]
+        crc = struct.unpack_from("<I", data, 32)[0]
+        if (data[40:52].decode() != reader.group(2) or len(payload) != int(reader.group(3)) or
+                crc != int(reader.group(4), 16) or zlib.crc32(payload) != crc):
+            sys.exit("FAIL: trial_m is not this module")
+    print("trial table: %d pressings take reader M %s, the rows' programs%s" %
+          (len(trials), reader.group(2), "; trial_m is this module" if module else ""))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--makelog")
     p.add_argument("--module")
     p.add_argument("programs", nargs="*")
     a = p.parse_args()
-    if bool(a.makelog) != bool(a.module):
-        sys.exit("--makelog and --module go together")
+    if a.makelog and not (a.module and a.programs):
+        sys.exit("--makelog needs --module and the programs")
+    trial_check(a.module)
     with tempfile.TemporaryDirectory() as tmp:
         binary = os.path.join(tmp, "test-games-native-large-rows")
         subprocess.run([CC, "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic",

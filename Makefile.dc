@@ -629,7 +629,7 @@ endif
 # large to hold whole, pinned by size, CRC-32 and SHA-256; admitted only for
 # a reader that publishes extension bit 2 (trial reader M).
 # GUI_LARGE_ROWS=0 builds the K-UI without it.
-GUI_LARGE_ROWS ?= 0
+GUI_LARGE_ROWS ?= 1
 ifeq ($(GUI_LARGE_ROWS),1)
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LARGE_ROWS=1
 build/dc/src/apps/games_retail.o: src/apps/games_native_large_rows.inc \

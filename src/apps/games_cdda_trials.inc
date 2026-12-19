@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* C-L trial readers, batches 1 and 2 (docs/cdda-cl-batch1-port.md,
- * docs/cdda-cl-batch2-review.md), and group E round 3's reader V
- * (docs/cdda-group-e-round-3-spec.md). Each listed
+ * docs/cdda-cl-batch2-review.md), group E round 3's reader V
+ * (docs/cdda-group-e-round-3-spec.md), and trial reader M for Star
+ * Gladiator 2 and Plasma Sword (US) (docs/cdda-sg2-plasma-study.md; their
+ * programs are read in pieces and admitted through N1). Each listed
  * pressing takes its own kit's reader file; a missing or mismatched file
  * refuses the launch and no other reader is used. Disc metadata shortlists
  * a route; the SDK scan proves the whole executable (size, CRC-32 and
@@ -31,6 +33,8 @@ static const struct cdda_trial_reader trial_l={
     "0:/KUI/apps/games/retail-native-cdda-l.kui","c40c5bbee67a",378792u,0x2c77bc47u};
 static const struct cdda_trial_reader trial_v={
     "0:/KUI/apps/games/retail-native-cdda-v.kui","eefb4ae97ab7",380320u,0x7b390bdcu};
+static const struct cdda_trial_reader trial_m={
+    "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
     static const struct cdda_trial trials[]={
         /* Yamazaki, Japan */
@@ -93,6 +97,18 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T-45003D50","V1.002","E",1581356u,0x148a42b9u,
             {0xde,0x2e,0x2d,0x76,0xfb,0x01,0xb5,0x0d,0xf1,0xb8,0x2b,0x51,0x57,0x6f,0xcb,0xad,
              0x88,0xb3,0x26,0x64,0x48,0xa4,0x80,0x11,0x33,0x31,0x7b,0x54,0x17,0x8b,0x88,0x4c},&trial_v},
+        /* Star Gladiator 2 trial, Japan (docs/cdda-sg2-plasma-study.md) */
+        {"6107181","V1.000","J",9513816u,0x780dcabau,
+            {0x21,0xd8,0x07,0x72,0x19,0x9f,0x15,0x9d,0x2f,0xfe,0x5d,0x75,0x89,0x09,0x1f,0xb9,
+             0x1e,0xad,0x3c,0xd5,0xb3,0x92,0xe6,0xb4,0x7d,0xad,0x1e,0x08,0x8c,0x18,0xbb,0x5f},&trial_m},
+        /* Star Gladiator 2, Japan */
+        {"T1204M","V1.002","J",9514072u,0x3235bbf6u,
+            {0x7b,0x33,0xbd,0xd5,0xa6,0x6a,0x91,0x9d,0x8b,0x92,0x59,0x4d,0xca,0x8a,0x28,0xa3,
+             0xd5,0xb5,0xc4,0x84,0x84,0x34,0x2c,0x58,0x7c,0x0d,0x4d,0x5a,0x63,0x4d,0x60,0x37},&trial_m},
+        /* Plasma Sword, US */
+        {"T1207N","V1.001","U",9514104u,0x0b9bd71cu,
+            {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
+             0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d},&trial_m},
     };
     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
         const struct cdda_trial *t=&trials[i];
