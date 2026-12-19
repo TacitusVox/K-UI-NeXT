@@ -6,23 +6,18 @@
 
 #include "sci2.h"
 
-/* Zero-initialize once per card lease. Leave TX callbacks unset for PIO.
- * For DMA pair finish with either start (512 reversed data bytes) or frame
- * (515 reversed bytes including token and CRC). Both use card->io.ctx and
- * borrow a slot until finish succeeds. Keep the writer allocated through
- * reset after a failed transfer. pipeline prepares the next slot during DMA. */
+/* Zero-initialize once per card lease. frame sends 515 reversed bytes
+ * (token, data, CRC) from a slot borrowed until finish succeeds, using
+ * card->io.ctx. Keep the writer allocated through reset after a failed
+ * transfer. pipeline prepares the next slot during DMA. */
 struct sci2_writer {
-    bool (*start)(void *ctx, const uint8_t *wire);
     bool (*frame)(void *ctx, const uint8_t *wire);
     enum sci2_result (*finish)(void *ctx);
-    /* Optional frame callbacks. finish_reply drains DMA and clocks exactly
-     * one SD-order reply byte, possibly 0xff. Plain finish is still required
-     * to drain without clocking a reply if preparation failed. poll runs
-     * only after a valid data response. Clock at most limit bytes, reporting
-     * non-idle bytes in *busy and success only after receiving 0xff. */
-    enum sci2_result (*finish_reply)(void *ctx, uint8_t *first);
+    /* Optional. Runs only after a valid data response. Clock at most limit
+     * bytes, reporting non-idle bytes in *busy and success only after
+     * receiving 0xff. */
     enum sci2_result (*poll)(void *ctx, uint32_t limit, uint32_t *busy);
-    uint32_t reply_calls, poll_calls;
+    uint32_t poll_calls;
     /* Optional cache writeback for the next pipelined frame while the
      * current DMA runs. frame handles the first slot on its own. */
     bool (*prepare)(void *ctx, const uint8_t *wire);
@@ -33,15 +28,6 @@ struct sci2_writer {
     /* Opt in for a single preview fetch. Only an accepted data block
      * may wait past the normal poll budget. Never replay the write. */
     bool preview_wait, late_ready;
-    /* Optional monotonic clock modulo 2^32. Time complete ready polls,
-     * including SPI overhead, with two clock reads per wait. */
-    uint32_t (*ticks)(void);
-    uint64_t ready_ticks; /* A full run may span multiple clock wraps. */
-    uint32_t max_ready_ticks, ready_calls;
-    /* A zero threshold disables the long-wait breakdown. A long wait
-     * contributes its entire duration, not just the excess. */
-    uint32_t slow_threshold, slow_calls;
-    uint64_t slow_ticks;
     /* Accepted ACMD23 hints. A clean illegal-command response disables
      * further hints for this lease and sets unsupported to one. */
     uint32_t hints, unsupported;
@@ -49,7 +35,7 @@ struct sci2_writer {
      * and non-idle bytes while polling busy. Only SCI2_OK after CMD13
      * establishes completion of the request. */
     uint32_t singles, multis, blocks, busy_bytes;
-    /* Optional, prepared and retained throughout the lease. */
+    /* Required, prepared and retained throughout the lease. */
     const struct sci2_reader *tables;
     _Alignas(32) uint8_t wire[2][544]; /* Never DMA the cache-line padding. */
 };

@@ -164,7 +164,7 @@ int kui_vmu_sd_identity_read(struct kui_loader_sd *sd,struct kui_vmu_sd_identity
 #if KUI_SCI2_SPECIAL_GUI
     if(s.fault>=VERIFY_RECOVER) verify_cid(id);
 #endif
-    if(s.port->isolated_tx && s.fault==STOP_PROMOTE) s.stop=true;
+    if(kui_sci2_writable() && s.fault==STOP_PROMOTE) s.stop=true;
     if((s.opens==1 && s.ids>1 && s.fault==SAMPLE_SWAP) || (s.writes && s.fault==VMU_WRITE) ||
        (s.opens==2 && s.fault==SWAP) || (s.caller && s.fault==LIVE_SWAP) ||
        (s.opens>=3 && s.fault==HISTORY_SWAP) || (s.writing && s.fault==FIRST_WRITE) ||
@@ -207,7 +207,7 @@ static enum sci2_result fetch(bool stream,struct sci2_reader *r,struct sci2_card
         out[510]=0x55;out[511]=0xaa;out[446+4]=exfat?0x07:0x0c;
         le32(out+446+8,start);
         le32(out+446+12,VOLUME-(s.fault==TOO_SHORT || (s.fault==PARTITION && stream) ||
-                                  (s.fault==PROMOTE && s.port->isolated_tx)));
+                                  (s.fault==PROMOTE && kui_sci2_writable())));
         return SCI2_OK;
     }
     assert(lba>=start);
@@ -247,7 +247,7 @@ enum sci2_result sci2_read_stream(struct sci2_reader *r,struct sci2_card *c,uint
     return fetch(true,r,c,lba,n,p);
 }
 enum sci2_result sci2_write(struct sci2_writer *w,struct sci2_card *c,uint32_t lba,uint32_t n,const void *src) {
-    assert(s.caller && writable() && s.transfer && c->ready && w->pipeline && s.port->isolated_tx);
+    assert(s.caller && writable() && s.transfer && c->ready && w->pipeline && kui_sci2_writable());
     assert(s.stream==s.bounded && s.stream && n==1 && lba==s.start+SCRATCH);
     ++s.writes;
     memcpy(s.scratch,src,512); /* Even a timed-out write can reach the card. */

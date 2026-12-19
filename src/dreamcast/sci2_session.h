@@ -24,6 +24,8 @@ bool kui_sci2_preview_wait(bool enable);
 #endif
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
+/* The open or last session installed the writer. For host checks. */
+bool kui_sci2_writable(void);
 enum kui_sci2_volume_mode {
     KUI_VOLUME_LOCAL, KUI_VOLUME_MEDIA, KUI_VOLUME_FTP, KUI_VOLUME_SCAN_REPORT, KUI_VOLUME_TEST_RESULT,
     KUI_VOLUME_BENCHMARK, KUI_VOLUME_CHECK, KUI_VOLUME_CAPTURE, KUI_VOLUME_BOUNDED

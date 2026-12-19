@@ -179,13 +179,13 @@ enum sci2_result sci2_sh4_tx_poll(void *p, uint32_t n, uint32_t *busy) {
 enum sci2_result sci2_write(struct sci2_writer *w, struct sci2_card *c,
                             uint32_t lba, uint32_t n, const void *src) {
     assert(transferring && c->ready && src && lba == START + 1 && n == 147);
-    assert(fake.owner->isolated_tx && !fake.owner->reuse_tx && !fake.owner->stage_tx);
+    assert(kui_sci2_writable());
     assert(w->tables && w->tables->slots && !w->preerase && w->pipeline);
     assert(w->frame == sci2_sh4_tx_frame && w->prepare == sci2_sh4_tx_prepare);
     assert(w->finish == sci2_sh4_tx_finish && w->poll == sci2_sh4_tx_poll);
     ++fake.writes;
     if (fake.fault == POISON_ARM) {
-        fake.owner->arm_issue = (struct sci2_arm_issue){.path='H',.site="CH1.set",.value=0x1811};
+        fake.owner->arm_issue = (struct sci2_arm_issue){.site="CH1.set",.value=0x1811};
         fake.owner->fault = "TX DMA arm";
         fake.owner->poisoned = true;
         return SCI2_POISONED;
@@ -284,7 +284,7 @@ static void discovery(void) {
         assert(kui_sci2_discover(&out) && kui_sci2_active());
         assert(out.sectors==BLOCKS+(fake.fault==SIZE) && out.high_capacity==(fake.fault!=TYPE));
         assert(!memcmp(out.cid,id.cid,16) && fake.cids==cids+1);
-        assert(!kui_sci2_discover(&out) && fake.owner && !fake.owner->isolated_tx);
+        assert(!kui_sci2_discover(&out) && fake.owner && !kui_sci2_writable());
         const struct kui_volume *view=kui_media_volume();
         bool whole=fake.fault==FAT_WHOLE || fake.fault==EXFAT_WHOLE;
         assert(view->partitioned!=whole && view->start==(whole?0:START) && view->count==(whole?BLOCKS:4096));
@@ -360,7 +360,7 @@ int main(int argc, char **argv) {
         assert(!kui_sci2_close());
     }
     assert(!transferring && *failure);
-    if (fake.fault==POISON_ARM) assert(!strcmp(failure,"TX H CH1.set=00001811 w=1859"));
+    if (fake.fault==POISON_ARM) assert(!strcmp(failure,"TX CH1.set=00001811 w=1859"));
     if (fake.fault==POISON_WRITE) assert(!strcmp(failure,"SCI2 write DMAOR changed w=1"));
     if (fake.fault==POISON_READ) assert(!strcmp(failure,bounded?
         "Bounded DMA short after 528 blocks":"Stream DMA short after 528 blocks"));

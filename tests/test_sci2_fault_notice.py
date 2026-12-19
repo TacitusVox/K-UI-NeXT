@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory() as temp:
     for reason, operation in [
         ("SCI2 write TX DMA end mismatch w=4294967295", "write"),
         ("TX poll timeout w=3361 2025ms", "write"),
-        ("TX H CH1.set=00001811 w=1859", "write"),
+        ("TX CH1.set=00001811 w=1859", "write"),
         ("SCI2 read / timeout", "read"),
         ("SCI2 sync / timeout", "none"),
         ("", "none"),

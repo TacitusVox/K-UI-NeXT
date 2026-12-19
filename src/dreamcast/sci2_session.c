@@ -72,6 +72,7 @@ void kui_sci2_schedule(void (*step)(void *, uint32_t), void *arg) {
 }
 
 bool kui_sci2_active(void) { return session.active; }
+bool kui_sci2_writable(void) { return session.writable; }
 bool kui_sci2_quarantined(void) { return quarantined; }
 
 /* Use the same bounded CMD10, CRC and CID checks as the original path.
@@ -124,8 +125,8 @@ static void note_bus_fault(const char *operation, enum sci2_result result) {
                  session.stream ? "Stream" : "Bounded", session.reads.blocks);
     else if (!strcmp(operation, "write") && session.port.arm_issue.site) {
         const struct sci2_arm_issue *issue = &session.port.arm_issue;
-        snprintf(message, sizeof(message), "TX %c %s=%08" PRIx32 " w=%" PRIu32,
-                 issue->path, issue->site, issue->value, session.writes.calls);
+        snprintf(message, sizeof(message), "TX %s=%08" PRIx32 " w=%" PRIu32,
+                 issue->site, issue->value, session.writes.calls);
     } else if (!strcmp(operation, "write"))
         snprintf(message, sizeof(message), "SCI2 write %s w=%" PRIu32, cause, session.writes.calls);
     else
@@ -227,7 +228,7 @@ static bool verify_idle(void) {
     const struct sci2_sh4 *p=&session.port;
     return usable() && !session.writable && session.card.ready && !session.card.active &&
         !session.card.poisoned && !p->active && !p->selected && !p->poisoned && !p->fault &&
-        !p->transmitting && !p->tx_held && !p->tx_staged && !p->poll_due &&
+        !p->transmitting && !p->poll_due &&
         !kui_sci2_storage_faulted() && !kui_disc_reset_required() &&
         !kui_disc_read_pending(NULL) && !kui_cd_audio_owns_drive();
 }
@@ -437,7 +438,6 @@ bool kui_sci2_close(void) {
 static void install_writer(struct kui_media_ops media) {
     /* Prepare the next frame during TX, release DMA before polling. */
     session.writable = true;
-    session.port.isolated_tx = true;
     session.writer.tables = &session.reader;
     session.writer.frame = sci2_sh4_tx_frame;
     session.writer.prepare = sci2_sh4_tx_prepare;
