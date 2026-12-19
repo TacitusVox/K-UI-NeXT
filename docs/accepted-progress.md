@@ -128,6 +128,23 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## Combined round: on the console 19 December, K-UI 3b9385f0698b with kit L fix L1, 2026-12-19
+
+One launch per game, no video ([delivery record](cdda-combined-19dec.md),
+[console evidence](evidence/cdda-combined-19dec/console-2026-12-19/README.md)).
+Background New (X), CD music On, Virtual VMU Off, RAM patches Off. The
+owner: "Accept all three". **Accepted: kit L fix L1 `c40c5bbee67a` for
+Redline Racer (J, T15002M, `48F9DCCB`) ([diagnosis](cdda-kit-l-redline-diagnosis.md));
+Jet Coaster Dream (J, T40902M, `8075A988`) and MagForce Racing (US,
+T40208N, `FF1143D5`) on the standard CD music reader `78b9fec622e6`.
+K-UI `3b9385f0698b` is accepted for those routes; it keeps the accepted
+kits C, F, G, H, I and J unchanged.** Not accepted: reader V
+`eefb4ae97ab7` for Viva Rock Vegas (PAL), which dies after choosing a
+race type (and, on the standalone with CD music Off, after choosing a
+vehicle); Background Off is not measured. The 17 copies were not run. No
+control: host checks cover every other route. Not measured: CD music Off
+for these games, repeat launches, Virtual VMU On.
+
 ## C-L batch 2 trial readers: on the console 19 December, K-UI 0bc8f83d42a4 with kits C and J, 2026-12-19
 
 One launch per game, no video ([port record](cdda-cl-batch2-port.md),

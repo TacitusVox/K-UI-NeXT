@@ -84,3 +84,10 @@ round's (ID `D61409D9…`).
   SHA-256) passed, so it is the corpus program.
 - The card's standalone reader is `5032d31d211d`, not `116aa23527c4`
   as the B1 map round's record assumed.
+
+## Accepted, 19 December 2026
+
+The owner: "Accept all three". Accepted: kit L fix L1 `c40c5bbee67a`
+for Redline Racer (J); Jet Coaster Dream (J) and MagForce Racing (US)
+on `78b9fec622e6`, with K-UI `3b9385f0698b`. Viva (reader V) is not
+accepted. See [accepted progress](accepted-progress.md).
