@@ -817,6 +817,7 @@ static bool fill_ram_patches(struct kui_runtime_image *package,
     return found!=SIZE_MAX && kui_game_ram_patch_seed_encode((uint8_t *)package->data+found,
         KUI_GAME_RAM_PATCH_SEED_BYTES,patches,exec_bytes);
 }
+#include "games_cdda_trials.inc"
 #include "games_native_cache.inc"
 #include "games_native_cache_hint.inc"
 #if KUI_VMU_GAME_CARDS
@@ -1181,6 +1182,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     bool cdda_reader=false,cdda_adapter_kept=false;
     /* The title routes share a lease size, but use different readers. */
     bool cdda_cart=false,cdda_exp=false;
+    /* C-L batch 1: a listed pressing takes its own trial reader. */
+    const struct cdda_trial *trial=NULL;
     struct extent_crc_proof cdda_binding_proof={0};
     /* The admitted CD music reader, named again last in the log, where the
      * Diagnostics page shows it beside the result. */
@@ -1304,11 +1307,15 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 " Set CD music Off, or Virtual VMU Off; saves then need a real VMU";goto done;
         } else {
             cdda_reader=true;
+            trial=cdda_trial_find(&metadata);
+            if(trial && trial->bytes!=metadata.boot_bytes) {
+                problem="C-L trial game size mismatch. Check the region and disc revision.";goto done;
+            }
             /* The two small-lease readers each take listed programs only, by
              * size and then CRC-32: CART's, and Expendable US and PAL's
              * (docs/cdda-r3-merge-spec.md). Every other program takes the
              * standard reader. */
-            if(kui_native_exp_lease_size(metadata.boot_bytes) || kui_native_cart_lease_size(metadata.boot_bytes)) {
+            if(!trial && (kui_native_exp_lease_size(metadata.boot_bytes) || kui_native_cart_lease_size(metadata.boot_bytes))) {
                 uint32_t crc=0u,failed=metadata.boot_lba;
                 r=extent_crc(image,metadata.boot_lba,metadata.boot_bytes,&crc,&failed);
                 if(r==KUI_GAME_MODE) log_bad_sector(image,failed,log);
@@ -1324,7 +1331,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                     log("CD music: this program takes the CART lease reader");
                 }
             }
-            if(!cdda_cart && !cdda_exp)
+            if(trial)log("CD music C-L trial: %s %s",metadata.product,trial->reader->build);
+            else if(!cdda_cart && !cdda_exp)
                 log("CD music: New (X) with Virtual VMU Off takes the CD music reader");
             log("CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only");
             /* The owner's images have raw tracks; cooked ones are untested. */
@@ -1350,7 +1358,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
      * takes the A2 module and its unchanged reader. */
     const bool dual_a1=native_dual && virtual_a1 && emulation_enabled;
     if(native_dual)launch_package=kui_native_background_package(reader,dual_a1);
-    if(cdda_reader)launch_package=cdda_exp?KUI_GAMES_RETAIL_NATIVE_CDDA_EXP_PACKAGE:
+    if(cdda_reader)launch_package=trial?trial->reader->path:cdda_exp?KUI_GAMES_RETAIL_NATIVE_CDDA_EXP_PACKAGE:
         cdda_cart?KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE:KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE;
     if(dual_a1) log("Virtual card in A1 for this game: %s",launch_package);
 #if KUI_VMU_GAME_CARDS
@@ -1382,8 +1390,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         " Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
     static const char cdda_exp_refused[]="Expendable reader does not match this K-UI."
         " Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
-    const char *const cdda_file_problem=cdda_exp?cdda_exp_file:cdda_cart?cdda_cart_file:cdda_reader_file;
-    const char *const cdda_refused_problem=cdda_exp?cdda_exp_refused:cdda_cart?cdda_cart_refused:cdda_reader_refused;
+    const char *const cdda_file_problem=trial?"C-L trial reader missing or unreadable. Copy the complete KUI folder.":
+        cdda_exp?cdda_exp_file:cdda_cart?cdda_cart_file:cdda_reader_file;
+    const char *const cdda_refused_problem=trial?"C-L trial reader mismatch. Copy the complete KUI folder.":
+        cdda_exp?cdda_exp_refused:cdda_cart?cdda_cart_refused:cdda_reader_refused;
     if((!cdda || cdda_reader) && !ce_excerpt && !ce) {
         if(!close_reader(&files)) {problem="cannot close metadata reader";goto done;}
         kui_smash_launch_timing_phase(KUI_SMASH_UI_MODULE_LOAD);
@@ -1395,6 +1405,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             problem=cdda_reader?cdda_file_problem:
                 native_dual?"Background module missing or unreadable; install the matching update":
                 kui_runtime_result_name(rr);goto done;
+        }
+        if(trial && (strcmp(package->info.build,trial->reader->build) ||
+           package->info.payload_bytes!=trial->reader->bytes || package->info.crc32!=trial->reader->crc)) {
+            problem=cdda_refused_problem;goto done;
         }
         kui_smash_launch_timing_phase(KUI_SMASH_UI_MODULE_VERIFY);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_CRC32,package->info.crc32);
@@ -2102,6 +2116,16 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         problem=direct_text_b;goto done;
     }
 #endif
+    /* A C-L trial reader runs only its listed pressing, checked whole. */
+    if(trial && cache!=NATIVE_CACHE_CANCELLED) {
+        if(source_proof.complete && (source_proof.crc32!=trial->crc ||
+           memcmp(source_proof.sha256,trial->sha256,32u))) {
+            problem="C-L trial game checksum mismatch. Check the original disc revision.";goto done;
+        }
+        if(!source_proof.complete || cache!=NATIVE_CACHE_READY) {
+            problem="C-L trial SDK check incomplete. Check the source and free memory.";goto done;
+        }
+    }
     /* The Expendable reader runs only its two programs, checked whole: their
      * whole-file SHA-256 is pinned by the direct-tail rows the check needs. */
     if(cdda_exp && cache!=NATIVE_CACHE_CANCELLED) {
