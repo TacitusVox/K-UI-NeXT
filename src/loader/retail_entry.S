@@ -119,13 +119,18 @@ _start:
 #else
     .long __retail_map
 #endif
-#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#if (defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE) || (defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2)
 #include "kui/native_extension_capability.h"
     /* .org rejects any future overlap with the entry program. The package
      * header begins at 0x100, immediately after these sixteen bytes. */
     .org KUI_NATIVE_EXTENSION_OFFSET
     .ascii KUI_NATIVE_EXTENSION_MAGIC
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
     .long KUI_NATIVE_EXTENSION_VERSION,KUI_NATIVE_AIRFORCE_BIT
+#else
+    /* Trial reader M (docs/cdda-sg2-plasma-study.md, 7.1). */
+    .long KUI_NATIVE_EXTENSION_VERSION,KUI_NATIVE_LARGE_ROWS_BIT
+#endif
 #endif
 #if KUI_SMASH_NATIVE_GIN_ADOPT
     .section .smash_native_gin_capability,"a"

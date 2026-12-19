@@ -3,7 +3,7 @@
 """docs/cdda-speed-devils-5b-spec.md, check 3: the memory-fit catalog in a
 linked build.
 
-usage: test_stage_memory_fit.py --build DIR [--tools PREFIX]
+usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2]
 
 DIR is a TOY_MEMORY_FIT=1 build. Checks: the table and the three edit lists
 are in the stage with the spec's values and reach the packaged module; the
@@ -11,6 +11,11 @@ VGA handoff applies the memory-fit profile after the VGA and TV ones with no
 SHA, no spans and the stage's CRC; the stage main reads the catalog and
 stores the matched profile; both Diagnostics-line texts are in the stage;
 the stage's memory ends below 8CF00000.
+--sg2: DIR is trial reader M's build (TOY_SG2=1, docs/cdda-sg2-plasma-study.md
+7.1): the table holds design M's three rows after the three above, each with
+its six edits, and the entry's extension word is KUIXRL02, version 1, bit 2
+(0x4) at payload offset 0x0F0. Without it the build must not be TOY_SG2=1 and
+the table holds the three above only.
 (tests/test_stage_tv60.py and tests/test_stage_hook_putback.py --build are
 run separately.)"""
 import argparse
@@ -32,17 +37,32 @@ SPEC = [
     ('T17702M', 'V1.005', 'J', 3564678, 0x6D8D7037, '_kui_memory_fit_speed_devils_jp',
      [(0x00E178, 0x6800, 0x6000), (0x00E17E, 0x0090, 0x008C)]),
 ]
+SG2 = [
+    ('6107181', 'V1.000', 'J', 9513816, 0x780DCABA, '_kui_memory_fit_sg2_trial_jp',
+     [(0x7F68DC, 0x7000, 0x5000), (0x7F68DE, 0x0017, 0x0016), (0x852DAC, 0x0900, 0x2B40),
+      (0x852DAE, 0x0900, 0x8C92), (0x852DCC, 0x0594, 0x2DAC), (0x852DCE, 0x8C0A, 0x8C86)]),
+    ('T1204M', 'V1.002', 'J', 9514072, 0x3235BBF6, '_kui_memory_fit_sg2_jp',
+     [(0x7F68DC, 0x7000, 0x5000), (0x7F68DE, 0x0017, 0x0016), (0x852D8C, 0x0900, 0x2C40),
+      (0x852D8E, 0x0900, 0x8C92), (0x852DAC, 0x05D4, 0x2D8C), (0x852DAE, 0x8C0A, 0x8C86)]),
+    ('T1207N', 'V1.001', 'U', 9514104, 0x0B9BD71C, '_kui_memory_fit_plasma_us',
+     [(0x7F68BC, 0x7000, 0x5000), (0x7F68BE, 0x0017, 0x0016), (0x852D6C, 0x0900, 0x2C60),
+      (0x852D6E, 0x0900, 0x8C92), (0x852D8C, 0x06B4, 0x2D6C), (0x852D8E, 0x8C0A, 0x8C86)]),
+]
 LINES = (b'MEMORY FIT: \0', b'MEMORY FIT: NOT APPLIED - \0')
+EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload offset
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path, required=True)
     parser.add_argument('--tools', default='sh-elf-')
+    parser.add_argument('--sg2', action='store_true')
     args = parser.parse_args()
     build = args.build
-    require('TOY_MEMORY_FIT=1' in (build / 'toy-suite-config').read_text().split(),
-            'not a TOY_MEMORY_FIT=1 build')
+    config = (build / 'toy-suite-config').read_text().split()
+    require('TOY_MEMORY_FIT=1' in config, 'not a TOY_MEMORY_FIT=1 build')
+    require(('TOY_SG2=1' in config) == args.sg2, 'TOY_SG2=1 build without --sg2, or --sg2 without it')
+    spec = SPEC + (SG2 if args.sg2 else [])
     module = (build / 'retail-toy-test-105.kui').read_bytes()
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
@@ -50,8 +70,8 @@ def main():
     require(module.find(image) >= 0, 'stage.bin is not in the packaged module')
 
     profiles, psize, _ = table['_kui_game_memory_fit_profiles']
-    require(psize == PROFILE * len(SPEC), f'profile table is {psize} bytes')
-    for i, (product, version, area, size, crc, edits_name, edits) in enumerate(SPEC):
+    require(psize == PROFILE * len(spec), f'profile table is {psize} bytes')
+    for i, (product, version, area, size, crc, edits_name, edits) in enumerate(spec):
         at = profiles + i * PROFILE - STAGE
         (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
          p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from('<IIBxxxIIIIIIII', image, at)
@@ -94,8 +114,15 @@ def main():
 
     end = table['__retail_stage_bss_end'][0]
     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
-    print(f'PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, '
-          f'identify loads, stage end {end:08X}')
+    word = module[EXTENSION_AT:EXTENSION_AT + 16]
+    if args.sg2:
+        require(word == b'KUIXRL02' + struct.pack('<II', 1, 4), f'extension word {word.hex()}')
+    else:
+        require(not word.startswith(b'KUIXRL02') or 'TOY_AIRFORCE=1' in config,
+                'an extension word in a build that is neither kit J nor M')
+    print(f'PASS memory-fit catalog linked: {len(spec)} entries, {sum(len(e[6]) for e in spec)} edits, '
+          f'both line texts, handoff order, identify loads, stage end {end:08X}'
+          + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else ''))
 
 
 if __name__ == '__main__':

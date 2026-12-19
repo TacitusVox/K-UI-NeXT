@@ -1,0 +1,19 @@
+same  d HDR-0050
+same  d T45002D-05
+same  f T-8110N
+same  f T-8110D-50
+same  g T36901M
+same  h T36501M
+same  i T36804N
+same  i T36809D 50
+same  i T40602N
+same  c T42401M
+same  j T9502M
+same  j T9501N
+same  j T9501N-50
+same  l T15002M
+same  v T-45003D50
+new   m 6107181 V1.000 J: pins {'build': True, 'payload': True, 'crc': True}; A 'C-L trial game checksum mismatch. Check the original disc revision.'; B prepared True, staged {'build': '914a28b493c2', 'crc32': '53B8770E', 'payload': 380308}, changes [], map reader 1; C 'C-L trial reader mismatch. Copy the complete KUI folder.'
+new   m T1204M V1.002 J: pins {'build': True, 'payload': True, 'crc': True}; A 'C-L trial game checksum mismatch. Check the original disc revision.'; B prepared True, staged {'build': '914a28b493c2', 'crc32': '53B8770E', 'payload': 380308}, changes [], map reader 1; C 'C-L trial reader mismatch. Copy the complete KUI folder.'
+new   m T1207N V1.001 U: pins {'build': True, 'payload': True, 'crc': True}; A 'C-L trial game checksum mismatch. Check the original disc revision.'; B prepared True, staged {'build': '914a28b493c2', 'crc32': '53B8770E', 'payload': 380308}, changes [], map reader 1; C 'C-L trial reader mismatch. Copy the complete KUI folder.'
+15 of 15 earlier rows equal in every field; 18 rows in all

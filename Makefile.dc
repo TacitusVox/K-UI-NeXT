@@ -625,6 +625,18 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_GMCACHE_LIST=1
 else ifneq ($(GUI_GMCACHE_LIST),0)
 $(error GUI_GMCACHE_LIST is 0 or 1)
 endif
+# N1 (docs/cdda-sg2-plasma-study.md 7.3): reviewed records for programs too
+# large to hold whole, pinned by size, CRC-32 and SHA-256; admitted only for
+# a reader that publishes extension bit 2 (trial reader M).
+# GUI_LARGE_ROWS=0 builds the K-UI without it.
+GUI_LARGE_ROWS ?= 1
+ifeq ($(GUI_LARGE_ROWS),1)
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LARGE_ROWS=1
+build/dc/src/apps/games_retail.o: src/apps/games_native_large_rows.inc \
+    include/kui/native_extension_capability.h include/kui/vmu_native_stage_window.h Makefile.dc
+else ifneq ($(GUI_LARGE_ROWS),0)
+$(error GUI_LARGE_ROWS is 0 or 1)
+endif
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

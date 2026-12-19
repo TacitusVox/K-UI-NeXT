@@ -10,6 +10,10 @@
 #define KUI_NATIVE_AIRFORCE_BIT 0x00000001
 /* Bit 1 is kit K's (Hydro Thunder US), not ported: see
  * docs/cdda-cl-batch2-review.md. Keep it unassigned here. */
+/* Trial reader M (docs/cdda-sg2-plasma-study.md, 7.1): its stage applies
+ * the memory-fit rows that raise the SDK pool above these large programs,
+ * so K-UI may admit their reviewed records (N1) for this reader only. */
+#define KUI_NATIVE_LARGE_ROWS_BIT 0x00000004
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

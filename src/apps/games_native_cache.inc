@@ -264,6 +264,9 @@ static bool native_cache_pd107_record(const struct kui_vmu_native_resolution *r)
 #include "games_native_witness.inc"
 /* The console leaves K-UI under 8 MiB, so a larger program is never held
  * whole. A host test names a stand-in that refuses the allocation there. */
+#ifdef KUI_NATIVE_CACHE_CAPTURE
+void KUI_NATIVE_CACHE_CAPTURE(const uint8_t *wire,const struct kui_vmu_native_resolution *record);
+#endif
 #ifdef KUI_NATIVE_CACHE_BOOT_ALLOC
 void *KUI_NATIVE_CACHE_BOOT_ALLOC(size_t);
 #else
@@ -277,6 +280,84 @@ void *KUI_NATIVE_CACHE_BOOT_ALLOC(size_t);
 static void (*native_cache_release_memory)(void);
 void kui_games_retail_set_memory_release(void (*release)(void));
 void kui_games_retail_set_memory_release(void (*release)(void)) {native_cache_release_memory=release;}
+#if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
+/* N1 (docs/cdda-sg2-plasma-study.md 7.3): a program K-UI cannot hold whole,
+ * pinned in source by its size, CRC-32 and SHA-256, with a reviewed record
+ * composed from two production discoveries (tools/native_large_rows.sh).
+ * Only for a reader that publishes extension bit 2 (trial reader M), whose
+ * stage applies the memory-fit rows that raise the program's SDK pool; the
+ * record describes the raised pool. The record goes through the ordinary
+ * admission gates in their order before it seeds the reader. The stage
+ * hashes its own loaded copy and replays the record as for any seed. */
+#include "kui/native_extension_capability.h"
+#include "kui/vmu_native_stage_window.h"
+#include "games_native_large_rows.inc"
+#define NATIVE_LARGE_ROWS_PARAMS ,struct kui_runtime_image *package,size_t slot,uint32_t dual_lease
+#define NATIVE_LARGE_ROWS_ARGS ,package,slot,dual_lease
+/* The row for this size, only where the reader publishes bit 2. Row sizes
+ * are distinct (tests/test_games_native_large_rows.py). */
+static const struct native_large_row *native_large_row_find(const struct kui_runtime_image *package,
+    bool dual,uint32_t bytes) {
+    if(!package || !package->data ||
+       !(kui_native_extensions_published(package->data,package->info.payload_bytes,dual)&KUI_NATIVE_LARGE_ROWS_BIT))
+        return NULL;
+    for(size_t i=0;i<sizeof(native_large_rows)/sizeof(native_large_rows[0]);i++)
+        if(native_large_rows[i].bytes==bytes)return &native_large_rows[i];
+    return NULL;
+}
+/* The reviewed record of a program whose size, CRC-32 and SHA-256 equal
+ * its row's, through the gates native_cache_prepare_repeat applies to a
+ * discovered record, in its order; READY seeds the reader. */
+static enum native_cache_result native_cache_large_admit(const struct native_large_row *row,
+    const struct kui_retail_manifest *map,struct kui_runtime_image *package,size_t slot,
+    uint32_t dual_lease,kui_log_fn log) {
+    struct kui_vmu_native_resolution r;uint8_t digest[32];
+    if(!kui_vmu_native_resolution_cache_record_digest(row->wire,sizeof(row->wire),digest) ||
+       memcmp(digest,row->digest,32u) ||
+       !kui_vmu_native_resolution_cache_inspect_config(row->wire,sizeof(row->wire),&r) ||
+       r.driver.image_bytes!=map->boot_bytes || r.driver.load_address!=KUI_RETAIL_EXEC_ADDRESS ||
+       memcmp(r.driver.image_sha256,row->sha256,32u)) {
+        if(log)log("Native reader: the reviewed record does not decode");
+        return NATIVE_CACHE_UNSUPPORTED;
+    }
+    if(!kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,true,&r)) {
+        if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,true,r.exits.family))
+            log("Native reader: exit rule family %u is not accepted",(unsigned)r.exits.family);
+        return NATIVE_CACHE_READER_TOO_OLD;
+    }
+    if(log && r.exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)
+        log("Native reader: exit rule family %u",(unsigned)r.exits.family);
+#if NATIVE_REPEAT_EARLY_SDK
+    if(log && r.driver.family==KUI_VMU_NATIVE_FAMILY_PD109_V1)
+        log("Native reader: controller pd 1.09");
+#endif
+    if(kui_vmu_native_pool_overlaps_program(&r)) {
+        if(log)log("Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease");
+        return NATIVE_CACHE_POOL_OVERLAP;
+    }
+    if(native_cache_pool_small(dual_lease,&r)) {
+        if(log)log("Native reader: SDK pool %u KiB cannot spare the %u KiB lease",
+            r.call.entry_bytes/1024u,dual_lease/1024u);
+        return NATIVE_CACHE_POOL_SMALL;
+    }
+    if(kui_vmu_native_pool_meets_stage(dual_lease,&r)) {
+        if(log)log("Native reader: SDK pool at %08X meets the reader's memory (8CE00000-8CF00000)",
+            (unsigned)r.call.entry_begin);
+        return NATIVE_CACHE_POOL_STAGE;
+    }
+    if(r.heap.family==KUI_VMU_NATIVE_HEAP_ARENA || !r.heap.initializer_slot) {
+        if(log)log("Native reader: the reviewed record has no SDK initializer to follow");
+        return NATIVE_CACHE_UNSUPPORTED;
+    }
+    if(!kui_vmu_native_cache_seed_fill((uint8_t *)package->data+slot,KUI_VMU_NATIVE_CACHE_SEED_BYTES,
+        row->wire,sizeof(row->wire)))return NATIVE_CACHE_SKIPPED;
+    if(log)log("Native VMU mapping: reviewed record for a program read in pieces; the stage checks the image");
+    return NATIVE_CACHE_READY;
+}
+#else
+#define NATIVE_LARGE_ROWS_PARAMS
+#define NATIVE_LARGE_ROWS_ARGS
+#endif
 /* A program K-UI cannot hold whole is read once, in pieces, as the launch
  * reads it for its CRC anyway. That pass proves the CRC and looks for the
  * Maple discovery's witness. Without one the combined module's stage would
@@ -290,7 +371,7 @@ void kui_games_retail_set_memory_release(void (*release)(void)) {native_cache_re
  * sector. */
 static enum native_cache_result native_cache_scan_large(const struct kui_game_image *image,
     const struct kui_retail_manifest *map,kui_log_fn log,kui_cancel_fn cancel,
-    struct native_cache_source_proof *source_proof) {
+    struct native_cache_source_proof *source_proof NATIVE_LARGE_ROWS_PARAMS) {
     enum {PIECE_SECTORS=16,KEEP=1024};
     _Static_assert(KEEP>=NATIVE_WITNESS_BEFORE+NATIVE_WITNESS_AFTER+2u && !(KEEP&1),
         "a site at a piece's edge keeps its whole reach");
@@ -305,6 +386,12 @@ static enum native_cache_result native_cache_scan_large(const struct kui_game_im
     enum native_cache_result result=NATIVE_CACHE_SKIPPED;
     uint32_t crc=0u,base=0u,have=0u,next=0u,done=0u,lba=map->boot_lba;
     bool found=false;
+#if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
+    /* N1: a reviewed row for this size; the same pass then hashes it. */
+    const struct native_large_row *row=native_large_row_find(package,true,map->boot_bytes);
+    struct kui_sha256 sha;
+    if(row)kui_sha256_init(&sha);
+#endif
     while(done<map->boot_bytes) {
         if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
         uint32_t take=map->boot_bytes-done;
@@ -317,12 +404,27 @@ static enum native_cache_result native_cache_scan_large(const struct kui_game_im
             goto finished;
         }
         crc=kui_crc32(crc,data+have,take);
+#if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
+        if(row)kui_sha256_update(&sha,data+have,take);
+#endif
         have+=take;done+=take;lba+=count;
         if(!found)found=native_witness_search(data,base,have,map->boot_bytes,&next);
         if(have>KEEP) {memmove(data,data+have-KEEP,KEEP);base+=have-KEEP;have=KEEP;}
     }
     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
     source_proof->crc_known=true;source_proof->crc32=crc;
+#if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
+    if(row) {
+        uint8_t digest[32];kui_sha256_digest(&sha,digest);
+        if(crc==row->crc && !memcmp(digest,row->sha256,32u)) {
+            /* The whole program was read and hashed: its proof is complete. */
+            source_proof->complete=true;memcpy(source_proof->sha256,digest,32u);
+            result=native_cache_large_admit(row,map,package,slot,dual_lease,log);
+            goto finished;
+        }
+        if(log)log("Native reader: this %u-byte program is not the reviewed one",map->boot_bytes);
+    }
+#endif
     if(found) {
         if(log)log("Native reader: the SDK's Maple code is in it; the full check needs it whole");
         result=NATIVE_CACHE_UNCHECKED;
@@ -406,7 +508,7 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         /* Only for a combined module, and only where the launch reads the
          * program for its CRC in any case. */
         return too_large && dual && source_proof?
-            native_cache_scan_large(image,map,log,cancel,source_proof):NATIVE_CACHE_SKIPPED;
+            native_cache_scan_large(image,map,log,cancel,source_proof NATIVE_LARGE_ROWS_ARGS):NATIVE_CACHE_SKIPPED;
     }
     enum native_cache_result result=NATIVE_CACHE_SKIPPED;
     struct native_repeat_record *repeat=NULL;
@@ -1119,6 +1221,11 @@ admit:
      * call and is the whole lease: only a combined module whose own lease is
      * exactly that arena installs it; otherwise New may use the reader-only
      * module, as for an executable without any proof. */
+#ifdef KUI_NATIVE_CACHE_CAPTURE
+    /* Host tools only (tools/native_large_rows.c): the record this path
+     * built or read, just before the pool rules. K-UI never defines it. */
+    KUI_NATIVE_CACHE_CAPTURE(work->wire,&work->resolution);
+#endif
     if(dual && kui_vmu_native_pool_overlaps_program(&work->resolution)) {
         if(log)log("Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease");
         native_cache_standalone(boot,map,standalone);

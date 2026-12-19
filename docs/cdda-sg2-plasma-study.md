@@ -747,3 +747,90 @@ What is new is one K-UI path with partial precedent and one edit form.
   needed: a spec at Opus max, as a mechanism with no precedent.
 - Fable only with the owner's go-ahead, after Opus at max has tried and
   the answer is still unsettled. Nothing here needs it now.
+
+## 12. Amendments from the round 1 build
+
+Written 19 December 2026, CST, by the build of section 7 (branch
+`m-build`, commits `e451460d` to `6e6ba115`). Each is the smallest
+choice consistent with precedent where the spec was silent or did not
+fit the code. None changes the design. Evidence:
+[evidence/cdda-sg2-round-1/](evidence/cdda-sg2-round-1/README.md).
+
+1. **Step 8's refusal has a line** (7.3). The spec gives UNSUPPORTED
+   without one. Every other refusal on this path logs one, so N1 logs
+   "Native reader: the reviewed record has no SDK initializer to follow".
+   No row reaches it: each has heap family 3 and an initializer slot
+   [host-checked].
+2. **A seed write that fails gives SKIPPED** (step 9), as on the
+   ordinary path. The spec names only READY.
+3. **Step 4 logs as the ordinary path does around its reader check:**
+   "exit rule family %u is not accepted" on a refusal. On success it
+   logs "exit rule family %u" (rule families only) and "controller pd
+   1.09". The three rows log the last of these [host-checked].
+4. **`native_large_row_find` takes `dual` as true.**
+   `native_cache_scan_large` has one caller, and that caller reaches it
+   only for a combined module (`too_large && dual && source_proof`).
+5. **The tool checks more than steps 1 to 6 name:**
+   - each captured wire is its record's encoding;
+   - A's image is the whole unedited program, and B's the whole edited
+     copy (image bytes equal the file's size);
+   - the row moves the pool;
+   - the composed record does not replay on the edited copy.
+
+   It takes `games_retail.o`'s switches without launch timing and
+   without `KUI_NATIVE_LARGE_ROWS`, since the program is held whole
+   there and the rows are its output. It adds `KUI_NATIVE_SG2=1` for
+   M's memory-fit rows and K-UI's exit rule bits `0x37ff`, as the
+   combined round's run used. It reuses
+   `docs/evidence/cdda-s3-zero-tail-store-spec/make_fixture.py`, as
+   `real_route_prod.sh` does.
+6. **The N1 test's sources.** In commit 3 the rows' size, CRC and
+   SHA-256 are checked against the study's values (1.1, 7.4) and M's
+   memory-fit rows, because the trial rows do not exist yet. Commit 4
+   adds the check that the pressings taking `trial_m` are exactly the
+   rows' programs, and that `trial_m` names the given module. The
+   fixture build is Makefile's `GMCACHE_LIST_FIXTURE_FLAGS` with the K2
+   listing, `KUI_NATIVE_LARGE_ROWS=1` and `KUI_NATIVE_SG2=1`. The
+   SHA-only mismatch case forces the row's CRC-32 onto a synthetic
+   program.
+7. **`tests/test_games_native_witness.py` changes in commit 3.** It pins
+   the text of the one `native_cache_scan_large` call, and N1 adds its
+   arguments there. The pin now reads the new call. The comment says
+   why the witness answer still holds for every other program.
+8. **Two more reader-input pins** (7.5 names only the one after commit
+   1). `Makefile.dc` is a reader input as a whole, so `GUI_LARGE_ROWS`
+   moves the fingerprint in commit 3 and again in commit 4. `11c2144f`
+   pins it after commit 3, and `6e6ba115` after commit 4. At each, the
+   twelve accepted readers and M rebuild byte for byte first
+   [host-checked].
+9. **The production route at the console's limits.**
+   `real_route_prod.sh` has no allocation limit, so every program is
+   held whole there. The evidence's `real_route_limit.sh` routes K-UI's
+   whole-program allocation through a stand-in that refuses anything
+   above `BOOT_LIMIT`, and it prints each launch's source proof and its
+   "Native" lines. The comparison "as with K-UI `3b9385f0698b`" runs
+   this same variant on the combined round's tree and make log. That
+   round's own run had no limit. The unlimited run is compared with
+   that round's run directly.
+10. **The trial routing harness.** In run B, the 4 MiB mock pool sits at
+    `8C800000`, inside a program longer than 7.3 MB, so its own
+    assertion stops. The evidence's copy of `b2diag_route.c` moves that
+    pool to the next 64 KiB past such a program. It is otherwise
+    unchanged, and the 15 earlier rows give the same answers in every
+    field. The trial override patch was re-cut for the current table.
+11. **The K-UI byte check.** The four builds share one worktree path and
+    one build ID, because debug sections hold the path. They are:
+    - base (`914a28b4`, before N1);
+    - commit 3 with its pin (`11c2144f`);
+    - the head with `GUI_LARGE_ROWS=0`;
+    - the head itself.
+
+    Commit 3's `runtime.kui` equals the base byte for byte. With the
+    switch off, the head differs from the base only in `games_retail.o`,
+    where commit 4's trial rows are compiled in regardless of the
+    switch. Turning the switch on changes `games_retail.o` again.
+    `media_download.o` differs in its debug sections only. No label
+    object differs, since the ID is the same.
+12. **Not done here, by the build's instructions:** packaging, pushing,
+    and recording the K-UI as `installed` in `docs/gui-lines.json`
+    (7.5's last bullet). They wait for the packaging step.
