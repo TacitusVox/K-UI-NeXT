@@ -56,7 +56,11 @@ The owner: none of the batch 2 games launched; the control was not run.
 The report file sent back is blank in all 100 slots and carries batch 1's
 ID (`CBC38109…`), not this round's (`B93C476D…`). With no slot written,
 no reader started for any game, so each stop came before the reader, in
-K-UI or at the bootstrap [inference]. What the screen showed is not yet
-recorded. Not accepted. Kits C, J and L came from ChatGPT's kit builds
+K-UI or at the bootstrap [inference]. The owner: K-UI showed a refusal message for
+Yamazaki and Rogue Spear with CD music Off (the message text is not yet
+recorded). With CD music Off, K-UI does not consult the C-L trial
+selector (`games_retail.c`, the CD music branch only), so this refusal
+is on the ordinary route, which the kit D diagnosis left unmeasured
+[code]. What the five batch 2 games showed is not yet recorded. Not accepted. Kits C, J and L came from ChatGPT's kit builds
 byte for byte; this port added the rebase, K-UI's routing and host checks
 only, and host checks did not predict this.
