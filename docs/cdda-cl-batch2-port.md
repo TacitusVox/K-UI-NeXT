@@ -50,4 +50,13 @@ diagnosis ([cdda-kit-d-diagnosis.md](cdda-kit-d-diagnosis.md)): with the
 lease gone, Yamazaki's picture should be right and Rogue Spear should
 start.
 
-Not yet run on a console.
+## Console result, 19 December 2026
+
+The owner: none of the batch 2 games launched; the control was not run.
+The report file sent back is blank in all 100 slots and carries batch 1's
+ID (`CBC38109…`), not this round's (`B93C476D…`). With no slot written,
+no reader started for any game, so each stop came before the reader, in
+K-UI or at the bootstrap [inference]. What the screen showed is not yet
+recorded. Not accepted. Kits C, J and L came from ChatGPT's kit builds
+byte for byte; this port added the rebase, K-UI's routing and host checks
+only, and host checks did not predict this.
