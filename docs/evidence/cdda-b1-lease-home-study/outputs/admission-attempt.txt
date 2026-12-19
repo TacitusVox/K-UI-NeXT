@@ -1,0 +1,21 @@
+Admission of the RAM-map reader by a current K-UI: attempted, not established (19 December 2026, host).
+
+What was tried: ../cdda-speed-devils-ram-map/admission.py (the 7 December harness,
+SHA-256 78b12427c15de3c86646ccd707327daff34e8fe5130417ea4f947b729e543b75) with --gui 0bc8f83d42a4,
+on the map build retail-native-standalone-51494846b661.kui
+(SHA-256 1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847).
+
+What happened:
+1. The harness's compile needs the FatFs headers from the repository's dependency folder.
+   With them in place for the run (and removed after), the compile went on.
+2. The link failed: undefined reference to `games_card_emulation_mode_lease`.
+   The harness copies named functions out of src/apps/games_retail.c
+   (tests/test_startup_fixes_admission.py). From K-UI 0bc8f83d42a4 on,
+   games_card_emulation_mode calls games_card_emulation_mode_lease, which the
+   harness does not copy. So the harness no longer builds against today's K-UI.
+
+Not retried against the installed K-UI 3b9385f0698b, and the harness was not changed:
+that is the RAM-map round's step 0, not this study's.
+
+So: whether the installed K-UI admits the map build on the standalone route is NOT established.
+On 7 December K-UI 945f4e0a836c admitted it (../cdda-speed-devils-ram-map/admission.txt).
