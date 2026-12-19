@@ -241,6 +241,18 @@ static inline bool kui_vmu_native_heap_call_is_wrapper(const struct kui_vmu_nati
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
 #endif
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+/* docs/cdda-early-sdk-leftovers-spec.md 3.2: a program with two identical
+ * system start-up copies, of which it calls only the first. */
+struct kui_vmu_native_twin_start {
+    uint32_t bytes;uint8_t sha256[32];
+    uint32_t slot,call,twin_slot,twin_call,pool,pool_bytes,api_call,twin_api_call;
+};
+const struct kui_vmu_native_twin_start *kui_vmu_native_twin_start_row(
+    const uint8_t sha256[32],uint32_t image_bytes);
+bool kui_vmu_native_heap_twin_start(const void *image,size_t n,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *out);
+#endif
 /* A reviewed startup may clear its complete arena immediately before this
  * initializer call. That clear also covers a temporary high installer. This
  * cold, immutable-image proof names its sole clear call and complete original

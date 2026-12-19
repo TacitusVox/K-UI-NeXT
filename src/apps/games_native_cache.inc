@@ -1006,6 +1006,13 @@ admit:
         if(log)log("Native reader: second heap call");
     }
 #endif
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+    /* A twin start-up row's record (docs/cdda-early-sdk-leftovers-spec.md
+     * 3.5), fresh or stored. */
+    if(log && kui_vmu_native_twin_start_row(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes))
+        log("Native reader: twin start-up, first copy");
+#endif
 #if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
     /* A listed DIRECT32 restart row (docs/cdda-f1-later-round-2b-spec.md
      * 3.6), fresh or stored: only for a reader that publishes bit 22. Any

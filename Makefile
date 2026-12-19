@@ -135,6 +135,21 @@ test-games-native-cache-s3:
 	@CACHE_SOURCES="$(NATIVE_CACHE_SOURCES)" sh tests/run_native_cache_s3.sh \
 		$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS)
 
+# The twin start-up row (docs/cdda-early-sdk-leftovers-spec.md 4): authored,
+# and with KUI_TEST_TWIN_1146 (the owner's 1ST_READ.BIN) on the original. The
+# file is built twice: once as the pd 1.09 layout's object, once as the test.
+TWIN_START_TEST_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 \
+    -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_TWIN_START=1
+.PHONY: test-native-twin-start
+test-native-twin-start:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $(TWIN_START_TEST_FLAGS) -DKUI_TWIN_TEST_LAYOUT=1 -c tests/test_vmu_native_twin_start.c -o build/test-native-twin-start-layout.o
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(TWIN_START_TEST_FLAGS) tests/test_vmu_native_twin_start.c build/test-native-twin-start-layout.o \
+		src/core/vmu_native_discovery.c src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+		src/core/vmu_native_runtime.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o build/test-native-twin-start
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-twin-start
+
 .PHONY: test-shared-game-launch
 test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start
 	python3 tests/test_wince_kernel_read_reuse.py
