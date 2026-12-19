@@ -700,6 +700,18 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
                 selected=at;ordinary=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_EARLY_LOADER);
                 if(++loaders>1u) return false;
             }
+#if KUI_NATIVE_BURRRN
+            /* T36901M has the early pair and an ordinary loader with a
+             * filled halfword at +114. Keep the full loader/caller census.
+             * Both record directions pin this combination to one image. */
+            else if((rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_BURRRN)) &&
+               bytes==1360672u && load==UINT32_C(0x8c010000) &&
+               pair==0xb2894u && at==0xcea48u &&
+               exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape,true)) {
+                selected=at;ordinary=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_BURRRN);
+                if(++loaders>1u) return false;
+            }
+#endif
 #endif
         }
         /* A corrupted bootstrap literal/thunk must not erase evidence of a

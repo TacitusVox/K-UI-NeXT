@@ -949,6 +949,17 @@ admit:
      * stop at its second start: K-UI refuses before launch. */
     if(dual && kui_vmu_native_heap_restart_direct_image(work->resolution.driver.image_sha256,
         work->resolution.driver.image_bytes)) {
+#if KUI_NATIVE_BURRRN
+        /* The T36901M record is pinned to its own paired permission. */
+        if(work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_BURRRN) {
+            if(!kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
+                KUI_VMU_NATIVE_EXIT_BURRRN)) {
+                native_cache_standalone(boot,map,standalone);
+                result=NATIVE_CACHE_UNSUPPORTED;
+                goto finished;
+            }
+        } else
+#endif
         if(!kui_native_heap_restart_direct_allowed(package->data,package->info.payload_bytes,dual)) {
             if(log)log("Native reader: the game starts its DIRECT32 heap again; this reader does not follow it");
             native_cache_standalone(boot,map,standalone);

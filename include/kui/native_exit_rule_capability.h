@@ -21,6 +21,7 @@
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
 /* docs/cdda-early-sdk-pd107-spec.md 3.5: a pd 1.07 reader also takes
  * records of family 21 (bit 9). */
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 /* Bit 10 publishes family 22. Bit 18 pairs it with the R14 literal
  * witness and the matching late route. Neither alone admits a record. */
@@ -28,7 +29,21 @@
 #ifndef KUI_NATIVE_EXIT_J_ALLOWED
 #define KUI_NATIVE_EXIT_J_ALLOWED 0
 #endif
-#define KUI_NATIVE_EXIT_RULE_READER_BITS (0x7ff|KUI_NATIVE_EXIT_J_ROOT_BIT)
+#define KUI_NATIVE_EXIT_J_READER_BITS (0x400|KUI_NATIVE_EXIT_J_ROOT_BIT)
+#else
+#define KUI_NATIVE_EXIT_J_READER_BITS 0
+#endif
+/* T36901M: family 24 and its second-call handler are inseparable. */
+#define KUI_NATIVE_BURRRN_BIT 0x00008000
+#ifndef KUI_NATIVE_BURRRN_ALLOWED
+#define KUI_NATIVE_BURRRN_ALLOWED 0
+#endif
+#if KUI_NATIVE_BURRRN
+#define KUI_NATIVE_BURRRN_READER_BITS (0x1000|KUI_NATIVE_BURRRN_BIT)
+#else
+#define KUI_NATIVE_BURRRN_READER_BITS 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_READER_BITS (0x3ff|KUI_NATIVE_EXIT_J_READER_BITS|KUI_NATIVE_BURRRN_READER_BITS)
 #else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3ff
 #endif
@@ -42,8 +57,19 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.6: rule 21 (bit 9), offered only to a
  * module that publishes it; its records are admitted only where
  * kui_native_pd107_allowed() below. */
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN
+/* Family 22 (bit 10) with exit J; family 24 (bit 12) with Burrrn. */
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
-#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x7ff
+#define KUI_NATIVE_EXIT_J_KUI_BITS 0x400
+#else
+#define KUI_NATIVE_EXIT_J_KUI_BITS 0
+#endif
+#if KUI_NATIVE_BURRRN
+#define KUI_NATIVE_BURRRN_KUI_BITS 0x1000
+#else
+#define KUI_NATIVE_BURRRN_KUI_BITS 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS (0x3ff|KUI_NATIVE_EXIT_J_KUI_BITS|KUI_NATIVE_BURRRN_KUI_BITS)
 #else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3ff
 #endif
@@ -202,13 +228,17 @@ static inline uint32_t kui_native_exit_rules_published(const void *module,size_t
 /* The rule bits K-UI's second pass may use for this module: the module's
  * and K-UI's own, and none unless the module is the combined reader. */
 static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t bytes,bool dual) {
-#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
     uint32_t bits=dual?kui_native_exit_rules_published(module,bytes):0u;
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
     if(!KUI_NATIVE_EXIT_J_ALLOWED || !(bits&KUI_NATIVE_EXIT_J_ROOT_BIT))bits&=~UINT32_C(0x400);
-    return bits&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS);
-#else
-    return dual?kui_native_exit_rules_published(module,bytes)&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS):0u;
 #endif
+#if KUI_NATIVE_BURRRN
+    if(!KUI_NATIVE_BURRRN_ALLOWED || !KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED ||
+       !(bits&KUI_NATIVE_BURRRN_BIT) || !(bits&KUI_NATIVE_HEAP_RESTART_CALL_BIT) ||
+       (bits&KUI_NATIVE_HEAP_RESTART_DIRECT_BIT))
+        bits&=~KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_BURRRN);
+#endif
+    return bits&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS);
 }
 /* Whether K-UI may build and admit syMalloc2.01 records for this module:
  * the combined reader only, where it publishes bit 31. */

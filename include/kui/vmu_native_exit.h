@@ -68,10 +68,17 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
  * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
 #define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 /* Rule j. Ordinary pair with the compact loader and firmware check. */
 #define KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE 22u
+#endif
+#if KUI_NATIVE_BURRRN
+#define KUI_VMU_NATIVE_EXIT_BURRRN 24u
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_BURRRN
+#else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE
+#endif
 #else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PD107_PAIR
 #endif
@@ -153,6 +160,12 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         ,KUI_EXIT_SHAPE_WORD(2u,THIRD|THUNK|FOURTH,THIRD|THUNK|FOURTH,PAIR18) /* 21 */
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
         ,KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,0u,PAIR48|COMPACT)           /* 22 */
+#elif KUI_NATIVE_BURRRN
+        ,0u /* family 22 is not offered here */
+#endif
+#if KUI_NATIVE_BURRRN
+        ,0u, /* family 23 is not offered here */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIRED|THUNK106) /* 24 */
 #endif
 #endif
 #endif
@@ -161,6 +174,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
     uint32_t family=e->family-1u;
     if(family>=sizeof(kui_vmu_native_exit_shape_words)/sizeof(kui_vmu_native_exit_shape_words[0])) return false;
     uint32_t shape=kui_vmu_native_exit_shape_words[family];
+#if KUI_NATIVE_BURRRN
+    if(!shape) return false;
+#endif
     if(e->count!=(shape&7u)) return false;
     uint32_t zero=(!e->entries[2])|((!e->exec_thunk)<<1)|((!e->entries[3])<<2);
     if((zero&((shape>>3)&7u))!=((shape>>6)&7u)) return false;
@@ -185,6 +201,9 @@ static inline uint32_t kui_vmu_native_exit_window(const struct kui_vmu_native_ex
         e->family==KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL
 #if KUI_NATIVE_EXIT_RULE_FORMS
         || e->family==KUI_VMU_NATIVE_EXIT_EARLY_LOADER
+#if KUI_NATIVE_BURRRN
+        || e->family==KUI_VMU_NATIVE_EXIT_BURRRN
+#endif
 #endif
         ) && !i?8u:12u;
 }
