@@ -4,8 +4,8 @@
  * Register definitions from Renesas R01UH0456EJ0702 §§9,14,15,17–19.
  */
 #include "sh4.h"
+#include "sci2_common.h"
 #include "kui/target.h"
-#include <stddef.h>
 
 #define SMR     0xffe00000u
 #define BRR     0xffe00004u
@@ -224,12 +224,6 @@ static bool speed(void *ctx, bool fast) {
     return !p->poisoned;
 }
 
-static uint8_t reverse(uint8_t x) {
-    unsigned v = ((x & 0x55u) << 1) | ((x >> 1) & 0x55u);
-    v = ((v & 0x33u) << 2) | ((v >> 2) & 0x33u);
-    return (uint8_t)((v << 4) | (v >> 4));
-}
-
 /* An idle SSR read must precede every send. Keep the receive byte raw
  * for ready polls, since bit reversal preserves exactly 0xff. */
 static inline void send_raw(uint8_t byte) {
@@ -266,9 +260,9 @@ static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
         return false;
     if (clocks_on() && r8(SCR) == DUPLEX && idle()) {
         uint8_t byte;
-        send_raw(reverse(tx));
+        send_raw(sci2_reverse(tx));
         if (receive_raw(&byte)) {
-            *rx = reverse(byte);
+            *rx = sci2_reverse(byte);
             return true;
         }
     }

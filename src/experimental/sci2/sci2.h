@@ -31,7 +31,7 @@ struct sci2_io {
 
 struct sci2_card {
     struct sci2_io io;
-    uint64_t blocks;
+    uint64_t blocks; /* Never beyond the last addressable sector. */
     bool ready, block_addressed, active, poisoned;
     bool wide_gap; /* Learned from this card's CMD18 frames. Cleared by init. */
     uint8_t stream_gap; /* 0 unknown, 1..7 observed, 255 use regular captures. */

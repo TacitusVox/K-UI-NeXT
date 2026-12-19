@@ -389,6 +389,7 @@ static void bounds(void) {
     const void *wrap = (const void *)(UINTPTR_MAX - 510);
     assert(sci2_write(&writer, &card, 0, 1, wrap) == SCI2_RANGE);
     card.block_addressed = false;
+    card.blocks = 1u << 23;
     assert(sci2_write(&writer, &card, (1u << 23) - 1, 2, source) == SCI2_RANGE);
     card.blocks = 16;
     assert(sci2_write(&writer, &card, 15, 2, source) == SCI2_RANGE);

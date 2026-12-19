@@ -24,7 +24,7 @@ int main(void) {
         for(unsigned b=0;b<256;++b) {
             uint16_t gold=serial((uint16_t)c,(uint8_t)b);
             assert(gold==(uint16_t)((c<<8)^r.crc[(c>>8)^b]));
-            assert(gold==fold((uint16_t)c,(uint8_t)b));
+            assert(gold==sci2_crc16((uint16_t)c,(uint8_t)b));
             assert(flip((uint8_t)b)==r.reverse[b]);
         }
     static _Alignas(32) uint8_t src[544];

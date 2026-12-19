@@ -6,9 +6,9 @@
  * verify data CRC16 locally, including the CSD.
  */
 #include "writer.h"
-#include "kui/target.h"
 #include "reader.h"
-#include <stddef.h>
+#include "sci2_common.h"
+#include "kui/target.h"
 
 enum {
     CMD0 = 0, CMD8 = 8, CMD9 = 9, CMD12 = 12, CMD13 = 13, CMD16 = 16,
@@ -21,6 +21,24 @@ enum {
     /* More than 500 ms at 12.5 Mbit/s. A stalled card cannot hold us forever. */
     PROGRAM_POLLS = 1u << 20
 };
+
+static uintptr_t ram_address(const void *ptr) {
+    uintptr_t addr = (uintptr_t)ptr;
+#ifdef KUI_SH_COMPILER
+    if ((addr & 0xdf000000u) == 0x8c000000u) addr &= 0x1fffffffu;
+#endif
+    return addr;
+}
+
+bool sci2_overlaps(const void *a, size_t na, const void *b, size_t nb) {
+    uintptr_t x = ram_address(a), y = ram_address(b);
+    return x <= y ? y - x < na : x - y < nb;
+}
+
+bool sci2_in_range(const struct sci2_card *c, uint32_t lba, uint32_t count, const void *p) {
+    uint64_t end = (uint64_t)lba + count;
+    return end <= c->blocks && count <= UINT32_MAX / 512u && (uintptr_t)p <= UINTPTR_MAX - count * 512u;
+}
 
 static enum sci2_result poison(struct sci2_card *c) {
     c->poisoned = true;
@@ -96,13 +114,6 @@ static enum sci2_result token(struct sci2_card *c) {
     return SCI2_TIMEOUT;
 }
 
-/* Fold one byte with polynomial x^16 + x^12 + x^5 + 1. */
-static uint16_t fold(uint16_t crc, uint8_t byte) {
-    unsigned x = (crc >> 8) ^ byte;
-    x ^= x >> 4;
-    return (uint16_t)((crc << 8) ^ (x << 12) ^ (x << 5) ^ x);
-}
-
 /* Consume exactly the data and both CRC bytes after a start token. */
 static enum sci2_result payload(struct sci2_card *c, uint8_t *out, unsigned n) {
     uint16_t crc = 0;
@@ -110,7 +121,7 @@ static enum sci2_result payload(struct sci2_card *c, uint8_t *out, unsigned n) {
     for (unsigned i = 0; i < n; ++i) {
         if (!recv_byte(c, &out[i]))
             return SCI2_IO;
-        crc = fold(crc, out[i]);
+        crc = sci2_crc16(crc, out[i]);
     }
     if (!recv_byte(c, &hi) || !recv_byte(c, &lo))
         return SCI2_IO;
@@ -133,7 +144,9 @@ static enum sci2_result capacity(struct sci2_card *c) {
         uint32_t size = ((csd[7] & 63u) << 16) | (csd[8] << 8) | csd[9];
         c->blocks = (uint64_t)(size + 1) << 10;
     } else if (version == 0 && !c->block_addressed && len >= 9 && len <= 11) {
-        /* C_SIZE [73:62], C_SIZE_MULT [49:47], READ_BL_LEN [83:80]. */
+        /* C_SIZE [73:62], C_SIZE_MULT [49:47], READ_BL_LEN [83:80]. At
+         * most 2^23 sectors, all byte-addressable. Range checks rely on
+         * blocks never passing the address limit in either branch. */
         unsigned size = ((csd[6] & 3u) << 10) | (csd[7] << 2) | (csd[8] >> 6);
         unsigned mult = ((csd[9] & 3u) << 1) | (csd[10] >> 7);
         c->blocks = (uint64_t)(size + 1) << (mult + 2 + len - 9);
@@ -280,8 +293,7 @@ static enum sci2_result open_read(struct sci2_card *c, uint32_t lba,
         return SCI2_BUSY;
     if (!c->ready)
         return SCI2_CARD;
-    uint64_t end = (uint64_t)lba + count;
-    if (end > c->blocks || (!c->block_addressed && end > (1u << 23)))
+    if ((uint64_t)lba + count > c->blocks)
         return SCI2_RANGE;
     if (!c->io.select(c->io.ctx, true))
         return poison(c);
@@ -489,34 +501,17 @@ static enum sci2_result preerase(struct sci2_card *c, struct sci2_writer *w,
     return SCI2_OK;
 }
 
-/* Cached and uncached SH-4 aliases of the same RAM must compare equal. */
-static uintptr_t ram_address(const void *ptr) {
-    uintptr_t addr = (uintptr_t)ptr;
-#ifdef KUI_SH_COMPILER
-    if ((addr & 0xdf000000u) == 0x8c000000u) addr &= 0x1fffffffu;
-#endif
-    return addr;
-}
-
-static bool overlaps(const void *a, size_t na, const void *b, size_t nb) {
-    uintptr_t x = ram_address(a), y = ram_address(b);
-    return x <= y ? y - x < na : x - y < nb;
-}
-
 enum sci2_result sci2_write(struct sci2_writer *w, struct sci2_card *c,
                             uint32_t lba, uint32_t count, const void *src) {
     if (!w || !src || !count || (uintptr_t)w % _Alignof(struct sci2_writer))
         return SCI2_ARGUMENT;
     enum sci2_result rc = writable(c);
     if (rc != SCI2_OK) return rc;
-    uint64_t end = (uint64_t)lba + count;
-    uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
-    if (end > c->blocks || end > limit || count > UINT32_MAX / 512u ||
-        (uintptr_t)src > UINTPTR_MAX - count * 512u)
+    if (!sci2_in_range(c, lba, count, src))
         return SCI2_RANGE;
-    if (overlaps(w, sizeof *w, c, sizeof *c) ||
-        overlaps(src, count * 512u, w, sizeof *w) ||
-        overlaps(src, count * 512u, c, sizeof *c) ||
+    if (sci2_overlaps(w, sizeof *w, c, sizeof *c) ||
+        sci2_overlaps(src, count * 512u, w, sizeof *w) ||
+        sci2_overlaps(src, count * 512u, c, sizeof *c) ||
         !w->frame || !w->finish || !w->tables || (w->prepare && !w->pipeline))
         return SCI2_ARGUMENT;
 
