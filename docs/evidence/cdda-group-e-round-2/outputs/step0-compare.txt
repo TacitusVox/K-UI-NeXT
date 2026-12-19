@@ -1,0 +1,15 @@
+# before: round 1b port (K-UI fc488c22a2ff, reader d485bb93f67b); after: R3 merge (K-UI a95d29752500, reader 78b9fec622e6)
+before step0-newreader.jsonl {'READY': 198, 'UNSUPPORTED': 168, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'READER_TOO_OLD': 1}
+after  step0-merged.jsonl {'READY': 200, 'UNSUPPORTED': 165, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'READER_TOO_OLD': 2}
+changed 3
+  457-T-45003D50-VIVA-ROCK-VEGAS : UNSUPPORTED ['Native reader: SDK not recognized; the stage would stop'] -> READER_TOO_OLD []
+  698-T40208N-MAGFORCE-RACING : UNSUPPORTED ['Native reader: SDK not recognized; the stage would stop'] -> READY ['Native reader: exit rule family 20', 'Native reader: data-word proof']
+  715-T2204M-MARIONETTE-HANDLER2 : UNSUPPORTED ['Native reader: SDK not recognized; the stage would stop'] -> READY ['Native reader: reviewed start-up pool', 'Native reader: layout rule D11']
+
+# before: round 1b port; after: R3 port std run (K-UI 85eb1c0e71b1, standard reader)
+before step0-newreader.jsonl {'READY': 198, 'UNSUPPORTED': 168, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'READER_TOO_OLD': 1}
+after  step0-std.jsonl {'READY': 200, 'UNSUPPORTED': 165, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15, 'READER_TOO_OLD': 2}
+changed 3
+  457-T-45003D50-VIVA-ROCK-VEGAS : UNSUPPORTED ['Native reader: SDK not recognized; the stage would stop'] -> READER_TOO_OLD []
+  698-T40208N-MAGFORCE-RACING : UNSUPPORTED ['Native reader: SDK not recognized; the stage would stop'] -> READY ['Native reader: exit rule family 20', 'Native reader: data-word proof']
+  715-T2204M-MARIONETTE-HANDLER2 : UNSUPPORTED ['Native reader: SDK not recognized; the stage would stop'] -> READY ['Native reader: reviewed start-up pool', 'Native reader: layout rule D11']

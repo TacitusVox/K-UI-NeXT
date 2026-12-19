@@ -1,0 +1,10 @@
+# native launch-check sources changed since the R3 merge's K-UI (a95d2975) up to the baseline head 0d51bfe1
+$ git diff --stat a95d2975 0d51bfe1 -- src include Makefile.dc Makefile Makefile.vmu-native-toy-suite config
+ src/apps/music.c     | 51 ++++++++++++++++++++++++++++++++++++++++-----------
+ src/dreamcast/main.c | 14 ++++++++++++++
+ 2 files changed, 54 insertions(+), 11 deletions(-)
+$ git merge-base --is-ancestor 7c7b3055 080868ab -> yes
+$ git log --oneline -S KUI_VMU_NATIVE_LAYOUT_RULE_D11
+7c7b3055 Port native CDDA A+B revision 3 K-UI work as is
+$ git log --oneline -S GUI_MH2 -- Makefile.dc
+7c7b3055 Port native CDDA A+B revision 3 K-UI work as is
