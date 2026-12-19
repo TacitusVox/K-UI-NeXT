@@ -1,0 +1,28 @@
+baseline step0-merged.jsonl: READY 200 of 426
+before (ac73fe23, standard reader 78b9fec622e6, K-UI bits 0x7ff): READY 202
+after  (HEAD, K-UI routing, K-UI bits 0x37ff): READY 209
+before: rows whose decision differs from the baseline: 2
+   OTHER  1026-9D-0800-50-RUSH-2049: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', True)
+   OTHER  1370-MK-5109505-UEFA-DREAM-SOCCER: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', False)
+after: rows whose decision differs from the baseline: 9
+   OTHER  1026-9D-0800-50-RUSH-2049: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', True)
+   target 131-T40602N-CENTIPEDE: ('POOL_OVERLAP', 'POOL_OVERLAP', False) -> ('READY', 'READY', False)
+   OTHER  1370-MK-5109505-UEFA-DREAM-SOCCER: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', False)
+   target 1395-T-8110D-50-VANISHING-POINT: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', False)
+   target 1396-T-8110N-VANISHING-POINT: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', False)
+   target 1398-T36501M-VIGILANTE8-SECOND-BATTLE: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', True)
+   target 1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR: ('POOL_OVERLAP', 'POOL_OVERLAP', False) -> ('READY', 'READY', False)
+   target 1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR: ('POOL_OVERLAP', 'POOL_OVERLAP', False) -> ('READY', 'READY', False)
+   target 170-T36901M-COOL-BOARDERS-BURRRN: ('UNSUPPORTED', 'UNSUPPORTED', False) -> ('READY', 'READY', True)
+non-targets, standard reader: rows identical to before in every field: 417 of 417
+targets on their kit reader vs MATRIX-426.tsv (kit column):
+   473-HDR-0050-YAMAZAKI kit D: ours ('READY', 'READY', True, 'c677a6f9b85cdd6dd162d3fb002a65ccd637d6fd8e033276345e898c8d714d46')  matrix ('READY', 'READY', True, 'c677a6f9b85cdd6dd162d3fb002a65ccd637d6fd8e033276345e898c8d714d46')  match
+   1326-T45002D-05-ROGUE-SPEAR kit D: ours ('READY', 'READY', True, '6845a79b781e92d3b0eae72d1ff22d3261089ad1632b5f0c49794b16dfba100e')  matrix ('READY', 'READY', True, '6845a79b781e92d3b0eae72d1ff22d3261089ad1632b5f0c49794b16dfba100e')  match
+   1396-T-8110N-VANISHING-POINT kit F: ours ('READY', 'READY', False, 'ae1338c304f27de67a13d5ef2ac36ad3eaa7125237064a9c187d6082c01065a2')  matrix ('READY', 'READY', False, 'ae1338c304f27de67a13d5ef2ac36ad3eaa7125237064a9c187d6082c01065a2')  match
+   1395-T-8110D-50-VANISHING-POINT kit F: ours ('READY', 'READY', False, 'a423a9b219e23fd1077028115038773fea2131dda49dee472f7660c8fdae81ca')  matrix ('READY', 'READY', False, 'a423a9b219e23fd1077028115038773fea2131dda49dee472f7660c8fdae81ca')  match
+   170-T36901M-COOL-BOARDERS-BURRRN kit G: ours ('READY', 'READY', True, '34284dbbc86990f07cba317bec8eec02f3caba9524ad36954da544e161a481ba')  matrix ('READY', 'READY', True, '34284dbbc86990f07cba317bec8eec02f3caba9524ad36954da544e161a481ba')  match
+   1398-T36501M-VIGILANTE8-SECOND-BATTLE kit H: ours ('READY', 'READY', True, '694cd76b17179ee38b4a18feda9383702d2220b7ac3d1c0c8d92fd250adbb8e0')  matrix ('READY', 'READY', True, '694cd76b17179ee38b4a18feda9383702d2220b7ac3d1c0c8d92fd250adbb8e0')  match
+   1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR kit I: ours ('READY', 'READY', False, 'c43046ade7cdac5e5838d77701c3cc30b5697067a6ab5174214f7606b8cd0ff5')  matrix ('READY', 'READY', False, 'c43046ade7cdac5e5838d77701c3cc30b5697067a6ab5174214f7606b8cd0ff5')  match
+   1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR kit I: ours ('READY', 'READY', False, '43ad8cf59487c40cd200c8fd4bc6f391325cac2458a70a8baa7728af95109407')  matrix ('READY', 'READY', False, '43ad8cf59487c40cd200c8fd4bc6f391325cac2458a70a8baa7728af95109407')  match
+   131-T40602N-CENTIPEDE kit I: ours ('READY', 'READY', False, 'b759332098d86024707c1c12d2bfd8b553035f0a24c9b5b6d32190d9bf284e90')  matrix ('READY', 'READY', False, 'b759332098d86024707c1c12d2bfd8b553035f0a24c9b5b6d32190d9bf284e90')  match
+target mismatches: 0
