@@ -81,4 +81,7 @@ K-UI `0bc8f83d42a4` ran ([evidence](evidence/cdda-cl-batch2-port/console-2026-12
   detail 0D; probe refused, detail 0A). Not yet diagnosed.
 - Control Re-Volt (US): runs.
 
-Not yet accepted.
+**Accepted 19 December 2026** (the owner: "Accept C and J"): kit C
+`03257f9f6577` for Lake Masters Pro (J); kit J `f9f17ea86b5e` for Airforce
+Delta (J, US) and Deadly Skies (EU); with K-UI `0bc8f83d42a4`. Not
+accepted: kit L `273f0f6037af` (Redline Racer), not yet diagnosed.

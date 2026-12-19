@@ -128,6 +128,20 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## C-L batch 2 trial readers: on the console 19 December, K-UI 0bc8f83d42a4 with kits C and J, 2026-12-19
+
+One launch per game, no video ([port record](cdda-cl-batch2-port.md),
+[console evidence](evidence/cdda-cl-batch2-port/console-2026-12-19b/README.md)).
+Background New (X), CD music On, Virtual VMU Off. The owner: "Accept C and
+J". **Accepted: kit C `03257f9f6577` for Lake Masters Pro (J); kit J
+`f9f17ea86b5e` for Airforce Delta (J, US) and Deadly Skies (EU). K-UI
+`0bc8f83d42a4` is accepted for those routes; it keeps batch 1's accepted
+kits G, F, H and I (Disney) unchanged.** Deadly Skies' picture sits a third
+low, the known 50 Hz picture on the owner's TV. The control Re-Volt (US)
+played. Not accepted: kit L `273f0f6037af` for Redline Racer (J), which
+stops at its allocator probe (not yet diagnosed). Not measured: CD music
+Off for these games, repeat launches, Virtual VMU On.
+
 ## C-L batch 1 trial readers: on the console 19 December, K-UI 91be66b004e8 with kits F, G, H and I, 2026-12-19
 
 One launch per game, no video ([port record](cdda-cl-batch1-port.md),
