@@ -292,6 +292,17 @@ static bool native_repeat_read(struct native_repeat_record *record,const uint8_t
     if(memcmp(record->seal,seal,32u) ||
        !kui_vmu_native_resolution_cache_inspect_config(record->wire,sizeof(record->wire),&work->resolution) ||
        !kui_vmu_native_resolution_cache_record_digest(record->wire,sizeof(record->wire),work->digest))return false;
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+    /* The stage always rechecks the zero tail. Reject a V8J prefix record
+     * here as well if a changed tail is presented under a new sealed key.
+     * image_hash is already available from the mandatory full-file pass. */
+    if(work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J) {
+        static const uint8_t whole[32]={
+            0x3a,0x25,0x5b,0x47,0x7b,0x78,0xbb,0xd5,0xe3,0x29,0xbf,0x00,0xf2,0xf7,0xc8,0x48,
+            0x2e,0x69,0xe4,0x35,0x26,0x37,0xf6,0xe5,0x67,0x4b,0x5a,0xb8,0xef,0x33,0xe3,0x99};
+        if(map->boot_bytes!=3556324u || memcmp(image_hash,whole,32u))return false;
+    }
+#endif
     const size_t bytes=work->resolution.driver.image_bytes;
     const bool arena=work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_ARENA;
     if(!bytes || bytes>map->boot_bytes || work->resolution.driver.load_address!=KUI_RETAIL_EXEC_ADDRESS ||

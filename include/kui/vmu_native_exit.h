@@ -68,15 +68,21 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
  * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
 #define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
-#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 /* Rule j. Ordinary pair with the compact loader and firmware check. */
 #define KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE 22u
 #endif
 #if KUI_NATIVE_BURRRN
 #define KUI_VMU_NATIVE_EXIT_BURRRN 24u
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+/* Early pair and two post-initialization restart entries. Bit 13. */
+#define KUI_VMU_NATIVE_EXIT_V8J 25u
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_V8J
+#elif KUI_NATIVE_BURRRN
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_BURRRN
-#else
+#elif defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE
 #endif
 #else
@@ -167,6 +173,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         ,0u, /* family 23 is not offered here */
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIRED|THUNK106) /* 24 */
 #endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        ,[24]=KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIRED)
+#endif
 #endif
 #endif
     };
@@ -174,8 +183,8 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
     uint32_t family=e->family-1u;
     if(family>=sizeof(kui_vmu_native_exit_shape_words)/sizeof(kui_vmu_native_exit_shape_words[0])) return false;
     uint32_t shape=kui_vmu_native_exit_shape_words[family];
-#if KUI_NATIVE_BURRRN
-    if(!shape) return false;
+#if KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+    if(!shape) return false; /* the families not offered here */
 #endif
     if(e->count!=(shape&7u)) return false;
     uint32_t zero=(!e->entries[2])|((!e->exec_thunk)<<1)|((!e->entries[3])<<2);
@@ -203,6 +212,9 @@ static inline uint32_t kui_vmu_native_exit_window(const struct kui_vmu_native_ex
         || e->family==KUI_VMU_NATIVE_EXIT_EARLY_LOADER
 #if KUI_NATIVE_BURRRN
         || e->family==KUI_VMU_NATIVE_EXIT_BURRRN
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        || e->family==KUI_VMU_NATIVE_EXIT_V8J
 #endif
 #endif
         ) && !i?8u:12u;

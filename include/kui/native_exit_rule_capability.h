@@ -21,7 +21,7 @@
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
 /* docs/cdda-early-sdk-pd107-spec.md 3.5: a pd 1.07 reader also takes
  * records of family 21 (bit 9). */
-#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 /* Bit 10 publishes family 22. Bit 18 pairs it with the R14 literal
  * witness and the matching late route. Neither alone admits a record. */
@@ -43,7 +43,13 @@
 #else
 #define KUI_NATIVE_BURRRN_READER_BITS 0
 #endif
-#define KUI_NATIVE_EXIT_RULE_READER_BITS (0x3ff|KUI_NATIVE_EXIT_J_READER_BITS|KUI_NATIVE_BURRRN_READER_BITS)
+/* Vigilante 8 Second Battle (J): family 25, bit 13. */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#define KUI_NATIVE_V8J_READER_BITS 0x2000
+#else
+#define KUI_NATIVE_V8J_READER_BITS 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_READER_BITS (0x3ff|KUI_NATIVE_EXIT_J_READER_BITS|KUI_NATIVE_BURRRN_READER_BITS|KUI_NATIVE_V8J_READER_BITS)
 #else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3ff
 #endif
@@ -57,8 +63,9 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.6: rule 21 (bit 9), offered only to a
  * module that publishes it; its records are admitted only where
  * kui_native_pd107_allowed() below. */
-#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN
-/* Family 22 (bit 10) with exit J; family 24 (bit 12) with Burrrn. */
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+/* Family 22 (bit 10) with exit J; family 24 (bit 12) with Burrrn;
+ * family 25 (bit 13) with V8J. */
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 #define KUI_NATIVE_EXIT_J_KUI_BITS 0x400
 #else
@@ -69,7 +76,12 @@
 #else
 #define KUI_NATIVE_BURRRN_KUI_BITS 0
 #endif
-#define KUI_NATIVE_EXIT_RULE_KUI_BITS (0x3ff|KUI_NATIVE_EXIT_J_KUI_BITS|KUI_NATIVE_BURRRN_KUI_BITS)
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#define KUI_NATIVE_V8J_KUI_BITS 0x2000
+#else
+#define KUI_NATIVE_V8J_KUI_BITS 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS (0x3ff|KUI_NATIVE_EXIT_J_KUI_BITS|KUI_NATIVE_BURRRN_KUI_BITS|KUI_NATIVE_V8J_KUI_BITS)
 #else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3ff
 #endif
@@ -237,6 +249,9 @@ static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t b
        !(bits&KUI_NATIVE_BURRRN_BIT) || !(bits&KUI_NATIVE_HEAP_RESTART_CALL_BIT) ||
        (bits&KUI_NATIVE_HEAP_RESTART_DIRECT_BIT))
         bits&=~KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_BURRRN);
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && (!defined(KUI_NATIVE_V8J_ALLOWED) || !KUI_NATIVE_V8J_ALLOWED)
+    bits&=~UINT32_C(0x2000);
 #endif
     return bits&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS);
 }

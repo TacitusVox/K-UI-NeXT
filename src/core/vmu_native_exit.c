@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#include "kui/native_v8j.h"
+#include "kui/hash.h"
+#endif
 #include "kui/vmu_native_exit.h"
 #include "kui/vmu_native_patch.h"
 #include "kui/native_scan_index.h"
@@ -714,6 +718,32 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 #endif
 #endif
         }
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        /* The additional conditional boot call runs during ordinary
+         * initialization. Hook its head and the primary CRT jump only once
+         * the heap initializer returns. On re-entry the jump is reached
+         * before any clearing and the head before replacing the stack. */
+        if(bytes==V8J_PROGRAM_BYTES && load==0x8c010000u && pair==0x33e94u &&
+           !prologues && !loaders && !used && extra_count<=4u &&
+           (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_V8J))) {
+            struct kui_sha256 h;
+            uint8_t digest[32];
+            kui_sha256_init(&h);kui_sha256_update(&h,image,bytes);kui_sha256_digest(&h,digest);
+            if(!kui_native_v8j_owner(digest) ||
+               u32(p+0x7f528u)!=0x8c008300u || u16(p+0x7f4e6u)!=0x470bu ||
+               u32(p+0x4acd0u)!=0x8c08f4c0u || u32(p+0x4ad88u)!=0x8c08f4c0u ||
+               u32(p+0x2cu)!=0x8c05acd8u || u32(p+0x4ace0u)!=0x8c05ace4u) return false;
+            struct kui_vmu_native_patch_window windows[8]={
+                {0x8c043e94u,8u},{0x8c043e9cu,12u},{0x8c08f4c0u,12u},{0x8c05acd8u,12u}};
+            for(size_t i=0;i<extra_count;i++)windows[4u+i]=additional[i];
+            if(!kui_vmu_native_patch_no_interiors(image,bytes,load,windows,4u+extra_count))return false;
+            *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
+                .family=KUI_VMU_NATIVE_EXIT_V8J,.load=load,.image_bytes=(uint32_t)bytes,.count=4u,
+                .entries={windows[0].begin,windows[1].begin,windows[2].begin,windows[3].begin},
+                .bios_vector_literal=load+(uint32_t)pair+0x1cu,.cleanup=cleanup};
+            return true;
+        }
+#endif
         /* A corrupted bootstrap literal/thunk must not erase evidence of a
          * loader and downgrade the image to the pair-only capability. */
         size_t firmware_entry=SIZE_MAX;

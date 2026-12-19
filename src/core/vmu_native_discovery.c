@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#include "kui/native_v8j.h"
+#include "kui/vmu_native_patch.h"
+#endif
 #include "kui/vmu_native_discovery.h"
 #include "kui/hash.h"
 #include "kui/native_scan_index.h"
@@ -169,6 +173,30 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
     *lo=begin;*hi=end;
     return mask==(1u<<POINTERS)-1u && dec==1u && inc==1u;
 }
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+/* One program's second P2 form has an apparent BSR to startup+0x80.
+ * The instruction is the low half of JSR's literal after RTS/NOP, in
+ * an island proved in the GUI. The stage already has the verified prefix
+ * digest. Fresh discovery has no driver digest yet. */
+static bool v8j_startup_literal(const uint8_t *p,size_t n,uint32_t base,size_t at,
+    const struct kui_vmu_native_discovery *driver) {
+    if(n!=V8J_PROGRAM_BYTES || base!=0x8c010000u || at!=0x4b564u ||
+       u16(p+0x4b54cu)!=0xd305u || u16(p+0x4b54eu)!=0x430bu ||
+       u16(p+0x4b550u)!=9u || u16(p+0x4b55eu)!=0x000bu ||
+       u16(p+0x4b560u)!=9u || u16(p+0x4b562u)!=0u ||
+       u32(p+0x4b564u)!=0x8c05b11cu) return false;
+    if(driver->image_bytes==n) return kui_native_v8j_owner(driver->image_sha256);
+#if KUI_VMU_NATIVE_PATCH_ISLANDS
+    if(!kui_vmu_native_patch_island_data(p,n,base,(uint32_t)at))return false;
+#endif
+    uint8_t digest[32];
+    hash(p,n,digest);
+    return kui_native_v8j_owner(digest);
+}
+#define V8J_DRIVER(arg) ,arg
+#else
+#define V8J_DRIVER(arg)
+#endif
 /* No bypass of the lock normalization on the way to the borrowed heap call.
  * The deferred layout also proves through the later Maple call. Both heads
  * have no internal branches or literal pools. Only syntactic branches from
@@ -178,7 +206,8 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
 /* With the second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2)
  * the head's length is the caller's: 86 or 130 bytes for the first form,
  * 0x96 for the second, which passes deferred false (no frame-pool data). */
-static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred,uint32_t bytes) {
+static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred,uint32_t bytes
+    V8J_DRIVER(const struct kui_vmu_native_discovery *driver)) {
     uint32_t first=physical(base)+(uint32_t)head,last=first+bytes;
 #else
 static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred) {
@@ -200,6 +229,10 @@ static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size
         } else if((op&0xff00u)==0xc700u) {
             target=((physical(base)+(uint32_t)at+4u)&~3u)+4u*(op&255u);transport=true;
         }
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        if(transport && head==0x4b720u && bytes==0x96u && !deferred &&
+           target==first+0x80u && v8j_startup_literal(p,n,base,at,driver)) transport=false;
+#endif
         if(transport && target>first && target<last) {
             if(!deferred || (op&0xff00u)==0xc700u) return false;
             if(!(at>=pool_begin && at<pool_end) &&
@@ -268,7 +301,7 @@ static bool startup_p2_at(const uint8_t *p,size_t n,uint32_t base,size_t s,
        !pc_literal(p,n,base,tail_base+104u,5u,&rx) || !ram(rx) ||
        !pc_literal(p,n,base,tail_base+106u,6u,&tx) || !ram(tx)) return false;
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
-    return startup_head_no_entries(p,n,base,s,deferred,deferred?130u:86u);
+    return startup_head_no_entries(p,n,base,s,deferred,deferred?130u:86u V8J_DRIVER(driver));
 #else
     return startup_head_no_entries(p,n,base,s,deferred);
 #endif
@@ -332,7 +365,7 @@ static bool startup_p2_form2_at(const uint8_t *p,size_t n,uint32_t base,size_t s
                    kind==FORM2_END?!index_of(value,base,n,4u,&end) || !ram(u32(p+end)):
                    kind==FORM2_CODE?!source_code(value,base,n):!ram(value))) return false;
     }
-    return startup_head_no_entries(p,n,base,s,false,0x96u);
+    return startup_head_no_entries(p,n,base,s,false,0x96u V8J_DRIVER(driver));
 }
 #endif
 static const uint16_t startup_p2_prologue[]={

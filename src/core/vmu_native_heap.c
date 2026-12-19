@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#include "kui/native_v8j.h"
+#endif
 #include "kui/vmu_native_heap.h"
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
@@ -1468,6 +1471,12 @@ static const struct start_row start_rows[]={
     /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4): K-UI's
      * record builder only. The two Star Wars Demolition rows are syMalloc
      * 2.01's (family 5). */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+    /* Vigilante 8: Second Battle (Japan). Same closed-form DIRECT32
+     * startup as US and PAL, with its own P2 and restart evidence. */
+    {V8J_PROGRAM_BYTES,V8J_DIGEST,
+     UINT32_C(0x8c05b788),UINT32_C(0x8c05b78a),UINT32_C(0x8c354400),UINT32_C(0x00ca7c00),3556324u},
+#endif
     /* Vigilante 8: Second Offense (PAL, T13002D) */
     {3400128u,{0x68,0x80,0x6c,0x19,0x08,0x4e,0x33,0xa9,0x22,0x83,0x59,0x45,0x4d,0xbc,0x23,0x02,
                0xbc,0x3e,0x08,0x14,0x5b,0x98,0xc4,0x32,0x4d,0x29,0x93,0x52,0x39,0x49,0x8a,0x73},

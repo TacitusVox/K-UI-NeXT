@@ -512,6 +512,14 @@ GUI_EARLY_P2_FORM2_OBJECTS := build/dc/src/core/vmu_native_discovery.o \
 $(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1
 $(GUI_EARLY_P2_FORM2_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
+# Japanese Second Battle, family 25. Reader and GUI both opt in.
+GUI_V8J ?= 1
+ifeq ($(GUI_V8J),1)
+GUI_V8J_OBJECTS := $(GUI_EARLY_P2_FORM2_OBJECTS) $(GUI_EXIT_RULE_OBJECTS)
+$(sort $(GUI_V8J_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_V8J=1
+build/dc/src/core/vmu_native_discovery.o: CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_V8J_ALLOWED=1
+endif
 # Group E round 1b. Share the form-2 object set, with separate withdrawal.
 GUI_EARLY_P2_FORM3 ?= 1
 ifeq ($(GUI_EARLY_P2_FORM3),1)

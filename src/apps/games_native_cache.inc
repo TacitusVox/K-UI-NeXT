@@ -887,6 +887,11 @@ admit:
         (!dual || !rows_allowed || !heap_v201 || !proof ||
          layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D10 || native_cache_cart_route)) ||
 #endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && KUI_NATIVE_EXIT_RULES
+       /* The exact record is valid only on the proved zero-tail path. */
+       (work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J &&
+        (!zero_tail || !tail_row || !rows_allowed || !proof || map->boot_bytes!=3556324u)) ||
+#endif
        !kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
         if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
             work->resolution.exits.family))

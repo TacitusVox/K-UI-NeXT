@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#include "kui/native_v8j.h"
+#endif
 #include "kui/vmu_native_resolution_cache.h"
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
@@ -352,6 +355,19 @@ static bool burrrn_record(const struct kui_vmu_native_resolution *r,const uint8_
     return r->exits.family!=KUI_VMU_NATIVE_EXIT_BURRRN;
 }
 #endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+/* Family 25 authorizes two specific post-init entries. Tie every role in
+ * both directions to the reviewed LE record, including on repeat launches.
+ * A fresh wire checksum alone cannot substitute a different restart head. */
+static bool v8j_bound(const struct kui_vmu_native_resolution *r,const uint8_t digest[32]) {
+    static const uint8_t record[32]={
+        0xcc,0x76,0x42,0xc2,0x3d,0xd0,0x97,0x6a,0x6f,0x38,0xe8,0x83,0x88,0x3a,0x28,0x16,
+        0xda,0x18,0x72,0x89,0xfa,0x51,0x8c,0x63,0x93,0x95,0x46,0x04,0xf4,0x6d,0x47,0x4d};
+    if(r->exits.family!=KUI_VMU_NATIVE_EXIT_V8J && !kui_native_v8j_owner(r->driver.image_sha256))
+        return true;
+    return !memcmp(digest,record,32u);
+}
+#endif
 static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r,uint8_t digest[32]) {
     if(n!=KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES || !object(wire,n)) return false;
     const uint8_t *p=wire;
@@ -389,6 +405,9 @@ static bool decode(const void *wire,size_t n,struct kui_vmu_native_resolution *r
 #if KUI_NATIVE_BURRRN
     if(!burrrn_record(r,digest)) return false;
 #endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+    if(!v8j_bound(r,digest)) return false;
+#endif
     return true;
 }
 bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resolution *r,void *wire,size_t n) {
@@ -414,6 +433,9 @@ bool kui_vmu_native_resolution_cache_encode(const struct kui_vmu_native_resoluti
 #endif
 #if KUI_NATIVE_BURRRN
     if(!burrrn_record(r,result+CACHE_DIGEST_OFFSET)) return false;
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+    if(!v8j_bound(r,result+CACHE_DIGEST_OFFSET)) return false;
 #endif
     memcpy(wire,result,sizeof(result));return true;
 }
