@@ -4,6 +4,21 @@
 
 These independent experiments start from the Re-Volt fixes. The application files in the root checkout retain the main baseline at `187cea66d55a`. The experimental code lives in the [bundle](docs/evidence/cdda-c-l/Source/KUI-CDDA.bundle) and [patches](docs/evidence/cdda-c-l/Source/Patches). For later A/B work see [Revision 3](https://github.com/TacitusVox/K-UI-NeXT/tree/codex/cdda-ab-r3).
 
+## Porting references
+
+Both ZIPs are the original copies supplied to the porting team. The owner authorized public release of the 4B Git bundle and the earlier console survey. Older privacy labels and build instructions inside the archives describe the original delivery.
+
+- [KUI-CDDA-4B-Crosscheck.zip](docs/evidence/cdda-c-l/supplements/KUI-CDDA-4B-Crosscheck.zip) contains the incremental `Desktop/Source-4B.bundle`, its 25 refs, reader comparisons and a read-only diff helper. Start with `START-HERE.md`. The bundle needs parent `58a04960e5a9cbd572cd660c7f8ce1cb54d1a6c0`. All 13 packaged SCI readers (A–L and Re-Volt control Z) matched their originals byte for byte. The 4B A/B copies predate R3.
+- [KUI-CDDA-Earlier-Evidence.zip](docs/evidence/cdda-c-l/supplements/KUI-CDDA-Earlier-Evidence.zip) contains the 14-slot `Console/STREAM.TXT`, a decoded slot table, the 4 Wheel Thunder study, the Cleopatra Fortune controller study and selected earlier host evidence. Slots 000–004 repeat the E1b report above. Slots 005–013 cover Toy Commander and the original A reader. No C–L console runs appear in this survey.
+
+Use 4B for comparison only. E and Z share a 4B menu, so their menu diff is empty. The PAL Hydro Thunder reader changes are in [E.patch](docs/evidence/cdda-c-l/Source/Patches/E.patch) at `247d7006651a`. For the remaining comparisons, check the J/K extension at payload `0xF0` (bits 0 and 1), E/K's separate PAL and US sound paths, and L's bit 11 exclusion from exit family 23.
+
+The [supplement checksums](docs/evidence/cdda-c-l/supplements/SHA256SUMS) cover both ZIPs. They are independent of the original 21-part handoff and its restore script.
+
+```sh
+(cd docs/evidence/cdda-c-l/supplements && sha256sum -c SHA256SUMS)
+```
+
 ## Start a review
 
 Read [the integration notes](docs/evidence/cdda-c-l/Source/INTEGRATION.md) for interactions between selector values, capability bits, cache versions and memory reservations. Compare each letter independently with the current code. Applying these patches in sequence can combine incompatible experiments. Start from `e47ba8ed1130854d9b1601b625633ac99f5952c0` for each source comparison. The bundle itself requires the earlier base `7df019a8c8ab3b31cc1cd935f1a70007adfa0209`.
