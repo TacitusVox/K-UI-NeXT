@@ -59,3 +59,28 @@ own file, and the host checks cover every other program's route,
 record and reader bytes. The README has a card check (file sizes and
 the report file's ID) and asks for `launch-timing.txt` first, the
 refusal text of any refusal, and `STREAM.TXT` (ID `D61409D9…`).
+
+## Console result, 19 December 2026 [console]
+
+Files: [console-2026-12-19/](evidence/cdda-combined-19dec/console-2026-12-19/).
+Every launch names K-UI `3b9385f0698b`. The report file is this
+round's (ID `D61409D9…`).
+
+| Run | Reader (launch-timing.txt) | Report | Owner's result |
+|---|---|---|---|
+| Viva Rock Vegas (PAL), CD music On | `retail-native-cdda-v.kui`, `eefb4ae97ab7` | launch record only | Boots. Dies after choosing a race type from the main menu. |
+| Viva Rock Vegas (PAL), CD music Off, Background New | `retail-native-standalone.kui`, `5032d31d211d` | none | Dies later: after choosing a vehicle, which follows the race type. |
+| Redline Racer (J) | `retail-native-cdda-l.kui`, `c40c5bbee67a` | saved | Ran with music. "Zero lag." |
+| Jet Coaster Dream (J) | `retail-native-cdda.kui`, `78b9fec622e6` | saved | Ran okay. |
+| MagForce Racing (US) | `retail-native-cdda.kui`, `78b9fec622e6` | saved | Ran okay. |
+
+- The 17 copies were not run. The owner keeps them for later.
+- Viva's second launch used Background New, not the README's
+  Background Off. So both Background readers fail, at different
+  points, and whether Viva runs with Background Off is not measured.
+  How it "dies" (reset, freeze or page) is not recorded.
+- The image on the card is named a prototype, "(Proto)
+  (2001-09-19)". K-UI's pin (product, version, size, CRC-32 and
+  SHA-256) passed, so it is the corpus program.
+- The card's standalone reader is `5032d31d211d`, not `116aa23527c4`
+  as the B1 map round's record assumed.

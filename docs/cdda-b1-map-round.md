@@ -102,3 +102,10 @@ The study's placement rule, section 6.5: decode each RAM row with
 `8CE00000`–`8CF00000` and ending at or below `8CFE0000`. Four or more
 pages: a B1 row with a guard page. Three: the owner decides. Two: later,
 if at all. Fewer or no page: no home; CD music Off stays.
+
+## Correction, 19 December 2026 [console]
+
+The combined round's `launch-timing.txt` shows the card's standalone
+reader is `5032d31d211d`, not `116aa23527c4`. The owner should restore
+their own backup after the map round, not the ZIP's `CONTROL` copy,
+and the README's "74,476 bytes" backup size does not apply.
