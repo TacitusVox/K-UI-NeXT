@@ -469,6 +469,22 @@ static bool crt_prologue(const uint8_t *p,size_t bytes,size_t at) {
  * spec"): `relaxed` drops the stack's two placement conditions (32-aligned,
  * 32 bytes below the range's end); the stack stays direct and 4-aligned and
  * the range keeps all of its conditions. */
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* E2: the clear begins inside the image and every byte from there to the end is zero. */
+static bool crt_zero_bss(const uint8_t *p,size_t bytes,uint32_t load,uint32_t begin) {
+    if(physical(begin)<=physical(load) || physical(begin)>=physical(load)+(uint32_t)bytes) return false;
+    for(size_t i=physical(begin)-physical(load);i<bytes;i++) if(p[i]) return false;
+    return true;
+}
+bool kui_vmu_native_exit_crt_zero_bss(const void *image,size_t bytes,const struct kui_vmu_native_exit *e) {
+    if(!image || !e || (e->family!=KUI_VMU_NATIVE_EXIT_PAIR_RESTART && e->family!=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART))
+        return false;
+    uint32_t entry=e->entries[e->family==KUI_VMU_NATIVE_EXIT_PAIR_RESTART?2u:3u];
+    if(physical(entry)<physical(e->load) || physical(entry)-physical(e->load)>bytes || bytes-(physical(entry)-physical(e->load))<0x48u)
+        return false;
+    return physical(u32((const uint8_t *)image+(physical(entry)-physical(e->load))+0x44u))!=physical(e->load)+(uint32_t)bytes;
+}
+#endif
 static bool crt_bootstrap(const uint8_t *p,size_t bytes,uint32_t load,size_t at
     EXIT_RULES_PARAM(bool relaxed)) {
     static const struct witness w[]={
@@ -487,7 +503,11 @@ static bool crt_bootstrap(const uint8_t *p,size_t bytes,uint32_t load,size_t at
        !literal(p,bytes,load,at+12u,4u,&slot,&begin) || slot!=load+(uint32_t)at+0x44u ||
        !direct(begin) || !direct(end) || !direct(stack) || (stack&EXIT_RULES_PICK((relaxed?3u:31u),31u)) ||
        (begin&UINT32_C(0xe0000000))!=(end&UINT32_C(0xe0000000)) ||
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+       (physical(begin)!=physical(load)+(uint32_t)bytes && !(relaxed && crt_zero_bss(p,bytes,load,begin))) ||
+#else
        physical(begin)!=physical(load)+(uint32_t)bytes ||
+#endif
        physical(end)<=physical(begin)+32u ||
        EXIT_RULES_PICK((!relaxed && physical(stack)!=physical(end)-32u),physical(stack)!=physical(end)-32u) ||
        !code_at(p,bytes,load,at+30u,0u,at+0x3cu,&initialize) ||

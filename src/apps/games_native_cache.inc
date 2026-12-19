@@ -1289,6 +1289,9 @@ admit:
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
            layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
 #endif
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+           !kui_vmu_native_exit_crt_zero_bss(boot,program_bytes,&work->resolution.exits) &&
+#endif
 #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
            /* These three rows use the existing whole-image row key. */
            !(controller && ((start_row && work->resolution.layout.version!=KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) ||

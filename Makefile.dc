@@ -348,12 +348,22 @@ $(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ISLAND_PAIR=1
 else ifneq ($(GUI_ISLAND_PAIR),0)
 $(error GUI_ISLAND_PAIR is 0 or 1)
 endif
+# Looney Tunes round A (docs/cdda-looney-tunes-round-a-spec.md 2.3): exit
+# widening E2, rule h's restart routine may clear from inside the image when
+# every byte from there to the end is zero. K-UI's rules pass only; such a
+# record is never stored. Never in a reader's recipe; withdrawn by 0.
+GUI_CRT_ZERO_BSS ?= 1
+ifeq ($(GUI_CRT_ZERO_BSS),1)
+$(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_CRT_ZERO_BSS=1
+else ifneq ($(GUI_CRT_ZERO_BSS),0)
+$(error GUI_CRT_ZERO_BSS is 0 or 1)
+endif
 $(GUI_EXIT_RULE_OBJECTS) build/dc/src/core/vmu_native_program.o: build/dc/island-pair.config
 .PHONY: force-island-pair-config
 force-island-pair-config:
 build/dc/island-pair.config: force-island-pair-config
 	@mkdir -p $(@D)
-	@printf 'pair=%s\nviva=%s\ndirect=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_DIRECT_TAIL)' > $@.new
+	@printf 'pair=%s\nviva=%s\ndirect=%s\nzerobss=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1

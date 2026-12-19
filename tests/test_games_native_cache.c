@@ -1761,8 +1761,25 @@ static enum native_cache_result rule_launch(const uint8_t *boot,size_t bytes,uin
     CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
     return result;
 }
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* Exit widening E2 (docs/cdda-looney-tunes-round-a-spec.md 2.3): a family
+ * 19 or 20 record whose restart routine's begin literal (+ 0x44; the routine
+ * at entries[2], or entries[3] for family 20) is not the image's end. The
+ * authored image puts that literal at the end, as Kao's, or inside. */
+static void crt_begin(uint8_t *boot,size_t bytes,uint32_t family,uint32_t begin) {
+    const size_t at=(family==KUI_VMU_NATIVE_EXIT_PAIR_RESTART?0x300u:0x380u)+0x44u;CHECK(at+4u<=bytes);
+    for(unsigned i=0;i<4u;i++)boot[at+i]=(uint8_t)(begin>>(8u*i));
+}
+#endif
 static void exit_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+    /* With E2, families 19 and 20 are authored in Kao's form (the clear
+     * begins at the image's end), so their records are stored as today;
+     * E2's own form is crt_zero_bss_tests'. */
+    crt_begin(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,load+(uint32_t)sizeof(boot));
+    crt_begin(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART,load+(uint32_t)sizeof(boot));
+#endif
     const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
     char line[80],refused[80];
     /* Rule 21 (bit 9) with the pd 1.07 forms (docs/cdda-early-sdk-pd107-spec.md 3.5). */
@@ -2882,6 +2899,46 @@ static void allocator_tests(void) {
         "the proof's switch and bits, no record stored for a rule's layout");
 }
 #endif
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* E2 in K-UI's launch check: a family 19 or 20 record whose clear begins
+ * inside the image is admitted and never stored, so each launch builds it
+ * again; one whose clear begins at the image's end (Kao's form) is stored
+ * and read back as today. */
+static void crt_zero_bss_tests(void) {
+    uint8_t boot[1024];
+    const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
+    test_kui_exit_rule_bits=all;
+    for(uint32_t family=KUI_VMU_NATIVE_EXIT_PAIR_RESTART;family<=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART;family++) {
+        char line[80];snprintf(line,sizeof(line),"Native reader: exit rule family %u",(unsigned)family);
+        for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*19u+3u);
+        /* Kao's form: stored, then read back. */
+        crt_begin(boot,sizeof(boot),family,load+(uint32_t)sizeof(boot));
+        for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+        CHECK(io.rule_builds==1u && logged(line) && stored_count()==1u);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+        CHECK(!io.rule_builds && io.replays==1u && logged(line));
+        /* E2's form, in each alias of the begin: READY with the line, nothing
+         * stored, built again on the next launch. */
+        for(unsigned a=0;a<3u;a++) {
+            static const uint32_t areas[]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
+            crt_begin(boot,sizeof(boot),family,((load+0x3f0u)&UINT32_C(0x1fffffff))|areas[a]);
+            for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+            rule_module(boot,sizeof(boot),true,all);
+            for(unsigned launch=0;launch<2u;launch++) {
+                CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+                CHECK(io.rule_builds==1u && !io.replays && logged(line) && !stored_count());
+            }
+        }
+    }
+    for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+    test_kui_exit_rule_bits=0u;
+    puts("PASS exit widening E2 in the launch check: a family 19 or 20 record whose clear begins inside the image "
+        "is admitted and never stored (built again on each launch); Kao's form, begin at the image's end, stored "
+        "and read back as today");
+}
+#endif
 #if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
     defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
 /* Layout rule D13 in K-UI's launch check (docs/cdda-looney-tunes-round-a-spec.md
@@ -3489,6 +3546,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
     defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
     hook_entry_root_tests();
+#endif
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+    crt_zero_bss_tests();
 #endif
 #if NATIVE_REPEAT_EARLY_SDK
     controller_tests();
