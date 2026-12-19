@@ -276,3 +276,12 @@ They were read in place and not copied. The ZIP's `1ST_READ.BIN`, `IP.BIN`,
   `SPACERACE.BIN` is the game program the launcher starts is withdrawn.
 - The Looney Tunes layout and exit study needs `FMV.BIN` to see how it
   passes control to `SPACERACE.BIN`. It was not in the files sent.
+
+**Added the same day.** The owner sent `FMV.BIN` (497,980 bytes, SHA-256
+`9ce29059e1e1a1e94d6c7757e2319ee19fd8bc16d22182f32d6643a11efd9775`), read
+in place and not copied. Its strings name `Infogrames.sfd`, the messages
+"SpaceRace FMV: Infogrames logo" and "SpaceRace FMV: Finished", then
+`\SpaceRace.bin` and `\ginxfer.bin` [count: its strings]. So `FMV.BIN` plays
+the Infogrames movie and then hands over to `SPACERACE.BIN` through
+`GINXFER.BIN` [inference; its code is not yet read]. All the files the
+layout and exit study needs are now in hand.
