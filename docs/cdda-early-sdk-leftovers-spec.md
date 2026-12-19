@@ -580,3 +580,24 @@ on MANATEE 1998.08.31, which no heard game uses.
   with the owner's go-ahead.
 - **A study of 2.2** (owner decision 2): Opus at max, as a mechanism with
   no precedent. Ultracode off.
+
+## Correction after the independent read (19 December 2026)
+
+- **Section 2.1's premise is wrong** [count]. The game reaches the
+  start-up selector at 8C0104A4 three ways, not one. Two `bra 8C0104A4`
+  back-edges (at 8C01058C and 8C01065C) enter it with R13 = R12 = 1
+  (`mov #1,r12` at 8C0105CA, `mov r12,r13` at 8C01057C and in the delay
+  slot at 8C010658). The selector then calls copy B, which runs the
+  initializer and the pd 1.09 API call again.
+- **What starts those paths** [inference]: the first looks like the soft
+  reset (button mask 0x0606, then Start). The second runs when bit 4 of
+  a game flag is set, with no button press. Both call the shutdown
+  routine 8C0A953E first, so they are start-up restarts.
+- **Effect:** with the twin row, the game would stop on the 0x100 page
+  at such a restart. K-UI already refuses second starts before launch.
+- **Decision (owner, 19 December):** pull Shutokou out of the round.
+  `f38348df` reverts `2f90c2cf`; the code from `b4100b68` stays in,
+  switched off. K-UI refuses Shutokou again.
+- **A later fix** would treat it as a restart program: a reader that
+  publishes the restart bits and copes with the second pd 1.09 API
+  call. That needs its own spec.
