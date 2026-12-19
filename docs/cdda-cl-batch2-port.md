@@ -75,8 +75,8 @@ runs are 1-5 and the control Re-Volt (US), CD music On. Bring back
 
 K-UI `0bc8f83d42a4` ran ([evidence](evidence/cdda-cl-batch2-port/console-2026-12-19b/README.md)).
 - Kit C, Lake Masters Pro (J): runs.
-- Kit J, Airforce Delta (J, US): run. Deadly Skies (EU): runs, with a
-  screen problem the owner has not yet described.
+- Kit J, Airforce Delta (J, US): run. Deadly Skies (EU): runs; the picture sits a third low, the
+  known 50 Hz picture on the owner's TV ([pal-50hz-on-tv.md](pal-50hz-on-tv.md)), not a reader fault [inference].
 - Kit L, Redline Racer (J): stops at kit L's allocator probe (phase 0A,
   detail 0D; probe refused, detail 0A). Not yet diagnosed.
 - Control Re-Volt (US): runs.

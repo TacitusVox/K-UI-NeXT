@@ -11,7 +11,7 @@ RAM patches Off, Virtual VMU Off.
 | 000 | Lake Masters Pro (J) T42401M | C `03257f9f6577` | saved | ran okay |
 | 001 | Airforce Delta (J) T9502M | J `f9f17ea86b5e` | saved | ran okay |
 | 002 | Airforce Delta (US) T9501N | J `f9f17ea86b5e` | saved | ran okay |
-| 003 | Deadly Skies (EU) T9501N-50 | J `f9f17ea86b5e` | saved | ran okay, apart from "that issue with the screen" (not yet described) |
+| 003 | Deadly Skies (EU) T9501N-50 | J `f9f17ea86b5e` | saved | ran okay; "the PAL issue - screen is shifted a third down" (the 50 Hz picture on the owner's TV) |
 | 004 | Redline Racer (J) T15002M | L `273f0f6037af` | launch record only | blue stop page |
 | 005 | Re-Volt (US) T-8109N, the control | standard `78b9fec622e6` | saved | ran okay |
 
