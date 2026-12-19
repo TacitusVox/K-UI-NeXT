@@ -255,3 +255,24 @@ Not run, because nothing is built [design]:
 | Looney Tunes layout and exit study | high | off |
 | Rogue Spear in B1 | with B1's study (max, with the owner's go-ahead) | off |
 | A refusal row, if wanted | high for the build | off |
+
+## Correction, 19 December 2026: Looney Tunes starts FMV.BIN first
+
+The owner sent Looney Tunes Space Race (Europe)'s `GINSU.INI` (241 bytes,
+SHA-256 `0b3c1a8ce13965876764b8c8630307e50780aea8a99d71f06784e95f8c2c6644`)
+and `GINXFER.BIN` (8,436 bytes, SHA-256
+`fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3`).
+They were read in place and not copied. The ZIP's `1ST_READ.BIN`, `IP.BIN`,
+`AUDIO64.DRV` and `MIDIDA.DRV` match the first ZIP byte for byte.
+
+- **Its one entry, `SPACERACE`, runs `\FMV.BIN` from the root**, not
+  `SPACERACE.BIN` [count]. It is both the first and the default program.
+  The hand-over program is `\GINXFER.BIN`.
+- `FMV.BIN` is 497,980 bytes in the file list. `INFOGRAMES.SFD`
+  (6,490,112 bytes) is beside it [count]. `SPACERACE.BIN` names neither
+  `FMV.BIN` nor `GINSU` [count: its strings].
+- So the launcher most likely starts a movie program that later loads
+  `SPACERACE.BIN` [inference]. Section 1's statement that
+  `SPACERACE.BIN` is the game program the launcher starts is withdrawn.
+- The Looney Tunes layout and exit study needs `FMV.BIN` to see how it
+  passes control to `SPACERACE.BIN`. It was not in the files sent.
