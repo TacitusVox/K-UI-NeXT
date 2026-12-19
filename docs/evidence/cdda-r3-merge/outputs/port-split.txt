@@ -1,0 +1,6 @@
+== merged
+PASS port-split list linked: 9 profiles, 33 edits, both line texts, main order 954<1028<1110<1158<1203<1214<1266 (list 1220), handoff 5 applies (port split: boot CRC, size, address 8C010000 in _kui_game_vga_apply_profile.constprop.0.isra.0), stage end 8CED9088
+== std
+PASS port-split list linked: 7 profiles, 30 edits, both line texts, main order 930<1003<1092<1263<1315<1326<1378 (list 1332), handoff 5 applies (port split: boot CRC, size, address 8C010000 in _kui_game_vga_apply_profile.constprop.0.isra.0), stage end 8CED8848
+== exp
+PASS port-split list linked: 8 profiles, 31 edits, both line texts, main order 930<1003<1090<1257<1307<1318<1368 (list 1324), handoff 5 applies (port split: boot CRC, size, address 8C010000 in _kui_game_vga_apply_profile.constprop.0.isra.0), stage end 8CED8B68
