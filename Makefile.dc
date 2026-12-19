@@ -437,6 +437,14 @@ $(GUI_EARLY_SDK_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1
 $(GUI_EARLY_SDK_OBJECTS): Makefile.dc
 build/dc/src/core/vmu_native_discovery_pd109.o: CPPFLAGS += -DKUI_GUI_DIGEST_REUSE=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_SDK_ALLOWED=1
+# Twin start-up rows (docs/cdda-early-sdk-leftovers-spec.md 3): K-UI's
+# record builder, repeat key and launch check only. Never in a reader's
+# recipe.
+GUI_TWIN_START_OBJECTS := build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/vmu_native_layout.o build/dc/src/core/vmu_native_resolution_cache.o \
+    build/dc/src/apps/games_retail.o
+$(GUI_TWIN_START_OBJECTS): CPPFLAGS += -DKUI_NATIVE_TWIN_START=1
+$(GUI_TWIN_START_OBJECTS): Makefile.dc
 # pd 1.07 (docs/cdda-early-sdk-pd107-spec.md 3.6): every object of K-UI
 # knows the family-5, heap family-7 and exit family-21 record forms. Their
 # discovery (driver, layout, syMalloc 1.01) is K-UI's record builder alone,
