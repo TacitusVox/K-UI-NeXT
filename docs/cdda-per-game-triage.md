@@ -146,6 +146,13 @@ music work [record: roadmap, Phase 4].
 
 ### A1: direct-start rows (2)
 
+> **Update, 19 December:** both are out. With the owner's files, K-UI
+> refuses both game programs ("SDK not recognized") on every reader.
+> The triage's READY was the launchers' answer. Rogue Spear has no
+> allocator K-UI knows; Looney Tunes needs a layout and an exit rule.
+> See [the A1 spec](cdda-a1-direct-start-spec.md). Batch 1 is now Jet
+> Coaster Dream (J), MagForce Racing (US) and Yamazaki.
+
 - **The fix:** a row in K-UI's direct-start table
   (`include/kui/native_direct_start.h`, `games_retail.c`): K-UI starts the
   game program in place of the launcher [code].
