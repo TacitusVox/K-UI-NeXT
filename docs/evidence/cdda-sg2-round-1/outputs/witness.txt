@@ -1,0 +1,2 @@
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+exit 0
