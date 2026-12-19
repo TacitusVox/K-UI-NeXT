@@ -1,0 +1,12 @@
+Readers: std/exp/cart from cl-batch2-rebased b83e285f; trial readers from their own kit commits by the kit recipe (host only)
+std    380096 bytes  payload CRC32 cba66e0a  word FFA407FF  SHA-256 3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4  expected MATCH
+exp    378784 bytes  payload CRC32 87521bd2  word FFA803FF  SHA-256 4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36  expected MATCH
+cart   367660 bytes  payload CRC32 248e4a31  word E00001FF  SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5  expected MATCH
+D      377960 bytes  payload CRC32 6729e20c  word FFA003FF  SHA-256 41932b1edba70d3e3d6fafa00d444b2ba046f054bc49e0064b5333642ad5b12e  expected MATCH
+F      379892 bytes  payload CRC32 e87b4ddf  word FFA203FF  SHA-256 d77d97b3f4f44a52ef88af2092b9d74fa972f39ec2b04d92087a16ad27e187bc  expected MATCH
+G      378736 bytes  payload CRC32 ac340624  word FFA093FF  SHA-256 9214cc5007058238776d2036c49d97ed83fbccb6792dba054197d63a54b0e1b3  expected MATCH
+H      378552 bytes  payload CRC32 6485dba2  word FFA023FF  SHA-256 9984385cbe223a88304b507b4c986ab8ab1294d89878929530f516fad7a48637  expected MATCH
+I      378956 bytes  payload CRC32 85293ad3  word FFA103FF  SHA-256 02421a43a7bef085c5d16e76a35c457ef7ea03b12854227b84adfe5e0d72ffde  expected MATCH
+C      379220 bytes  payload CRC32 f5f03156  word FFA043FF  SHA-256 1eb44b166f6caf331f466e5e6523482b06887361399a94db26434ccc8ce6156f  expected MATCH
+J      380408 bytes  payload CRC32 8f2f8357  word FFA003FF KUIXRL02 00000001  SHA-256 54f8a8c70fc23b573a3ffe0a5eb7ae95e5cbb70125eb5b3d3e49545941d232b6  expected MATCH
+L      377996 bytes  payload CRC32 d8e7b67e  word FFA00BFF  SHA-256 6eb27c49f8ed149301fb6b8489e151d08757486756dd7c8d63b1277816bbe153  expected MATCH
