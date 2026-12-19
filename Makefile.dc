@@ -299,6 +299,22 @@ include $(KOS_BASE)/Makefile.rules
 
 CPPFLAGS += -Iinclude -Isrc/dreamcast -Isrc/loader -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include -DKUI_BUILD_ID='"$(BUILD_ID)"'
 CPPFLAGS += -DKUI_RETAIL_EXTENDED_MAP=1
+# Version 2 of KUINMP01 is consumed only in launch preparation. Leave the
+# allocation and limits of every module without that record alone.
+GUI_LONG_MAP ?= 1
+GUI_LONG_MAP_OBJECTS := build/dc/src/core/retail_image.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_LONG_MAP),1)
+$(GUI_LONG_MAP_OBJECTS): CPPFLAGS += -DKUI_GUI_LONG_MAP=1
+else ifneq ($(GUI_LONG_MAP),0)
+$(error GUI_LONG_MAP is 0 or 1)
+endif
+$(GUI_LONG_MAP_OBJECTS): build/dc/long-map.config
+.PHONY: force-long-map-config
+force-long-map-config:
+build/dc/long-map.config: force-long-map-config
+	@mkdir -p $(@D)
+	@printf '%s\n' 'long-map=$(GUI_LONG_MAP)' > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 CPPFLAGS += -Ithird_party/miniz -Ithird_party/minilzo -DMINIZ_NO_ARCHIVE_APIS \
     -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_MALLOC -DLZO_CFG_NO_UNALIGNED=1
 # Shared freestanding buses also serve the CD bootstrap/runtime. Keep the

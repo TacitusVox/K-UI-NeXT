@@ -340,7 +340,15 @@ static bool zso_path(const char *path) {
 #define LEGACY_MAP_SLOTS 160u
 #define LINK_MAP_WORDS (2u+2u*(LEGACY_MAP_SLOTS+1u))
 #define CDDA_LINK_MAP_MAX_WORDS (2u+2u*8192u)
-static DWORD link_map[LINK_MAP_WORDS]; /* One I/O worker prepares at a time. */
+/* One I/O worker prepares at a time. Give the long map room for one
+ * run more than its limit. Unchanged readers keep their old table limit. */
+#if KUI_GUI_LONG_MAP
+_Static_assert(KUI_RETAIL_MANIFEST_SLOTS>=KUI_NATIVE_LONG_MAP_SLOTS,
+    "The long-map GUI needs the extended launch workspace");
+static DWORD link_map[2u+2u*(KUI_NATIVE_LONG_MAP_SLOTS+1u)];
+#else
+static DWORD link_map[LINK_MAP_WORDS];
+#endif
 enum map_result {MAP_OK,MAP_FULL,MAP_FAILED};
 enum map_reason {MAP_REASON_NONE,MAP_REASON_FILE,MAP_REASON_CANCEL,
     MAP_REASON_LINK_LIMIT,MAP_REASON_MEMORY,MAP_REASON_CHAIN,
@@ -400,6 +408,9 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
     uint32_t total=(uint32_t)total64;
     DWORD *table=link_map,*allocated=NULL;
     uint32_t table_words=LINK_MAP_WORDS;
+#if KUI_GUI_LONG_MAP
+    if(capacity==KUI_NATIVE_LONG_MAP_SLOTS)table_words=sizeof(link_map)/sizeof(link_map[0]);
+#endif
     table[0]=table_words;file.cltbl=table;
     if(result==MAP_OK) {
         FRESULT seek=f_lseek(&file,CREATE_LINKMAP);

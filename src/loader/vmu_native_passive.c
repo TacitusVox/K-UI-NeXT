@@ -136,7 +136,12 @@ __asm__(".global __kui_native_vmu_only_worker\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
 #elif KUI_NATIVE_BACKGROUND_COMPACT
-#if KUI_TOY_CDDA_PAGE
+#if KUI_NATIVE_LONG_MAP
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==KUI_VMU_NATIVE_PASSIVE_SPAN &&
+    KUI_VMU_NATIVE_PASSIVE_SPAN==0x10d00u && KUI_VMU_NATIVE_PASSIVE_STACK_BYTES==0x7c0u &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==0x47000u,
+    "The 224-slot map preserves the full stack and complete E1b lease");
+#elif KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
     "Test 103's compact Background worker and its complete reader lease");

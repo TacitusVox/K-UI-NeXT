@@ -85,6 +85,7 @@ TOY_CDDA_SHARE ?= 0
 # the switch, both low readers among them. No behaviour changes but one
 # start-up check of the new page (docs/cdda-background-test-103.md).
 TOY_CDDA_PAGE ?= 0
+TOY_LONG_MAP ?= 0
 # Test 104 (WHOSE): whose the stream's timer is. Between waits the timer
 # holds what the title left in it, the stream looks before every write, and
 # a timer the title has touched is let go and not taken again in the session
@@ -295,6 +296,11 @@ $(error TOY_WIRE_STAND extends the Test 68 reader: use TOY_WIRE_STREAM=1 and Tes
 endif
 BUILD ?= build/toy-suite-$(TOY_SUITE_MODE)
 include Makefile.vmu-native-toy-playback
+ifeq ($(TOY_LONG_MAP),1)
+# Set this before the legacy reader freezes its flags. The shared
+# read-only stamp tracks the capacity on both setting transitions.
+VMU_RESIDENT_MAP_SLOTS := 224
+endif
 
 # The Toy/CD music suite publishes this Background reader directly or as a
 # numbered copy. Check the actual cold stage before either target is delivered.
@@ -796,6 +802,9 @@ ifeq ($(TOY_WIRE_VMU),1)
 $(error TOY_CDDA_PAGE needs the Toy worker: not with TOY_WIRE_VMU=1)
 endif
 TOY_CDDA_PAGE_FLAGS := -DKUI_TOY_CDDA_PAGE=1
+ifeq ($(TOY_LONG_MAP),1)
+TOY_CDDA_PAGE_FLAGS += -DKUI_NATIVE_LONG_MAP=1
+endif
 # The stage, the worker, the auxiliary (its flags are the worker's) and the
 # legacy low reader.
 FLAGS += $(TOY_CDDA_PAGE_FLAGS)
@@ -813,7 +822,12 @@ RA_AUX_SPAN := 0x8000
 $(BUILD)/native-ra-aux.elf: src/loader/toy_cdda_page_aux.ld
 # The worker: its span, and with it its stack, one page lower.
 NATIVE_LAYOUT := src/loader/toy_cdda_page_worker.ld
+ifeq ($(TOY_LONG_MAP),1)
+NATIVE_SPAN := 0x10d00
+$(BUILD)/native-worker.elf: private LINK += -Wl,--defsym=__kui_native_long_map_layout=1
+else
 NATIVE_SPAN := 0x11000
+endif
 $(BUILD)/native-worker.elf: src/loader/toy_cdda_page_worker.ld src/loader/vmu_native_performance.ld
 else ifneq ($(TOY_CDDA_PAGE),0)
 $(error TOY_CDDA_PAGE must be 0 or 1)
@@ -1659,6 +1673,14 @@ else ifneq ($(TOY_POOL_WATCH),0)
 $(error TOY_POOL_WATCH must be 0 or 1)
 endif
 
+ifeq ($(TOY_LONG_MAP),1)
+ifneq ($(TOY_CDDA_PAGE)$(TOY_EARLY_P2_FORM3)$(TOY_CART_LEASE),110)
+$(error TOY_LONG_MAP requires the complete E1b CD music reader and its full lease)
+endif
+else ifneq ($(TOY_LONG_MAP),0)
+$(error TOY_LONG_MAP is 0 or 1)
+endif
+
 $(BUILD)/toy_return_hardware.o: src/loader/native_return_hardware.S $(BUILD)/readonly-config
 	@mkdir -p $(@D)
 	$(CC) $(NATIVE_FLAGS) -c $< -o $@
@@ -1676,6 +1698,9 @@ ifeq ($(TOY_EXIT_J),1)
 endif
 ifeq ($(TOY_R3_ROWS),1)
 	@printf '%s\n' 'TOY_R3_ROWS=1' >> $@.tmp
+endif
+ifeq ($(TOY_LONG_MAP),1)
+	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
