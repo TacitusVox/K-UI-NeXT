@@ -395,3 +395,9 @@ Reading the result:
   [record].
 - Whether the first session asks for a CD track.
 - Soft reset, saves, repeat launches, Virtual VMU On.
+
+## Owner decision, 19 December 2026
+
+The owner chose to build option P after M's console result, not in M's
+round. P waits until Plasma Sword (U) has run on design M. Nothing for P
+is built yet.
