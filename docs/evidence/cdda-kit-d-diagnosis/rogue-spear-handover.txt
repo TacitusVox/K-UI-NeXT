@@ -1,0 +1,23 @@
+1ST_READ.BIN 169120 bytes crc32 6FD4BAEC sha256 0854775733e5b0e5824c382291d8e34c1abf95c6cda482fc2594d1897ee322cc
+launcher image 8C010000..8C0394A0
+literal 8CFE0000 at 8C0106B4
+literal 8C00F400 at 8C016CAC
+literal 8C010000 at 8C037764
+literal 8CFF0000 at 8C0106BC
+
+== The launcher's pool (initializer call at 8C010280, returns to 8C010284)
+literal 8C010364 = 8C010FF4 (initializer); literal 8C010358 = 8C037798; its word = 8C096140 (image end)
+pool 8C096160..8D000000, 16162464 bytes (start rounded to 32, top 8D000000)
+allocator table literal 8C011134 = 8C0147F4: 8C0110D8 8C0111A4 8C0113EC 8C011278
+lease 8C096180..8C0DD180 (header at 8C096160, the free block's header after it at 8C0DD180)
+kit D inside it: worker 8C096180..8C0A6E80, map 8C0A6E80..8C0A79FC, shared 8C0A7A00, auxiliary 8C0A9180, data 8C0B0180..8C0DD180
+
+== The files the launcher loads
+1ST_READ.BIN lba 548917 bytes 169120 track 98 (data)
+GINSU.INI lba 487417 bytes 358 track 98 (data)
+GINXFER.BIN lba 487418 bytes 8436 track 98 (data)
+RELEASE.BIN lba 487423 bytes 3215524 track 98 (data) staged 8CCC0000..8CFD1800
+RELEASE.BIN copied to 8C010000..8C3210A4
+lease and its headers 8C096160..8C0DD1A0 inside the copy: True
+low residents 8C004000..8C007E80 inside the copy: False
+tracks 98; last data track 98

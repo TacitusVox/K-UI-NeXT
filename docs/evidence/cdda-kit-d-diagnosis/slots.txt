@@ -1,0 +1,18 @@
+== Yamazaki (launch record: TRACKS 99, EXTENTS 107; the report's last play: track 52)
+tracks 99, pieces 107, slots used 206; pieces beyond one a track 8
+track 1 (data): first piece in slots 99..99
+track 3 (data): first piece in slots 101..109
+track 52 (audio): first piece in slots 150..158
+track 61 (audio): first piece in slots 159..167
+track 99 (data): first piece in slots 197..205
+the last track's pieces end at slot 205
+listed files on track 99: 5, 517677552 bytes
+
+== Rogue Spear (launch record: TRACKS 98, EXTENTS 114)
+tracks 98, pieces 114, slots used 212; pieces beyond one a track 16
+track 1 (data): first piece in slots 98..98
+track 3 (data): first piece in slots 100..116
+track 98 (data): first piece in slots 195..211
+the last track's pieces end at slot 211
+listed files on track 3: 1, 131104 bytes
+listed files on track 98: 191, 447305616 bytes
