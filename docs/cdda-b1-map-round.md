@@ -147,7 +147,10 @@ with `tools/decode_native_ram_map.py`:
   very little input lag".
 - **Shutokou Battle demo** (not on the list): the owner says it doesn't
   work. What it showed is not recorded.
-- **What was played** in each session is not recorded.
+- **What was played** [owner, 20 December]: in Shutokou Battle, only the
+  first race (menus passed by pressing A and Start). Fire Pro's and
+  V-Rally's sessions are not recorded. So Shutokou Battle's row covers
+  one race; later tracks and modes may write more of the run.
 
 Still to run: 1324 Tokyo Xtreme Racer (U), 1358 and 1359 TrickStyle,
 1393 V-Rally 2 EE (needed); 1322 Tokyo Highway Challenge and 239
