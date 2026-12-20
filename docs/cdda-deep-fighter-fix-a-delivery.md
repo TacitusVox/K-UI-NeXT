@@ -62,3 +62,33 @@ in two.
 - Anything on a console. What Deep Fighter does after its disc check.
 - The real BIOS's exact extent and cache handling of the header write
   (spec section 2).
+
+## Console, 19 December 2026 (CST)
+
+Run from the combined ZIP
+([cdda-lt-df-combined-delivery.md](cdda-lt-df-combined-delivery.md)).
+The owner ran disc 1 of all four pressings: "Three PAL versions of Deep
+Fighter and one NTSC". Pages transcribed in
+[pages.txt](evidence/cdda-deep-fighter-fix-a-build/console-2026-12-19/pages.txt).
+
+| Photo | Page | FN, CMD | LBA, count, destination |
+|---|---|---|---|
+| 1 | GD STOP | 0 (request), 0x10 PIO read | `5750D`, 8, `AC4B5DA8` |
+| 2 | GD STOP | 0 (request), 0x11 DMA read | `AF0F`, 1, `0C493A40` |
+| 3 | GD STOP | 0 (request), 0x10 PIO read | `5AE68`, 8, `AC4B5DA8` |
+| 4 | GD STOP | 0 (request), 0x10 PIO read | `5750D`, 8, `AC4B5FC8` |
+
+- **The RET page is gone on all four** [console]: every page names the
+  fix A reader `2397BF1951CA`, and none is RET. The disc check passed
+  and the game went on to request reads. Fix A did what it was built
+  for.
+- **A new stop** [console, code]: each stopped when the game asked for
+  a read (function 0). In this reader the GD STOP page carries no
+  reason, so it is either IMAGE READ FAILED (the card read of the image
+  failed) or GD REQUEST REJECTED (the request was not taken). The page
+  does not say which [not established].
+- **Not recorded:** which photo is which pressing, how far each got
+  before the page (intro, menus), and the launch-timing records.
+- Looney Tunes (T1) and the Speed Devils control (C1) were not
+  reported with these pages.
+
