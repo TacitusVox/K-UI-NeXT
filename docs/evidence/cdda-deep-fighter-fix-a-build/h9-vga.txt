@@ -1,0 +1,12 @@
+H9 at 2397bf19: make test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+tools/check_native_test_vga.py on the new module (folder of links: stage_asm.o, stage.elf, stage.bin from the tool's switch-on build; retail-maple-observe.kui -> the new retail-native-standalone.kui)
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc 0
+the same on the installed module (replay build):
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc 0
+
+VGA-named stage symbols, installed replay against the new build (vga_catalog_cmp.py):
+VGA-named stage symbols, /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfa-build/h4/replay against /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfa-build/h4/on: 158 compared, 0 differ in content

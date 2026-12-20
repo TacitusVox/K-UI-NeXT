@@ -1,0 +1,135 @@
+{
+  "baseline": "bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2",
+  "differs_on_vs_off": [
+    "resident-sci.bin",
+    "stage.bin"
+  ],
+  "fix": "b3321ec94e3853a9cfa82e88796a9e1ae99a052d",
+  "image_growth_bytes": 36,
+  "installed": {
+    "path": "resources/distribution/apps/games/retail-native-standalone.kui",
+    "runtime": {
+      "build": "5032d31d211d",
+      "crc32": "c3e5a00e",
+      "format": 1,
+      "memory_bytes": 72784,
+      "payload_bytes": 72784
+    },
+    "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb"
+  },
+  "label": "2397bf1951ca",
+  "moved_symbols": {
+    "__retail_resident_binary_end": [
+      "8c006ff0",
+      "8c007014"
+    ],
+    "__retail_resident_bss_begin": [
+      "8c007000",
+      "8c007020"
+    ],
+    "__retail_resident_bss_end": [
+      "8c007e80",
+      "8c007ea0"
+    ],
+    "_bus": [
+      "8c006fa0",
+      "8c006fc4"
+    ],
+    "_kui_native_sdk_sci_route_exports": [
+      "8c006fd8",
+      "8c006ffc"
+    ],
+    "_kui_retail_async_region_storage": [
+      "8c006fec",
+      "8c007010"
+    ],
+    "_kui_retail_hook_active": [
+      "8c007008",
+      "8c007028"
+    ],
+    "_kui_retail_hook_fault": [
+      "8c007004",
+      "8c007024"
+    ],
+    "_kui_retail_hook_source": [
+      "8c00700c",
+      "8c00702c"
+    ],
+    "_kui_retail_hook_sr": [
+      "8c007000",
+      "8c007020"
+    ],
+    "_kui_retail_original_menu": [
+      "8c007010",
+      "8c007030"
+    ],
+    "_kui_retail_sdk_sci_entry": [
+      "8c006de4",
+      "8c006e08"
+    ],
+    "_manifest": [
+      "8c007784",
+      "8c0077a4"
+    ],
+    "_offsets": [
+      "8c006fbc",
+      "8c006fe0"
+    ],
+    "_row": [
+      "8c007780",
+      "8c0077a0"
+    ],
+    "_standalone_reader_region": [
+      "8c007020",
+      "8c007040"
+    ],
+    "_stop.0": [
+      "8c006ef8",
+      "8c006f1c"
+    ],
+    "_timeline_glyphs": [
+      "8c006f00",
+      "8c006f24"
+    ]
+  },
+  "new": {
+    "bytes": 72884,
+    "runtime": {
+      "build": "2397bf1951ca",
+      "crc32": "26862e0f",
+      "format": 1,
+      "memory_bytes": 72820,
+      "payload_bytes": 72820
+    },
+    "sha256": "194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b"
+  },
+  "revision": "2397bf1951cae3c11b1d1d84d0af5ec7a9c13aa1",
+  "room_off": {
+    "bss_to_stack_bytes": 32,
+    "growth_that_still_links": 48,
+    "layout": {
+      "__retail_hook_stack": "8c008000",
+      "__retail_hook_stack_bottom": "8c007ea0",
+      "__retail_resident_binary_end": "8c006ff0",
+      "__retail_resident_bss_begin": "8c007000",
+      "__retail_resident_bss_end": "8c007e80",
+      "_kui_retail_menu_hook": "8c006da8"
+    }
+  },
+  "room_on": {
+    "bss_to_stack_bytes": 0,
+    "growth_that_still_links": 12,
+    "layout": {
+      "__retail_hook_stack": "8c008000",
+      "__retail_hook_stack_bottom": "8c007ea0",
+      "__retail_resident_binary_end": "8c007014",
+      "__retail_resident_bss_begin": "8c007020",
+      "__retail_resident_bss_end": "8c007ea0",
+      "_kui_retail_menu_hook": "8c006da8"
+    }
+  },
+  "switch_off_equals_installed": true,
+  "symbols_only_off": [],
+  "symbols_only_on": [],
+  "vga": "5032d31d211d56389ed2c845f7a8663cf79aae63"
+}
