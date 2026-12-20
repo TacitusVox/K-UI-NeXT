@@ -190,3 +190,16 @@ B1 admission answers [count: H15]). Rows in the same evidence folder.
 
 After the last run, restore the owner's own standalone backup
 (`5032d31d211d`).
+
+## Owner decision, 19 December 2026 (CST)
+
+The owner: "Include Fire Pro and Tokyo Highway Challenge in the build."
+Fire Pro Wrestling D (449) and Tokyo Highway Challenge (E) (1322), each
+with a 3-page run and no guard page, take B1 rows in the B1 build
+alongside 1147, 1324, 1358 and 1359. For 1322 the arena is
+`8CD40000`–`8CDA0000` (the page range common to the Tokyo Xtreme Racer
+family); for 449 it is `8C2E0000`–`8C340000`, low in its heap [console].
+Neither has a guard page: if the game reaches the arena, the worker's
+arena check stops on its page rather than failing silently
+([study section 3](cdda-b1-lease-home-study.md)) [inference]. The B1
+build is not started; it waits for the owner's go-ahead.
