@@ -17,6 +17,13 @@ repository; only its identity and its figures are recorded here.
   The Virtual VMU setting of the run is not on record (the diagnostics file
   below suggests Off). The delivered Standard module serves both settings
   with the same paced capture.
+  **Amended 20 December**: the last sentence is wrong. With Virtual VMU Off
+  K-UI loads `retail-physical.kui`, whose capture is unpaced, and
+  `BUILD F8807CB16561` is that module's label (the delivered
+  `retail-boot.kui` says `9e3295bcfaec`). The owner has since confirmed
+  that Virtual VMU was off and no VMU was inserted. So this page is the
+  reference for the stage of `docs/sci4-off-spec.md` section 11, not for
+  the Virtual VMU On test.
 
 | Field | Hexadecimal | Decimal | Source in `src/loader/retail_resident.c` |
 |---|---|---:|---|

@@ -5,6 +5,15 @@ Package `KUI-SCI4-Test-VMU-On-20DEC2026-1410CST-90dc5a7618f5-0f22e1181db5.zip`,
 `0f22e1181db5`. All three launches run with Virtual VMU On. Console: not run yet.
 Evidence: [evidence/sci4-test-kui/](evidence/sci4-test-kui/).
 
+**Added 20 December, after the console run** [console]: no result about SCI4
+yet. Dead or Alive 2 cannot run with Virtual VMU On on any driver: K-UI
+refuses it before a reader starts, so launches 1 and 2 of the table below
+could not run. Naming that game was this plan's mistake. Skies of Arcadia
+went to a black screen on the SCI4 module, and the control on the same game
+was asked for. The record is
+[evidence/sci4-off-spec/console-2026-12-20.md](evidence/sci4-off-spec/console-2026-12-20.md);
+what follows from it is in [sci4-off-spec.md](sci4-off-spec.md) section 2.
+
 ## The launches changed from the spec [code; host]
 
 `docs/sci4-spec.md` 13.3 had launches 1 and 2 with Virtual VMU Off. That was

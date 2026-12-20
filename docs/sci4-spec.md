@@ -81,6 +81,10 @@ A [console] tag below always belongs to software that is delivered today.
 - **Today's Standard reader** is the module `retail-boot.kui`, built from
   `Makefile.vmu-native-vmu-lite-paced` (`tools/build_vga_sd.py` L26-27). It serves Virtual VMU On and Off,
   and always with the paced capture (SCI3 spec 8.1). The owner's console has build `f8807cb16561` of it.
+  **Amended 20 December** [code; host]: wrong in two places. `retail-boot.kui` serves Virtual VMU On only;
+  with Virtual VMU Off K-UI loads `retail-physical.kui`, whose capture is unpaced. And `f8807cb16561` is
+  that second module's label, not an older build of this one: the delivered `retail-boot.kui` says
+  `9e3295bcfaec` ([`sci4-off-spec.md`](sci4-off-spec.md) 1.1 and 2.1).
 - **"Today" in this spec's tables is that recipe built from this branch's source with both switches
   off.** It is not a delivered module. The delivered `retail-boot.kui` is replayed from an older pinned
   revision (`ec04bb0b`) with a rebuilt VGA stage (`tools/build_vga_sd.py` L1-3, L26-27;
@@ -205,6 +209,10 @@ blocks that cover 2,352 × (n − 1) + 2,064 bytes: 5.0 blocks for 1 sector, 9.6
   byte, a wait for the channel's count and a flag wait. K-UI's reader needs 418.5 µs per block and the
   game reader about 462. The 43 µs between them (20 to 55 over the range above) also hold the image
   layer's copy and the step's commands.
+  **Amended 20 December**: void. The 1,104 was measured on `retail-physical.kui`, whose capture is
+  unpaced, so this compares two unpaced readers and says nothing about pacing. What the paced capture
+  costs has never been measured, and the reader of this spec has no baseline on record: the figures of
+  4.2, 4.3 and 5 are the other Standard reader's ([`sci4-off-spec.md`](sci4-off-spec.md) 2.1 and 4).
 - **What cannot be separated from the records**: the step's fixed part (claim, CMD18, CMD12, release) and
   the exact split of those 43 µs. The return page gives one number per session, and it is the cost of the
   slowest recent step, not an average (the record explains how it is kept).
@@ -529,6 +537,9 @@ same number of bytes clocked, the same results [host].
   (`KUI_NATIVE_VMU_SCI_RX_PACED=1`). Anything else is a compile error. The Standard reader's recipe has
   all three.
 - SCI4 is not defined for the stream or for an unpaced capture.
+- **Amended 20 December**: [`sci4-off-spec.md`](sci4-off-spec.md) 8.1 defines SCI4 for the unpaced
+  capture of the Standard reader without the virtual VMU. With the paced capture it stays what this spec
+  says, to the byte. Not built as this note is written.
 
 ### 9.2 Markers
 
@@ -538,6 +549,9 @@ A reader built with SCI4 carries, besides SCI3's markers and the paced capture's
 - `__kui_sci4_credit_max_polls` = 200000.
 
 `__kui_native_vmu_sci_rx_paced_max_polls` stays 10000: it is the flag wait's bound.
+
+**Amended 20 December**: in the unpaced reader of [`sci4-off-spec.md`](sci4-off-spec.md) there is no
+credit wait, so `__kui_sci4_credit_max_polls` belongs to the paced capture only (its 8.1).
 
 ### 9.3 The recipe
 
@@ -682,6 +696,8 @@ of the first source commit (15.1).
 ### 13.3 The launches
 
 **Amended 20 December, after the build** [code; host; owner]: with Virtual VMU Off K-UI loads `retail-physical.kui`, the ordinary resident on the old driver, not this reader, so launches 1 and 2 below could not run SCI4. All three launches run with Virtual VMU On on the test K-UI, which admits both modules; launch 1 is the only baseline. See [sci4-test-delivery.md](sci4-test-delivery.md).
+
+**Amended again 20 December, after the console run** [console]: Dead or Alive 2 cannot run with Virtual VMU On on any driver. K-UI refuses it before a reader starts, because it does not recognise the game's SDK family, so launches 1 and 2 could not run. Naming that game was this plan's mistake. The only game of this stage is Skies of Arcadia. See [sci4-off-spec.md](sci4-off-spec.md) 2.1 and 2.3.
 
 | # | Module | K-UI | Game | Virtual VMU | What the owner does | Why |
 |---|---|---|---|---|---|---|
