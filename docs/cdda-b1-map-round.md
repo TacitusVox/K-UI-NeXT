@@ -147,7 +147,7 @@ with `tools/decode_native_ram_map.py`:
   very little input lag".
 - **Shutokou Battle demo** (not on the list): the owner says it doesn't
   work. What it showed is not recorded.
-- **What was played** [owner, 20 December]: in Shutokou Battle, only the
+- **What was played** [owner, 19 December CST]: in Shutokou Battle, only the
   first race (menus passed by pressing A and Start). Fire Pro's and
   V-Rally's sessions are not recorded. So Shutokou Battle's row covers
   one race; later tracks and modes may write more of the run.
