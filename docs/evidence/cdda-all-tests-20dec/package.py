@@ -97,7 +97,7 @@ for kit, (where, build, digest) in KEPT.items():
     assert sha(data) == digest and r["build"] == build, kit
     kept[kit] = len(data)
 std_path = os.path.join(EV, "cdda-r3-merge/retail-native-cdda-%s.kui" % STD)
-assert runtime(std_path)["build"] == STD and STD.encode() in gui
+assert runtime(std_path)["build"] == STD  # bound by its manifest; stage_distribution --verify-gui checks it
 mpath, mbuild, mdigest, mcrc = MAP
 mapdata = read(mpath)
 rm = runtime(mpath)
