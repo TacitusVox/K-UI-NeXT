@@ -70,3 +70,23 @@ through `6df45621` (`cc6766dd`).
 
 - Anything on a console.
 - The SCI2 host unit tests were not rerun here.
+
+## Console, Part A, 19 December 2026 [console]
+
+K-UI `cc6766ddcea1` (the Diagnostics log and every launch-timing record
+name it). Files: [console-2026-12-19/](evidence/cdda-all-tests-19dec/console-2026-12-19/).
+Part B not run yet.
+
+| Run | Reader in the records | Owner | Records |
+|---|---|---|---|
+| A1 Star Gladiator 2 trial `780DCABA` | M `914a28b493c2` | works | report saved (slot 001); 21.7 s preparation |
+| A2 Star Gladiator 2 J `3235BBF6` | M `914a28b493c2` | about 5 minutes on the health screen, then the next screen froze | launch slot 002, no report; 21.4 s preparation |
+| A3 Plasma Sword U `0B9BD71C` | M, refused before start | did not boot | twice: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200. A fresh copy may reduce fragmentation." Track 3 is in 132 pieces on the card |
+| A4 Looney Tunes Space Race EU `BDDED551` | standard `78b9fec622e6` | froze right after the bootstrap armed the maple worker | launched twice (slots 000, 003), the direct start's `SPACERACE.BIN` with IP CRC `E52F29A4`; no report |
+| A5 Viva Rock Vegas PAL `148A42B9` | V′ `639839a7adba` | not described | report saved (slot 004) with the music counters running |
+
+- **Plasma Sword** is a card layout refusal, not a reader result: its
+  1 GB data track is split into 132 pieces. A fresh copy of the folder
+  should fit; M was not run on it.
+- **Star Gladiator 2 J** and **Looney Tunes** stopped with no page.
+  Their causes are not shown by these files [not established].
