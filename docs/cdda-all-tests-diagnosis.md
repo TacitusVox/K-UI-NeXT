@@ -21,7 +21,8 @@ page; [inference].
   - The game asks its SDK pool for all but 30,720 bytes of it, at once.
     It asks right after the stage has taken the reader's lease from that
     pool [program, code].
-  - The request is 260,192 bytes too big, so the allocator returns 0
+  - The request is 260,160 bytes too big (corrected 20 December; see
+    [the L1 spec](cdda-looney-tunes-l1-spec.md)), so the allocator returns 0
     [count].
   - The game then builds its own 14 MB heap at address 0, without a
     check. It stops before it sets up its display [program, inference].
@@ -93,8 +94,8 @@ page; [inference].
 - **The arithmetic** [count]:
   - The request needs 449,717 units. The pool has 450,676.
   - With no lease, 959 units (30,688 bytes) are spare.
-  - The lease takes 9,090 units. The request is then 8,131 units
-    (260,192 bytes) short.
+  - The lease takes 9,089 units (corrected 20 December from 9,090). The
+    request is then 8,130 units (260,160 bytes) short.
   - The allocator returns 0 (`8C09F288`) [program].
 - **After the 0** [program, inference]:
   - The heap's base is 0. Its first write goes to `00DB9678`, in area 0,
