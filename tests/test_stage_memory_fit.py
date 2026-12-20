@@ -3,7 +3,7 @@
 """docs/cdda-speed-devils-5b-spec.md, check 3: the memory-fit catalog in a
 linked build.
 
-usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva]
+usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva | --space-race]
 
 DIR is a TOY_MEMORY_FIT=1 build. Checks: the table and the three edit lists
 are in the stage with the spec's values and reach the packaged module; the
@@ -21,6 +21,10 @@ docs/cdda-viva-stack-spec.md 2): the table holds Viva Rock Vegas (E)'s row
 after the three above, with its one halfword, and the stage holds both of
 its lines' texts. Without it the build must not be TOY_VIVA_STACK=1, and the
 stage holds neither text.
+--space-race: DIR is trial reader S's build (TOY_SPACE_RACE_FIT=1,
+docs/cdda-looney-tunes-l1-spec.md 3.2): the table holds Looney Tunes Space
+Race (E)'s row after the three above, with its two halfwords. It adds no
+line text. Without it the build must not be TOY_SPACE_RACE_FIT=1.
 (tests/test_stage_tv60.py and tests/test_stage_hook_putback.py --build are
 run separately.)"""
 import argparse
@@ -57,6 +61,10 @@ VIVA = [
     ('T-45003D50', 'V1.002', 'E', 1581356, 0x148A42B9, '_kui_memory_fit_viva_pal',
      [(0x0A15FE, 0x0D00, 0x0CFF)]),
 ]
+SPACE_RACE = [
+    ('T15108D', 'V1.001', 'E', 2217196, 0xBDDED551, '_kui_memory_fit_space_race_eu',
+     [(0x068954, 0x8800, 0x17C0), (0x068956, 0xFFFF, 0xFFFB)]),
+]
 VIVA_LINES = (b'VIVA STACK AT RAM TOP\0', b'VIVA STACK WITHOUT ITS RECORD\0')
 LINES = (b'MEMORY FIT: \0', b'MEMORY FIT: NOT APPLIED - \0')
 EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload offset
@@ -68,14 +76,17 @@ def main():
     parser.add_argument('--tools', default='sh-elf-')
     parser.add_argument('--sg2', action='store_true')
     parser.add_argument('--viva', action='store_true')
+    parser.add_argument('--space-race', action='store_true')
     args = parser.parse_args()
-    require(not (args.sg2 and args.viva), '--sg2 and --viva are two readers')
+    require(args.sg2 + args.viva + args.space_race <= 1, '--sg2, --viva and --space-race are three readers')
     build = args.build
     config = (build / 'toy-suite-config').read_text().split()
     require('TOY_MEMORY_FIT=1' in config, 'not a TOY_MEMORY_FIT=1 build')
     require(('TOY_SG2=1' in config) == args.sg2, 'TOY_SG2=1 build without --sg2, or --sg2 without it')
     require(('TOY_VIVA_STACK=1' in config) == args.viva, 'TOY_VIVA_STACK=1 build without --viva, or --viva without it')
-    spec = SPEC + (SG2 if args.sg2 else []) + (VIVA if args.viva else [])
+    require(('TOY_SPACE_RACE_FIT=1' in config) == args.space_race,
+            'TOY_SPACE_RACE_FIT=1 build without --space-race, or --space-race without it')
+    spec = SPEC + (SG2 if args.sg2 else []) + (VIVA if args.viva else []) + (SPACE_RACE if args.space_race else [])
     module = (build / 'retail-toy-test-105.kui').read_bytes()
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
@@ -138,7 +149,8 @@ def main():
     print(f'PASS memory-fit catalog linked: {len(spec)} entries, {sum(len(e[6]) for e in spec)} edits, '
           f'both line texts, handoff order, identify loads, stage end {end:08X}'
           + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else '')
-          + (", Viva's two line texts" if args.viva else ''))
+          + (", Viva's two line texts" if args.viva else '')
+          + (", Space Race's row" if args.space_race else ''))
 
 
 if __name__ == '__main__':
