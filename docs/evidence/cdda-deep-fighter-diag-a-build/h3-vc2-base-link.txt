@@ -1,0 +1,13 @@
+collect2: error: ld returned 1 exit status
+make: *** [Makefile.native-standalone-doa2:54: build/h3-vc2-ce-vmu/resident-sci.elf] Error 1
+
+real	0m2.529s
+user	0m2.286s
+sys	0m0.235s
+-- late --
+collect2: error: ld returned 1 exit status
+make: *** [Makefile.native-standalone-doa2:54: build/h3-vc2-late/resident-sci.elf] Error 1
+
+real	0m4.835s
+user	0m4.366s
+sys	0m0.443s

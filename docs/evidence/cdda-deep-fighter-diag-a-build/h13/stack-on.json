@@ -1,0 +1,19 @@
+{
+ "worst_bytes": 216,
+ "margin": 64,
+ "available_bytes": 304,
+ "paths": {
+  "kui_retail_resident_dispatch": {
+   "bytes": 208,
+   "path": "kui_retail_resident_dispatch(44) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(44) -> command(20) -> byte(0) -> transfer(24)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 216,
+   "path": "kui_retail_async_irq(8) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(44) -> command(20) -> byte(0) -> transfer(24)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 160,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(76) -> retail_display_line(44)"
+  }
+ }
+}

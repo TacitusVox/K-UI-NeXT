@@ -1,0 +1,2408 @@
+diff --git a/Makefile.native-standalone-general b/Makefile.native-standalone-general
+index 54896317..2759a375 100644
+--- a/Makefile.native-standalone-general
++++ b/Makefile.native-standalone-general
+@@ -6,6 +6,22 @@
+ BUILD ?= build/native-standalone-general
+ include Makefile.native-standalone-doa2
+ FLAGS += -DKUI_NATIVE_STANDALONE_STRUCTURAL=1
++# docs/cdda-deep-fighter-fix-a-spec.md (fix A): the function 2 answer also
++# leaves the booted disc's 256-byte header at 8C008100, as the BIOS does.
++STANDALONE_DISC_HEADER ?= 0
++ifeq ($(STANDALONE_DISC_HEADER),1)
++FLAGS += -DKUI_RETAIL_NATIVE_DISC_HEADER=1
++else ifneq ($(STANDALONE_DISC_HEADER),0)
++$(error STANDALONE_DISC_HEADER must be 0 or 1)
++endif
++# Deep Fighter diag A: the stop page names the step that ended a failed
++# image read and shows the card stream's totals. Off unless asked for.
++STANDALONE_STOP_STEP ?= 0
++ifeq ($(STANDALONE_STOP_STEP),1)
++FLAGS += -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1
++else ifneq ($(STANDALONE_STOP_STEP),0)
++$(error STANDALONE_STOP_STEP must be 0 or 1)
++endif
+ # Only the ordinary no-lease structural module uses the larger firmware
+ # reservation. Foreground/experimental descendants retain their own layouts.
+ KUI_NATIVE_STANDALONE_MAP128 ?= $(if $(filter Makefile.native-standalone-general,$(notdir $(firstword $(MAKEFILE_LIST)))),1,0)
+@@ -27,10 +43,38 @@ $(BUILD)/retail-native-standalone.kui: $(BUILD)/entry.elf
+ -include $(FAMILY_OBJ:.o=.d)
+ 
+ HOST_CC ?= cc
+-.PHONY: standalone-relay-publication-test standalone-structural-host-tests
++.PHONY: standalone-relay-publication-test standalone-structural-host-tests standalone-disc-header-test \
++ standalone-stop-step-test
+ standalone-relay-publication-test: $(BUILD)/retail-native-standalone.kui
+ 	python3 tests/test_native_standalone_relay_publication.py $(BUILD)
+ 
++# Fix A's host tests: the linked hook on tests/sh4_mini.py and the switch's guards.
++standalone-disc-header-test: $(BUILD)/resident-sci.elf
++	$(if $(filter 1,$(STANDALONE_DISC_HEADER)),,$(error standalone-disc-header-test needs STANDALONE_DISC_HEADER=1))
++	python3 tests/test_native_disc_header.py hook $<
++	python3 tests/test_native_disc_header.py guards $(CC) $(RESIDENT_FLAGS)
++
++# Diag A's host tests (docs/cdda-deep-fighter-diag-a-spec.md 7): the STEP cases on the
++# card/SCI/DMA model, built with this recipe's resident flags except the 128-slot map
++# (128 slots leave out the manifest encoder the fixture uses), in both sanitizer modes;
++# the switch's guards; and the linked stop page on the SH model.
++STOP_STEP_HARNESS_FLAGS = $(filter-out -DKUI_NATIVE_STANDALONE_MAP128=% -DKUI_RETAIL_MANIFEST_SLOTS=% \
++ -DKUI_BUILD_ID=%,$(filter -D%,$(RESIDENT_FLAGS))) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1
++STOP_STEP_HARNESS = $(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer \
++ -fno-pie -no-pie -fno-sanitize-recover=all -ffunction-sections -fdata-sections \
++ -Iinclude -Isrc/loader -Itests $(STOP_STEP_HARNESS_FLAGS) tests/test_native_stop_step.c \
++ src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c \
++ src/core/retail_image.c src/core/retail_gd.c -Wl,--gc-sections
++standalone-stop-step-test: $(BUILD)/resident-sci.elf
++	$(if $(filter 1,$(STANDALONE_STOP_STEP)),,$(error standalone-stop-step-test needs STANDALONE_STOP_STEP=1))
++	@mkdir -p $(BUILD)/stop-step
++	$(STOP_STEP_HARNESS) -fsanitize=undefined -o $(BUILD)/stop-step/ubsan
++	UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/stop-step/ubsan
++	$(STOP_STEP_HARNESS) -fsanitize=address,undefined -DKUI_STANDALONE_DEMAND_ASAN=1 -o $(BUILD)/stop-step/asan
++	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/stop-step/asan
++	python3 tests/test_native_stop_step.py guards $(CC) $(RESIDENT_FLAGS)
++	python3 tools/check_native_stop_step_page.py $<
++
+ standalone-structural-host-tests:
+ 	@mkdir -p $(BUILD)
+ 	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
+diff --git a/include/kui/game_vga.h b/include/kui/game_vga.h
+new file mode 100644
+index 00000000..ab40242b
+--- /dev/null
++++ b/include/kui/game_vga.h
+@@ -0,0 +1,256 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_GAME_VGA_H
++#define KUI_GAME_VGA_H
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++#include "kui/hash.h"
++
++/* Ordinary copy sources remain immutable. Explicit snapshots support small
++ * displacements where a delta reads a source slice overwritten by a later or
++ * earlier span. The upper bit is outside the Dreamcast executable address range. */
++#define KUI_VGA_SNAPSHOT_BIT UINT32_C(0x80000000)
++#define KUI_VGA_SNAPSHOT_SOURCE(offset) (KUI_VGA_SNAPSHOT_BIT | (offset))
++#define KUI_VGA_SNAPSHOT_BYTES 256u
++#define KUI_VGA_TARGET_SHA256(hex) "@" hex
++/* Use a documented IP.BIN boot filename when the internal product ID is unknown. */
++#define KUI_VGA_BOOT_FILENAME(name) "#" name
++
++struct kui_game_vga_edit {
++    uint32_t offset;
++    uint16_t expected, replacement;
++};
++
++/* A literal overlay or a copy from the original executable. */
++struct kui_game_vga_span {
++    uint32_t offset;
++    uint16_t length;
++    const uint8_t *replacement;
++    uint32_t source_offset;
++};
++
++struct kui_game_vga_profile {
++    const char *product, *version;
++    char area;
++    uint32_t bytes, crc;
++    const struct kui_game_vga_edit *edits;
++    size_t count;
++    const char *sha256;
++    uint32_t adler;
++    const struct kui_game_vga_span *spans;
++    size_t span_count;
++};
++
++#include "game_vga_catalog.inc"
++
++/* IP.BIN stores space-padded fields. Region letters occupy fixed slots. */
++static inline bool kui_game_vga_field(const uint8_t *field, size_t width, const char *value) {
++    size_t i = 0;
++    while (i < width && *value) {
++        if (field[i++] != (uint8_t)*value++) return false;
++    }
++    if (*value) return false;
++    while (i < width) {
++        if (field[i++] != ' ') return false;
++    }
++    return true;
++}
++
++/* Some publishers include a known-good patched executable with a DCP, but
++ * publish no source hash. Verify its complete prospective bytes, before any
++ * loader modifications, by hashing original gaps interleaved with overlays. */
++static inline bool kui_game_vga_target_sha(const struct kui_game_vga_profile *p) {
++    return p->sha256 && p->sha256[0] == '@';
++}
++
++static inline const struct kui_game_vga_profile *kui_game_vga_candidate(
++        const uint8_t *ip, uint32_t bytes) {
++    if (!ip) return NULL;
++    const struct kui_game_vga_profile *publisher_release = NULL;
++    for (size_t i = 0; i < sizeof(kui_game_vga_profiles) / sizeof(kui_game_vga_profiles[0]); ++i) {
++        const struct kui_game_vga_profile *p = &kui_game_vga_profiles[i];
++        if (p->bytes != bytes) continue;
++        if (p->product[0] == '#') {
++            if (!kui_game_vga_target_sha(p) || !p->span_count ||
++                    !kui_game_vga_field(ip + 0x60, 16, p->product + 1)) continue;
++            /* Some prototype publications identify the program but do not
++             * document an IP release header. Prefer the ordinary exact matches. */
++            if (!p->version && !p->area) {
++                publisher_release = p;
++                continue;
++            }
++        } else if (!kui_game_vga_field(ip + 0x40, 10, p->product)) {
++            continue;
++        }
++        if (!p->version || !kui_game_vga_field(ip + 0x4a, 6, p->version)) continue;
++        unsigned area = p->area == 'J' ? 0 : p->area == 'U' ? 1 : 2;
++        if (ip[0x30 + area] == (uint8_t)p->area) return p;
++    }
++    return publisher_release;
++}
++
++/* Some published executable deltas supply a whole-file Adler-32. Scan
++ * loaded RAM only for a matching revision that uses that form of proof. */
++static inline uint32_t kui_game_vga_adler_update(uint32_t initial, const uint8_t *data, uint32_t bytes) {
++    uint32_t a = initial & 0xffffu, b = initial >> 16;
++    while (bytes) {
++        uint32_t chunk = bytes > 5552 ? 5552 : bytes;
++        bytes -= chunk;
++        for (uint32_t i = 0; i < chunk; ++i) {
++            a += *data++;
++            b += a;
++        }
++        a %= 65521u;
++        b %= 65521u;
++    }
++    return (b << 16) | a;
++}
++
++static inline bool kui_game_vga_sha_matches(const char *hex, const uint8_t digest[32]) {
++    static const char digits[] = "0123456789abcdef";
++    if (!digest) return false;
++    for (size_t i = 0; i < 32; ++i) {
++        if (hex[2*i] != digits[digest[i] >> 4] || hex[2*i+1] != digits[digest[i] & 15])
++            return false;
++    }
++    return true;
++}
++
++/* A publisher's source image and its CD rebuild can differ only in the disc
++ * sector address. Both complete source hashes must be verified for the edits. */
++static inline bool kui_game_vga_source_sha_matches(const char *hex, const uint8_t digest[32]) {
++    return kui_game_vga_sha_matches(hex, digest)
++        || (hex[64] == '|' && kui_game_vga_sha_matches(hex + 65, digest));
++}
++
++static inline uint32_t kui_game_vga_source_offset(const struct kui_game_vga_span *s) {
++    return s->source_offset & ~KUI_VGA_SNAPSHOT_BIT;
++}
++
++static inline bool kui_game_vga_projection_matches(const struct kui_game_vga_profile *p,
++        const uint8_t *exec) {
++    /* The span guard has checked all ranges before capture calls this. */
++    struct kui_sha256 hash;
++    uint8_t digest[32];
++    uint32_t end = 0;
++    kui_sha256_init(&hash);
++    for (size_t i = 0; i < p->span_count; ++i) {
++        const struct kui_game_vga_span *s = &p->spans[i];
++        kui_sha256_update(&hash, exec + end, s->offset - end);
++        const uint8_t *src = s->replacement ? s->replacement : exec + kui_game_vga_source_offset(s);
++        kui_sha256_update(&hash, src, s->length);
++        end = s->offset + s->length;
++    }
++    kui_sha256_update(&hash, exec + end, p->bytes - end);
++    kui_sha256_digest(&hash, digest);
++    return kui_game_vga_sha_matches(p->sha256 + 1, digest);
++}
++
++/* Check every span before reading it. Saved and current Adler-32 values
++ * cover both destinations and any source slices, so later VMU/loader
++ * edits in those ranges cause an atomic skip. 0 denotes no saved proof. */
++static inline uint32_t kui_game_vga_span_guard(const struct kui_game_vga_profile *p,
++        const uint8_t *exec, uint32_t bytes) {
++    uint32_t adler = 1, previous_end = 0, snapshot_bytes = 0;
++    for (size_t i = 0; i < p->span_count; ++i) {
++        const struct kui_game_vga_span *s = &p->spans[i];
++        if (!s->length || s->length > bytes || s->offset > bytes - s->length
++                || s->offset < previous_end) return 0;
++        previous_end = s->offset + s->length;
++        adler = kui_game_vga_adler_update(adler, exec + s->offset, s->length);
++        if (s->replacement) {
++            if (s->source_offset) return 0;
++            continue;
++        }
++        uint32_t src = kui_game_vga_source_offset(s);
++        if (src > bytes - s->length) return 0;
++        if (s->source_offset & KUI_VGA_SNAPSHOT_BIT) {
++            if (s->length > KUI_VGA_SNAPSHOT_BYTES - snapshot_bytes) return 0;
++            snapshot_bytes += s->length;
++        } else {
++            for (size_t j = 0; j < p->span_count; ++j) {
++                const struct kui_game_vga_span *dst = &p->spans[j];
++                if (dst->offset < src + s->length && (uint64_t)dst->offset + dst->length > src)
++                    return 0;
++            }
++        }
++        adler = kui_game_vga_adler_update(adler, exec + src, s->length);
++    }
++    return adler ? adler : UINT32_MAX;
++}
++
++static inline uint32_t kui_game_vga_capture(const struct kui_game_vga_profile *p,
++        const uint8_t *exec, uint32_t bytes, uint32_t crc, const uint8_t *sha) {
++    if (!p || !exec || p->bytes != bytes || (p->crc && p->crc != crc)) return 0;
++    if (p->span_count) {
++        if (!p->sha256 || p->count) return 0;
++        if (!kui_game_vga_target_sha(p)) {
++            if (!kui_game_vga_source_sha_matches(p->sha256, sha)) return 0;
++            return kui_game_vga_span_guard(p, exec, bytes);
++        }
++        uint32_t guard = kui_game_vga_span_guard(p, exec, bytes);
++        return guard && kui_game_vga_projection_matches(p, exec) ? guard : 0;
++    }
++    if (p->adler && !p->crc && !p->sha256)
++        return kui_game_vga_adler_update(1, exec, bytes);
++    return 0;
++}
++
++/* Identity checks apply to the unmodified program. Stage owners retain
++ * their original checksum through bootstrap/VMU preparation; a changed
++ * instruction at any target still vetoes the whole edit set at handoff. */
++static inline bool kui_game_vga_apply_profile(const struct kui_game_vga_profile *p,
++        uint8_t *executable, uint32_t bytes, uint32_t original_crc,
++        const uint8_t *sha, uint32_t adler) {
++    if (!p || !executable || p->bytes != bytes || bytes < 2 ||
++            (p->crc && p->crc != original_crc)) return false;
++    if (kui_game_vga_target_sha(p)) {
++        if (!p->span_count || !adler) return false;
++    } else if (p->sha256) {
++        if (!kui_game_vga_source_sha_matches(p->sha256, sha)) return false;
++    } else if (!p->crc && (!p->adler || p->adler != adler)) {
++        return false;
++    }
++
++    if (p->span_count) {
++        if (!p->sha256 || !adler || p->count ||
++                kui_game_vga_span_guard(p, executable, bytes) != adler) return false;
++        uint8_t snapshots[KUI_VGA_SNAPSHOT_BYTES];
++        uint32_t saved = 0;
++        for (size_t i = 0; i < p->span_count; ++i) {
++            const struct kui_game_vga_span *span = &p->spans[i];
++            if (span->source_offset & KUI_VGA_SNAPSHOT_BIT) {
++                const uint8_t *src = executable + kui_game_vga_source_offset(span);
++                for (uint32_t n = 0; n < span->length; ++n) snapshots[saved++] = src[n];
++            }
++        }
++        saved = 0;
++        for (size_t i = 0; i < p->span_count; ++i) {
++            const struct kui_game_vga_span *span = &p->spans[i];
++            const uint8_t *src = span->replacement;
++            if (span->source_offset & KUI_VGA_SNAPSHOT_BIT) {
++                src = snapshots + saved;
++                saved += span->length;
++            } else if (!src) {
++                src = executable + span->source_offset;
++            }
++            for (uint32_t n = 0; n < span->length; ++n) executable[span->offset + n] = src[n];
++        }
++        return true;
++    }
++    for (size_t i = 0; i < p->count; ++i) {
++        const struct kui_game_vga_edit *e = &p->edits[i];
++        if (e->offset > bytes - 2) return false;
++        const uint8_t *at = executable + e->offset;
++        if ((uint16_t)(at[0] | ((uint16_t)at[1] << 8)) != e->expected) return false;
++    }
++    for (size_t i = 0; i < p->count; ++i) {
++        const struct kui_game_vga_edit *e = &p->edits[i];
++        executable[e->offset] = (uint8_t)e->replacement;
++        executable[e->offset + 1] = (uint8_t)(e->replacement >> 8);
++    }
++    return true;
++}
++
++#endif
+diff --git a/include/kui/game_vga_catalog.inc b/include/kui/game_vga_catalog.inc
+new file mode 100644
+index 00000000..f594ed45
+--- /dev/null
++++ b/include/kui/game_vga_catalog.inc
+@@ -0,0 +1,781 @@
++/* One-shot native Dreamcast VGA fixes. See docs/automatic-vga.md for provenance. */
++/* US Dream Match 1999. TapamN's VGA fix as distributed by ateam in the
++ * Dream Match 1999 DCP (SHA-256 0d1c780797d009e06ab3f54797e39b46b440bbf74246f789c336eafd79883148).
++ * Offsets are in the decoded executable. The DCP includes corrections to
++ * the initial forum table. Compare all sites before changing any bytes. */
++static const struct kui_game_vga_edit kui_vga_dream_match_us[] = {
++    {0x18b9ba, 0x942d, 0xe400},
++    {0x18bbe4, 0x8801, 0x0008},
++    {0x18bc36, 0x0009, 0xe400},
++    {0x1b1c88, 0x430b, 0xe000},
++    {0x1b1d82, 0x8801, 0x0008},
++    {0x1b1dfa, 0x8801, 0x0008},
++    {0x1b1dfe, 0x8800, 0x0018},
++    {0x1ee4aa, 0xc801, 0x0008},
++    {0x1f0ef8, 0x4100, 0xe102},
++    {0x1f0f30, 0x2159, 0xe101},
++    {0x1f1594, 0x6032, 0xe028},
++    {0x1f159c, 0x5131, 0xe128},
++    {0x1f1642, 0xc801, 0x0008},
++    {0x1f168c, 0xd21b, 0xd51b},
++    {0x1f1690, 0x6522, 0x0009},
++    {0x1f16fc, 0x5d20, 0x00a8},
++    {0x1f16fe, 0x8ca9, 0x0000},
++    {0x1f19a4, 0x8801, 0x0018},
++    {0x1f19a8, 0xe612, 0xe628},
++    {0x1f19ca, 0x0106, 0x020c},
++    {0x1f19ce, 0x0102, 0x0208},
++    {0x1f1a0c, 0xc820, 0x0008},
++    {0x1f1a28, 0x8801, 0x0018},
++    {0x1f1a60, 0x0104, 0x0208},
++    {0x1f1aa8, 0x1e4a, 0x1e5a},
++    {0x1f1ad2, 0x1e4c, 0x1e5c},
++};
++
++
++/* US Bangai-O. TapamN's VGA patch, including screen bounds and slowdown fixes:
++   https://dreamcast-talk.com/forum/viewtopic.php?t=16508
++   Offsets are relative to the loaded program, not raw track 37. The source
++   CRC and length are from Test 84's on-console stream.json, slot 6. */
++static const struct kui_game_vga_edit kui_vga_bangai_us[] = {
++    {0x55598u, 0x8801, 0x88ff},
++    {0x555e6u, 0x942d, 0xe400},
++    {0x690e4u, 0x8801, 0x88ff},
++    {0x7bb98u, 0x4100, 0xe102},
++    {0x7bd72u, 0x1e2b, 0x1edb},
++    {0x7c0f4u, 0x301c, 0x7001},
++    {0x7c32au, 0xc901, 0xe001}
++};
++
++/* PAL Deadly Skies, pitito's 0.000 VGA edits with the January 2024
++   mission-map and third-person camera corrections.
++   https://dreamcast-talk.com/forum/viewtopic.php?start=230&t=16508 */
++static const struct kui_game_vga_edit kui_vga_deadly_skies_pal[] = {
++    {0x00ff16u, 0xe42a, 0xe401},
++    {0x150aeeu, 0x4420, 0x43c0},
++    {0x150af6u, 0x43f0, 0x43d8},
++    {0x150ee0u, 0xf343, 0xf353},
++    {0x150fe8u, 0x0000, 0x999a},
++    {0x150feau, 0x4000, 0x4019},
++    {0x170be2u, 0x0280, 0x0140},
++    {0x1a726au, 0xc901, 0xe001},
++};
++
++/* Source-identified executable patches. Plasma Sword / Star Gladiator 2
++   by Rolly (SEGA-SKY). The King of Fighters Evolution VGA patch is
++   by TapamN, distributed as a DCP by ateam. The common video routine and its tables occur
++   verbatim in those patches. Only the executable changes are included.
++   https://segasky.itch.io/plasma-sword-star-gladiator-2-vga-patch-for-sega-dreamcast
++   https://dreamcast-talk.com/forum/viewtopic.php?start=160&t=16508
++   The input SHA-256 values come from K-UI's startup and CD-audio corpora.
++   The DCP SHA-256 is given alongside each edition below. */
++static const uint8_t kui_vga_plasma_us_cable[] = {
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_plasma_us_mode[] = {
++    0x00, 0xe4,
++};
++static const uint8_t kui_vga_plasma_us_video_entry[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x8a, 0xe8, 0x90, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_plasma_us_mode_pointer[] = {
++    0xe0, 0xe7,
++};
++static const uint8_t kui_vga_video_routine[] = {
++    0x22, 0x4f, 0x54, 0xd3, 0x54, 0xd4, 0x55, 0xd5, 0x9e, 0xb0, 0x09, 0x00,
++    0x0a, 0x89, 0xfc, 0x74, 0x00, 0xe0, 0x00, 0x14, 0x41, 0x50, 0x03, 0xcb,
++    0x03, 0xca, 0x01, 0x14, 0x26, 0x4f, 0x54, 0xd0, 0x2b, 0x40, 0x09, 0x00,
++    0x53, 0xd0, 0x0b, 0x40, 0x00, 0xe4, 0x4a, 0xd3, 0x4a, 0xd4, 0x4b, 0xd5,
++    0x5d, 0xc7, 0x03, 0x67, 0x76, 0x61, 0x40, 0x50, 0x10, 0xc8, 0x00, 0xe0,
++    0x00, 0x8b, 0x01, 0xe0, 0x18, 0x40, 0x0b, 0x21, 0x19, 0x13, 0x08, 0xe0,
++    0x0b, 0x21, 0x7a, 0xb0, 0x3a, 0xe0, 0x77, 0xb0, 0x11, 0xe0, 0x75, 0xb0,
++    0x17, 0xe0, 0x77, 0xb0, 0x76, 0x61, 0x01, 0x8b, 0xef, 0xe0, 0x09, 0x21,
++    0x6f, 0xb0, 0x34, 0xe0, 0x6c, 0xb0, 0x36, 0xe0, 0x6a, 0xb0, 0x33, 0xe0,
++    0x68, 0xb0, 0x35, 0xe0, 0x66, 0xb0, 0x37, 0xe0, 0x64, 0xb0, 0x38, 0xe0,
++    0x76, 0x61, 0x4c, 0x50, 0x1e, 0x14, 0x0c, 0x31, 0x1a, 0x13, 0x5e, 0xb0,
++    0x3b, 0xe0, 0x76, 0x61, 0x1d, 0x60, 0x04, 0x74, 0x0f, 0x14, 0xfc, 0x74,
++    0x13, 0x60, 0x28, 0x40, 0x0f, 0x14, 0x4d, 0x50, 0x0c, 0x31, 0x28, 0x40,
++    0x0c, 0x31, 0x1b, 0x13, 0x4f, 0xb0, 0x3c, 0xe0, 0x26, 0x4f, 0x4b, 0xa0,
++    0x32, 0xe0, 0x22, 0x4f, 0x2b, 0xd5, 0x2d, 0xd3, 0x29, 0xd4, 0x30, 0x51,
++    0x45, 0xb0, 0x1a, 0xe0, 0x31, 0x51, 0x42, 0xb0, 0x1b, 0xe0, 0x43, 0xb0,
++    0x33, 0x51, 0x09, 0x8b, 0x28, 0xd0, 0x09, 0x21, 0x10, 0xe0, 0x28, 0x40,
++    0x0b, 0x21, 0x40, 0x50, 0x20, 0xc8, 0x01, 0x89, 0x25, 0xd0, 0x0c, 0x31,
++    0x33, 0xb0, 0x17, 0xe0, 0x34, 0x51, 0x30, 0xb0, 0x13, 0xe0, 0x31, 0xb0,
++    0x09, 0x00, 0x48, 0xe0, 0x02, 0x8d, 0x3e, 0x01, 0xff, 0xe1, 0x18, 0x41,
++    0x27, 0xb0, 0x46, 0xe0, 0x4c, 0xe0, 0x3e, 0x01, 0x23, 0xb0, 0x3d, 0xe0,
++    0x36, 0x51, 0x20, 0xb0, 0x12, 0xe0, 0x21, 0xb0, 0x35, 0x51, 0x07, 0x8b,
++    0x19, 0x60, 0x80, 0xcb, 0x09, 0x61, 0x40, 0x50, 0x20, 0xc8, 0x02, 0xe0,
++    0x00, 0x8b, 0x0b, 0x21, 0x15, 0x13, 0xfe, 0xe0, 0x09, 0x21, 0x10, 0xb0,
++    0x11, 0xe0, 0x50, 0xe0, 0x3e, 0x01, 0x08, 0xe0, 0x0b, 0x21, 0x0a, 0xb0,
++    0x3a, 0xe0, 0x0b, 0xb0, 0x09, 0x00, 0x03, 0x8f, 0x26, 0x4f, 0x0f, 0xd0,
++    0x2b, 0x40, 0x00, 0xe4, 0x0b, 0x00, 0x09, 0x00, 0x76, 0x61, 0x08, 0x40,
++    0x0b, 0x00, 0x16, 0x05, 0x05, 0xd0, 0x01, 0x60, 0x19, 0x40, 0x03, 0xc9,
++    0x0b, 0x00, 0x00, 0x88,
++};
++static const uint8_t kui_vga_plasma_us_addresses[] = {
++    0xa8, 0x3b, 0x80, 0x8c, 0xf4, 0x38, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x7c, 0x3b, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x24, 0xea, 0x90, 0x8c, 0x20, 0x82, 0x8c, 0x8c,
++};
++static const uint8_t kui_vga_video_constants[] = {
++    0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x14, 0x01, 0x00, 0x00, 0x59, 0x03, 0x0c, 0x02, 0x04, 0x01, 0x15, 0x00,
++    0x45, 0x03, 0x7e, 0x00, 0x04, 0x02, 0x24, 0x00, 0x3f, 0xc6, 0xd6, 0x07,
++    0xa4, 0x00, 0x00, 0x00, 0x12, 0x00, 0x12, 0x00, 0x00, 0x00, 0x45, 0x03,
++    0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x80,
++};
++static const uint8_t kui_vga_video_parameters[] = {
++    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
++};
++static const uint8_t kui_vga_video_trailer[] = {
++    0x00, 0x00, 0x59, 0x03, 0x0c, 0x02, 0x08, 0x02, 0x15, 0x00, 0x45, 0x03,
++    0x7e, 0x00, 0x08, 0x02, 0x28, 0x00, 0x3f, 0x93, 0xf1, 0x03, 0xa8, 0x00,
++    0x00, 0x00, 0x28, 0x00, 0x28, 0x00, 0x00, 0x00, 0x45, 0x03, 0x56, 0x47,
++    0x41, 0x2f, 0x4e, 0x54, 0x53, 0x43, 0x20, 0x50, 0x61, 0x74, 0x63, 0x68,
++    0x20, 0x42, 0x65, 0x74, 0x61, 0x20, 0x52, 0x65, 0x6c, 0x65, 0x61, 0x73,
++    0x65, 0x20, 0x31,
++};
++static const uint8_t kui_vga_plasma_pal_video_entry[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x6a, 0xfb, 0x90, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_plasma_pal_mode[] = {
++    0xc0, 0xfa,
++};
++static const uint8_t kui_vga_plasma_pal_addresses[] = {
++    0x88, 0x42, 0x80, 0x8c, 0xd4, 0x3f, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x5c, 0x42, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x04, 0xfd, 0x90, 0x8c, 0x40, 0x94, 0x8c, 0x8c,
++};
++static const uint8_t kui_vga_star_gladiator_jp_video_entry[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x6a, 0xe8, 0x90, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_star_gladiator_jp_mode[] = {
++    0xc0, 0xe7,
++};
++static const uint8_t kui_vga_star_gladiator_jp_addresses[] = {
++    0xc8, 0x3b, 0x80, 0x8c, 0x14, 0x39, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x9c, 0x3b, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x04, 0xea, 0x90, 0x8c, 0x00, 0x82, 0x8c, 0x8c,
++};
++static const uint8_t kui_vga_star_gladiator_demo_jp_addresses[] = {
++    0xc8, 0x3b, 0x80, 0x8c, 0x14, 0x39, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x9c, 0x3b, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x04, 0xe9, 0x90, 0x8c, 0x00, 0x81, 0x8c, 0x8c,
++};
++static const uint8_t kui_vga_star_gladiator_demo_jp_video_entry[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x12, 0x4b, 0x08, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_star_gladiator_demo_jp_video_pointer[] = {
++    0x68, 0x4a, 0x08,
++};
++static const uint8_t kui_vga_kof_evolution_us_video_entry[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x4a, 0x0c, 0x3a, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_kof_evolution_us_mode[] = {
++    0xa0, 0x0b,
++};
++static const uint8_t kui_vga_kof_evolution_us_addresses[] = {
++    0xc0, 0x78, 0x7c, 0x8c, 0x00, 0x76, 0x7c, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x94, 0x78, 0x7c, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0xe4, 0x0e, 0x3a, 0x8c, 0xf4, 0xd2, 0x31, 0x8c,
++};
++
++/* PLASMA SWORD (T1207N). DCP SHA-256
++   6a3de497ff978d1c5169a4c7afc07a0cdc247cefc865cc5b08397ea61cc9057f. */
++static const struct kui_game_vga_span kui_vga_plasma_us[] = {
++    {0x8a7320u,   4, kui_vga_plasma_us_cable, 0},
++    {0x8b8706u,   2, kui_vga_plasma_us_mode, 0},
++    {0x8cca80u,  16, kui_vga_plasma_us_video_entry, 0},
++    {0x8ccd14u,   2, kui_vga_plasma_us_mode_pointer, 0},
++    {0x8fe7e0u, 340, kui_vga_video_routine, 0},
++    {0x8fe934u,  36, kui_vga_plasma_us_addresses, 0},
++    {0x8fe958u,  55, kui_vga_video_constants, 0},
++    {0x8fe98fu,   7, kui_vga_video_parameters, 0},
++    {0x8fe996u,  63, kui_vga_video_trailer, 0},
++};
++
++/* PLASMA SWORD (T7005D  50). DCP SHA-256
++   0f86b9475c5f484aa696759135c1c7ceab584efc7dfc55335542275f46c3314f. */
++static const struct kui_game_vga_span kui_vga_plasma_pal[] = {
++    {0x8a5880u,   4, kui_vga_plasma_us_cable, 0},
++    {0x8b9926u,   2, kui_vga_plasma_us_mode, 0},
++    {0x8cdd60u,  16, kui_vga_plasma_pal_video_entry, 0},
++    {0x8cdff4u,   2, kui_vga_plasma_pal_mode, 0},
++    {0x8ffac0u, 340, kui_vga_video_routine, 0},
++    {0x8ffc14u,  36, kui_vga_plasma_pal_addresses, 0},
++    {0x8ffc38u,  55, kui_vga_video_constants, 0},
++    {0x8ffc6fu,   7, kui_vga_video_parameters, 0},
++    {0x8ffc76u,  63, kui_vga_video_trailer, 0},
++};
++
++/* STAR GLADIATOR 2 (T1204M). DCP SHA-256
++   f2db1a1d946ec4c30092a23be3ed04fc38312fde989589f2ecd01c4412705e74. */
++static const struct kui_game_vga_span kui_vga_star_gladiator_jp[] = {
++    {0x8a7300u,   4, kui_vga_plasma_us_cable, 0},
++    {0x8b86e6u,   2, kui_vga_plasma_us_mode, 0},
++    {0x8cca60u,  16, kui_vga_star_gladiator_jp_video_entry, 0},
++    {0x8cccf4u,   2, kui_vga_star_gladiator_jp_mode, 0},
++    {0x8fe7c0u, 340, kui_vga_video_routine, 0},
++    {0x8fe914u,  36, kui_vga_star_gladiator_jp_addresses, 0},
++    {0x8fe938u,  55, kui_vga_video_constants, 0},
++    {0x8fe96fu,   7, kui_vga_video_parameters, 0},
++    {0x8fe976u,  63, kui_vga_video_trailer, 0},
++};
++
++/* STAR GLADIATOR 2 (6107181). DCP SHA-256
++   823d2fe0078ed1216de77a2673036774962e273c6a72b5727820a4cbc3e58264. */
++static const struct kui_game_vga_span kui_vga_star_gladiator_demo_jp[] = {
++    {0x074a68u, 340, kui_vga_video_routine, 0},
++    {0x074bbcu,  36, kui_vga_star_gladiator_demo_jp_addresses, 0},
++    {0x074be0u,  55, kui_vga_video_constants, 0},
++    {0x074c17u,   7, kui_vga_video_parameters, 0},
++    {0x074c1eu,  63, kui_vga_video_trailer, 0},
++    {0x8a6db0u,   4, kui_vga_plasma_us_cable, 0},
++    {0x8b85e6u,   2, kui_vga_plasma_us_mode, 0},
++    {0x8cc960u,  16, kui_vga_star_gladiator_demo_jp_video_entry, 0},
++    {0x8ccbf4u,   3, kui_vga_star_gladiator_demo_jp_video_pointer, 0},
++};
++
++/* THE KING OF FIGHTERS EVOLUTION (T44302N). DCP SHA-256
++   c23fdf8665fdea6f8ba8fe3f075204a1a25e71fee7896601bb32eba69f414cd7. */
++static const struct kui_game_vga_span kui_vga_kof_evolution_us[] = {
++    {0x30bd44u,   4, kui_vga_plasma_us_cable, 0},
++    {0x30d8b8u,   2, kui_vga_plasma_us_mode, 0},
++    {0x34b900u,  16, kui_vga_kof_evolution_us_video_entry, 0},
++    {0x34bc50u,   2, kui_vga_kof_evolution_us_mode, 0},
++    {0x390ba0u, 340, kui_vga_video_routine, 0},
++    {0x390cf4u,  36, kui_vga_kof_evolution_us_addresses, 0},
++    {0x390d18u,  55, kui_vga_video_constants, 0},
++    {0x390d4fu,   7, NULL, 0x3cde5b},
++    {0x390d56u,  63, kui_vga_video_trailer, 0},
++};
++
++static const uint8_t kui_vga_rayblade_jp_0bbe00[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x6a, 0xa6, 0x0e, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_rayblade_jp_0bc150[] = {
++    0xc0, 0xa5,
++};
++static const uint8_t kui_vga_rayblade_jp_0da714[] = {
++    0x9c, 0x1e, 0x46, 0x8c, 0xdc, 0x1b, 0x46, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x70, 0x1e, 0x46, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x04, 0xa9, 0x0e, 0x8c, 0x60, 0x67, 0x0a, 0x8c,
++};
++static const uint8_t kui_vga_rayblade_jp_0da76f[] = {
++    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
++};
++/* https://segasky.itch.io/seireiki-rayblade-vga-patch-for-sega-dreamcast */
++/* RAYBLADE (T42201M), Rolly (SEGA-SKY). DCP SHA-256
++   d71789d3ca4dbdeb17da2636bb9cca8bf50937a1ed7c98dd9aab8e14876070e7. */
++static const struct kui_game_vga_span kui_vga_rayblade_jp[] = {
++    {0x096d24u,   2, kui_vga_plasma_us_mode, 0},
++    {0x0bbe00u,  16, kui_vga_rayblade_jp_0bbe00, 0},
++    {0x0bc150u,   2, kui_vga_rayblade_jp_0bc150, 0},
++    {0x0da5c0u, 340, kui_vga_video_routine, 0},
++    {0x0da714u,  36, kui_vga_rayblade_jp_0da714, 0},
++    {0x0da738u,  55, kui_vga_video_constants, 0},
++    {0x0da76fu,   7, kui_vga_rayblade_jp_0da76f, 0},
++    {0x0da776u,  63, kui_vga_video_trailer, 0},
++};
++
++static const uint8_t kui_vga_rayblade_trial_jp_08c820[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x0a, 0x7d, 0x0b, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_rayblade_trial_jp_08cb70[] = {
++    0x60, 0x7c,
++};
++static const uint8_t kui_vga_rayblade_trial_jp_0a7db4[] = {
++    0x00, 0x9e, 0x4b, 0x8c, 0x40, 0x9b, 0x4b, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0xd4, 0x9d, 0x4b, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0xa4, 0x7f, 0x0b, 0x8c, 0x94, 0x99, 0x07, 0x8c,
++};
++static const uint8_t kui_vga_rayblade_trial_jp_0a7e0f[] = {
++    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
++};
++/* RAYBLADE TRIAL1 (6107747), Rolly (SEGA-SKY). DCP SHA-256
++   d4f0b3cd550b9af1f7915f2e6b48986f67b61f76b80027820ab20a3ac491fc81. */
++static const struct kui_game_vga_span kui_vga_rayblade_trial_jp[] = {
++    {0x069ea0u,   2, kui_vga_plasma_us_mode, 0},
++    {0x081ddcu,   4, kui_vga_plasma_us_cable, 0},
++    {0x08c820u,  16, kui_vga_rayblade_trial_jp_08c820, 0},
++    {0x08cb70u,   2, kui_vga_rayblade_trial_jp_08cb70, 0},
++    {0x0a7c60u, 340, kui_vga_video_routine, 0},
++    {0x0a7db4u,  36, kui_vga_rayblade_trial_jp_0a7db4, 0},
++    {0x0a7dd8u,  55, kui_vga_video_constants, 0},
++    {0x0a7e0fu,   7, kui_vga_rayblade_trial_jp_0a7e0f, 0},
++    {0x0a7e16u,  63, kui_vga_video_trailer, 0},
++};
++
++/* https://segasky.itch.io/winning-post-4-vga-patch */
++/* WINNING POST 4 PROGRAM2000 FOR DREAMCAST (T7606M), Rolly (SEGA-SKY). DCP SHA-256
++   b2dc2c7523d6902f3d11cf7753246a9425f1759763ecfcc98c317be083a323e7. */
++static const struct kui_game_vga_span kui_vga_winning_post_4_jp[] = {
++    {0x1a3706u,   2, kui_vga_plasma_us_mode, 0},
++    {0x1a39b4u,   2, kui_vga_plasma_us_mode, 0},
++};
++
++/* The first six profiles use TapamN's fixes distributed by Derek Pascarella (ateam).
++ * https://www.dreamcast-talk.com/forum/viewtopic.php?p=175410
++ * https://www.dreamcast-talk.com/forum/viewtopic.php?p=175324
++ * https://consolemods.org/wiki/Dreamcast:List_of_VGA_Games_and_Patches
++ *
++ * Offsets are relative to the decoded boot program. DCP SHA-256 identifies
++ * the reference package. The target Adler-32 is from its VCDIFF header.
++ * The original Adler-32 follows from that checksum and the published edits.
++ * Boot-program SHA-256, where available, comes from the K-UI startup corpus.
++ */
++
++/* ECW Anarchy Rulz. DCP SHA-256
++ * 46b049ea7e9421403b3dc6648b30ebd7f6be55de568d21604fe9cfe435e1cdd5
++ * Target Adler-32 712b3a0f. */
++static const struct kui_game_vga_edit kui_vga_ecw_anarchy_rulz_us[] = {
++    {0x0ba0e6u, 0xe438, 0xe401},
++    {0x0c4540u, 0xe434, 0xe401},
++    {0x0c47d6u, 0xe434, 0xe401},
++    {0x16bf76u, 0x4218, 0xe3ff},
++    {0x16bf7au, 0x232b, 0x4318},
++};
++
++/* ECW Hardcore Revolution. DCP SHA-256
++ * 58cc14031f3589494df7a937370d35af7526ced8d78ab00218f905686d289291
++ * Target Adler-32 faecd970. */
++static const struct kui_game_vga_edit kui_vga_ecw_hardcore_revolution_us[] = {
++    {0x09d81eu, 0xe438, 0xe401},
++    {0x0a76a4u, 0xe434, 0xe401},
++    {0x0a793au, 0xe434, 0xe401},
++    {0x11cab6u, 0x4218, 0xe3ff},
++    {0x11cabau, 0x232b, 0x4318},
++};
++
++/* Hydro Thunder. DCP SHA-256
++ * ca334d870d6a2504851f895e2c359d462a0e84a4a058fe8aff882b3c54c2f791
++ * Target Adler-32 cba3340b. */
++static const struct kui_game_vga_edit kui_vga_hydro_thunder_us[] = {
++    {0x0863a4u, 0x430b, 0x0009},
++};
++
++/* Soul Fighter. DCP SHA-256
++ * b3a0f72262982470d6e76122348fc95a4d81d8f58bd944f0ba59cc535ac3b8ce
++ * Target Adler-32 06a7fe93. */
++static const struct kui_game_vga_edit kui_vga_soul_fighter_us[] = {
++    {0x0202deu, 0xe438, 0xe401},
++};
++
++/* Langrisser Millennium. DCP SHA-256
++ * b2582273ee5912303c1e9bee253cd8c45a55a5310bf641b52cd1a1e3f6040a3a
++ * Target Adler-32 d017f00b. */
++static const struct kui_game_vga_edit kui_vga_langrisser_millennium_jp[] = {
++    {0x058fe4u, 0xe438, 0xe401},
++};
++
++/* Psychic Force 2012 US. TapamN VGA patch, May 10, 2023.
++ * https://www.dreamcast-talk.com/forum/viewtopic.php?t=16508&start=130
++ * DCP SHA-256 3285b7c6a412269cda605ae65ef73863c06047f1da6cd7642ccfe90ee2ff6098
++ * Target Adler-32 4d40276d. The stock executable SHA-256 gates these writes. */
++static const uint8_t kui_vga_psychic_us_bytes[] = {
++    0x00, 0xe4,
++    0x00, 0xe4,
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x26, 0x0e, 0x46, 0x8c,
++    0x22, 0x4f, 0x43, 0xd3, 0x43, 0xd4, 0x44, 0xd5, 0x54, 0xc7, 0x03, 0x67,
++    0x76, 0x61, 0x40, 0x50, 0x10, 0xc8, 0x00, 0xe0, 0x00, 0x8b, 0x01, 0xe0,
++    0x18, 0x40, 0x0b, 0x21, 0x19, 0x13, 0x08, 0xe0, 0x0b, 0x21, 0x6c, 0xb0,
++    0x3a, 0xe0, 0x69, 0xb0, 0x11, 0xe0, 0x67, 0xb0, 0x17, 0xe0, 0x69, 0xb0,
++    0x76, 0x61, 0x01, 0x8b, 0xef, 0xe0, 0x09, 0x21, 0x61, 0xb0, 0x34, 0xe0,
++    0x5e, 0xb0, 0x36, 0xe0, 0x5c, 0xb0, 0x33, 0xe0, 0x5a, 0xb0, 0x35, 0xe0,
++    0x58, 0xb0, 0x37, 0xe0, 0x56, 0xb0, 0x38, 0xe0, 0x76, 0x61, 0x4c, 0x50,
++    0x1e, 0x14, 0x0c, 0x31, 0x1a, 0x13, 0x50, 0xb0, 0x3b, 0xe0, 0x76, 0x61,
++    0x1d, 0x60, 0x04, 0x74, 0x0f, 0x14, 0xfc, 0x74, 0x13, 0x60, 0x28, 0x40,
++    0x0f, 0x14, 0x4d, 0x50, 0x0c, 0x31, 0x28, 0x40, 0x0c, 0x31, 0x1b, 0x13,
++    0x41, 0xb0, 0x3c, 0xe0, 0x26, 0x4f, 0x3d, 0xa0, 0x32, 0xe0, 0x22, 0x4f,
++    0x24, 0xd5, 0x26, 0xd3, 0x22, 0xd4, 0x30, 0x51, 0x37, 0xb0, 0x1a, 0xe0,
++    0x31, 0x51, 0x34, 0xb0, 0x1b, 0xe0, 0x35, 0xb0, 0x33, 0x51, 0x22, 0xd0,
++    0x09, 0x21, 0x10, 0xe0, 0x28, 0x40, 0x0b, 0x21, 0x40, 0x50, 0x20, 0xc8,
++    0x01, 0x89, 0x1f, 0xd0, 0x0c, 0x31, 0x26, 0xb0, 0x17, 0xe0, 0x34, 0x51,
++    0x23, 0xb0, 0x13, 0xe0, 0xff, 0xe1, 0x18, 0x41, 0x1f, 0xb0, 0x46, 0xe0,
++    0x4c, 0xe0, 0x3e, 0x01, 0x1b, 0xb0, 0x3d, 0xe0, 0x36, 0x51, 0x18, 0xb0,
++    0x12, 0xe0, 0x19, 0xb0, 0x35, 0x51, 0x19, 0x60, 0x80, 0xcb, 0x09, 0x61,
++    0x40, 0x50, 0x20, 0xc8, 0x02, 0xe0, 0x00, 0x8b, 0x0b, 0x21, 0x15, 0x13,
++    0xfe, 0xe0, 0x09, 0x21, 0x09, 0xb0, 0x11, 0xe0, 0x50, 0xe0, 0x3e, 0x01,
++    0x08, 0xe0, 0x0b, 0x21, 0x26, 0x4f, 0x02, 0xa0, 0x3a, 0xe0, 0x09, 0x00,
++    0x76, 0x61, 0x08, 0x40, 0x0b, 0x00, 0x16, 0x05, 0x05, 0xd0, 0x02, 0x60,
++    0x19, 0x40, 0x03, 0xc9, 0x0b, 0x00, 0x00, 0x88, 0x40, 0x97, 0x80, 0x8c,
++    0x8c, 0x94, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0, 0x30, 0x00, 0x80, 0xff,
++    0x14, 0x97, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0, 0x00, 0xc0, 0x03, 0x00,
++    0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x14, 0x01, 0x00, 0x00, 0x59, 0x03, 0x0c, 0x02, 0x04, 0x01, 0x15, 0x00,
++    0x45, 0x03, 0x7e, 0x00, 0x04, 0x02, 0x24, 0x00, 0x3f, 0xc6, 0xd6, 0x07,
++    0xa4, 0x00, 0x00, 0x00, 0x12, 0x00, 0x12, 0x00, 0x00, 0x00, 0x45, 0x03,
++    0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0x01, 0x00, 0x00, 0x59, 0x03, 0x0c, 0x02, 0x08, 0x02, 0x15, 0x00,
++    0x45, 0x03, 0x7e, 0x00, 0x08, 0x02, 0x28, 0x00, 0x3f, 0x93, 0xf1, 0x03,
++    0xa8, 0x00, 0x00, 0x00, 0x28, 0x00, 0x28, 0x00, 0x00, 0x00, 0x45, 0x03,
++    0x00,
++};
++
++static const struct kui_game_vga_span kui_vga_psychic_us_spans[] = {
++    {0x42f810u, 2u, kui_vga_psychic_us_bytes + 0u, 0},
++    {0x42fa96u, 2u, kui_vga_psychic_us_bytes + 2u, 0},
++    {0x43f0c0u, 12u, kui_vga_psychic_us_bytes + 4u, 0},
++    {0x450da4u, 397u, kui_vga_psychic_us_bytes + 16u, 0},
++};
++
++/* US Airforce Delta. TapamN's 10 May 2023 replacement video routine fixes
++ * the third-person scaling in the April release. The routine matches the
++ * Psychic Force version except for three game-specific pointers.
++ * https://www.dreamcast-talk.com/forum/viewtopic.php?p=175767
++ * Full input and output comparison in docs/evidence/automatic-vga/expanded/airforce.json. */
++static const uint8_t kui_vga_airforce_us_entry[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0xa6, 0x04, 0x18, 0x8c
++};
++static const uint8_t kui_vga_airforce_us_addresses[] = {
++    0xc8, 0x1d, 0x98, 0x8c, 0x14, 0x1b, 0x98, 0x8c, 0x00, 0x80,
++    0x5f, 0xa0, 0x30, 0x00, 0x80, 0xff, 0x9c, 0x1d, 0x98, 0x8c
++};
++static const struct kui_game_vga_span kui_vga_airforce_us[] = {
++    {0x1198c4u, 2u, kui_vga_psychic_us_bytes, 0},
++    {0x139780u, 12u, kui_vga_airforce_us_entry, 0},
++    {0x170424u, 272u, kui_vga_psychic_us_bytes + 16u, 0},
++    {0x170534u, 20u, kui_vga_airforce_us_addresses, 0},
++    {0x170548u, 105u, kui_vga_psychic_us_bytes + 308u, 0}
++};
++
++/* The Last Blade 2: Heart of the Samurai US. Rolly (SEGA-SKY).
++ * https://segasky.itch.io/the-last-blade-2-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 48f1a083faa26e39860bbb286a7485bc79c7bddb39a83d8f8c687458d48072b1
++ * Target Adler-32 9d1f6a37. Reversing the sole word change reproduces
++ * the US startup corpus SHA-256 and its full original CRC-32. */
++static const struct kui_game_vga_edit kui_vga_last_blade_2_us[] = {
++    {0x005920u, 0x891b, 0x0009},
++};
++
++/* Derek Pascarella's US Gunbird 2 v1.0 (2026-11-24).
++ * https://github.com/DerekPascarella/Gunbird2-VGASlowdownFixDreamcast/releases/tag/1.0
++ * Whole original executable SHA-256 from the K-UI US startup inventory.
++ * Includes stage pacing, Gallery, loading graphic and in-stage dithering. */
++/* kui_vga_gunbird_us. Reference DCP SHA-256 86d32eedb61bccf34c03ddd0a4c90ff59ff9cefa4f03817f74b69d52edd786e1. */
++static const uint8_t kui_vga_gunbird_us_bytes[] = {
++    0x46, 0x2f, 0x56, 0x2f, 0x0d, 0xd1, 0x0b, 0x41, 0x09, 0x00, 0x0c, 0xd3,
++    0x02, 0x23, 0xf6, 0x65, 0xf6, 0x64, 0x08, 0x20, 0x04, 0x8b, 0x43, 0x60,
++    0x20, 0xc8, 0x01, 0x8d, 0x01, 0xe4, 0x31, 0xe4, 0x08, 0xd2, 0x0b, 0x42,
++    0x01, 0xe6, 0x00, 0xe1, 0x07, 0xd2, 0x10, 0x22, 0x08, 0xe3, 0x06, 0xd2,
++    0x30, 0x22, 0x26, 0x4f, 0x0b, 0x01, 0xe4, 0x0d, 0xd1, 0x0b, 0x41, 0x09,
++    0x00, 0x00, 0x80, 0xef, 0x01, 0x21, 0xa0, 0x09, 0x00, 0xa0, 0xaa, 0x1f,
++    0xa0, 0x09, 0x00, 0xa0, 0xaa, 0xe8, 0xaa, 0xff, 0x22, 0x4f, 0x46, 0x2f,
++    0x0d, 0xd3, 0x0b, 0x43, 0x09, 0x00, 0xf6, 0x67, 0x03, 0x66, 0x73, 0x60,
++    0x01, 0xc8, 0x0d, 0x89, 0x20, 0xc8, 0x03, 0x8b, 0x09, 0xd2, 0x22, 0x60,
++    0x02, 0xcb, 0x02, 0x22, 0x73, 0x60, 0x10, 0xc8, 0x04, 0x8b, 0x07, 0xd2,
++    0x22, 0x60, 0x05, 0x91, 0x1b, 0x20, 0x02, 0x22, 0x63, 0x60, 0x26, 0x4f,
++    0x0b, 0x00, 0x01, 0x09, 0x00, 0x9c, 0xa7, 0x0b, 0x0a, 0xd1, 0x12, 0x60,
++    0x02, 0xc8, 0x0e, 0x89, 0x09, 0xd1, 0x12, 0x60, 0x08, 0xcb, 0x09, 0xd2,
++    0x21, 0x62, 0x07, 0xe3, 0x30, 0x32, 0x05, 0x8b, 0x07, 0xd2, 0x21, 0x62,
++    0x02, 0xe3, 0x30, 0x32, 0x00, 0x89, 0x08, 0xca, 0x02, 0x21, 0x05, 0xd1,
++    0x2b, 0x41, 0x09, 0x00, 0xe4, 0x8d, 0x2f, 0x8c, 0xfc, 0x66, 0x28, 0x8c,
++    0xd8, 0x63, 0x28, 0x8c, 0x00, 0xc3, 0x0b, 0x25,
++};
++static const struct kui_game_vga_span kui_vga_gunbird_us_spans[] = {
++    {0xef82u, 53u, kui_vga_gunbird_us_bytes + 0u, 0},
++    {0xefb7u, 37u, NULL, KUI_VGA_SNAPSHOT_SOURCE(0xefbbu)},
++    {0xefdcu, 16u, NULL, KUI_VGA_SNAPSHOT_SOURCE(0xefb0u)},
++    {0xefecu, 18u, NULL, 0xf74cu},
++    {0xf024u, 9u, kui_vga_gunbird_us_bytes + 53u, 0},
++    {0x68350u, 3u, kui_vga_gunbird_us_bytes + 62u, 0},
++    {0x8b0aeu, 4u, kui_vga_gunbird_us_bytes + 65u, 0},
++    {0x8b27cu, 2u, kui_vga_gunbird_us_bytes + 69u, 0},
++    {0x8b360u, 4u, kui_vga_gunbird_us_bytes + 71u, 0},
++    {0x8b364u, 6u, NULL, 0x8b0b2u},
++    {0x8b4d0u, 2u, kui_vga_gunbird_us_bytes + 75u, 0},
++    {0x8bbb0u, 2u, kui_vga_gunbird_us_bytes + 77u, 0},
++    {0xaa8c4u, 1u, kui_vga_gunbird_us_bytes + 79u, 0},
++    {0xaaaa0u, 53u, kui_vga_gunbird_us_bytes + 80u, 0},
++    {0xaaad5u, 3u, NULL, KUI_VGA_SNAPSHOT_SOURCE(0xefbbu)},
++    {0xaaad8u, 7u, kui_vga_gunbird_us_bytes + 133u, 0},
++    {0xaaadfu, 9u, NULL, 0xaad27u},
++    {0xaaae8u, 44u, kui_vga_gunbird_us_bytes + 140u, 0},
++    {0xaab14u, 4u, NULL, 0xaad28u},
++    {0xaab18u, 15u, kui_vga_gunbird_us_bytes + 184u, 0},
++    {0xe2d62u, 1u, kui_vga_gunbird_us_bytes + 199u, 0},
++};
++
++/* PAL Skies of Arcadia discs 1/2. Japanese-cake v2 includes one patched
++ * executable for both discs. The nine published VGA writes leave all other
++ * bytes intact, including game assets and walking speed.
++ * https://blog.japanese-cake.io/index.php/2015/02/18/skies-of-arcadia-euro-60hz-vga-patch/
++ * Executable PPF SHA-256 98577e820799960fe61c7a4b125f3104638a3e3ba3919f8550c599e519a1499c. */
++static const struct kui_game_vga_span kui_vga_skies_pal[] = {
++    {0x187f0, 3u, (const uint8_t[]){0x22, 0x4f, 0x03}, 0},
++    {0x187f4, 6u, (const uint8_t[]){0x0b, 0x42, 0x09, 0x00, 0x26, 0x4f}, 0},
++    {0x187fe, 6u, (const uint8_t[]){0x09, 0x00, 0x60, 0xa5, 0x38, 0x8c}, 0},
++    {0x37a560, 7u, (const uint8_t[]){0x22, 0x4f, 0x05, 0xd2, 0x0b, 0x42, 0x09}, 0},
++    {0x37a568, 4u, (const uint8_t[]){0x05, 0xd2, 0x08, 0x20}, 0},
++    {0x37a56d, 6u, (const uint8_t[]){0x8b, 0x03, 0xd2, 0x26, 0x4f, 0x0b}, 0},
++    {0x37a574, 3u, (const uint8_t[]){0x23, 0x60, 0x09}, 0},
++    {0x37a578, 5u, (const uint8_t[]){0x20, 0x27, 0x2a, 0x8c, 0x31}, 0},
++    {0x37a580, 1u, (const uint8_t[]){0x38}, 0},
++};
++
++#include "game_vga_japan.inc"
++
++/* Japanese-cake published boot-program PPFs. The hashes identify the
++ * executable PPF, independent of any disc-track sector changes.
++ * https://consolemods.org/wiki/File:Japanese-Cake_Dreamcast_VGA_Patches.zip */
++/* T45501M / V1.001. jc-es-vga-patch-v1.0.ppf SHA-256 f8469609495e3221d093e6ef9f913757be6f70c17229c0c6ee09fd1b07d53a75. */
++static const struct kui_game_vga_span kui_vga_es_jp[] = {
++    {0x17e18u, 3u, (const uint8_t[]){0x74, 0x0f, 0x11}, 0},
++    {0x100f74u, 7u, (const uint8_t[]){0x22, 0x4f, 0x09, 0xd2, 0x0b, 0x42, 0x09}, 0},
++    {0x100f7cu, 18u, (const uint8_t[]){0x34, 0xe4, 0x01, 0xe6, 0x08, 0x20, 0x01, 0x8b, 0x31, 0xe4, 0x02, 0xe6, 0x05, 0xd3, 0x0b, 0x43, 0x03, 0xe5}, 0},
++    {0x100f8fu, 12u, (const uint8_t[]){0xe5, 0x05, 0xd4, 0x06, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0x09}, 0},
++    {0x100f9cu, 17u, (const uint8_t[]){0x08, 0xcd, 0x0d, 0x8c, 0x0a, 0x7a, 0x0c, 0x8c, 0xd8, 0x12, 0x04, 0x8c, 0x74, 0x0f, 0x11, 0x8c, 0x3c}, 0},
++};
++
++/* T2106M / V1.001. jc-lol-vga.ppf SHA-256 ff85f91ab4d145765f29ebbbcf309b1a648966cd42739083a170f6e54c1282c6. */
++static const struct kui_game_vga_span kui_vga_lol_jp[] = {
++    {0x184u, 3u, (const uint8_t[]){0xe8, 0xef, 0x02}, 0},
++    {0x1efe8u, 7u, (const uint8_t[]){0x22, 0x4f, 0x09, 0xd2, 0x0b, 0x42, 0x09}, 0},
++    {0x1eff0u, 18u, (const uint8_t[]){0x34, 0xe4, 0x01, 0xe6, 0x08, 0x20, 0x01, 0x8b, 0x31, 0xe4, 0x02, 0xe6, 0x05, 0xd3, 0x0b, 0x43, 0x03, 0xe5}, 0},
++    {0x1f003u, 12u, (const uint8_t[]){0xe5, 0x05, 0xd4, 0x06, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0x09}, 0},
++    {0x1f010u, 17u, (const uint8_t[]){0xb8, 0x9f, 0x0a, 0x8c, 0x44, 0x02, 0x01, 0x8c, 0xc0, 0xa1, 0x02, 0x8c, 0xe8, 0xef, 0x02, 0x8c, 0x3c}, 0},
++};
++
++/* T10001D 50 / V1.002. jc-mtvam-60hz-vga.ppf SHA-256 fa23e11dd8da3596ad138b51727fd6914cc6ef2bf83496a6e9b4e2102c3b5c04. */
++static const struct kui_game_vga_span kui_vga_mtv_pal[] = {
++    {0x992u, 4u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00}, 0},
++    {0xa00u, 3u, (const uint8_t[]){0x2c, 0xe1, 0x09}, 0},
++    {0x8e12cu, 48u, (const uint8_t[]){0x22, 0x4f, 0x06, 0xd2, 0x0b, 0x42, 0x09, 0x00, 0x00, 0xe5, 0x01, 0xe6, 0x06, 0xd2, 0x08, 0x20, 0x00, 0x8b, 0x04, 0xd2, 0x26, 0x4f, 0x02, 0xd3, 0x2b, 0x43, 0x23, 0x64, 0x64, 0x96, 0x0a, 0x8c, 0x60, 0xb8, 0x01, 0x8c, 0x31, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x00, 0x09, 0x00, 0x09, 0x00}, 0},
++};
++
++/* MK-5101050 / V1.001. jc-snows-60hz-vga.ppf SHA-256 caa0cc1e549196f88d5f3c971de80a917239dc0887da8a3d5eba89eef5c81acf. */
++static const struct kui_game_vga_span kui_vga_snow_surfers_pal[] = {
++    {0x4d1e6u, 1u, (const uint8_t[]){0x01}, 0},
++    {0x4d1fau, 1u, (const uint8_t[]){0x31}, 0},
++    {0x4d30cu, 1u, (const uint8_t[]){0x38}, 0},
++    {0x4d30eu, 1u, (const uint8_t[]){0x00}, 0},
++};
++
++
++/* The Ring (US), community DCP SHA-256 b9faa7d1249f22a1f420692abe03a2817249586d22b526fe7243707ab48606d2.
++ * https://consolemods.org/wiki/Dreamcast:List_of_VGA_Games_and_Patches
++ * Use one small constant block for the VCDIFF fill instruction. */
++static const uint8_t kui_vga_ring_14ca6[] = {
++    0x09, 0x00, 0x41, 0x53, 0x38, 0x23, 0x09, 0x00,
++};
++static const uint8_t kui_vga_ring_1e760[] = {
++    0xc0, 0xbe, 0x1b,
++};
++static const uint8_t kui_vga_ring_zero[512] = {0};
++static const uint8_t kui_vga_ring_d0234[] = {
++    0x96, 0x00,
++};
++static const uint8_t kui_vga_ring_d0600[] = {
++    0x96, 0x00,
++};
++static const uint8_t kui_vga_ring_d38c2[] = {
++    0x30, 0xe0,
++};
++static const uint8_t kui_vga_ring_1abec0[] = {
++    0x0b, 0xd3, 0x0c, 0xd1, 0x18, 0x92, 0x31, 0x64, 0x4d, 0x60, 0x29, 0x20,
++    0x03, 0xe4, 0x19, 0x40, 0x09, 0x24, 0x48, 0x24, 0x02, 0x89, 0x34, 0xe4,
++    0x2b, 0x41, 0x41, 0x1e, 0x35, 0xe4, 0x02, 0xe6, 0x1a, 0xe0, 0x64, 0x0e,
++    0x2b, 0x41, 0x41, 0x1e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x30, 0x00, 0x80, 0xff, 0x40, 0xe1, 0x02, 0x8c, 0x00, 0x03,
++};
++static const struct kui_game_vga_span kui_vga_ring_spans[] = {
++    {0x14ca6u, 8u, kui_vga_ring_14ca6, 0},
++    {0x1e760u, 3u, kui_vga_ring_1e760, 0},
++    {0x68480u, 512u, kui_vga_ring_zero, 0},
++    {0x68680u, 512u, kui_vga_ring_zero, 0},
++    {0x68880u, 512u, kui_vga_ring_zero, 0},
++    {0x68a80u, 512u, kui_vga_ring_zero, 0},
++    {0x68c80u, 512u, kui_vga_ring_zero, 0},
++    {0x68e80u, 512u, kui_vga_ring_zero, 0},
++    {0x69080u, 512u, kui_vga_ring_zero, 0},
++    {0x69280u, 512u, kui_vga_ring_zero, 0},
++    {0x69480u, 512u, kui_vga_ring_zero, 0},
++    {0x69680u, 512u, kui_vga_ring_zero, 0},
++    {0x69880u, 512u, kui_vga_ring_zero, 0},
++    {0x69a80u, 512u, kui_vga_ring_zero, 0},
++    {0x69c80u, 512u, kui_vga_ring_zero, 0},
++    {0x69e80u, 512u, kui_vga_ring_zero, 0},
++    {0x6a080u, 512u, kui_vga_ring_zero, 0},
++    {0x6a280u, 512u, kui_vga_ring_zero, 0},
++    {0x6a480u, 512u, kui_vga_ring_zero, 0},
++    {0x6a680u, 512u, kui_vga_ring_zero, 0},
++    {0x6a880u, 512u, kui_vga_ring_zero, 0},
++    {0x6aa80u, 512u, kui_vga_ring_zero, 0},
++    {0x6ac80u, 512u, kui_vga_ring_zero, 0},
++    {0x6ae80u, 512u, kui_vga_ring_zero, 0},
++    {0x6b080u, 512u, kui_vga_ring_zero, 0},
++    {0x6b280u, 176u, kui_vga_ring_zero, 0},
++    {0xd0234u, 2u, kui_vga_ring_d0234, 0},
++    {0xd0600u, 2u, kui_vga_ring_d0600, 0},
++    {0xd38c2u, 2u, kui_vga_ring_d38c2, 0},
++    {0x1abec0u, 58u, kui_vga_ring_1abec0, 0},
++};
++
++#include "game_vga_pal.inc"
++
++/* TapamN and ateam, Seven Mansions English v1.3 -> v1.4 VGA executable.
++ * https://github.com/Eight-Mansions/SevenMansionsDC/releases/tag/release
++ * Retail JP uses a different executable. The v1.4 title texture is optional. */
++static const uint8_t kui_vga_seven_en_data_0[] = {
++    0x00, 0xe4,
++};
++static const uint8_t kui_vga_seven_en_data_1[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x06, 0x2b, 0x16, 0x8c,
++};
++static const uint8_t kui_vga_seven_en_data_2[] = {
++    0x22, 0x4f, 0x43, 0xd3, 0x43, 0xd4, 0x44, 0xd5, 0x54, 0xc7, 0x03, 0x67,
++    0x76, 0x61, 0x40, 0x50, 0x10, 0xc8, 0x00, 0xe0, 0x00, 0x8b, 0x01, 0xe0,
++    0x18, 0x40, 0x0b, 0x21, 0x19, 0x13, 0x08, 0xe0, 0x0b, 0x21, 0x6c, 0xb0,
++    0x3a, 0xe0, 0x69, 0xb0, 0x11, 0xe0, 0x67, 0xb0, 0x17, 0xe0, 0x69, 0xb0,
++    0x76, 0x61, 0x01, 0x8b, 0xef, 0xe0, 0x09, 0x21, 0x61, 0xb0, 0x34, 0xe0,
++    0x5e, 0xb0, 0x36, 0xe0, 0x5c, 0xb0, 0x33, 0xe0, 0x5a, 0xb0, 0x35, 0xe0,
++    0x58, 0xb0, 0x37, 0xe0, 0x56, 0xb0, 0x38, 0xe0, 0x76, 0x61, 0x4c, 0x50,
++    0x1e, 0x14, 0x0c, 0x31, 0x1a, 0x13, 0x50, 0xb0, 0x3b, 0xe0, 0x76, 0x61,
++    0x1d, 0x60, 0x04, 0x74, 0x0f, 0x14, 0xfc, 0x74, 0x13, 0x60, 0x28, 0x40,
++    0x0f, 0x14, 0x4d, 0x50, 0x0c, 0x31, 0x28, 0x40, 0x0c, 0x31, 0x1b, 0x13,
++    0x41, 0xb0, 0x3c, 0xe0, 0x26, 0x4f, 0x3d, 0xa0, 0x32, 0xe0, 0x22, 0x4f,
++    0x24, 0xd5, 0x26, 0xd3, 0x22, 0xd4, 0x30, 0x51, 0x37, 0xb0, 0x1a, 0xe0,
++    0x31, 0x51, 0x34, 0xb0, 0x1b, 0xe0, 0x35, 0xb0, 0x33, 0x51, 0x22, 0xd0,
++    0x09, 0x21, 0x10, 0xe0, 0x28, 0x40, 0x0b, 0x21, 0x40, 0x50, 0x20, 0xc8,
++    0x01, 0x89, 0x1f, 0xd0, 0x0c, 0x31, 0x26, 0xb0, 0x17, 0xe0, 0x34, 0x51,
++    0x23, 0xb0, 0x13, 0xe0, 0xff, 0xe1, 0x18, 0x41, 0x1f, 0xb0, 0x46, 0xe0,
++    0x4c, 0xe0, 0x3e, 0x01, 0x1b, 0xb0, 0x3d, 0xe0, 0x36, 0x51, 0x18, 0xb0,
++    0x12, 0xe0, 0x19, 0xb0, 0x35, 0x51, 0x19, 0x60, 0x80, 0xcb, 0x09, 0x61,
++    0x40, 0x50, 0x20, 0xc8, 0x02, 0xe0, 0x00, 0x8b, 0x0b, 0x21, 0x15, 0x13,
++    0xfe, 0xe0, 0x09, 0x21, 0x09, 0xb0, 0x11, 0xe0, 0x50, 0xe0, 0x3e, 0x01,
++    0x08, 0xe0, 0x0b, 0x21, 0x26, 0x4f, 0x02, 0xa0, 0x3a, 0xe0, 0x09, 0x00,
++    0x76, 0x61, 0x08, 0x40, 0x0b, 0x00, 0x16, 0x05, 0x05, 0xd0, 0x02, 0x60,
++    0x19, 0x40, 0x03, 0xc9, 0x0b, 0x00, 0x00, 0x88, 0x90, 0xce, 0x43, 0x8c,
++    0xd0, 0xcb, 0x43, 0x8c, 0x00, 0x80, 0x5f, 0xa0, 0x30, 0x00, 0x80, 0xff,
++    0x64, 0xce, 0x43, 0x8c, 0xff, 0xff, 0x0f, 0xc0, 0x00, 0xc0, 0x03, 0x00,
++    0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x14, 0x01, 0x00, 0x00, 0x59, 0x03, 0x0c, 0x02, 0x04, 0x01, 0x15, 0x00,
++    0x45, 0x03, 0x7e, 0x00, 0x04, 0x02, 0x24, 0x00, 0x3f, 0xc6, 0xd6, 0x07,
++    0xa4, 0x00, 0x00, 0x00, 0x12, 0x00, 0x12, 0x00, 0x00, 0x00, 0x45, 0x03,
++    0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0x01, 0x00, 0x00, 0x59, 0x03, 0x0c, 0x02, 0x08, 0x02, 0x15, 0x00,
++    0x45, 0x03, 0x7e, 0x00, 0x08, 0x02, 0x28, 0x00, 0x3f, 0x93, 0xf1, 0x03,
++    0xa8, 0x00, 0x00, 0x00, 0x28, 0x00, 0x28, 0x00, 0x00, 0x00, 0x45, 0x03,
++};
++static const struct kui_game_vga_span kui_vga_seven_en_spans[] = {
++    {0x102b96u, 2u, kui_vga_seven_en_data_0, 0},
++    {0x1375a0u, 12u, kui_vga_seven_en_data_1, 0},
++    {0x152a84u, 396u, kui_vga_seven_en_data_2, 0},
++};
++
++static const struct kui_game_vga_profile kui_game_vga_profiles[] = {
++    {"T38801M", "V1.002", 'J', 1499108u, 0, NULL, 0,
++        "ca53b67f5c1fbf3cfc9b4da00316afd01cb58e99ab6c77566c0d6413137c8388"
++        "|6b215dbd144968173a6d9b41a3c2f45d26a087b066bc12d6205b8ec517c837d5", 0,
++        kui_vga_seven_en_spans, sizeof(kui_vga_seven_en_spans) / sizeof(kui_vga_seven_en_spans[0])},
++    {"T9501N", "V1.000", 'U', 1639040u, 0xae3d4807u, NULL, 0,
++        "edfd6a069157e57a71966da014e6d2749257a26d160580d3d17773aa5acbdd74", 0,
++        kui_vga_airforce_us, sizeof(kui_vga_airforce_us) / sizeof(kui_vga_airforce_us[0])},
++    {"T7019D  05", "V1.000", 'E', 1737060u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("290cc9f3352a9b0a4d265224ff359ba86d85562a1533eac8ef680846a1b23fdf"), 0, kui_vga_dino_en, sizeof(kui_vga_dino_en)/sizeof(*kui_vga_dino_en)},
++    {"T7019D  06", "V1.000", 'E', 1747236u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("6613ef42fa7b4e73ef368128e51633d3dfe0b15f7dc7c4eb8630d19d34536105"), 0, kui_vga_dino_es, sizeof(kui_vga_dino_es)/sizeof(*kui_vga_dino_es)},
++    {"T7019D  09", "V1.000", 'E', 1747748u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("fd1c61d27dfe186b9f089cddabafe531948ab4b6a09d2a1693b37cb29103aa05"), 0, kui_vga_dino_fr, sizeof(kui_vga_dino_fr)/sizeof(*kui_vga_dino_fr)},
++    {"T7019D  18", "V1.000", 'E', 1747076u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("5f74ca172f0673ea8271c939024f023cef3f6bde404eb438cd0dee385ea8e68d"), 0, kui_vga_dino_ge, sizeof(kui_vga_dino_ge)/sizeof(*kui_vga_dino_ge)},
++    {"T7019D  13", "V1.000", 'E', 1745124u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("ede8b8b5f942e47ec63a86bb94b791804cbcecd31d451e6f162bb70ddf5eadae"), 0, kui_vga_dino_it, sizeof(kui_vga_dino_it)/sizeof(*kui_vga_dino_it)},
++    {"T36806D 18", "V1.000", 'E', 3916486u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("bdf164b2c9bcce9a0d8ccc8efec2e6ad92653cccb6fa7ea9e5d1898cd6c2a897"), 0, kui_vga_recv_de, sizeof(kui_vga_recv_de)/sizeof(*kui_vga_recv_de)},
++    {"T36806D 05", "V1.000", 'E', 3916454u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("a11db3a3ad8a42d53e86db3ec9af054495b3b77165b835be6e323cab8b0b8302"), 0, kui_vga_recv_en, sizeof(kui_vga_recv_en)/sizeof(*kui_vga_recv_en)},
++    {"T36806D 06", "V1.000", 'E', 3916518u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("8cd54ca943a3db85daed1ce8fb5b3e9d71b91da3579d8ebfdfd923ec00774e60"), 0, kui_vga_recv_es, sizeof(kui_vga_recv_es)/sizeof(*kui_vga_recv_es)},
++    {"T36806D 09", "V1.000", 'E', 3916486u, 0, NULL, 0, KUI_VGA_TARGET_SHA256("417aa2a5c19a820001c66a71d3215c657b7b2304fbb2b793ee5a14973d861da3"), 0, kui_vga_recv_de, sizeof(kui_vga_recv_de)/sizeof(*kui_vga_recv_de)},
++    {"T45501M", "V1.001", 'J', 1078692u, 0, NULL, 0,
++        KUI_VGA_TARGET_SHA256("789a8c92564214b1af6c32a8af40fd8dd8301c68d977a09ef23fb0cefa790bb0"), 0, kui_vga_es_jp, sizeof(kui_vga_es_jp) / sizeof(kui_vga_es_jp[0])},
++    {"T2106M", "V1.001", 'J', 5502328u, 0, NULL, 0,
++        "2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d", 0, kui_vga_lol_jp, sizeof(kui_vga_lol_jp) / sizeof(kui_vga_lol_jp[0])},
++    {"T10001D 50", "V1.002", 'E', 922532u, 0, NULL, 0,
++        "c98a5731275d7c7718094518ed8401b60413e07bdd6be53bcc6cd94907a498b6", 0, kui_vga_mtv_pal, sizeof(kui_vga_mtv_pal) / sizeof(kui_vga_mtv_pal[0])},
++    {"MK-5101050", "V1.001", 'E', 1396352u, 0, NULL, 0,
++        "96b6c7987f1b4db3dcbc842240b295324324a2644a53821b8f3175e8e13b6155", 0, kui_vga_snow_surfers_pal, sizeof(kui_vga_snow_surfers_pal) / sizeof(kui_vga_snow_surfers_pal[0])},
++    {"T15122N", "V1.002", 'U', 1754180u, 0, NULL, 0,
++        "94b540e63a8f817c2a4a62d1ceeb77c7919b4387d86fcf937adebf82c5aaea67", 0,
++        kui_vga_ring_spans, sizeof(kui_vga_ring_spans) / sizeof(kui_vga_ring_spans[0])},
++    KUI_GAME_VGA_JAPAN_PROFILES,
++    /* Hydro Thunder May 20 alpha. The publisher documented its boot filename
++     * and shipped the exact patched executable. Original IP fields are unknown. */
++    {KUI_VGA_BOOT_FILENAME("1ST_READ.BIN"), NULL, 0, 1871350u, 0, NULL, 0,
++     KUI_VGA_TARGET_SHA256("1baeb266ebdb876f19303c641c0a803062e7006648d98bf1ab10efe5d731991a"),
++     0, kui_vga_hydro, sizeof(kui_vga_hydro)/sizeof(*kui_vga_hydro)},
++    /* WWF Attitude. The publisher documents the PAL executable's filename,
++     * version and size. Authenticate the complete target before writing. */
++    {KUI_VGA_BOOT_FILENAME("1WWFTUDE.BIN"), "V1.010", 'E', 3030956u, 0, NULL, 0,
++     KUI_VGA_TARGET_SHA256("b034de1e7690a3cf3f7731a0b82896c0403761754e06833e8a44f7846b586c9f"),
++     0, kui_vga_wwf, sizeof(kui_vga_wwf)/sizeof(*kui_vga_wwf)},
++    {"MK-51052", "V1.000", 'E', 4855536, 0, NULL, 0,
++     KUI_VGA_TARGET_SHA256("56726d623c6f3fa8d4bf605bbb77bf7b16e063079906ec93a0da475974c744f9"),
++     0, kui_vga_skies_pal, sizeof(kui_vga_skies_pal)/sizeof(*kui_vga_skies_pal)},
++    {"T1214N", "V1.000", 'U', 1149252u, 0, NULL, 0,
++        "518c5ece44ededa47fe7e337748e7705585c02edecadb0a22818ce5ffcb7886a", 0,
++        kui_vga_gunbird_us_spans, sizeof(kui_vga_gunbird_us_spans)/sizeof(kui_vga_gunbird_us_spans[0])},
++    {"T3101N", "V1.004", 'U', 2369764, 0x961a5fe5, kui_vga_dream_match_us,
++        sizeof(kui_vga_dream_match_us) / sizeof(kui_vga_dream_match_us[0]), NULL, 0, NULL, 0},
++    {"T40217N", "V1.001", 'U', 564160u, 0x9afc1e31u,
++        kui_vga_bangai_us, sizeof(kui_vga_bangai_us) / sizeof(kui_vga_bangai_us[0]),
++        NULL, 0,
++        NULL, 0},
++    {"T9501N-50", "V1.003", 'E', 1864896u, 0,
++        kui_vga_deadly_skies_pal, sizeof(kui_vga_deadly_skies_pal) / sizeof(kui_vga_deadly_skies_pal[0]),
++        "d620708a911c5abf470febfc1992efe6cec56eb4eb45b3d95b8e176d12a82cbc", 0,
++        NULL, 0},
++    {"T1207N", "V1.001", 'U', 9514104u, 0,
++        NULL, 0,
++        "925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d", 0,
++        kui_vga_plasma_us, sizeof(kui_vga_plasma_us) / sizeof(kui_vga_plasma_us[0])},
++    {"T7005D  50", "V1.001", 'E', 9518936u, 0,
++        NULL, 0,
++        "ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11", 0,
++        kui_vga_plasma_pal, sizeof(kui_vga_plasma_pal) / sizeof(kui_vga_plasma_pal[0])},
++    {"T1204M", "V1.002", 'J', 9514072u, 0,
++        NULL, 0,
++        "7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037", 0,
++        kui_vga_star_gladiator_jp, sizeof(kui_vga_star_gladiator_jp) / sizeof(kui_vga_star_gladiator_jp[0])},
++    {"6107181", "V1.000", 'J', 9513816u, 0,
++        NULL, 0,
++        "21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f", 0,
++        kui_vga_star_gladiator_demo_jp, sizeof(kui_vga_star_gladiator_demo_jp) / sizeof(kui_vga_star_gladiator_demo_jp[0])},
++    {"T44302N", "V1.000", 'U', 4047652u, 0,
++        NULL, 0,
++        "cbfd9d0bc3a1687ec60006f6f379d6b753109fe5b93188eb56d2ad00c5bb84bc", 0,
++        kui_vga_kof_evolution_us, sizeof(kui_vga_kof_evolution_us) / sizeof(kui_vga_kof_evolution_us[0])},
++    {"T42201M", "V1.003", 'J', 1135588u, 0,
++        NULL, 0,
++        "08f34a6a8b55a04c03bfe4e6d3a294792d8113e67f79c7759f9efbaeff29b9a5", 0,
++        kui_vga_rayblade_jp, sizeof(kui_vga_rayblade_jp) / sizeof(kui_vga_rayblade_jp[0])},
++    {"6107747", "V1.002", 'J', 944260u, 0,
++        NULL, 0,
++        "d662c5da556f4d0c130f5105cef56f67e770869c1883449985bf09df911d5a19", 0,
++        kui_vga_rayblade_trial_jp, sizeof(kui_vga_rayblade_trial_jp) / sizeof(kui_vga_rayblade_trial_jp[0])},
++    {"T7606M", "V1.001", 'J', 1992752u, 0,
++        NULL, 0,
++        "c1d6f6eaa950814c5b38d1a1a5cd528998e9a595b34f5299273968b312c39335", 0,
++        kui_vga_winning_post_4_jp, sizeof(kui_vga_winning_post_4_jp) / sizeof(kui_vga_winning_post_4_jp[0])},
++    {"T-8114N", "V1.000", 'U', 4471636u, 0,
++        kui_vga_ecw_anarchy_rulz_us, sizeof(kui_vga_ecw_anarchy_rulz_us) / sizeof(kui_vga_ecw_anarchy_rulz_us[0]),
++        "e828c59edcbfef3f0a9d1a8d88bcd1a65866c2832e5c8d442e6ebb651fb511e3", 0xfef53917u, NULL, 0},
++    {"T-8112N", "V1.001", 'U', 2727768u, 0,
++        kui_vga_ecw_hardcore_revolution_us, sizeof(kui_vga_ecw_hardcore_revolution_us) / sizeof(kui_vga_ecw_hardcore_revolution_us[0]),
++        "82e2c2230e9a06069d0ddc33240f4aa85be6be6366820b177ac287569613392c", 0x03f9d878u, NULL, 0},
++    {"T-9702N", "V1.020", 'U', 1888290u, 0,
++        kui_vga_hydro_thunder_us, sizeof(kui_vga_hydro_thunder_us) / sizeof(kui_vga_hydro_thunder_us[0]),
++        "d6e4e74828281cd06366c5d19d8b30d33c016677288a1bed243ab187443e8c2c", 0x5bf43450u, NULL, 0},
++    {"T41401N", "V1.000", 'U', 675204u, 0,
++        kui_vga_soul_fighter_us, sizeof(kui_vga_soul_fighter_us) / sizeof(kui_vga_soul_fighter_us[0]),
++        "140c509993ee39e8410cba3570f7cdd7ad98082eacd94316bc64dbc5a035b13d", 0x2b09fecau, NULL, 0},
++    {"T2501M", "V1.003", 'J', 3639373u, 0,
++        kui_vga_langrisser_millennium_jp, sizeof(kui_vga_langrisser_millennium_jp) / sizeof(kui_vga_langrisser_millennium_jp[0]),
++        NULL, 0xcfb9f042u, NULL, 0},
++    {"T-31101N", "V1.010", 'U', 4715776u, 0, NULL, 0,
++        "3d1ccf10f2640199694fe8519f77e62d8879a24dd91a70190ec538c071643b15", 0,
++        kui_vga_psychic_us_spans, sizeof(kui_vga_psychic_us_spans) / sizeof(kui_vga_psychic_us_spans[0])},
++    {"T44305N", "V1.002", 'U', 1317784u, 0x417d5fa9u,
++        kui_vga_last_blade_2_us, sizeof(kui_vga_last_blade_2_us) / sizeof(kui_vga_last_blade_2_us[0]),
++        NULL, 0, NULL, 0},
++};
+diff --git a/include/kui/game_vga_japan.inc b/include/kui/game_vga_japan.inc
+new file mode 100644
+index 00000000..e0d126bf
+--- /dev/null
++++ b/include/kui/game_vga_japan.inc
+@@ -0,0 +1,562 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* Executable VGA patches by Rolly (SEGA-SKY), except as credited. Each package
++ * contains the IP header and one DCP boot-file delta per disc. Literal
++ * regions were checked against the bundled complete target. */
++
++/* deSPIRIA (T14402M V1.001). The corrected October 2026 retail DCP
++ * recommended by ConsoleMods writes 31 bytes in 1ST_READ.BIN. The
++ * decoded stock SHA-256 also reproduces the Redump RetroAchievements ID
++ * f62c7829ee12acf9586aba1b910275d7 with the unmodified 256-byte header.
++ * https://retroachievements.org/game/4624/hashes
++ * https://drive.google.com/uc?export=download&id=1d01vJSCD5SZXolb1lrGsw1xojmnuOJjv
++ * DCP SHA-256 17106af557d92b35d74472a2930093b995605b20e25be691b2f539bb644d34a9. */
++static const uint8_t kui_vga_despiria_fixed_060378[] = {
++    0xa0, 0x47, 0x10,
++};
++static const uint8_t kui_vga_despiria_fixed_0f47a0[] = {
++    0x04, 0xd0, 0x01, 0x60, 0x19, 0x40, 0x03, 0xc8, 0x34, 0xe4, 0x00, 0x8b,
++    0x35, 0xe4, 0x02, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x30, 0x00, 0x80, 0xff,
++    0x7c, 0xfb, 0x06, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_despiria_fixed_spans[] = {
++    {0x060378u, 3, kui_vga_despiria_fixed_060378, 0},
++    {0x0f47a0u, 28, kui_vga_despiria_fixed_0f47a0, 0},
++};
++
++/* BLACK MATRIX AD (T20101M V1.002). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/black-matrix-ad-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 bfb635911799a4574920a558a9df95f90cc9d345ae355f74645484c4c16ffe87.
++ * Disc 1 DCP d0e854fbbf626dc5f6c6e62b3cb4db807b53b68ed4da6a3d63627194009a2f71.
++ * Both disc patches produce the same complete executable. */
++static const uint8_t kui_vga_black_matrix_076fd6[] = {
++    0x22, 0x4f, 0xec, 0x7f, 0x4a, 0xd1,
++};
++static const uint8_t kui_vga_black_matrix_092a66[] = {
++    0x2d, 0x94,
++};
++static const uint8_t kui_vga_black_matrix_0add60[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x0a, 0x99, 0x0d, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_black_matrix_0adff4[] = {
++    0x60, 0x98,
++};
++static const uint8_t kui_vga_black_matrix_0c99b4[] = {
++    0xcc, 0x5c, 0x2c, 0x8c, 0x18, 0x5a, 0x2c, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0xa0, 0x5c, 0x2c, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0xe4, 0x9a, 0x0d, 0x8c, 0x18, 0x28, 0x0a, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_black_matrix_spans[] = {
++    {0x076fd6u, 6, kui_vga_black_matrix_076fd6, 0},
++    {0x092a66u, 2, kui_vga_black_matrix_092a66, 0},
++    {0x092cdeu, 2, kui_vga_plasma_us_mode, 0},
++    {0x0a3a58u, 4, kui_vga_plasma_us_cable, 0},
++    {0x0add60u, 16, kui_vga_black_matrix_0add60, 0},
++    {0x0adff4u, 2, kui_vga_black_matrix_0adff4, 0},
++    {0x0c9860u, 340, kui_vga_video_routine, 0},
++    {0x0c99b4u, 36, kui_vga_black_matrix_0c99b4, 0},
++    {0x0c99d8u, 55, kui_vga_video_constants, 0},
++    {0x0c9a0fu, 7, kui_vga_video_parameters, 0},
++    {0x0c9a16u, 63, kui_vga_video_trailer, 0},
++};
++
++/* CHOUHATSUMEIBOY KANIPAN BOUSOUROBOTO NO NAZO (HDR-0021 V1.005). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/cho-hatsumei-boy-kanipan-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 57f7b047c8e819eae437704da7cb0154f0689b5d14131ad1b7fa0ea3350b0081. */
++static const uint8_t kui_vga_kanipan_129500[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x2a, 0x10, 0x15, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_kanipan_129794[] = {
++    0x80, 0x0f,
++};
++static const uint8_t kui_vga_kanipan_1410d4[] = {
++    0x4c, 0x7e, 0x2c, 0x8c, 0x98, 0x7b, 0x2c, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x20, 0x7e, 0x2c, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0xc4, 0x11, 0x15, 0x8c, 0x14, 0xed, 0x11, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_kanipan_spans[] = {
++    {0x0dd748u, 4, kui_vga_plasma_us_cable, 0},
++    {0x10f1dau, 2, kui_vga_plasma_us_mode, 0},
++    {0x129500u, 16, kui_vga_kanipan_129500, 0},
++    {0x129794u, 2, kui_vga_kanipan_129794, 0},
++    {0x140f80u, 340, kui_vga_video_routine, 0},
++    {0x1410d4u, 36, kui_vga_kanipan_1410d4, 0},
++    {0x1410f8u, 55, kui_vga_video_constants, 0},
++    {0x14112fu, 7, kui_vga_video_parameters, 0},
++    {0x141136u, 63, kui_vga_video_trailer, 0},
++};
++
++/* DANCE DANCE REVOLUTION 2NDMIX DREAMCAST EDITION (T9506M V1.003). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/dance-dance-revolution-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 25ca06348a229d251b53ccd6498f78deec74543c36439b986246d3b6d2116a5b. */
++static const uint8_t kui_vga_ddr_2nd_mix_11ac80[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0xea, 0x5b, 0x14, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_ddr_2nd_mix_11afd0[] = {
++    0x40, 0x5b,
++};
++static const uint8_t kui_vga_ddr_2nd_mix_135c94[] = {
++    0xd0, 0xdf, 0x49, 0x8c, 0x10, 0xdd, 0x49, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0xa4, 0xdf, 0x49, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x84, 0x5e, 0x14, 0x8c, 0x2c, 0xeb, 0x0e, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_ddr_2nd_mix_spans[] = {
++    {0x0df038u, 2, kui_vga_plasma_us_mode, 0},
++    {0x10c9e8u, 4, kui_vga_plasma_us_cable, 0},
++    {0x11ac80u, 16, kui_vga_ddr_2nd_mix_11ac80, 0},
++    {0x11afd0u, 2, kui_vga_ddr_2nd_mix_11afd0, 0},
++    {0x135b40u, 340, kui_vga_video_routine, 0},
++    {0x135c94u, 36, kui_vga_ddr_2nd_mix_135c94, 0},
++    {0x135cb8u, 55, kui_vga_video_constants, 0},
++    {0x135cefu, 7, kui_vga_video_parameters, 0},
++    {0x135cf6u, 63, kui_vga_video_trailer, 0},
++};
++
++/* DDR CLUB VER 1000 (T9508M V1.000). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/dance-dance-revolution-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 a944935b5848772924f415a0c7ebedcfee4f149f034693f310c47e24b768a696. */
++static const uint8_t kui_vga_ddr_club_126dc0[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x2a, 0x1d, 0x15, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_ddr_club_127110[] = {
++    0x80, 0x1c,
++};
++static const uint8_t kui_vga_ddr_club_141dd4[] = {
++    0x9c, 0xa4, 0x4a, 0x8c, 0xdc, 0xa1, 0x4a, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x70, 0xa4, 0x4a, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0xc4, 0x1f, 0x15, 0x8c, 0xe4, 0xac, 0x0f, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_ddr_club_spans[] = {
++    {0x0eb1f0u, 2, kui_vga_plasma_us_mode, 0},
++    {0x118b34u, 4, kui_vga_plasma_us_cable, 0},
++    {0x126dc0u, 16, kui_vga_ddr_club_126dc0, 0},
++    {0x127110u, 2, kui_vga_ddr_club_127110, 0},
++    {0x141c80u, 340, kui_vga_video_routine, 0},
++    {0x141dd4u, 36, kui_vga_ddr_club_141dd4, 0},
++    {0x141df8u, 55, kui_vga_video_constants, 0},
++    {0x141e2fu, 7, kui_vga_video_parameters, 0},
++    {0x141e36u, 63, kui_vga_video_trailer, 0},
++};
++
++/* DVINE LUV (T46501M V1.002). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/dvine-luv-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 8c9d0ae5e3413501223bcc2007f3eb4fe86dd36ba7ade3a6b145b3d1249cebc7. */
++static const uint8_t kui_vga_dvine_luv_006df8[] = {
++    0x09, 0x00,
++};
++static const struct kui_game_vga_span kui_vga_dvine_luv_spans[] = {
++    {0x006df8u, 2, kui_vga_dvine_luv_006df8, 0},
++};
++
++/* JOJO (6107357 V1.002). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/jojos-bizarre-adventure-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 90bc52716c4200af4590e5fb76949f8bc7a01e8a73ab1072cdfc3d175cac27d6. */
++static const uint8_t kui_vga_jojo_trial_01f500[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0xaa, 0x4a, 0x04, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_jojo_trial_01f850[] = {
++    0x00, 0x4a,
++};
++static const uint8_t kui_vga_jojo_trial_034b54[] = {
++    0x30, 0xe4, 0x0c, 0x8c, 0x70, 0xe1, 0x0c, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x04, 0xe4, 0x0c, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x44, 0x4d, 0x04, 0x8c, 0x88, 0xd9, 0x01, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_jojo_trial_spans[] = {
++    {0x00de94u, 2, kui_vga_plasma_us_mode, 0},
++    {0x01574cu, 4, kui_vga_plasma_us_cable, 0},
++    {0x01f500u, 16, kui_vga_jojo_trial_01f500, 0},
++    {0x01f850u, 2, kui_vga_jojo_trial_01f850, 0},
++    {0x034a00u, 340, kui_vga_video_routine, 0},
++    {0x034b54u, 36, kui_vga_jojo_trial_034b54, 0},
++    {0x034b78u, 55, kui_vga_video_constants, 0},
++    {0x034bafu, 7, kui_vga_video_parameters, 0},
++    {0x034bb6u, 63, kui_vga_video_trailer, 0},
++};
++
++/* JOJO (T1205M V1.001). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/jojos-bizarre-adventure-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 2813d4d1f146a75e4d6311b214d4c4086e42f6135ba99b5494a6a428eb6eed10. */
++static const uint8_t kui_vga_jojo_jp_021b40[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x8a, 0x69, 0x04, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_jojo_jp_021e90[] = {
++    0xe0, 0x68,
++};
++static const uint8_t kui_vga_jojo_jp_036a34[] = {
++    0x6c, 0xc6, 0x0f, 0x8c, 0xac, 0xc3, 0x0f, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x40, 0xc6, 0x0f, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x24, 0x6c, 0x04, 0x8c, 0xa0, 0xf1, 0x01, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_jojo_jp_spans[] = {
++    {0x00f6acu, 2, kui_vga_plasma_us_mode, 0},
++    {0x016f64u, 4, kui_vga_plasma_us_cable, 0},
++    {0x021b40u, 16, kui_vga_jojo_jp_021b40, 0},
++    {0x021e90u, 2, kui_vga_jojo_jp_021e90, 0},
++    {0x0368e0u, 340, kui_vga_video_routine, 0},
++    {0x036a34u, 36, kui_vga_jojo_jp_036a34, 0},
++    {0x036a58u, 55, kui_vga_video_constants, 0},
++    {0x036a8fu, 7, kui_vga_video_parameters, 0},
++    {0x036a96u, 63, kui_vga_video_trailer, 0},
++};
++
++/* JOJO S BIZARRE ADVENTURE (T1206N V1.001). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/jojos-bizarre-adventure-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 50c073e4dd17f83efcb8bf6d6167561c5073ff01b44bf44b32b73e21318e76c9.
++ * Original executable SHA-256 from the K-UI US startup survey. */
++static const uint8_t kui_vga_jojo_us_01fb80[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x6a, 0x4c, 0x04, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_jojo_us_01fed0[] = {
++    0xc0, 0x4b,
++};
++static const uint8_t kui_vga_jojo_us_034d14[] = {
++    0x34, 0x6b, 0x0a, 0x8c, 0x74, 0x68, 0x0a, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x08, 0x6b, 0x0a, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x04, 0x4f, 0x04, 0x8c, 0x7c, 0xe1, 0x01, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_jojo_us_spans[] = {
++    {0x00e740u, 2, kui_vga_plasma_us_mode, 0},
++    {0x015fccu, 4, kui_vga_plasma_us_cable, 0},
++    {0x01fb80u, 16, kui_vga_jojo_us_01fb80, 0},
++    {0x01fed0u, 2, kui_vga_jojo_us_01fed0, 0},
++    {0x034bc0u, 340, kui_vga_video_routine, 0},
++    {0x034d14u, 36, kui_vga_jojo_us_034d14, 0},
++    {0x034d38u, 55, kui_vga_video_constants, 0},
++    {0x034d6fu, 7, kui_vga_video_parameters, 0},
++    {0x034d76u, 63, kui_vga_video_trailer, 0},
++};
++
++/* JOJO S BIZARRE ADVENTURE (T7007D  50 V1.001). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/jojos-bizarre-adventure-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 592346b2975a86bd646519d0ad17b33bdbd24599e3f4de78ee2596e494db2826.
++ * Retain the original PAL-specific check at 0xa08. The rest of the
++ * PAL target is byte-identical to the USA target used for verification. */
++static const struct kui_game_vga_span kui_vga_jojo_pal_spans[] = {
++    {0x00e740u, 2, kui_vga_plasma_us_mode, 0},
++    {0x015fccu, 4, kui_vga_plasma_us_cable, 0},
++    {0x01fb80u, 16, kui_vga_jojo_us_01fb80, 0},
++    {0x01fed0u, 2, kui_vga_jojo_us_01fed0, 0},
++    {0x034bc0u, 340, kui_vga_video_routine, 0},
++    {0x034d14u, 36, kui_vga_jojo_us_034d14, 0},
++    {0x034d38u, 55, kui_vga_video_constants, 0},
++    {0x034d6fu, 7, kui_vga_video_parameters, 0},
++    {0x034d76u, 63, kui_vga_video_trailer, 0},
++};
++
++/* GEKKA NO KENSHI2 FINAL EDITION (T3107M V1.003). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/the-last-blade-2-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 82c104950e86b194d28eb060184da6008d16e97c0268c082f050b5b0127d52cb. */
++static const uint8_t kui_vga_last_blade_jp_12c080[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0xea, 0x57, 0x15, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_last_blade_jp_12c3d0[] = {
++    0x40, 0x57,
++};
++static const uint8_t kui_vga_last_blade_jp_145894[] = {
++    0xf0, 0xa1, 0xef, 0x8c, 0x30, 0x9f, 0xef, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0xc4, 0xa1, 0xef, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x84, 0x5a, 0x15, 0x8c, 0x34, 0xf5, 0x11, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_last_blade_jp_spans[] = {
++    {0x10fa40u, 2, kui_vga_plasma_us_mode, 0},
++    {0x122b68u, 4, kui_vga_plasma_us_cable, 0},
++    {0x12c080u, 16, kui_vga_last_blade_jp_12c080, 0},
++    {0x12c3d0u, 2, kui_vga_last_blade_jp_12c3d0, 0},
++    {0x145740u, 340, kui_vga_video_routine, 0},
++    {0x145894u, 36, kui_vga_last_blade_jp_145894, 0},
++    {0x1458b8u, 55, kui_vga_video_constants, 0},
++    {0x1458efu, 7, kui_vga_video_parameters, 0},
++    {0x1458f6u, 63, kui_vga_video_trailer, 0},
++};
++
++/* MAHJONG TAIKAI 2 SPECIAL (T7601M V1.003). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/mahjong-taikai-ii-special-vga-patch
++ * DCP SHA-256 7c1168b0f10adb4b7362132a869a8f060c79d531132bab17ecf6985b0bcd1302. */
++static const struct kui_game_vga_span kui_vga_mahjong_taikai_spans[] = {
++    {0x05f330u, 2, kui_vga_plasma_us_mode, 0},
++    {0x05f59cu, 2, kui_vga_plasma_us_mode, 0},
++};
++
++/* NIJYUEI (T46505M V1.001). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/nijyuei-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 fa0cd8a527754e273c6ea69dc3f554452280ae53ddc08212ed65c581ebd9ebed. */
++static const struct kui_game_vga_span kui_vga_nijyuei_spans[] = {
++    {0x007148u, 2, kui_vga_dvine_luv_006df8, 0},
++};
++
++/* PSYCHIC FORCE 2012 (T1101M V1.002). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/psychic-force-2012-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 16df9d5d4fdbb7078662d0920e5705c27337c592fa85d2e37083e406f01e2fb3. */
++static const uint8_t kui_vga_psychic_force_jp_43cae0[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x2a, 0xe6, 0x45, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_psychic_force_jp_43cd74[] = {
++    0x80, 0xe5,
++};
++static const uint8_t kui_vga_psychic_force_jp_44e6d4[] = {
++    0x80, 0x6b, 0x80, 0x8c, 0xcc, 0x68, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x54, 0x6b, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0xc4, 0xe7, 0x45, 0x8c, 0x8c, 0xd0, 0x43, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_psychic_force_jp_spans[] = {
++    {0x170a44u, 4, kui_vga_plasma_us_cable, 0},
++    {0x42d4b6u, 2, kui_vga_plasma_us_mode, 0},
++    {0x43cae0u, 16, kui_vga_psychic_force_jp_43cae0, 0},
++    {0x43cd74u, 2, kui_vga_psychic_force_jp_43cd74, 0},
++    {0x44e580u, 340, kui_vga_video_routine, 0},
++    {0x44e6d4u, 36, kui_vga_psychic_force_jp_44e6d4, 0},
++    {0x44e6f8u, 55, kui_vga_video_constants, 0},
++    {0x44e72fu, 7, kui_vga_video_parameters, 0},
++    {0x44e736u, 63, kui_vga_video_trailer, 0},
++};
++
++/* PSYCHIC FORCE 2012 (T-8106D-50 V1.000). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/psychic-force-2012-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 6582d10cbd42f0436db0d0abfbd12b55b57e8b9e69aff2ed2b0d74ac6a2a2c0f. */
++static const uint8_t kui_vga_psychic_force_pal_440560[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0xaa, 0x20, 0x46, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_psychic_force_pal_4407f4[] = {
++    0x00, 0x20,
++};
++static const uint8_t kui_vga_psychic_force_pal_452154[] = {
++    0xe0, 0xab, 0x80, 0x8c, 0x2c, 0xa9, 0x80, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0xb4, 0xab, 0x80, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x44, 0x22, 0x46, 0x8c, 0x0c, 0x0b, 0x44, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_psychic_force_pal_spans[] = {
++    {0x16ea90u, 4, kui_vga_plasma_us_cable, 0},
++    {0x430f36u, 2, kui_vga_plasma_us_mode, 0},
++    {0x440560u, 16, kui_vga_psychic_force_pal_440560, 0},
++    {0x4407f4u, 2, kui_vga_psychic_force_pal_4407f4, 0},
++    {0x452000u, 340, kui_vga_video_routine, 0},
++    {0x452154u, 36, kui_vga_psychic_force_pal_452154, 0},
++    {0x452178u, 55, kui_vga_video_constants, 0},
++    {0x4521afu, 7, kui_vga_video_parameters, 0},
++    {0x4521b6u, 63, kui_vga_video_trailer, 0},
++};
++
++/* RUNE CASTER (T40001M V1.007). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/rune-caster-vga-patch
++ * DCP SHA-256 44967e43eff2b0b97ee600f466a31072f0193ab2feebd5c718448f9be066dffb. */
++static const struct kui_game_vga_span kui_vga_rune_caster_spans[] = {
++    {0x08b1feu, 2, kui_vga_plasma_us_mode, 0},
++    {0x08b564u, 2, kui_vga_plasma_us_mode, 0},
++};
++
++/* NOBUNAGA NO YABOU SHOUSEIROKU with PowerUpKit (T7602M V1.000). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/sangokushi-nobunga-vga
++ * DCP SHA-256 6c8aef0aecc97ede33edbf2b86c6e7a410333d0c644e508f4793fc904e3944d8.
++ * The archive supplies a fixed executable and a reverse DCP that restores
++ * both stock mode-load instructions. SHA-256 of that decoded source:
++ * 64f21c9bcf821d128ec773aa1935399325cc4e643d3ce1dcb8ca48ee5ed84aca. */
++static const struct kui_game_vga_edit kui_vga_nobunaga_shouseiroku_edits[] = {
++    {0x14fc88u, 0x942e, 0xe400},
++    {0x14fef4u, 0x942e, 0xe400},
++};
++
++/* NOBUNAGA NO YABOU REPPUUDEN (T7605M V1.001). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/sangokushi-nobunga-vga
++ * DCP SHA-256 31569f9a750f6dd3e49c36b9b2f8c8fa7a8e395bfad7f3bbc977a599212df482.
++ * The archive supplies a fixed executable and a reverse DCP that restores
++ * both stock mode-load instructions. SHA-256 of that decoded source:
++ * 1579b966c5ac5b836c26fe81ddd45fe06d76aa38e74d3aef831029a39927d791. */
++static const struct kui_game_vga_edit kui_vga_nobunaga_reppuuden_edits[] = {
++    {0x277bb2u, 0x942d, 0xe400},
++    {0x277e60u, 0x9419, 0xe400},
++};
++
++/* SANGOKUSHI6WITHPK (T7607M V1.000). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/sangokushi-nobunga-vga
++ * DCP SHA-256 dd79e8d6c2d31a86628f2da168cbf712bc38ed85ad267bbbae73534ce73ccd59.
++ * The archive supplies a fixed executable and a reverse DCP that restores
++ * both stock mode-load instructions. SHA-256 of that decoded source:
++ * 9d840eff755b052411b99b5bcd9ca7e64f1772bcac6fa5848dd54bb3eaacb596. */
++static const struct kui_game_vga_edit kui_vga_sangokushi_powerup_edits[] = {
++    {0x2e89d6u, 0x942d, 0xe400},
++    {0x2e8d3cu, 0x9419, 0xe400},
++};
++
++/* SANGOKUSHI 6 (T7603M V1.000). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/sangokushi-nobunga-vga
++ * DCP SHA-256 89ff6417ca5f0f75b98e13d4046c5fe8c4c531073e59b73f59de274e423e230c. */
++static const struct kui_game_vga_span kui_vga_sangokushi_spans[] = {
++    {0x2c31ccu, 2, kui_vga_plasma_us_mode, 0},
++    {0x2c3438u, 2, kui_vga_plasma_us_mode, 0},
++};
++
++/* SHINRI GAME DC EDITION (T43403M V1.004). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/the-shinri-game-vga-patch
++ * DCP SHA-256 5919261bc4d58a03aca96c78dd9a66b5a3357c680c4673ed212bbc4c95a70c2d. */
++static const struct kui_game_vga_span kui_vga_shinri_spans[] = {
++    {0x0f634eu, 2, kui_vga_plasma_us_mode, 0},
++    {0x0f65fcu, 2, kui_vga_plasma_us_mode, 0},
++};
++
++/* SUNRISE EIYUUTAN (T41101M V1.000). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/sunrise-eiyuutan-vga-patch
++ * DCP SHA-256 89916f57064687315544d69b84ac6f12508e3c9b534ca7d305e4040fd81c7fd4. */
++static const struct kui_game_vga_span kui_vga_sunrise_spans[] = {
++    {0x09853au, 2, kui_vga_plasma_us_mode, 0},
++    {0x0987e8u, 2, kui_vga_plasma_us_mode, 0},
++};
++
++/* TANAKATORAHIKO NO URUTORARYUUSYOUGI IBISYAANAGUMAHEN (T22001M V1.006). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/tanaka-torahiko-no-uru-toraryuu-shougi-ibisha-vga-patch
++ * DCP SHA-256 06fd53c5ef2107b0ab8fd5f849bd43e16f03367575463ebfd164b0f8da2984d4. */
++static const uint8_t kui_vga_tanaka_shogi_09e0a4[] = {
++    0x18, 0x00,
++};
++static const struct kui_game_vga_span kui_vga_tanaka_shogi_spans[] = {
++    {0x078096u, 2, kui_vga_plasma_us_mode, 0},
++    {0x07830eu, 2, kui_vga_plasma_us_mode, 0},
++    {0x09e0a4u, 2, kui_vga_tanaka_shogi_09e0a4, 0},
++};
++
++/* TREASURE STRIKE (T19701M V1.006). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/treasure-strike-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 42ffe7faeee614223389057a160cc1f11b865a6945fec4079251f027e25e960d. */
++static const uint8_t kui_vga_treasure_strike_143300[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0x6a, 0xe8, 0x17, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_treasure_strike_16e914[] = {
++    0x4c, 0x38, 0xa4, 0x8c, 0x8c, 0x35, 0xa4, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x20, 0x38, 0xa4, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x04, 0xeb, 0x17, 0x8c, 0x30, 0x9c, 0x13, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_treasure_strike_spans[] = {
++    {0x12a1f4u, 2, kui_vga_plasma_us_mode, 0},
++    {0x137a20u, 4, kui_vga_plasma_us_cable, 0},
++    {0x143300u, 16, kui_vga_treasure_strike_143300, 0},
++    {0x143650u, 2, kui_vga_star_gladiator_jp_mode, 0},
++    {0x16e7c0u, 340, kui_vga_video_routine, 0},
++    {0x16e914u, 36, kui_vga_treasure_strike_16e914, 0},
++    {0x16e938u, 55, kui_vga_video_constants, 0},
++    {0x16e96fu, 7, kui_vga_video_parameters, 0},
++    {0x16e976u, 63, kui_vga_video_trailer, 0},
++};
++
++/* WORLD NEVERLAND2 THE WAKTIC REPUBLIC OF PLUTO STORIES (T5303M V1.001). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/world-neverland-2-plus-vga-patch-for-sega-dreamcast
++ * DCP SHA-256 cd517e03336583102181ca5ca7f7c18d6f8f71512ea15381531a334f09c20fa7. */
++static const uint8_t kui_vga_world_neverland_2_1e0c00[] = {
++    0x01, 0xd0, 0x2b, 0x40, 0x09, 0x00, 0x09, 0x00, 0xea, 0x17, 0x20, 0x8c,
++    0x0b, 0x00, 0x03, 0xe0,
++};
++static const uint8_t kui_vga_world_neverland_2_1e0f50[] = {
++    0x40, 0x17,
++};
++static const uint8_t kui_vga_world_neverland_2_1f1894[] = {
++    0x6c, 0x1a, 0x50, 0x8c, 0xac, 0x17, 0x50, 0x8c, 0x00, 0x80, 0x5f, 0xa0,
++    0x30, 0x00, 0x80, 0xff, 0x40, 0x1a, 0x50, 0x8c, 0xff, 0xff, 0x0f, 0xc0,
++    0x00, 0xc0, 0x03, 0x00, 0x84, 0x1a, 0x20, 0x8c, 0x98, 0xcf, 0x1f, 0x8c,
++};
++static const struct kui_game_vga_span kui_vga_world_neverland_2_spans[] = {
++    {0x1d03e4u, 4, kui_vga_plasma_us_cable, 0},
++    {0x1e0c00u, 16, kui_vga_world_neverland_2_1e0c00, 0},
++    {0x1e0f50u, 2, kui_vga_world_neverland_2_1e0f50, 0},
++    {0x1ed4a4u, 2, kui_vga_plasma_us_mode, 0},
++    {0x1f1740u, 340, kui_vga_video_routine, 0},
++    {0x1f1894u, 36, kui_vga_world_neverland_2_1f1894, 0},
++    {0x1f18b8u, 55, kui_vga_video_constants, 0},
++    {0x1f18efu, 7, kui_vga_video_parameters, 0},
++    {0x1f18f6u, 63, kui_vga_video_trailer, 0},
++};
++
++/* PERPETUAL BLUE (T27801M V1.003). Rolly (SEGA-SKY).
++ * https://segasky.itch.io/yukyu-gensokyoku-3-perpetual-blue-vga
++ * DCP SHA-256 667be77420a5ac7beb10140cd3a0837e98d65aa7eeaae76729a3d451364d1a11. */
++static const struct kui_game_vga_span kui_vga_perpetual_blue_spans[] = {
++    {0x06608au, 2, kui_vga_plasma_us_mode, 0},
++    {0x066338u, 2, kui_vga_plasma_us_mode, 0},
++};
++
++#define KUI_GAME_VGA_JAPAN_PROFILES     {"T14402M", "V1.001", 'J', 1484260u, 0, NULL, 0, \
++        "172a25b9761b3cea8149beb011b2301e1c7a5e1bc988ad95b7337c1157417aad", 0, \
++        kui_vga_despiria_fixed_spans, sizeof(kui_vga_despiria_fixed_spans) / sizeof(kui_vga_despiria_fixed_spans[0])}, \
++    {"T20101M", "V1.002", 'J', 947300u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("5952f8a2a3a881c6b34e2f0eb1bc5ff01239ddb87371048a5f25f5ec3ad2d920"), 0, \
++        kui_vga_black_matrix_spans, sizeof(kui_vga_black_matrix_spans) / sizeof(kui_vga_black_matrix_spans[0])}, \
++    {"HDR-0021", "V1.005", 'J', 1419652u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("546c88d9e393d9d07d864092fd8c35f2104ab5ac51a61127aabb20db0957837b"), 0, \
++        kui_vga_kanipan_spans, sizeof(kui_vga_kanipan_spans) / sizeof(kui_vga_kanipan_spans[0])}, \
++    {"T9506M", "V1.003", 'J', 1406052u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("1120ae4f04ceffb8e2f5649c57fd3d8cd949676bdd197a45c93e61396dca613f"), 0, \
++        kui_vga_ddr_2nd_mix_spans, sizeof(kui_vga_ddr_2nd_mix_spans) / sizeof(kui_vga_ddr_2nd_mix_spans[0])}, \
++    {"T9508M", "V1.000", 'J', 1455524u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("42e258e1870b133e51474672934fef2d8241dfdc96290be33831bc7dcf269781"), 0, \
++        kui_vga_ddr_club_spans, sizeof(kui_vga_ddr_club_spans) / sizeof(kui_vga_ddr_club_spans[0])}, \
++    {"T46501M", "V1.002", 'J', 1056740u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("6aafe456b2a3fdaa84d22aebee799cdcd7ef0a00198e6539e52786323cf63795"), 0, \
++        kui_vga_dvine_luv_spans, sizeof(kui_vga_dvine_luv_spans) / sizeof(kui_vga_dvine_luv_spans[0])}, \
++    {"6107357", "V1.002", 'J', 231456u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("1a2f6977048dc9cf89316e18cfd0aabd69bfcac776c3ac40cc06f7aa032b5b32"), 0, \
++        kui_vga_jojo_trial_spans, sizeof(kui_vga_jojo_trial_spans) / sizeof(kui_vga_jojo_trial_spans[0])}, \
++    {"T1205M", "V1.001", 'J', 239648u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("bc6548c161a2c2fad65be5ccd8c22184f031cfacb4a0987f262299be41572aa5"), 0, \
++        kui_vga_jojo_jp_spans, sizeof(kui_vga_jojo_jp_spans) / sizeof(kui_vga_jojo_jp_spans[0])}, \
++    {"T1206N", "V1.001", 'U', 234752u, 0, NULL, 0, \
++        "02ead9c68aacf5e9153fedff30c4a141ba6e7842b6535c1d96d79485b30a622d", 0, \
++        kui_vga_jojo_us_spans, sizeof(kui_vga_jojo_us_spans) / sizeof(kui_vga_jojo_us_spans[0])}, \
++    {"T7007D  50", "V1.001", 'E', 234752u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("781763abffb9b0b58327fd0299f858fd2cd777117e5d9ad004a719488f9336d3"), 0, \
++        kui_vga_jojo_pal_spans, sizeof(kui_vga_jojo_pal_spans) / sizeof(kui_vga_jojo_pal_spans[0])}, \
++    {"T3107M", "V1.003", 'J', 1455396u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("926377a696856e8410a3f9daed34f7a431a1d115dbb261b5e445b33095c0a6bc"), 0, \
++        kui_vga_last_blade_jp_spans, sizeof(kui_vga_last_blade_jp_spans) / sizeof(kui_vga_last_blade_jp_spans[0])}, \
++    {"T7601M", "V1.003", 'J', 791744u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("afc8c9c3777a533fe8b038fa5cd6f8c5b3d04cc7b7834943d964b8eaf1cce13e"), 0, \
++        kui_vga_mahjong_taikai_spans, sizeof(kui_vga_mahjong_taikai_spans) / sizeof(kui_vga_mahjong_taikai_spans[0])}, \
++    {"T46505M", "V1.001", 'J', 855556u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("4105c677794fdc706fd039ca091d5927c95c04d50a50983d961afaa4621ce0d7"), 0, \
++        kui_vga_nijyuei_spans, sizeof(kui_vga_nijyuei_spans) / sizeof(kui_vga_nijyuei_spans[0])}, \
++    {"T1101M", "V1.002", 'J', 4706080u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("9f3c319c59245e481f0816e676aea89f873260fa87059b9f88d2594a85968882"), 0, \
++        kui_vga_psychic_force_jp_spans, sizeof(kui_vga_psychic_force_jp_spans) / sizeof(kui_vga_psychic_force_jp_spans[0])}, \
++    {"T-8106D-50", "V1.000", 'E', 4721056u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("782916095848ee5e6d20cc56fedd9aec88ac41c4a27d6d75fbe367116fba1803"), 0, \
++        kui_vga_psychic_force_pal_spans, sizeof(kui_vga_psychic_force_pal_spans) / sizeof(kui_vga_psychic_force_pal_spans[0])}, \
++    {"T40001M", "V1.007", 'J', 975748u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("02f4091a290ffbf611229ee2a1d6939d2afbca0712d8b028411189bdd1110568"), 0, \
++        kui_vga_rune_caster_spans, sizeof(kui_vga_rune_caster_spans) / sizeof(kui_vga_rune_caster_spans[0])}, \
++    {"T7602M", "V1.000", 'J', 1874400u, 0x4204b11eu, \
++        kui_vga_nobunaga_shouseiroku_edits, sizeof(kui_vga_nobunaga_shouseiroku_edits) / sizeof(kui_vga_nobunaga_shouseiroku_edits[0]), \
++        NULL, 0, NULL, 0}, \
++    {"T7605M", "V1.001", 'J', 2814960u, 0xa8574e3du, \
++        kui_vga_nobunaga_reppuuden_edits, sizeof(kui_vga_nobunaga_reppuuden_edits) / sizeof(kui_vga_nobunaga_reppuuden_edits[0]), \
++        NULL, 0, NULL, 0}, \
++    {"T7607M", "V1.000", 'J', 3287816u, 0xbcb8eb40u, \
++        kui_vga_sangokushi_powerup_edits, sizeof(kui_vga_sangokushi_powerup_edits) / sizeof(kui_vga_sangokushi_powerup_edits[0]), \
++        NULL, 0, NULL, 0}, \
++    {"T7603M", "V1.000", 'J', 5422272u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("f71058097a28390060b60ad05b97c7290df72ae931e9e1054fa8353962599662"), 0, \
++        kui_vga_sangokushi_spans, sizeof(kui_vga_sangokushi_spans) / sizeof(kui_vga_sangokushi_spans[0])}, \
++    {"T43403M", "V1.004", 'J', 1309956u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("b990c0f0c37ae45a04681da6cee1eaabee057c1ddf7bc4bb5d9b5fcc7d8a6f6a"), 0, \
++        kui_vga_shinri_spans, sizeof(kui_vga_shinri_spans) / sizeof(kui_vga_shinri_spans[0])}, \
++    {"T41101M", "V1.000", 'J', 1424004u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("9b9bf1f29dc1ce8339ea0a11a64c4a99a5f8c39bed79245c1dfbdebd4ce5d854"), 0, \
++        kui_vga_sunrise_spans, sizeof(kui_vga_sunrise_spans) / sizeof(kui_vga_sunrise_spans[0])}, \
++    {"T22001M", "V1.006", 'J', 908448u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("c96d5e5a2cf49a01b5716f8d15a03d4ce2c31d02268ff3e3341654b71429f646"), 0, \
++        kui_vga_tanaka_shogi_spans, sizeof(kui_vga_tanaka_shogi_spans) / sizeof(kui_vga_tanaka_shogi_spans[0])}, \
++    {"T19701M", "V1.006", 'J', 2177440u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("d91b817d62bc3683555c95229e2ff5930269845348901e876a816b6599d73beb"), 0, \
++        kui_vga_treasure_strike_spans, sizeof(kui_vga_treasure_strike_spans) / sizeof(kui_vga_treasure_strike_spans[0])}, \
++    {"T5303M", "V1.001", 'J', 2248560u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("d26f2bc45930fe0f96aa928ea7e9c8d7d634e9ec544ea4370c56b8eec2092c6a"), 0, \
++        kui_vga_world_neverland_2_spans, sizeof(kui_vga_world_neverland_2_spans) / sizeof(kui_vga_world_neverland_2_spans[0])}, \
++    {"T27801M", "V1.003", 'J', 948228u, 0, NULL, 0, \
++        KUI_VGA_TARGET_SHA256("43e5058fad3a76bc04084e7e223aa34d86f5d4ffeb4971eaa211b222e10a9e24"), 0, \
++        kui_vga_perpetual_blue_spans, sizeof(kui_vga_perpetual_blue_spans) / sizeof(kui_vga_perpetual_blue_spans[0])}
+diff --git a/include/kui/game_vga_pal.inc b/include/kui/game_vga_pal.inc
+new file mode 100644
+index 00000000..5809a7ae
+--- /dev/null
++++ b/include/kui/game_vga_pal.inc
+@@ -0,0 +1,287 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* Published European VGA executable patches by japanese-cake.
++ * https://consolemods.org/wiki/File:Japanese-Cake_Dreamcast_VGA_Patches.zip */
++static const struct kui_game_vga_span kui_vga_dino_en[] = {
++    {0x15888, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15894, 1u, (const uint8_t[]){0x31}, 0},
++    {0x158ba, 1u, (const uint8_t[]){0x31}, 0},
++    {0x158f2, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15932, 1u, (const uint8_t[]){0x31}, 0},
++    {0x1593c, 1u, (const uint8_t[]){0x31}, 0},
++    {0x1597c, 1u, (const uint8_t[]){0x31}, 0},
++    {0x159b4, 1u, (const uint8_t[]){0x31}, 0},
++    {0x3e6dc, 6u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00, 0x09, 0x00}, 0},
++    {0x3e794, 3u, (const uint8_t[]){0x34, 0x1b, 0x1b}, 0},
++    {0xe5da0, 4u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00}, 0},
++    {0x1a1b34, 7u, (const uint8_t[]){0x22, 0x4f, 0x0d, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1a1b3c, 36u, (const uint8_t[]){0x08, 0x20, 0x0b, 0x8b, 0x0e, 0xd6, 0x0f, 0xd5, 0x56, 0x64, 0x56, 0x63, 0x56, 0x62, 0x25, 0x60, 0x25, 0x61, 0x15, 0x03, 0x10, 0x44, 0xfa, 0x8b, 0x10, 0x46, 0xf5, 0x8b, 0xf2, 0x63, 0xfc, 0x73, 0x09, 0xe2, 0x21, 0x23}, 0},
++    {0x1a1b61, 24u, (const uint8_t[]){0xe5, 0x03, 0xd4, 0x04, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0x74, 0x98, 0x17, 0x8c, 0x34, 0x1b, 0x1b, 0x8c, 0xd8, 0x95, 0x0f, 0x8c, 0xa0}, 0},
++    {0x1a1b7c, 1u, (const uint8_t[]){0x03}, 0},
++    {0x1a1b80, 5u, (const uint8_t[]){0x84, 0x1b, 0x1b, 0x8c, 0x01}, 0},
++    {0x1a1b88, 9u, (const uint8_t[]){0x44, 0x59, 0x02, 0x8c, 0xa8, 0x1b, 0x1b, 0x8c, 0x03}, 0},
++    {0x1a1b95, 8u, (const uint8_t[]){0x9f, 0x02, 0x8c, 0xc8, 0x1b, 0x1b, 0x8c, 0x07}, 0},
++    {0x1a1ba0, 8u, (const uint8_t[]){0xfc, 0x94, 0x13, 0x8c, 0xac, 0x1b, 0x1b, 0x8c}, 0},
++    {0x1a1baa, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a1bac, 1u, (const uint8_t[]){0x0e}, 0},
++    {0x1a1bae, 3u, (const uint8_t[]){0x20, 0x44, 0x26}, 0},
++    {0x1a1bb2, 3u, (const uint8_t[]){0x20, 0x44, 0x3e}, 0},
++    {0x1a1bb6, 3u, (const uint8_t[]){0x20, 0x44, 0x56}, 0},
++    {0x1a1bba, 3u, (const uint8_t[]){0x20, 0x44, 0x6e}, 0},
++    {0x1a1bbe, 3u, (const uint8_t[]){0x20, 0x44, 0x86}, 0},
++    {0x1a1bc2, 3u, (const uint8_t[]){0xa0, 0x43, 0x9e}, 0},
++    {0x1a1bc6, 2u, (const uint8_t[]){0x20, 0x44}, 0},
++    {0x1a1bca, 3u, (const uint8_t[]){0x40, 0x01, 0x54}, 0},
++    {0x1a1bce, 6u, (const uint8_t[]){0x83, 0x90, 0x5e, 0x01, 0x3f, 0x01}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_dino_es[] = {
++    {0x159b0, 1u, (const uint8_t[]){0x31}, 0},
++    {0x159bc, 1u, (const uint8_t[]){0x31}, 0},
++    {0x159e2, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a1a, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a5a, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a64, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15aa4, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15adc, 1u, (const uint8_t[]){0x31}, 0},
++    {0x3ebe0, 6u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00, 0x09, 0x00}, 0},
++    {0x3ec98, 3u, (const uint8_t[]){0xf4, 0x42, 0x1b}, 0},
++    {0xe6574, 4u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00}, 0},
++    {0x1a42f4, 7u, (const uint8_t[]){0x22, 0x4f, 0x0d, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1a42fc, 36u, (const uint8_t[]){0x08, 0x20, 0x0b, 0x8b, 0x0e, 0xd6, 0x0f, 0xd5, 0x56, 0x64, 0x56, 0x63, 0x56, 0x62, 0x25, 0x60, 0x25, 0x61, 0x15, 0x03, 0x10, 0x44, 0xfa, 0x8b, 0x10, 0x46, 0xf5, 0x8b, 0xf2, 0x63, 0xfc, 0x73, 0x09, 0xe2, 0x21, 0x23}, 0},
++    {0x1a4321, 24u, (const uint8_t[]){0xe5, 0x03, 0xd4, 0x04, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0x34, 0xc0, 0x17, 0x8c, 0xf4, 0x42, 0x1b, 0x8c, 0xac, 0x9d, 0x0f, 0x8c, 0xe0}, 0},
++    {0x1a433c, 1u, (const uint8_t[]){0x05}, 0},
++    {0x1a4340, 5u, (const uint8_t[]){0x44, 0x43, 0x1b, 0x8c, 0x02}, 0},
++    {0x1a4348, 9u, (const uint8_t[]){0x6c, 0x5a, 0x02, 0x8c, 0x80, 0x43, 0x1b, 0x8c, 0x07}, 0},
++    {0x1a4354, 9u, (const uint8_t[]){0x84, 0xaf, 0x13, 0x8c, 0x88, 0x43, 0x1b, 0x8c, 0x03}, 0},
++    {0x1a4360, 9u, (const uint8_t[]){0x94, 0xa1, 0x02, 0x8c, 0xa4, 0x43, 0x1b, 0x8c, 0x04}, 0},
++    {0x1a436c, 9u, (const uint8_t[]){0x8a, 0x2f, 0x0e, 0x8c, 0xb0, 0x43, 0x1b, 0x8c, 0x05}, 0},
++    {0x1a4378, 8u, (const uint8_t[]){0xa0, 0x02, 0x15, 0x8c, 0xc0, 0x43, 0x1b, 0x8c}, 0},
++    {0x1a4382, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a4384, 1u, (const uint8_t[]){0xa8}, 0},
++    {0x1a4386, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a4388, 1u, (const uint8_t[]){0x0e}, 0},
++    {0x1a438a, 3u, (const uint8_t[]){0x20, 0x44, 0x26}, 0},
++    {0x1a438e, 3u, (const uint8_t[]){0x20, 0x44, 0x3e}, 0},
++    {0x1a4392, 3u, (const uint8_t[]){0x20, 0x44, 0x56}, 0},
++    {0x1a4396, 3u, (const uint8_t[]){0x20, 0x44, 0x6e}, 0},
++    {0x1a439a, 3u, (const uint8_t[]){0x20, 0x44, 0x86}, 0},
++    {0x1a439e, 3u, (const uint8_t[]){0xa0, 0x43, 0x9e}, 0},
++    {0x1a43a2, 2u, (const uint8_t[]){0x20, 0x44}, 0},
++    {0x1a43a6, 3u, (const uint8_t[]){0x40, 0x01, 0x54}, 0},
++    {0x1a43aa, 7u, (const uint8_t[]){0x83, 0x90, 0x5e, 0x01, 0x3f, 0x01, 0x66}, 0},
++    {0x1a43b3, 2u, (const uint8_t[]){0x46, 0x68}, 0},
++    {0x1a43b6, 5u, (const uint8_t[]){0x17, 0xa0, 0x4c, 0x02, 0x5f}, 0},
++    {0x1a43bc, 3u, (const uint8_t[]){0x8c, 0x03, 0x5f}, 0},
++    {0x1a43c0, 1u, (const uint8_t[]){0x04}, 0},
++    {0x1a43c2, 1u, (const uint8_t[]){0xa0}, 0},
++    {0x1a43c4, 1u, (const uint8_t[]){0x10}, 0},
++    {0x1a43c6, 1u, (const uint8_t[]){0x8a}, 0},
++    {0x1a43c8, 1u, (const uint8_t[]){0x1c}, 0},
++    {0x1a43ca, 1u, (const uint8_t[]){0x92}, 0},
++    {0x1a43cc, 1u, (const uint8_t[]){0x28}, 0},
++    {0x1a43ce, 1u, (const uint8_t[]){0xa6}, 0},
++    {0x1a43d0, 1u, (const uint8_t[]){0x34}, 0},
++    {0x1a43d2, 1u, (const uint8_t[]){0xae}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_dino_fr[] = {
++    {0x15a68, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a74, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a9a, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15ad2, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15b12, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15b1c, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15b5c, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15b94, 1u, (const uint8_t[]){0x31}, 0},
++    {0x3edd8, 6u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00, 0x09, 0x00}, 0},
++    {0x3ee90, 3u, (const uint8_t[]){0xf4, 0x44, 0x1b}, 0},
++    {0xe67d0, 4u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00}, 0},
++    {0x1a44f4, 7u, (const uint8_t[]){0x22, 0x4f, 0x0d, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1a44fc, 36u, (const uint8_t[]){0x08, 0x20, 0x0b, 0x8b, 0x0e, 0xd6, 0x0f, 0xd5, 0x56, 0x64, 0x56, 0x63, 0x56, 0x62, 0x25, 0x60, 0x25, 0x61, 0x15, 0x03, 0x10, 0x44, 0xfa, 0x8b, 0x10, 0x46, 0xf5, 0x8b, 0xf2, 0x63, 0xfc, 0x73, 0x09, 0xe2, 0x21, 0x23}, 0},
++    {0x1a4521, 24u, (const uint8_t[]){0xe5, 0x03, 0xd4, 0x04, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0x34, 0xc2, 0x17, 0x8c, 0xf4, 0x44, 0x1b, 0x8c, 0x08, 0xa0, 0x0f, 0x8c, 0xe0}, 0},
++    {0x1a453c, 1u, (const uint8_t[]){0x05}, 0},
++    {0x1a4540, 5u, (const uint8_t[]){0x44, 0x45, 0x1b, 0x8c, 0x02}, 0},
++    {0x1a4548, 9u, (const uint8_t[]){0x24, 0x5b, 0x02, 0x8c, 0x80, 0x45, 0x1b, 0x8c, 0x07}, 0},
++    {0x1a4554, 9u, (const uint8_t[]){0xcc, 0xb0, 0x13, 0x8c, 0x88, 0x45, 0x1b, 0x8c, 0x03}, 0},
++    {0x1a4560, 9u, (const uint8_t[]){0x4c, 0xa2, 0x02, 0x8c, 0xa4, 0x45, 0x1b, 0x8c, 0x04}, 0},
++    {0x1a456c, 9u, (const uint8_t[]){0xd2, 0x31, 0x0e, 0x8c, 0xb0, 0x45, 0x1b, 0x8c, 0x05}, 0},
++    {0x1a4578, 8u, (const uint8_t[]){0xd4, 0x03, 0x15, 0x8c, 0xc0, 0x45, 0x1b, 0x8c}, 0},
++    {0x1a4582, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a4584, 1u, (const uint8_t[]){0xa8}, 0},
++    {0x1a4586, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a4588, 1u, (const uint8_t[]){0x0e}, 0},
++    {0x1a458a, 3u, (const uint8_t[]){0x20, 0x44, 0x26}, 0},
++    {0x1a458e, 3u, (const uint8_t[]){0x20, 0x44, 0x3e}, 0},
++    {0x1a4592, 3u, (const uint8_t[]){0x20, 0x44, 0x56}, 0},
++    {0x1a4596, 3u, (const uint8_t[]){0x20, 0x44, 0x6e}, 0},
++    {0x1a459a, 3u, (const uint8_t[]){0x20, 0x44, 0x86}, 0},
++    {0x1a459e, 3u, (const uint8_t[]){0xa0, 0x43, 0x9e}, 0},
++    {0x1a45a2, 2u, (const uint8_t[]){0x20, 0x44}, 0},
++    {0x1a45a6, 3u, (const uint8_t[]){0x40, 0x01, 0x54}, 0},
++    {0x1a45aa, 7u, (const uint8_t[]){0x83, 0x90, 0x5e, 0x01, 0x3f, 0x01, 0x66}, 0},
++    {0x1a45b3, 2u, (const uint8_t[]){0x46, 0x68}, 0},
++    {0x1a45b6, 5u, (const uint8_t[]){0x17, 0xa0, 0x4c, 0x02, 0x5f}, 0},
++    {0x1a45bc, 3u, (const uint8_t[]){0x8c, 0x03, 0x5f}, 0},
++    {0x1a45c0, 1u, (const uint8_t[]){0x04}, 0},
++    {0x1a45c2, 1u, (const uint8_t[]){0xa0}, 0},
++    {0x1a45c4, 1u, (const uint8_t[]){0x10}, 0},
++    {0x1a45c6, 1u, (const uint8_t[]){0x8a}, 0},
++    {0x1a45c8, 1u, (const uint8_t[]){0x1c}, 0},
++    {0x1a45ca, 1u, (const uint8_t[]){0x92}, 0},
++    {0x1a45cc, 1u, (const uint8_t[]){0x28}, 0},
++    {0x1a45ce, 1u, (const uint8_t[]){0xa6}, 0},
++    {0x1a45d0, 1u, (const uint8_t[]){0x34}, 0},
++    {0x1a45d2, 1u, (const uint8_t[]){0xae}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_dino_ge[] = {
++    {0x1580c, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15818, 1u, (const uint8_t[]){0x31}, 0},
++    {0x1583e, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15876, 1u, (const uint8_t[]){0x31}, 0},
++    {0x158b6, 1u, (const uint8_t[]){0x31}, 0},
++    {0x158c0, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15900, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15938, 1u, (const uint8_t[]){0x31}, 0},
++    {0x3ea38, 6u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00, 0x09, 0x00}, 0},
++    {0x3eaf0, 3u, (const uint8_t[]){0x54, 0x42, 0x1b}, 0},
++    {0xe64dc, 4u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00}, 0},
++    {0x1a4254, 7u, (const uint8_t[]){0x22, 0x4f, 0x0d, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1a425c, 36u, (const uint8_t[]){0x08, 0x20, 0x0b, 0x8b, 0x0e, 0xd6, 0x0f, 0xd5, 0x56, 0x64, 0x56, 0x63, 0x56, 0x62, 0x25, 0x60, 0x25, 0x61, 0x15, 0x03, 0x10, 0x44, 0xfa, 0x8b, 0x10, 0x46, 0xf5, 0x8b, 0xf2, 0x63, 0xfc, 0x73, 0x09, 0xe2, 0x21, 0x23}, 0},
++    {0x1a4281, 24u, (const uint8_t[]){0xe5, 0x03, 0xd4, 0x04, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0x94, 0xbf, 0x17, 0x8c, 0x54, 0x42, 0x1b, 0x8c, 0x14, 0x9d, 0x0f, 0x8c, 0xe0}, 0},
++    {0x1a429c, 1u, (const uint8_t[]){0x05}, 0},
++    {0x1a42a0, 5u, (const uint8_t[]){0xa4, 0x42, 0x1b, 0x8c, 0x02}, 0},
++    {0x1a42a8, 9u, (const uint8_t[]){0xc8, 0x58, 0x02, 0x8c, 0xe0, 0x42, 0x1b, 0x8c, 0x07}, 0},
++    {0x1a42b4, 9u, (const uint8_t[]){0xe0, 0xae, 0x13, 0x8c, 0xe8, 0x42, 0x1b, 0x8c, 0x03}, 0},
++    {0x1a42c0, 9u, (const uint8_t[]){0xf0, 0x9f, 0x02, 0x8c, 0x04, 0x43, 0x1b, 0x8c, 0x04}, 0},
++    {0x1a42cc, 9u, (const uint8_t[]){0xce, 0x2e, 0x0e, 0x8c, 0x10, 0x43, 0x1b, 0x8c, 0x05}, 0},
++    {0x1a42d8, 8u, (const uint8_t[]){0x84, 0x01, 0x15, 0x8c, 0x20, 0x43, 0x1b, 0x8c}, 0},
++    {0x1a42e2, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a42e4, 1u, (const uint8_t[]){0xa8}, 0},
++    {0x1a42e6, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a42e8, 1u, (const uint8_t[]){0x0e}, 0},
++    {0x1a42ea, 3u, (const uint8_t[]){0x20, 0x44, 0x26}, 0},
++    {0x1a42ee, 3u, (const uint8_t[]){0x20, 0x44, 0x3e}, 0},
++    {0x1a42f2, 3u, (const uint8_t[]){0x20, 0x44, 0x56}, 0},
++    {0x1a42f6, 3u, (const uint8_t[]){0x20, 0x44, 0x6e}, 0},
++    {0x1a42fa, 3u, (const uint8_t[]){0x20, 0x44, 0x86}, 0},
++    {0x1a42fe, 3u, (const uint8_t[]){0xa0, 0x43, 0x9e}, 0},
++    {0x1a4302, 2u, (const uint8_t[]){0x20, 0x44}, 0},
++    {0x1a4306, 3u, (const uint8_t[]){0x40, 0x01, 0x54}, 0},
++    {0x1a430a, 7u, (const uint8_t[]){0x83, 0x90, 0x5e, 0x01, 0x3f, 0x01, 0x66}, 0},
++    {0x1a4313, 2u, (const uint8_t[]){0x46, 0x68}, 0},
++    {0x1a4316, 5u, (const uint8_t[]){0x17, 0xa0, 0x4c, 0x02, 0x5f}, 0},
++    {0x1a431c, 3u, (const uint8_t[]){0x8c, 0x03, 0x5f}, 0},
++    {0x1a4320, 1u, (const uint8_t[]){0x04}, 0},
++    {0x1a4322, 1u, (const uint8_t[]){0xa0}, 0},
++    {0x1a4324, 1u, (const uint8_t[]){0x10}, 0},
++    {0x1a4326, 1u, (const uint8_t[]){0x8a}, 0},
++    {0x1a4328, 1u, (const uint8_t[]){0x1c}, 0},
++    {0x1a432a, 1u, (const uint8_t[]){0x92}, 0},
++    {0x1a432c, 1u, (const uint8_t[]){0x28}, 0},
++    {0x1a432e, 1u, (const uint8_t[]){0xa6}, 0},
++    {0x1a4330, 1u, (const uint8_t[]){0x34}, 0},
++    {0x1a4332, 1u, (const uint8_t[]){0xae}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_dino_it[] = {
++    {0x15918, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15924, 1u, (const uint8_t[]){0x31}, 0},
++    {0x1594a, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15982, 1u, (const uint8_t[]){0x31}, 0},
++    {0x159c2, 1u, (const uint8_t[]){0x31}, 0},
++    {0x159cc, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a0c, 1u, (const uint8_t[]){0x31}, 0},
++    {0x15a44, 1u, (const uint8_t[]){0x31}, 0},
++    {0x3ec94, 6u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00, 0x09, 0x00}, 0},
++    {0x3ed4c, 3u, (const uint8_t[]){0xb4, 0x3a, 0x1b}, 0},
++    {0xe67d0, 4u, (const uint8_t[]){0x09, 0x00, 0x09, 0x00}, 0},
++    {0x1a3ab4, 7u, (const uint8_t[]){0x22, 0x4f, 0x0d, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1a3abc, 36u, (const uint8_t[]){0x08, 0x20, 0x0b, 0x8b, 0x0e, 0xd6, 0x0f, 0xd5, 0x56, 0x64, 0x56, 0x63, 0x56, 0x62, 0x25, 0x60, 0x25, 0x61, 0x15, 0x03, 0x10, 0x44, 0xfa, 0x8b, 0x10, 0x46, 0xf5, 0x8b, 0xf2, 0x63, 0xfc, 0x73, 0x09, 0xe2, 0x21, 0x23}, 0},
++    {0x1a3ae1, 24u, (const uint8_t[]){0xe5, 0x03, 0xd4, 0x04, 0xd6, 0x03, 0xd3, 0x2b, 0x43, 0x26, 0x4f, 0xf4, 0xb7, 0x17, 0x8c, 0xb4, 0x3a, 0x1b, 0x8c, 0x08, 0xa0, 0x0f, 0x8c, 0xe0}, 0},
++    {0x1a3afc, 1u, (const uint8_t[]){0x05}, 0},
++    {0x1a3b00, 5u, (const uint8_t[]){0x04, 0x3b, 0x1b, 0x8c, 0x02}, 0},
++    {0x1a3b08, 9u, (const uint8_t[]){0xd4, 0x59, 0x02, 0x8c, 0x40, 0x3b, 0x1b, 0x8c, 0x07}, 0},
++    {0x1a3b14, 9u, (const uint8_t[]){0x20, 0xb2, 0x13, 0x8c, 0x48, 0x3b, 0x1b, 0x8c, 0x03}, 0},
++    {0x1a3b20, 9u, (const uint8_t[]){0xfc, 0xa0, 0x02, 0x8c, 0x64, 0x3b, 0x1b, 0x8c, 0x04}, 0},
++    {0x1a3b2c, 9u, (const uint8_t[]){0xde, 0x31, 0x0e, 0x8c, 0x70, 0x3b, 0x1b, 0x8c, 0x05}, 0},
++    {0x1a3b38, 8u, (const uint8_t[]){0xa4, 0x04, 0x15, 0x8c, 0x80, 0x3b, 0x1b, 0x8c}, 0},
++    {0x1a3b42, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a3b44, 1u, (const uint8_t[]){0xa8}, 0},
++    {0x1a3b46, 1u, (const uint8_t[]){0x09}, 0},
++    {0x1a3b48, 1u, (const uint8_t[]){0x0e}, 0},
++    {0x1a3b4a, 3u, (const uint8_t[]){0x20, 0x44, 0x26}, 0},
++    {0x1a3b4e, 3u, (const uint8_t[]){0x20, 0x44, 0x3e}, 0},
++    {0x1a3b52, 3u, (const uint8_t[]){0x20, 0x44, 0x56}, 0},
++    {0x1a3b56, 3u, (const uint8_t[]){0x20, 0x44, 0x6e}, 0},
++    {0x1a3b5a, 3u, (const uint8_t[]){0x20, 0x44, 0x86}, 0},
++    {0x1a3b5e, 3u, (const uint8_t[]){0xa0, 0x43, 0x9e}, 0},
++    {0x1a3b62, 2u, (const uint8_t[]){0x20, 0x44}, 0},
++    {0x1a3b66, 3u, (const uint8_t[]){0x40, 0x01, 0x54}, 0},
++    {0x1a3b6a, 7u, (const uint8_t[]){0x83, 0x90, 0x5e, 0x01, 0x3f, 0x01, 0x66}, 0},
++    {0x1a3b73, 2u, (const uint8_t[]){0x46, 0x68}, 0},
++    {0x1a3b76, 5u, (const uint8_t[]){0x17, 0xa0, 0x4c, 0x02, 0x5f}, 0},
++    {0x1a3b7c, 3u, (const uint8_t[]){0x8c, 0x03, 0x5f}, 0},
++    {0x1a3b80, 1u, (const uint8_t[]){0x04}, 0},
++    {0x1a3b82, 1u, (const uint8_t[]){0xa0}, 0},
++    {0x1a3b84, 1u, (const uint8_t[]){0x10}, 0},
++    {0x1a3b86, 1u, (const uint8_t[]){0x8a}, 0},
++    {0x1a3b88, 1u, (const uint8_t[]){0x1c}, 0},
++    {0x1a3b8a, 1u, (const uint8_t[]){0x92}, 0},
++    {0x1a3b8c, 1u, (const uint8_t[]){0x28}, 0},
++    {0x1a3b8e, 1u, (const uint8_t[]){0xa6}, 0},
++    {0x1a3b90, 1u, (const uint8_t[]){0x34}, 0},
++    {0x1a3b92, 1u, (const uint8_t[]){0xae}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_hydro[] = {
++    {0x936de, 1u, (const uint8_t[]){0x1a}, 0},
++    {0x936e2, 21u, (const uint8_t[]){0x00, 0xe4, 0x06, 0xd2, 0x0b, 0x42, 0x09, 0x00, 0x31, 0xe4, 0x08, 0x20, 0x00, 0x89, 0x38, 0xe4, 0x00, 0xe7, 0x73, 0x65, 0x03}, 0},
++    {0x936f8, 20u, (const uint8_t[]){0x0b, 0x42, 0x01, 0xe6, 0x04, 0xa0, 0x09, 0x00, 0x9c, 0x69, 0x0a, 0x8c, 0x1c, 0x38, 0x1c, 0x8c, 0x2d, 0xa0, 0x09, 0x00}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_recv_de[] = {
++    {0x2c, 3u, (const uint8_t[]){0x30, 0xb9, 0x20}, 0},
++    {0x1fb930, 5u, (const uint8_t[]){0x0a, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1fb936, 28u, (const uint8_t[]){0x01, 0xe1, 0x16, 0x30, 0x01, 0x8d, 0x38, 0xe1, 0x31, 0xe1, 0x07, 0xd2, 0x12, 0x22, 0x07, 0xd2, 0x13, 0x91, 0x11, 0x22, 0x0a, 0xd1, 0x06, 0xd2, 0x12, 0x22, 0x09, 0xd4}, 0},
++    {0x1fb953, 13u, (const uint8_t[]){0xe5, 0x09, 0xd6, 0x05, 0xd3, 0x2b, 0x43, 0x2a, 0x41, 0xb4, 0x18, 0x1b, 0x8c}, 0},
++    {0x1fb961, 4u, (const uint8_t[]){0x02, 0x01, 0xac, 0xe4}, 0},
++    {0x1fb966, 3u, (const uint8_t[]){0x01, 0xac, 0x2c}, 0},
++    {0x1fb96a, 8u, (const uint8_t[]){0x01, 0xac, 0xa8, 0x34, 0x13, 0x8c, 0x02, 0xe2}, 0},
++    {0x1fb974, 9u, (const uint8_t[]){0xa0, 0x06, 0x17, 0x8c, 0x30, 0xb9, 0x20, 0x8c, 0x50}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_recv_en[] = {
++    {0x2c, 3u, (const uint8_t[]){0x30, 0xb9, 0x20}, 0},
++    {0x1fb930, 5u, (const uint8_t[]){0x0a, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1fb936, 28u, (const uint8_t[]){0x01, 0xe1, 0x16, 0x30, 0x01, 0x8d, 0x38, 0xe1, 0x31, 0xe1, 0x07, 0xd2, 0x12, 0x22, 0x07, 0xd2, 0x13, 0x91, 0x11, 0x22, 0x0a, 0xd1, 0x06, 0xd2, 0x12, 0x22, 0x09, 0xd4}, 0},
++    {0x1fb953, 13u, (const uint8_t[]){0xe5, 0x09, 0xd6, 0x05, 0xd3, 0x2b, 0x43, 0x2a, 0x41, 0x94, 0x18, 0x1b, 0x8c}, 0},
++    {0x1fb961, 4u, (const uint8_t[]){0x02, 0x01, 0xac, 0xe4}, 0},
++    {0x1fb966, 3u, (const uint8_t[]){0x01, 0xac, 0x2c}, 0},
++    {0x1fb96a, 8u, (const uint8_t[]){0x01, 0xac, 0xc8, 0x34, 0x13, 0x8c, 0x02, 0xe2}, 0},
++    {0x1fb974, 9u, (const uint8_t[]){0x80, 0x06, 0x17, 0x8c, 0x30, 0xb9, 0x20, 0x8c, 0x50}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_recv_es[] = {
++    {0x2c, 3u, (const uint8_t[]){0x30, 0xb9, 0x20}, 0},
++    {0x1fb930, 5u, (const uint8_t[]){0x0a, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0x1fb936, 28u, (const uint8_t[]){0x01, 0xe1, 0x16, 0x30, 0x01, 0x8d, 0x38, 0xe1, 0x31, 0xe1, 0x07, 0xd2, 0x12, 0x22, 0x07, 0xd2, 0x13, 0x91, 0x11, 0x22, 0x0a, 0xd1, 0x06, 0xd2, 0x12, 0x22, 0x09, 0xd4}, 0},
++    {0x1fb953, 13u, (const uint8_t[]){0xe5, 0x09, 0xd6, 0x05, 0xd3, 0x2b, 0x43, 0x2a, 0x41, 0xd4, 0x18, 0x1b, 0x8c}, 0},
++    {0x1fb961, 4u, (const uint8_t[]){0x02, 0x01, 0xac, 0xe4}, 0},
++    {0x1fb966, 3u, (const uint8_t[]){0x01, 0xac, 0x2c}, 0},
++    {0x1fb96a, 8u, (const uint8_t[]){0x01, 0xac, 0xa8, 0x34, 0x13, 0x8c, 0x02, 0xe2}, 0},
++    {0x1fb974, 9u, (const uint8_t[]){0xc0, 0x06, 0x17, 0x8c, 0x30, 0xb9, 0x20, 0x8c, 0x50}, 0},
++};
++
++static const struct kui_game_vga_span kui_vga_wwf[] = {
++    {0xa268c, 2u, (const uint8_t[]){0x00, 0xe4}, 0},
++    {0xa274c, 3u, (const uint8_t[]){0x38, 0xa5, 0x0f}, 0},
++    {0xa85d2, 2u, (const uint8_t[]){0x01, 0xe4}, 0},
++    {0xa86a8, 3u, (const uint8_t[]){0x38, 0xa5, 0x0f}, 0},
++    {0xea538, 9u, (const uint8_t[]){0x22, 0x4f, 0x46, 0x2f, 0x07, 0xd3, 0x0b, 0x43, 0x09}, 0},
++    {0xea542, 4u, (const uint8_t[]){0x0a, 0xd2, 0x08, 0x20}, 0},
++    {0xea547, 9u, (const uint8_t[]){0x8b, 0x07, 0xd2, 0x05, 0xd3, 0xf6, 0x60, 0x01, 0x88}, 0},
++    {0xea551, 10u, (const uint8_t[]){0x8b, 0x04, 0xd3, 0x26, 0x4f, 0x2b, 0x43, 0x23, 0x64, 0x09}, 0},
++    {0xea55c, 13u, (const uint8_t[]){0x88, 0x47, 0x0c, 0x8c, 0x7c, 0x85, 0x12, 0x8c, 0x1e, 0x6d, 0x12, 0x8c, 0x31}, 0},
++    {0xea56c, 1u, (const uint8_t[]){0x38}, 0},
++};
+diff --git a/include/kui/native_stop_step.h b/include/kui/native_stop_step.h
+new file mode 100644
+index 00000000..ae5f70f5
+--- /dev/null
++++ b/include/kui/native_stop_step.h
+@@ -0,0 +1,32 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_STOP_STEP_H
++#define KUI_NATIVE_STOP_STEP_H
++
++/* docs/cdda-deep-fighter-diag-a-spec.md (Deep Fighter diag A): when a read
++ * of the disc image ends with KUI_GD_ERROR_IO, the standalone reader keeps
++ * one word, STEP, naming the step that ended it, and its GD STOP page shows
++ * STEP and the card stream's totals. Standalone native reader only. */
++#include "kui/toy_test_build.h"
++#ifndef KUI_NATIVE_STOP_STEP
++#define KUI_NATIVE_STOP_STEP 0
++#endif
++#if KUI_NATIVE_STOP_STEP != 0 && KUI_NATIVE_STOP_STEP != 1
++#error "KUI_NATIVE_STOP_STEP must be 0 or 1"
++#endif
++#if KUI_NATIVE_STOP_STEP && !defined(KUI_RETAIL_ASYNC_TEST) && \
++    (!defined(KUI_RETAIL_ASYNC) || !defined(KUI_RETAIL_GD_ASYNC) || defined(KUI_RETAIL_CE) || \
++     !KUI_NATIVE_STANDALONE_READER || !KUI_NATIVE_STANDALONE_STRUCTURAL || \
++     !KUI_NATIVE_STANDALONE_MAP128 || !KUI_NATIVE_STREAM_REPORT || \
++     KUI_VMU_NATIVE_BACKGROUND || KUI_NATIVE_STANDALONE_FOREGROUND || \
++     KUI_NATIVE_RAM_MAP || KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_TOY_TEST_BUILD || \
++     KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_LEGACY_STREAM || KUI_NATIVE_GD_VRAM_DMA || \
++     KUI_RETAIL_GD_REJECTION_DETAILS || KUI_NATIVE_GD_SOUND_READ)
++#error "The stop step page is for the standalone native reader only"
++#endif
++/* STEP's S digit (bits 4-7); R (bits 0-3) is the step's result. */
++#define KUI_STOP_STEP_OPEN    0x10u
++#define KUI_STOP_STEP_LOCATE  0x20u
++#define KUI_STOP_STEP_FAILURE 0x30u
++#define KUI_STOP_STEP_FEED    0x40u
++
++#endif
+diff --git a/include/kui/retail_native_disc.h b/include/kui/retail_native_disc.h
+index 17bebf02..474bfdae 100644
+--- a/include/kui/retail_native_disc.h
++++ b/include/kui/retail_native_disc.h
+@@ -19,4 +19,19 @@
+ #error "Native disc check is restricted to native general readers"
+ #endif
+ 
++/* docs/cdda-deep-fighter-fix-a-spec.md: the function 2 answer also leaves
++ * the booted disc's header at 8C008100. Standalone reader only for now. */
++#ifndef KUI_RETAIL_NATIVE_DISC_HEADER
++#define KUI_RETAIL_NATIVE_DISC_HEADER 0
++#endif
++#if KUI_RETAIL_NATIVE_DISC_HEADER != 0 && KUI_RETAIL_NATIVE_DISC_HEADER != 1
++#error "KUI_RETAIL_NATIVE_DISC_HEADER must be 0 or 1"
++#endif
++#if KUI_RETAIL_NATIVE_DISC_HEADER && (!KUI_RETAIL_NATIVE_DISC_CHECK || \
++    !KUI_RETAIL_LOW_RESIDENT || !KUI_NATIVE_STANDALONE_READER || \
++    defined(KUI_RETAIL_CE) || KUI_NATIVE_SESSION_CONTROLS || \
++    KUI_SMASH_NATIVE_MENU || KUI_SMASH_CE_CHILD || KUI_VC2_VMU_LATE)
++#error "The disc header answer is for the standalone native reader only"
++#endif
++
+ #endif
+diff --git a/src/core/retail_gd.c b/src/core/retail_gd.c
+index 558d5f87..c0242a7c 100644
+--- a/src/core/retail_gd.c
++++ b/src/core/retail_gd.c
+@@ -918,7 +918,9 @@ void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t
+     if(sectors > s->count) sectors = s->count;
+     if(sectors > done) {
+         s->completed_bytes = sectors * s->sector_bytes;
++#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
+         DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);
++#endif
+         s->position_lba = s->lba + sectors - 1u; s->drive_status = 1;
+     }
+     if(error) s->error = error;
+@@ -1049,8 +1051,15 @@ static int32_t legacy_dma_check(struct kui_retail_gd *s,uint32_t token,uint32_t
+ int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
+                               uint32_t r5, uint32_t r6, uint32_t r7) {
+     if(!s || !s->initialized) return -1;
++#if KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC)
++    /* Diag A: the stop page shows none of the dropped counters, and
++     * diag.rejected holds the reader's STEP word. */
++    DIAG_OBSERVE(s->diag.last_function = r7;
++        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
++#else
+     DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;
+         if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
++#endif
+     int32_t result = -1;
+     if(r6) {
+         if(r7 == KUI_GD_REQUEST) {
+@@ -1152,6 +1161,8 @@ int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
+     }
+ done:
+     s->diag.last_result = result;
++#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
+     DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);
++#endif
+     return result;
+ }
+diff --git a/src/loader/game_vga_cable.h b/src/loader/game_vga_cable.h
+new file mode 100644
+index 00000000..fafced1b
+--- /dev/null
++++ b/src/loader/game_vga_cable.h
+@@ -0,0 +1,17 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_GAME_VGA_CABLE_H
++#define KUI_GAME_VGA_CABLE_H
++
++#include <stdbool.h>
++#include <stdint.h>
++
++/* KOS configures SH-4 PA8 and PA9 as inputs when it checks the retail
++ * Dreamcast A/V cable. The freestanding stage only samples those pins.
++ * Leave the other port A pins, including SCI chip select, untouched. */
++static inline bool kui_game_vga_connected(void) {
++    const volatile uint32_t *control = (const volatile uint32_t *)(uintptr_t)0xff80002cu;
++    const volatile uint16_t *data = (const volatile uint16_t *)(uintptr_t)0xff800030u;
++    return (*control & 0x00050000u) == 0 && (*data & 0x0300u) == 0;
++}
++
++#endif
+diff --git a/src/loader/native_game_vga_policy.h b/src/loader/native_game_vga_policy.h
+new file mode 100644
+index 00000000..d2055bac
+--- /dev/null
++++ b/src/loader/native_game_vga_policy.h
+@@ -0,0 +1,14 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_GAME_VGA_POLICY_H
++#define KUI_NATIVE_GAME_VGA_POLICY_H
++/* The same selection reaches both the SH-4 assembly handoff and its C stage.
++ * The collection owns its own native startup and its exact source proofs. */
++#if (KUI_NATIVE_GAME_VGA_ORDINARY || KUI_RETAIL_ZSO || KUI_NATIVE_VMU_LITE || \
++     KUI_NATIVE_STANDALONE_READER || KUI_VMU_NATIVE_BACKGROUND) && \
++    !defined(KUI_RETAIL_CE) && !defined(KUI_RETAIL_SD_BENCH) && !KUI_SMASH_NATIVE_MENU && \
++    !KUI_SMASH_NATIVE_CHILD && !KUI_SMASH_MENU_LOADER && !KUI_RETAIL_MDK2_CDDA && !KUI_RETAIL_TOY_PILOT
++#define KUI_NATIVE_GAME_VGA_STAGE 1
++#else
++#define KUI_NATIVE_GAME_VGA_STAGE 0
++#endif
++#endif
+diff --git a/src/loader/native_game_vga_stage.inc b/src/loader/native_game_vga_stage.inc
+new file mode 100644
+index 00000000..7c98ea7a
+--- /dev/null
++++ b/src/loader/native_game_vga_stage.inc
+@@ -0,0 +1,29 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#include "game_vga_cable.h"
++#include "kui/game_vga.h"
++#include "kui/hash.h"
++
++/* Only this temporary boot stage owns the proofs. The gameplay reader and
++ * its VMU/audio workers have no dependency on the VGA catalog. */
++static const struct kui_game_vga_profile *native_vga_profile;
++static uint8_t native_vga_sha[32];
++static uint32_t native_vga_adler;
++
++static void native_vga_identify(const uint8_t *ip, const uint8_t *boot) {
++    const struct kui_game_vga_profile *profile = kui_game_vga_candidate(ip, exec_bytes);
++    native_vga_profile = profile && kui_game_vga_connected() ? profile : NULL;
++    if (!native_vga_profile) return;
++    if (profile->sha256 && !kui_game_vga_target_sha(profile)) {
++        struct kui_sha256 sha;
++        kui_sha256_init(&sha);
++        kui_sha256_update(&sha, boot, exec_bytes);
++        kui_sha256_digest(&sha, native_vga_sha);
++    }
++    native_vga_adler = kui_game_vga_capture(profile, boot, exec_bytes, boot_crc, native_vga_sha);
++}
++
++void kui_native_vga_handoff(void) {
++    if (native_vga_profile)
++        kui_game_vga_apply_profile(native_vga_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
++            exec_bytes, boot_crc, native_vga_sha, native_vga_adler);
++}
+diff --git a/src/loader/retail_async.c b/src/loader/retail_async.c
+index ed6a59f0..921c5552 100644
+--- a/src/loader/retail_async.c
++++ b/src/loader/retail_async.c
+@@ -77,6 +77,7 @@ __asm__(".global __kui_native_timed_resident\n.set __kui_native_timed_resident,1
+ #endif
+ #endif
+ #endif
++#include "kui/native_stop_step.h"
+ #include "sci_sd_bus.h"
+ #include "kui/retail_loader_layout.h"
+ #include <string.h>
+@@ -439,6 +440,17 @@ const struct kui_armada_ce_stream_bus kui_retail_ce_stream_bus={
+     kui_sci_stream_token_budget
+ };
+ #endif
++#if KUI_NATIVE_STOP_STEP
++/* Stop page only: the step that ended this read (docs/cdda-deep-fighter-diag-a-spec.md).
++ * Runs only where a read ends with KUI_GD_ERROR_IO. */
++static void __attribute__((noinline)) stop_step(uint32_t code) {
++    code |= e.in_irq << 8 | (uint32_t)R.shared.port.fault << 12;
++#ifndef KUI_RETAIL_ASYNC_TEST
++    code |= (uint32_t)*(volatile uint8_t *)UINT32_C(0xffe00010) << 16;
++#endif
++    R.shared.service.diag.rejected = code;
++}
++#endif
+ /* CRC errors, overruns, token waits and a busy channel are retried at the
+  * same block. A latched bus fault or an SCI that did not come back (RESET)
+  * ends the read, as it does for the ordinary reader. */
+@@ -455,6 +467,9 @@ static void failure(enum kui_sci_stream_result result) {
+       ) e.early_polled = 1;
+ #endif
+     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
++#if KUI_NATIVE_STOP_STEP
++    if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
++#endif
+ }
+ #ifdef KUI_RETAIL_CE
+ static bool retry_polled(void) { return e.early_polled || e.retries >= POLLED; }
+@@ -836,7 +851,17 @@ deliver_work(uint32_t wait) {
+ #ifdef KUI_RETAIL_CE
+             e.early_polled = 0;
+ #endif
++#if KUI_NATIVE_STOP_STEP
++            {
++                enum kui_game_result fed = kui_retail_cursor_feed(&e.cursor, block);
++                if(fed != KUI_GAME_OK) {
++                    e.failed = KUI_GD_ERROR_IO;
++                    stop_step(KUI_STOP_STEP_FEED | (uint32_t)fed);
++                }
++            }
++#else
+             if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
++#endif
+             ++delivered;
+             ++e.since;
+             /* The MMU profile's terminal page shows assembly/service state.
+@@ -1023,6 +1048,9 @@ static void start(void) {
+     e.stats.hooks=rd32(UINT32_C(0xffd8000c));
+ #endif
+     e.failed = 0; e.retries = 0; e.active = 0;
++#if KUI_NATIVE_STOP_STEP
++    R.shared.service.diag.rejected = 0;
++#endif
+ #if KUI_TOY_SUITE_MODE == 34
+     /* The old command's recovery cannot carry into a new request. */
+     R.shared.stream.toy_suite_pio_retry=0u;
+@@ -1075,6 +1103,9 @@ static void start(void) {
+            s->sector_bytes == KUI_GAME_RAW_BYTES ? KUI_GAME_SECTOR_RAW : KUI_GAME_SECTOR_MODE1,
+            write_out, context) != KUI_GAME_OK) {
+         e.failed = KUI_GD_ERROR_IO;
++#if KUI_NATIVE_STOP_STEP
++        stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
++#endif
+         return;
+     }
+     e.active = 1;
+diff --git a/src/loader/retail_display.c b/src/loader/retail_display.c
+index b984ff0e..63100c40 100644
+--- a/src/loader/retail_display.c
++++ b/src/loader/retail_display.c
+@@ -152,7 +152,7 @@ void retail_display_line(const char *text) {
+ #if !(KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC))
+     if(row>444) row=124;
+ #endif
+-#if !(KUI_NATIVE_GD_DMA_STREAM && defined(KUI_RETAIL_ASYNC)) && !KUI_TOY_LOW_TERMINAL
++#if !((KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)) && !KUI_TOY_LOW_TERMINAL
+     for(unsigned y=row;y<row+RETAIL_LINE_PITCH;y++)
+         for(unsigned a=16;a<624;a++) frame[y*stride+a]=0x0864;
+ #endif
+@@ -198,7 +198,7 @@ void retail_display_line(const char *text) {
+                         frame[(row+y*2+dy)*stride+x+a*2+dx]=0xffff;
+ #endif
+ #else
+-#if KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC)
++#if (KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
+         /* This terminal's fixed labels and hex rows contain only ASCII
+          * letters, digits and spaces; no title or external string is drawn. */
+         if(c>='a')c-=32;
+@@ -209,7 +209,7 @@ void retail_display_line(const char *text) {
+ #endif
+         for(unsigned y=0;y<7;y++) {
+             unsigned bits=n>=0?glyph_row((unsigned)n,y):
+-#if KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC)
++#if (KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
+                 /* This stopped profile prints only letters, digits and
+                  * spaces. Keep its fixed diagnostic pixels unchanged. */
+                 0;
+@@ -219,7 +219,7 @@ void retail_display_line(const char *text) {
+                 c=='/'?1u<<(y<5?y:4):0;
+ #endif
+             for(unsigned a=0;a<5;a++) if(bits&(16u>>a))
+-#if KUI_NATIVE_GD_DMA_STREAM && defined(KUI_RETAIL_ASYNC)
++#if (KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
+             {
+                 /* x starts at20 and advances12; every doubled glyph column
+                  * is a naturally aligned pair of RGB565 pixels. Preserve
+diff --git a/src/loader/retail_resident.S b/src/loader/retail_resident.S
+index a4b88fd9..0050b2c8 100644
+--- a/src/loader/retail_resident.S
++++ b/src/loader/retail_resident.S
+@@ -634,6 +634,28 @@ C_SYMBOL(kui_retail_menu_hook):
+     jmp @r0
+     nop
+ #else
++#if KUI_RETAIL_NATIVE_DISC_HEADER
++    /* docs/cdda-deep-fighter-fix-a-spec.md 3: after a zero answer the BIOS
++     * leaves the current disc's 256-byte header at 8C008100. The image is
++     * the booted disc: copy the header the stage loaded at 8C008000 while
++     * it still starts "SEGA", else write nothing. P1 stores, each written
++     * back (ocbwb) for an uncached reader. R0-R3 and T are the caller's. */
++    mov.l .Ldisc_boot_header,r1
++    mov.l @r1,r2
++    mov.l .Ldisc_magic,r0
++    cmp/eq r0,r2
++    bf .Ldisc_header_done
++    mov.l .Ldisc_current_header,r2
++    mov #64,r3
++.Ldisc_header_copy:
++    mov.l @r1+,r0
++    mov.l r0,@r2
++    ocbwb @r2
++    dt r3
++    bf/s .Ldisc_header_copy
++    add #4,r2
++.Ldisc_header_done:
++#endif
+     rts
+     mov #0,r0
+ #endif
+@@ -669,6 +691,11 @@ C_SYMBOL(kui_retail_menu_hook):
+ #endif
+     .align 2
+ .Lmenu_original: .long C_SYMBOL(kui_retail_original_menu)
++#if KUI_RETAIL_NATIVE_DISC_HEADER
++.Ldisc_boot_header: .long 0x8c008000
++.Ldisc_current_header: .long 0x8c008100
++.Ldisc_magic: .long 0x41474553
++#endif
+ #if KUI_NATIVE_SESSION_CONTROLS
+ .Lnative_disc_check: .long C_SYMBOL(kui_retail_native_disc_check)
+ #endif
+diff --git a/src/loader/retail_resident.c b/src/loader/retail_resident.c
+index 86cd094d..2d2bda53 100644
+--- a/src/loader/retail_resident.c
++++ b/src/loader/retail_resident.c
+@@ -18,6 +18,7 @@ __asm__(".global __kui_native_gd_vram_dma\n"
+ #endif
+ #include "kui/retail_image.h"
+ #include "kui/native_standalone_foreground.h"
++#include "kui/native_stop_step.h"
+ #include "kui/retail_ocram.h"
+ #include "kui/native_ocram_diagnostic.h"
+ #if KUI_NATIVE_OCRAM_BOOTSTRAP
+@@ -773,6 +774,10 @@ _Static_assert(sizeof(struct kui_sci_stream_stats)==11u*sizeof(uint32_t) &&
+     "Terminal stream rows require the original eleven native counters");
+ static void __attribute__((noinline)) native_stream_report(void) {
+     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
++#if KUI_NATIVE_STOP_STEP
++    /* The step that ended the last image read (docs/cdda-deep-fighter-diag-a-spec.md 2.2). */
++    retail_display_values("STEP",&service.diag.rejected,1u);
++#endif
+     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
+     retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
+     retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);
+diff --git a/src/loader/retail_stage.S b/src/loader/retail_stage.S
+index 9e9b1252..8f4e911e 100644
+--- a/src/loader/retail_stage.S
++++ b/src/loader/retail_stage.S
+@@ -91,6 +91,7 @@ __vc2_vmu_blob_end:
+ #define KUI_RETAIL_CE_IDE_BIN "build/retail-ce/resident-ide.bin"
+ #define KUI_RETAIL_CE_SCIA_BIN "build/retail-ce/resident-scia.bin"
+ #endif
++#include "native_game_vga_policy.h"
+ #define JOIN_(a,b) a##b
+ #define JOIN(a,b) JOIN_(a,b)
+ #define C(name) JOIN(__USER_LABEL_PREFIX__,name)
+@@ -367,6 +368,13 @@ C(kui_retail_game_resume):
+     mov.l .Lrelaymain,r0
+     jsr @r0
+     nop
++#if KUI_NATIVE_GAME_VGA_STAGE
++    /* VMU/CD-audio owners have now validated and installed their own hooks.
++     * Verify the VGA edit sites before the existing cache publication. */
++    mov.l .Lvgahandoff,r0
++    jsr @r0
++    nop
++#endif
+ /* C returns only after exact executable restoration and resident installation.
+  * Invalidate before restoring the owner's cache enable/mode bits through P2. */
+     mov.l .Loff,r0
+@@ -418,7 +426,11 @@ C(kui_retail_game_resume):
+ .Lramend: .long KUI_RETAIL_RAM_END
+ .Loff: .long 0x00000808
+ .Lscan_ccr: .long 0x00000908
+-.Lrelaymain: .long C(kui_retail_stage_relay)
++.Lrelaymain:
++    .long C(kui_retail_stage_relay)
++#if KUI_NATIVE_GAME_VGA_STAGE
++.Lvgahandoff: .long C(kui_native_vga_handoff)
++#endif
+ /* Owner bootstrap2 calls the uncached executable alias. Resume that same
+  * alias while the original entry performs its own cache setup. */
+ .Lgame: .long KUI_RETAIL_EXEC_ADDRESS+0x20000000
+diff --git a/src/loader/retail_stage.c b/src/loader/retail_stage.c
+index 1d6da820..25bbd58d 100644
+--- a/src/loader/retail_stage.c
++++ b/src/loader/retail_stage.c
+@@ -326,6 +326,10 @@ static uint8_t scramble_seen[KUI_RETAIL_SCRAMBLE_SLICES/8u];
+ /* Bytes of the executable at KUI_RETAIL_EXEC_ADDRESS: the boot file, or for
+  * Windows CE its body (the file less its 2048-byte load prefix). */
+ static uint32_t exec_bytes;
++#include "native_game_vga_policy.h"
++#if KUI_NATIVE_GAME_VGA_STAGE
++#include "native_game_vga_stage.inc"
++#endif
+ static const uint8_t *resident_blob;
+ static size_t resident_bytes;
+ static uint32_t resident_limit;
+@@ -1576,7 +1580,10 @@ void kui_retail_stage_main(const uint8_t *wire) {
+ #if KUI_SMASH_MENU_LOADER && KUI_SMASH_CARD_SESSION && KUI_SMASH_PHASE_DIAGNOSTIC
+     smash_outer_return_mark(UINT32_C(0x114));
+ #endif
+-    boot_crc=kui_retail_crc32(0,boot,exec_bytes);
++    boot_crc = kui_retail_crc32(0, boot, exec_bytes);
++#if KUI_NATIVE_GAME_VGA_STAGE
++    native_vga_identify(ip,boot);
++#endif
+ #if KUI_WCE_PROBE && defined(KUI_RETAIL_CE)
+     probe_stage_prepare(ip);
+ #endif
