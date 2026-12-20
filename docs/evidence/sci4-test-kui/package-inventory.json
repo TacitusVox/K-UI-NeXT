@@ -1,0 +1,65 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "SCI4 console test, Virtual VMU On",
+  "changed_on_card": [
+    "KUI/boot.kui",
+    "KUI/runtime.kui",
+    "KUI/apps/games/retail-boot.kui"
+  ],
+  "retained": "everything else on the card",
+  "sources": {
+    "modules": "claude/project-thread-f3qmr9 at 0f22e118 (clean), recipe Makefile.vmu-native-vmu-lite-paced-sci4-test",
+    "k_ui": "90dc5a7618f5: merge of claude/project-thread-f3qmr9 (9036536e) into claude/hopeful-franklin-iw92h9 (2236bae7), NATIVE_STANDARD_MANIFEST = tracked vga-standard.h plus generated TEST and TEST_CONTROL blocks"
+  },
+  "excluded": "no game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "KUI/boot.kui": {
+      "role": "test K-UI (copy first, all launches)",
+      "bytes": 4039052,
+      "sha256": "6e037ab0151907022857aa9f01ca4d75749f35a14b59df3cf3836c3ef7577e05",
+      "build": "90dc5a7618f5",
+      "payload_bytes": 4038988,
+      "payload_crc32": "E880AEF8"
+    },
+    "KUI/runtime.kui": {
+      "role": "test K-UI (copy first, all launches)",
+      "bytes": 4039052,
+      "sha256": "6e037ab0151907022857aa9f01ca4d75749f35a14b59df3cf3836c3ef7577e05",
+      "build": "90dc5a7618f5",
+      "payload_bytes": 4038988,
+      "payload_crc32": "E880AEF8"
+    },
+    "1-CONTROL/KUI/apps/games/retail-boot.kui": {
+      "role": "launch 1: Standard reader, Virtual VMU On, today's driver (KUI_SCI3=0 KUI_SCI4=0)",
+      "bytes": 264420,
+      "sha256": "0ac5998978ecaa1dc56e3cc4b1e2b98a934c542889fb5e8797ec66f7011a823a",
+      "build": "0f22e1181db5",
+      "payload_bytes": 264356,
+      "payload_crc32": "A1BE9484"
+    },
+    "2-SCI4/KUI/apps/games/retail-boot.kui": {
+      "role": "launches 2 and 3: Standard reader, Virtual VMU On, SCI4 (KUI_SCI3=1 KUI_SCI4=1)",
+      "bytes": 262068,
+      "sha256": "83784d5f29f27c66ce5485c70e14dc3ecc50fe63eb666e9aacdf0007789264d2",
+      "build": "0f22e1181db5",
+      "payload_bytes": 262004,
+      "payload_crc32": "243C1F91"
+    },
+    "RESTORE-K-UI-8132389774cc/KUI/boot.kui": {
+      "role": "restore only: the installed K-UI, delivered bytes",
+      "bytes": 4038952,
+      "sha256": "e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2",
+      "build": "8132389774cc",
+      "payload_bytes": 4038888,
+      "payload_crc32": "798849CA"
+    },
+    "RESTORE-K-UI-8132389774cc/KUI/runtime.kui": {
+      "role": "restore only: the installed K-UI, delivered bytes",
+      "bytes": 4038952,
+      "sha256": "e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2",
+      "build": "8132389774cc",
+      "payload_bytes": 4038888,
+      "payload_crc32": "798849CA"
+    }
+  }
+}

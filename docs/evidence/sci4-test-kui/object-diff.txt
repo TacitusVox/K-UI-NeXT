@@ -1,0 +1,4 @@
+# Test K-UI 90dc5a7618f5 against 8132389774cc's source, both built here at build ID 90dc5a7618f5
+# (docs/evidence/cdda-group-e-round-1/kui_build.sh; objects compared after sh-elf-strip -g)
+objects: 281, same list
+DIFF dc/src/core/native_vmu_standard.o

@@ -681,6 +681,8 @@ of the first source commit (15.1).
 
 ### 13.3 The launches
 
+**Amended 20 December, after the build** [code; host; owner]: with Virtual VMU Off K-UI loads `retail-physical.kui`, the ordinary resident on the old driver, not this reader, so launches 1 and 2 below could not run SCI4. All three launches run with Virtual VMU On on the test K-UI, which admits both modules; launch 1 is the only baseline. See [sci4-test-delivery.md](sci4-test-delivery.md).
+
 | # | Module | K-UI | Game | Virtual VMU | What the owner does | Why |
 |---|---|---|---|---|---|---|
 | 1 | Control | The installed `8132389774cc` | Dead or Alive 2 | Off, as this morning (see below) | Play into a match as this morning, return with the usual combination, photograph the return page | The one control: the reader as built from today's source, with today's driver, on the same card and day |
