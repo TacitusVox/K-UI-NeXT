@@ -33,15 +33,15 @@ The screen also shows `RET`, `FN CMD 00000004 00000011` and `LBA COUNT DEST 0006
 
 | Part | Result |
 |---|---|
-| Plays as today's driver, by the owner's judgement | Yes: "SCI3 is exactly how regular SCI was". The start of the first match is "a bit laggy but then clears up"; the owner reports the same with today's driver. |
+| Plays as today's driver, by the owner's judgement | Yes: "SCI3 is exactly how regular SCI was". The start of the first match is "a bit laggy but then clears up"; whether today's driver does the same on this card was not checked. |
 | No load clearly slower | Owner's judgement: none. Not timed: the owner did not rerun the control, and the video was not timed here. |
 | No stop page | None. |
 | FIX, AHEAD, DEFER 0 | 0, 0, 0. |
 | CRC, TOK, FOR 0 | 0, 0, 0. |
 | OVR at most 5% of DMA blocks | 764 of 90,925: 0.84%. The older Background reader lost a byte in 2.5% of DOA2's blocks (games-background-reader.md L243-247). |
 
-**Stage 1 passes.** Each overrun cost one restart (929 CMD18 starts, 764 of them after an overrun), as
-section 7 designs; no block arrived wrong.
+**Stage 1 passes.** 929 CMD18 starts against 764 overruns fits one restart per lost byte, as section 7 designs
+[inference]; no block arrived wrong.
 
 ## Unmeasured
 
