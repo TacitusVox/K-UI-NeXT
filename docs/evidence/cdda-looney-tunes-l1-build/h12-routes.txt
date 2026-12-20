@@ -1,0 +1,23 @@
+std 426, no limit identical
+V′ 426, no limit identical
+std 426 at 7704576 identical
+M 426 at 7704576 identical
+V′ 426 at 7704576 identical
+std 426 at 4730880 identical
+M 426 at 4730880 identical
+V′ 426 at 4730880 identical
+kit C identical
+kit D identical
+kit F identical
+kit G identical
+kit H identical
+kit I identical
+kit J identical
+kit L identical
+Looney Tunes' three files, std, against round A's lt-both identical
+Looney Tunes: std against S
+3 rows, 3 differ
+  LT-LAUNCHER: file_1, first.asked_digest, first.stored_key, repeat.asked_digest
+  LT-FMV: file_1, first.asked_digest, first.stored_key, repeat.asked_digest
+  LT-SPACERACE: first.asked_digest, repeat.asked_digest
+ALLDONE

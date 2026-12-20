@@ -1,0 +1,9 @@
+H14: K-UI objects, commit 3 (81323897, kui-wt) against cc6766dd (the installed K-UI's source), both built by
+docs/evidence/cdda-group-e-round-1/kui_build.sh with build ID 8132389774cc; objcmp.py (debug sections stripped; raw when objcopy cannot read):
+build vs build (899 objects, lists equal, without debug sections): differ: dc/src/apps/games_retail.o
+
+runtime.kui at commit 3: e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2, 4038952 bytes
+runtime.kui at cc6766dd with ID 8132389774cc: 190d1b45f1e9ee73e1f66c9bca0504f7d29d16cbce1659c1438404efc9c5ea17, 4038816 bytes
+make logs: commit 3 ee67d2d0a734aac7f5c5d0ac725fc6914ec1129d53f83fbb2721ae581bec2321 (456603 bytes); base 76be36411f0e38f8a7818c7a5f1c32b1722e894b997c0b33b114676b48e11003
+the make logs' games_retail.o compile lines differ only in the tree path of -DKUI_NATIVE_CDDA_MANIFEST (each tree's own resources/updater-bindings/native-cdda-manifest.h); every other define equal
+(the two manifest files are byte-identical)

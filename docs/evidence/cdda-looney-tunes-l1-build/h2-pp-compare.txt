@@ -1,0 +1,5 @@
+kui src/loader/vmu_native_heap_probe_stage.c not compiled
+reader build/r-std/stage/src/loader/vmu_native_heap_probe_stage.o base ca22cc979f2727f6 scratch ca22cc979f2727f6 same
+ca22cc979f2727f6
+a20d977cb3590670
+(sensitivity: the two lines above add -DKUI_NATIVE_SPACE_RACE_FIT=1 to both trees: base, commit 1; they must differ)

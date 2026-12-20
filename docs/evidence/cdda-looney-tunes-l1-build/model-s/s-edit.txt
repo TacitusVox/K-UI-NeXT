@@ -1,0 +1,14 @@
+  model edit: file 068954 = 17c0
+  model edit: file 068956 = fffb
+  lease: placeholder at 8c2861c0, lease at 8c23f1a0, placeholder released
+  8c078cd4 step 939720 r0 600000f0 r5 8c23f180: the SDK initializer returns (the stage's COLD 20)
+  8c0788f2 step 939818 r0 8c28d9c0 r5 0006b933: the first request returns (r0 = the heap base)
+  8c0cd0bc step 939822 r0 8c0cd0bc r5 00d72640: the game's heap set-up (r5 = its size)
+  8c078dcc step 7787941 r0 8c078dcc r5 0000000f: the display set-up is reached
+  8c078ef0 step 56071603 r0 8c078ef0 r5 003e6660: main's Maple set-up is reached
+  pool release  8c23f1a0 from 8c09f142 -> -
+  pool allocate 00d79e40 from 8c078cd4 -> 8c2861c0
+  pool allocate 00047000 from 8c078cd4 -> 8c23f1a0
+  pool release  8c2861c0 from 8c078cd4 -> -
+  pool allocate 00d72640 from 8c0788f2 -> 8c28d9c0
+  pool calls logged: 5; run ended: step limit at pc 8c106554 after 100939720 steps

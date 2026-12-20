@@ -1,0 +1,26 @@
+same  c T42401M
+same  d HDR-0050
+same  d T45002D-05
+same  f T-8110D-50
+same  f T-8110N
+same  g T36901M
+same  h T36501M
+same  i T36804N
+same  i T36809D 50
+same  i T40602N
+same  j T9501N
+same  j T9501N-50
+same  j T9502M
+same  l T15002M
+same  m 6107181
+same  m T1204M
+same  m T1207N
+same  v T-45003D50
+ok    s T15108D: row
+ok    s T15108D: reader path
+ok    s T15108D: file pins
+ok    s T15108D: trial line
+ok    s T15108D: run A refuses at the checksum
+ok    s T15108D: run B stages S
+ok    s T15108D: run C refuses at the reader pin
+19 rows; PASS: the 18 rows equal the V′ build's; kit S's row as specified
