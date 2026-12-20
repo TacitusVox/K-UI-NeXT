@@ -109,3 +109,47 @@ The combined round's `launch-timing.txt` shows the card's standalone
 reader is `5032d31d211d`, not `116aa23527c4`. The owner should restore
 their own backup after the map round, not the ZIP's `CONTROL` copy,
 and the README's "74,476 bytes" backup size does not apply.
+
+## Console, part 1, 19 December 2026
+
+Run from the all-tests ZIP ([cdda-all-tests-19dec.md](cdda-all-tests-19dec.md)):
+K-UI `cc6766ddcea1`, the map build at `retail-native-standalone.kui`,
+CD music Off. Every page shows `BUILD 51494846B661`, so the map build ran
+[console]. Rows transcribed from the owner's photos (not kept) and decoded
+with `tools/decode_native_ram_map.py`:
+[part-b/](evidence/cdda-all-tests-19dec/console-2026-12-19/part-b/).
+
+| Disc | Page | Unwritten runs outside `8CE00000`–`8CF00000`, ending at or below `8CFE0000` | Section 6.5 |
+|---|---|---|---|
+| Deep Fighter ×4 (226, 228, 230, 232) | **RET** on all four (one photo; the owner says the same page each time) | not a session map: the game had written only about 256 KiB above its program end | No rows |
+| Shutokou Battle (J) 1147 | GD STOP | **`8CC00000`–`8CDA0000`, 13 pages (1,664 KiB)**; `8CDE0000`–`8CE00000`, 1 page | 4 or more: **a B1 row**. The run holds candidate (a), `8CD59000`–`8CDA0000` |
+| Test Drive V-Rally (U) 1314 | GD STOP | four single pages: `8C520000`, `8C580000`, `8C660000`, `8C9C0000` | Fewer than 2: no home; CD music Off stays |
+| Fire Pro Wrestling D (J) 449 | GD STOP | `8C2E0000`–`8C340000`, 3 pages; `8C760000`–`8C7A0000`, 2 pages | 3: **the owner decides** |
+
+- **Deep Fighter** [console, code]: the page is `RET`, which this build
+  shows from `kui_retail_menu_return` (the exit to the Dreamcast menu).
+  The RAM row shows pages written only from the program end to
+  `8C440000` and at `8C480000`–`8C4C0000`. The heap runs to
+  `8CFFFFE0`, so the game stopped right at its start. Why it exits is not
+  read [not established]. A RET-shaped page has once been the reader's
+  own GD stop borrowing the exit page (Early SDK CART round,
+  [diagnosis](cdda-early-sdk-cart-exit-diagnosis.md)); this page does not
+  tell which.
+- **Shutokou Battle (J)** [console, inference]: the run sits at the top
+  of the game's own heap (it ends at `8CDB0000`), just under its SDK pool.
+  It is the study's candidate (a). It is one session; a scene not played
+  may write more.
+- **Fire Pro Wrestling D** [console, inference]: the 3-page run is just
+  above the heap's start (`8C2CC0A0`). A hole that low in a heap may be a
+  buffer kept for a mode not played, so it is a weaker home than a heap
+  top. Its allocation order is not read.
+- **Test Drive V-Rally (U)**: the owner found it "fairly responsive with
+  very little input lag".
+- **Shutokou Battle demo** (not on the list): the owner says it doesn't
+  work. What it showed is not recorded.
+- **What was played** in each session is not recorded.
+
+Still to run: 1324 Tokyo Xtreme Racer (U), 1358 and 1359 TrickStyle,
+1393 V-Rally 2 EE (needed); 1322 Tokyo Highway Challenge and 239
+Virtual-On (optional). Then restore the owner's own standalone backup
+(`5032d31d211d`).

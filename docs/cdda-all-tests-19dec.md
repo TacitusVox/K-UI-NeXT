@@ -75,7 +75,8 @@ through `6df45621` (`cc6766dd`).
 
 K-UI `cc6766ddcea1` (the Diagnostics log and every launch-timing record
 name it). Files: [console-2026-12-19/](evidence/cdda-all-tests-19dec/console-2026-12-19/).
-Part B not run yet.
+Part B: first runs on 19 December, recorded in
+[cdda-b1-map-round.md](cdda-b1-map-round.md#console-part-1-19-december-2026).
 
 | Run | Reader in the records | Owner | Records |
 |---|---|---|---|
