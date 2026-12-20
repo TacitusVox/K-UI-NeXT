@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Assemble the all-tests round of 20 December 2026 (docs/cdda-all-tests-20dec.md) as one manual-copy archive:
+"""Assemble the all-tests round of 19 December 2026 (docs/cdda-all-tests-19dec.md) as one manual-copy archive:
 K-UI cc6766ddcea1 (KUI/boot.kui and KUI/runtime.kui, identical; kept here as kui-boot- and kui-runtime-cc6766ddcea1.kui:
 design M's N1, Looney Tunes round A, Viva V' and the SCI2 driver cleanup line with its 5 s artwork-save wait), the new
 reader M at KUI/apps/games/retail-native-cdda-m.kui, reader V' replacing V at KUI/apps/games/retail-native-cdda-v.kui,
@@ -140,12 +140,12 @@ inventory = {
     "schema": "kui.manual-copy-inventory.v1",
     "package": name,
     "prepared": now.strftime("%Y-%m-%d %H:%M ") + zone + " (America/Chicago)",
-    "round": "CD music: every pending test in one archive (docs/cdda-all-tests-20dec.md): the B1 RAM-map runs "
+    "round": "CD music: every pending test in one archive (docs/cdda-all-tests-19dec.md): the B1 RAM-map runs "
              "(CD music Off, 9 needed and 4 optional discs), design M (Star Gladiator 2 trial J, Star Gladiator 2 J, "
              "Plasma Sword U), Looney Tunes round A (Space Race EU) and Viva V' (Viva Rock Vegas PAL)",
     "source_commit": source,
     "packaged_at": commit,
-    "decisions": "the owner, 20 December 2026: put all the tests in one archive, and keep the SCI2 driver cleanup "
+    "decisions": "the owner, 19 December 2026: put all the tests in one archive, and keep the SCI2 driver cleanup "
                  "with its 5 s artwork-save wait (console-tested by the owner)",
     "gui": {"build": GUI, "replaced": True,
             "status": "changed: K-UI %s replaces the card's K-UI (%s or the SCI2 thread's test K-UI)" % (GUI, OLD_GUI),
