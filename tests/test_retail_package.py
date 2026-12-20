@@ -593,6 +593,8 @@ class RetailLinkedLayout(unittest.TestCase):
                              416 if transport == "ide" else 384)
         self.assertEqual(result["resident-scia"]["payload_bytes"], 128)
         self.assertEqual(result["resident_stacks"]["scia"]["worst_bytes"], 48 + 172 + 8)
+        # No resident carries SCI3, so the answer has no key for it.
+        self.assertNotIn("sci3", result)
 
     def test_ce_probe_stage_is_checked_at_its_own_address(self):
         shift = layout.CE_STAGE_ADDRESS - layout.STAGE_ADDRESS
@@ -702,6 +704,154 @@ class RetailLinkedLayout(unittest.TestCase):
         self.write()
         with self.assertRaisesRegex(ValueError, "untyped ABS-one"):
             check_directory(self.directory, ce=True)
+
+    # SCI3 and SCI4 in the ordinary SCI resident (docs/sci4-off-spec.md 8.3).
+    CAPTURE_AT = 64  # where the fixtures put SCI4's capture in the SCI resident's 128 bytes
+
+    def resident_bytes(self, transport, offset, data):
+        """Write bytes into one resident and into its copies in the stage and the entry."""
+        self.payload["resident-" + transport][offset:offset + len(data)] = data
+        at = (self.symbols["stage"]["__retail_resident_" + transport + "_blob_start"] -
+              self.bases["stage"] + offset)
+        self.payload["stage"][at:at + len(data)] = data
+        at += layout.STAGE_BLOB_OFFSET
+        self.payload["entry"][at:at + len(data)] = data
+
+    @staticmethod
+    def capture_body(source=0x1fe00014, alias=0xa0000000, saves_pr=False):
+        """A stand-in for SCI4's capture: rts and nop, then its two literals.
+        saves_pr: it begins with sts.l pr,@-r15, as a function that calls."""
+        code = (0x4f22, 0x000b, 0x0009, 0x0009) if saves_pr else (0x000b, 0x0009)
+        return struct.pack("<%dH" % len(code), *code) + struct.pack("<II", source, alias)
+
+    def sci3_reader(self):
+        """The SCI resident as SCI3 links it: the marker, no old engine entry,
+        and its claim as the fourth frame of its stack report."""
+        rs = self.symbols["resident-sci"]
+        rs["__kui_sci3_resident"] = ("abs", 1)
+        rs.pop("_kui_loader_sd_stream_next", None)
+        report = self.directory / "sci/lto/resident-sci.elf.ltrans0.ltrans.su"
+        report.write_text(report.read_text().replace("kui_loader_sd_stream_next", "kui_sci_sd_acquire"))
+
+    def sci4_reader(self, body=None, size=None):
+        """SCI3's reader with SCI4's marker and its capture, by default a valid one."""
+        self.sci3_reader()
+        body = self.capture_body() if body is None else body
+        self.resident_bytes("sci", self.CAPTURE_AT, body)
+        rs = self.symbols["resident-sci"]
+        rs["__kui_sci4_resident"] = ("abs", 1)
+        rs["_capture"] = ("func", layout.RESIDENT_ADDRESS + self.CAPTURE_AT,
+                          len(body) if size is None else size)
+
+    def test_sci3_reader_is_selected_by_its_marker_in_the_sci_resident_only(self):
+        before = check_directory(self.directory)["resident_stacks"]["sci"]
+        rs = self.symbols["resident-sci"]
+        # The marker with the old engine's entry still linked.
+        rs["__kui_sci3_resident"] = ("abs", 1)
+        self.write()
+        with self.assertRaisesRegex(ValueError, "carries the old engine's entry"):
+            check_directory(self.directory)
+        # Without that entry the old engine's frame is not asked for: SCI3's claim is.
+        del rs["__kui_sci3_resident"]
+        self.sci3_reader()
+        report = self.directory / "sci/lto/resident-sci.elf.ltrans0.ltrans.su"
+        text = report.read_text()
+        report.write_text(text.replace("kui_sci_sd_acquire", "kui_loader_sd_stream_next"))
+        self.write()
+        with self.assertRaisesRegex(ValueError, "Missing runtime stack-usage frame: kui_sci_sd_acquire"):
+            check_directory(self.directory)
+        report.write_text(text)
+        result = check_directory(self.directory)
+        self.assertEqual(result["sci3"], {"sci": {}})
+        # The frame sum and its limit are counted as for the old engine's frame.
+        self.assertEqual(result["resident_stacks"]["sci"], before)
+        # Without the marker the old engine's entry is required, as before.
+        del rs["__kui_sci3_resident"]
+        self.write()
+        with self.assertRaisesRegex(ValueError, "Missing retail executable symbol: _kui_loader_sd_stream_next"):
+            check_directory(self.directory)
+        # A marker that is not an untyped ABS one is refused.
+        rs["__kui_sci3_resident"] = 1
+        self.write()
+        with self.assertRaisesRegex(ValueError, "untyped ABS-one"):
+            check_directory(self.directory)
+        rs["__kui_sci3_resident"] = ("abs", 1)
+        # Only the ordinary SCI resident may carry it: not the SCIF one,
+        self.symbols["resident-scif"]["__kui_sci3_resident"] = ("abs", 1)
+        self.write()
+        with self.assertRaisesRegex(ValueError, "ordinary SCI resident only"):
+            check_directory(self.directory)
+        del self.symbols["resident-scif"]["__kui_sci3_resident"]
+        # and not the Windows CE package's SCI resident.
+        self.ce_layout()
+        with self.assertRaisesRegex(ValueError, "ordinary SCI resident only"):
+            check_directory(self.directory, ce=True)
+
+    def test_sci4_capture_is_one_bounded_leaf_on_the_uncached_alias(self):
+        # Its marker without SCI3's.
+        self.symbols["resident-sci"]["__kui_sci4_resident"] = ("abs", 1)
+        self.write()
+        with self.assertRaisesRegex(ValueError, "SCI4 is SCI3 with its speed step"):
+            check_directory(self.directory)
+        del self.symbols["resident-sci"]["__kui_sci4_resident"]
+        # A valid one: what was read is in the answer.
+        self.sci4_reader()
+        self.write()
+        result = check_directory(self.directory)
+        self.assertEqual(result["sci3"], {"sci": {"sci4_capture": {
+            "function": "_capture", "bytes": len(self.capture_body()), "leaf": True}}})
+        rs = self.symbols["resident-sci"]
+        # No capture function, or a capture that is not a function.
+        del rs["_capture"]
+        self.write()
+        with self.assertRaisesRegex(ValueError, "Requires exactly one function _capture"):
+            check_directory(self.directory)
+        rs["_capture"] = ("abs", layout.RESIDENT_ADDRESS + self.CAPTURE_AT)
+        self.write()
+        with self.assertRaisesRegex(ValueError, "Requires exactly one function _capture"):
+            check_directory(self.directory)
+        # A capture that reaches past the reader's bytes.
+        rs["_capture"] = ("func", layout.RESIDENT_ADDRESS + self.CAPTURE_AT, 128 - self.CAPTURE_AT + 2)
+        self.write()
+        with self.assertRaisesRegex(ValueError, "_capture is outside the reader"):
+            check_directory(self.directory)
+        # Without the receive source, or without the uncached alias.
+        for body in (self.capture_body(source=0x1fe0000c), self.capture_body(alias=0x80000000)):
+            self.sci4_reader(body)
+            self.write()
+            with self.subTest(body=body.hex()), self.assertRaisesRegex(
+                    ValueError, "lacks its receive source or its uncached alias"):
+                check_directory(self.directory)
+        # A capture that saves its return address calls something between two clocks.
+        self.sci4_reader(self.capture_body(saves_pr=True))
+        self.write()
+        with self.assertRaisesRegex(ValueError, "makes a call between two clocks"):
+            check_directory(self.directory)
+        # The paced capture's markers belong to the other Standard reader.
+        for marker in ("__kui_native_vmu_sci_rx_paced_bus", "__kui_sci4_credit_max_polls"):
+            self.sci4_reader()
+            rs[marker] = ("abs", 1)
+            self.write()
+            with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, "carries the paced capture"):
+                check_directory(self.directory)
+            del rs[marker]
+
+    def test_sci4_capture_size_bound(self):
+        import check_retail_loader_layout as checker
+        base = layout.RESIDENT_ADDRESS
+        payload = bytearray(2048)
+        body = self.capture_body()
+        payload[:len(body)] = body
+        for size, bounded in ((checker.SCI4_CAPTURE_MAX_BYTES, True),
+                              (checker.SCI4_CAPTURE_MAX_BYTES + 2, False)):
+            data = executable(base, payload, 4096, {"_capture": ("func", base, size)})
+            resident = {"symbols": {}, "payload": payload}
+            with self.subTest(size=size):
+                if bounded:
+                    self.assertEqual(checker.check_sci4_capture(data, resident, base)["bytes"], size)
+                else:
+                    with self.assertRaisesRegex(ValueError, "not one bounded function"):
+                        checker.check_sci4_capture(data, resident, base)
 
     def test_background_reader_stack_region_and_symbols(self):
         rs = self.symbols["resident-scia"]
