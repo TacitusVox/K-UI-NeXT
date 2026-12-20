@@ -104,23 +104,37 @@ Part B: first runs on 19 December, recorded in
 The owner, after re-copying Plasma Sword: "Still can't get Plasma Sword
 to boot. Star gladiator 2 demo and regular now only boot with the
 background reader off." Both Star Gladiator 2 discs then stopped on a
-page from the standard native reader `F8807CB16561`. Transcribed in
-[sg2-pages-19dec.txt](evidence/cdda-all-tests-19dec/console-2026-12-19/sg2-pages-19dec.txt).
+page from the standard native reader `F8807CB16561`. Pages transcribed
+in [sg2-pages-19dec.txt](evidence/cdda-all-tests-19dec/console-2026-12-19/sg2-pages-19dec.txt);
+the owner's launch-timing.txt (56 records; the first 33 are the earlier
+file) and a diagnostics.txt saved after the Plasma Sword attempts are
+in [late/](evidence/cdda-all-tests-19dec/console-2026-12-19/late/).
+Every record names K-UI `cc6766ddcea1`: the Looney Tunes fix K-UI
+`8132389774cc` was not yet on the card.
 
-| Disc | Page | Last command | Caller |
+| Record | Disc | Route in the record | Result |
 |---|---|---|---|
-| Star Gladiator 2 (J) `3235BBF6` | IMAGE READ FAILED | 0x11 (DMA read), no refusal | `8C8D186A` |
-| Star Gladiator 2 trial (J) `780DCABA` | IMAGE READ FAILED | 0x10 (PIO read), no refusal | `8C8D1A6A` |
+| 53 | Star Gladiator 2 (J) T1204M | Background New, the combined module (CRC `7874CE5D`); CD music Off | refused in preparation; the text is not in the saved log |
+| 54 | Star Gladiator 2 (J) T1204M | Standard, `retail-physical.kui` `5032d31d211d` | started; later IMAGE READ FAILED, last command 0x11 (DMA read), caller `8C8D186A` |
+| 55 | Star Gladiator 2 trial (J) 6107181 | Background New, combined module; CD music Off | refused in preparation; text not logged |
+| 56 | Star Gladiator 2 trial (J) 6107181 | Standard, `5032d31d211d` | started; later IMAGE READ FAILED, last command 0x10 (PIO read), caller `8C8D1A6A` |
+| 48, 50 | Plasma Sword (U) T1207N | Background New, combined module | refused: "Background map exceeds 64 slots: 66 tracks + 134 data pieces need 200. Use a reader with more map slots." |
+| 49 | Plasma Sword (U) T1207N | CD music reader M (CD music On) | refused: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200." |
 
-- **What the page says** [code]: the game was running and stepping a
-  disc read (function 2), and the reader's read of the disc image from
-  the card failed (`KUI_GD_ERROR_IO`). Nothing was refused for its
-  parameters: the REJECT field is 0. Why the card read failed is not
-  shown [not established].
-- **Not recorded:** the settings of each run, which K-UI ran, how far
-  each game got, and what Background New or CD music On showed (a
-  refusal text or a different stop). The trial worked on M with CD
-  music On in A1; what changed since is not established.
-- **Plasma Sword:** still does not boot after a fresh copy; its message
-  is not recorded.
-
+- **Star Gladiator 2 with Background New** [records]: these runs had CD
+  music Off, so K-UI chose the combined module, not reader M. On 19
+  December the trial worked on M with CD music On (A1). So these
+  refusals are a different route, not a regression of A1 [inference].
+  The combined module's refusal text was not saved.
+- **The image read failure** [code]: on the Standard route the game was
+  running and stepping a disc read (function 2), and the reader's read
+  of the disc image from the card failed (`KUI_GD_ERROR_IO`). Nothing
+  was refused for its parameters (the REJECT field is 0). The page's
+  `F8807CB16561` is the child the physical collection `5032d31d211d`
+  selected. Why the card read failed is not shown [not established].
+- **Plasma Sword** [records]: all three attempts after the re-copy still
+  find track 3 in 132 pieces on the card (exFAT, 128 KiB clusters). The
+  re-copy did not reduce the split; the card's free space is likely
+  split itself [inference].
+- **Shutokou Battle demo** (6107134, record 41): refused in preparation
+  on the combined module; text not logged.
