@@ -87,8 +87,14 @@ Fighter and one NTSC". Pages transcribed in
   reason, so it is either IMAGE READ FAILED (the card read of the image
   failed) or GD REQUEST REJECTED (the request was not taken). The page
   does not say which [not established].
-- **Not recorded:** which photo is which pressing, how far each got
-  before the page (intro, menus), and the launch-timing records.
+- **Launch records** [records: late-2/launch-timing.txt, 59 to 65]:
+  K-UI `8132389774cc`; runs in the order Europe, France, Germany, USA,
+  each on `retail-native-standalone.kui` `2397bf1951ca` (`26862E0F`).
+  If the photos follow that order, photo 2 (the DMA read) is France and
+  photo 4 is the USA disc [inference]. Before each PAL run the owner
+  first tried CD music On; the CD music reader refused all three in
+  preparation (text not saved).
+- **Not recorded:** how far each got before the page (intro, menus).
 - Looney Tunes (T1) and the Speed Devils control (C1) were not
   reported with these pages.
 

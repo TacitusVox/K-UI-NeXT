@@ -138,3 +138,27 @@ Every record names K-UI `cc6766ddcea1`: the Looney Tunes fix K-UI
   split itself [inference].
 - **Shutokou Battle demo** (6107134, record 41): refused in preparation
   on the combined module; text not logged.
+
+## Console, rerun with CD music On, 19 December 2026 (CST)
+
+The owner's launch-timing.txt (65 records; the first 56 are the earlier
+file) is in [late-2/](evidence/cdda-all-tests-19dec/console-2026-12-19/late-2/).
+Records 57 to 65 name K-UI `8132389774cc`: the combined ZIP was on the
+card.
+
+| Record | Disc | Route in the record | Result |
+|---|---|---|---|
+| 58 | Star Gladiator 2 (J) T1204M | CD music reader M `914a28b493c2` (`53B8770E`) | the owner: "freezes at the capcom logo after about a minute of the safety warning (In Japanese)" |
+
+- **Star Gladiator 2 (J) on M** [console]: started; froze at the Capcom
+  logo after about a minute on the health warning. On 19 December (A2)
+  it sat about 5 minutes on the health screen, then the next screen
+  froze. Same stop point, no page either time [console]. Cause not
+  established.
+- **Star Gladiator 2 trial**: not in these records; not rerun yet.
+- **Looney Tunes** (record 57): K-UI sent it to reader S `08d46058a9ed`
+  (`8EA2F36E`), as built. The owner says Looney Tunes and Speed Devils
+  were not tested yet; what this launch showed is not recorded.
+- **Deep Fighter** (records 59 to 65): recorded in
+  [cdda-deep-fighter-fix-a-delivery.md](cdda-deep-fighter-fix-a-delivery.md#console-19-december-2026-cst).
+
