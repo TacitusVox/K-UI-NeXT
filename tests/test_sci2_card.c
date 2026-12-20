@@ -112,11 +112,22 @@ static const uint8_t xc[16] = { [0] = 0x40, [5] = 9, [7] = 63,
 static const uint8_t sc[16] = { [5] = 10, [6] = 1, [7] = 0x35,
                                 [8] = 0xc0, [9] = 2, [10] = 0x80 };
 
+/* The port's bulk receive returns raw wire bytes, still bit-reversed. */
+static bool receive(void *ctx, uint8_t *raw, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+        uint8_t b, r = 0;
+        if (!exchange(ctx, 0xff, &b)) return false;
+        for (unsigned bit = 0; bit < 8; ++bit) r |= ((b >> bit) & 1u) << (7 - bit);
+        raw[i] = r;
+    }
+    return true;
+}
+
 static enum sci2_result init(struct peer *p, struct sci2_card *c, bool v2,
                              bool block, const uint8_t *csd, bool corrupt) {
     *p = (struct peer){0};
     struct sci2_io io = { .ctx = p, .select = select_card,
-                          .fast = set_speed, .exchange = exchange };
+                          .fast = set_speed, .exchange = exchange, .receive = receive };
     cmd(p, 0, 0, 1);
     cmd(p, 8, 0x1aa, v2 ? 1 : 5);
     if (v2) {

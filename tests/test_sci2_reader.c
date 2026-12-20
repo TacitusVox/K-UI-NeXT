@@ -204,8 +204,19 @@ static enum sci2_result finish(void *ctx) {
     return SCI2_OK;
 }
 
+/* The port's bulk receive returns raw wire bytes, still bit-reversed. */
+static bool receive(void *ctx, uint8_t *raw, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+        uint8_t b, r = 0;
+        if (!byte(ctx, 0xff, &b)) return false;
+        for (unsigned bit = 0; bit < 8; ++bit) r |= ((b >> bit) & 1u) << (7 - bit);
+        raw[i] = r;
+    }
+    return true;
+}
+
 static struct sci2_card attach(struct model *m) {
-    struct sci2_card c = {.io = {.ctx = m, .select = select_card, .exchange = byte,
+    struct sci2_card c = {.io = {.ctx = m, .select = select_card, .exchange = byte, .receive = receive,
                                 .start = start, .finish = finish},
                           .ready = true, .block_addressed = true,
                           .blocks = UINT64_C(1) << 32};

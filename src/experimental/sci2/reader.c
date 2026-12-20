@@ -3,16 +3,12 @@
  * Read whole SD frames from continuous SCI captures.
  */
 #include "reader.h"
+#include "sci2_common.h"
 
 struct burst {
     uint32_t lba, blocks, bytes;
     uint8_t *wire, *dst;
 };
-
-static bool overlaps(const void *a, size_t na, const void *b, size_t nb) {
-    uintptr_t x = (uintptr_t)a, y = (uintptr_t)b;
-    return x <= y ? y - x < na : x - y < nb;
-}
 
 bool sci2_prepare(struct sci2_reader *reader, uint8_t *slots, size_t bytes, uint32_t blocks) {
     if (!reader) return false;
@@ -20,18 +16,12 @@ bool sci2_prepare(struct sci2_reader *reader, uint8_t *slots, size_t bytes, uint
     if (!slots || ((uintptr_t)slots & 31u) || blocks < 2 || blocks > 128 ||
         bytes < SCI2_SLOT_BYTES(blocks) ||
         (uintptr_t)slots > UINTPTR_MAX - SCI2_SLOT_BYTES(blocks) ||
-        overlaps(reader, sizeof *reader, slots, SCI2_SLOT_BYTES(blocks)))
+        sci2_overlaps(reader, sizeof *reader, slots, SCI2_SLOT_BYTES(blocks)))
         return false;
 
     for (unsigned i = 0; i < 256; ++i) {
-        unsigned reverse = 0;
-        uint16_t crc = (uint16_t)(i << 8);
-        for (unsigned bit = 0; bit < 8; ++bit) {
-            reverse = (reverse << 1) | ((i >> bit) & 1u);
-            crc = (uint16_t)((crc << 1) ^ ((crc & 0x8000u) ? 0x1021u : 0));
-        }
-        reader->reverse[i] = (uint8_t)reverse;
-        reader->crc[i] = crc;
+        reader->reverse[i] = sci2_reverse(i);
+        reader->crc[i] = sci2_crc16(0, (uint8_t)i);
     }
     reader->burst_blocks = blocks;
     reader->slots = slots;
@@ -154,14 +144,11 @@ static enum sci2_result validate(struct sci2_reader *r, struct sci2_card *c,
     if (c->poisoned) return SCI2_POISONED;
     if (c->active) return SCI2_BUSY;
     if (!c->ready) return SCI2_CARD;
-    uint64_t end = (uint64_t)lba + count;
-    uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
-    if (end > c->blocks || end > limit || count > UINT32_MAX / 512u ||
-        (uintptr_t)out > UINTPTR_MAX - count * 512u)
+    if (!sci2_in_range(c, lba, count, out))
         return SCI2_RANGE;
     uint32_t stride = SCI2_CAPTURE_BYTES(r->burst_blocks);
-    if (overlaps(out, count * 512u, r->slots, 2u * stride) ||
-        overlaps(out, count * 512u, r, sizeof *r))
+    if (sci2_overlaps(out, count * 512u, r->slots, 2u * stride) ||
+        sci2_overlaps(out, count * 512u, r, sizeof *r))
         return SCI2_ARGUMENT;
 
     r->dma_retries = r->bursts = r->pio_blocks = r->tail_blocks = r->max_gap = 0;
@@ -173,11 +160,10 @@ static enum sci2_result read_bursts(struct sci2_reader *r, struct sci2_card *c,
                                     uint32_t lba, uint32_t count, uint8_t *dst) {
     uint32_t stride = SCI2_CAPTURE_BYTES(r->burst_blocks);
     uint64_t end = (uint64_t)lba + count;
-    uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
     /* Even with zero fill the capture overshoots by less than one block.
      * Reserve one following sector on the card. Never ask DMA to clock
      * beyond the last LBA or a single-block request. */
-    uint32_t remaining = count - (end == c->blocks || end == limit);
+    uint32_t remaining = count - (end == c->blocks);
     struct burst prev = {0};
     unsigned slot = 0;
     while (remaining >= 2) {
@@ -357,9 +343,8 @@ enum sci2_result sci2_read_stream(struct sci2_reader *r, struct sci2_card *c,
     enum sci2_result rc = validate(r, c, lba, count, out);
     if (rc != SCI2_OK) return rc;
     uint64_t end = (uint64_t)lba + count;
-    uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
     bool eligible = c->io.start_stream && c->io.exchange &&
-                    count > sci2_burst_limit(r, c) && end != c->blocks && end != limit;
+                    count > sci2_burst_limit(r, c) && end != c->blocks;
     struct sci2_recovery *a = c->recovery;
     uint32_t prefix = r->burst_blocks < 8 ? r->burst_blocks : 8;
     bool probe = a && a->delay && a->clean >= a->delay && c->stream_gap == UINT8_MAX &&
