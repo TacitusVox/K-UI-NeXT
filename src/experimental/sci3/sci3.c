@@ -458,6 +458,50 @@ static uint32_t settle_block(uint8_t *area) {
     }
     return crc;
 }
+#if KUI_NATIVE_VMU_SCI_RX_PACED
+/* The paced capture's two waits are named functions that are not inlined,
+ * each with its own base and bound, because the Standard reader's linked
+ * audit (tools/check_native_vmu_only.py) reads their bodies. */
+#ifndef SCI3_HOST
+__asm__(".global __kui_native_vmu_sci_rx_paced_bus\n"
+        ".set __kui_native_vmu_sci_rx_paced_bus,1\n"
+        ".global __kui_native_vmu_sci_rx_paced_max_polls\n"
+        ".set __kui_native_vmu_sci_rx_paced_max_polls,10000\n");
+#endif
+_Static_assert(FLAG_POLLS == 10000, "the paced capture's audited poll bound");
+static bool __attribute__((noinline, noclone)) wait_flag(unsigned wanted) {
+    struct sci_registers *sci = sci_base();
+    for(unsigned n = FLAG_POLLS; n; --n) {
+        unsigned status = SCI_R(sci, ssr);
+        if(status & ERRORS) break;
+        if(status & wanted) return true;
+    }
+    return false;
+}
+#define flag(sci, wanted) ((void)(sci), wait_flag(wanted))
+/* Paced (Standard, Virtual VMU On): a byte is clocked only after the channel
+ * has stored the one before it, so a held bus cannot cost a byte. */
+static bool __attribute__((noinline, noclone)) feed_read(void) {
+    struct dmac_registers *dmac = dmac_base();
+    struct sci_registers *sci = sci_base();
+    SCI_W(sci, tdr, 0xffu);
+    uint32_t expected = 512u;
+    do {
+        SCI_W(sci, ssr, CLEAR_TDRE); /* clocks exactly one byte */
+        --expected;
+        for(unsigned polls = FLAG_POLLS;;) {
+            /* One credit: the channel has stored the byte just clocked. */
+            uint32_t delta = DMA_R(dmac, tcr) - expected;
+            if((SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)
+                return false;
+            if(!delta) break;
+            if(!--polls) return false;
+        }
+        if(!wait_flag(TDRE)) return false; /* seen set before the next clear */
+    } while(expected);
+    return true;
+}
+#else
 static bool flag(struct sci_registers *sci, unsigned wanted) {
     for(unsigned n = FLAG_POLLS; n; --n) {
         unsigned status = SCI_R(sci, ssr);
@@ -466,6 +510,7 @@ static bool flag(struct sci_registers *sci, unsigned wanted) {
     }
     return false;
 }
+#endif
 /* 512 bytes into p by channel 1 while the CPU clocks them, with interrupts
  * masked from the look at the channel until it is given back.
  * -1: the channel is in use and nothing was touched (programmed bytes
@@ -493,27 +538,7 @@ static int capture(uint8_t *p, uint32_t address) {
         SCI_W(sci, scr, CAPTURE);
         bool ok = true;
 #if KUI_NATIVE_VMU_SCI_RX_PACED
-        /* Paced (Standard, Virtual VMU On): a byte is clocked only after the
-         * channel has stored the one before it, so a held bus cannot cost a
-         * byte. */
-        SCI_W(sci, tdr, 0xffu);
-        uint32_t expected = 512u;
-        do {
-            SCI_W(sci, ssr, CLEAR_TDRE); /* clocks exactly one byte */
-            --expected;
-            for(unsigned polls = FLAG_POLLS;;) {
-                /* One credit: the channel has stored the byte just clocked. */
-                uint32_t delta = DMA_R(dmac, tcr) - expected;
-                if((SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u) {
-                    ok = false; break;
-                }
-                if(!delta) break;
-                if(!--polls) {
-                    ok = false; break;
-                }
-            }
-            ok = ok && flag(sci, TDRE); /* seen set before the next clear */
-        } while(ok && expected);
+        ok = feed_read();
 #else
         /* Unpaced (Standard, Virtual VMU Off), as delivered: the next byte is
          * put behind the one on the wire as soon as TDRE shows. A channel

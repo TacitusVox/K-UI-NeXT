@@ -298,17 +298,22 @@ def sci_rx_policy(stage, low, transport, self_test=True):
     if selected=='paced':
         require(transport==1 and actual==ONE and bound==(10000,0,0,0xfff1),
                 'Paced SCI policy lacks its actual low bus and poll-bound markers')
+        # SCI3 (src/experimental/sci3/sci3.c) reaches its registers from a
+        # base: channel 1's SAR (TCR and DMAOR from it) and SCR (SSR from it).
+        sci3=low[4].get('__kui_sci3_resident')==ONE
+        feed_literals=(0xffa00010,0xffe00008) if sci3 else (0xffa00018,0xffa00040,0xffe00010)
+        wait_literal=0xffe00008 if sci3 else 0xffe00010
         address,body,section=symbol_bytes(low,'_feed_read',2)
         require(section[2]&7==6 and 0 < len(body) <= 1024 and
-                all(struct.pack('<I',literal) in body for literal in
-                    (0xffa00018,0xffa00040,0xffe00010)) and
+                all(struct.pack('<I',literal) in body for literal in feed_literals) and
                 struct.pack('<H',10000) in body,
                 'Paced receive helper lacks its bounded count/error/arbitration checks')
         wait_address,wait_body,wait_section=symbol_bytes(low,'_wait_flag',2)
         require(wait_section[2]&7==6 and 0 < len(wait_body) <= 256 and
                 struct.pack('<H',10000) in wait_body and
-                struct.pack('<I',0xffe00010) in wait_body,
+                struct.pack('<I',wait_literal) in wait_body,
                 'Paced receive TDRE waiter lacks its compiled bounded SCI flag check')
+        result['sci3']=sci3
         result.update(receive_helper='_feed_read',receive_helper_address=hex(address),
                       receive_helper_bytes=len(body),receive_helper_sha256=sha(body),
                       compiled_max_polls=10000,
@@ -468,7 +473,11 @@ def callgraph_stacks(directory, worker, resident, transport, coherence):
     def high(*names):
         return [node for name in names for node in resolve('worker', name)]
 
-    provider = 'sci_sd_bus.c' if transport == 1 else 'retail_sd.c'
+    # SCI3 lends the same three callbacks and the block entry by name, from
+    # its own file (src/experimental/sci3/sci3.c), and has no indirect calls.
+    sci3 = resident['symbols'].get('__kui_sci3_resident') == 1
+    require(not sci3 or transport == 1, 'SCI3 is an SCI transport')
+    provider = 'sci3.c' if sci3 else 'sci_sd_bus.c' if transport == 1 else 'retail_sd.c'
     bus_names = {'transfer': 'transfer' if transport else 'bus_transfer',
                  'ticks': 'ticks' if transport else 'bus_ticks',
                  'select_card': 'select_card' if transport else 'bus_select',
