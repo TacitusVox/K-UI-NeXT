@@ -6,7 +6,7 @@
 #   tests/run_sci3.sh [output directory] [sci3.c]
 #
 # Builds SCI3 (src/experimental/sci3/sci3.c unless another copy is named), its
-# SCI4 switch in the Standard reader's paced capture, and
+# SCI4 switch in the Standard readers' two captures, and
 # the delivered stream engine, bus and block reader from this tree on one
 # model (tests/sci3_model.h), runs the same scenarios through both, and
 # compares the transcripts. Lines marked "[by design]" are the differences
@@ -112,11 +112,16 @@ build block-new-vmu "$NEW_PACED" "$SCI3" "$HERE/test_sci3_block.c"
 build block-new-off "$NEW_PLAIN" "$SCI3" "$HERE/test_sci3_block.c"
 build block-new-vmu-retry "$NEW_PACED -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
 build block-new-off-retry "$NEW_PLAIN -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
-# SCI4 (docs/sci4-spec.md): the speed step of the paced capture.
+# SCI4 (docs/sci4-spec.md, docs/sci4-off-spec.md): the speed step of the
+# paced capture and of the unpaced one.
 build block-sci4-vmu "$NEW_PACED -DKUI_SCI4=1" "$SCI3" "$HERE/test_sci3_block.c"
 build block-sci4-vmu-retry "$NEW_PACED -DKUI_SCI4=1 -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
+build block-sci4-off "$NEW_PLAIN -DKUI_SCI4=1" "$SCI3" "$HERE/test_sci3_block.c"
+build block-sci4-off-retry "$NEW_PLAIN -DKUI_SCI4=1 -DKUI_SCI3_RETRY=1" "$SCI3" "$HERE/test_sci3_block.c"
 same block-old-vmu block-new-vmu
 same block-old-off block-new-off
 same block-old-vmu block-sci4-vmu
-for v in block-new-vmu block-new-off block-new-vmu-retry block-new-off-retry block-sci4-vmu block-sci4-vmu-retry; do own $v; done
+same block-old-off block-sci4-off
+for v in block-new-vmu block-new-off block-new-vmu-retry block-new-off-retry block-sci4-vmu block-sci4-vmu-retry \
+    block-sci4-off block-sci4-off-retry; do own $v; done
 exit $status

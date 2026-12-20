@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SCI3 and SCI4 for the Standard reader without the virtual VMU
+# (docs/sci4-off-spec.md 8): Makefile.dc's retail-physical module with its
+# ordinary SCI resident (build/retail/resident-sci.elf) linked with
+# src/experimental/sci3/sci3.c in place of sd_reader.c, retail_sd.c and
+# sci_sd_bus.c.
+#   KUI_SCI3=1 (the default here)  SCI3 in that resident, with -DKUI_SCI3=1
+#   KUI_SCI4=1 (the default here)  and its speed step, with -DKUI_SCI4=1
+#   KUI_SCI3=0 KUI_SCI4=0          Makefile.dc's commands, unchanged
+# The module's three other residents, its stage and its entry stay
+# Makefile.dc's, and so do Windows CE, ZSO and LZO, which share the lists.
+#
+# The module goes to a directory of its own, named after the driver, so that
+# build/retail-physical always holds Makefile.dc's module. The SCI resident
+# itself has one fixed place (retail_stage.S names build/retail/
+# resident-sci.bin): Makefile.dc links it again on every run, because its
+# display object carries the build ID, and this recipe compiles the new
+# driver again on every run for the same reason, so neither recipe can pick
+# up the other's resident or an object from other switches.
+#
+# This recipe builds that one module and nothing else of Makefile.dc's.
+# A test recipe: the reader-inputs digest leaves it out, and no delivered
+# recipe changes.
+KUI_SCI3 ?= 1
+KUI_SCI4 ?= $(KUI_SCI3)
+ifeq ($(filter 00 10 11,$(KUI_SCI3)$(KUI_SCI4)),)
+$(error KUI_SCI3 and KUI_SCI4 are 0 or 1, and SCI4 is SCI3 with its speed step: KUI_SCI4=1 needs KUI_SCI3=1)
+endif
+ifneq ($(filter-out retail-physical,$(MAKECMDGOALS)),)
+$(error this recipe builds retail-physical only)
+endif
+override RETAIL_PHYSICAL_DIR := build/retail-physical-$(if $(filter 1,$(KUI_SCI4)),sci4,$(if $(filter 1,$(KUI_SCI3)),sci3,control))-test
+include Makefile.dc
+.DEFAULT_GOAL := retail-physical
+
+ifeq ($(KUI_SCI3),1)
+SCI3_OLD_DRIVER := src/loader/sd_reader.c src/loader/retail_sd.c src/loader/sci_sd_bus.c
+SCI3_OBJ := build/retail/sci/src/experimental/sci3/sci3.o
+SCI3_OLD_EXPORT := -Wl,-u,_kui_loader_sd_stream_next
+ifneq ($(words $(filter $(SCI3_OLD_DRIVER),$(RETAIL_SCI_SRC))),3)
+$(error SCI3 replaces sd_reader.c, retail_sd.c and sci_sd_bus.c, and the SCI resident's list no longer has all three)
+endif
+ifneq ($(words $(filter $(SCI3_OLD_EXPORT),$(RETAIL_SCI_LINK))),1)
+$(error the SCI resident's link no longer exports the old run reader)
+endif
+# Only this resident's link takes the changed list and exports. SCI3 stands
+# where sd_reader.o stood; the old engine's entry point does not exist in it.
+build/retail/resident-sci.elf: private RETAIL_SCI := $(patsubst build/retail/sci/src/loader/sd_reader.o,$(SCI3_OBJ),$(filter-out build/retail/sci/src/loader/retail_sd.o build/retail/sci/src/loader/sci_sd_bus.o,$(RETAIL_SCI)))
+build/retail/resident-sci.elf: private RETAIL_SCI_LINK := $(filter-out $(SCI3_OLD_EXPORT),$(RETAIL_SCI_LINK))
+build/retail/resident-sci.elf: $(SCI3_OBJ) force-build-id
+$(SCI3_OBJ): private RETAIL_NATIVE_SCI_DEFS += -DKUI_SCI3=1 $(if $(filter 1,$(KUI_SCI4)),-DKUI_SCI4=1)
+$(SCI3_OBJ): force-build-id
+endif

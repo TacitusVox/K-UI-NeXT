@@ -818,6 +818,7 @@ static void bit_order(void) {
         "fault under the question: %s SCR=%02x SCMR=%02x", sn(r), m.scr, m.scmr);
     kui_sci_sd_release();
     CHECK(!m.scmr && (m.stbcr & 1u), "fault under the question: release");
+#if KUI_VMU_NATIVE_PERSISTENT_PROBE
     /* The port lent before any answer: the block comes by programmed bytes. */
     fresh();
     CHECK(claim() == KUI_LOADER_SD_OK, "claim");
@@ -836,9 +837,49 @@ static void bit_order(void) {
         good(blocks[0], 100) && m.paced_starts == 0 && m.sdir_asks == 0,
         "lent before an answer: token %02x, %u captures", value, m.paced_starts);
     kui_sci_sd_release();
+#endif
     quiet = false;
     pass("the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture");
 }
+/* SCI4's capture hands the block's CRC16 on in its result, marked so that it
+ * is never 0. A block whose CRC16 is 0 is a block like any other. */
+static void zero_check(void) {
+    quiet = true;
+    fresh();
+    model_zero_lba = 101;
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    for(unsigned i = 0; i < 3u; ++i)
+        CHECK(read(100 + i, 3 - i, blocks[i]) == KUI_LOADER_SD_OK, "zeros: block %u", i);
+    CHECK(m.paced_starts == 3u && !blocks[1][0] && !blocks[1][511] && blocks[2][0],
+        "zeros: %u captures", m.paced_starts);
+    kui_sci_sd_release();
+    quiet = false;
+    pass("a block whose CRC16 is 0 is captured and checked like any other");
+}
+#ifndef PACED_CHECK
+/* SCI4's unpaced check reads a word only once the channel has counted it. A
+ * store that comes late by less than a byte's time, at whichever byte, costs
+ * no byte, as delivered, and the check still fits the bytes that landed. */
+static void late_store(void) {
+    quiet = true;
+    unsigned cases = 0;
+    for(unsigned late = 1; late <= 3u; ++late)
+        for(unsigned at = 0; at < 512u; ++at) {
+            fresh();
+            CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+            CHECK(read(100, 3, blocks[0]) == KUI_LOADER_SD_OK, "the block before");
+            m.hold_armed = true; m.hold_at = at; m.hold_for = late;
+            CHECK(read(101, 2, blocks[1]) == KUI_LOADER_SD_OK && !m.hold_armed, "late by %u at %u", late, at);
+            CHECK(read(102, 1, blocks[2]) == KUI_LOADER_SD_OK && m.paced_starts == 3u, "after late by %u at %u",
+                late, at);
+            kui_sci_sd_release();
+            ++cases;
+        }
+    quiet = false;
+    printf("     %u late-store cases (512 positions x 3 lengths)\n", cases);
+    pass("unpaced SCI4: a store late by less than a byte, at any position, costs no byte and no check");
+}
+#endif
 #endif
 #if KUI_SCI3_RETRY
 static void retries(void) {
@@ -913,6 +954,10 @@ int main(int argc, char **argv) {
 #endif
 #if KUI_SCI4
         bit_order();
+        zero_check();
+#ifndef PACED_CHECK
+        late_store();
+#endif
 #endif
 #if KUI_SCI3_RETRY
         retries();

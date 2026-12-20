@@ -60,7 +60,10 @@ static uint16_t model_crc16(const uint8_t *p, size_t n) {
     }
     return crc;
 }
+/* A test may name one block that holds only zeros: its CRC16 is 0. */
+static uint32_t model_zero_lba = UINT32_MAX;
 static uint8_t data_at(uint32_t lba, unsigned i) {
+    if(lba == model_zero_lba) return 0;
     return (uint8_t)(lba * 7u + i * 13u + (i >> 8) * 3u + (lba >> 3) + 0x5a);
 }
 
@@ -540,6 +543,7 @@ static uint32_t model_address(const void *buffer) {
     return 0;
 }
 static void model_reset(void) {
+    model_zero_lba = UINT32_MAX;
     memset(&card, 0, sizeof(card));
     card.nac = 1; card.nac_first = 40; card.busy = 6; card.blocks = 100000; card.high_capacity = true;
     memset(&m, 0, sizeof(m));

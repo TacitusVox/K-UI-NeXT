@@ -17,6 +17,9 @@
  *   KUI_NATIVE_VMU_SCI_RX_PACED      the block capture waits for each byte to
  *                                    be stored (Standard, Virtual VMU On);
  *                                    otherwise it is the delivered unpaced one
+ *   KUI_SCI4                         the block capture's speed step, for
+ *                                    either of the two (docs/sci4-spec.md,
+ *                                    docs/sci4-off-spec.md)
  * Options, all off by default:
  *   KUI_SCI3_SLICE   resumable card waits under a byte budget (stream)
  *   KUI_SCI3_REVIVE  bring a faulted port back, three tries (stream, no loan)
@@ -73,16 +76,27 @@ __asm__(".global __kui_sci3_resident\n"
 #if KUI_SCI3_RETRY && STREAM
 #error "SCI3 block retry belongs to the block reader"
 #endif
-#if KUI_SCI4 && (STREAM || !KUI_NATIVE_VMU_SCI_RX_PACED)
-#error "SCI4 is the speed step of the paced block capture"
+#if KUI_SCI4 && STREAM
+#error "SCI4 is the speed step of the block capture"
 #endif
 #if KUI_SCI4 && !defined(SCI3_HOST)
 /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
- * is SCI4's, and its credit wait has this bound. */
+ * is SCI4's. The paced capture's credit wait has the bound named here; the
+ * unpaced capture has no such wait and no such mark. */
 __asm__(".global __kui_sci4_resident\n"
-        ".set __kui_sci4_resident,1\n"
-        ".global __kui_sci4_credit_max_polls\n"
+        ".set __kui_sci4_resident,1\n");
+#if KUI_NATIVE_VMU_SCI_RX_PACED
+__asm__(".global __kui_sci4_credit_max_polls\n"
         ".set __kui_sci4_credit_max_polls,200000\n");
+#endif
+#endif
+#if KUI_SCI4 && !KUI_NATIVE_VMU_SCI_RX_PACED
+/* SCI4's unpaced feed makes its flag wait and its CRC step between two
+ * clocks, where a call would add a call, a return and the saving of
+ * registers to every byte. Both are always in line in that reader. */
+#define BETWEEN_CLOCKS __attribute__((always_inline))
+#else
+#define BETWEEN_CLOCKS
 #endif
 
 #define SCI_SCR UINT32_C(0xffe00008)
@@ -290,7 +304,7 @@ static uint32_t reverse(uint32_t x) {
     t = (x ^ (x >> 4)) & UINT32_C(0x0f0f0f0f);
     return x ^ t ^ (t << 4);
 }
-static inline uint32_t crc16(uint32_t crc, uint32_t data) {
+static inline BETWEEN_CLOCKS uint32_t crc16(uint32_t crc, uint32_t data) {
     uint32_t x = (crc >> 8) ^ data;
     x ^= x >> 4;
     return ((crc << 8) ^ (x << 12) ^ (x << 5) ^ x) & 0xffffu;
@@ -585,7 +599,7 @@ static bool __attribute__((noinline, noclone)) feed_read(void) {
 }
 #endif
 #else
-static bool flag(struct sci_registers *sci, unsigned wanted) {
+static inline BETWEEN_CLOCKS bool flag(struct sci_registers *sci, unsigned wanted) {
     for(unsigned n = FLAG_POLLS; n; --n) {
         unsigned status = SCI_R(sci, ssr);
         if(status & ERRORS) break;
@@ -599,6 +613,11 @@ static bool flag(struct sci_registers *sci, unsigned wanted) {
  * -1: the channel is in use and nothing was touched (programmed bytes
  * instead). 0: failed, the fault is latched. 1: the block is in p (SCI4:
  * its CRC16 with bit 16 set). */
+#if KUI_SCI4 && !KUI_NATIVE_VMU_SCI_RX_PACED
+/* Kept as one function, so that the linked reader's check can read its body
+ * for the uncached alias (tools/check_retail_loader_layout.py). */
+__attribute__((noinline, noclone))
+#endif
 static int capture(uint8_t *p, uint32_t address) {
     struct dmac_registers *dmac = dmac_base();
     struct sci_registers *sci = sci_base();
@@ -630,13 +649,45 @@ static int capture(uint8_t *p, uint32_t address) {
         DMA_W(dmac, chcr, RX_CHANNEL);
         SCI_W(sci, scr, CAPTURE);
         bool ok = true;
-#if KUI_SCI4
+#if KUI_SCI4 && KUI_NATIVE_VMU_SCI_RX_PACED
 #ifdef SCI3_HOST
         uint32_t fed = feed_read((uintptr_t)p);
 #else
         uint32_t fed = feed_read(address);
 #endif
         ok = fed != 0;
+#elif KUI_SCI4
+        /* SCI4's unpaced feed (Standard, Virtual VMU Off; docs/sci4-off-spec.md
+         * 5). The bytes are clocked exactly as delivered: the next one is put
+         * behind the one on the wire as soon as TDRE shows. What differs is
+         * what the CPU does while a byte is on the wire. The receiver delivers
+         * the bytes as sent (asked for above), so nothing is turned round
+         * afterwards, and the CRC16 is taken here: one byte for every byte
+         * clocked, from words the channel has counted, read past the cache
+         * (an uncached read waits for the bus, where the channel goes first).
+         * The check stays a few bytes behind the wire and the clocking never
+         * waits for it; its last bytes are taken below, once the count is 0. */
+#ifdef SCI3_HOST
+        const volatile alias_word *words = (const volatile alias_word *)p; /* the test's buffer */
+#else
+        const volatile alias_word *words = (const volatile alias_word *)(address | UINT32_C(0xa0000000));
+#endif
+        uint32_t fed = 0, word = 0, taken = 0;
+        ok = flag(sci, TDRE);
+        if(ok) {
+            SCI_W(sci, tdr, 0xffu);
+            for(unsigned left = 512u;;) {
+                SCI_W(sci, ssr, CLEAR_TDRE);
+                /* A new word once the channel has counted its four bytes. */
+                if((taken & 3u) || taken + 4u <= 512u - DMA_R(dmac, tcr)) {
+                    if(!(taken & 3u)) word = words[taken >> 2];
+                    fed = crc16(fed, word & 0xffu); word >>= 8; ++taken;
+                }
+                if(!--left) break;
+                ok = flag(sci, TDRE);
+                if(!ok) break;
+            }
+        }
 #elif KUI_NATIVE_VMU_SCI_RX_PACED
         ok = feed_read();
 #else
@@ -655,6 +706,16 @@ static int capture(uint8_t *p, uint32_t address) {
         for(unsigned n = FLAG_POLLS; ok && !(DMA_R(dmac, chcr) & 2u);)
             if(!--n || (SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u) ok = false;
         ok = ok && (DMA_R(dmac, dmaor) & 7u) == 1u && !DMA_R(dmac, tcr) && flag(sci, TEND);
+#if KUI_SCI4 && !KUI_NATIVE_VMU_SCI_RX_PACED
+        /* The count is 0: every byte has landed. The check's last bytes. */
+        if(ok) {
+            for(; taken < 512u; ++taken) {
+                if(!(taken & 3u)) word = words[taken >> 2];
+                fed = crc16(fed, word & 0xffu); word >>= 8;
+            }
+            fed |= UINT32_C(0x10000);
+        }
+#endif
         if(ok) settle(32); /* TEND can rise during the last bit: let its edge pass */
         SCI_W(sci, scr, 0);
 #if KUI_SCI4
