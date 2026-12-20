@@ -1,0 +1,47 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "SCI4 console test, Virtual VMU Off",
+  "changed_on_card": [
+    "KUI/apps/games/retail-physical.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "modules": "claude/project-thread-f3qmr9 at ed076f3b (clean), recipe Makefile.retail-physical-sci4-test",
+    "restore": "resources/distribution/apps/games/retail-physical.kui at ed076f3b, the release's copy"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-CONTROL/KUI/apps/games/retail-physical.kui": {
+      "role": "launch 1: Standard reader, Virtual VMU Off, today's driver (KUI_SCI3=0)",
+      "bytes": 102736,
+      "sha256": "cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1",
+      "build": "ed076f3bb0fb",
+      "payload_bytes": 102672,
+      "payload_crc32": "3F8F56DB"
+    },
+    "2-SCI4/KUI/apps/games/retail-physical.kui": {
+      "role": "launch 2: Standard reader, Virtual VMU Off, SCI4 (KUI_SCI3=1 KUI_SCI4=1)",
+      "bytes": 101948,
+      "sha256": "906a8351ccb6c1806626b77e488adf4f70b0760afb3a7e8b154b275cd29176f3",
+      "build": "ed076f3bb0fb",
+      "payload_bytes": 101884,
+      "payload_crc32": "C5D903DA"
+    },
+    "3-SCI3-ONLY-IF-ASKED/KUI/apps/games/retail-physical.kui": {
+      "role": "launch 3, only if launch 2 fails: Standard reader, Virtual VMU Off, SCI3 alone (KUI_SCI4=0)",
+      "bytes": 101708,
+      "sha256": "c198ebc35e878b87b080eaf1960cc24a00db1837e3cdf487d0c635e8d153831e",
+      "build": "ed076f3bb0fb",
+      "payload_bytes": 101644,
+      "payload_crc32": "1FA97415"
+    },
+    "RESTORE-IF-NO-BACKUP/KUI/apps/games/retail-physical.kui": {
+      "role": "restore only: the release's own retail-physical.kui, delivered bytes",
+      "bytes": 101072,
+      "sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6",
+      "build": "5032d31d211d",
+      "payload_bytes": 101008,
+      "payload_crc32": "E6EC7B4D"
+    }
+  }
+}

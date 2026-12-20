@@ -1,0 +1,6 @@
+cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1  ./1-CONTROL/KUI/apps/games/retail-physical.kui
+906a8351ccb6c1806626b77e488adf4f70b0760afb3a7e8b154b275cd29176f3  ./2-SCI4/KUI/apps/games/retail-physical.kui
+c198ebc35e878b87b080eaf1960cc24a00db1837e3cdf487d0c635e8d153831e  ./3-SCI3-ONLY-IF-ASKED/KUI/apps/games/retail-physical.kui
+54605c07e39b41c589256068e96403092420bdfca9543173119a1702b6a12a34  ./README.txt
+fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6  ./RESTORE-IF-NO-BACKUP/KUI/apps/games/retail-physical.kui
+827cce236e463845a4ce44a3765403b3a895fc3058e9a9ede8b0234856466f58  ./inventory.json
