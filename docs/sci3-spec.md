@@ -168,6 +168,10 @@ Three things in the old driver are paid for and not used by a game reader [code]
 - **SCI4** [owner, 20 Dec]: "SCI 3 will be the leanest we can make it. Hopefully SCI4 will be lean +
   speedy". SCI3 stays the leanest base. A step for speed (shorter gaps between blocks, mostly in the
   scheduler) is SCI4: SCI3 plus that step, with a spec and a console round of its own after stage 1.
+  **Amended 20 December (afternoon).** For the Standard reader SCI4 is specified in
+  [`sci4-spec.md`](sci4-spec.md). There the time is in the block itself, not in the scheduler, and the
+  step is in the capture. Section 17 of that spec lists what it found about SCI3, this spec and the
+  stage-1 record.
 
 ## 3. Hardware facts SCI3 relies on
 
@@ -1236,6 +1240,23 @@ of these commits. It is the owner's decision after that family's console stage (
 
 No stage is requested by this spec. They are what the build leads to, one family at a time. Each stage is
 prepared after reading [`accepted-progress.md`](accepted-progress.md), as the rules ask.
+
+**Amended 20 December (afternoon)** [owner; record]. The owner chose to skip stage 2 and go to SCI4 for
+the Standard reader. Its console stage is section 13 of [`sci4-spec.md`](sci4-spec.md), which replaces
+17.3 below. What that spec found and 17.1 and 17.3 did not have:
+
+- One Standard module, `retail-boot.kui`, serves both Virtual VMU settings. It is built from
+  `Makefile.vmu-native-vmu-lite-paced`, not from `Makefile.dc`.
+- With Virtual VMU On, K-UI starts a Standard module only if its binding names it. Such a stage needs a
+  K-UI built for it, so "K-UI is not changed" (17.1) holds for Virtual VMU Off only.
+- A reader built from today's source differs from the installed one in more than the driver. The
+  delivered readers are replays of older revisions. Such a stage needs one control launch from the same
+  commit.
+- The K-UI on the console was `8132389774cc`, a delivery of the regular-games line that
+  `docs/gui-lines.json` on Main did not name. A package's README has to take the build from the line that
+  delivered it. Stage 1's record is amended.
+- SCI3's capture should get one more flag read before its Standard reader runs on a console
+  (`sci4-spec.md` section 17, finding 1).
 
 ### 17.1 What every stage has in common
 

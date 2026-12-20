@@ -9,7 +9,8 @@ The first console run of SCI3 ([spec 17.2](sci3-spec.md), amended). The record o
   `KUI-SCI3-Stage1-DOA2-20DEC2026-0825CST-2b6b9115bd54.zip`, folder `2-SCI3`: build `2b6b9115bd54`,
   payload 73,492 bytes, CRC32 `f5a42ddf`. The return screen shows `BUILD 2B6B9115BD54` and the three SD
   rows, which only the SCI3 module has.
-- **K-UI.** The installed `67db511b7a9d`, checked by the owner on the Diagnostics page.
+- **K-UI.** Build `8132389774cc`, by the diagnostics file the owner saved that morning. This record
+  first named `67db511b7a9d`; see the amendment at the end.
 - **Game.** Dead or Alive 2 (T3601N, US), Background loading New (X), CD music Off, from a card the owner
   reformatted and refilled that day.
 
@@ -53,3 +54,24 @@ The screen also shows `RET`, `FN CMD 00000004 00000011` and `LBA COUNT DEST 0006
 The owner's decision: whether the delivered stand-alone recipe turns SCI3 on (with every accepted reader
 rebuilt to its delivered bytes when the digest moves), and whether to go on to stage 2 (the Standard
 readers).
+
+## Amended 20 December 2026: which K-UI ran
+
+This record named the K-UI as "the installed `67db511b7a9d`, checked by the owner on the Diagnostics
+page". That was the build `docs/gui-lines.json` had as installed, which the package's README told the
+owner to look for and which `check_gui_lines.py --installed-has` went by. No report of that line came
+back.
+
+The diagnostics file the owner saved the same morning, at the second of the two earlier attempts above,
+begins `K-UI 3.0 RC1 SD runtime 8132389774cc`
+([`evidence/sci4-spec/return-page-2026-12-20.md`](evidence/sci4-spec/return-page-2026-12-20.md)). That
+K-UI was delivered on 19 December from the regular-games line (`claude/hopeful-franklin-iw92h9`), whose
+own `docs/gui-lines.json` names it. Main does not contain that line yet, so Main's record and this
+branch's were one delivery behind the console.
+
+- No K-UI delivery is on record between that file and the run (that line's `docs/gui-lines.json` still
+  names `8132389774cc` at its head), so the run is read against `8132389774cc` [inference].
+- `8132389774cc` contains Main, and with it the stand-alone reader's admission that the package's check
+  asked for (`7423a8b` is its ancestor) [git, 20 December].
+- What the record says about the driver stands: the return screen names the module that ran, and the
+  counters are the module's own.
