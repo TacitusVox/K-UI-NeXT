@@ -1,0 +1,7 @@
+# Part B stop pages, transcribed from the owner's photos (19 December 2026, CST).
+# Photos are not kept in the repository. Every page shows BUILD 51494846B661.
+# disc | page title | RAM row | LOW row
+deep-fighter (one photo; the owner: same page on E, France, Germany and U) | RET | 00000000 FFFFFFCC FFFFFFFF 7FFCFFFF | 00000000 00000000 9C000000 FFFFFFFF
+1147 Shutokou Battle (J) | GD STOP | 00000000 00000000 00000000 00009FFF | 00000000 00000000 00000000 00000000
+1314 Test Drive V-Rally (U) | GD STOP | 00000000 00081200 00004000 00000000 | 00000000 00000000 00000000 E0000000
+449 Fire Pro Wrestling D (J) | GD STOP | 03800000 18000000 00000000 00000000 | 00000000 00000000 00000000 00000000

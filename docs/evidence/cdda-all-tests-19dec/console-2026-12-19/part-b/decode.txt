@@ -1,0 +1,110 @@
+# tools/decode_native_ram_map.py on each row of rows.txt
+== deep-fighter (RET)
+{
+  "unused": [
+    {
+      "begin": "0x8c440000",
+      "end": "0x8c480000",
+      "kib": 256
+    },
+    {
+      "begin": "0x8c4c0000",
+      "end": "0x8ce00000",
+      "kib": 9472
+    },
+    {
+      "begin": "0x8ce40000",
+      "end": "0x8cfe0000",
+      "kib": 1664
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c4c0000-0x8ce00000",
+    "0x8ce40000-0x8cfe0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c424000",
+      "end": "0x8c42a000",
+      "kib": 24
+    },
+    {
+      "begin": "0x8c42e000",
+      "end": "0x8c470000",
+      "kib": 264
+    }
+  ]
+}
+== 1147 Shutokou Battle
+{
+  "unused": [
+    {
+      "begin": "0x8cc00000",
+      "end": "0x8cda0000",
+      "kib": 1664
+    },
+    {
+      "begin": "0x8cde0000",
+      "end": "0x8ce00000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8cc00000-0x8cda0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there."
+}
+== 1314 Test Drive V-Rally
+{
+  "unused": [
+    {
+      "begin": "0x8c520000",
+      "end": "0x8c540000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c580000",
+      "end": "0x8c5a0000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c660000",
+      "end": "0x8c680000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c9c0000",
+      "end": "0x8c9e0000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c46a000",
+      "end": "0x8c470000",
+      "kib": 24
+    }
+  ]
+}
+== 449 Fire Pro Wrestling D
+{
+  "unused": [
+    {
+      "begin": "0x8c2e0000",
+      "end": "0x8c340000",
+      "kib": 384
+    },
+    {
+      "begin": "0x8c760000",
+      "end": "0x8c7a0000",
+      "kib": 256
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c2e0000-0x8c340000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there."
+}
