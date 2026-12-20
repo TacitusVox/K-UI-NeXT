@@ -2,6 +2,7 @@
 # Spec: SCI3, a small read-only SD driver for the SD game readers
 
 Written 19 and 20 December 2026 (CST). **Not built. Not run on a console.** For a build at high effort.
+The owner's answers of 20 December are in sections 2.2, 12.1, 17.2 and 20.
 The evidence is in [`evidence/sci3-spec/`](evidence/sci3-spec/README.md): a reference sketch of the whole
 driver, a host model that runs the sketch and today's driver through the same scenarios, 48 deliberate
 faults, and the byte and stack counts of all six readers with the sketch linked in.
@@ -21,7 +22,7 @@ below always belongs to today's driver.
   somehow make it smaller than SCI and still functional, it's possible we could have better compatibility
   with games?"
 - **What SCI3 is** [design]. One source file, `src/experimental/sci3/sci3.c`, headed "K-UI SCI3 by
-  TacitusVox". It only reads. It is written for the six SD game readers and for nothing else. In a
+  Michael Goers". It only reads. It is written for the six SD game readers and for nothing else. In a
   Background reader it takes the place of `sci_stream.c` and `sci_sd_bus.c`. In a Standard reader it takes
   the place of `sd_reader.c`, `retail_sd.c` and `sci_sd_bus.c`. It keeps today's function names and both
   state structures byte for byte, so the scheduler, the save lease, the launch stage and the read-ahead
@@ -157,8 +158,13 @@ Three things in the old driver are paid for and not used by a game reader [code]
 - **Code of the project's own.** `sci_sd_bus.c`, `sd_reader.c` and `retail_sd.c` are BSD-3-Clause
   adaptations of KallistiOS files and name their authors in their headers. `sci_stream.c` is the project's
   own (GPL-3.0-only), and so is SCI2. With SCI3 on, a reader's resident no longer contains code compiled
-  from those three files. The stage and the save worker still do (section 1.3). Section 20, question 2 asks
-  how the new file should state its sources.
+  from those three files. The stage and the save worker still do (section 1.3). The owner has settled how
+  the new file credits its sources (section 20, question 2).
+- **Speed** [owner, 20 Dec: "is this supposed to be faster than the original SCI driver?"]. Not in the
+  base. On the console today's stream reads at about 1,323 KiB/s, 88% of what the wire allows
+  ([`evidence/sci-async-cmd18-stream-2026-10-02.md`](evidence/sci-async-cmd18-stream-2026-10-02.md) L188,
+  L195) [record]. SCI3 keeps that receive sequence, so the same speed is expected [inference]. It saves
+  the wasted bytes after a lost byte (difference 6). Stage 1 times a load on both drivers (section 17.2).
 
 ## 3. Hardware facts SCI3 relies on
 
@@ -803,7 +809,9 @@ capture are the same as the final one's. Those variant files are not in the evid
 ### 12.1 The file [design]
 
 - `src/experimental/sci3/sci3.c`: one translation unit, `SPDX-License-Identifier: GPL-3.0-only`, headed
-  "K-UI SCI3 by TacitusVox", with the statement of sources that question 2 settles.
+  "K-UI SCI3 by Michael Goers". The header credits the owner alone, by the owner's answer to question 2.
+  Comments in the code may still say which delivered sequence a function repeats: the host comparison
+  depends on that, and it is a note for the reader, not a credit.
 - It includes `sci_stream.h` and `sci_sd_bus.h`, and `retail_async.h` in the stream profile for the region
   that holds the state. It adds no header that another file must include.
 - The three options default to 0. Combinations that make no sense do not compile: revival in a lending
@@ -1237,6 +1245,10 @@ prepared after reading [`accepted-progress.md`](accepted-progress.md), as the ru
   include a load, press A+B+X+Y+Start to reach the return screen, and photograph the whole screen with
   the build line and the three `SD` rows, as the stream-control package asked
   ([`native-stream-control-README.md`](native-stream-control-README.md) L63-76).
+- **Time** [owner, 20 Dec]. The owner's video of each launch also gives two times per driver: from the
+  launch in K-UI to the game's first screen, and one load inside the game, the same one in both
+  launches. No extra launch is asked for. The same speed is expected (section 2.2). The record gives
+  both pairs of times.
 
 Predictions for the SCI3 launch [inference from sections 7.9 and 9.2]:
 
@@ -1249,7 +1261,8 @@ Predictions for the SCI3 launch [inference from sections 7.9 and 9.2]:
 | `SD DMA PIO CMD KEEP`: CMD | As a share of blocks, about the control's. A lost byte costs one restart in both drivers. |
 | PIO | As a share of blocks, about the control's. The same two rules decide it in both drivers: the scheduler asks for programmed bytes from the second failure in a row, and a block is programmed when channel 1 is in use. |
 
-The stage passes when the game plays as in the control by the owner's judgement, no stop page appears,
+The stage passes when the game plays as in the control by the owner's judgement, no load is clearly
+slower than in the control, no stop page appears,
 FIX, AHEAD and DEFER are 0, CRC, TOK and FOR are not above the control's, and OVR as a share of blocks is
 not above twice the control's OVR + FIX as a share of its blocks. Where the control's share is under 1
 block in 200, the limit is 1 block in 100 instead: with so few lost bytes, twice a small count says
@@ -1352,6 +1365,8 @@ is still unsettled. This spec was written on Fable at max by the owner's choice 
 
 ## 20. Open questions for the owner
 
+Questions 2, 3 and 7 were answered on 20 December, and their answers are below. The others are open.
+
 1. **The 15 December rule, family by family.** After a family's console stage, does its delivered recipe
    turn `KUI_SCI3` on? Nothing in this spec or its build turns it on. Recommended: decide after each
    stage's record, never ahead of it.
@@ -1361,8 +1376,12 @@ is still unsettled. This spec was written on Fable at max by the owner's choice 
    and the SH7750 hardware manual as its sources, in plain words. Whether a file written from this spec
    must also carry the KallistiOS notices is a licence question. This spec does not answer it, and the
    build should not guess: the owner decides before commit 1.
+   **Answered, 20 December** [owner]: "SCI3 is our own design, so just credit me, Michael Goers." The
+   header credits the owner alone (section 12.1).
 3. **The first family and its game.** Recommended: the stand-alone New reader with Dead or Alive 2. It
    has no loan and no worker, its counters show on the return screen, and no save depends on it.
+   **Answered, 20 December** [owner]: "Do it", to the build with its switch for one reader, to the gates
+   on that reader and to the console stages as listed.
 4. **The launch stage's card initialisation.** It stays on the old driver in this spec. Recommended: leave
    it there. It runs once before the game, it is not resident, and it has no room problem.
 5. **Hardening.** Section 11.4 lists five items with their cost. Recommended: none before stage 1's
@@ -1371,3 +1390,5 @@ is still unsettled. This spec was written on Fable at max by the owner's choice 
    its stage for a family, as a short spec of their own.
 7. **Model and effort for the build.** By the 14 December table the build and its independent read are
    high effort. Which model is the owner's call.
+   **Answered, 20 December** [owner]: "I think all you need is Opus high, but select whatever you think
+   you need". The build runs on Opus at high effort.
