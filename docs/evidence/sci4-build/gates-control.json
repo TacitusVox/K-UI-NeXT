@@ -1,0 +1,67 @@
+{
+  "build": "build/pkg/control",
+  "sci3": false,
+  "sci4": false,
+  "sizes": {
+    "code": 12104,
+    "bss": 2112,
+    "free": 96
+  },
+  "rx_policy": {
+    "policy": "paced",
+    "sci3": false,
+    "sci4": false,
+    "receive_helper_bytes": 120,
+    "tdre_wait_helper_bytes": 60,
+    "mutation_rejections": 6
+  },
+  "stack_walk": {
+    "worst_worker_bytes": 1936,
+    "worker_available_bytes": 4096,
+    "ordinary_low_conservative_bytes": 768,
+    "ordinary_low_available_bytes": 1232,
+    "low_worst_paths": {
+      "kui_retail_resident_dispatch": [
+        "kui_retail_resident_dispatch(24)",
+        "step(40)",
+        "kui_retail_gd_dispatch(76)",
+        "read_sectors(40)",
+        "kui_retail_image_read(92)",
+        "file_read(36)",
+        "read_block(0)",
+        "read_run(36)",
+        "kui_loader_sd_stream_next(48)",
+        "stream_finish(40)",
+        "multi_command.constprop.0(44)",
+        "transfer.lto_priv.0(0)",
+        "transfer.lto_priv.1(16)",
+        "prepare(20)"
+      ],
+      "kui_retail_menu_return": [
+        "kui_retail_menu_return(16)",
+        "retail_display_values(68)",
+        "retail_display_line(48)"
+      ]
+    }
+  },
+  "sd_stacks": {
+    "resident": {
+      "conservative_bytes": 1160,
+      "available_bytes": 1232,
+      "assembly_allowance": 256,
+      "retained_c_frames": 46,
+      "worker_only_gateway_frame": 80
+    },
+    "worker": {
+      "c_frame_sum": 392,
+      "resident_callback_c_frame_sum": 984,
+      "assembly_bytes": 84,
+      "guard_bytes": 32,
+      "available_bytes": 4096,
+      "conservative_bytes": 1492,
+      "linked_worker_frames": 11,
+      "linked_resident_frames": 47,
+      "required_worker_frame_coverage": 5
+    }
+  }
+}
