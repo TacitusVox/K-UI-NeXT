@@ -22,6 +22,9 @@ struct sci2_io {
     bool (*select)(void *ctx, bool selected);
     bool (*fast)(void *ctx, bool fast);
     bool (*exchange)(void *ctx, uint8_t tx, uint8_t *rx);
+    /* Clock n idle bytes and store them raw, still bit-reversed. A failure
+     * poisons the port as exchange does. */
+    bool (*receive)(void *ctx, uint8_t *raw, uint32_t n);
     bool (*start)(void *ctx, uint8_t *wire, uint32_t size);
     enum sci2_result (*finish)(void *ctx);
     /* Optional exact capture. The final raw byte comes from RDR. The
@@ -31,7 +34,7 @@ struct sci2_io {
 
 struct sci2_card {
     struct sci2_io io;
-    uint64_t blocks;
+    uint64_t blocks; /* Never beyond the last addressable sector. */
     bool ready, block_addressed, active, poisoned;
     bool wide_gap; /* Learned from this card's CMD18 frames. Cleared by init. */
     uint8_t stream_gap; /* 0 unknown, 1..7 observed, 255 use regular captures. */

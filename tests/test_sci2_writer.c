@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * K-UI SCI2 by TacitusVox
  * Script a card's exact SPI transaction independently of the writer. DMA
- * consumes either the payload or a complete reversed token/data/CRC frame.
+ * consumes a complete reversed token/data/CRC frame.
  */
 #include "writer.h"
+#include "reader.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
 enum { MAX_BLOCKS = 257, SCRIPT_BYTES = MAX_BLOCKS * 560, NORMAL_POLLS = 1u << 20 };
-enum mode {
-    PIO, SERIAL, PIPELINE, FRAME, FRAME_PIPELINE, FRAME_PREPARE,
-    FRAME_REPLY, FRAME_POLL, FRAME_BOTH
-};
+/* Each mode adds one writer option. FRAME_POLL is the shipped writer. */
+enum mode { FRAME, FRAME_PIPELINE, FRAME_PREPARE, FRAME_POLL };
 enum hint { NO_HINT, HINT, ILLEGAL_CMD55, ILLEGAL_ACMD23 };
 enum fault {
     OK, NO_SELECT, NO_RELEASE, NO_TRAILING, NO_COMMAND_REPLY, COMMAND_CRC,
@@ -23,8 +22,8 @@ enum fault {
 
 struct peer {
     enum fault fault;
-    unsigned size, pos, busy, polls, count, trailing, tick_reads;
-    unsigned starts, finishes, prepares, replies, waits;
+    unsigned size, pos, busy, polls, count, trailing;
+    unsigned starts, finishes, prepares, waits;
     unsigned first_busy;
     unsigned payload[MAX_BLOCKS];
     bool selected;
@@ -35,6 +34,8 @@ static uint8_t tx[SCRIPT_BYTES], rx[SCRIPT_BYTES];
 static uint8_t source[MAX_BLOCKS * 512 + 4], original[sizeof source];
 static struct sci2_card card;
 static struct sci2_writer writer;
+static struct sci2_reader tables;
+static _Alignas(32) uint8_t table_slots[SCI2_SLOT_BYTES(2)];
 static struct peer p;
 
 static void byte(uint8_t out, uint8_t in) {
@@ -149,26 +150,20 @@ static bool exchange(void *ctx, uint8_t out, uint8_t *in) {
     }
     assert(out == tx[p.pos]);
     if (p.fault == HINT_IO && p.pos + 1 == p.size) return false;
-    if (p.fault == LOST_CARD && p.pos == p.payload[1] + (writer.frame ? 514 : 513))
+    if (p.fault == LOST_CARD && p.pos == p.payload[1] + 514)
         return false;
     *in = rx[p.pos++];
     return true;
 }
 
-/* Each byte takes one tick. The first ready wait crosses the clock wrap. */
-static uint32_t ticks(void) {
-    ++p.tick_reads;
-    return UINT32_MAX - 1 + p.pos + p.polls;
-}
-
 static unsigned dma_offset(unsigned block) {
     assert(block < p.count && p.payload[block]);
-    return p.payload[block] - (writer.frame != NULL);
+    return p.payload[block] - 1;
 }
 
 static void check_wire(const uint8_t *wire, unsigned block) {
     unsigned offset = dma_offset(block);
-    for (unsigned i = 0; i < (writer.frame ? 515u : 512u); ++i) {
+    for (unsigned i = 0; i < 515u; ++i) {
         unsigned b = tx[offset + i], reversed = 0;
         for (unsigned j = 0; j < 8; ++j) reversed = reversed * 2 + ((b >> j) & 1);
         assert(wire[i] == reversed);
@@ -205,16 +200,9 @@ static enum sci2_result finish(void *ctx) {
     else if (!writer.pipeline || p.starts == p.count)
         assert(!memcmp(writer.wire[other], p.previous, sizeof p.previous));
     if (p.finishes++ == 1 && p.fault == NO_FINISH) return SCI2_SHORT;
-    p.pos += writer.frame ? 515 : 512;
+    p.pos += 515;
     p.active = NULL;
     return SCI2_OK;
-}
-
-static enum sci2_result finish_reply(void *ctx, uint8_t *first) {
-    ++p.replies;
-    enum sci2_result rc = finish(ctx);
-    if (rc != SCI2_OK) return rc;
-    return exchange(ctx, 0xff, first) ? SCI2_OK : SCI2_IO;
 }
 
 static enum sci2_result poll(void *ctx, uint32_t limit, uint32_t *busy) {
@@ -224,7 +212,7 @@ static enum sci2_result poll(void *ctx, uint32_t limit, uint32_t *busy) {
     /* No command, stop or unrecognized response may use this callback. */
     unsigned reply = rx[p.pos - 1] & 0x1fu;
     assert(reply == 5 || reply == 0x0b || reply == 0x0d);
-    assert(limit == (writer.preview_wait && reply == 5 ? 2u : 1u) * NORMAL_POLLS);
+    assert(limit == (writer.preview_wait && reply == 5 ? 4u : 1u) * NORMAL_POLLS);
     if (p.waits == 2 && p.fault == POLL_OVERRUN) {
         *busy = limit;
         return SCI2_OK;
@@ -247,30 +235,19 @@ static void setup(enum mode mode, bool hc) {
         .ready = true, .block_addressed = hc, .blocks = UINT64_C(1) << (hc ? 32 : 23),
         .io = {.ctx = &p, .select = select_card, .exchange = exchange}
     };
-    writer = (struct sci2_writer){.pipeline = mode == PIPELINE || mode >= FRAME_PIPELINE};
+    writer = (struct sci2_writer){.pipeline = mode >= FRAME_PIPELINE, .tables = &tables,
+                                  .frame = start, .finish = finish};
     _Static_assert(sizeof writer.wire[0] == sizeof p.previous, "DMA slot stride");
-    if (mode != PIO) {
-        if (mode >= FRAME) writer.frame = start;
-        else writer.start = start;
-        if (mode >= FRAME_PREPARE) writer.prepare = prepare;
-        if (mode == FRAME_REPLY || mode == FRAME_BOTH) writer.finish_reply = finish_reply;
-        if (mode == FRAME_POLL || mode == FRAME_BOTH) writer.poll = poll;
-        writer.finish = finish;
-    }
+    if (mode >= FRAME_PREPARE) writer.prepare = prepare;
+    if (mode == FRAME_POLL) writer.poll = poll;
 }
 
 static void success(enum mode mode, bool hc, bool hinted) {
     setup(mode, hc);
     writer.preerase = hinted;
-    if (hinted) writer.ticks = ticks;
-    writer.slow_threshold = 7;
-    uint32_t slow = 0;
     /* Include a count whose ACMD23 argument needs more than one byte. */
     const unsigned sizes[] = {1, 2, 3, 128, 147, MAX_BLOCKS};
-    unsigned blocks = 0, busy = 0, calls = 0;
-    /* Force a carry in the cumulative counter as the raw timer wraps. */
-    uint64_t elapsed = writer.ticks ? UINT32_MAX - 1u : 0;
-    writer.ready_ticks = elapsed;
+    unsigned blocks = 0, busy = 0;
     for (unsigned i = 0; i < sizeof sizes / sizeof sizes[0]; ++i) {
         unsigned n = sizes[i];
         uint32_t lba = (uint32_t)(card.blocks - n);
@@ -278,30 +255,15 @@ static void success(enum mode mode, bool hc, bool hinted) {
         script(lba, n, src, OK, hinted ? HINT : NO_HINT);
         assert(sci2_write(&writer, &card, lba, n, src) == SCI2_OK);
         assert(p.pos == p.size && !p.active && !p.selected && p.trailing == 1);
-        assert(p.starts == (mode == PIO ? 0 : n) && p.finishes == p.starts);
+        assert(p.starts == n && p.finishes == p.starts);
         assert(p.prepares == (writer.prepare ? n - 1 : 0));
-        assert(p.replies == (writer.finish_reply ? n : 0));
         assert(p.waits == (writer.poll ? n : 0));
         blocks += n;
         busy += p.busy;
         assert(writer.singles == 1 && writer.multis == i);
         assert(writer.blocks == blocks && writer.busy_bytes == busy);
-        assert(writer.reply_calls == (writer.finish_reply ? blocks : 0));
         assert(writer.poll_calls == (writer.poll ? blocks : 0));
         assert(writer.hints == (hinted ? i : 0) && !writer.unsupported);
-        if (writer.ticks) {
-            /* Selection, post-command, each block, then (for CMD25) stop.
-             * Stop also consumes one byte before busy can be observed. */
-            unsigned waits = 2 + n + (n > 1);
-            assert(p.tick_reads == waits * 2);
-            calls += waits;
-            elapsed += p.busy + waits + (n > 1);
-        }
-        /* The seven-tick stop and each seventh data wait hit the cutoff. */
-        if (writer.ticks) slow += (n > 1) + n / 7;
-        assert(writer.slow_calls == slow && writer.slow_ticks == 7u * slow);
-        assert(writer.ready_calls == calls && writer.ready_ticks == elapsed);
-        assert(writer.max_ready_ticks == (writer.ticks ? (n > 1 ? 7u : 3u) : 0u));
         assert(!memcmp(original, source, sizeof source));
 
         p = (struct peer){0};
@@ -309,7 +271,6 @@ static void success(enum mode mode, bool hc, bool hinted) {
         status();
         assert(sci2_sync(&card) == SCI2_OK);
         assert(p.pos == p.size && !p.selected && p.trailing == 1);
-        assert(!p.tick_reads);
         assert(card.ready && !card.active && !card.poisoned);
     }
 }
@@ -346,7 +307,6 @@ static void check_rejection(enum mode mode, unsigned count, enum fault fault, en
                             bool preview) {
     setup(mode, true);
     writer.preview_wait = preview;
-    writer.ticks = ticks;
     writer.preerase = mode >= FRAME_PIPELINE;
     script(17, count, source + 1, fault, writer.preerase ? HINT : NO_HINT);
     assert(sci2_write(&writer, &card, 17, count, source + 1) == want);
@@ -365,9 +325,8 @@ static void check_rejection(enum mode mode, unsigned count, enum fault fault, en
         /* Drain the active DMA but don't clock even its data response. */
         assert(p.prepares == 2 && p.finishes == 2 && !p.active);
         assert(p.pos == p.payload[1] + 514 && writer.blocks == 1);
-        assert(p.replies == (unsigned)(writer.finish_reply != NULL));
     }
-    assert(p.replies == writer.reply_calls && p.waits == writer.poll_calls);
+    assert(p.waits == writer.poll_calls);
     if (fault == NO_DATA_REPLY) assert(p.polls == 16);
     if (fault == POLL_IO || fault == POLL_OVERRUN)
         assert(writer.blocks == 1 && p.waits == 2 && !p.active && !p.trailing);
@@ -375,12 +334,7 @@ static void check_rejection(enum mode mode, unsigned count, enum fault fault, en
         assert(p.waits == (count > 1 ? 2u : 1u));
     if (fault == STUCK_BUSY || fault == STUCK_STOP) {
         assert(p.polls + (fault == STUCK_STOP) ==
-               (preview && fault == STUCK_BUSY ? 2u : 1u) * NORMAL_POLLS);
-        /* Count the timed-out wait, including the stop token's delay byte. */
-        assert(writer.ready_calls == (fault == STUCK_BUSY ? 4u : 6u));
-        assert(writer.ready_ticks == (fault == STUCK_BUSY ? 5u : 11u) + p.polls);
-        assert(writer.max_ready_ticks == p.polls + (fault == STUCK_STOP));
-        assert(!writer.slow_calls && !writer.slow_ticks);
+               (preview && fault == STUCK_BUSY ? 4u : 1u) * NORMAL_POLLS);
     }
     unsigned pos = p.pos, starts = p.starts, polls = p.polls, trailing = p.trailing;
     enum sci2_result latched = card.poisoned ? SCI2_POISONED : SCI2_CARD;
@@ -394,7 +348,7 @@ static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_r
 }
 
 static void preview_waits(void) {
-    const unsigned busy[] = { NORMAL_POLLS - 1, NORMAL_POLLS, 2 * NORMAL_POLLS - 1 };
+    const unsigned busy[] = { NORMAL_POLLS - 1, NORMAL_POLLS, 2 * NORMAL_POLLS, 4 * NORMAL_POLLS - 1 };
     for (unsigned i = 0; i < sizeof busy / sizeof busy[0]; ++i) {
         setup(FRAME_POLL, true);
         writer.preview_wait = true;
@@ -422,7 +376,7 @@ static void preview_waits(void) {
 static void bounds(void) {
     assert(sci2_sync(&card) == SCI2_CARD);
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_CARD);
-    setup(PIPELINE, true);
+    setup(FRAME_PIPELINE, true);
     assert(sci2_sync(NULL) == SCI2_ARGUMENT);
     assert(sci2_write(NULL, &card, 0, 1, source) == SCI2_ARGUMENT);
     assert(sci2_write(&writer, NULL, 0, 1, source) == SCI2_ARGUMENT);
@@ -435,6 +389,7 @@ static void bounds(void) {
     const void *wrap = (const void *)(UINTPTR_MAX - 510);
     assert(sci2_write(&writer, &card, 0, 1, wrap) == SCI2_RANGE);
     card.block_addressed = false;
+    card.blocks = 1u << 23;
     assert(sci2_write(&writer, &card, (1u << 23) - 1, 2, source) == SCI2_RANGE);
     card.blocks = 16;
     assert(sci2_write(&writer, &card, 15, 2, source) == SCI2_RANGE);
@@ -442,29 +397,15 @@ static void bounds(void) {
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_BUSY);
     assert(sci2_sync(&card) == SCI2_BUSY);
     card.active = false;
-    writer.finish_reply = finish_reply;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
-    writer.finish_reply = NULL;
-    writer.poll = poll;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
-    writer.poll = NULL;
-    writer.prepare = prepare;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
-    writer.prepare = NULL;
-    writer.start = NULL;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
-    writer.start = start;
-    writer.frame = start;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
     writer.frame = NULL;
+    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
+    writer.frame = start;
     writer.finish = NULL;
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
-    writer.start = NULL;
-    writer.frame = start;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
-    writer.finish_reply = finish_reply;
-    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
     writer.finish = finish;
+    writer.tables = NULL;
+    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
+    writer.tables = &tables;
     writer.pipeline = false;
     writer.prepare = prepare;
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
@@ -472,6 +413,7 @@ static void bounds(void) {
 }
 
 int main(void) {
+    assert(sci2_prepare(&tables, table_slots, sizeof table_slots, 2));
     uint32_t seed = 0x843fe142;
     for (unsigned i = 0; i < sizeof source; ++i) {
         seed ^= seed << 13;
@@ -491,7 +433,7 @@ int main(void) {
         hint_error(commands[i], 0xff, NO_COMMAND_REPLY, SCI2_POISONED);
         hint_error(commands[i], 0x00, HINT_IO, SCI2_POISONED);
     }
-    for (enum mode mode = PIO; mode <= FRAME_BOTH; ++mode) {
+    for (enum mode mode = FRAME; mode <= FRAME_POLL; ++mode) {
         success(mode, false, false);
         success(mode, true, false);
         success(mode, false, true);
@@ -504,12 +446,10 @@ int main(void) {
         reject(mode, 3, STATUS_R1, SCI2_CARD);
         reject(mode, 3, STATUS_R2, SCI2_CARD);
         reject(mode, 3, LOST_CARD, SCI2_POISONED);
-        if (mode != PIO) {
-            reject(mode, 3, NO_START, SCI2_POISONED);
-            reject(mode, 3, NO_FINISH, SCI2_POISONED);
-        }
+        reject(mode, 3, NO_START, SCI2_POISONED);
+        reject(mode, 3, NO_FINISH, SCI2_POISONED);
         if (mode >= FRAME_PREPARE) reject(mode, 3, NO_PREPARE, SCI2_POISONED);
-        if (mode == FRAME_POLL || mode == FRAME_BOTH) {
+        if (mode == FRAME_POLL) {
             reject(mode, 3, POLL_IO, SCI2_POISONED);
             reject(mode, 3, POLL_OVERRUN, SCI2_POISONED);
         }
@@ -517,19 +457,19 @@ int main(void) {
     const enum fault fatal[] = {NO_SELECT, NO_RELEASE, NO_TRAILING, NO_COMMAND_REPLY,
         NO_DATA_REPLY, BAD_RESPONSE, STUCK_BUSY, STUCK_STOP, BAD_STOP};
     for (unsigned i = 0; i < sizeof fatal / sizeof fatal[0]; ++i) {
-        reject(PIPELINE, 3, fatal[i], SCI2_POISONED);
+        reject(FRAME, 3, fatal[i], SCI2_POISONED);
         reject(FRAME_PIPELINE, 3, fatal[i], SCI2_POISONED);
-        reject(FRAME_BOTH, 3, fatal[i], SCI2_POISONED);
+        reject(FRAME_POLL, 3, fatal[i], SCI2_POISONED);
     }
-    setup(PIPELINE, true);
+    setup(FRAME_PIPELINE, true);
     p.fault = STATUS_R2;
     ready(0);
     status();
     assert(sci2_sync(&card) == SCI2_CARD);
     assert(!card.ready && p.pos == p.size && !p.selected);
-    setup(PIPELINE, true);
+    setup(FRAME_PIPELINE, true);
     p.fault = STUCK_BUSY;
     assert(sci2_sync(&card) == SCI2_POISONED);
     assert(!card.ready && card.poisoned && !p.selected && p.polls);
-    puts("SCI2 SD writes, sync, DMA overlap, frame replies, polling, pre-erase, timing and faults passed");
+    puts("SCI2 SD writes, sync, DMA overlap, polling, pre-erase and faults passed");
 }

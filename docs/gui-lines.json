@@ -21,6 +21,10 @@
     {
       "branch": "codex/sci2-shared-storage",
       "thread": "SCI2 shared GUI storage, protected reads, checked writes and storage test history"
+    },
+    {
+      "branch": "claude/project-thread-inrmqp",
+      "thread": "SCI2 driver cleanup: test-only transmit code removed, shared helpers, bulk PIO receive, fewer DMA register reads"
     }
   ],
   "installed": {

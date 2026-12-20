@@ -254,7 +254,7 @@ enum sci2_result sci2_sh4_tx_poll(void *ctx,uint32_t n,uint32_t *busy) {
     (void)ctx;(void)n;(void)busy;return SCI2_OK;
 }
 enum sci2_result sci2_write(struct sci2_writer *w,struct sci2_card *c,uint32_t lba,uint32_t n,const void *src) {
-    assert(!s.rx_locked && s.transfer && s.port->isolated_tx && w->pipeline && c->ready && src);
+    assert(!s.rx_locked && s.transfer && kui_sci2_writable() && w->pipeline && c->ready && src);
     assert(n==1 && lba==start()+123 && (!s.unmounts || (s.job==BENCH && s.opens==2)));
     assert(w->preview_wait==s.preview && !w->late_ready);
     ++s.writes;

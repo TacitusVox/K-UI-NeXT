@@ -54,7 +54,7 @@ static void raw_case(enum job job,enum fault f,unsigned offset) {
         released(f!=NO_CARD); /* AUTO may skip an absent adapter. */
         return;
     }
-    assert(opened && s.opens==1 && s.port && !s.port->isolated_tx && !s.mounted);
+    assert(opened && s.opens==1 && s.port && !kui_sci2_writable() && !s.mounted);
     assert(raw.blocks && raw.blocks(raw.ctx)==VOLUME+offset && raw.read && !raw.write && !raw.sync);
     struct kui_media_ops nested;
     assert(!kui_boot_sci_open(true,&nested) && !kui_boot_sci_open(false,NULL));
@@ -123,7 +123,7 @@ static void mounted_case(enum job job,enum fault f,unsigned offset) {
         return;
     }
     assert(opened && s.opens==2 && s.bounded==1 && s.stream==1);
-    assert(s.port && s.port->isolated_tx==!config && !s.mounted && !s.syncs && !s.writes);
+    assert(s.port && kui_sci2_writable()==!config && !s.mounted && !s.syncs && !s.writes);
     s.caller=true;
     FATFS fs;
     uint8_t buf[512]={0xb5};
