@@ -276,3 +276,41 @@
     }
   ]
 }
+== 239 Virtual-On (J)
+{
+  "unused": [
+    {
+      "begin": "0x8c1a0000",
+      "end": "0x8c260000",
+      "kib": 768
+    },
+    {
+      "begin": "0x8c720000",
+      "end": "0x8c8e0000",
+      "kib": 1792
+    },
+    {
+      "begin": "0x8cc40000",
+      "end": "0x8ccc0000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8cee0000",
+      "end": "0x8cf00000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8cf20000",
+      "end": "0x8cfc0000",
+      "kib": 640
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c1a0000-0x8c260000",
+    "0x8c720000-0x8c8e0000",
+    "0x8cc40000-0x8ccc0000",
+    "0x8cf20000-0x8cfc0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": []
+}
