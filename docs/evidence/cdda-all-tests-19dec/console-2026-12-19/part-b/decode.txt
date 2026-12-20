@@ -108,3 +108,171 @@
   ],
   "note": "One session only: a page this game writes in another mode reads used there."
 }
+== 1322 Tokyo Highway Challenge
+{
+  "unused": [
+    {
+      "begin": "0x8cd40000",
+      "end": "0x8cda0000",
+      "kib": 384
+    },
+    {
+      "begin": "0x8cde0000",
+      "end": "0x8ce00000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8cd40000-0x8cda0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there."
+}
+== 1324 Tokyo Xtreme Racer
+{
+  "unused": [
+    {
+      "begin": "0x8cd20000",
+      "end": "0x8cda0000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8cde0000",
+      "end": "0x8ce00000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8cd20000-0x8cda0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c378000",
+      "end": "0x8c37a000",
+      "kib": 8
+    },
+    {
+      "begin": "0x8c398000",
+      "end": "0x8c39c000",
+      "kib": 16
+    },
+    {
+      "begin": "0x8c3c0000",
+      "end": "0x8c3c6000",
+      "kib": 24
+    },
+    {
+      "begin": "0x8c3e2000",
+      "end": "0x8c3e8000",
+      "kib": 24
+    }
+  ]
+}
+== 1358 TrickStyle (E)
+{
+  "unused": [
+    {
+      "begin": "0x8c2a0000",
+      "end": "0x8c320000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c360000",
+      "end": "0x8c380000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c400000",
+      "end": "0x8c480000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c4c0000",
+      "end": "0x8c4e0000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8cae0000",
+      "end": "0x8ce00000",
+      "kib": 3200
+    },
+    {
+      "begin": "0x8ce40000",
+      "end": "0x8cfe0000",
+      "kib": 1664
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c2a0000-0x8c320000",
+    "0x8c400000-0x8c480000",
+    "0x8cae0000-0x8ce00000",
+    "0x8ce40000-0x8cfe0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c370000",
+      "end": "0x8c39e000",
+      "kib": 184
+    },
+    {
+      "begin": "0x8c3ec000",
+      "end": "0x8c470000",
+      "kib": 528
+    }
+  ]
+}
+== 1359 TrickStyle (U)
+{
+  "unused": [
+    {
+      "begin": "0x8c2a0000",
+      "end": "0x8c320000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c360000",
+      "end": "0x8c380000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c400000",
+      "end": "0x8c480000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c4c0000",
+      "end": "0x8c4e0000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8cac0000",
+      "end": "0x8ce00000",
+      "kib": 3328
+    },
+    {
+      "begin": "0x8ce40000",
+      "end": "0x8cfe0000",
+      "kib": 1664
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c2a0000-0x8c320000",
+    "0x8c400000-0x8c480000",
+    "0x8cac0000-0x8ce00000",
+    "0x8ce40000-0x8cfe0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c370000",
+      "end": "0x8c39c000",
+      "kib": 176
+    },
+    {
+      "begin": "0x8c3f2000",
+      "end": "0x8c470000",
+      "kib": 504
+    }
+  ]
+}
