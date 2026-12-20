@@ -1,0 +1,151 @@
+== identity
+trial 1ST_READ.BIN bytes 9513816 CRC-32 780DCABA SHA-256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+J     1ST_READ.BIN bytes 9514072 CRC-32 3235BBF6 SHA-256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+
+== IP peripheral field (startup-info.json)
+  trial 01BB000  bit 9 (vibration pack) 0, bit 11 (memory card) 0
+  J     01BBA00  bit 9 (vibration pack) 1, bit 11 (memory card) 1
+  (bit meanings: the IP.BIN peripheral format; K-UI decodes only bit 0)
+
+== disc files: names and sizes
+  trial 748 files, J 749 files
+  only J: BT_WARN.PVR, 1048608 bytes, LBA 543841
+  size differs: 1ST_READ.BIN (9513816, 9514072)
+  trial names the file (any case) at: nowhere
+  J     names the file (any case) at: 8c099cac
+
+== the boot state machine: calls in order
+  trial 8C866C20 (state FF: set-up; state 1: one pass, no loop)
+    8c866c4a jsr 8c805292
+    8c866c54 jsr 8c866a08
+    8c866c5a jsr 8c866ab0
+    8c866c60 jsr 8c866b00
+    8c866c66 jsr 8c8b3d3a
+    8c866c70 jsr 8c8b571c
+    8c866c76 jsr 8c89e720
+    8c866c7c jsr 8c8c8fd4
+    8c866c98 jsr 8c806dc0
+    8c866ca0 jsr 8c8abac0
+    8c866ca8 jsr 8c8662a0
+    8c866cae jsr 8c860040
+    8c866cb2 jsr 8c805292
+    8c866cc2 jsr 8c85ff9c
+    8c866ccc jsr 8c806d28
+    8c866cd4 jsr 8c806d28
+    8c866cd8 jsr 8c805292
+  J 8C866C00 (state FF: set-up; state 1: loop A to 8C866D32, loop B to 8C866D5C)
+    8c866c36 jsr 8c805292
+    8c866c40 jsr 8c8669e8
+    8c866c46 jsr 8c866a90
+    8c866c4c jsr 8c866ae0
+    8c866c54 jsr 8c8b3e3a
+    8c866c5e jsr 8c8b5c6c
+    8c866c64 jsr 8c89e8e0
+    8c866c6a jsr 8c8c90d4
+    8c866c86 jsr 8c8b52b2
+    8c866c94 jsr 8c8b52b2
+    8c866d08 jsr 8c806dc0
+    8c866d10 jsr 8c8abde0
+    8c866d1a jsr 8c866280
+    8c866d1e jsr 8c8ad5c6
+    8c866d2e jsr 8c8c8d42
+    8c866d38 jsr 8c8600e0
+    8c866d44 jsr 8c89f720
+    8c866d48 jsr 8c866280
+    8c866d4e jsr 8c8a2280
+    8c866d58 jsr 8c8c8d42
+    8c866d64 jsr 8c805292
+  J state FF sends Maple function 0x100 to slots 2 and 8 (port A and B, socket 2):
+  8c866c7c: mov #2,r2
+  8c866c7e: mov r2,r4
+  8c866c80: mov.b r0,@(4,r15)
+  8c866c82: mov.b r2,@r15
+  8c866c84: mov.l @(8c866cec),r2  ; 8c8b52b2
+  8c866c86: jsr @r2
+  8c866c88: add #4,r5
+  8c866c8a: mov r15,r5
+  8c866c8c: mov.l @(8c866cec),r3  ; 8c8b52b2
+  8c866c8e: mov #1,r7
+  8c866c90: mov r15,r6
+  8c866c92: add #4,r5
+  8c866c94: jsr @r3
+  8c866c96: mov #8,r4
+  8c8b5336: mov.w @(8c8b5388),r5  ; 0100
+
+== shared roles: words naming each (call sites and tables)
+  boot state machine               trial 8c866c20: 1   J 8c866c00: 1
+  per-frame pads and drive status  trial 8c8662a0: 5   J 8c866280: 5
+  end of frame (render wait)       trial 8c8c8c42: 16   J 8c8c8d42: 16
+  J-only boot calls (the trial's state machine makes none of them); words naming each in J:
+  soft-reset check                 J 8c89f720: 2 (8c806cd8 8c866da4)
+  memory-card check                J 8c8ad5c6: 1 (8c866d90)
+  Maple function 0x100 sender      J 8c8b52b2: 1 (8c866cec)
+  health screen                    J 8c8a2280: 1 (8c866da8)
+
+== the health screen 8C8A2280: one count a call, one call a frame of loop B
+  8c8a22b0: mov.l @r4,r1
+  8c8a22b2: mov.w @(8c8a22e0),r3  ; 0258
+  8c8a22b4: add #1,r1
+  8c8a22b6: cmp/gt r3,r1
+  8c8a22b8: bf/s 8c8a22c2
+  8c8a22ba: mov.l r1,@r4
+  8c8a22bc: mov #2,r1
+  8c8a22be: mov.l r1,@r14
+  8c8a22c0: mov.l r6,@r4
+  8c8a2300: mov.l @r4,r3
+  8c8a2302: mov.w @(8c8a23a0),r2  ; 0bb8
+  8c8a2304: add #1,r3
+  8c8a2306: cmp/gt r2,r3
+  8c8a2308: mov.l r3,@r4
+  8c8a230a: bf 8c8a2312
+  8c8a230c: mov #3,r1
+  8c8a230e: mov.l r1,@r14
+  8c8a2310: mov.l r6,@r4
+  8c8a2312: mov.l @(8c8a23a8),r5  ; 8c5559e8
+  8c8a2314: mov.w @(8c8a23a2),r7  ; 0800
+  8c8a2316: mov.w @r5,r3
+  8c8a2318: extu.w r3,r3
+  8c8a231a: tst r7,r3
+  8c8a231c: bf 8c8a2326
+  8c8a231e: mov.w @(2,r5),r0
+  8c8a2320: extu.w r0,r0
+  8c8a2322: tst r7,r0
+  8c8a2324: bt 8c8a232c
+  8c8a2326: mov #3,r2
+  8c8a2328: mov.l r2,@r14
+  8c8a232a: mov.l r6,@r4
+  state 1 ends after 601 frames; state 2 ends after 3001 frames, or at Start (mask 0800) read in either pad word
+  frames on the screen: at least 602 (Start at once), at most 3602 (no Start)
+  at 60 frames a second: 10 s to 60 s
+  300 s on the screen means 83 ms a frame with no Start, or up to 498 ms a frame with Start at the earliest
+
+== the end of frame 8C8C8D42: waits for the last render, at most 0x28870 us
+  8c8c8d7c: mov.l @(8c8c8e64),r3  ; 8c7d47f8
+  8c8c8d7e: mov.l @r3,r2
+  8c8c8d80: tst r2,r2
+  8c8c8d82: bt 8c8c8d8a
+  8c8c8d84: mov.l @(8c8c8e68),r2  ; 00028870
+  8c8c8d86: cmp/hs r2,r14
+  8c8c8d88: bf 8c8c8d6c
+  8c8c8d8a: mov.l @(8c8c8e68),r3  ; 00028870
+  8c8c8d8c: cmp/hs r3,r14
+  8c8c8d8e: bt 8c8c8d94
+  8c8c8d90: bsr 8c8c8d2c
+  8c8c8d92: nop
+  limit 0x28870 = 166000 us; every frame that meets it takes at least 166 ms; 3602 frames at the limit take 598 s
+
+== timer and interrupt-priority registers: words naming them, trial and J
+  TSTR   trial 3  J 3
+  TCOR0  trial 1  J 1
+  TCNT0  trial 6  J 6
+  TCR0   trial 1  J 1
+  TCOR1  trial 2  J 2
+  TCNT1  trial 1  J 1
+  TCR1   trial 2  J 2
+  TCOR2  trial 1  J 1
+  TCNT2  trial 1  J 1
+  TCR2   trial 2  J 2
+  ICR    trial 4  J 4
+  IPRA   trial 3  J 3
+  IPRB   trial 1  J 1
+  same counts in both: True
