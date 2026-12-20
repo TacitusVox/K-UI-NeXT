@@ -1,0 +1,98 @@
+python3 tests/test_native_stream_report_scope.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.271s
+
+OK
+python3 tools/check_native_stream_report.py build/native-standalone-sci3-test/sci3-1/resident-sci.elf --self-test
+{
+  "schema": "kui.native.terminal-stream-report.audit.v1",
+  "elf_sha256": "6eb0b17224383747c7efe44721f9bc17b1b5c2ab44d933092f3f2df14f614b95",
+  "actual_linked_report_cases": 24,
+  "actual_counter_count_mutants_rejected": 2,
+  "actual_sh_layout": {
+    "pointer_bytes": 4,
+    "region_bytes": 1888,
+    "stats_bytes": 44,
+    "blocks": 1200,
+    "polled": 1204,
+    "starts": 1208,
+    "kept": 1212,
+    "overruns": 1216,
+    "crc_errors": 1220,
+    "token_errors": 1224,
+    "foreign": 1228,
+    "repaired": 1232,
+    "ahead": 1236,
+    "deferred": 1240
+  },
+  "rows": [
+    {
+      "label": "SD DMA PIO CMD KEEP",
+      "fields": [
+        "blocks",
+        "polled",
+        "starts",
+        "kept"
+      ]
+    },
+    {
+      "label": "SD OVR CRC TOK FOR",
+      "fields": [
+        "overruns",
+        "crc_errors",
+        "token_errors",
+        "foreign"
+      ]
+    },
+    {
+      "label": "SD FIX AHEAD DEFER",
+      "fields": [
+        "repaired",
+        "ahead",
+        "deferred"
+      ]
+    }
+  ],
+  "terminal_only_caller": true,
+  "reader_state_unchanged": true,
+  "stack_only_writes": true,
+  "no_transport_or_mmio_calls": true,
+  "console_performance_measured": false
+}
+python3 tests/test_retail_stack_graph.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+python3 tools/check_retail_stack.py build/native-standalone-sci3-test/sci3-1/resident-sci.elf.ltrans0.ltrans.ci
+{
+ "worst_bytes": 208,
+ "margin": 64,
+ "available_bytes": 304,
+ "paths": {
+  "kui_retail_resident_dispatch": {
+   "bytes": 208,
+   "path": "kui_retail_resident_dispatch(48) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(76) -> retail_display_line(52)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 204,
+   "path": "kui_retail_async_irq(16) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(40) -> command(28)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 168,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(76) -> retail_display_line(52)"
+  }
+ }
+}
+python3 tests/run_sci3_demand.py --cc cc --output build/native-standalone-sci3-test/sci3-1/demand
+PASS SCI3 stand-alone demand models: {'ubsan': {'checks': 15838, 'byte_exact_requests': 17, 'modeled_sci_entries': 105, 'pio_bounded_entries': 256, 'route_loss_cases': 5, 'cancel_cases': 3, 'descriptor_fault_cases': 101, 'vbr_writes': 0, 'hardware_executed': False}, 'asan-ubsan': {'checks': 10468, 'byte_exact_requests': 15, 'modeled_sci_entries': 92, 'pio_bounded_entries': 256, 'route_loss_cases': 5, 'cancel_cases': 3, 'descriptor_fault_cases': 0, 'vbr_writes': 0, 'hardware_executed': False}}
+python3 tools/runtime_package.py verify build/native-standalone-sci3-test/sci3-1/retail-native-standalone.kui
+{
+  "format": 1,
+  "build": "2b6b9115bd54",
+  "payload_bytes": 73492,
+  "memory_bytes": 73492,
+  "crc32": "f5a42ddf"
+}
