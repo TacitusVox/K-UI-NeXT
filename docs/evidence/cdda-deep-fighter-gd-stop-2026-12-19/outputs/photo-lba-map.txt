@@ -1,0 +1,56 @@
+# Inputs: 1ST_READ.BIN, startup-info.json and disc.gdi of the four pressings; hashes as in README.md
+
+## layouts (from disc.gdi: track, start LBA, type 4 data / 0 audio, stored sector bytes)
+226 T17704D 05 V1.002 E: 20 tracks; track 3 45000; track 19 330217 (type 0); track 20 342977 (type 4, 2352 bytes, file offset 0)
+228 T17704D 09 V1.002 E: 20 tracks; track 3 45000; track 19 345953 (type 0); track 20 358713 (type 4, 2352 bytes, file offset 0)
+230 T17704D 18 V1.001 E: 20 tracks; track 3 45000; track 19 344900 (type 0); track 20 357660 (type 4, 2352 bytes, file offset 0)
+232 T17705N V1.002 U: 20 tracks; track 3 45000; track 19 330217 (type 0); track 20 342977 (type 4, 2352 bytes, file offset 0)
+226 and 232 disc.gdi identical: True
+
+## each photo's LBA on each pressing
+
+photo 1: CMD 0x10, LBA 5750D (357645), count 8, DEST AC4B5DA8
+  226: track 20 (data, 342977..549150), +14668; TEXTURE.PAK (LBA 353331, 10834304 bytes) sector +4314 of 5291; track file bytes 34499136..34517663, 512-byte blocks 67381..67417 (37), 128 KiB cluster 263..263
+  228: track 19 (audio, 345953..358563), +11692
+  230: in no track (a read here is refused as a gap or out of range)
+  232: track 20 (data, 342977..549150), +14668; TEXTURE.PAK (LBA 353331, 10834304 bytes) sector +4314 of 5291; track file bytes 34499136..34517663, 512-byte blocks 67381..67417 (37), 128 KiB cluster 263..263
+
+photo 2: CMD 0x11, LBA 0AF0F (44815), count 1, DEST 0C493A40
+  226: in no track (a read here is refused as a gap or out of range)
+  228: in no track (a read here is refused as a gap or out of range)
+  230: in no track (a read here is refused as a gap or out of range)
+  232: in no track (a read here is refused as a gap or out of range)
+
+photo 3: CMD 0x10, LBA 5AE68 (372328), count 8, DEST AC4B5DA8
+  226: track 20 (data, 342977..549150), +29351; ANIMS/BRIEF1.SFD (LBA 367401, 71940096 bytes) sector +4927 of 35127; track file bytes 69033552..69052079, 512-byte blocks 134831..134867 (37), 128 KiB cluster 526..526
+  228: track 20 (data, 358713..549150), +13615; TEXTURE.PAK (LBA 369067, 10834304 bytes) sector +3261 of 5291; track file bytes 32022480..32041007, 512-byte blocks 62543..62580 (38), 128 KiB cluster 244..244
+  230: track 20 (data, 357660..549150), +14668; TEXTURE.PAK (LBA 368014, 10834304 bytes) sector +4314 of 5291; track file bytes 34499136..34517663, 512-byte blocks 67381..67417 (37), 128 KiB cluster 263..263
+  232: track 20 (data, 342977..549150), +29351; ANIMS/BRIEF1.SFD (LBA 367401, 71940096 bytes) sector +4927 of 35127; track file bytes 69033552..69052079, 512-byte blocks 134831..134867 (37), 128 KiB cluster 526..526
+
+photo 4: CMD 0x10, LBA 5750D (357645), count 8, DEST AC4B5FC8
+  226: track 20 (data, 342977..549150), +14668; TEXTURE.PAK (LBA 353331, 10834304 bytes) sector +4314 of 5291; track file bytes 34499136..34517663, 512-byte blocks 67381..67417 (37), 128 KiB cluster 263..263
+  228: track 19 (audio, 345953..358563), +11692
+  230: in no track (a read here is refused as a gap or out of range)
+  232: track 20 (data, 342977..549150), +14668; TEXTURE.PAK (LBA 353331, 10834304 bytes) sector +4314 of 5291; track file bytes 34499136..34517663, 512-byte blocks 67381..67417 (37), 128 KiB cluster 263..263
+
+## TEXTURE.PAK on each pressing
+226: TEXTURE.PAK LBA 353331, 10834304 bytes, track 20 +10354
+228: TEXTURE.PAK LBA 369067, 10834304 bytes, track 20 +10354
+230: TEXTURE.PAK LBA 368014, 10834304 bytes, track 20 +10354
+232: TEXTURE.PAK LBA 353331, 10834304 bytes, track 20 +10354
+
+## the four programs (load address 8C010000)
+226: 1855868 bytes
+228: 1856700 bytes
+230: 1855868 bytes
+232: 1856380 bytes
+226 vs 230: sizes differ by +0; 89 of the first 1855868 bytes differ (from 8C086ACD to 8C16D5D5)
+226 vs 232: sizes differ by +512; 1699391 of the first 1855868 bytes differ (from 8C01002D to 8C1D517B)
+226 vs 228: sizes differ by +832; 1686818 of the first 1855868 bytes differ (from 8C01002C to 8C1D517B)
+photo 4 DEST - photo 1 DEST = +0x220
+
+## the pages' numbers as 32-bit words in the programs (4-byte aligned; literal pools are)
+226: none
+228: none
+230: none
+232: none

@@ -1,0 +1,10 @@
+# docs/evidence/cdda-all-tests-19dec/console-2026-12-19/late-2/launch-timing.txt
+# SHA-256 5ba395fcf614839d26c40b41e9a66959532ce0cbf89201a8182d3d6d73015d11; 65 records
+# record | image folder | product | state | reader | module path | module build | module CRC-32 | module bytes | program bytes
+59 | Deep Fighter (Europe) (En,It) (Disc 1) | T17704D 05 | preparation failed | CD music reader, New (X) | - | - | 0xCBA66E0A | 380032 | 1855868
+60 | Deep Fighter (Europe) (En,It) (Disc 1) | T17704D 05 | prepared before handoff; game start unconfirmed | Background New (X), no virtual VMU | 0:/KUI/apps/games/retail-native-standalone.kui | 2397bf1951ca | 0x26862E0F | 72820 | 1855868
+61 | Deep Fighter (France) (Disc 1) | T17704D 09 | preparation failed | CD music reader, New (X) | - | - | 0xCBA66E0A | 380032 | 1856700
+62 | Deep Fighter (France) (Disc 1) | T17704D 09 | prepared before handoff; game start unconfirmed | Background New (X), no virtual VMU | 0:/KUI/apps/games/retail-native-standalone.kui | 2397bf1951ca | 0x26862E0F | 72820 | 1856700
+63 | Deep Fighter (Germany) (Disc 1) | T17704D 18 | preparation failed | CD music reader, New (X) | - | - | 0xCBA66E0A | 380032 | 1855868
+64 | Deep Fighter (Germany) (Disc 1) | T17704D 18 | prepared before handoff; game start unconfirmed | Background New (X), no virtual VMU | 0:/KUI/apps/games/retail-native-standalone.kui | 2397bf1951ca | 0x26862E0F | 72820 | 1855868
+65 | Deep Fighter (USA) (Disc 1) | T17705N | prepared before handoff; game start unconfirmed | Background New (X), no virtual VMU | 0:/KUI/apps/games/retail-native-standalone.kui | 2397bf1951ca | 0x26862E0F | 72820 | 1856380

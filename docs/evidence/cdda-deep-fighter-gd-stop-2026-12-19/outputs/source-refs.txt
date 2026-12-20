@@ -1,0 +1,744 @@
+# commit bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2
+
+## Makefile.native-standalone-doa2:8-22  the standalone flags (the general recipe includes these)
+    8  FLAGS = -std=c11 -Os -g -Wall -Wextra -Werror $(CPU) \
+    9   -ffreestanding -fno-builtin -fno-stack-protector -fno-pic \
+   10   -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage \
+   11   -Iinclude -Isrc/loader -I$(BUILD) -DKUI_ON_CONSOLE=1 \
+   12   -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 \
+   13   -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 \
+   14   -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 \
+   15   -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 \
+   16   -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 \
+   17   -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 \
+   18   -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"$(BUILD_ID)"'
+   19  STANDALONE_RESIDENT_MAP_SLOTS := 64
+   20  RESIDENT_FLAGS = $(FLAGS) -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 \
+   21   -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=$(STANDALONE_RESIDENT_MAP_SLOTS) \
+   22   -flto -mrelax -fcallgraph-info=su
+
+## Makefile.native-standalone-general:7-15  the general recipe: structural, 128-slot map
+    7  include Makefile.native-standalone-doa2
+    8  FLAGS += -DKUI_NATIVE_STANDALONE_STRUCTURAL=1
+    9  # Only the ordinary no-lease structural module uses the larger firmware
+   10  # reservation. Foreground/experimental descendants retain their own layouts.
+   11  KUI_NATIVE_STANDALONE_MAP128 ?= $(if $(filter Makefile.native-standalone-general,$(notdir $(firstword $(MAKEFILE_LIST)))),1,0)
+   12  ifeq ($(KUI_NATIVE_STANDALONE_MAP128),1)
+   13  STANDALONE_RESIDENT_MAP_SLOTS := 128
+   14  FLAGS += -DKUI_NATIVE_STANDALONE_MAP128=1
+   15  $(BUILD)/entry_asm.o: include/kui/native_map_capacity.h
+
+## src/loader/retail_resident.c:820-845  the stop page: two rows from service.diag
+  820  static void __attribute__((noinline)) native_reader_report(const char *label
+  821  #if KUI_NATIVE_OCRAM_BOOTSTRAP
+  822      ,uint32_t caller,uint32_t caller_sp
+  823  #endif
+  824      ) {
+  825  #if KUI_VC2_VMU_WATCH
+  826      (void)caller;(void)caller_sp;
+  827      watch_no_trap(label);
+  828  #elif KUI_NATIVE_OCRAM_BOOTSTRAP
+  829      native_ocram_diagnostic_report(label,caller,caller_sp);
+  830  #else
+  831      retail_display_restore(&display);
+  832      retail_display_line(label);
+  833      retail_display_values("FN CMD",&service.diag.last_function,2u);
+  834      retail_display_values("LBA COUNT DEST",&service.diag.last_lba,3u);
+  835  #if KUI_NATIVE_STREAM_REPORT
+  836      /* Read existing totals only on terminal return or reader stop.
+  837       * No sampling, reset or transport work is added during play. */
+  838      native_stream_report();
+  839  #endif
+  840  #if KUI_NATIVE_RAM_MAP
+  841      ram_map_report();
+  842  #endif
+  843  #endif
+  844  }
+  845  #endif
+
+## src/loader/retail_resident.c:846-867  report_fault in the standalone reader: GD STOP
+  846  static void report_fault(uint32_t function) {
+  847      (void)function;
+  848  #if KUI_TOY_SUITE_ASYNC_DEMAND
+  849      /* Use the admitted high worker's terminal. Keep the low reservation
+  850       * for transport and retain its full guarded stack. */
+  851      extern void kui_vmu_observe_low_failure(void) __attribute__((noreturn));
+  852      kui_vmu_observe_low_failure();
+  853  #else
+  854      native_reader_report(
+  855  #if KUI_NATIVE_SDK_SCI_STRUCTURAL
+  856          "GD STOP"
+  857  #else
+  858          "READER STOP"
+  859  #endif
+  860  #if KUI_NATIVE_OCRAM_BOOTSTRAP
+  861          ,0u,0u
+  862  #endif
+  863      );
+  864  #endif
+  865      for(;;) __asm__ volatile("nop");
+  866  }
+  867  #elif KUI_RETAIL_OBSERVE
+
+## src/loader/retail_resident.c:958-959  the reason string is dropped in this reader
+  958  #if KUI_VMU_NATIVE_BACKGROUND || KUI_NATIVE_STANDALONE_READER
+  959  #define report_fault(reason, function, current_param) report_fault((function))
+
+## src/loader/retail_resident.c:1694-1694  before-work
+ 1694      kui_retail_async_call(r7);
+
+## src/loader/retail_resident.c:1708-1708  the dispatch
+ 1708      int32_t result = kui_retail_gd_dispatch(&service, r4, r5, 0, r7);
+
+## src/loader/retail_resident.c:1721-1721  after-work
+ 1721      kui_retail_async_after(r7, result);
+
+## src/loader/retail_resident.c:1738-1760  the three stop checks after every GD call
+ 1738  #if KUI_TOY_TEST_BUILD
+ 1739      if(service.error == KUI_GD_ERROR_IO
+ 1740  #if KUI_TOY_SUITE_ASYNC_DEMAND
+ 1741         && !kui_retail_async_region.shared.stream.toy_suite_active
+ 1742  #endif
+ 1743        )
+ 1744  #else
+ 1745      if(service.error == KUI_GD_ERROR_IO)
+ 1746  #endif
+ 1747          report_fault("IMAGE READ FAILED", r7, r5);
+ 1748      if(r7 == KUI_GD_REQUEST && !service.command && result == 0)
+ 1749  #if KUI_RETAIL_OBSERVE
+ 1750          report_fault("REQ REFUSED", r7, r5);
+ 1751  #else
+ 1752          report_fault("GD REQUEST REJECTED", r7, r5);
+ 1753  #endif
+ 1754      else if(result < 0 && (r7 > KUI_GD_DATATYPE ||
+ 1755              r7 == KUI_GD_DMA_CALLBACK || r7 == KUI_GD_DMA_TRANSFER || r7 == KUI_GD_DMA_CHECK))
+ 1756  #if KUI_RETAIL_OBSERVE
+ 1757          report_fault("GD UNSUPPORTED", r7, r5);
+ 1758  #else
+ 1759          report_fault("GD FUNCTION UNSUPPORTED", r7, r5);
+ 1760  #endif
+
+## src/core/retail_gd.c:34-38  REJECT_REQUEST: without rejection details it returns 0
+   34  #define REJECT_REQUEST(reason) do { rejected_reason = (reason); goto rejected; } while(0)
+   35  #define READ_FLAGS(flags) (s->diag.read_flags = (flags))
+   36  #define REJECTION_REASON(reason) (s->diag.reject_reason = (reason))
+   37  #else
+   38  #define REJECT_REQUEST(reason) return 0
+
+## src/core/retail_gd.c:1052-1053  the FN and CMD rows: every call, every REQUEST
+ 1052      DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;
+ 1053          if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
+
+## src/core/retail_gd.c:245-253  request(): an owned command is refused before anything is recorded
+  245  static int32_t request(struct kui_retail_gd *s, uint32_t cmd, uint32_t address) {
+  246      /* A completed or failed command owns its handle until CHECK acknowledges
+  247       * it too; accepting another request would discard that terminal result. */
+  248      READ_FLAGS(0);
+  249  #if KUI_RETAIL_GD_REJECTION_DETAILS
+  250      uint32_t rejected_reason;
+  251  #endif
+  252      if(s->command) REJECT_REQUEST(KUI_RETAIL_GD_REJECT_OWNED);
+  253      uint32_t nparams = 0, p[4] = {0}, bytes = 0, destination = 0, lba = 0;
+
+## src/core/retail_gd.c:314-362  request(): a read's checks, in order
+  314  #endif
+  315      if(cmd == KUI_GD_PIOREAD || cmd == KUI_GD_DMAREAD || stream) {
+  316          DIAG_OBSERVE(s->diag.last_lba = p[0] >= 150 ? p[0] - 150 : UINT32_MAX;
+  317              s->diag.last_count = p[1]; s->diag.last_destination = p[2]);
+  318          READ_FLAGS(p[3]);
+  319  #if KUI_NATIVE_GD_PIO_STREAM
+  320          /* The supplied CE driver's ordinary16/17 packets pass their queued
+  321           * lookahead FAD in word3. Native AT0 callers keep the test=0 ABI. */
+  322          const uint32_t read_flags=s->cpu_mmu &&
+  323              (cmd==KUI_GD_PIOREAD || cmd==KUI_GD_DMAREAD)?0u:p[3];
+  324  #endif
+  325  #if KUI_RETAIL_GD_REJECTION_DETAILS
+  326          if(p[0] < 150 || p[0] >= 720000u) REJECT_REQUEST(KUI_RETAIL_GD_REJECT_READ_FAD);
+  327          if(!p[1]) REJECT_REQUEST(KUI_RETAIL_GD_REJECT_READ_COUNT);
+  328  #if KUI_NATIVE_GD_PIO_STREAM
+  329          if(read_flags) REJECT_REQUEST(KUI_RETAIL_GD_REJECT_READ_FLAGS);
+  330  #else
+  331          if(p[3]) REJECT_REQUEST(KUI_RETAIL_GD_REJECT_READ_FLAGS);
+  332  #endif
+  333  #else
+  334  #if KUI_NATIVE_GD_PIO_STREAM
+  335          if(p[0] < 150 || p[0] >= 720000u || !p[1] || read_flags)
+  336  #else
+  337          if(p[0] < 150 || p[0] >= 720000u || !p[1] || p[3])
+  338  #endif
+  339              return 0;
+  340  #endif
+  341          lba = p[0] - 150;
+  342          if(p[1] > 719850u - lba || p[1] > UINT32_MAX / s->sector_bytes)
+  343              REJECT_REQUEST(KUI_RETAIL_GD_REJECT_READ_COUNT);
+  344          bytes = p[1] * s->sector_bytes; destination = p[2];
+  345          /* A stream's destinations arrive with each transfer. */
+  346          if(stream) destination = 0;
+  347  #if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS
+  348          else if(!(cmd == KUI_GD_DMAREAD ? dma_guest(s, destination, bytes, 32, KUI_RETAIL_MAP_VALIDATE) :
+  349                    guest(s, destination, bytes, 2, KUI_RETAIL_MAP_VALIDATE)))
+  350              REJECT_REQUEST(KUI_RETAIL_GD_REJECT_DESTINATION);
+  351  #else
+  352          else if(!guest(s, destination, bytes, cmd == KUI_GD_DMAREAD ? 32 : 2,
+  353                         KUI_RETAIL_MAP_VALIDATE))
+  354              REJECT_REQUEST(KUI_RETAIL_GD_REJECT_DESTINATION);
+  355  #endif
+  356          for(uint32_t done = 0; done < p[1];) {
+  357              uint32_t n = p[1] - done;
+  358              if(n > KUI_RETAIL_GD_CHECK_SECTORS) n = KUI_RETAIL_GD_CHECK_SECTORS;
+  359              if(s->ops.check(s->ops.context, lba + done, n, s->sector_bytes))
+  360                  REJECT_REQUEST(KUI_RETAIL_GD_REJECT_IMAGE_RANGE);
+  361              done += n;
+  362          }
+
+## src/core/retail_gd.c:93-98  guest(): areas 0C, 8C and AC, taken as P1, inside the guest bounds
+   93      if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u) return NULL;
+   94  #endif
+   95      uint32_t p1 = (address & 0x00ffffffu) | 0x8c000000u;
+   96      if(!bytes || (p1 & (align - 1u)) || p1 < s->guest_begin ||
+   97         p1 >= s->guest_end || bytes > s->guest_end - p1) return NULL;
+   98      return s->ops.map(s->ops.context, p1, bytes, writing);
+
+## src/loader/retail_resident.c:1402-1403  the guest bounds
+ 1402      kui_retail_gd_init_prepared(&service, RETAIL_MANIFEST, &ops,
+ 1403          KUI_RETAIL_IP_ADDRESS, KUI_RETAIL_RAM_END);
+
+## include/kui/retail_loader_layout.h:27-27  lower bound
+   27  #define KUI_RETAIL_IP_ADDRESS 0x8c008000
+
+## include/kui/retail_loader_layout.h:188-188  upper bound
+  188  #define KUI_RETAIL_RAM_END 0x8d000000
+
+## src/loader/retail_resident.c:485-493  the image check a request runs (ops.check)
+  485  static int check_sectors(void *unused, uint32_t lba, uint32_t count, uint32_t bytes) {
+  486      (void)unused;
+  487      if(bytes != 2048 && bytes != 2352) return -1;
+  488  #if KUI_RETAIL_ZSO
+  489      return kui_retail_zso_image_check(RETAIL_MANIFEST,lba,count,sector_format(bytes))==KUI_GAME_OK?0:-1;
+  490  #else
+  491      return kui_retail_image_check_validated(RETAIL_MANIFEST, lba, count, sector_format(bytes)) == KUI_GAME_OK ? 0 : -1;
+  492  #endif
+  493  }
+
+## src/core/retail_image.c:104-117  range check: a sector before a track's start is a gap
+  104          return KUI_GAME_INVALID;
+  105      if(lba < m->slots[0].track.start_lba || lba >= KUI_GAME_LBA_LIMIT ||
+  106         count > KUI_GAME_LBA_LIMIT - lba ||
+  107         lba + count > m->slots[m->track_count - 1].track.end_lba) return KUI_GAME_RANGE;
+  108      uint32_t cursor = lba, end = lba + count;
+  109      for(uint32_t i = 0; i < m->track_count && cursor < end; ++i) {
+  110          const struct kui_retail_track *t = &m->slots[i].track;
+  111          if(t->end_lba <= cursor) continue;
+  112          if(t->start_lba > cursor) return KUI_GAME_GAP;
+  113          /* Data tracks always have extents; an unmapped audio track has none. */
+  114          /* Full map validation admits only audio 0, raw data 4 or cooked
+  115           * data 0x84. The data bit therefore identifies Mode 1 eligibility. */
+  116          if(!t->extent_count || (format == KUI_GAME_SECTOR_MODE1 && !(t->control & 4u)))
+  117              return KUI_GAME_AUDIO;
+
+## src/core/retail_image.c:198-214  map validation: every data track's file is covered exactly
+  198          if(kui_retail_track_control(t) == 4 && t->start_lba == m->session_lba &&
+  199             ((m->flags & KUI_RETAIL_IMAGE_CD) || m->session_lba >= 45000)) session_found = true;
+  200          if(kui_retail_track_first_extent(t) != next_extent || t->extent_count > used - next_extent ||
+  201             (!t->extent_count && kui_retail_track_control(t) == 4)) return KUI_GAME_RANGE;
+  202          if(!t->extent_count) continue; /* Audio listed without its file mapped. */
+  203          uint32_t bytes = kui_retail_track_file_offset(t)+(t->end_lba - t->start_lba) * kui_retail_track_sector_bytes(t);
+  204          uint32_t blocks = (bytes + 511u) / 512u, next_block = 0;
+  205          for(uint32_t j = 0; j < t->extent_count; ++j) {
+  206              const struct kui_retail_extent *e = &m->slots[next_extent + j].extent;
+  207              if(e->file_block != next_block || !e->blocks ||
+  208                 e->blocks > blocks - next_block ||
+  209                 e->card_lba < m->partition_start ||
+  210                 (uint64_t)e->card_lba + e->blocks > m->partition_end)
+  211                  return KUI_GAME_RANGE;
+  212              next_block += e->blocks;
+  213          }
+  214          if(next_block != blocks) return KUI_GAME_FILE_SIZE;
+
+## src/core/retail_cursor.c:6-33  locate: RANGE only where no extent covers the block
+    6  static enum kui_game_result locate(struct kui_retail_cursor *c) {
+    7      const struct kui_retail_manifest *m = c->manifest;
+    8      uint32_t sector = c->lba + c->done;
+    9      while(m->slots[c->track].track.end_lba <= sector) ++c->track;
+   10      const struct kui_retail_track *t = &m->slots[c->track].track;
+   11      uint32_t stride = kui_retail_track_sector_bytes(t);
+   12      /* RAW never exposes the 96 subchannel bytes of a 2448-byte track. */
+   13      uint32_t needed = c->raw ? KUI_GAME_RAW_BYTES :
+   14          kui_retail_track_header_bytes(t) + KUI_GAME_DATA_BYTES;
+   15      uint32_t first_byte=kui_retail_track_file_offset(t);
+   16      uint32_t file_block = (first_byte+(sector - t->start_lba) * stride + c->offset) / 512u;
+   17      uint32_t last = c->lba + c->count;
+   18      if(last > t->end_lba) last = t->end_lba;
+   19      uint32_t end_block = (first_byte+(last - 1u - t->start_lba) * stride + needed + 511u) / 512u;
+   20      uint32_t lo = kui_retail_track_first_extent(t), hi = lo + t->extent_count;
+   21      while(lo + 1u < hi) {
+   22          uint32_t mid = lo + (hi - lo) / 2u;
+   23          if(m->slots[mid].extent.file_block <= file_block) lo = mid;
+   24          else hi = mid;
+   25      }
+   26      const struct kui_retail_extent *e = &m->slots[lo].extent;
+   27      if(file_block < e->file_block || file_block - e->file_block >= e->blocks) return KUI_GAME_RANGE;
+   28      uint32_t stop = e->file_block + e->blocks;
+   29      if(stop > end_block) stop = end_block;
+   30      c->block = e->card_lba + (file_block - e->file_block);
+   31      c->run = stop - file_block;
+   32      return KUI_GAME_OK;
+   33  }
+
+## src/core/retail_cursor.c:34-54  the header check: sync, mode byte, Mode 2 subheader
+   34  static bool header_byte(struct kui_retail_cursor *c,const struct kui_retail_track *t,uint32_t at,uint8_t value) {
+   35      uint32_t sub=0;
+   36      if(!(t->control & KUI_RETAIL_TRACK_2336)) {
+   37          if((at==0 || at==11) && value) return false;
+   38          if(at>0 && at<11 && value!=255) return false;
+   39          if(at==15 && value!=((t->control & KUI_RETAIL_TRACK_MODE2)?2:1)) return false;
+   40          if(at<16 || !(t->control & KUI_RETAIL_TRACK_MODE2)) return true;
+   41          sub=16;
+   42      }
+   43      at-=sub;
+   44      if(at<4) {
+   45          if(at==2 && (value&0x20u)) return false;
+   46          /* Four shifts replace any old sector's word with this subheader,
+   47           * even when its halves are split between separate block feeds. */
+   48          c->subheader=(c->subheader>>8)|((uint32_t)value<<24);
+   49          return true;
+   50      }
+   51      if(value!=(uint8_t)c->subheader) return false;
+   52      c->subheader>>=8;
+   53      return true;
+   54  }
+
+## src/core/retail_cursor.c:62-80  feed: a header that fails is MODE
+   62  enum kui_game_result kui_retail_cursor_feed(struct kui_retail_cursor *c, const uint8_t block[512]) {
+   63      const struct kui_retail_track *t = &c->manifest->slots[c->track].track;
+   64      uint32_t stride = kui_retail_track_sector_bytes(t);
+   65      uint32_t header_bytes = kui_retail_track_header_bytes(t);
+   66      /* Cache these for this feed: the immutable track changes only after
+   67       * the loop breaks at its boundary. RAW preflight excludes cooked data. */
+   68      uint32_t needed = c->raw ? KUI_GAME_RAW_BYTES : header_bytes + KUI_GAME_DATA_BYTES;
+   69      uint32_t base = kui_retail_track_file_offset(t)+(c->lba + c->done - t->start_lba) * stride;
+   70      uint32_t start = (base + c->offset) & ~511u, end = start + 512u;
+   71      for(;;) {
+   72          uint32_t position = base + c->offset;
+   73          if(position >= end) break;
+   74          const uint8_t *in = block + (position - start);
+   75          if(!c->raw && c->offset<header_bytes) {
+   76              uint32_t take=header_bytes-c->offset;
+   77              if(take>end-position) take=end-position;
+   78              for(uint32_t i=0;i<take;i++) if(!header_byte(c,t,c->offset+i,in[i])) return KUI_GAME_MODE;
+   79              c->offset+=take;
+   80              continue;
+
+## src/loader/retail_async.c:96-115  constants: the SCI level field in IPRB, the token wait, RETRIES, PIO from the third try
+   96  #define IPRB UINT32_C(0xffd00008)
+   97  /* IPRB bits 7..4 only. Level one normally; the separate timeline experiment
+   98   * uses fixed level seven without changing the game's SR or other levels. */
+   99  #define SCI_FIELD 0x00f0u
+  100  #define SCI_LEVEL KUI_RETAIL_SCI_PRIORITY_FIELD
+  101  /* A fresh CMD18's token can take the card's whole access time. */
+  102  #define TOKEN_LIMIT 65536u
+  103  #if KUI_RETAIL_NATIVE_HYBRID && defined(KUI_RETAIL_CE)
+  104  #error Native DMA batch ceiling must not change the CE reader
+  105  #endif
+  106  /* Consecutive failures at one block before the read is reported failed;
+  107   * from the POLLED-th on, the block is read by programmed transfers, which
+  108   * cannot overrun however long the game holds the bus. */
+  109  #define RETRIES 8u
+  110  #define POLLED 2u
+  111  /* Blocks each EXEC or CHECK makes sure of since the previous one: X about
+  112   * twice the ordinary reader's two-sector step (the pinned build's), Y a
+  113   * quarter more. */
+  114  #define TARGET_X 20u
+  115  #define TARGET_Y 25u
+
+## src/loader/retail_async.c:314-328  hook(): the stream's SCI level is written into IPRB
+  314  static void hook(void) {
+  315      uint16_t b=rd16(IPRB);uint32_t level=sdk_sci_level();
+  316      if(!e.hooked) {e.release.sci=b&SCI_FIELD;e.hooked=1u;}
+  317      else if((b&SCI_FIELD)!=e.release.armed) {
+  318          e.release.sci=b&SCI_FIELD;
+  319  #if !KUI_NATIVE_GD_MMU_BUFFERS && !KUI_TOY_SUITE_MOVIE_POLL
+  320          ++e.stats.execs;
+  321  #endif
+  322      }
+  323      /* The raw return trampoline is absent. Reuse its armed word for the
+  324       * exact selected reader field, so losing readiness cannot mistake our
+  325       * previous SCI1 for a new game-owned level. */
+  326      e.release.armed=level;
+  327      if((b&SCI_FIELD)!=level)wr16(IPRB,(uint16_t)((b&~SCI_FIELD)|level));
+  328  }
+
+## src/loader/retail_async.c:397-414  open_bus: once, then kept
+  397  /* The bus is claimed at the first read and kept: the card waits mid-stream
+  398   * between requests, deselected. */
+  399  static bool open_bus(void) {
+  400  #if KUI_NATIVE_STANDALONE_FOREGROUND
+  401      /* Acquisition resets the bus fault flag. A failed foreground teardown
+  402       * must instead stay quarantined until this resident is initialized. */
+  403      if(R.shared.port.fault)return false;
+  404  #endif
+  405  #if KUI_VMU_NATIVE_BACKGROUND
+  406      if(native_loan_blocked()) return false;
+  407  #endif
+  408  #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
+  409      if(e.vmu_loan_state!=KUI_ARMADA_CE_VMU_LOAN_IDLE) return false;
+  410  #endif
+  411      e.opened = kui_sci_sd_acquire() == KUI_LOADER_SD_OK &&
+  412          kui_sci_stream_open(&R.shared.card.device.sd, R.area0, R.area1, false) == KUI_SCI_STREAM_OK;
+  413      return e.opened;
+  414  }
+
+## src/loader/retail_async.c:441-458  failure(): RESET ends the read at once; else the ninth failure
+  441  #endif
+  442  /* CRC errors, overruns, token waits and a busy channel are retried at the
+  443   * same block. A latched bus fault or an SCI that did not come back (RESET)
+  444   * ends the read, as it does for the ordinary reader. */
+  445  static void failure(enum kui_sci_stream_result result) {
+  446  #ifdef KUI_RETAIL_CE
+  447      /* An unrecovered overrun already failed this DMA block. Avoid
+  448       * repeating that attempt before the existing polled
+  449       * fallback. Repaired overruns return PENDING and do not reach here. */
+  450      if(result == KUI_SCI_STREAM_OVERRUN
+  451  #if KUI_CE_SCI_SLOW_AFTER_OVERRUN
+  452         /* A fast overrun is refetched by DMA at the slower clock first. */
+  453         && !kui_sci_stream_slow_pending()
+  454  #endif
+  455        ) e.early_polled = 1;
+  456  #endif
+  457      if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
+  458  }
+
+## src/loader/retail_async.c:567-568  outside Windows CE: PIO once a block has failed POLLED times
+  567  #else
+  568  #define retry_polled() (e.retries >= POLLED)
+
+## src/loader/sci_stream.h:77-85  stream results: deliver counts a failure for those above BUSY
+   77  enum kui_sci_stream_result {
+   78      KUI_SCI_STREAM_OK, KUI_SCI_STREAM_PENDING,
+   79      KUI_SCI_STREAM_BUSY,     /* channel 1 or the SCI was taken over: not ours */
+   80      KUI_SCI_STREAM_COMMAND,  /* CMD18/CMD12 rejected or unanswered */
+   81      KUI_SCI_STREAM_TOKEN,    /* no data token (wrong byte or wait limit) */
+   82      KUI_SCI_STREAM_CRC,      /* a received block failed its CRC16 */
+   83      KUI_SCI_STREAM_OVERRUN,  /* reception stopped before the block's end */
+   84      KUI_SCI_STREAM_RESET     /* SCI or bus did not return to a known state */
+   85  };
+
+## src/loader/retail_async.c:752-756  deliver: a PIO block ends the visit before it is taken
+  752  #ifndef KUI_RETAIL_CE
+  753          /* PIO fallback must not drain a whole request with interrupts
+  754           * masked. Its ready block stays buffered for the next GD entry;
+  755           * DMA-only work keeps the existing target and receive-ahead path. */
+  756          if(R.shared.stream.stats.polled!=polled_entry) return;
+
+## src/loader/retail_async.c:780-794  deliver: a transfer in flight ends a visit that waits for none; a failed poll counts a failure
+  780          enum kui_sci_stream_result r = KUI_SCI_STREAM_OK;
+  781          if(kui_sci_stream_busy()) {
+  782              r = kui_sci_stream_poll(e.in_irq != 0);
+  783              if(r == KUI_SCI_STREAM_PENDING) {
+  784                  if(!e.active || e.failed || delivered >= wait) return;
+  785  #ifdef KUI_RETAIL_CE
+  786                  /* read_part waits for its requested bytes, never for a
+  787                   * speculative refill after its destination is full. */
+  788                  if(e.piece_set && e.piece_filled == e.piece_bytes) return;
+  789  #endif
+  790                  r = kui_sci_stream_wait();
+  791              }
+  792          }
+  793          if(!e.active || e.failed) return;
+  794          if(r != KUI_SCI_STREAM_OK) {failure(r); continue;}
+
+## src/loader/retail_async.c:832-840  deliver: take a block, then feed it; a block that fails the cursor ends the read
+  832          const uint8_t *block = kui_sci_stream_take(lba, &r);
+  833  #endif
+  834          if(block) {
+  835              e.retries = 0;
+  836  #ifdef KUI_RETAIL_CE
+  837              e.early_polled = 0;
+  838  #endif
+  839              if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
+  840              ++delivered;
+
+## src/loader/retail_async.c:864-881  deliver: a CRC error is retried; a start that fails counts a failure and the visit tries again
+  864          if(r == KUI_SCI_STREAM_CRC) {
+  865              failure(r);
+  866  #ifdef KUI_RETAIL_CE
+  867              if(e.failed) return;
+  868  #else
+  869              /* Prefetch may already have spent this visit's PIO allowance.
+  870               * Check it at the loop head before attempting the reread. */
+  871              continue;
+  872  #endif
+  873          }
+  874          /* BUSY: the next block, started early, still arrives; this one is
+  875           * fetched again after it (not a failure of its own). */
+  876          r = kui_sci_stream_fetch(lba, TOKEN_LIMIT, retry_polled());
+  877  #if KUI_TOY_SUITE_ASYNC_DEMAND
+  878          if(bounded && r==KUI_SCI_STREAM_PENDING) return;
+  879  #endif
+  880          if(r > KUI_SCI_STREAM_BUSY) failure(r);
+  881      }
+
+## src/loader/sci_stream.c:1183-1189  take, after the two ready areas: the last block taken is kept; otherwise PENDING
+ 1183      if(s.kept && s.kept_lba == lba) {
+ 1184          STREAM_OBSERVE(++s.stats.kept);
+ 1185          *result = KUI_SCI_STREAM_OK;
+ 1186          return s.area[s.kept - 1u];
+ 1187      }
+ 1188      *result = KUI_SCI_STREAM_PENDING;
+ 1189      return NULL;
+
+## src/loader/retail_async.c:1016-1025  start(): a new read clears the old failure
+ 1016  static void start(void) {
+ 1017      struct kui_retail_gd *s = &R.shared.service;
+ 1018      e.token = s->token;
+ 1019  #if KUI_NATIVE_SESSION_CONTROLS
+ 1020      e.disc_generation=s->disc_generation;
+ 1021  #endif
+ 1022  #if KUI_NATIVE_REQUEST_TIMING && !KUI_NATIVE_STANDALONE_READER
+ 1023      e.stats.hooks=rd32(UINT32_C(0xffd8000c));
+ 1024  #endif
+ 1025      e.failed = 0; e.retries = 0; e.active = 0;
+
+## src/loader/retail_async.c:1066-1080  start(): bus open and cursor begin
+ 1066  #endif
+ 1067          e.destination = (s->destination & 0x00ffffffu) | 0x8c000000u;
+ 1068  #endif
+ 1069      if(
+ 1070  #if KUI_NATIVE_STANDALONE_FOREGROUND
+ 1071         R.shared.port.fault ||
+ 1072  #endif
+ 1073         (!e.opened && !open_bus()) ||
+ 1074         kui_retail_cursor_begin(&e.cursor, e.manifest, lba, count,
+ 1075             s->sector_bytes == KUI_GAME_RAW_BYTES ? KUI_GAME_SECTOR_RAW : KUI_GAME_SECTOR_MODE1,
+ 1076             write_out, context) != KUI_GAME_OK) {
+ 1077          e.failed = KUI_GD_ERROR_IO;
+ 1078          return;
+ 1079      }
+ 1080      e.active = 1;
+
+## src/loader/retail_async.c:1402-1403  before-work: while a read is active, every GD call sets the SCI level again
+ 1402      if(e.active) {
+ 1403          hook();
+
+## src/loader/retail_async.c:1426-1433  before-work of every call: deliver, then report
+ 1426          }
+ 1427      }
+ 1428      deliver(wait);
+ 1429  #if KUI_TOY_SUITE_ASYNC_DEMAND
+ 1430      R.shared.stream.toy_suite_kick=0u;
+ 1431  #endif
+ 1432      report();
+ 1433  }
+
+## src/loader/retail_async.c:1600-1622  after-work of an accepted read request
+ 1600  #endif
+ 1601         ) {
+ 1602  #if KUI_TOY_SUITE_ASYNC_DEMAND
+ 1603          R.shared.stream.toy_suite_active=0u;
+ 1604          /* Katana submits REQUEST and its first EXEC with IMASK15, then
+ 1605           * restores the caller's mask. Bound that kick as well as REQUEST.
+ 1606           * Any subsequent masked poll retains synchronous progress. */
+ 1607          R.shared.stream.toy_suite_kick=1u;
+ 1608  #endif
+ 1609          start();
+ 1610          if(e.active) {hook(); deliver(0);}
+ 1611  #if KUI_NATIVE_GD_DMA_STREAM
+ 1612          /* This foreground bridge has no CE SCI ISR. Finish exactly this
+ 1613           * physical piece before publishing its DMA-end event; otherwise
+ 1614           * CE's DMA thread would sleep with no receiver to wake it. Existing
+ 1615           * SCI token/CRC/retry limits still govern each delivery visit. */
+ 1616          if(NATIVE_BYTE_STREAM(s->command)) {
+ 1617              while(e.active && !e.failed) deliver(UINT32_MAX);
+ 1618              if(e.failed) e.active=0u;
+ 1619          }
+ 1620  #endif
+ 1621          report();
+ 1622  #ifdef KUI_RETAIL_CE
+
+## src/loader/retail_async.c:1690-1708  the interrupt path: no report() in this build
+ 1690  #endif
+ 1691  #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
+ 1692      if(!e.in_irq) e.in_irq = 1;
+ 1693  #else
+ 1694      e.in_irq = 1;
+ 1695  #endif
+ 1696      deliver(0);
+ 1697      e.in_irq = 0;
+ 1698  #if KUI_TOY_SUITE_ASYNC_DEMAND
+ 1699      if((!e.active || e.failed) && R.shared.stream.toy_suite_active) report();
+ 1700  #endif
+ 1701  #ifdef KUI_RETAIL_CE
+ 1702      report();
+ 1703      /* The stream stopped short of the read (a block for a virtual piece, or
+ 1704       * one to resume later): CE's driver calls for the rest. */
+ 1705      if((e.active || e.spill_bytes) && !kui_sci_stream_busy()) wake();
+ 1706  #endif
+ 1707      if(!kui_sci_stream_busy()) unhook();
+ 1708      return 0;
+
+## src/loader/sci_stream.c:282-283  healthy; channel 1 idle needs DMAOR & 7 == 1
+  282  static bool healthy(void) { return kui_sci_sd_healthy(); }
+  283  static bool channel_idle(void) { return !(rd32(CHCR) & 7u) && (rd32(DMAOR) & 7u) == 1u; }
+
+## src/loader/sci_stream.c:514-557  stream RESET conditions after a reception
+  514  }
+  515  static enum kui_sci_stream_result module_reset(void) {
+  516      uint8_t before = rd8(STBCR);
+  517      if((before & 1u) || rd8(SCR) || (rd8(SSR) & (RDRF | FLAGS)) ||
+  518         (rd8(SPTR) & 0x8au) != 0x82u || !(rd16(PDTR) & 0x80u)) return KUI_SCI_STREAM_RESET;
+  519      wr8(STBCR, before | 1u);
+  520      bool stopped = false, resumed = false;
+  521      for(unsigned n = 0; n < 8u && !stopped; ++n) stopped = rd8(STBCR) & 1u;
+  522      settle(64);
+  523      wr8(STBCR, rd8(STBCR) & ~1u);
+  524      for(unsigned n = 0; n < 8u && !resumed; ++n) resumed = !(rd8(STBCR) & 1u);
+  525      if(!resumed || !stopped) return KUI_SCI_STREAM_RESET;
+  526      settle(64);
+  527      if(rd8(SCR) || rd8(SMR) || rd8(BRR) != 0xffu || rd8(SCMR) ||
+  528         (rd8(SSR) & 0xfcu) != 0x84u || (rd8(SPTR) & 0x8au) != 0x82u) {
+  529          wr8(SCR, 0);
+  530          return KUI_SCI_STREAM_RESET;
+  531      }
+  532      return KUI_SCI_STREAM_OK;
+  533  }
+  534  /* After reception: deselect, reset the module after an overrun, and restore
+  535   * the synchronous fast settings the bus uses for command bytes. */
+  536  static enum kui_sci_stream_result handoff(bool overrun) {
+  537      select(false);
+  538      if(!healthy() || !(rd16(PDTR) & 0x80u)) return KUI_SCI_STREAM_RESET;
+  539      if(overrun) {
+  540          enum kui_sci_stream_result result = module_reset();
+  541          if(result != KUI_SCI_STREAM_OK) return result;
+  542      }
+  543      wr8(SCR, 0); wr8(SCMR, 0); wr8(SMR, 0x80u); wr8(BRR, 0);
+  544      settle(64); /* more than one bit time at 12.5 MHz */
+  545      wr8(SPTR, s.sptr); wr8(SCR, 0x30u);
+  546      uint8_t status = rd8(SSR);
+  547      if(rd8(SCR) != 0x30u || rd8(SMR) != 0x80u || rd8(BRR) != 0 ||
+  548         (status & (RDRF | FLAGS)) || (status & 0x84u) != 0x84u) return KUI_SCI_STREAM_RESET;
+  549      return KUI_SCI_STREAM_OK;
+  550  }
+  551  /* Receive the area's bytes from offset on by DMA: RIE+RE clock the card
+  552   * without a transmitter, the channel takes each byte, and the receiver keeps
+  553   * the one after the last in RDR and stops on the next one's overrun. */
+  554  static enum kui_sci_stream_result start_dma(uint32_t area, uint32_t offset) {
+  555      /* TxD latched high as GPIO before the transmitter is turned off. */
+  556      wr8(SPTR, 0x83u);
+  557      if((rd8(SPTR) & 0x8au) != 0x82u) return KUI_SCI_STREAM_RESET;
+
+## src/loader/sci_sd_bus.c:245-257  a flag wait that sees an SCI error or times out latches the bus fault
+  245          if(status & ERRORS) break;
+  246          if((status & flag) == flag) return true;
+  247      }
+  248  #ifndef KUI_RETAIL_TRANSPORT
+  249      record_wait_fault(flag, last_status, samples);
+  250  #endif
+  251  #if KUI_RETAIL_SCI_DIAGNOSTIC
+  252      diagnostic_fault(KUI_SCI_PHASE_FLAG,(last_status&ERRORS)?KUI_SCI_REASON_SCI:KUI_SCI_REASON_TIMEOUT,
+  253                       flag,last_status,samples);
+  254  #endif
+  255      port.fault = true;
+  256      wr8(SCR, 0);
+  257      return false;
+
+## src/loader/sci_sd_bus.c:701-701  the bus is healthy only while acquired and not faulted
+  701  bool kui_sci_sd_healthy(void) { return port.acquired && !port.fault; }
+
+## include/kui/retail_gd.h:135-142  rejection details: only in the standard native reader
+  135  /* The extra low-memory fields are confined to the standard native reader.
+  136   * CE and background reader layouts retain their existing ABI and footprint. */
+  137  #ifndef KUI_RETAIL_GD_REJECTION_DETAILS
+  138  #if !defined(KUI_RETAIL_CE) && !defined(KUI_RETAIL_GD_ASYNC) && !KUI_RETAIL_OBSERVE
+  139  #define KUI_RETAIL_GD_REJECTION_DETAILS 1
+  140  #else
+  141  #define KUI_RETAIL_GD_REJECTION_DETAILS 0
+  142  #endif
+
+## include/kui/retail_gd.h:182-192  service.diag: the rows the page shows
+  182  struct kui_retail_gd_diagnostics {
+  183  #if !KUI_NATIVE_GD_MMU_BUFFERS
+  184      uint32_t calls, requests, exec_calls, read_steps, sectors_read, rejected;
+  185      uint32_t last_function, last_command, last_lba, last_count, last_destination;
+  186  #endif
+  187      uint32_t last_error;
+  188      int32_t last_result;
+  189  #if KUI_RETAIL_GD_REJECTION_DETAILS
+  190      uint32_t reject_reason, read_flags;
+  191  #endif
+  192  };
+
+## src/core/retail_gd.c:547-568  execute(): with the background stream EXEC returns; without it (the standard reader) EXEC reads from the card
+  547      s->executing = 1;
+  548      if(s->command == KUI_GD_PIOREAD || s->command == KUI_GD_DMAREAD) {
+  549  #ifdef KUI_RETAIL_GD_ASYNC
+  550          /* The adapter's reader delivers in the background and reports
+  551           * through kui_retail_gd_progress. */
+  552          s->executing = 0;
+  553          return 0;
+  554  #endif
+  555          uint32_t done = s->completed_bytes / s->sector_bytes;
+  556          uint32_t n = step_count(s, s->count - done), bytes = n * s->sector_bytes;
+  557  #if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS
+  558          uint32_t at = s->destination + s->completed_bytes;
+  559          uint8_t *out = s->command == KUI_GD_DMAREAD ? dma_guest(s, at, bytes, 2, 1) :
+  560              guest(s, at, bytes, 2, 1);
+  561  #else
+  562          uint8_t *out = guest(s, s->destination + s->completed_bytes, bytes, 2, 1);
+  563  #endif
+  564          if(!out) s->error = KUI_GD_ERROR_MEMORY;
+  565          else {
+  566              DIAG_OBSERVE(++s->diag.read_steps);
+  567              if(s->ops.read(s->ops.context, s->lba + done, n, s->sector_bytes, out))
+  568                  s->error = KUI_GD_ERROR_IO;
+
+## src/loader/retail_resident.c:766-779  the stream totals rows (KUI_NATIVE_STREAM_REPORT), for fix direction A
+  766  #if KUI_VMU_NATIVE_BACKGROUND || KUI_NATIVE_STANDALONE_READER
+  767  #if KUI_NATIVE_STREAM_REPORT
+  768  __asm__(".global __kui_native_stream_report_resident\n"
+  769          ".set __kui_native_stream_report_resident,1\n");
+  770  _Static_assert(sizeof(struct kui_sci_stream_stats)==11u*sizeof(uint32_t) &&
+  771      offsetof(struct kui_sci_stream_stats,overruns)==4u*sizeof(uint32_t) &&
+  772      offsetof(struct kui_sci_stream_stats,repaired)==8u*sizeof(uint32_t),
+  773      "Terminal stream rows require the original eleven native counters");
+  774  static void __attribute__((noinline)) native_stream_report(void) {
+  775      const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
+  776      retail_display_values("SD DMA PIO CMD KEEP",st,4u);
+  777      retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
+  778      retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);
+  779  }
+
+## Makefile.native-standalone-stream-report:1-6  the stream report recipe: the general recipe plus the totals rows
+    1  # SPDX-License-Identifier: GPL-3.0-only
+    2  # Ordinary structural New reader, with its existing SCI totals shown only
+    3  # on terminal return. No RAM marking, timing sampling or scheduling change.
+    4  BUILD ?= build/native-standalone-stream-report
+    5  include Makefile.native-standalone-general
+    6  FLAGS += -DKUI_NATIVE_STREAM_REPORT=1
+
+## 5032d31d211d56389ed2c845f7a8663cf79aae63 src/core/retail_gd.c:375-381  Main 5032d31d211d (the installed physical collection's build): the same image check refuses the request
+  375  #endif
+  376          for(uint32_t done = 0; done < p[1];) {
+  377              uint32_t n = p[1] - done;
+  378              if(n > KUI_RETAIL_GD_CHECK_SECTORS) n = KUI_RETAIL_GD_CHECK_SECTORS;
+  379              if(s->ops.check(s->ops.context, lba + done, n, s->sector_bytes))
+  380                  REJECT_REQUEST(KUI_RETAIL_GD_REJECT_IMAGE_RANGE);
+  381              done += n;
+
+## 5032d31d211d56389ed2c845f7a8663cf79aae63 src/core/retail_image.c:110-113  Main 5032d31d211d: the same gap rule
+  110          const struct kui_retail_track *t = &m->slots[i].track;
+  111          if(t->end_lba <= cursor) continue;
+  112          if(t->start_lba > cursor) return KUI_GAME_GAP;
+  113          /* Data tracks always have extents; an unmapped audio track has none. */
+
+## e79da8cee44d95cda518721df7a97a83965ee2c3 src/core/retail_gd.c:356-361  the public commit recorded as equivalent to f8807cb's source (the standard native reader F8807CB16561): the same image check
+  356          for(uint32_t done = 0; done < p[1];) {
+  357              uint32_t n = p[1] - done;
+  358              if(n > KUI_RETAIL_GD_CHECK_SECTORS) n = KUI_RETAIL_GD_CHECK_SECTORS;
+  359              if(s->ops.check(s->ops.context, lba + done, n, s->sector_bytes))
+  360                  REJECT_REQUEST(KUI_RETAIL_GD_REJECT_IMAGE_RANGE);
+  361              done += n;
+
+## e79da8cee44d95cda518721df7a97a83965ee2c3 src/core/retail_image.c:107-109  the same commit: the same gap rule
+  107          const struct kui_retail_track *t = &m->slots[i].track;
+  108          if(t->end_lba <= cursor) continue;
+  109          if(t->start_lba > cursor) return KUI_GAME_GAP;
