@@ -262,7 +262,16 @@ static struct {
      * A run that sets this takes the careful side: turning the transmitter
      * on forgets that TDRE and TEND were read. */
     bool strict_witness;
+    /* SCSCMR1.SDIR (bit 3): the receiver asked for bytes most significant
+     * bit first, as the card sends them. The owner's console honours the
+     * request in clocked synchronous mode (docs/toy-wire-stream-test-74.md,
+     * finding 3); sdir_ignored models a console that does not. sdir_bytes
+     * counts the bytes received with the request standing, sdir_asks the
+     * times it was made. */
+    bool sdir_ignored;
+    unsigned sdir_bytes, sdir_asks, order_wait;
 } m;
+static bool as_sent(void) { return (m.scmr & 8u) && !m.sdir_ignored; }
 static bool cs_high(void) { return (m.pctra & 0xc000u) != 0x4000u || m.latch; }
 static uint8_t *memory(uint32_t address) {
     for(unsigned i = 0; i < 2; ++i) {
@@ -287,7 +296,8 @@ static void receive(void) {
     if(m.foreign_during_rx) {m.sar = 0x0c300000u; m.foreign_during_rx = false;}
     for(;;) {
         const uint8_t sent = card_clock(0xff);
-        const uint8_t byte = rev8(sent);
+        const uint8_t byte = as_sent() ? sent : rev8(sent);
+        if(m.scmr & 8u) ++m.sdir_bytes;
         wire_receive();
         bool held = m.loss_armed && 513u - m.tcr == m.loss_at;
         if(channel_on() && !held) {
@@ -327,15 +337,19 @@ static void channel_take(void) {
 /* A programmed byte reaches its last bit. */
 static void complete(void) {
     m.shifting = false;
+    /* With the request standing only 0xff may be sent: it is the same byte
+     * in either order, whatever the console does with the request. */
+    assert(!(m.scmr & 8u) || m.tsr == 0xffu);
     const uint8_t mosi = rev8(m.tsr);
     wire_byte(mosi);
+    if((m.scmr & 8u) && (m.scr & 0x10u)) ++m.sdir_bytes;
     const uint8_t miso = cs_high() ? 0xffu : card_clock(mosi);
     ++m.programmed;
     if(m.error_at && m.programmed == m.error_at) {m.error_at = 0; raise(F_FER);}
     if(m.scr & 0x10u) {
         if(m.ssr & F_RDRF) raise(F_ORER);
         else {
-            m.rdr = rev8(miso); raise(F_RDRF);
+            m.rdr = as_sent() ? miso : rev8(miso); raise(F_RDRF);
             if(m.scr == 0x70u && channel_on()) {
                 m.taking = true;
                 m.take_left = m.arb_delay;
@@ -418,6 +432,11 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
         assert(m.lax_standby); /* nor written */
         if(address != M_SPTR) return; /* the pin register is not the module's */
     }
+    /* A changed bit order is followed by at least one bit interval before
+     * the port is started (the manual's order for a change of format): a
+     * settle, or five register writes as in Toy Commander Test 74. */
+    if(address == M_SCR && (value & 0x30u) && !(m.scr & 0x30u)) assert(!m.order_wait);
+    if(m.order_wait && address != M_SCMR) --m.order_wait;
     switch(address) {
     case M_SMR: assert(width == 1); m.smr = (uint8_t)value; break;
     case M_BRR: assert(width == 1); if(!m.stuck_brr) m.brr = (uint8_t)value; break;
@@ -463,7 +482,14 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
         }
         break;
     }
-    case M_SCMR: assert(width == 1); m.scmr = (uint8_t)value; break;
+    case M_SCMR:
+        assert(width == 1);
+        /* The bit order is changed only with the port stopped. */
+        assert(!((m.scmr ^ value) & 8u) || !m.scr);
+        if((value & 8u) && !(m.scmr & 8u)) ++m.sdir_asks;
+        if((m.scmr ^ value) & 8u) m.order_wait = 5;
+        m.scmr = (uint8_t)value;
+        break;
     case M_SPTR: assert(width == 1); m.sptr_touched = true; if(!m.sptr_stuck) m.sptr = (uint8_t)value; break;
     case M_STBCR:
         assert(width == 1);
@@ -552,7 +578,7 @@ void kui_sci_sd_test_cache_purge(void *buffer, size_t count);
 
 uint32_t sci3_host_read(uint32_t address, unsigned width) { return model_read(address, width); }
 void sci3_host_write(uint32_t address, uint32_t value, unsigned width) { model_write(address, value, width); }
-void sci3_host_settle(unsigned count) { (void)count; ++m.settles; }
+void sci3_host_settle(unsigned count) { (void)count; ++m.settles; m.order_wait = 0; }
 void sci3_host_fence(void) { model_fence(); }
 uint32_t sci3_host_physical(const void *buffer) { return model_physical(buffer); }
 uint32_t sci3_host_address(const void *buffer) { return model_address(buffer); }
@@ -563,7 +589,7 @@ void sci3_host_purge(const void *buffer, unsigned bytes) {
 }
 uint32_t kui_sci_stream_test_read(uint32_t address, unsigned width) { return model_read(address, width); }
 void kui_sci_stream_test_write(uint32_t address, uint32_t value, unsigned width) { model_write(address, value, width); }
-void kui_sci_stream_test_settle(unsigned count) { (void)count; ++m.settles; }
+void kui_sci_stream_test_settle(unsigned count) { (void)count; ++m.settles; m.order_wait = 0; }
 uint32_t kui_sci_stream_test_physical(const void *area) {
     uint32_t address = model_physical(area);
     assert(address);
@@ -576,7 +602,7 @@ void kui_sci_stream_test_purge(const void *area, unsigned bytes) {
 void kui_sci_stream_test_fence(void) { model_fence(); }
 uint32_t kui_sci_sd_test_read(uint32_t address, unsigned width) { return model_read(address, width); }
 void kui_sci_sd_test_write(uint32_t address, uint32_t value, unsigned width) { model_write(address, value, width); }
-void kui_sci_sd_test_delay(uint32_t count) { (void)count; ++m.settles; }
+void kui_sci_sd_test_delay(uint32_t count) { (void)count; ++m.settles; m.order_wait = 0; }
 /* Both drivers' captures mask interrupts through these: the value handed
  * back must be the one given out, and the mask is never left set. */
 static uint32_t model_mask(void) { ++m.masks; return 0x600000f0u + m.masked++; }

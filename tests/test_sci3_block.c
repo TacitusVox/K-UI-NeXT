@@ -27,12 +27,22 @@ static bool quiet;
 /* The delivered bus keeps its port to itself: its fault latch is read through
  * the calls a reader has. */
 static void drv_clear(void) {}
+#define ANSWERED() ((void)0)
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
 static bool drv_fault(void) { return kui_sci_sd_faulted(); }
 #endif
 #else
 void sci3_host_clear(void);
 bool sci3_host_fault(void);
+#if KUI_SCI4
+/* SCI4 keeps the console's answer to its bit-order question in the port
+ * state's unused flag. A scenario that begins with the port lent says here
+ * what the reader's own reads would have learnt before any save. */
+extern struct kui_sci_sd_port sci3_host_port;
+#define ANSWERED() (sci3_host_port.slow = true)
+#else
+#define ANSWERED() ((void)0)
+#endif
 static void drv_clear(void) { sci3_host_clear(); }
 static bool drv_fault(void) { return sci3_host_fault(); }
 #endif
@@ -447,6 +457,7 @@ static void refused(void) {
 static void loan(void) {
     fresh();
     title("the port lent to the save worker");
+    ANSWERED();
     (void)claim();
     const struct kui_loader_sd_bus *bus = &sd.bus;
     say("  [by design] table: begin=%d end=%d", bus->begin != NULL, bus->end != NULL);
@@ -725,6 +736,7 @@ static void lent_fault(void) {
     quiet = true;
     for(unsigned at = 0; at < 512u; at += 73u) {
         fresh();
+        ANSWERED();
         CHECK(claim() == KUI_LOADER_SD_OK, "claim");
         const struct kui_loader_sd_bus *bus = &sd.bus;
         bus->select(bus->ctx, true);
@@ -743,6 +755,89 @@ static void lent_fault(void) {
     }
     quiet = false;
     pass("a capture that fails while the port is lent returns with the fault latched and clocks nothing more");
+}
+#endif
+#if KUI_SCI4
+/* SCI4 asks the console whether its receiver delivers bytes as sent, with a
+ * data token, and uses the channel only after a yes. */
+static void bit_order(void) {
+    quiet = true;
+    /* A console that says yes (the owner's): asked with the first token,
+     * then for each capture and nowhere else. */
+    fresh();
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    for(unsigned i = 0; i < 3u; ++i)
+        CHECK(read(100 + i, 3 - i, blocks[i]) == KUI_LOADER_SD_OK, "yes: block %u", i);
+    CHECK(m.paced_starts == 3u && m.sdir_asks == 4u && m.sdir_bytes == 41u + 3u * 512u && !m.scmr,
+        "yes: %u captures, %u requests, %u bytes under them", m.paced_starts, m.sdir_asks, m.sdir_bytes);
+    kui_sci_sd_release();
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    CHECK(read(200, 1, blocks[0]) == KUI_LOADER_SD_OK && m.paced_starts == 4u && m.sdir_asks == 5u,
+        "yes: the answer is kept across claims (%u requests)", m.sdir_asks);
+    kui_sci_sd_release();
+    CHECK(!m.scmr, "yes: the register at release");
+    /* A console that ignores the request: every token is asked, every block
+     * comes by programmed bytes, and the data is right. */
+    fresh();
+    m.sdir_ignored = true;
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    for(unsigned i = 0; i < 3u; ++i)
+        CHECK(read(100 + i, 3 - i, blocks[i]) == KUI_LOADER_SD_OK, "ignored: block %u", i);
+    CHECK(m.paced_starts == 0 && m.sdir_asks == 3u && !m.scmr, "ignored: %u captures, %u requests",
+        m.paced_starts, m.sdir_asks);
+    kui_sci_sd_release();
+#if !KUI_SCI3_RETRY /* with retry the same blocks are read again at once (retries()) */
+    /* A wrong token under the question is a wrong token; the next is asked. */
+    fresh();
+    card.bad_token_lba = 100; card.bad_token_count = 1;
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    enum kui_loader_sd_result r = read(100, 1, blocks[0]);
+    CHECK(r == KUI_LOADER_SD_TOKEN && !m.scmr && m.paced_starts == 0, "wrong token: %s", sn(r));
+    CHECK(read(100, 1, blocks[0]) == KUI_LOADER_SD_OK && m.paced_starts == 1u && m.sdir_asks == 3u,
+        "wrong token: the next block (%u requests)", m.sdir_asks);
+    kui_sci_sd_release();
+    /* A failed check withdraws the answer: the next token is asked again. */
+    fresh();
+    card.corrupt_lba = 100; card.corrupt_count = 1;
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    r = read(100, 1, blocks[0]);
+    CHECK(r == KUI_LOADER_SD_CRC && m.paced_starts == 1u && m.sdir_asks == 2u, "failed check: %s", sn(r));
+    CHECK(read(100, 1, blocks[0]) == KUI_LOADER_SD_OK && m.paced_starts == 2u && m.sdir_asks == 4u,
+        "failed check: asked again (%u requests)", m.sdir_asks);
+    kui_sci_sd_release();
+#else
+    enum kui_loader_sd_result r;
+#endif
+    /* A port that fails while the token is waited for under the question
+     * stays off, and release puts the register back. */
+    fresh();
+    m.error_at = 20;
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    r = read(100, 1, blocks[0]);
+    CHECK(r == KUI_LOADER_SD_TIMEOUT && drv_fault() && m.scr == 0 && m.scmr == 8u && m.paced_starts == 0,
+        "fault under the question: %s SCR=%02x SCMR=%02x", sn(r), m.scr, m.scmr);
+    kui_sci_sd_release();
+    CHECK(!m.scmr && (m.stbcr & 1u), "fault under the question: release");
+    /* The port lent before any answer: the block comes by programmed bytes. */
+    fresh();
+    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+    const struct kui_loader_sd_bus *bus = &sd.bus;
+    static const uint8_t start18[6] = {0x52, 0, 0, 0, 100, 0x01};
+    bus->select(bus->ctx, true);
+    for(unsigned i = 0; i < 6; ++i) (void)bus->transfer(bus->ctx, start18[i], false);
+    uint8_t value = 0xff;
+    for(unsigned i = 0; i < 20u && (value & 0x80u); ++i) value = bus->transfer(bus->ctx, 0xff, false);
+    CHECK(!value, "lent: CMD18 answered %02x", value);
+    value = 0xff;
+    for(unsigned i = 0; i < 1000u && value == 0xff; ++i) value = bus->transfer(bus->ctx, 0xff, false);
+    uint16_t crc = 0;
+    m.extra = blocks[0]; m.extra_addr = P1_BUFFER; m.extra_bytes = 512;
+    CHECK(value == 0xfe && bus->transfer_block(bus->ctx, NULL, blocks[0], 512, false, &crc) &&
+        good(blocks[0], 100) && m.paced_starts == 0 && m.sdir_asks == 0,
+        "lent before an answer: token %02x, %u captures", value, m.paced_starts);
+    kui_sci_sd_release();
+    quiet = false;
+    pass("the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture");
 }
 #endif
 #if KUI_SCI3_RETRY
@@ -815,6 +910,9 @@ int main(int argc, char **argv) {
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
         no_slow();
         lent_fault();
+#endif
+#if KUI_SCI4
+        bit_order();
 #endif
 #if KUI_SCI3_RETRY
         retries();

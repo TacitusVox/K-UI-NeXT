@@ -120,6 +120,65 @@ FAULTS = [
     ("capture-keeps-channel", "the capture does not put the channel's source address back",
      "    for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, saved[j]);",
      "    for(unsigned j = 1; j < 4u; ++j) DMA_IW(dmac, j, saved[j]);"),
+    # SCI4 (docs/sci4-spec.md 10.4): the speed step of the paced capture.
+    ("sci4-credit-not-awaited", "SCI4's feed clocks the next byte without waiting for the channel",
+     "            if(!delta) break;\n            if(!--polls) return 0;",
+     "            break;\n            if(!--polls) return 0;"),
+    ("sci4-check-ahead", "SCI4's check takes the byte being clocked, which has no credit yet",
+     "        if(expected != 512u) crc = crc16(crc, *bytes++);",
+     "        crc = crc16(crc, *bytes++);"),
+    ("sci4-last-byte-unchecked", "SCI4 leaves the last byte out of the check",
+     "    return crc16(crc, *bytes) | UINT32_C(0x10000);",
+     "    return crc | UINT32_C(0x10000);"),
+    ("sci4-one-short", "SCI4's feed clocks one byte too few",
+     "    uint32_t crc = 0, expected = 512u;\n    SCI_W(sci, tdr, 0xffu);",
+     "    uint32_t crc = 0, expected = 511u;\n    SCI_W(sci, tdr, 0xffu);"),
+    # In SCI3's wait order the credit wait reads SSR too, so the mistake is
+    # planted as both reads gone: no look at the port's flags between bytes.
+    ("sci4-flags-unread", "SCI4's feed does not look at the port's flags while a byte is on the wire",
+     "            if((SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)\n"
+     "                return 0;\n            if(!delta) break;\n            if(!--polls) return 0;\n        }\n"
+     "        if(!wait_flag(TDRE)) return 0; /* seen set before the next clear */\n",
+     "            if((DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)\n"
+     "                return 0;\n            if(!delta) break;\n            if(!--polls) return 0;\n        }\n"),
+    ("sci4-order-left-set", "the bit-order request is left standing after a capture",
+     "        SCI_W(sci, scmr, 0); /* the port's own order again, before any other byte */\n", ""),
+    ("sci4-order-while-running", "the capture changes the bit order without stopping the port",
+     "        SCI_W(sci, scr, 0);\n        SCI_W(sci, scmr, SDIR);", "        SCI_W(sci, scmr, SDIR);"),
+    ("sci4-order-just-before-start", "the capture changes the bit order right before the start, with no bit interval between",
+     "        SCI_W(sci, scr, 0);\n        SCI_W(sci, scmr, SDIR);\n#endif\n"
+     "        DMA_W(dmac, chcr, 0);\n        DMA_W(dmac, sar, RDR_PHYSICAL);\n        DMA_W(dmac, dar, address);\n"
+     "        DMA_W(dmac, tcr, 512u);\n        DMA_W(dmac, chcr, RX_CHANNEL);\n",
+     "#endif\n"
+     "        DMA_W(dmac, chcr, 0);\n        DMA_W(dmac, sar, RDR_PHYSICAL);\n        DMA_W(dmac, dar, address);\n"
+     "        DMA_W(dmac, tcr, 512u);\n        DMA_W(dmac, chcr, RX_CHANNEL);\n"
+     "#if KUI_SCI4\n        SCI_W(sci, scr, 0);\n        SCI_W(sci, scmr, SDIR);\n#endif\n"),
+    ("sci4-ask-without-bit-interval", "the question starts the port again with no bit interval after the change",
+     "    settle(64); /* more than one bit time at 12.5 MHz */\n    SCI_W(sci, scr, DUPLEX);\n    (void)SCI_R(sci, ssr); /* TDRE read set for the next byte */",
+     "    SCI_W(sci, scr, DUPLEX);\n    (void)SCI_R(sci, ssr); /* TDRE read set for the next byte */"),
+    ("sci4-capture-unasked", "the channel is used although no token has said yes",
+     "    uint32_t address = programmed || !AS_SENT ? 0 : eligible(out), crc = 0;",
+     "    uint32_t address = programmed ? 0 : eligible(out), crc = 0;"),
+    ("sci4-any-token-is-yes", "a token in the old order is taken for a yes",
+     "        if(value == TOKEN_SENT) {\n            AS_SENT = true;",
+     "        if(value == TOKEN_SENT || value == WIRE_TOKEN) {\n            AS_SENT = true;"),
+    ("sci4-yes-token-refused", "the token that says yes is not taken as the block's token",
+     "            AS_SENT = true;\n            value = WIRE_TOKEN;", "            AS_SENT = true;"),
+    ("sci4-answer-not-withdrawn", "a failed check leaves the answer standing",
+     "    if(crc != sent) AS_SENT = false;\n", ""),
+    ("sci4-question-left-standing", "the request made for the token is not taken back",
+     "    if(asking) {\n        ask(0);", "    if(asking) {"),
+    ("sci4-no-read-before-first-clear", "SCI4's feed clears TDRE without having read it since the port was started",
+     "    (void)SCI_R(sci, ssr); /* TDRE, set since the port was stopped: read before the first clear */\n", ""),
+    ("sci4-no-read-after-ask", "TDRE is not read again after the question has turned the transmitter on",
+     "    SCI_W(sci, scr, DUPLEX);\n    (void)SCI_R(sci, ssr); /* TDRE read set for the next byte */",
+     "    SCI_W(sci, scr, DUPLEX);"),
+    ("sci4-ask-on-faulted-port", "a faulted port is turned on again by the question",
+     "    if(port.fault) return;\n    struct sci_registers *sci = sci_base();\n    SCI_W(sci, scr, 0);\n    SCI_W(sci, scmr, bits);",
+     "    struct sci_registers *sci = sci_base();\n    SCI_W(sci, scr, 0);\n    SCI_W(sci, scmr, bits);"),
+    ("sci4-ask-leaves-port-off", "the question does not start the port again",
+     "    settle(64); /* more than one bit time at 12.5 MHz */\n    SCI_W(sci, scr, DUPLEX);\n",
+     "    settle(64); /* more than one bit time at 12.5 MHz */\n"),
     # What other programs read and write in the driver's state.
     ("state-renumbered", "the receiving and lost states swap numbers",
      "enum { CLOSED, PAUSED, DMA, LOST, TOKEN_WAIT = 5, STOP_WAIT, START_WAIT };",

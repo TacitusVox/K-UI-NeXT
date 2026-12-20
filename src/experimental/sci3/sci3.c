@@ -52,6 +52,9 @@ __asm__(".global __kui_sci3_resident\n"
 #ifndef KUI_SCI3_RETRY
 #define KUI_SCI3_RETRY 0
 #endif
+#ifndef KUI_SCI4
+#define KUI_SCI4 0
+#endif
 #ifndef KUI_VMU_NATIVE_PERSISTENT_PROBE
 #define KUI_VMU_NATIVE_PERSISTENT_PROBE 0
 #endif
@@ -69,6 +72,15 @@ __asm__(".global __kui_sci3_resident\n"
 #endif
 #if KUI_SCI3_RETRY && STREAM
 #error "SCI3 block retry belongs to the block reader"
+#endif
+#if KUI_SCI4 && (STREAM || !KUI_NATIVE_VMU_SCI_RX_PACED)
+#error "SCI4 is the speed step of the paced block capture"
+#endif
+#if KUI_SCI4 && !defined(SCI3_HOST)
+/* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
+ * is SCI4's. */
+__asm__(".global __kui_sci4_resident\n"
+        ".set __kui_sci4_resident,1\n");
 #endif
 
 #define SCI_SCR UINT32_C(0xffe00008)
@@ -89,7 +101,8 @@ enum {
     BYTE_POLLS = 16384, FLAG_POLLS = 10000, WAIT_POLLS = 200000,
     START_IDLE_BYTES = 50000, STOP_BUSY_BYTES = 200001,
     READY_BYTES = 781250, STREAM_BUDGET = 1000000, STREAM_MAX = 64,
-    REVIVE_LIMIT = 3
+    REVIVE_LIMIT = 3,
+    SDIR = 0x08, TOKEN_SENT = 0xfe
 };
 
 /* SH-4 reaches a byte at base+0..15 and a long at base+0..60 in one two-byte
@@ -446,6 +459,25 @@ static uint32_t eligible(const uint8_t *buffer) {
     p &= UINT32_C(0x1fffffff);
     return p <= UINT32_C(0x0d000000) - 512u ? p : 0;
 }
+#if KUI_SCI4
+/* Whether this console's receiver delivers bytes as sent when asked
+ * (docs/sci4-spec.md 6.2). The delivered port structure's `slow` is free for
+ * it: SCI3 has no slow rate and never writes the field. False until a data
+ * token has said so. */
+#define AS_SENT (port.slow)
+/* The receiver's bit order (0 or SDIR), changed with the port stopped and
+ * idle, and one bit interval before it is started again (the order the
+ * manual gives for a change of format). A faulted port stays off. */
+static void ask(unsigned bits) {
+    if(port.fault) return;
+    struct sci_registers *sci = sci_base();
+    SCI_W(sci, scr, 0);
+    SCI_W(sci, scmr, bits);
+    settle(64); /* more than one bit time at 12.5 MHz */
+    SCI_W(sci, scr, DUPLEX);
+    (void)SCI_R(sci, ssr); /* TDRE read set for the next byte */
+}
+#else
 /* Turn the bit order of one received block in place and return its CRC16. */
 static uint32_t settle_block(uint8_t *area) {
     uint32_t crc = 0;
@@ -458,6 +490,7 @@ static uint32_t settle_block(uint8_t *area) {
     }
     return crc;
 }
+#endif
 #if KUI_NATIVE_VMU_SCI_RX_PACED
 /* The paced capture's two waits are named functions that are not inlined,
  * each with its own base and bound, because the Standard reader's linked
@@ -479,6 +512,49 @@ static bool __attribute__((noinline, noclone)) wait_flag(unsigned wanted) {
     return false;
 }
 #define flag(sci, wanted) ((void)(sci), wait_flag(wanted))
+#if KUI_SCI4
+/* SCI4's paced feed (docs/sci4-spec.md 6.7). As in SCI3 a byte is clocked
+ * only after the channel has stored the one before it, so a held bus cannot
+ * cost a byte. What differs is what the CPU does while a byte is on the wire:
+ * the receiver delivers the bytes as sent (capture() asks for that), so
+ * nothing is turned round and nothing is written back, and the CRC16 is
+ * taken here, one byte behind the channel, from bytes read past the cache
+ * (the channel writes memory, not the cache).
+ * area: the block's physical address. The block's CRC16 with bit 16 set; 0
+ * if a wait ran out or the port reported an error. */
+static uint32_t __attribute__((noinline, noclone)) feed_read(uintptr_t area) {
+    struct dmac_registers *dmac = dmac_base();
+    struct sci_registers *sci = sci_base();
+#ifdef SCI3_HOST
+    const volatile uint8_t *bytes = (const volatile uint8_t *)area; /* the test's buffer */
+#else
+    /* An uncached read waits for the bus, where the channel goes first: a
+     * byte the channel has counted has landed when the read returns (the
+     * stream's fence). This function carries the alias so that the linked
+     * audit, which reads its body, can see it. */
+    const volatile uint8_t *bytes = (const volatile uint8_t *)(area | UINT32_C(0xa0000000));
+#endif
+    uint32_t crc = 0, expected = 512u;
+    SCI_W(sci, tdr, 0xffu);
+    (void)SCI_R(sci, ssr); /* TDRE, set since the port was stopped: read before the first clear */
+    do {
+        SCI_W(sci, ssr, CLEAR_TDRE); /* clocks exactly one byte */
+        /* The byte before it has its credit. */
+        if(expected != 512u) crc = crc16(crc, *bytes++);
+        --expected;
+        for(unsigned polls = FLAG_POLLS;;) {
+            /* One credit: the channel has stored the byte just clocked. */
+            uint32_t delta = DMA_R(dmac, tcr) - expected;
+            if((SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)
+                return 0;
+            if(!delta) break;
+            if(!--polls) return 0;
+        }
+        if(!wait_flag(TDRE)) return 0; /* seen set before the next clear */
+    } while(expected);
+    return crc16(crc, *bytes) | UINT32_C(0x10000);
+}
+#else
 /* Paced (Standard, Virtual VMU On): a byte is clocked only after the channel
  * has stored the one before it, so a held bus cannot cost a byte. */
 static bool __attribute__((noinline, noclone)) feed_read(void) {
@@ -501,6 +577,7 @@ static bool __attribute__((noinline, noclone)) feed_read(void) {
     } while(expected);
     return true;
 }
+#endif
 #else
 static bool flag(struct sci_registers *sci, unsigned wanted) {
     for(unsigned n = FLAG_POLLS; n; --n) {
@@ -514,7 +591,8 @@ static bool flag(struct sci_registers *sci, unsigned wanted) {
 /* 512 bytes into p by channel 1 while the CPU clocks them, with interrupts
  * masked from the look at the channel until it is given back.
  * -1: the channel is in use and nothing was touched (programmed bytes
- * instead). 0: failed, the fault is latched. 1: the block is in p. */
+ * instead). 0: failed, the fault is latched. 1: the block is in p (SCI4:
+ * its CRC16 with bit 16 set). */
 static int capture(uint8_t *p, uint32_t address) {
     struct dmac_registers *dmac = dmac_base();
     struct sci_registers *sci = sci_base();
@@ -530,6 +608,15 @@ static int capture(uint8_t *p, uint32_t address) {
         for(uintptr_t line = address | UINT32_C(0x80000000), end = line + 512u; line < end; line += 32u)
             __asm__ __volatile__("ocbp @%0" : : "r"(line) : "memory");
 #endif
+#if KUI_SCI4
+        /* The receiver is asked for bytes as sent (SCSCMR1.SDIR), with the
+         * port stopped, for these 512 bytes only. Every byte sent meanwhile
+         * is 0xff, the same in either order. The channel's five registers
+         * are written between the request and the start, as in the run that
+         * showed this console honours it (Toy Commander Test 74). */
+        SCI_W(sci, scr, 0);
+        SCI_W(sci, scmr, SDIR);
+#endif
         DMA_W(dmac, chcr, 0);
         DMA_W(dmac, sar, RDR_PHYSICAL);
         DMA_W(dmac, dar, address);
@@ -537,7 +624,14 @@ static int capture(uint8_t *p, uint32_t address) {
         DMA_W(dmac, chcr, RX_CHANNEL);
         SCI_W(sci, scr, CAPTURE);
         bool ok = true;
-#if KUI_NATIVE_VMU_SCI_RX_PACED
+#if KUI_SCI4
+#ifdef SCI3_HOST
+        uint32_t fed = feed_read((uintptr_t)p);
+#else
+        uint32_t fed = feed_read(address);
+#endif
+        ok = fed != 0;
+#elif KUI_NATIVE_VMU_SCI_RX_PACED
         ok = feed_read();
 #else
         /* Unpaced (Standard, Virtual VMU Off), as delivered: the next byte is
@@ -557,6 +651,9 @@ static int capture(uint8_t *p, uint32_t address) {
         ok = ok && (DMA_R(dmac, dmaor) & 7u) == 1u && !DMA_R(dmac, tcr) && flag(sci, TEND);
         if(ok) settle(32); /* TEND can rise during the last bit: let its edge pass */
         SCI_W(sci, scr, 0);
+#if KUI_SCI4
+        SCI_W(sci, scmr, 0); /* the port's own order again, before any other byte */
+#endif
         DMA_W(dmac, chcr, 0);
         (void)DMA_R(dmac, chcr); /* a request just finishing may have set TE */
         DMA_W(dmac, chcr, 0);
@@ -567,7 +664,11 @@ static int capture(uint8_t *p, uint32_t address) {
          * read above was made before the transmitter was stopped, and the
          * delivered driver reads TDRE afresh before each byte it sends. */
         (void)SCI_R(sci, ssr);
+#if KUI_SCI4
+        result = ok ? (int)fed : 0;
+#else
         result = ok;
+#endif
     }
     unmask(before);
     return result;
@@ -575,9 +676,17 @@ static int capture(uint8_t *p, uint32_t address) {
 /* One block's 512 data bytes in logical order and their CRC16. False: the
  * port fault is latched and the stream position is unknown. */
 static bool block512(uint8_t *out, uint32_t *crc_out, bool programmed) {
+#if KUI_SCI4
+    /* The channel is used only where the receiver is known to deliver bytes
+     * as sent; anywhere else the block comes by programmed bytes. */
+    uint32_t address = programmed || !AS_SENT ? 0 : eligible(out), crc = 0;
+    int captured = address ? capture(out, address) : -1;
+    if(captured > 0) crc = (uint32_t)captured & 0xffffu;
+#else
     uint32_t address = programmed ? 0 : eligible(out), crc = 0;
     int captured = address ? capture(out, address) : -1;
     if(captured > 0) crc = settle_block(out);
+#endif
     else if(!captured) return false;
     else {
         for(unsigned i = 0; i < 512u; ++i) {
@@ -1149,7 +1258,24 @@ static enum kui_loader_sd_result start(struct kui_loader_sd *card,
 /* The next block of the run: its token, 512 bytes and both CRC bytes. */
 static enum kui_loader_sd_result data(struct kui_loader_sd *card,
     struct kui_loader_sd_stream *run, uint8_t *out, bool programmed) {
+#if KUI_SCI4
+    /* Until a token has said that this console's receiver delivers bytes as
+     * sent, each token is waited for with the receiver asked to: 0xfe says
+     * it does, 0x7f that it ignores the request. Every byte sent meanwhile
+     * is 0xff (docs/sci4-spec.md 6.4, 7.4). */
+    bool asking = !AS_SENT;
+    if(asking) ask(SDIR);
     int value = await(run, false);
+    if(asking) {
+        ask(0);
+        if(value == TOKEN_SENT) {
+            AS_SENT = true;
+            value = WIRE_TOKEN;
+        }
+    }
+#else
+    int value = await(run, false);
+#endif
     if(value < 0) return KUI_LOADER_SD_TIMEOUT;
     if(value != WIRE_TOKEN) return KUI_LOADER_SD_TOKEN;
     if(run->budget < 514u) return KUI_LOADER_SD_TIMEOUT;
@@ -1161,6 +1287,10 @@ static enum kui_loader_sd_result data(struct kui_loader_sd *card,
     }
     uint32_t sent = reverse(raw(0xffu)) << 8;
     sent |= reverse(raw(0xffu));
+#if KUI_SCI4
+    /* A failed check withdraws the answer: the next token is asked again. */
+    if(crc != sent) AS_SENT = false;
+#endif
     if(crc != sent) return KUI_LOADER_SD_CRC;
     return run->budget ? KUI_LOADER_SD_OK : KUI_LOADER_SD_TIMEOUT;
 }

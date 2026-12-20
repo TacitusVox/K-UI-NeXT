@@ -77,8 +77,9 @@ def main():
                           ("stage.elf", "resident-sci.elf", "native-worker.elf"))
     resident = inspect_elf((d / "resident-sci.elf").read_bytes(), 0x8c004000, 0x8c007800)
     sci3 = resident["symbols"].get("__kui_sci3_resident") == 1
+    sci4 = resident["symbols"].get("__kui_sci4_resident") == 1  # docs/sci4-spec.md 9
     policy = vmu_only.sci_rx_policy(stage, low, 1, True)
-    if policy["policy"] != "paced" or policy.get("sci3") != sci3:
+    if policy["policy"] != "paced" or policy.get("sci3") != sci3 or policy.get("sci4") != sci4:
         raise ValueError("Not the paced Standard reader this gate is for")
     coherence = persistent.sdk_coherence_admission(native, False)
     walk = vmu_only.callgraph_stacks(d, native, resident, 1, coherence)
@@ -86,8 +87,8 @@ def main():
                               private_p2=True, entry_symbol="_kui_vmu_maple_observer_init",
                               entry_at_base=False)
     report = {
-        "build": str(d), "sci3": sci3, "sizes": sizes(d / "resident-sci.elf"),
-        "rx_policy": {k: policy[k] for k in ("policy", "sci3", "receive_helper_bytes",
+        "build": str(d), "sci3": sci3, "sci4": sci4, "sizes": sizes(d / "resident-sci.elf"),
+        "rx_policy": {k: policy[k] for k in ("policy", "sci3", "sci4", "receive_helper_bytes",
                                               "tdre_wait_helper_bytes", "mutation_rejections")},
         "stack_walk": {
             "worst_worker_bytes": walk["worst_worker_bytes"],

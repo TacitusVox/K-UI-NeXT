@@ -301,7 +301,14 @@ def sci_rx_policy(stage, low, transport, self_test=True):
         # SCI3 (src/experimental/sci3/sci3.c) reaches its registers from a
         # base: channel 1's SAR (TCR and DMAOR from it) and SCR (SSR from it).
         sci3=low[4].get('__kui_sci3_resident')==ONE
+        # SCI4 (docs/sci4-spec.md) is SCI3 with another feed, which takes the
+        # block's check from bytes the channel has stored, read past the cache.
+        sci4=low[4].get('__kui_sci4_resident')==ONE
+        require(sci3 or not sci4,'SCI4 capture without SCI3')
         feed_literals=(0xffa00010,0xffe00008) if sci3 else (0xffa00018,0xffa00040,0xffe00010)
+        # SCI4's feed reads each byte the channel has stored through the
+        # uncached alias of main memory, for its check.
+        if sci4: feed_literals+=(0xa0000000,)
         wait_literal=0xffe00008 if sci3 else 0xffe00010
         address,body,section=symbol_bytes(low,'_feed_read',2)
         require(section[2]&7==6 and 0 < len(body) <= 1024 and
@@ -314,6 +321,7 @@ def sci_rx_policy(stage, low, transport, self_test=True):
                 struct.pack('<I',wait_literal) in wait_body,
                 'Paced receive TDRE waiter lacks its compiled bounded SCI flag check')
         result['sci3']=sci3
+        result['sci4']=sci4
         result.update(receive_helper='_feed_read',receive_helper_address=hex(address),
                       receive_helper_bytes=len(body),receive_helper_sha256=sha(body),
                       compiled_max_polls=10000,
