@@ -122,8 +122,8 @@ FAULTS = [
      "    for(unsigned j = 1; j < 4u; ++j) DMA_IW(dmac, j, saved[j]);"),
     # SCI4 (docs/sci4-spec.md 10.4): the speed step of the paced capture.
     ("sci4-credit-not-awaited", "SCI4's feed clocks the next byte without waiting for the channel",
-     "            if(!delta) break;\n            if(!--polls) return 0;",
-     "            break;\n            if(!--polls) return 0;"),
+     "            if(!delta) break;\n            if(delta != 1u || !--polls) return 0;",
+     "            break;\n            if(delta != 1u || !--polls) return 0;"),
     ("sci4-check-ahead", "SCI4's check takes the byte being clocked, which has no credit yet",
      "        if(expected != 512u) crc = crc16(crc, *bytes++);",
      "        crc = crc16(crc, *bytes++);"),
@@ -133,14 +133,8 @@ FAULTS = [
     ("sci4-one-short", "SCI4's feed clocks one byte too few",
      "    uint32_t crc = 0, expected = 512u;\n    SCI_W(sci, tdr, 0xffu);",
      "    uint32_t crc = 0, expected = 511u;\n    SCI_W(sci, tdr, 0xffu);"),
-    # In SCI3's wait order the credit wait reads SSR too, so the mistake is
-    # planted as both reads gone: no look at the port's flags between bytes.
-    ("sci4-flags-unread", "SCI4's feed does not look at the port's flags while a byte is on the wire",
-     "            if((SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)\n"
-     "                return 0;\n            if(!delta) break;\n            if(!--polls) return 0;\n        }\n"
-     "        if(!wait_flag(TDRE)) return 0; /* seen set before the next clear */\n",
-     "            if((DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)\n"
-     "                return 0;\n            if(!delta) break;\n            if(!--polls) return 0;\n        }\n"),
+    ("sci4-flag-wait-dropped", "SCI4's feed does not look at the port's flags while a byte is on the wire",
+     "        if(!wait_flag(TDRE)) return 0; /* seen set again, and no error */\n", ""),
     ("sci4-order-left-set", "the bit-order request is left standing after a capture",
      "        SCI_W(sci, scmr, 0); /* the port's own order again, before any other byte */\n", ""),
     ("sci4-order-while-running", "the capture changes the bit order without stopping the port",

@@ -78,9 +78,11 @@ __asm__(".global __kui_sci3_resident\n"
 #endif
 #if KUI_SCI4 && !defined(SCI3_HOST)
 /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
- * is SCI4's. */
+ * is SCI4's, and its credit wait has this bound. */
 __asm__(".global __kui_sci4_resident\n"
-        ".set __kui_sci4_resident,1\n");
+        ".set __kui_sci4_resident,1\n"
+        ".global __kui_sci4_credit_max_polls\n"
+        ".set __kui_sci4_credit_max_polls,200000\n");
 #endif
 
 #define SCI_SCR UINT32_C(0xffe00008)
@@ -519,7 +521,9 @@ static bool __attribute__((noinline, noclone)) wait_flag(unsigned wanted) {
  * the receiver delivers the bytes as sent (capture() asks for that), so
  * nothing is turned round and nothing is written back, and the CRC16 is
  * taken here, one byte behind the channel, from bytes read past the cache
- * (the channel writes memory, not the cache).
+ * (the channel writes memory, not the cache), and TDRE is seen set before
+ * the credit is waited for, so nothing stands between the credit and the
+ * next clock but the write that clears it.
  * area: the block's physical address. The block's CRC16 with bit 16 set; 0
  * if a wait ran out or the port reported an error. */
 static uint32_t __attribute__((noinline, noclone)) feed_read(uintptr_t area) {
@@ -542,15 +546,17 @@ static uint32_t __attribute__((noinline, noclone)) feed_read(uintptr_t area) {
         /* The byte before it has its credit. */
         if(expected != 512u) crc = crc16(crc, *bytes++);
         --expected;
-        for(unsigned polls = FLAG_POLLS;;) {
-            /* One credit: the channel has stored the byte just clocked. */
+        if(!wait_flag(TDRE)) return 0; /* seen set again, and no error */
+        /* One credit: the channel has stored the byte just clocked. The
+         * count alone is read; a channel that stopped for any reason stops
+         * counting, and the capture checks DMAOR at its end. A read of one
+         * register is quicker than today's poll of three, so the bound is
+         * higher (docs/sci4-spec.md 7.8). */
+        for(uint32_t polls = WAIT_POLLS;;) {
             uint32_t delta = DMA_R(dmac, tcr) - expected;
-            if((SCI_R(sci, ssr) & ERRORS) || (DMA_R(dmac, dmaor) & 7u) != 1u || delta > 1u)
-                return 0;
             if(!delta) break;
-            if(!--polls) return 0;
+            if(delta != 1u || !--polls) return 0;
         }
-        if(!wait_flag(TDRE)) return 0; /* seen set before the next clear */
     } while(expected);
     return crc16(crc, *bytes) | UINT32_C(0x10000);
 }
