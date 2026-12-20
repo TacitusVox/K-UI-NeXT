@@ -14,6 +14,14 @@ FLAGS += -DKUI_RETAIL_NATIVE_DISC_HEADER=1
 else ifneq ($(STANDALONE_DISC_HEADER),0)
 $(error STANDALONE_DISC_HEADER must be 0 or 1)
 endif
+# Deep Fighter diag A: the stop page names the step that ended a failed
+# image read and shows the card stream's totals. Off unless asked for.
+STANDALONE_STOP_STEP ?= 0
+ifeq ($(STANDALONE_STOP_STEP),1)
+FLAGS += -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1
+else ifneq ($(STANDALONE_STOP_STEP),0)
+$(error STANDALONE_STOP_STEP must be 0 or 1)
+endif
 # Only the ordinary no-lease structural module uses the larger firmware
 # reservation. Foreground/experimental descendants retain their own layouts.
 KUI_NATIVE_STANDALONE_MAP128 ?= $(if $(filter Makefile.native-standalone-general,$(notdir $(firstword $(MAKEFILE_LIST)))),1,0)
@@ -35,7 +43,8 @@ $(BUILD)/retail-native-standalone.kui: $(BUILD)/entry.elf
 -include $(FAMILY_OBJ:.o=.d)
 
 HOST_CC ?= cc
-.PHONY: standalone-relay-publication-test standalone-structural-host-tests standalone-disc-header-test
+.PHONY: standalone-relay-publication-test standalone-structural-host-tests standalone-disc-header-test \
+ standalone-stop-step-test
 standalone-relay-publication-test: $(BUILD)/retail-native-standalone.kui
 	python3 tests/test_native_standalone_relay_publication.py $(BUILD)
 
@@ -44,6 +53,27 @@ standalone-disc-header-test: $(BUILD)/resident-sci.elf
 	$(if $(filter 1,$(STANDALONE_DISC_HEADER)),,$(error standalone-disc-header-test needs STANDALONE_DISC_HEADER=1))
 	python3 tests/test_native_disc_header.py hook $<
 	python3 tests/test_native_disc_header.py guards $(CC) $(RESIDENT_FLAGS)
+
+# Diag A's host tests (docs/cdda-deep-fighter-diag-a-spec.md 7): the STEP cases on the
+# card/SCI/DMA model, built with this recipe's resident flags except the 128-slot map
+# (128 slots leave out the manifest encoder the fixture uses), in both sanitizer modes;
+# the switch's guards; and the linked stop page on the SH model.
+STOP_STEP_HARNESS_FLAGS = $(filter-out -DKUI_NATIVE_STANDALONE_MAP128=% -DKUI_RETAIL_MANIFEST_SLOTS=% \
+ -DKUI_BUILD_ID=%,$(filter -D%,$(RESIDENT_FLAGS))) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1
+STOP_STEP_HARNESS = $(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer \
+ -fno-pie -no-pie -fno-sanitize-recover=all -ffunction-sections -fdata-sections \
+ -Iinclude -Isrc/loader -Itests $(STOP_STEP_HARNESS_FLAGS) tests/test_native_stop_step.c \
+ src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c \
+ src/core/retail_image.c src/core/retail_gd.c -Wl,--gc-sections
+standalone-stop-step-test: $(BUILD)/resident-sci.elf
+	$(if $(filter 1,$(STANDALONE_STOP_STEP)),,$(error standalone-stop-step-test needs STANDALONE_STOP_STEP=1))
+	@mkdir -p $(BUILD)/stop-step
+	$(STOP_STEP_HARNESS) -fsanitize=undefined -o $(BUILD)/stop-step/ubsan
+	UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/stop-step/ubsan
+	$(STOP_STEP_HARNESS) -fsanitize=address,undefined -DKUI_STANDALONE_DEMAND_ASAN=1 -o $(BUILD)/stop-step/asan
+	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/stop-step/asan
+	python3 tests/test_native_stop_step.py guards $(CC) $(RESIDENT_FLAGS)
+	python3 tools/check_native_stop_step_page.py $<
 
 standalone-structural-host-tests:
 	@mkdir -p $(BUILD)

@@ -68,7 +68,7 @@
     },
     "src/loader/retail_display.c": {
       "mode": "code",
-      "sha256": "1eb785bc7b14b0d4b414721e59c73736863d232d4b24ed82cd371c6043dfb6b1"
+      "sha256": "9aef5da5b38efc6fac72ad6cb6b40878135283a73693704bf9bc04392fe516b9"
     },
     "src/loader/retail_resident.S": {
       "mode": "code",
@@ -76,7 +76,7 @@
     },
     "src/loader/retail_resident.c": {
       "mode": "code",
-      "sha256": "6abd0ab951d7bb75b4e41a3b896a79cf956357418178077069767d04856ecf38"
+      "sha256": "360c320d24af0ed1d7a62daedf759fbd9764277f3fd960d3effd566472a73abd"
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
