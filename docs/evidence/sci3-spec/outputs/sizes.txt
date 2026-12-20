@@ -1,0 +1,17 @@
+                                                          today      with the sketch   smaller
+reader                                         code   bss  free     code   bss  free      by
+Background New                                15076   128    32    13748   128  1376    1328
+Background Legacy                             15124   128     0    13768   128  1344    1356
+Background New, no virtual VMU                12272  3712    32    11216  3712  1088    1056
+Plain Background                              12272  2944    32    11284  2944  1024     988
+Standard, Virtual VMU On                      12104  2112    96    11304  2112   896     800
+Standard, Virtual VMU Off                     11144  3156    12    10112  3176  1048    1032
+-- options (each off by default) --
+Background New + sliced waits                 15076   128    32    14024   128  1088    1052
+Background Legacy + sliced waits              15124   128     0    14092   128  1024    1032
+No virtual VMU + sliced waits                 12272  3712    32    11492  3712   800     780
+No virtual VMU + revival                      12272  3712    32    11536  3712   768     736
+No virtual VMU + sliced waits + revival       12272  3712    32    11788  3712   512     484
+Plain Background + revival                    12272  2944    32    11608  2944   704     664
+Standard, Virtual VMU On + retry              12104  2112    96    11360  2112   864     744
+Standard, Virtual VMU Off + retry             11144  3156    12    10220  3176   920     924

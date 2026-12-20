@@ -298,22 +298,40 @@ def sci_rx_policy(stage, low, transport, self_test=True):
     if selected=='paced':
         require(transport==1 and actual==ONE and bound==(10000,0,0,0xfff1),
                 'Paced SCI policy lacks its actual low bus and poll-bound markers')
+        # SCI3 (src/experimental/sci3/sci3.c) reaches its registers from a
+        # base: channel 1's SAR (TCR and DMAOR from it) and SCR (SSR from it).
+        sci3=low[4].get('__kui_sci3_resident')==ONE
+        # SCI4 (docs/sci4-spec.md) is SCI3 with another feed: its credit wait
+        # reads the count alone, under a bound of its own that the resident
+        # states, and the flag wait that precedes it keeps the 10000. It
+        # takes the block's check there too, from bytes read past the cache.
+        sci4=low[4].get('__kui_sci4_resident')==ONE
+        credit=low[4].get('__kui_sci4_credit_max_polls')
+        require((sci3 and credit==(200000,0,0,0xfff1)) if sci4 else credit is None,
+                'SCI4 capture lacks SCI3 or its stated credit bound')
+        feed_literals=(0xffa00010,0xffe00008) if sci3 else (0xffa00018,0xffa00040,0xffe00010)
+        # SCI4's feed reads each byte the channel has stored through the
+        # uncached alias of main memory, for its check.
+        if sci4: feed_literals+=(0xa0000000,)
+        wait_literal=0xffe00008 if sci3 else 0xffe00010
         address,body,section=symbol_bytes(low,'_feed_read',2)
         require(section[2]&7==6 and 0 < len(body) <= 1024 and
-                all(struct.pack('<I',literal) in body for literal in
-                    (0xffa00018,0xffa00040,0xffe00010)) and
-                struct.pack('<H',10000) in body,
+                all(struct.pack('<I',literal) in body for literal in feed_literals) and
+                (struct.pack('<I',200000) if sci4 else struct.pack('<H',10000)) in body,
                 'Paced receive helper lacks its bounded count/error/arbitration checks')
         wait_address,wait_body,wait_section=symbol_bytes(low,'_wait_flag',2)
         require(wait_section[2]&7==6 and 0 < len(wait_body) <= 256 and
                 struct.pack('<H',10000) in wait_body and
-                struct.pack('<I',0xffe00010) in wait_body,
+                struct.pack('<I',wait_literal) in wait_body,
                 'Paced receive TDRE waiter lacks its compiled bounded SCI flag check')
+        result['sci3']=sci3
+        result['sci4']=sci4
         result.update(receive_helper='_feed_read',receive_helper_address=hex(address),
                       receive_helper_bytes=len(body),receive_helper_sha256=sha(body),
                       compiled_max_polls=10000,
                       compiled_max_polls_scope='each RX-credit or TDRE phase per byte; not combined',
-                      credit_max_polls_per_byte=10000,tdre_wait_max_polls_per_byte=10000,
+                      credit_max_polls_per_byte=200000 if sci4 else 10000,
+                      tdre_wait_max_polls_per_byte=10000,
                       tdre_wait_helper='_wait_flag',tdre_wait_helper_address=hex(wait_address),
                       tdre_wait_helper_bytes=len(wait_body),tdre_wait_helper_sha256=sha(wait_body),
                       bound_evidence='compiled marker, helper literals, and production-C MMIO tests')
@@ -468,7 +486,11 @@ def callgraph_stacks(directory, worker, resident, transport, coherence):
     def high(*names):
         return [node for name in names for node in resolve('worker', name)]
 
-    provider = 'sci_sd_bus.c' if transport == 1 else 'retail_sd.c'
+    # SCI3 lends the same three callbacks and the block entry by name, from
+    # its own file (src/experimental/sci3/sci3.c), and has no indirect calls.
+    sci3 = resident['symbols'].get('__kui_sci3_resident') == 1
+    require(not sci3 or transport == 1, 'SCI3 is an SCI transport')
+    provider = 'sci3.c' if sci3 else 'sci_sd_bus.c' if transport == 1 else 'retail_sd.c'
     bus_names = {'transfer': 'transfer' if transport else 'bus_transfer',
                  'ticks': 'ticks' if transport else 'bus_ticks',
                  'select_card': 'select_card' if transport else 'bus_select',

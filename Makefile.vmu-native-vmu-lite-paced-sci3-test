@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SCI3 stage 2 (docs/sci3-spec.md 12.2 and 17.3): the Standard reader, built
+# as Makefile.vmu-native-vmu-lite-paced builds it (the delivered
+# retail-boot.kui's recipe, tools/build_vga_sd.py).
+#   KUI_SCI3=1 (the default here) links src/experimental/sci3/sci3.c in place
+#              of sd_reader.c, retail_sd.c and sci_sd_bus.c in the resident,
+#              with -DKUI_SCI3=1. The stage and the save worker keep their
+#              own copies of the old files (spec 1.3).
+#   KUI_SCI3=0 is that recipe unchanged.
+# A test recipe: the reader-inputs digest leaves it out, and no delivered
+# recipe changes.
+KUI_SCI3 ?= 1
+BUILD ?= build/native-vmu-lite-paced-sci3-test/sci3-$(KUI_SCI3)
+include Makefile.vmu-native-vmu-lite-paced
+
+SCI3_OLD_DRIVER = src/loader/sd_reader.c src/loader/retail_sd.c src/loader/sci_sd_bus.c
+SCI3_OBJ = $(BUILD)/resident/src/experimental/sci3/sci3.o
+ifeq ($(KUI_SCI3),1)
+ifneq ($(words $(filter $(SCI3_OLD_DRIVER),$(RESIDENT_SRC))),3)
+$(error SCI3 replaces sd_reader.c, retail_sd.c and sci_sd_bus.c, and the resident list no longer has all three)
+endif
+# The link takes RESIDENT_OBJ as it stands when it runs (see
+# Makefile.native-standalone-sci3-test): this list, with SCI3.
+RESIDENT_SRC := $(filter-out $(SCI3_OLD_DRIVER),$(RESIDENT_SRC)) src/experimental/sci3/sci3.c
+RESIDENT_FLAGS += -DKUI_SCI3=1
+# The old engine's entry point is kept as a function for the toy package
+# audit's frame list; it does not exist in SCI3. SCI3's run reader is not
+# forced out of line (doing so costs 180 bytes), so the image reader is the
+# only export.
+VMU_READER_EXPORTS := -Wl,-u,_kui_retail_image_read
+$(BUILD)/resident-sci.elf: $(SCI3_OBJ)
+$(SCI3_OBJ): $(BUILD)/readonly-config
+-include $(SCI3_OBJ:.o=.d)
+else ifneq ($(KUI_SCI3),0)
+$(error KUI_SCI3 must be 0 or 1)
+endif
+
+# The Standard reader's driver gates (docs/sci3-spec.md 13.2): the paced
+# capture audit, the stack walk and the save worker's stack, with SCI3's
+# twins, and the module's own package check.
+.PHONY: sci3-gates
+sci3-gates: $(BUILD)/retail-native-vmu-lite-paced.kui
+	python3 tests/test_native_vmu_sci_rx_policy.py
+	python3 tests/run_sci3_standard_gates.py $(BUILD) --output $(abspath $(BUILD))/sci3-standard-gates.json
+	python3 tools/runtime_package.py verify $<

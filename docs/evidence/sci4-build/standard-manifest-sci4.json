@@ -1,0 +1,37 @@
+{
+  "schema": "kui.native.standard-build-manifest.v1",
+  "source_commit": "0f22e1181db5d5fbeda56c0b2667e2f4f32b5446",
+  "source_dirty": false,
+  "build": "0f22e1181db5",
+  "profile": "paced-SCI-VMU-lite-A2",
+  "payload_bytes": 262004,
+  "memory_bytes": 262004,
+  "profile_payload_offset": 123296,
+  "normalized_payload_sha256": "8f5974c71c97aa1b569f9dca521ab60595a7dfebbd30eee640ab259f88122b82",
+  "module_sha256": "83784d5f29f27c66ce5485c70e14dc3ecc50fe63eb666e9aacdf0007789264d2",
+  "module_bytes": 262068,
+  "profile_bytes": 4096,
+  "provenance": {
+    "commit": "0f22e1181db5d5fbeda56c0b2667e2f4f32b5446",
+    "source_dirty": false,
+    "compile_provenance_sha256": "cd45d030d9784d44bf3e32c85221943952664d6f2af9991f72186a8b553c30d0",
+    "elf_sha256": "7672dae64e4189db141bee862bee814e23d30b8902d3c2598ea9438173afef40"
+  },
+  "launch_mutable_spans": [
+    [
+      123296,
+      4096
+    ]
+  ],
+  "build_labels_normalized": false,
+  "unknown_installed_modules_refused": true,
+  "artifacts_sha256": {
+    "entry.elf": "7672dae64e4189db141bee862bee814e23d30b8902d3c2598ea9438173afef40",
+    "stage.elf": "daafeae7221c00794669facda22c6ad37b83dd4bd378192100ee3def4621228a",
+    "native-worker.elf": "51cbc3618c76a4a64e38cd751769cb1731f21325fd41a8a6d84f4a06d61a97a8",
+    "resident-sci.elf": "e3e0c54efba4147d9151a5df1666c3c677268aff40e37dd9b19dfa0a0ae330d4",
+    "retail-native-vmu-lite-paced.kui": "83784d5f29f27c66ce5485c70e14dc3ecc50fe63eb666e9aacdf0007789264d2"
+  },
+  "full_linked_family_audit_required_for_delivery": true,
+  "header_sha256": "68b90b958896543c62fc942e0e508f60d579b332374a8a93addba40d64cf1ba0"
+}

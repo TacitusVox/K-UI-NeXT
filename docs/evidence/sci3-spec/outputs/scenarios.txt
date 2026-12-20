@@ -1,0 +1,123 @@
+Scenarios compared between the delivered driver and the SCI3 sketch (titles from the transcripts).
+
+-- stream profile, a reader that lends its port (37; the two loan scenarios are absent from the builds that do not lend) --
+sequential blocks, one gap byte between them
+sequential blocks, two gap bytes
+sequential blocks, eight gap bytes
+sequential blocks, a long first wait
+sequential blocks, no gap byte at all
+sequential blocks, token at once
+a standard-capacity card (byte addresses)
+pipelined: the next block is fetched before this one is taken
+random access: a change of address stops and restarts the stream
+programmed bytes on request
+channel 1 in use by the game: programmed bytes instead
+a wrong data token
+the token wait reaches its limit
+a block that fails its check
+CMD18 rejected by the card
+a card that answers nothing
+a long busy time after CMD12
+a card not idle when the stream starts
+a card not idle within the start limit
+opened with the card's state unknown
+channel 1 reprogrammed by someone else during a reception
+stop with a block in flight, stop twice, fetch while busy, poll
+released and claimed again
+claim refused or accepted: the port found running with its transmitter on
+claim refused or accepted: the port found running with its receiver on
+claim refused or accepted: the port found running with an unread byte
+claim refused or accepted: the port found running with an error flag
+claim refused or accepted: the port found running, idle, clock select bits set
+claim refused or accepted: the port found stopped but reading as busy
+the port's clock and data pins are driven as port pins by someone else
+the serial pin register does not take the receive setting
+the stream opened on a port that could not be claimed
+the read-ahead helper and the reader's own code touch the stream's state
+the launch stage moves the region and rewrites the stream's pointers
+a module that does not come back from its reset after a reception
+the port lent to the save worker between two reads
+a release that cannot restore the port
+
+-- block profile, Standard with Virtual VMU On (39) --
+one call of ten blocks: one run, stopped at its last block
+three calls, a slower card
+a call that ends before its run does
+a change of address, and fewer blocks wanted than the run holds
+more blocks than one run holds: 64, then the rest
+a standard-capacity card (byte addresses)
+the caller's buffer in cached RAM (P1)
+the caller's buffer in uncached RAM (P2)
+the caller's buffer in the last whole block of RAM
+the caller's buffer in one line past the last whole block
+the caller's buffer in not on a cache line
+the caller's buffer in a user-space address (P0)
+the caller's buffer in the store-queue area
+the caller's buffer in video RAM
+the caller's buffer in a buffer the test did not place
+channel 1 in use by the game, switched off, or left unacknowledged: programmed bytes
+a block that fails its check
+a wrong data token
+CMD18 rejected by the card
+a card that answers nothing
+the image layer's own refusals
+a card slow to become idle, and slow to finish its stop
+a card not idle within the half second of bytes
+no data token within the half second of bytes
+a run that spends its whole budget of bytes
+a card that never leaves busy after CMD12
+the channel slow to store every byte
+the bus held for a while in the middle of a block
+the bus held past the capture's poll ceiling: no byte is clocked behind the one waiting
+an error flag at each byte in turn (one line per byte)
+the port found stopped, its clock off
+the port found running and idle
+the port found running with its transmitter on
+the port found running with its receiver on
+the port found running with an unread byte
+the port found running with an error flag
+the port found stopped but reading as busy
+the port lent to the save worker
+a release that cannot restore the port
+
+-- block profile, Standard with Virtual VMU Off (40) --
+one call of ten blocks: one run, stopped at its last block
+three calls, a slower card
+a call that ends before its run does
+a change of address, and fewer blocks wanted than the run holds
+more blocks than one run holds: 64, then the rest
+a standard-capacity card (byte addresses)
+the caller's buffer in cached RAM (P1)
+the caller's buffer in uncached RAM (P2)
+the caller's buffer in the last whole block of RAM
+the caller's buffer in one line past the last whole block
+the caller's buffer in not on a cache line
+the caller's buffer in a user-space address (P0)
+the caller's buffer in the store-queue area
+the caller's buffer in video RAM
+the caller's buffer in a buffer the test did not place
+channel 1 in use by the game, switched off, or left unacknowledged: programmed bytes
+a block that fails its check
+a wrong data token
+CMD18 rejected by the card
+a card that answers nothing
+the image layer's own refusals
+a card slow to become idle, and slow to finish its stop
+a card not idle within the half second of bytes
+no data token within the half second of bytes
+a run that spends its whole budget of bytes
+a card that never leaves busy after CMD12
+the channel slow to store every byte, within a byte time
+the bus held for longer than a byte at byte 0 of a block: the capture loses it
+the bus held for longer than a byte at byte 300 of a block: the capture loses it
+the bus held for longer than a byte at byte 510 of a block: the capture loses it
+the bus held for longer than a byte at byte 511 of a block: the capture loses it
+the bus held for ever in the middle of a block
+an error flag at each byte in turn (one line per byte)
+the port found stopped, its clock off
+the port found running and idle
+the port found running with its transmitter on
+the port found running with its receiver on
+the port found running with an unread byte
+the port found running with an error flag
+the port found stopped but reading as busy

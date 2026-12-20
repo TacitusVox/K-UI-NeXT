@@ -1,0 +1,14 @@
+== KUI_SCI3=0
+8a6b2b9ee40f175eabf078303cbe64a7fc05179e714dafec4576add11aaf0567
+{"format":1,"build":"2b6b9115bd54","payload_bytes":74412,"memory_bytes":74412,"crc32":"71d8f5c8"}
+8c007ea0 A __retail_hook_stack_bottom
+8c006ff0 B __retail_resident_binary_end
+8c007e80 B __retail_resident_bss_end
+== KUI_SCI3=1
+553b2b0bf64af7cf72cd0b73f7da66810dd25fb301426fe7ee6e2917658407cc
+{"format":1,"build":"2b6b9115bd54","payload_bytes":73492,"memory_bytes":73492,"crc32":"f5a42ddf"}
+00000001 A __kui_native_stream_report_resident
+00000001 A __kui_sci3_resident
+8c007ea0 A __retail_hook_stack_bottom
+8c006c58 B __retail_resident_binary_end
+8c007ae0 B __retail_resident_bss_end

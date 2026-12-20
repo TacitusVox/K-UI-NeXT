@@ -1,0 +1,59 @@
+{
+  "schema": "kui.sci3.standalone-reader-demand-model.v1",
+  "result": "PASS",
+  "binder": "structural SDK family",
+  "driver": "src/experimental/sci3/sci3.c",
+  "transport": "Explicit byte/card/SCI/DMA register model (tests/sci_stream_model.h with SCI3 registers, tests/sci3_demand_model.h); no SD hardware",
+  "modes": {
+    "ubsan": {
+      "result": {
+        "checks": 15838,
+        "byte_exact_requests": 17,
+        "modeled_sci_entries": 105,
+        "pio_bounded_entries": 256,
+        "route_loss_cases": 5,
+        "cancel_cases": 3,
+        "descriptor_fault_cases": 101,
+        "vbr_writes": 0,
+        "hardware_executed": false
+      },
+      "executable": "/home/user/K-UI-NeXT/build/native-standalone-sci3-test/sci3-1/demand/test-sci3-demand-ubsan",
+      "sha256": "0f18bdb6e196c51e84eb51430e50d22bab9695e3db6b7942a7b49096da887109"
+    },
+    "asan-ubsan": {
+      "result": {
+        "checks": 10468,
+        "byte_exact_requests": 15,
+        "modeled_sci_entries": 92,
+        "pio_bounded_entries": 256,
+        "route_loss_cases": 5,
+        "cancel_cases": 3,
+        "descriptor_fault_cases": 0,
+        "vbr_writes": 0,
+        "hardware_executed": false
+      },
+      "executable": "/home/user/K-UI-NeXT/build/native-standalone-sci3-test/sci3-1/demand/test-sci3-demand-asan-ubsan",
+      "sha256": "0a2791282afb0e22e3bbc912cdac443bfd5e542c0ad573552d9651e416abbf7c"
+    }
+  },
+  "source_sha256": {
+    "tests/test_retail_async_standalone.c": "19539378b775b896d65f038453f84588ad45160dc02315e459f0f8f1dcdae47d",
+    "src/loader/retail_async.c": "3dbb04304a8da99bd0b8ad24755d0ad6822ff3ebb86e0d9abe20ced58c494245",
+    "src/experimental/sci3/sci3.c": "f1670a08826606947614a0daf74c4c576a3f869e29df49213e691a3c596e769b",
+    "src/core/retail_cursor.c": "701ac44935b96320a0869b4f056f371a6b048d6a0ecacb10e40d0bee49be9a90",
+    "src/core/retail_image.c": "ed7ae8e9d1c579bb695741a2c78895406d2abdd9ecbed564e8f2fe382cd2c978",
+    "src/core/retail_gd.c": "8825a5a209af81ed5bd067241dd50d26406598ebbe9a7094e345274fc67d8577",
+    "tests/test_retail_async.c": "f235b8f48d20add5847e8024075e80ad6cb7397eea76c8cb6183cfdc5358875a",
+    "tests/sci_stream_model.h": "720ebb90c38b4c06695589e41e6325726732f961abe0efafb44588b36a8f324f",
+    "tests/sci3_demand_model.h": "17a4b92719b9b4a6d4a49e8908f97326168ee006ed8b35a28e80fb6e54d52622",
+    "src/loader/native_standalone_reader.inc": "efa517d9b31d004b49e1a09d776159a455e6f63380883dc0978621bb0cfaa5ad",
+    "src/loader/retail_async.h": "03994b49139958eb1e4f8a331adce5d1c0c15ba61a174103813da6f489336653",
+    "include/kui/native_standalone_reader.h": "9a016637ee256a4fa430d9699c1b04a3f6d4d76252a385e3b6e7121574dd975c",
+    "include/kui/native_sdk_sci_runtime.h": "dccd8d2d2c53362b8d7d1a3e51b75e1ca63bb5be833fe4d81742f07fc61ef8d5",
+    "src/loader/sci_stream.h": "04de569076dcfa1bb813e1f795b54346109e28e5782ae064af1833983e53f760",
+    "src/loader/sci_sd_bus.h": "0f2ec1560b2caa6ee06ef14c94d837efac008acdb663b198ddcc587fff8a11db",
+    "tests/run_sci3_demand.py": "820a381c1aa8453a05a49bba3634f10d784c12469a3d4e5c27a7e4b36b47549d"
+  },
+  "console_compatibility_proved": false,
+  "hardware_executed": false
+}

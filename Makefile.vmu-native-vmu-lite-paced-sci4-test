@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SCI4 for the Standard reader (docs/sci4-spec.md): the SCI3 Standard test
+# recipe with SCI4's capture.
+#   KUI_SCI4=1 (the default here) adds -DKUI_SCI4=1 to the resident.
+#   KUI_SCI4=0 is Makefile.vmu-native-vmu-lite-paced-sci3-test unchanged.
+# A test recipe: the reader-inputs digest leaves it out, and no delivered
+# recipe changes.
+KUI_SCI4 ?= 1
+BUILD ?= build/native-vmu-lite-paced-sci4-test/sci4-$(KUI_SCI4)
+include Makefile.vmu-native-vmu-lite-paced-sci3-test
+ifeq ($(KUI_SCI4),1)
+ifneq ($(KUI_SCI3),1)
+$(error SCI4 is SCI3 with its speed step: KUI_SCI3 must be 1)
+endif
+RESIDENT_FLAGS += -DKUI_SCI4=1
+else ifneq ($(KUI_SCI4),0)
+$(error KUI_SCI4 must be 0 or 1)
+endif

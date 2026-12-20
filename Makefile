@@ -72,6 +72,16 @@ test-sci-stream-quarantine:
 	python3 tests/test_sci_stream_repair_quarantine.py --cc "$(CC)" --report build/sci-stream-quarantine/report.json
 test: test-sci-stream-quarantine
 
+# SCI3 (docs/sci3-spec.md 15): the driver against the delivered drivers on one
+# host model, and its own checks. The deliberate faults take minutes and run
+# only when asked for.
+.PHONY: test-sci3 test-sci3-faults
+test-sci3:
+	HOST_CC="$(CC)" sh tests/run_sci3.sh build/sci3-host
+test-sci3-faults:
+	HOST_CC="$(CC)" sh tests/run_sci3_faults.sh build/sci3-faults 4
+test: test-sci3
+
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
 test-ce-virtual-vram-copy:
 	@mkdir -p build/universal-loader-tests
