@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* C-L trial readers, batches 1 and 2 (docs/cdda-cl-batch1-port.md,
  * docs/cdda-cl-batch2-review.md), group E round 3's reader V
- * (docs/cdda-group-e-round-3-spec.md), and trial reader M for Star
+ * (docs/cdda-group-e-round-3-spec.md), trial reader M for Star
  * Gladiator 2 and Plasma Sword (US) (docs/cdda-sg2-plasma-study.md; their
- * programs are read in pieces and admitted through N1). Each listed
- * pressing takes its own kit's reader file; a missing or mismatched file
+ * programs are read in pieces and admitted through N1), and trial reader S
+ * for Looney Tunes Space Race (Europe) (docs/cdda-looney-tunes-l1-spec.md;
+ * its row names the launcher's size and the game program's checksums).
+ * Each listed pressing takes its own kit's reader file; a missing or mismatched file
  * refuses the launch and no other reader is used. Disc metadata shortlists
  * a route; the SDK scan proves the whole executable (size, CRC-32 and
  * SHA-256) before launch. Every other program keeps its ordinary route. */
@@ -43,6 +45,8 @@ static const struct cdda_trial_reader trial_v={
 #endif
 static const struct cdda_trial_reader trial_m={
     "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
+static const struct cdda_trial_reader trial_s={
+    "0:/KUI/apps/games/retail-native-cdda-s.kui","08d46058a9ed",380100u,0x8ea2f36eu};
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
     static const struct cdda_trial trials[]={
         /* Yamazaki, Japan */
@@ -117,6 +121,13 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T1207N","V1.001","U",9514104u,0x0b9bd71cu,
             {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
              0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d},&trial_m},
+        /* Looney Tunes Space Race, Europe (docs/cdda-looney-tunes-l1-spec.md).
+         * The size is the launcher's (1ST_READ.BIN): the selector runs before
+         * the direct start. The CRC-32 and SHA-256 are SPACERACE.BIN's: the
+         * whole-program check runs after it. */
+        {"T15108D","V1.001","E",108344u,0xbdded551u,
+            {0x91,0x83,0xb3,0x40,0xdf,0x1c,0x14,0x26,0xfc,0x6f,0x3f,0xcd,0x98,0xe1,0x5e,0xd5,
+             0x62,0x3c,0xb2,0x28,0xb4,0xf8,0x46,0xf9,0x5b,0x8b,0x34,0xcd,0xb8,0xb9,0x5c,0x10},&trial_s},
     };
     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
         const struct cdda_trial *t=&trials[i];

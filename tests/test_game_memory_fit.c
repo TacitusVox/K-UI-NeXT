@@ -11,7 +11,11 @@
  * Built with -DKUI_NATIVE_VIVA_STACK=1 (docs/cdda-viva-stack-spec.md 2, trial
  * reader V′'s catalog) it also checks Viva Rock Vegas (E)'s row; its optional
  * arguments are then the six Speed Devils files, then Viva's 1ST_READ.BIN
- * and IP.BIN. */
+ * and IP.BIN.
+ * Built with -DKUI_NATIVE_SPACE_RACE_FIT=1 (docs/cdda-looney-tunes-l1-spec.md,
+ * trial reader S's catalog) it also checks Looney Tunes Space Race (E)'s
+ * row; its optional arguments are then the six Speed Devils files, then
+ * SPACERACE.BIN and the disc's IP.BIN. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,7 +33,8 @@ struct spec_entry {
     /* Design M (0 for Speed Devils): the translucent list's size literal,
      * the padding that takes the new end word, that word, and the
      * start-up's end-word literal. Viva (pad 0): literal is the pool's
-     * RAM-end literal. */
+     * RAM-end literal. Space Race (pad 0, channel0 not 0): literal is the
+     * start-up's literal, channel0 and channel1 its words before and after. */
     uint32_t cut, pad, end_word, literal;
 };
 static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
@@ -48,6 +53,9 @@ static const struct spec_edit spec_plasma_us[] = {
 #endif
 #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
 static const struct spec_edit spec_viva_pal[] = {{0x0A15FE, 0x0D00, 0x0CFF}};
+#endif
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+static const struct spec_edit spec_space_race_eu[] = {{0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}};
 #endif
 static const struct spec_entry spec[] = {
     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
@@ -76,6 +84,13 @@ static const struct spec_entry spec[] = {
     {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
         "de2e2d76fb01b50df1b82b51576fcbad88b3266448a4801133317b54178b884c",
         spec_viva_pal, 1, 0, 0, 0, 0, 0, 0, 0x0a15fc},
+#endif
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+    /* docs/cdda-looney-tunes-l1-spec.md 3.2: SPACERACE.BIN, the disc's
+     * second program. */
+    {"T15108D   ", "V1.001", 'E', 2217196u, 0xbdded551u,
+        "9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10",
+        spec_space_race_eu, 2, 0, 0xffff8800u, 0xfffb17c0u, 0, 0, 0, 0x068954},
 #endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
@@ -169,6 +184,20 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
          * byte 32 past its 32-byte unit, to 8D000000. */
         const uint32_t begin = (e->end_word | 0x80000000u) & ~31u;
         assert(begin == e->end_word && begin + 32u > 0x8c010000u + e->bytes);
+    } else if (real && e->literal && e->channel0) {
+        /* Space Race: the start-up's literal FFFF8800 -> FFFB17C0, the
+         * first pool request 290,880 bytes smaller. Only the two halfwords'
+         * four bytes may differ; FFFF -> FFFB leaves the top byte as it was,
+         * so three bytes change. */
+        assert(long_word(original + e->literal) == e->channel0 && long_word(x + e->literal) == e->channel1);
+        assert(e->channel0 - e->channel1 == 290880u);
+        uint32_t changed = 0;
+        for (uint32_t at = 0; at < n; ++at)
+            if (x[at] != original[at]) {
+                assert(at >= e->literal && at < e->literal + 4u);
+                ++changed;
+            }
+        assert(changed == 3u);
     } else if (real && e->literal) {
         /* Viva: the pool's RAM-end literal, 0D000000 -> 0CFF0000. */
         assert(long_word(original + e->literal) == 0x0d000000u && long_word(x + e->literal) == 0x0cff0000u);
@@ -277,7 +306,11 @@ static void originals(char **paths) {
         /* Each file matches only its own entry, under any IP. */
         for (size_t j = 0; j < SPEC_COUNT; ++j)
             assert((kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) != NULL) == (i == j));
-        if (spec[i].literal && !spec[i].pad)
+        if (spec[i].literal && !spec[i].pad && spec[i].channel0)
+            printf("original %s %s: %zu edits, literal %08X -> %08X, applied and refused as specified\n",
+                spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].channel0,
+                (unsigned)spec[i].channel1);
+        else if (spec[i].literal && !spec[i].pad)
             printf("original %s %s: %zu edit, RAM-end literal 0CFF0000, applied and refused as specified\n",
                 spec[i].product, spec[i].version, spec[i].count);
         else if (spec[i].pad)

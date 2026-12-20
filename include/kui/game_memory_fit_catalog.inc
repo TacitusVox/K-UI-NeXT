@@ -74,6 +74,19 @@ static const struct kui_game_vga_edit kui_memory_fit_viva_pal[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+/* Looney Tunes Space Race (Europe) with CD music On:
+ * docs/cdda-looney-tunes-l1-spec.md, in trial reader S only. Two halfwords:
+ * the start-up's literal at 8C078954 (one load reads it) from FFFF8800 to
+ * FFFB17C0, so that the game's first pool request (the pool less 0x7800)
+ * asks 290,880 bytes less, 0xD72640 bytes, and fits beside the reader's
+ * lease. */
+static const struct kui_game_vga_edit kui_memory_fit_space_race_eu[] = {
+    {0x068954, 0x8800, 0x17c0},
+    {0x068956, 0xffff, 0xfffb},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -105,6 +118,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
         kui_memory_fit_viva_pal,
         sizeof(kui_memory_fit_viva_pal) / sizeof(kui_memory_fit_viva_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+    {"T15108D", "V1.001", 'E', 2217196u, 0xbdded551u,
+        kui_memory_fit_space_race_eu,
+        sizeof(kui_memory_fit_space_race_eu) / sizeof(kui_memory_fit_space_race_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 };
