@@ -98,3 +98,29 @@ Part B: first runs on 19 December, recorded in
 - **Accepted, 19 December 2026:** the owner, "Accept Viva reader":
   reader V′ `639839a7adba` for Viva Rock Vegas (PAL) with K-UI
   `cc6766ddcea1`. Design M and Looney Tunes round A are not accepted.
+
+## Console, after Part A, 19 December 2026 (CST)
+
+The owner, after re-copying Plasma Sword: "Still can't get Plasma Sword
+to boot. Star gladiator 2 demo and regular now only boot with the
+background reader off." Both Star Gladiator 2 discs then stopped on a
+page from the standard native reader `F8807CB16561`. Transcribed in
+[sg2-pages-19dec.txt](evidence/cdda-all-tests-19dec/console-2026-12-19/sg2-pages-19dec.txt).
+
+| Disc | Page | Last command | Caller |
+|---|---|---|---|
+| Star Gladiator 2 (J) `3235BBF6` | IMAGE READ FAILED | 0x11 (DMA read), no refusal | `8C8D186A` |
+| Star Gladiator 2 trial (J) `780DCABA` | IMAGE READ FAILED | 0x10 (PIO read), no refusal | `8C8D1A6A` |
+
+- **What the page says** [code]: the game was running and stepping a
+  disc read (function 2), and the reader's read of the disc image from
+  the card failed (`KUI_GD_ERROR_IO`). Nothing was refused for its
+  parameters: the REJECT field is 0. Why the card read failed is not
+  shown [not established].
+- **Not recorded:** the settings of each run, which K-UI ran, how far
+  each game got, and what Background New or CD music On showed (a
+  refusal text or a different stop). The trial worked on M with CD
+  music On in A1; what changed since is not established.
+- **Plasma Sword:** still does not boot after a fresh copy; its message
+  is not recorded.
+

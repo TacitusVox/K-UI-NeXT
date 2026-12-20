@@ -178,15 +178,15 @@ B1 admission answers [count: H15]). Rows in the same evidence folder.
 - **V-Rally 2 EE (E) 1393**: the owner named a photo, but it was not
   attached. Not decoded yet.
 
-### Tally after parts 1 and 2
+### Tally after parts 1 to 3
 
 | Next (section 6.5) | Discs |
 |---|---|
-| A B1 row | 1147 Shutokou Battle, 1324 Tokyo Xtreme Racer, 1358 and 1359 TrickStyle |
+| A B1 row | 1147 Shutokou Battle, 1324 Tokyo Xtreme Racer, 1358 and 1359 TrickStyle; 239 Virtual-On (part 3) |
 | The owner decides (3 pages) | 1322 Tokyo Highway Challenge, 449 Fire Pro Wrestling D |
 | No home; CD music Off stays | 1314 Test Drive V-Rally |
 | No rows (the game exits at start) | Deep Fighter ×4 (226, 228, 230, 232); diagnosis under way |
-| Not yet read | 1393 V-Rally 2 EE (photo missing); 239 Virtual-On (optional, not run) |
+| Not yet read | 1393 V-Rally 2 EE (photo missing) |
 
 After the last run, restore the owner's own standalone backup
 (`5032d31d211d`).
@@ -203,3 +203,25 @@ Neither has a guard page: if the game reaches the arena, the worker's
 arena check stops on its page rather than failing silently
 ([study section 3](cdda-b1-lease-home-study.md)) [inference]. The B1
 build is not started; it waits for the owner's go-ahead.
+
+## Console, part 3, 19 December 2026
+
+Same build (`BUILD 51494846B661` on the page) and settings. The owner's
+photo of Virtual-On (J) 239; the row is in the same evidence folder
+([rows.txt](evidence/cdda-all-tests-19dec/console-2026-12-19/part-b/rows.txt),
+[decode.txt](evidence/cdda-all-tests-19dec/console-2026-12-19/part-b/decode.txt)).
+Page: GD STOP, RAM `0007E000 FE000000 0000007F 3E80003C`, LOW all zero.
+
+| Disc | Unwritten runs that count (outside `8CE00000`–`8CF00000`, ending at or below `8CFE0000`) | Section 6.5 |
+|---|---|---|
+| Virtual-On (J) 239 | `8C1A0000`–`8C260000`, 6 pages; **`8C720000`–`8C8E0000`, 14 pages**; `8CC40000`–`8CCC0000`, **4 pages**; `8CF20000`–`8CFC0000`, 5 pages. (`8CEE0000`, 1 page, is inside the window.) | **a B1 row** |
+
+- **Where the runs sit** [console, inference]: the 4-page run ends one
+  page below the fixed buffer at `8CCD8000`; the 5-page run ends at the
+  fixed buffer at `8CFC0000`; the 6-page run starts just above the
+  program's end (`8C24CC2C`) and ends below the region at `8C270000`
+  ([study, table at line 203](cdda-b1-lease-home-study.md)). No
+  allocator is known for the 10.5 MiB below `8CCD8000`, so which run is
+  safe in other modes is not established. What was played is not
+  recorded. Which run takes the arena is the B1 spec's question.
+
