@@ -1,0 +1,60 @@
+SCI4's unpaced capture as linked: what the CPU does for one byte
+================================================================
+
+Read from capture.dis (sh-elf-objdump of _capture in the sketch's
+build/retail-physical-sci4-test/resident-sci.elf; 552 bytes at 8c00471c).
+Counts are instructions executed, branches and their delay slots included.
+[count] They are not times: section 4.3 of the spec turns them into an
+estimate.
+
+The loop's top is 8c0048d8. r3 holds the SCI's base (ffe00008), r2 the
+DMAC's (ffa00010), r5 the block's uncached address, r6 `taken`, r4 `word`,
+r1 the CRC16, r8 `left`, r14 512, r11 the flag wait's count.
+
+  8c0048d8  mov #124,r0 ; mov.b r0,@(8,r3)      SSR = 0x7c: one more byte is clocked
+  8c0048dc  mov r6,r0 ; tst #3,r0 ; bf          a new word is due when taken is a multiple of 4
+  8c0048e2  mov.l @(8,r2),r13                   TCR (only when a new word is due)
+  8c0048e4  add #4,r0 ; mov r14,r11 ; sub r13,r11 ; cmp/hi r11,r0 ; bt.s ; mov r6,r0
+                                                taken + 4 <= 512 - TCR? If not: to 8c00491e
+  8c0048f0  shlr2 r0 ; shll2 r0 ; mov.l @(r0,r5),r4
+                                                the word, through the uncached alias
+  8c0048f6  ... 8c00491c (20 instructions)      one byte into the CRC16; word >>= 8; ++taken
+  8c00491e  dt r8 ; bt                          512 clocked? then out (to the end checks)
+  8c004922  mov.w ...,r11                       the flag wait's 10,000
+  8c004924  mov.b @(8,r3),r0 ; tst #56,r0 ; bf.s ; mov r0,r13 ; mov r13,r0 ; tst #128,r0 ; bf.s 8c0048d8 ; dt r11
+                                                SSR: an error flag ends the capture; TDRE set: the next byte
+  8c004934  bf 8c004924                         TDRE not set yet: read SSR again
+
+Path A, three bytes of every four (a byte of the word in hand):
+    8c0048d8-e0 (5), 8c0048f6-91c (20), 8c00491e-922 (3), 8c004924-932 (8)
+    36 instructions; registers: one SSR write, one SSR read.
+
+Path B, every fourth byte (a new word, already counted):
+    8c0048d8-e0 (5), 8c0048e2-ee (7), 8c0048f0-f4 (3), 8c0048f6-91c (20),
+    8c00491e-922 (3), 8c004924-932 (8)
+    46 instructions; registers: one SSR write, one TCR read, one read of
+    memory through the uncached alias, one SSR read.
+
+Path C, a new word that the channel has not counted yet (nothing is folded):
+    8c0048d8-e0 (5), 8c0048e2-ee (7), 8c00491e-922 (3), 8c004924-932 (8)
+    23 instructions; registers: one SSR write, one TCR read, one SSR read.
+    Every pass through C puts the check one byte further behind the wire.
+
+Each further look at SSR while TDRE is not yet set:
+    8c004934, 8c004924-932 (9 instructions, one SSR read).
+
+The delivered unpaced feed, for comparison, does nothing between two clocks
+but that flag wait (src/loader/sci_sd_bus.c L446-509).
+
+After the 512th clock (8c004920 to 8c004850) the capture's end is today's:
+the channel's end flag (8c0047ba-d2), DMAOR (8c0047d4-da), TCR = 0
+(8c0047dc-e0) and TEND (8c0047e4-f2, 8c004856).
+
+The tail comes only after all of those held (8c0047f4-804): 512 - taken
+bytes, one pass of 8c00485e-890 per byte, at least five (spec 5.3). Then bit
+16 is set in the result (8c004806-808), the settle of 32 (8c00480a-80e), and
+the port and the channel are put back as today, with SCMR = 0 (8c00481a)
+right after SCR = 0 (8c004816).
+
+_capture calls nothing: it has one rts and never saves PR (the layout gate
+refuses a body that holds 4f22, sts.l pr,@-r15).
