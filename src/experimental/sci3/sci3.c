@@ -21,7 +21,10 @@
  *   KUI_SCI3_SLICE   resumable card waits under a byte budget (stream)
  *   KUI_SCI3_REVIVE  bring a faulted port back, three tries (stream, no loan)
  *   KUI_SCI3_RETRY   reread a failed block in the Standard reader
- * SCI3_HOST routes every register access to the host model.
+ * SCI3_HOST routes every register access to the host model. The host checks
+ * keep the port and stream state themselves; SCI3_HOST_REGION keeps them in
+ * the scheduler's region instead, as a Background reader does, for the host
+ * run of the scheduler on SCI3 (tests/run_sci3_demand.py).
  *
  * Every entry runs with interrupts masked (IMASK 15): the GD hook entry, the
  * reader's interrupt entry and the save lease. The stream never changes SR.
@@ -34,6 +37,12 @@
 #include "sci_stream.h"
 #include "sci_sd_bus.h"
 
+#if KUI_SCI3 && !defined(SCI3_HOST)
+/* The mark that gates and packaging read: this reader carries SCI3
+ * (docs/sci3-spec.md 12.2). A reader without it has the old driver. */
+__asm__(".global __kui_sci3_resident\n"
+        ".set __kui_sci3_resident,1\n");
+#endif
 #ifndef KUI_SCI3_SLICE
 #define KUI_SCI3_SLICE 0
 #endif
@@ -221,7 +230,7 @@ _Static_assert(sizeof(((struct kui_sci_stream_state *)0)->lost) == 4 &&
 #define REVIVED(s) ((s)->unrepaired)
 #endif
 #endif
-#ifdef SCI3_HOST
+#if defined(SCI3_HOST) && !defined(SCI3_HOST_REGION)
 /* The host check keeps both structures itself. */
 struct kui_sci_sd_port sci3_host_port;
 #define port sci3_host_port
@@ -248,7 +257,11 @@ void sci3_host_clear(void) { sci3_host_port = (struct kui_sci_sd_port){0}; }
 /* The Background readers keep both between their interrupt vectors. */
 #include "retail_async.h"
 #define port (kui_retail_async_region.shared.port)
+#ifdef SCI3_HOST
+static inline struct kui_sci_stream_state *state_base(void) { return &kui_retail_async_region.shared.stream; }
+#else
 HIDDEN(struct kui_sci_stream_state, state_base, &kui_retail_async_region.shared.stream)
+#endif
 #else
 static struct kui_sci_sd_port port;
 #endif
