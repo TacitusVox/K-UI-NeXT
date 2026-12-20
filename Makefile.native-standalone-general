@@ -6,6 +6,14 @@
 BUILD ?= build/native-standalone-general
 include Makefile.native-standalone-doa2
 FLAGS += -DKUI_NATIVE_STANDALONE_STRUCTURAL=1
+# docs/cdda-deep-fighter-fix-a-spec.md (fix A): the function 2 answer also
+# leaves the booted disc's 256-byte header at 8C008100, as the BIOS does.
+STANDALONE_DISC_HEADER ?= 0
+ifeq ($(STANDALONE_DISC_HEADER),1)
+FLAGS += -DKUI_RETAIL_NATIVE_DISC_HEADER=1
+else ifneq ($(STANDALONE_DISC_HEADER),0)
+$(error STANDALONE_DISC_HEADER must be 0 or 1)
+endif
 # Only the ordinary no-lease structural module uses the larger firmware
 # reservation. Foreground/experimental descendants retain their own layouts.
 KUI_NATIVE_STANDALONE_MAP128 ?= $(if $(filter Makefile.native-standalone-general,$(notdir $(firstword $(MAKEFILE_LIST)))),1,0)
@@ -27,9 +35,15 @@ $(BUILD)/retail-native-standalone.kui: $(BUILD)/entry.elf
 -include $(FAMILY_OBJ:.o=.d)
 
 HOST_CC ?= cc
-.PHONY: standalone-relay-publication-test standalone-structural-host-tests
+.PHONY: standalone-relay-publication-test standalone-structural-host-tests standalone-disc-header-test
 standalone-relay-publication-test: $(BUILD)/retail-native-standalone.kui
 	python3 tests/test_native_standalone_relay_publication.py $(BUILD)
+
+# Fix A's host tests: the linked hook on tests/sh4_mini.py and the switch's guards.
+standalone-disc-header-test: $(BUILD)/resident-sci.elf
+	$(if $(filter 1,$(STANDALONE_DISC_HEADER)),,$(error standalone-disc-header-test needs STANDALONE_DISC_HEADER=1))
+	python3 tests/test_native_disc_header.py hook $<
+	python3 tests/test_native_disc_header.py guards $(CC) $(RESIDENT_FLAGS)
 
 standalone-structural-host-tests:
 	@mkdir -p $(BUILD)
