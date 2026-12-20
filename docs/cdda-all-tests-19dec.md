@@ -94,3 +94,6 @@ Part B not run yet.
   lag and a frame rate below 30. There is no reference run without a
   reader (Background Off died in the menus before V′), so whether the
   prototype itself runs this way is not established. Not diagnosed.
+- **Accepted, 19 December 2026:** the owner, "Accept Viva reader":
+  reader V′ `639839a7adba` for Viva Rock Vegas (PAL) with K-UI
+  `cc6766ddcea1`. Design M and Looney Tunes round A are not accepted.

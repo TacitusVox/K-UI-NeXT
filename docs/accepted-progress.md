@@ -128,6 +128,24 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## All-tests round Part A: on the console 19 December, K-UI cc6766ddcea1 with reader V′, 2026-12-19
+
+One launch per game, no video ([delivery record](cdda-all-tests-19dec.md),
+[console evidence](evidence/cdda-all-tests-19dec/console-2026-12-19/)).
+Background New (X), CD music On, Virtual VMU Off, RAM patches Off. The
+owner: "Accept Viva reader". **Accepted: reader V′ `639839a7adba` for
+Viva Rock Vegas (PAL, T-45003D50, `148A42B9`): menus and a race with
+music ([stack diagnosis](cdda-viva-stack-diagnosis.md),
+[spec](cdda-viva-stack-spec.md)). K-UI `cc6766ddcea1` is accepted for
+that route.** The owner noted "pretty decent input lag" and a frame
+rate under 30; whether the prototype runs this way without a reader is
+not established. Not accepted yet: design M (Star Gladiator 2 trial ran
+and saved a report; Star Gladiator 2 J froze; Plasma Sword U was refused
+for card fragmentation) and Looney Tunes round A (froze after the
+bootstrap); both are under diagnosis. No control: host checks cover
+every other route. Not measured: Background Off and CD music Off for
+Viva, repeat launches, Virtual VMU On.
+
 ## Combined round: on the console 19 December, K-UI 3b9385f0698b with kit L fix L1, 2026-12-19
 
 One launch per game, no video ([delivery record](cdda-combined-19dec.md),
