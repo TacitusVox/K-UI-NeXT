@@ -50,7 +50,7 @@ below always belongs to today's driver.
 - **The 15 December rule stands** [owner]. SCI3 sits behind `KUI_SCI3`, off in every recipe. With it off,
   every reader must rebuild to its delivered bytes. A delivered reader turns it on only by the owner's
   decision after that reader's console stage (section 17).
-- **Commits** [design]: three source commits that add the driver and its host tests and change no reader,
+- **Commits** [design]: one source commit that adds the driver and its host tests and changes no reader,
   then one commit that adds the switch for the first reader family. The options come later, one commit
   each.
 - **Console stages** [design]: the stand-alone New reader first (Dead or Alive 2, with the reader's own
@@ -106,7 +106,7 @@ link commands).
   every accepted reader rebuilds to its delivered bytes before going on". Turning the switch on in a
   delivered recipe is the owner's decision, one reader family at a time (section 20, question 1).
 - **Console measurement checkpoint** [AGENTS.md]: the delivered native candidate `f8807cb16561` is not
-  changed. The first three commits add files that no reader links. The fourth changes recipes whose output
+  changed. The first source commit adds files that no reader links. The second changes recipes whose output
   with the switch off is proved unchanged. A console test of SCI3 is its own test package, never a
   replacement of that candidate.
 - **One behaviour change per source commit; documents and evidence in separate commits; each claim tagged
@@ -165,6 +165,9 @@ Three things in the old driver are paid for and not used by a game reader [code]
   ([`evidence/sci-async-cmd18-stream-2026-10-02.md`](evidence/sci-async-cmd18-stream-2026-10-02.md) L188,
   L195) [record]. SCI3 keeps that receive sequence, so the same speed is expected [inference]. It saves
   the wasted bytes after a lost byte (difference 6). Stage 1 times a load on both drivers (section 17.2).
+- **SCI4** [owner, 20 Dec]: "SCI 3 will be the leanest we can make it. Hopefully SCI4 will be lean +
+  speedy". SCI3 stays the leanest base. A step for speed (shorter gaps between blocks, mostly in the
+  scheduler) is SCI4: SCI3 plus that step, with a spec and a console round of its own after stage 1.
 
 ## 3. Hardware facts SCI3 relies on
 
@@ -853,6 +856,14 @@ list from it, and only when `KUI_SCI3` is 1.
 
 One family per commit. The first is the stand-alone New reader.
 
+**Amended 20 December, as built** [design; code]. For a console stage the switch lives in a test recipe of
+its own, `Makefile.native-standalone-sci3-test`, not in a delivered recipe. It includes
+`Makefile.native-standalone-general` (the delivered stand-alone reader, 128-slot map) and derives the
+resident's list from it when `KUI_SCI3` is 1 (the default there); with 0 it is the delivered recipe,
+byte for byte. A recipe whose name holds "test" is not a reader input (`tools/stage_distribution.py`
+L60), so no delivered recipe changes and the digest does not move. Turning the switch on in a delivered
+recipe is the owner's decision after the stage (question 1); that commit carries proof 2 of 12.3.
+
 ### 12.3 What the switch commit must show [design]
 
 1. **Switch off, nothing moves.** For every recipe that includes a changed file, `make -B -n` of its
@@ -865,9 +876,9 @@ One family per commit. The first is the stand-alone New reader.
 3. **Switch on, one reader moves.** The same dump with `KUI_SCI3=1` for the named recipe differs only in
    that reader's resident compile and link commands.
 
-The three commits before it add `src/experimental/sci3/sci3.c`, files under `tests/` and targets in the
+The commit before it adds `src/experimental/sci3/sci3.c`, files under `tests/` and targets in the
 top-level `Makefile`. None of those is a reader input [code, the same lines], so the digest must print
-unchanged after each of them. That is a check of those commits.
+unchanged after it. That is a check of that commit.
 
 ### 12.4 K-UI lines
 
@@ -901,6 +912,15 @@ kinds:
    (section 15.5).
 
 ### 13.1 The first family: the stand-alone New reader [code]
+
+**As built, 20 December** [host]. The test recipe's target `sci3-gates` runs the stack walk with its twin,
+the report's two checks with the twin of the scope test, the demand proof's twin
+(`tests/run_sci3_demand.py`) and the package check; all pass (the record is
+[`evidence/sci3-build/README.md`](evidence/sci3-build/README.md)). Two rows did not apply as written:
+`tools/check_native_standalone_reader.py` is the Dead or Alive 2 pilot's audit (64-slot geometry, the
+original DOA2 executable as input), which the general reader never runs, so it is unchanged and not run;
+the general reader's publication test, which imports one stage function from it, fails on this Main with
+the same message on the delivered recipe's bytes and on SCI3's (the stage, not the driver).
 
 | Check | Kind | What it names today | With the marker |
 |---|---|---|---|
@@ -1193,15 +1213,19 @@ Nothing in this spec is built by its own pull request, which holds documents and
 
 | # | Commit | What it adds | What it must show |
 |---|---|---|---|
-| 1 | SCI3: the port and the lent table | `src/experimental/sci3/sci3.c` with the port (section 5) and the lent table without its block entry (8.4); the model and the port's checks under `tests/`; targets in the top-level `Makefile` | The port's checks pass and its deliberate faults are caught. `make test` passes. The reader-inputs digest is unchanged. |
-| 2 | SCI3: the stream | The card bytes (section 6) and the stream (7); the stream's comparisons, checks and deliberate faults | The six stream comparisons are identical, the own checks pass, every fault is caught. The digest is unchanged. |
-| 3 | SCI3: the block reader | The capture, the block reader and the lent block entry (section 8); the block comparisons, checks and faults | The two block comparisons are identical, the own checks pass, every fault is caught. The digest is unchanged. |
-| 4 | `KUI_SCI3` for the stand-alone New reader | The switch in that family's recipes (12.2), the marker, the twins of 13.1 | The three proofs of 12.3. The inventory of section 13. The budgets of section 14 on the reader the recipe builds. Every accepted reader rebuilt to its delivered bytes before the new digest is recorded. |
+| 1 | SCI3: the driver and its host tests | `src/experimental/sci3/sci3.c` (sections 5 to 9 and 11); the model, the two check programs, the runner and the deliberate faults under `tests/`; targets `test-sci3` (in `make test`) and `test-sci3-faults` in the top-level `Makefile` | The eight comparisons are identical, the own checks pass in all ten builds, every fault is caught. The reader-inputs digest is unchanged. |
+| 2 | `KUI_SCI3` for the stand-alone New reader | The switch in that family's recipes (12.2), the marker, the twins of 13.1 | The three proofs of 12.3. The inventory of section 13. The budgets of section 14 on the reader the recipe builds. Every accepted reader rebuilt to its delivered bytes before the new digest is recorded. |
 
-Commits 1 to 3 add files that no reader links, so they change no reader's behaviour. Commit 4 changes
-recipes and is one behaviour change: with the switch off, nothing; with it on, one reader's driver.
+Commit 1 adds files that no reader links, so it changes no reader's behaviour. Commit 2 changes recipes
+and is one behaviour change: with the switch off, nothing; with it on, one reader's driver.
 
-Records, this spec's amendments and evidence go in commits of their own, apart from these four.
+**Amended 20 December** [design]. The first plan split commit 1 into three (the port, the stream, the
+block reader). The check programs drive the port through the stream and the block reader, so a port-only
+file would have needed a check program of its own, duplicated by the next two commits, and would have
+compiled with unused functions. No reader links the file in any of them, so one commit is still one
+behaviour change: none.
+
+Records, this spec's amendments and evidence go in commits of their own, apart from these two.
 
 Later, one commit each, each after the owner's decision on the stage before it: the switch for the
 Standard readers; for the combined Background module; for Plain Background; sliced waits; revival; retry;
@@ -1230,6 +1254,17 @@ prepared after reading [`accepted-progress.md`](accepted-progress.md), as the ru
   owner then decides whether that family's delivered recipe turns the switch on.
 
 ### 17.2 Stage 1: the stand-alone New reader
+
+**Amended 20 December, as built** [design; count]. `Makefile.native-standalone-stream-report` no longer
+links on this Main: with today's driver the report's 128 bytes do not fit (the resident ends 96 bytes
+into its guarded stack). The stage therefore uses the test recipe of 12.2: the SCI3 module is the
+delivered stand-alone reader with SCI3 and the counters; the control is the delivered recipe unchanged,
+without counters, because they do not fit beside today's driver. The control still gives the timing and
+the play on the same card and day. The counters are judged against the record instead of a control:
+FIX, AHEAD and DEFER 0; CRC, TOK and FOR 0 expected, and any that is not is read before a decision; OVR
+as a share of blocks not above 5%, twice the 2.5% the older Background reader lost on Dead or Alive 2
+([`games-background-reader.md`](games-background-reader.md) L243-247) [record]. The rest of the pass
+rule stands.
 
 - **Module.** `Makefile.native-standalone-stream-report`, which is the stand-alone New reader with the
   reader's own counters on its return screen. Two builds of it: with `KUI_SCI3=1`, and with the switch
@@ -1351,7 +1386,7 @@ recipes still have the switch off.
 
 | Step | Effort | The table's reason |
 |---|---|---|
-| The build: commits 1 to 3 | High | A build from a spec. |
+| The build: commit 1 | High | A build from a spec. |
 | The build: the switch commit with its twins and proofs | High | A build from a spec. |
 | The independent read of the build | High | The independent read. |
 | A stage's test package and its record | Medium | Packaging, recording results. |
