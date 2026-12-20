@@ -257,6 +257,11 @@ static struct {
      * the test gives it (P1 0x8c......, P2 0xac......, or anything else). */
     uint8_t *extra; uint32_t extra_addr, extra_bytes;
     unsigned purges, module_resets, dma_starts, paced_starts, settles, fences, wakes;
+    /* Whether a flag read as 1 before the transmitter was stopped still
+     * counts as read once it runs again is not on record for the console.
+     * A run that sets this takes the careful side: turning the transmitter
+     * on forgets that TDRE and TEND were read. */
+    bool strict_witness;
 } m;
 static bool cs_high(void) { return (m.pctra & 0xc000u) != 0x4000u || m.latch; }
 static uint8_t *memory(uint32_t address) {
@@ -420,6 +425,7 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
         assert(width == 1);
         /* The receiver and transmitter change only between whole bytes. */
         assert(!m.shifting || (uint8_t)value == m.scr || !value);
+        if(m.strict_witness && !(m.scr & 0x20u) && (value & 0x20u)) m.seen &= (uint8_t)~(F_TDRE | F_TEND);
         m.scr = (uint8_t)value;
         if(!(value & 0x20u)) {m.ssr |= F_TDRE | F_TEND; m.shifting = false; m.queued = false;}
         if(!(value & 0x10u)) {m.rx = false; m.taking = false;}

@@ -561,9 +561,12 @@ static int capture(uint8_t *p, uint32_t address) {
         (void)DMA_R(dmac, chcr); /* a request just finishing may have set TE */
         DMA_W(dmac, chcr, 0);
         for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, saved[j]);
-        /* TEND was read set, so TDRE was too: the witness for the next byte. */
         if(ok) SCI_W(sci, scr, DUPLEX);
         else port.fault = true;
+        /* TDRE read again in the setting the next byte is sent in: the TEND
+         * read above was made before the transmitter was stopped, and the
+         * delivered driver reads TDRE afresh before each byte it sends. */
+        (void)SCI_R(sci, ssr);
         result = ok;
     }
     unmask(before);

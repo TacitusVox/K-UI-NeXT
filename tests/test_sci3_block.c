@@ -90,6 +90,9 @@ static void fresh(void) {
 #ifdef OLD_DRIVER
     m.lax_standby = true;
 #endif
+    /* The careful flag rule (the model's strict_witness) for every driver:
+     * each one reads TDRE again whenever it has turned the transmitter on. */
+    m.strict_witness = true;
 #ifndef PACED_CHECK
     m.allow_queue = true; /* the unpaced capture, old and new */
 #endif
