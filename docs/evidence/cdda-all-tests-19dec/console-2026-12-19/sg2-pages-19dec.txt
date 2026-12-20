@@ -1,8 +1,9 @@
 # Star Gladiator 2 stop pages, transcribed from the owner's photos
 # (19 December 2026, CST). Photos are not kept in the repository.
 # The owner: both discs "now only boot with the background reader off".
-# Which setting each page came from is not recorded; the page's build
-# F8807CB16561 is the standard native reader.
+# The owner's launch-timing.txt (late/, records 54 and 56) shows both
+# pages came from the Standard route (Background Off): retail-physical.kui
+# 5032d31d211d, whose selected child is F8807CB16561.
 
 == Star Gladiator 2 (J) 3235BBF6 (owner: "regular", attachment 2)
 K-UI V2.0.0 LAUNCH

@@ -276,7 +276,7 @@
     }
   ]
 }
-== 239 Virtual-On (J)
+== T13004N Virtual-On (U)
 {
   "unused": [
     {
