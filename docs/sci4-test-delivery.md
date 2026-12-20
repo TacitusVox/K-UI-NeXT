@@ -10,7 +10,10 @@ yet. Dead or Alive 2 cannot run with Virtual VMU On on any driver: K-UI
 refuses it before a reader starts, so launches 1 and 2 of the table below
 could not run. Naming that game was this plan's mistake. Skies of Arcadia
 went to a black screen on the SCI4 module, and the control on the same game
-was asked for. The record is
+was asked for. The control got past Bootstrap and ran until a failure in the
+opening FMV that the owner already knows on this reader (5:34 PM CST), so
+SCI4 fails on Skies of Arcadia with Virtual VMU On where the control does not.
+The record is
 [evidence/sci4-off-spec/console-2026-12-20.md](evidence/sci4-off-spec/console-2026-12-20.md);
 what follows from it is in [sci4-off-spec.md](sci4-off-spec.md) section 2.
 
