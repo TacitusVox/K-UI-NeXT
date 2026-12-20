@@ -83,10 +83,14 @@ Part B not run yet.
 | A2 Star Gladiator 2 J `3235BBF6` | M `914a28b493c2` | about 5 minutes on the health screen, then the next screen froze | launch slot 002, no report; 21.4 s preparation |
 | A3 Plasma Sword U `0B9BD71C` | M, refused before start | did not boot | twice: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200. A fresh copy may reduce fragmentation." Track 3 is in 132 pieces on the card |
 | A4 Looney Tunes Space Race EU `BDDED551` | standard `78b9fec622e6` | froze right after the bootstrap armed the maple worker | launched twice (slots 000, 003), the direct start's `SPACERACE.BIN` with IP CRC `E52F29A4`; no report |
-| A5 Viva Rock Vegas PAL `148A42B9` | V′ `639839a7adba` | not described | report saved (slot 004) with the music counters running |
+| A5 Viva Rock Vegas PAL `148A42B9` | V′ `639839a7adba` | works: a race with music; "pretty decent input lag" and "something less than 30fps" | report saved (slot 004) with the music counters running |
 
 - **Plasma Sword** is a card layout refusal, not a reader result: its
   1 GB data track is split into 132 pieces. A fresh copy of the folder
   should fit; M was not run on it.
 - **Star Gladiator 2 J** and **Looney Tunes** stopped with no page.
   Their causes are not shown by these files [not established].
+- **Viva**, the owner, 19 December: it worked, with noticeable input
+  lag and a frame rate below 30. There is no reference run without a
+  reader (Background Off died in the menus before V′), so whether the
+  prototype itself runs this way is not established. Not diagnosed.
