@@ -152,7 +152,41 @@ with `tools/decode_native_ram_map.py`:
   V-Rally's sessions are not recorded. So Shutokou Battle's row covers
   one race; later tracks and modes may write more of the run.
 
-Still to run: 1324 Tokyo Xtreme Racer (U), 1358 and 1359 TrickStyle,
-1393 V-Rally 2 EE (needed); 1322 Tokyo Highway Challenge and 239
-Virtual-On (optional). Then restore the owner's own standalone backup
+## Console, part 2, 19 December 2026
+
+Same build and settings; K-UI `cc6766ddcea1` or `8132389774cc` (the
+Looney Tunes fix K-UI was delivered the same evening; both give the same
+B1 admission answers [count: H15]). Rows in the same evidence folder.
+
+| Disc | Unwritten runs that count (outside `8CE00000`–`8CF00000`, ending at or below `8CFE0000`) | Section 6.5 |
+|---|---|---|
+| Tokyo Highway Challenge (E) 1322 | `8CD40000`–`8CDA0000`, 3 pages; `8CDE0000`, 1 page | 3: **the owner decides** |
+| Tokyo Xtreme Racer (U) 1324 | `8CD20000`–`8CDA0000`, **4 pages**; `8CDE0000`, 1 page | 4: **a B1 row** (one guard page) |
+| TrickStyle (E) 1358 | **`8CAE0000`–`8CE00000`, 25 pages**; `8CF00000`–`8CFE0000`, 7 pages (the part of `8CE40000`–`8CFE0000` above the window); in-heap holes of 4 pages at `8C2A0000` and `8C400000` | **a B1 row**. The top run holds candidate (d), `8CDB9000`–`8CE00000` |
+| TrickStyle (U) 1359 | **`8CAC0000`–`8CE00000`, 26 pages**; `8CF00000`–`8CFE0000`, 7 pages; the same two in-heap holes | **a B1 row**, as 1358 |
+
+- **The Tokyo Xtreme Racer family** [console, inference]: all three runs
+  end at `8CDA0000`, just under the SDK pool at `8CDB0000`, and differ
+  only in how far down they reach: 13 pages (1147, first race only),
+  4 (1324), 3 (1322). A 3-page arena at `8CD40000`–`8CDA0000` lies in
+  all three maps. What was played in 1322 and 1324 is not recorded; a
+  longer session may reach lower.
+- **TrickStyle** [console]: the program's heap reached about
+  `8CAC0000`; the top 3 MiB below the stage stayed unwritten in both.
+  The owner saw the known PAL picture problem on 1358 (the 50 Hz picture
+  on their TV), not a stop.
+- **V-Rally 2 EE (E) 1393**: the owner named a photo, but it was not
+  attached. Not decoded yet.
+
+### Tally after parts 1 and 2
+
+| Next (section 6.5) | Discs |
+|---|---|
+| A B1 row | 1147 Shutokou Battle, 1324 Tokyo Xtreme Racer, 1358 and 1359 TrickStyle |
+| The owner decides (3 pages) | 1322 Tokyo Highway Challenge, 449 Fire Pro Wrestling D |
+| No home; CD music Off stays | 1314 Test Drive V-Rally |
+| No rows (the game exits at start) | Deep Fighter ×4 (226, 228, 230, 232); diagnosis under way |
+| Not yet read | 1393 V-Rally 2 EE (photo missing); 239 Virtual-On (optional, not run) |
+
+After the last run, restore the owner's own standalone backup
 (`5032d31d211d`).
