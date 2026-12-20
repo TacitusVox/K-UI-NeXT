@@ -1,0 +1,9 @@
+refused      cached-alias           the check reads the block through the cached address
+             make exit 2: Retail loader layout check failed: SCI4 capture lacks its receive source or its uncached alias
+refused      through-pointer        the check reads the block through the caller's pointer
+             make exit 2: Retail loader layout check failed: SCI4 capture lacks its receive source or its uncached alias
+refused      helpers-not-forced     the flag wait and the CRC step are left to the compiler's choice
+             make exit 2: Retail loader layout check failed: SCI4 capture makes a call between two clocks
+refused      capture-not-kept       the capture is not kept as one function
+             make exit 2: Retail loader layout check failed: Requires exactly one function _capture
+4 of 4 planted changes refused by the layout gate

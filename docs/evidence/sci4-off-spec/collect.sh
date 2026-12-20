@@ -15,6 +15,8 @@ out=$1; mkdir -p "$out"
 recipe=Makefile.retail-physical-sci4-test
 status=0
 note() { printf '%s\n' "$*"; }
+# Whether the tree holds changes beyond its commit (the sketch did; a commit does not).
+tree="HEAD $(git rev-parse --short=8 HEAD)$(git diff --quiet HEAD -- . ':!docs' || echo ' with local changes')"
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
 # 1. Four changes planted against the layout gate (leaves no good module).
@@ -23,7 +25,7 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 # 2. The three test modules, the ordinary module before and after them, and
 #    the package audit of each test module right after its build.
 {
-    note "# The Virtual VMU Off module, built four ways from one tree (HEAD $(git rev-parse --short=8 HEAD) with sketch.patch)"
+    note "# The Virtual VMU Off module, built four ways from one tree ($tree)"
     make -f Makefile.dc retail-physical > "$out/.log" 2>&1 || { note "ordinary build failed"; status=1; }
     before=$(sha build/retail-physical/retail-physical.kui)
     note ""
@@ -95,7 +97,7 @@ python3 "$here/compare_distributed.py" resources/distribution/apps/games/retail-
 
 # 4. What must not change with the sketch in the tree.
 {
-    note "# With sketch.patch in the tree"
+    note "# With the tree at $tree"
     note ""
     note "## python3 tools/stage_distribution.py --print-reader-inputs"
     python3 tools/stage_distribution.py --print-reader-inputs 2>&1 | tail -1

@@ -49,6 +49,10 @@ these changes as commits of its own (spec section 12).
 | `unchanged.txt` | With the patch in the tree: the reader-inputs digest; the delivered Virtual VMU On test modules (SCI4 and SCI3) and stage 1's module rebuilt to their recorded bytes; `tests/test_retail_package.py`. | [host] |
 | `console-2026-12-20.md` | The owner's two diagnostics files and messages about the Virtual VMU On test, and what they do and do not say. | [console] |
 
+Since the build of 20 December, `collect.sh`'s two header lines say which
+commit the tree is at and whether it has local changes; before, they named
+`sketch.patch`, as the outputs of this folder still do.
+
 ## To reproduce [host]
 
 With the SH-4 toolchain on `PATH` and KOS's `environ.sh` sourced, at
