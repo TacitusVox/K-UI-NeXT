@@ -61,6 +61,13 @@ bool kui_native_vmu_standard_recognize(const struct kui_runtime_image *package,s
             KUI_NATIVE_STANDARD_PRESERVED_PROFILE_OFFSET,KUI_NATIVE_STANDARD_PRESERVED_BUILD,
             kui_native_standard_preserved_sha256))return true;
 #endif
+#ifdef KUI_NATIVE_STANDARD_TEST_BUILD
+    /* A console test's module (docs/sci4-spec.md 14), named only by a header
+     * generated for that test's K-UI; the tracked header never defines it. */
+    if(recognize_manifest(package,profile_slot,KUI_NATIVE_STANDARD_TEST_PAYLOAD_BYTES,
+            KUI_NATIVE_STANDARD_TEST_PROFILE_OFFSET,KUI_NATIVE_STANDARD_TEST_BUILD,
+            kui_native_standard_test_sha256))return true;
+#endif
 #endif
     if(!package || !package->data || package->info.payload_bytes!=STANDARD_PAYLOAD_BYTES ||
        package->info.memory_bytes!=STANDARD_PAYLOAD_BYTES || package->info.build[12]) return false;
