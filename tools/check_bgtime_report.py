@@ -24,6 +24,12 @@ from its own BSS (bg_phase.c, bg_phase.row), read only:
   END FINN FIN IRQEND IRQLAT
   RST N TICK WAIT IRQN
   CPU TAKE FEED IRQOTH IRQT
+With --bound (Makefile.native-standalone-bgbound-test, the control only)
+the read-boundary timeline's three rows follow instead, its twelve words in
+order from its own BSS (bg_bound.c, bg_bound.row), read only:
+  RD N TOTAL DMA FETCH
+  RS N TICK OVRN LOST
+  ID START OK OVR END
 The layout is compiled with the recipe's own flags. A host check, not a
 console result.
 """
@@ -51,9 +57,13 @@ PHASE_RECIPE = 'Makefile.native-standalone-bgphase-test'
 PHASE_ROWS = ('BK CONT CYCLE BETW FETCH', 'END FINN FIN IRQEND IRQLAT', 'RST N TICK WAIT IRQN',
               'CPU TAKE FEED IRQOTH IRQT')
 PHASE_SYMBOL = '_bg_phase'
+BOUND_RECIPE = 'Makefile.native-standalone-bgbound-test'
+BOUND_ROWS = ('RD N TOTAL DMA FETCH', 'RS N TICK OVRN LOST', 'ID START OK OVR END')
+BOUND_SYMBOL = '_bg_bound'
 # The extra rows of each kind: (switch, recipe, symbol, labels).
 EXTRAS = {None: None, 'diag': ('-DKUI_BG_DIAG=1', DIAG_RECIPE, DIAG_SYMBOL, DIAG_ROWS),
-          'phase': ('-DKUI_BG_PHASE=1', PHASE_RECIPE, PHASE_SYMBOL, PHASE_ROWS)}
+          'phase': ('-DKUI_BG_PHASE=1', PHASE_RECIPE, PHASE_SYMBOL, PHASE_ROWS),
+          'bound': ('-DKUI_BG_BOUND=1', BOUND_RECIPE, BOUND_SYMBOL, BOUND_ROWS)}
 RUN_ROW = ('RUN ARM SHORT BLK SKIP', '_run', 4)
 TIME_ROW = 'TM SECT WAIT CALL TCR'
 TCR0 = 0xffd80010
@@ -208,7 +218,7 @@ def check(path, run, extra=None):
     return dict(schema='kui.bgtime.report.audit.v1', run_reader=bool(run),
                 vector400_offset=TimeReportCPU.offsets[0], sectors_read_offset=TimeReportCPU.offsets[1],
                 actual_linked_report_cases=result['actual_linked_report_cases'],
-                diagnostic=extra == 'diag', phase=extra == 'phase',
+                diagnostic=extra == 'diag', phase=extra == 'phase', bound=extra == 'bound',
                 rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) + [TIME_ROW] +
                      (list(EXTRAS[extra][3]) if extra else []),
                 mmio=['TCR0 read once'], region_writes=['vector400 words 3 and 6'],
@@ -223,10 +233,11 @@ def main():
     kind = parser.add_mutually_exclusive_group()
     kind.add_argument('--diag', action='store_true', help='the read-pattern diagnostic (control only)')
     kind.add_argument('--phase', action='store_true', help='the phase breakdown (control only)')
+    kind.add_argument('--bound', action='store_true', help='the read-boundary timeline (control only)')
     args = parser.parse_args()
+    extra = 'diag' if args.diag else 'phase' if args.phase else 'bound' if args.bound else None
     try:
-        print(json.dumps(check(args.elf, args.run, 'diag' if args.diag else 'phase' if args.phase else None),
-                         indent=2))
+        print(json.dumps(check(args.elf, args.run, extra), indent=2))
     except (OSError, KeyError, ValueError, AssertionError) as error:
         parser.exit(2, 'Read timer report audit refused: ' + str(error) + '\n')
 
