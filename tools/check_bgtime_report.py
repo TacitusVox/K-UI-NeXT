@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Check the read timer's return-page row (src/experimental/bgtime/bg_time.c).
+
+Runs the linked terminal report as check_native_stream_report.py does, on a
+module of Makefile.native-standalone-bgtime-test: SCI3's first two SD rows,
+the run reader's RUN row (KUI_BG_RUN=1 only), then the timer's row in place
+of the last row:
+  TM SECT WAIT CALL TCR  the service's sectors_read, the timer's wait and call
+                         ticks (vector400 words 4 and 5), and TCR0
+The report may read TCR0 (one 16-bit read, and no other MMIO) and write the
+two words it copies (vector400 words 3 and 6), nothing else in the region.
+Labels, selected words and counts; no other call; every counter unchanged.
+The layout is compiled with the recipe's own flags. A host check, not a
+console result.
+"""
+import argparse
+import json
+from pathlib import Path
+import shlex
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
+import check_native_stream_report as report
+from check_native_stream_report import ReportCPU, check as reader_check, require
+from test_native_dual_readers import object_section
+
+RECIPE = 'Makefile.native-standalone-bgtime-test'
+RUN_ROW = ('RUN ARM SHORT BLK SKIP', '_run', 4)
+TIME_ROW = 'TM SECT WAIT CALL TCR'
+TCR0 = 0xffd80010
+# bg_time.c: TOKEN, MARK, START, SECTORS, WAIT, CALL, TCR, SPARE
+SECTORS, WAIT, CALL, TCR = 3, 4, 5, 6
+
+
+def layout(run):
+    compiler = shutil.which('sh-elf-gcc')
+    require(compiler is not None, 'sh-elf-gcc must be on PATH for the timer layout')
+    with tempfile.TemporaryDirectory(prefix='kui-bgtime-layout-') as temporary:
+        directory = Path(temporary)
+        flags_file = directory / 'flags'
+        (directory / 'flags.mk').write_text('KUI_BG_RUN := ' + str(run) + '\ninclude ' + str(ROOT / RECIPE) + '\n' +
+            'dump-bgtime-flags:\n\t$(file >' + str(flags_file) + ', $(RESIDENT_FLAGS))\n\t@true\n')
+        subprocess.run(['make', '--no-print-directory', '-s', '-f', str(directory / 'flags.mk'),
+                        'dump-bgtime-flags'], cwd=ROOT, check=True)
+        flags = [x for x in shlex.split(flags_file.read_text()) if x.startswith(('-D', '-I'))]
+        require('-DKUI_BG_TIME=1' in flags, 'The recipe does not build the timer')
+        require(('-DKUI_BG_RUN=1' in flags) == bool(run), 'The recipe does not build the reader asked for')
+        source = directory / 'layout.c'
+        binary = directory / 'layout.o'
+        source.write_text('#include <stddef.h>\n#include "retail_async.h"\n' +
+            'const uint32_t bgtime_layout[] __attribute__((section(".rodata.bgtime_layout"),used))={' +
+            'offsetof(kui_retail_async_region_type,vector400),' +
+            'offsetof(kui_retail_async_region_type,shared.service.diag.sectors_read),' +
+            'sizeof(((kui_retail_async_region_type *)0)->vector400)};\n')
+        subprocess.run([compiler, '-std=c11', '-Os', '-m4-single', '-ml', '-ffreestanding', *flags,
+                        '-c', str(source), '-o', str(binary)], cwd=ROOT, check=True)
+        data = object_section(binary, '.rodata.bgtime_layout')
+    require(len(data) == 12, 'Timer layout count differs')
+    vector400, sectors_read, vector_bytes = struct.unpack('<3I', data)
+    require(vector_bytes == 32, 'vector400 is not eight words')
+    return vector400, sectors_read
+
+
+class TimeReportCPU(ReportCPU):
+    run = 0
+    offsets = None
+    constant_count = False
+
+    def __init__(self, resident, layout_, values, seed=0, mask=15, bank=0):
+        super().__init__(resident, layout_, values, seed, mask, bank)
+        vector400, sectors_read = self.offsets
+        self.words = report.REGION + vector400
+        self.tcr = (0x0002 + seed * 0x0101) & 0x7fff
+        self.tcr_reads = 0
+        require(self.expected[2][0] == 'SD FIX AHEAD DEFER', 'Unexpected base rows')
+        rows = self.expected[:2]
+        if self.run:
+            label, name, count = RUN_ROW
+            address = self.symbols[name][0]
+            words = tuple((0x2468ace1 * (i + 1) ^ seed) & 0xffffffff for i in range(count))
+            for i, word in enumerate(words):
+                self.write(address + 4 * i, word)
+            rows.append((label, words))
+            self.run_words = (address, 32)
+            self.run_before = self.bytes_at(*self.run_words)
+        sectors = self.read(report.REGION + sectors_read)
+        rows.append((TIME_ROW, (sectors, self.read(self.words + 4 * WAIT), self.read(self.words + 4 * CALL), self.tcr)))
+        self.expected = rows
+        # The two words the report copies; everything else stays.
+        self.allowed = {self.words + 4 * SECTORS: sectors, self.words + 4 * TCR: self.tcr}
+        self.writes = []
+
+    def callee(self):
+        # Every row of these builds has four words, so LTO fixed the count
+        # (retail_display_values.constprop.0); the linked body has no count
+        # argument. check() proves the constant is 4 in its code.
+        if self.constant_count:
+            self.r[6] = 4
+        return super().callee()
+
+    def read(self, address, count=4):
+        if address == TCR0:
+            require(count == 2, 'TCR0 read with the wrong width')
+            self.tcr_reads += 1
+            return self.tcr
+        return super().read(address, count)
+
+    def check(self):
+        self.run_symbol(report.HELPER)
+        require(self.shown == self.expected, 'Linked terminal labels/counts/counter selection differ: %r' % (self.shown,))
+        require(self.tcr_reads == 1, 'TCR0 not read exactly once')
+        for at, value in self.allowed.items():
+            require(self.read(at) == value, 'The report did not copy its word at %#x' % at)
+        region = self.bytes_at(report.REGION, self.layout['region_bytes'])
+        for at in self.allowed:
+            offset = at - report.REGION
+            region = region[:offset] + self.region_before[offset:offset + 4] + region[offset + 4:]
+        require(region == self.region_before, 'Terminal report mutated other reader state/counters')
+        if self.run:
+            require(self.bytes_at(*self.run_words) == self.run_before, 'Terminal report changed the run counts')
+        region_writes = [at for _, at, _, _ in self.writes if not (report.TOP - 128 <= at < report.TOP)]
+        require(set(region_writes) <= set(self.allowed), 'Terminal report wrote outside its stack and two words')
+        require(not self.iprb_writes and not self.vbr_writes, 'Terminal report changed interrupt ownership')
+        report.assert_c_abi(self, self.before)
+        return len(self.shown)
+
+
+CONSTPROP = '_retail_display_values.constprop.0'
+
+
+def constant_count(resident):
+    """With every row four words long, LTO gives the formatter a fixed count.
+    Prove that its body loads #4 as the loop bound where the original took R6:
+    the only MOV #imm,Rn whose value 4 the original's MOV R6,Rn replaces."""
+    _, body, _ = report.symbol_bytes(resident, CONSTPROP, 2)
+    words = [struct.unpack_from('<H', body, at)[0] for at in range(0, min(len(body), 64), 2)]
+    require(0xe604 in words or any((w & 0xf0ff) == 0xe004 for w in words),
+            'The fixed-count formatter has no MOV #4 in its head')
+    return True
+
+
+def check(path, run):
+    TimeReportCPU.run = run
+    TimeReportCPU.offsets = layout(run)
+    original = report.ReportCPU
+    original_read = report.read_elf
+
+    def read_elf(target):
+        resident = original_read(target)
+        symbols = resident[4]
+        if '_retail_display_values' not in symbols and CONSTPROP in symbols:
+            TimeReportCPU.constant_count = constant_count(resident)
+            symbols['_retail_display_values'] = symbols[CONSTPROP]
+        return resident
+    report.ReportCPU = TimeReportCPU
+    report.read_elf = read_elf
+    try:
+        result = reader_check(path, self_test=False)
+    finally:
+        report.ReportCPU = original
+        report.read_elf = original_read
+    return dict(schema='kui.bgtime.report.audit.v1', run_reader=bool(run),
+                vector400_offset=TimeReportCPU.offsets[0], sectors_read_offset=TimeReportCPU.offsets[1],
+                actual_linked_report_cases=result['actual_linked_report_cases'],
+                rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) + [TIME_ROW],
+                mmio=['TCR0 read once'], region_writes=['vector400 words 3 and 6'],
+                formatter_count_fixed_at_4=TimeReportCPU.constant_count,
+                counters_unchanged=True, hardware_executed=False)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('elf', type=Path)
+    parser.add_argument('--run', type=int, choices=(0, 1), required=True)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(check(args.elf, args.run), indent=2))
+    except (OSError, KeyError, ValueError, AssertionError) as error:
+        parser.exit(2, 'Read timer report audit refused: ' + str(error) + '\n')
+
+
+if __name__ == '__main__':
+    main()

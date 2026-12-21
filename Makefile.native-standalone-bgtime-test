@@ -26,3 +26,8 @@ bgtime-gates: $(BUILD)/retail-native-standalone.kui
 	python3 tests/test_retail_stack_graph.py
 	python3 tools/check_retail_stack.py $(BUILD)/resident-sci.elf.ltrans0.ltrans.ci
 	python3 tools/runtime_package.py verify $<
+	python3 tools/check_bgtime_report.py $(BUILD)/resident-sci.elf --run $(KUI_BG_RUN)
+	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+	 -fno-sanitize-recover=undefined -DBG_TIME_HOST -Itests/bgtime_host -Iinclude \
+	 tests/test_bg_time.c -o $(BUILD)/test_bg_time
+	$(BUILD)/test_bg_time
