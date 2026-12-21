@@ -82,6 +82,15 @@ test-sci3-faults:
 	HOST_CC="$(CC)" sh tests/run_sci3_faults.sh build/sci3-faults 4
 test: test-sci3
 
+# SCI4 in the distributed Standard reader without the virtual VMU
+# (docs/sci4-off-delivered-spec.md 9.2): the rule by which
+# tools/build_sci4_physical.py accounts for the rebuilt module's entry and
+# stage, on made-up words. Needs no toolchain.
+.PHONY: test-sci4-physical
+test-sci4-physical:
+	python3 tests/test_sci4_physical_account.py
+test: test-sci4-physical
+
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
 test-ce-virtual-vram-copy:
 	@mkdir -p build/universal-loader-tests
