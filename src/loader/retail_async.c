@@ -129,6 +129,17 @@ static uintptr_t stream_event(uint32_t event,uintptr_t argument) {
  * wait can already be. */
 #define TAIL_SECTORS 4u
 #endif
+#if KUI_BG_TAIL_WIDE
+#if defined(KUI_RETAIL_CE) || !KUI_RETAIL_NATIVE_HYBRID || KUI_BG_TAIL || KUI_BG_RUN || KUI_NATIVE_GD_DMA_STREAM
+#error The wide tail trial is for the native hybrid reader alone
+#endif
+/* The wide tail trial (docs/bgwide-test.md): blocks past its own wait an
+ * EXEC or CHECK waits for to finish a read. The END split found the
+ * interrupt taking a read's last 6.8 blocks on average after the game's last
+ * call (docs/bgends-result.md); a call then waits at most 30 blocks (35 for
+ * the eager launch), about 10 ms, where it waited at most 20. */
+#define TAIL_EXTRA 10u
+#endif
 /* The GD caller's SR, published by the resident's hook entry. */
 extern volatile uint32_t kui_retail_hook_sr;
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -941,7 +952,12 @@ deliver_work(uint32_t wait) {
 #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
             e.in_irq==2u?KUI_RETAIL_NATIVE_PUMP_BATCH_LIMIT:
 #endif
+#if KUI_BG_TAIL_WIDE
+            /* A call waiting for a read's tail may go past the target. */
+            e.in_irq?KUI_RETAIL_NATIVE_IRQ_BATCH_LIMIT:wait > e.target ? wait : e.target)) return;
+#else
             e.in_irq?KUI_RETAIL_NATIVE_IRQ_BATCH_LIMIT:e.target)) return;
+#endif
 #endif
 #ifndef KUI_RETAIL_CE
         /* PIO fallback must not drain a whole request with interrupts
@@ -1688,10 +1704,21 @@ void kui_retail_async_call(uint32_t function) {
         if(tops_up(function) && e.since < e.target) {
 #endif
             wait = e.target - e.since;
-#if !KUI_NATIVE_GD_MMU_BUFFERS && !KUI_TOY_SUITE_MOVIE_POLL
+            /* (The wide tail trial does not keep the waits counter: no row
+             * of its page shows it, and the module has no bytes to spare.) */
+#if !KUI_NATIVE_GD_MMU_BUFFERS && !KUI_TOY_SUITE_MOVIE_POLL && !KUI_BG_TAIL_WIDE
             ++e.stats.waits;
 #endif
         }
+#if KUI_BG_TAIL_WIDE
+        /* The read's tail: the interrupt delivers blocks but only a GD call
+         * reports a read done, so a read the interrupt finishes stays
+         * pending until the game's next call. When the blocks this extent
+         * still needs (all the read's, unless it spans extents) are more
+         * than this call would wait for but at most TAIL_EXTRA more, the
+         * call waits for all of them. */
+        if(tops_up(function) && e.cursor.run - wait - 1u < TAIL_EXTRA) wait = e.cursor.run;
+#endif
 #endif
     }
     deliver(wait);
