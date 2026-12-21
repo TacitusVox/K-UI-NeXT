@@ -786,11 +786,21 @@ _Static_assert(sizeof(struct kui_sci_stream_stats)==11u*sizeof(uint32_t) &&
     offsetof(struct kui_sci_stream_stats,overruns)==4u*sizeof(uint32_t) &&
     offsetof(struct kui_sci_stream_stats,repaired)==8u*sizeof(uint32_t),
     "Terminal stream rows require the original eleven native counters");
+#if KUI_BG_RUN
+const uint32_t *kui_retail_run_counts(void);
+#endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
     retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
+#if KUI_BG_RUN
+    /* SCI3 never counts the third row's repairs: runs take its place
+     * (docs/background-run-spec.md 10). */
+    retail_display_values("RUN ARM SHORT BLK SKIP",kui_retail_run_counts(),4u);
+    retail_display_values("RDR IRQ CALL WAIT",&kui_retail_async_region.engine.stats.irq_blocks,3u);
+#else
     retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);
+#endif
 }
 #endif
 #if KUI_NATIVE_RAM_MAP
