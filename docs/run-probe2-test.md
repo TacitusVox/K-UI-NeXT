@@ -39,8 +39,8 @@ waiting call in sixteen (eight before), since each probe now holds the port long
   and by the interrupt, in each length class and the full count; a request and an abort ending a live
   run; a reconfigured port; a channel the game took; four kinds of skip; a timer event going on to the
   reader; the overrun of each give-back taken back when the run was the probe's; and the three rows as
-  printed. Seven deliberate mutations of the probe (sampling, who saw the cut, passing, row order, the
-  early return, the late count) each fail it.
+  printed. Seven deliberate mutations of the probe (sampling, who saw the cut, passing, the overrun
+  taken back, row order, the early return, the late count) each fail its checks.
 - Package: `runtime_package.py verify` PASS, build `c48f9cad460c`, payload 74,372 bytes, CRC `cd81b314`.
 - Return page: `tools/check_runprobe.py` (schema v2) runs the linked report in the SH model (24 cases):
   the probe's three rows, then the reader's, no MMIO, no other call, no counter changed. The third row's
