@@ -30,9 +30,10 @@ spec decides, [inference] reasoned but not measured.
 - **What stays.** A CRC16 check of every block, today's
   single-block stream for everything a run cannot do, the floor of 20 blocks per call, and the
   scheduler's retry rules. With its switch off the reader is today's, byte for byte.
-- **Where the sketch stands.** Host-checked: 14 scenarios and 33 of 33 deliberate faults caught. It
-  does not fit in the reader yet: 664 bytes over. Section 5 gives the plan (move the launch-only setup
-  code into the receive areas), which is the build step's first task.
+- **Where it stands (21 December).** Built and packaged for the console test
+  (`KUI-RunReader-DOA2-21DEC2026-0835CST-a3dd159b5f96.zip`, record [bgrun-test.md](bgrun-test.md)): the
+  launch-only setup code moved into the receive areas (section 5), and the scheduler half passes the
+  stand-alone demand proof with runs on (6.4). Host checks only; not run on the console yet.
 - **The console test** (section 11): DOA2, Arcade, through three fights, against today's reader as
   the control, with a stopwatch on the introductions and the return page's run counts.
 
@@ -201,7 +202,8 @@ and two return-page rows in `src/loader/retail_resident.c` (section 10).
 **With the switch off** (`KUI_BG_RUN=0`, `BUILD_ID=000000000000`) the reader is SCI3 stage 1 byte for
 byte: SHA-256 `97e7b340…f06271d5`, payload CRC32 `594ca2c9`, 73,492 bytes, as built from the base.
 
-**With the switch on it does not fit yet.** Linked with the reader's own script, the resident's BSS
+**Built 21 December:** step 1 of the plan below fitted it with 84 bytes to spare (record
+[bgrun-test.md](bgrun-test.md)). **As first linked, it did not fit.** Linked with the reader's own script, the resident's BSS
 ends at `0x8c008138`; the guarded stack begins at `0x8c007ea0`. **664 bytes over.** What it costs
 against SCI3 stage 1, by symbol (bytes):
 
