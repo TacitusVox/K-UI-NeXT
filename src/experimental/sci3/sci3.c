@@ -1276,17 +1276,32 @@ struct kui_sci_run {
     uint8_t state, data, bad, cut;
 };
 #ifdef SCI3_HOST
+/* The host test places the destination and checks every byte the run reads
+ * against what its channel has stored and what the cache holds. */
 struct kui_sci_run sci3_host_run;
 #define run_state sci3_host_run
+extern uint8_t sci3_host_run_byte(uint32_t address);
+extern const uint8_t *sci3_host_run_block(uint32_t address);
+extern void sci3_host_run_purge(uint32_t address, uint32_t bytes);
+extern uint32_t sci3_host_run_physical(uint32_t address);
+#define RUN_BYTE(r, i) sci3_host_run_byte((r)->base + (i))
+#define RUN_BLOCK(r, i) sci3_host_run_block((r)->base + (i))
+#define RUN_PHYSICAL(a) sci3_host_run_physical(a)
+#define RUN_FENCE(r) sci3_host_fence()
 #else
 static struct kui_sci_run run_state;
+#define RUN_BYTE(r, i) (((const uint8_t *)(uintptr_t)(r)->base)[i])
+#define RUN_BLOCK(r, i) ((const uint8_t *)(uintptr_t)(r)->base + (i))
+#define RUN_PHYSICAL(a) ((a) & UINT32_C(0x1fffffff))
+/* An uncached read of the run's own memory: what the channel began has landed. */
+#define RUN_FENCE(r) (void)*(volatile uint32_t *)(uintptr_t)(((r)->base & UINT32_C(0x1fffffff)) | UINT32_C(0xa0000000))
 #endif
 /* Whole lines the channel has stored: everything below DAR once it has
  * stopped; while it runs, only lines wholly below DAR less one line
  * (spec 3.2, rule 2). ~0: the channel is no longer ours. */
 static uint32_t run_stored(struct kui_sci_run *r, struct dmac_registers *dmac, bool running) {
-    fence((const void *)(uintptr_t)r->base);
-    uint32_t at = DMA_R(dmac, dar) - physical((const void *)(uintptr_t)r->base);
+    RUN_FENCE(r);
+    uint32_t at = DMA_R(dmac, dar) - RUN_PHYSICAL(r->base);
     if(DMA_R(dmac, sar) != RDR_PHYSICAL || at > r->count) return ~UINT32_C(0);
     if(running) at = at >= 2u * RUN_LINE ? (at & ~(uint32_t)(RUN_LINE - 1u)) - RUN_LINE : 0;
     return at;
@@ -1317,7 +1332,7 @@ bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end) {
     ++s->stats.starts;
     if(command(CMD18, s->card->high_capacity ? lba : lba << 9) || !kui_sci_sd_healthy()) return false;
 #ifdef SCI3_HOST
-    sci3_host_purge((const void *)(uintptr_t)base, count);
+    sci3_host_run_purge(base, count);
 #else
     for(uint32_t line = 0; line < count; line += RUN_LINE)
         __asm__ __volatile__("ocbp @%0" : : "r"(base + line) : "memory");
@@ -1329,7 +1344,7 @@ bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end) {
     SCI_W(sci, scmr, SDIR);
     DMA_W(dmac, chcr, 0);
     DMA_W(dmac, sar, RDR_PHYSICAL);
-    DMA_W(dmac, dar, physical((const void *)(uintptr_t)base));
+    DMA_W(dmac, dar, RUN_PHYSICAL(base));
     DMA_W(dmac, tcr, count);
     DMA_W(dmac, chcr, RX_CHANNEL);
     SCI_W(sci, scr, RECEIVE); /* the card is clocked on from here */
@@ -1396,13 +1411,12 @@ const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *resul
             } else r->have = have;
         } else if(!run_finish(r)) { *result = KUI_SCI_STREAM_RESET; return NULL; }
     }
-    const uint8_t *raw = (const uint8_t *)(uintptr_t)r->base;
     uint32_t at = r->parsed, have = r->have;
     if(!r->bad && !r->data) {
-        while(at < have && raw[at] == 0xffu) ++at;
+        while(at < have && RUN_BYTE(r, at) == 0xffu) ++at;
         r->parsed = at;
         if(at < have) {
-            if(raw[at] != TOKEN_SENT) {
+            if(RUN_BYTE(r, at) != TOKEN_SENT) {
                 r->bad = 1;
                 ++state_base()->stats.token_errors;
                 *result = KUI_SCI_STREAM_TOKEN;
@@ -1418,10 +1432,9 @@ const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *resul
             r->state == RUN_LIVE ? KUI_SCI_STREAM_PENDING : KUI_SCI_STREAM_OVERRUN;
         return NULL;
     }
-    const uint8_t *p = raw + at;
     uint32_t crc = 0;
-    for(unsigned i = 0; i < 512u; ++i) crc = crc16(crc, p[i]);
-    if(crc != ((uint32_t)p[512] << 8 | p[513])) {
+    for(unsigned i = 0; i < 512u; ++i) crc = crc16(crc, RUN_BYTE(r, at + i));
+    if(crc != ((uint32_t)RUN_BYTE(r, at + 512u) << 8 | RUN_BYTE(r, at + 513u))) {
         r->bad = 1;
         ++state_base()->stats.crc_errors;
         *result = KUI_SCI_STREAM_CRC;
@@ -1432,7 +1445,7 @@ const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *resul
     *lba = r->lba++;
     ++state_base()->stats.blocks;
     *result = KUI_SCI_STREAM_OK;
-    return p;
+    return RUN_BLOCK(r, at);
 }
 /* Whether a run holds the card (armed, or ended and not yet stopped). */
 bool kui_sci_run_held(void) { return run_state.state != RUN_IDLE; }
