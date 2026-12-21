@@ -21,8 +21,10 @@
  *   kui_retail_sdk_sci_dispatch  the same, by the game's SDK route;
  *   kui_retail_gd_progress       the service's progress report (retail_gd.c).
  * Inside retail_async.c the SDK route calls the renamed interrupt, so one
- * interrupt is timed once. With the renames gone the reader is the same
- * reader again.
+ * interrupt is timed once. Makefile.native-standalone-bgbound-test (the
+ * control only, KUI_BG_BOUND) adds the read-boundary timeline of bg_bound.c,
+ * told of each call's end here. With the renames gone the reader is the
+ * same reader again.
  *
  * The clock. TMU0 as the game's SDK runs it: counting down from 0xffffffff
  * at Pck/64, 781,250 ticks a second, 1.28 us a tick (include/kui/
@@ -177,6 +179,10 @@ uint32_t kui_retail_sdk_sci_dispatch(uint32_t event) {
 const uint32_t *kui_bg_diag_rows(void) { return d.row; }
 #endif
 
+#if KUI_BG_BOUND
+void kui_bg_bound_after(uint32_t now, uint32_t call_start);
+uint32_t kui_bg_time_call_start(void);
+#endif
 void kui_retail_async_call(uint32_t function) {
     R.vector400[START] = TCNT0;
     kui_bg_time_inner_call(function);
@@ -195,7 +201,15 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #if KUI_BG_DIAG
     diag_after(now, w[START], s);
 #endif
+#if KUI_BG_BOUND
+    kui_bg_bound_after(now, w[START]);
+#endif
 }
+#if KUI_BG_BOUND
+/* The read-boundary timeline (bg_bound.c) follows a read from the start of
+ * the call that accepted it. */
+uint32_t kui_bg_time_call_start(void) { return R.vector400[START]; }
+#endif
 /* Asked for only by the return page and the stop page, at the end, in place
  * of their last row (retail_resident.c, native_stream_report). */
 const uint32_t *kui_bg_time_row(void) {

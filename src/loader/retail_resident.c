@@ -796,6 +796,11 @@ const uint32_t *kui_bg_time_row(void);
 #if KUI_BG_DIAG
 const uint32_t *kui_bg_diag_rows(void);
 #endif
+#if KUI_BG_BOUND
+/* The read-boundary timeline's rows (src/experimental/bgtime/bg_bound.c),
+ * linked only by Makefile.native-standalone-bgbound-test. */
+const uint32_t *kui_bg_bound_rows(void);
+#endif
 #if KUI_BG_PHASE
 /* The phase breakdown's rows (src/experimental/bgtime/bg_phase.c), linked
  * only by Makefile.native-standalone-bgphase-test. */
@@ -830,6 +835,14 @@ static void __attribute__((noinline)) native_stream_report(void) {
         retail_display_values("END FINN FIN IRQEND IRQLAT",phase+4u,4u);
         retail_display_values("RST N TICK WAIT IRQN",phase+8u,4u);
         retail_display_values("CPU TAKE FEED IRQOTH IRQT",phase+12u,4u);
+    }
+#endif
+#if KUI_BG_BOUND
+    {
+        const uint32_t *bound=kui_bg_bound_rows();
+        retail_display_values("RD N TOTAL DMA FETCH",bound,4u);
+        retail_display_values("RS N TICK OVRN LOST",bound+4u,4u);
+        retail_display_values("ID START OK OVR END",bound+8u,4u);
     }
 #endif
 #elif KUI_BG_RUN
