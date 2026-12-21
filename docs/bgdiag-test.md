@@ -3,7 +3,7 @@
 
 Package `KUI-ReadPattern-DOA2-21DEC2026-1302CST-d6f257fab025.zip`, 92,518 bytes, sha256
 `e09c65d92b63c04a6aab9d2a81eaa941c0ccdca06db69b834f8cce5a0a439b75`. One console launch of Dead or Alive 2
-on the read timer's control with counters added. Console: not yet run.
+on the read timer's control with counters added. Console: run 21 December, read-ahead NO ([result](bgdiag-result.md)).
 
 Why: the timer pair ([bgtime-result.md](bgtime-result.md)) showed NO GAIN for the run reader: −2.6% wait
 per sector, with both readers at about 75% of the wire and the 2352-byte-sector ceiling at about 87%.
@@ -120,7 +120,6 @@ the about 14% the card path could ever give. Whatever the answer, the next step 
 
 ## Not checked
 
-- The diagnostic has not run on a console.
 - One launch: how much the pattern varies between launches is unknown.
 - Read-ahead's own cost and the buffer's room are not measured (above); `HIDE` is a ceiling.
 - The run reader's pattern is not measured; the game asks for the same reads either way.
