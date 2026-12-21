@@ -20,7 +20,7 @@ The `SD FIX AHEAD DEFER` values fell below the bottom of the screen. The rows ag
 
 ## What it says
 
-Amended on 21 December 2026; what the first version said is at the end.
+Amended later on 20 December 2026 (CST); what the first version said is at the end.
 
 - **Three kinds of probes.** A probe ended at a lost byte, or at the game's next GD call of any kind
   (`src/experimental/runprobe/run_probe.c`) [code]. 323 of the 376 ended because another GD call came
@@ -40,7 +40,7 @@ Amended on 21 December 2026; what the first version said is at the end.
 
 This launch gives no verdict on runs for Dead or Alive 2. By the table of the study "Background reading
 at wire speed", 9 of the 18 long probes read "write the spec", 3 "the owner's call" and 6 "do not
-build" [arithmetic]. The study "SCI4 inside the Background reader" (21 December 2026) estimates from
+build" [arithmetic]. The study "SCI4 inside the Background reader" (20 December 2026) estimates from
 these counts what a run reader would bring, and describes a second probe that can decide it.
 
 ## What the probe could not see
@@ -56,7 +56,7 @@ these counts what a run reader would bring, and describes a second probe that ca
 Other games. The rate of lost bytes while the game runs freely for whole frames. Whether an early cut
 follows every kind of call or only some. One launch on one card.
 
-## Amended 21 December 2026: the reading
+## Amended 20 December 2026: the reading
 
 The first version of this record ended: "By the study's rule ("cut before 8 KB: do not build runs for
 DOA2") the answer for Dead or Alive 2 is no: unattended long runs do not survive this game's bus
