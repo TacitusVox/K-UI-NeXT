@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The run probe (design study "Background reading at wire speed", 21 December
+# 2026): stage 1's SCI3 stand-alone New reader (Makefile.native-standalone-
+# sci3-test, 128-slot map) with src/experimental/runprobe/run_probe.c in front
+# of four public functions. Each is renamed in the one object that defines it,
+# so that the probe's function of that name is the one the rest of the reader
+# reaches. A test recipe: the reader-inputs digest leaves it out, no delivered
+# source or recipe changes, and the stage is stage 1's sources and settings.
+KUI_SCI3 := 1
+BUILD ?= build/native-standalone-runprobe-test
+include Makefile.native-standalone-sci3-test
+RESIDENT_SRC += src/experimental/runprobe/run_probe.c
+RUNPROBE_OBJ = $(BUILD)/resident/src/experimental/runprobe/run_probe.o
+$(BUILD)/resident-sci.elf: $(RUNPROBE_OBJ)
+$(RUNPROBE_OBJ): $(BUILD)/config
+-include $(RUNPROBE_OBJ:.o=.d)
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += \
+ -Dkui_retail_async_call=kui_run_probe_inner_call \
+ -Dkui_retail_async_after=kui_run_probe_inner_after \
+ -Dkui_retail_sdk_sci_dispatch=kui_run_probe_inner_dispatch
+$(BUILD)/resident/src/experimental/sci3/sci3.o: RESIDENT_FLAGS += \
+ -Dkui_sci_stream_stats=kui_run_probe_inner_stats
+# A rename that did not land is a second definition of that name, so the link
+# itself fails.
+# The stage 1 gates that hold here, and the probe's own: the stack walk (the
+# probe's interrupt front adds a 4-byte frame inside the entry's 44), the
+# scheduler's demand proof, the package, and the linked return page with the
+# probe's rows (check_native_stream_report.py expects the reader's rows alone).
+.PHONY: runprobe-gates
+runprobe-gates: $(BUILD)/retail-native-standalone.kui
+	python3 tests/test_retail_stack_graph.py
+	python3 tools/check_retail_stack.py $(BUILD)/resident-sci.elf.ltrans0.ltrans.ci
+	python3 tests/run_sci3_demand.py --cc $(HOST_CC) --output $(abspath $(BUILD))/demand
+	python3 tools/runtime_package.py verify $<
+	python3 tools/check_runprobe.py $(BUILD)/resident-sci.elf
