@@ -7,7 +7,7 @@
 #include <stdint.h>
 #define KUI_NATIVE_SDK_SCI_ROUTE 1
 struct kui_retail_gd {
-    uint32_t token, command, completed_bytes, pending;
+    uint32_t token, command, lba, count, completed_bytes, pending;
     struct { uint32_t calls, sectors_read; } diag;
 };
 struct kui_retail_async_region {

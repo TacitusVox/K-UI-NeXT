@@ -11,6 +11,12 @@ of the last row:
 The report may read TCR0 (one 16-bit read, and no other MMIO) and write the
 two words it copies (vector400 words 3 and 6), nothing else in the region.
 Labels, selected words and counts; no other call; every counter unchanged.
+With --diag (Makefile.native-standalone-bgdiag-test, the control only) the
+read-pattern diagnostic's three rows follow, its twelve words in order from
+the diagnostic's own BSS (bg_time.c, d.row), read only:
+  RD READ SEQ SEQSECT MAXSECT
+  RD BUSY LAG HIDE HIDE16
+  IRQ TICK N MAX NOSTAMP
 The layout is compiled with the recipe's own flags. A host check, not a
 console result.
 """
@@ -31,6 +37,9 @@ from check_native_stream_report import ReportCPU, check as reader_check, require
 from test_native_dual_readers import object_section
 
 RECIPE = 'Makefile.native-standalone-bgtime-test'
+DIAG_RECIPE = 'Makefile.native-standalone-bgdiag-test'
+DIAG_ROWS = ('RD READ SEQ SEQSECT MAXSECT', 'RD BUSY LAG HIDE HIDE16', 'IRQ TICK N MAX NOSTAMP')
+DIAG_SYMBOL = '_d'
 RUN_ROW = ('RUN ARM SHORT BLK SKIP', '_run', 4)
 TIME_ROW = 'TM SECT WAIT CALL TCR'
 TCR0 = 0xffd80010
@@ -38,19 +47,20 @@ TCR0 = 0xffd80010
 SECTORS, WAIT, CALL, TCR = 3, 4, 5, 6
 
 
-def layout(run):
+def layout(run, diag=False):
     compiler = shutil.which('sh-elf-gcc')
     require(compiler is not None, 'sh-elf-gcc must be on PATH for the timer layout')
     with tempfile.TemporaryDirectory(prefix='kui-bgtime-layout-') as temporary:
         directory = Path(temporary)
         flags_file = directory / 'flags'
-        (directory / 'flags.mk').write_text('KUI_BG_RUN := ' + str(run) + '\ninclude ' + str(ROOT / RECIPE) + '\n' +
+        (directory / 'flags.mk').write_text('KUI_BG_RUN := ' + str(run) + '\ninclude ' + str(ROOT / (DIAG_RECIPE if diag else RECIPE)) + '\n' +
             'dump-bgtime-flags:\n\t$(file >' + str(flags_file) + ', $(RESIDENT_FLAGS))\n\t@true\n')
         subprocess.run(['make', '--no-print-directory', '-s', '-f', str(directory / 'flags.mk'),
                         'dump-bgtime-flags'], cwd=ROOT, check=True)
         flags = [x for x in shlex.split(flags_file.read_text()) if x.startswith(('-D', '-I'))]
         require('-DKUI_BG_TIME=1' in flags, 'The recipe does not build the timer')
         require(('-DKUI_BG_RUN=1' in flags) == bool(run), 'The recipe does not build the reader asked for')
+        require(('-DKUI_BG_DIAG=1' in flags) == diag, 'The recipe does not build the diagnostic asked for')
         source = directory / 'layout.c'
         binary = directory / 'layout.o'
         source.write_text('#include <stddef.h>\n#include "retail_async.h"\n' +
@@ -69,6 +79,7 @@ def layout(run):
 
 class TimeReportCPU(ReportCPU):
     run = 0
+    diag = False
     offsets = None
     constant_count = False
 
@@ -91,6 +102,14 @@ class TimeReportCPU(ReportCPU):
             self.run_before = self.bytes_at(*self.run_words)
         sectors = self.read(report.REGION + sectors_read)
         rows.append((TIME_ROW, (sectors, self.read(self.words + 4 * WAIT), self.read(self.words + 4 * CALL), self.tcr)))
+        if self.diag:
+            address = self.symbols[DIAG_SYMBOL][0]
+            words = tuple((0x13579bd1 * (i + 3) ^ (seed << 8)) & 0xffffffff for i in range(12))
+            for i, word in enumerate(words):
+                self.write(address + 4 * i, word)
+            rows.extend((label, words[4 * i:4 * i + 4]) for i, label in enumerate(DIAG_ROWS))
+            self.diag_words = (address, 48)
+            self.diag_before = self.bytes_at(*self.diag_words)
         self.expected = rows
         # The two words the report copies; everything else stays.
         self.allowed = {self.words + 4 * SECTORS: sectors, self.words + 4 * TCR: self.tcr}
@@ -124,6 +143,8 @@ class TimeReportCPU(ReportCPU):
         require(region == self.region_before, 'Terminal report mutated other reader state/counters')
         if self.run:
             require(self.bytes_at(*self.run_words) == self.run_before, 'Terminal report changed the run counts')
+        if self.diag:
+            require(self.bytes_at(*self.diag_words) == self.diag_before, 'Terminal report changed the diagnostic')
         region_writes = [at for _, at, _, _ in self.writes if not (report.TOP - 128 <= at < report.TOP)]
         require(set(region_writes) <= set(self.allowed), 'Terminal report wrote outside its stack and two words')
         require(not self.iprb_writes and not self.vbr_writes, 'Terminal report changed interrupt ownership')
@@ -145,9 +166,11 @@ def constant_count(resident):
     return True
 
 
-def check(path, run):
+def check(path, run, diag=False):
+    require(not (run and diag), 'The diagnostic is built on the control only')
     TimeReportCPU.run = run
-    TimeReportCPU.offsets = layout(run)
+    TimeReportCPU.diag = diag
+    TimeReportCPU.offsets = layout(run, diag)
     original = report.ReportCPU
     original_read = report.read_elf
 
@@ -168,7 +191,9 @@ def check(path, run):
     return dict(schema='kui.bgtime.report.audit.v1', run_reader=bool(run),
                 vector400_offset=TimeReportCPU.offsets[0], sectors_read_offset=TimeReportCPU.offsets[1],
                 actual_linked_report_cases=result['actual_linked_report_cases'],
-                rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) + [TIME_ROW],
+                diagnostic=diag,
+                rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) + [TIME_ROW] +
+                     (list(DIAG_ROWS) if diag else []),
                 mmio=['TCR0 read once'], region_writes=['vector400 words 3 and 6'],
                 formatter_count_fixed_at_4=TimeReportCPU.constant_count,
                 counters_unchanged=True, hardware_executed=False)
@@ -178,9 +203,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('elf', type=Path)
     parser.add_argument('--run', type=int, choices=(0, 1), required=True)
+    parser.add_argument('--diag', action='store_true', help='the read-pattern diagnostic (control only)')
     args = parser.parse_args()
     try:
-        print(json.dumps(check(args.elf, args.run), indent=2))
+        print(json.dumps(check(args.elf, args.run, args.diag), indent=2))
     except (OSError, KeyError, ValueError, AssertionError) as error:
         parser.exit(2, 'Read timer report audit refused: ' + str(error) + '\n')
 

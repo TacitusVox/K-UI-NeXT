@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Host test of the read timer's arithmetic (src/experimental/bgtime/
  * bg_time.c): a scripted TMU0 and GD service, the timer's two entry points,
- * and its row. Host-checked only: it says nothing of the console's clock. */
+ * and its row. Built with -DKUI_BG_DIAG=1 it also checks the read-pattern
+ * diagnostic's twelve words (docs/bgdiag-test.md). Host-checked only: it says
+ * nothing of the console's clock. */
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "../src/experimental/bgtime/bg_time.c"
 
 struct kui_retail_async_region kui_retail_async_region;
@@ -28,21 +31,104 @@ static void call(uint32_t ticks_inside, void (*what)(struct kui_retail_gd *)) {
     kui_retail_async_after(0u, 0);
 }
 static void idle(uint32_t ticks) { tcnt -= ticks; }
-static uint32_t next_token = 1u;
+static uint32_t next_token = 1u, next_lba = 150u, next_count = 4u;
 static void request_read(struct kui_retail_gd *s) {
     s->token = next_token++; s->command = KUI_GD_DMAREAD; s->pending = 1u; s->completed_bytes = 0u;
+    s->lba = next_lba; s->count = next_count;
 }
 static void request_pio(struct kui_retail_gd *s) { request_read(s); s->command = KUI_GD_PIOREAD; }
 static void request_toc(struct kui_retail_gd *s) {
     s->token = next_token++; s->command = 19u; s->pending = 1u;
 }
 static void nothing(struct kui_retail_gd *s) { (void)s; }
-/* The reader finishes a read outside any call (its interrupt). */
-static void finish(uint32_t sectors) {
-    gd()->pending = 0u; gd()->completed_bytes = sectors * 2048u; gd()->diag.sectors_read += sectors;
+/* The reader finishes a read outside any call (its interrupt), through the
+ * service's progress report. */
+static void progress(struct kui_retail_gd *s, uint32_t sectors) {
+    s->pending = 0u; s->completed_bytes = sectors * 2048u; s->diag.sectors_read += sectors;
 }
+#if KUI_BG_DIAG
+void kui_bg_time_inner_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t error) {
+    (void)error; progress(s, sectors);
+}
+static void finish(uint32_t sectors) { kui_retail_gd_progress(gd(), sectors, 0u); }
+static uint32_t irq_ticks;
+uint32_t kui_bg_time_inner_irq(void) { tcnt -= irq_ticks; return 1u; }
+uint32_t kui_bg_time_inner_dispatch(uint32_t event) { tcnt -= irq_ticks; return event; }
+#else
+static void finish(uint32_t sectors) { progress(gd(), sectors); }
+#endif
 static const uint32_t *row(void) { return kui_bg_time_row(); }
 enum { R_SECT, R_WAIT, R_CALL, R_TCR };
+
+#if KUI_BG_DIAG
+static void read_at(uint32_t lba, uint32_t count) { next_lba = lba; next_count = count; }
+/* A read the reader finishes inside the call that accepts it. */
+static void request_done(struct kui_retail_gd *s) { request_read(s); kui_retail_gd_progress(s, s->count, 0u); }
+static void diag_cases(void) {
+    const uint32_t *v = kui_bg_diag_rows();
+    memset(&d, 0, sizeof d);
+    tcnt = 1000000u;
+    /* A. The first read: never sequential, no idle before it. BUSY runs from
+     *    its REQUEST's start to the progress report's done; LAG from done to
+     *    the end of the call that finds it. */
+    read_at(100u, 8u); call(20, request_read);      /* 1000000 -> 999980 */
+    idle(300); finish(8); idle(50);                 /* done at 999680 */
+    call(5, nothing);                               /* ends 999625 */
+    assert(v[READS] == 1u && v[SEQ] == 0u && v[MAXSECT] == 8u);
+    assert(v[BUSY] == 320u && v[LAG] == 55u && v[HIDE] == 0u && v[NOSTAMP] == 0u);
+    /* B. A sequential read of 32 after 1000 idle ticks: its idle runs from
+     *    the last done (999680) to its REQUEST's start (998625), 1055; it
+     *    hides the lesser of that and its BUSY (620), and with 16 sectors of
+     *    read-ahead 16/32 of that. */
+    idle(1000); read_at(108u, 32u); call(20, request_read);
+    idle(600); finish(32); call(4, nothing);        /* done 998005, ends 998001 */
+    assert(v[READS] == 2u && v[SEQ] == 1u && v[SEQSECT] == 32u && v[MAXSECT] == 32u);
+    assert(v[BUSY] == 320u + 620u && v[LAG] == 55u + 4u);
+    assert(v[HIDE] == 620u && v[HIDE16] == 310u);
+    /* C. A sequential read straight after: idle 4 hides only 4. */
+    read_at(140u, 4u); call(10, request_read);      /* 998001 -> 997991 */
+    idle(200); finish(4); call(3, nothing);         /* done 997791 */
+    assert(v[SEQ] == 2u && v[SEQSECT] == 36u && v[BUSY] == 940u + 210u && v[LAG] == 62u);
+    assert(v[HIDE] == 624u && v[HIDE16] == 314u);
+    /* D. A read elsewhere, done inside the call that accepts it: opened and
+     *    closed at that call's end, BUSY the call, LAG 0. */
+    read_at(5000u, 2u); call(15, request_done);     /* 997788 -> 997773 */
+    assert(v[READS] == 4u && v[SEQ] == 2u && v[BUSY] == 1150u + 15u && v[LAG] == 62u);
+    /* E. A sequential read that stops being pending with no progress report
+     *    (an abort): done is the end of that call, and NOSTAMP counts it. */
+    read_at(5002u, 2u); call(10, request_read);     /* 997773 -> 997763 */
+    idle(100); gd()->pending = 0u; call(5, nothing);  /* ends 997658 */
+    assert(v[READS] == 5u && v[SEQ] == 3u && v[SEQSECT] == 38u && v[NOSTAMP] == 1u);
+    assert(v[BUSY] == 1165u + 115u && v[LAG] == 62u && v[HIDE] == 624u);
+    /* F. A non-read command opens nothing. */
+    call(4, request_toc); idle(50); gd()->pending = 0u; call(4, nothing);
+    assert(v[READS] == 5u && v[BUSY] == 1280u);
+    /* G. A new read accepted while the game still saw the last one pending:
+     *    the last closes at that call's end with its stamped done; the new
+     *    one's idle runs from that done. */
+    uint32_t t0 = tcnt;
+    read_at(9000u, 4u); call(6, request_read);
+    idle(100); finish(4); uint32_t done = tcnt;
+    idle(40); read_at(9004u, 20u); uint32_t t1 = tcnt; call(8, request_read);
+    assert(v[READS] == 7u && v[SEQ] == 4u && v[SEQSECT] == 58u && v[MAXSECT] == 32u);
+    assert(v[BUSY] == 1280u + (t0 - done) && v[LAG] == 62u + (done - (t1 - 8u)));
+    idle(500); finish(20); call(2, nothing);        /* busy 508; idle 40 hides 40 */
+    assert(v[BUSY] == 1280u + (t0 - done) + 508u && v[HIDE] == 624u + 40u);
+    assert(v[HIDE16] == 314u + 40u * 16u / 20u);
+    /* H. The interrupt by either entry: ticks, count, longest. */
+    irq_ticks = 7u; (void)kui_retail_async_irq();
+    irq_ticks = 11u; assert(kui_retail_sdk_sci_dispatch(42u) == 42u);
+    assert(v[IRQT] == 18u && v[IRQN] == 2u && v[IRQMAX] == 11u);
+    /* I. TMU0 passing zero inside a read. */
+    tcnt = 100u; read_at(9024u, 4u); call(10, request_read);
+    idle(300); finish(4); call(1, nothing);         /* busy 310 mod 2^32 */
+    assert(v[BUSY] == 1280u + (t0 - done) + 508u + 310u && v[SEQ] == 5u);
+    printf("BG_DIAG_HOST PASS: reads %u seq %u seqsect %u busy %u lag %u hide %u hide16 %u irq %u/%u/%u nostamp %u\n",
+        (unsigned)v[READS], (unsigned)v[SEQ], (unsigned)v[SEQSECT], (unsigned)v[BUSY], (unsigned)v[LAG],
+        (unsigned)v[HIDE], (unsigned)v[HIDE16], (unsigned)v[IRQT], (unsigned)v[IRQN], (unsigned)v[IRQMAX],
+        (unsigned)v[NOSTAMP]);
+}
+#endif
 
 int main(void) {
     tcnt = 5000000u;
@@ -86,5 +172,8 @@ int main(void) {
     assert(gd()->diag.calls == calls);
     printf("BG_TIME_HOST PASS: sect %u wait %u call %u calls %u\n",
         (unsigned)row()[R_SECT], (unsigned)row()[R_WAIT], (unsigned)row()[R_CALL], (unsigned)calls);
+#if KUI_BG_DIAG
+    diag_cases();
+#endif
     return 0;
 }
