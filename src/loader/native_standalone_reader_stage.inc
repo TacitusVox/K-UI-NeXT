@@ -110,7 +110,14 @@ static void __attribute__((noipa)) standalone_source_publish(void) {
     if(!standalone_family_found)stopped("STANDALONE SDK PROOF MISSING",1u);
 #endif
     if(resident_limit!=KUI_RETAIL_LOW_ASYNC_LIMIT ||
-       KUI_STANDALONE_BSS_END>KUI_RETAIL_LOW_ASYNC_LIMIT || region<low+resident_bytes ||
+       KUI_STANDALONE_BSS_END>KUI_RETAIL_LOW_ASYNC_LIMIT ||
+#if defined(KUI_BG_RUN) && KUI_BG_RUN
+       /* The run reader's image ends inside area1 (its launch-only code):
+        * docs/background-run-spec.md 5, retail_resident_bgrun.ld. */
+       low+resident_bytes<=region+UINT32_C(0x540) || low+resident_bytes>region+UINT32_C(0x760) ||
+#else
+       region<low+resident_bytes ||
+#endif
        region>KUI_STANDALONE_BSS_END-UINT32_C(0x760) ||
        KUI_STANDALONE_EXPORTS<low+40u ||
        KUI_STANDALONE_EXPORTS+sizeof(expected)>low+resident_bytes ||

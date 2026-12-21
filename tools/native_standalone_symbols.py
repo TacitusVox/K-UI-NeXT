@@ -22,7 +22,14 @@ dma=symbols.get('__kui_native_gd_dma_stream')==(1,0,0,0xfff1)
 pio=symbols.get('__kui_native_gd_pio_stream')==(1,0,0,0xfff1)
 transfer=symbols.get('__kui_native_transfer_diagnostic')==(1,0,0,0xfff1)
 vram=symbols.get('__kui_native_gd_vram_dma')==(1,0,0,0xfff1)
-if dma:
+bg_run=symbols.get('__kui_bg_run_region')==(1,0,0,0xfff1)
+if bg_run:
+    # The run reader's test resident (docs/background-run-spec.md 5): the
+    # linker places the region, its receive areas holding cold code.
+    assert not any((legacy,mmu,dma,pio,vram))
+    assert symbols['__bgrun_region_bytes'][0]==0x760
+    assert symbols['__bgrun_region_begin'][0]==symbols['_standalone_reader_region'][0]
+elif dma:
     # Linker reservation shares receive-buffer lifetime with cold text; its
     # absolute address has no ELF object size. The C ABI and linker span are
     # separately pinned to this exact typed size.

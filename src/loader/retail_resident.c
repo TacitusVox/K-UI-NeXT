@@ -1382,6 +1382,13 @@ armada_return_pages:
 /* Cold adoption completes before the first SCI receive. Its instructions
  * may occupy receive-only storage until that one-way lifetime transition. */
 __attribute__((section(".native_dma_cold_init"),noinline))
+#elif KUI_BG_RUN
+/* The run reader's room (docs/background-run-spec.md 5): adoption runs once,
+ * before the first SCI reception, from the region's two receive areas
+ * (src/loader/retail_resident_bgrun.ld), each at most 544 bytes: this half
+ * in area0, the rest in area1. */
+static int resident_init_rest(void);
+__attribute__((section(".bgrun_cold_a"),noinline))
 #endif
 int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
     const struct kui_retail_storage *prepared_card, uint32_t original_gd_vector,
@@ -1430,6 +1437,12 @@ int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
        kui_retail_storage_blocks(&card) < RETAIL_MANIFEST->card_sectors ||
        card.transport != RETAIL_MANIFEST->storage_transport)
         return KUI_RETAIL_RESIDENT_SD;
+#if KUI_BG_RUN
+    return resident_init_rest();
+}
+__attribute__((section(".bgrun_cold_b"),noinline))
+static int resident_init_rest(void) {
+#endif
     /* _start cleared all resident BSS, including image/cache/stream/counters. */
 #ifdef KUI_RETAIL_ASYNC
     kui_retail_async_init(RETAIL_MANIFEST);
@@ -1479,6 +1492,11 @@ int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
     extern unsigned char __native_dma_cold_begin[] __asm__("__native_dma_cold_begin");
     purge((uint32_t)(uintptr_t)__native_dma_cold_begin,
           (uint32_t)(__retail_resident_bss_end-__native_dma_cold_begin));
+#elif KUI_BG_RUN
+    /* The region now lies below the BSS, its first part in the image. */
+    extern unsigned char __bgrun_region_begin[] __asm__("__bgrun_region_begin");
+    purge((uint32_t)(uintptr_t)__bgrun_region_begin,
+          (uint32_t)(__retail_resident_bss_end-__bgrun_region_begin));
 #else
     purge((uint32_t)(uintptr_t)__retail_resident_bss_begin,
           (uint32_t)(__retail_resident_bss_end - __retail_resident_bss_begin));

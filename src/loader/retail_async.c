@@ -184,6 +184,12 @@ kui_retail_async_region_type *kui_retail_async_region_storage;
 extern kui_retail_async_region_type standalone_reader_region;
 __asm__(".global _standalone_reader_region\n.type _standalone_reader_region,@object\n"
         ".size _standalone_reader_region,0x640\n");
+#elif KUI_BG_RUN && !defined(KUI_RETAIL_ASYNC_TEST)
+/* The run reader (docs/background-run-spec.md 5): the linker places the
+ * region, whose two receive areas hold the launch-only adoption code until
+ * the first SCI reception (src/loader/retail_resident_bgrun.ld). */
+extern kui_retail_async_region_type standalone_reader_region;
+__asm__(".global __kui_bg_run_region\n.set __kui_bg_run_region,1\n");
 #else
 static kui_retail_async_region_type standalone_reader_region __attribute__((aligned(32)));
 #endif

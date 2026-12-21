@@ -2736,6 +2736,13 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #endif
     const uint8_t *resident=(const uint8_t *)(uintptr_t)KUI_RETAIL_RESIDENT_ADDRESS;
     size_t bytes=resident_bytes;
+#if defined(KUI_BG_RUN) && KUI_BG_RUN && KUI_NATIVE_STANDALONE_READER
+    /* The run reader's image ends in its region, whose state and launch-only
+     * code the reader has used since adoption: compare the code below it
+     * (docs/background-run-spec.md 5). */
+    if(KUI_STANDALONE_REGION-KUI_RETAIL_RESIDENT_ADDRESS<bytes)
+        bytes=KUI_STANDALONE_REGION-KUI_RETAIL_RESIDENT_ADDRESS;
+#endif
 #ifdef KUI_RETAIL_CE
     /* Except the slot the stage filled with CE's kernel addresses. */
     const size_t slot=KUI_RETAIL_CE_KERNEL-KUI_RETAIL_RESIDENT_ADDRESS;
