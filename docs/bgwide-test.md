@@ -3,7 +3,8 @@
 
 Package `KUI-ReadWide-DOA2-21DEC2026-1602CST-bebd015399bc.zip`, 92,296 bytes, sha256
 `0ffbb1f1e7b9edcef64c47acb6a4c170efe0a933fd41265c18f2b65621ab4f9f`. One console launch of Dead or Alive 2
-on the END split build with one behaviour change. Console: not yet run.
+on the END split build with one behaviour change. Console: run once on 21 December 2026, the page
+CONFIRMED by its rule but the owner saw it "substantially worse"; result in [bgwide-result.md](bgwide-result.md).
 
 ## Why
 
@@ -118,7 +119,6 @@ next step, asked first.
 
 ## Not checked
 
-- The trial has not run on a console.
 - One launch.
 - Gameplay cost: a call can now hold the game for up to about 10 ms (was 6.6 ms), near a read's end. DOA2
   reads during loading. A game that streams while playing could drop a frame. That is not measured here.
