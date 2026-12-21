@@ -3,7 +3,7 @@
 
 Package `KUI-ReadTimer-DOA2-21DEC2026-1217CST-1c42658ecc3f.zip`, 137,710 bytes, sha256
 `e0b5cc2c47066f626beeb61a2e7b7361335de6b2605695ea9e1e65b5aadea20e`. Two console launches of Dead or
-Alive 2: the run reader and its control, both with a timer. Console: not run yet.
+Alive 2: the run reader and its control, both with a timer. Console: run 21 December, NO GAIN ([result](bgtime-result.md)).
 
 Why: the first console result ([bgrun-result.md](bgrun-result.md)) timed one transition per launch from
 video, and the owner pointed out that button presses change that time. This pair puts raw numbers on

@@ -71,3 +71,5 @@ scripted scene) show no difference.
 
 Unmeasured: only one transition per launch, so the three-fight comparison asked for was not filmed.
 The introductions show no difference on the video, at 4 frames per second.
+
+**Superseded 21 December** by the timed pair ([bgtime-result.md](bgtime-result.md)): on raw timer numbers the run reader waits 2.6% less per sector than the control, NO GAIN under its pass rule.
