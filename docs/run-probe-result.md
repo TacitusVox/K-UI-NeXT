@@ -20,21 +20,48 @@ The `SD FIX AHEAD DEFER` values fell below the bottom of the screen. The rows ag
 
 ## What it says
 
-- Every cut was a lost byte, and no run reached 16 KiB. 35 of the 44 cuts came within the first KiB.
-  Over all 228,688 bytes the probes took, the game cut a run once per 5.2 KB on average [console].
-  If that rate held for a longer run, fewer than 1 in 20 would last 16 KiB [inference].
-- 323 of the 376 runs (86%) were still going when the game's next GD call came, under 1 KiB in. DOA2
-  calls very often, so most of a probe's life was short [console].
-- The reader's ordinary 513-byte receptions lost a byte once per 85 KB in the same session (397 in
-  66,165 blocks), 16 times less often. The probes run while the game runs between its calls; most
-  ordinary blocks are taken inside a call. So the time between calls is the hostile time, and that is
-  the time a background run needs [inference].
+Amended on 21 December 2026; what the first version said is at the end.
 
-By the study's rule ("cut before 8 KB: do not build runs for DOA2") the answer for Dead or Alive 2 is
-no: unattended long runs do not survive this game's bus traffic. Blocks taken one at a time, as SCI4
-does, remain the way to read it.
+- **Three kinds of probes.** A probe ended at a lost byte, or at the game's next GD call of any kind
+  (`src/experimental/runprobe/run_probe.c`) [code]. 323 of the 376 ended because another GD call came
+  within 1 KiB of wire time, which is 0.66 ms: DOA2 called again at once, and those probes say nothing
+  about cuts. 35 lost a byte within the first KiB. 18 lasted past 1 KiB [console].
+- **The 18 long probes.** 9 were alive at the next call: 1 after 2 to 4 KiB and 8 after 8 to 16 KiB.
+  9 lost a byte: 1, 2, 3 and 3 in the four classes from 1 KiB to 16 KiB [console]. The rows give
+  classes, not lengths, so these probes hold between 110 and 219 KB, of which 91 to 201 KB lie past
+  their first KiB. Past the first KiB a run lost a byte once per 10 to 22 KB [arithmetic].
+- **The first KiB after a call.** 35 of the 44 cuts sit there. The 44 cuts over all 228,688 bytes make
+  one per 5.2 KB, but that average is not the rate a longer run would meet [arithmetic].
+- **The reader's ordinary blocks fit that.** 397 of 66,165 lost a byte (0.60%, once per 85 KB), and about
+  3,010 blocks were left in flight after an EXEC or CHECK (376 probes at one candidate in eight)
+  [arithmetic]. The moment after a call returns is when DOA2 takes the bus [inference].
+- **The interrupt saw every cut.** `IRQ` 44 equals the 44 cuts: the reader's SCI interrupt was served
+  before the game's next GD call each time [console].
+
+This launch gives no verdict on runs for Dead or Alive 2. By the table of the study "Background reading
+at wire speed", 9 of the 18 long probes read "write the spec", 3 "the owner's call" and 6 "do not
+build" [arithmetic]. The study "SCI4 inside the Background reader" (21 December 2026) estimates from
+these counts what a run reader would bring, and describes a second probe that can decide it.
+
+## What the probe could not see
+
+- Gaps after GD calls other than EXEC and CHECK: it began only after those two [code]. DOA2 also calls
+  function 4, the drive's status: `FN CMD 00000004 00000011` is on this page and on stage 1's [console].
+- Anything longer than the spacing of DOA2's GD calls: every GD call ended a probe, where a real run
+  would go on through it [code].
+- Which calls came from the game's vertical-blank handler and which from a waiting loop.
 
 ## Unmeasured
 
-Other games. Whether a cut happens at a fixed point after each GD call (the game's own DMA starting) or
-anywhere, since the probes always began right after a call. The rate is one launch on one card.
+Other games. The rate of lost bytes while the game runs freely for whole frames. Whether an early cut
+follows every kind of call or only some. One launch on one card.
+
+## Amended 21 December 2026: the reading
+
+The first version of this record ended: "By the study's rule ("cut before 8 KB: do not build runs for
+DOA2") the answer for Dead or Alive 2 is no: unattended long runs do not survive this game's bus
+traffic." It took the average of one cut per 5.2 KB over all probes as the rate a long run would meet,
+and counted the 323 probes that a GD call ended as short runs. Neither holds: those 323 were ended by
+the probe's own rule, and 35 of the 44 cuts lie in the first KiB after a call. It also wrote "fewer
+than 1 in 20 would last 16 KiB" [inference], which rested on the same average. The rows and their
+decoding are unchanged.
