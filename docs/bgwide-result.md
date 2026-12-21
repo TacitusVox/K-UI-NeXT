@@ -55,4 +55,19 @@ not measure it.
   loading look slower or choppier even though every read finishes sooner.
 - Which one the owner saw (longer loads, stutter, sound) is not recorded yet.
 
+## The owner's account [console, by eye]
+
+- "What is worse to me is there's WAY more lag at the starts and ends of fights."
+- "Lag was worse and there was also lag at the title screen where there wasn't before."
+
+The owner filmed this build (`20261221_161706110.mp4` in the project files, 146.7 s at 24 fps). A 24 fps
+phone video of the screen cannot count dropped frames at 60 Hz. A rough still-frame scan finds pauses of
+125 ms or more near the title (0 to 7 s) and around fight transitions (88 to 90 s, 139 to 142 s). There is
+no baseline video of the same build and fights to compare, so the video is not scored.
+
+**Outcome: the wide tail is rejected.** The reader can only shorten END by holding the game inside its
+calls, and the owner saw that cost as lag. Any later change that alters how long a call holds the game is
+judged by a page row of frame cost (calls that crossed a vertical blank, the longest call, calls over 8 ms)
+and a video on the change and on its baseline, as well as by read time.
+
 The change stays a test build. Nothing further was started.
