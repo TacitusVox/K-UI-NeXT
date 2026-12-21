@@ -78,6 +78,8 @@ static uint8_t ram[RAM_BYTES];
 static uint8_t cache[RAM_BYTES];          /* the line copies, where cached */
 static uint8_t line_state[RAM_BYTES / LINE];
 static uint8_t stored_unread[RAM_BYTES];  /* 1: the channel wrote it, the driver has not read it */
+static uint8_t stored[RAM_BYTES];         /* 1: the current run's channel wrote it */
+static uint32_t region_from, region_to;   /* the current run's region, physical */
 static unsigned ram_index(uint32_t address) {
     uint32_t p = (address & 0x1fffffffu) - RAM_BASE;
     if(p >= RAM_BYTES) stop("address %08x outside the model's memory", address);
@@ -92,6 +94,9 @@ static void cache_line(unsigned line) {
 uint8_t sci3_host_run_byte(uint32_t address);
 uint8_t sci3_host_run_byte(uint32_t address) {
     unsigned p = ram_index(address);
+    uint32_t physical = address & 0x1fffffffu;
+    if(physical >= region_from && physical < region_to && !stored[p])
+        stop("the driver reads %08x, which its channel has not stored", address);
     cache_line(p / LINE);
     stored_unread[p] = 0;
     return cache[p];
@@ -233,19 +238,21 @@ static struct {
     uint32_t loss_at;               /* ~0: none; else the reception byte the channel misses */
     uint32_t foreign_at;            /* ~0: none; else another owner takes the channel there */
     uint32_t step;                  /* reception bytes per register read while receiving */
-    bool sptr_stuck;
+    bool sptr_stuck, late_take;
+    bool halted;                    /* an overrun's halt: only a module reset ends it */
 } m;
 static void receive_byte(void) {
     uint8_t sent = card_clock(0xff);
     uint8_t byte = (m.scmr & 8u) ? sent : rev8(sent);
     uint32_t n = m.rx_bytes++;
-    if(n == m.foreign_at) {m.sar = 0x0c3f0000u; m.dar = 0x0c3f0000u;}
+    if(n == m.foreign_at) m.sar = 0x0c3f0000u; /* its DAR may lie anywhere, ours included */
     bool on = (m.chcr & 1u) && !(m.chcr & 2u) && m.tcr && m.sar == 0x1fe00014u && (m.dmaor & 7u) == 1u;
+    if(m.sar == 0x0c3f0000u) on = false; /* the other owner's transfer is not the receiver's */
     if(on && n != m.loss_at) {
         unsigned p = ram_index(m.dar);
         if(line_state[p / LINE] != ABSENT) stop("the channel writes %08x, a line the cache holds", m.dar);
         ram[p] = byte;
-        stored_unread[p] = 1;
+        stored_unread[p] = 1; stored[p] = 1;
         ++m.dar;
         if(!--m.tcr) m.chcr |= 2u;
         return;
@@ -254,9 +261,20 @@ static void receive_byte(void) {
     if(!(m.ssr & RDRF)) {m.rdr = byte; m.ssr |= RDRF; return;}
     m.ssr |= ORER;
     m.rx = false;
+    m.halted = true;
+    /* Back on the bus, the channel may still store the byte RDR held, as the
+     * console does: the stored bytes stay one unbroken prefix of the wire. */
+    if(m.late_take && on) {
+        unsigned p = ram_index(m.dar);
+        if(line_state[p / LINE] != ABSENT) stop("the channel writes %08x, a line the cache holds", m.dar);
+        ram[p] = m.rdr; stored_unread[p] = 1; stored[p] = 1; ++m.dar;
+        m.ssr &= (uint8_t)~RDRF;
+        if(!--m.tcr) m.chcr |= 2u;
+    }
 }
 static void advance(uint32_t bytes) { while(m.rx && bytes--) receive_byte(); }
 static void exchange(void) { /* a programmed byte, both ways */
+    if(m.halted) return; /* nothing completes: the byte's flags never come */
     uint8_t sent = card_clock(rev8(m.tdr));
     m.rdr = (m.scmr & 8u) ? sent : rev8(sent);
     m.ssr |= TDRE | RDRF | TEND;
@@ -297,6 +315,8 @@ void sci3_host_write(uint32_t address, uint32_t value, unsigned width) {
         m.scr = (uint8_t)value;
         if(value == RECEIVE) {
             memset(stored_unread, 0, sizeof stored_unread);
+            memset(stored, 0, sizeof stored);
+            region_from = m.dar; region_to = m.dar + m.tcr;
             for(uint32_t a = m.dar, n = 0; n < m.tcr && (m.chcr & 1u); ++n, ++a)
                 if(line_state[ram_index(a) / LINE] != ABSENT) stop("armed over %08x, a cached line", a);
             m.rx = true;
@@ -312,7 +332,7 @@ void sci3_host_write(uint32_t address, uint32_t value, unsigned width) {
     case 0xffe0001cu: if(!m.sptr_stuck) m.sptr = (uint8_t)value; return;
     case 0xffc00004u:
         if((m.stbcr & 1u) && !(value & 1u)) { /* the module restarts at its reset values */
-            m.scr = 0; m.smr = 0; m.brr = 0xff; m.scmr = 0; m.ssr = TDRE | TEND; m.rx = false;
+            m.scr = 0; m.smr = 0; m.brr = 0xff; m.scmr = 0; m.ssr = TDRE | TEND; m.rx = false; m.halted = false;
         }
         m.stbcr = (uint8_t)value; return;
     case 0xff80002cu: m.pctra = value; return;
@@ -356,6 +376,8 @@ static void reset_all(void) {
     memset(ram, 0x55, sizeof ram);
     memset(line_state, ABSENT, sizeof line_state);
     memset(stored_unread, 0, sizeof stored_unread);
+    memset(stored, 0, sizeof stored);
+    region_from = region_to = 0;
     if(kui_sci_sd_acquire() != KUI_LOADER_SD_OK) stop("acquire");
     if(kui_sci_stream_open(&sd, area0, area1, false) != KUI_SCI_STREAM_OK) stop("open");
 }
@@ -506,6 +528,24 @@ int main(int argc, char **argv) {
         check_port(true);
         ++reads;
     }
+    SCENARIO("after a bad block the run gives nothing more, however often asked") {
+        for(unsigned kind = 0; kind < 2u; ++kind) {
+            reset_all();
+            if(kind) card.bad_token_lba = 503; else card.corrupt_lba = 503;
+            if(!kui_sci_run_start(500, DEST, DEST + 60u * 512u)) stop("arm");
+            advance(200000);
+            enum kui_sci_stream_result r; uint32_t at; unsigned got = 0;
+            for(unsigned ask = 0; ask < 2000u; ++ask) {
+                const uint8_t *block = kui_sci_run_next(&at, &r);
+                if(!block) continue;
+                if(at != 500u + got) stop("block %u out of order", at);
+                for(unsigned i = 0; i < 512u; ++i) if(block[i] != data_at(at, i)) stop("block %u byte %u", at, i);
+                ++got;
+            }
+            if(got != 3u) fail("%s: %u blocks before the bad one, 3 expected", kind ? "token" : "crc", got);
+            (void)kui_sci_run_stop();
+        }
+    }
     SCENARIO("a wrong token ends the run; the block is read again") {
         card.bad_token_lba = 1003;
         struct read_result r = read_request(1000, 40, DEST, 4000, 0, 100000);
@@ -555,6 +595,11 @@ int main(int argc, char **argv) {
         m.chcr = 0;
         if(!kui_sci_run_start(10, DEST, DEST + 64u * 512u)) fail("not armed");
         if(kui_sci_run_start(10, DEST, DEST + 64u * 512u)) fail("armed twice");
+        advance(200000); /* the run fills and ends */
+        enum kui_sci_stream_result r; uint32_t at;
+        (void)kui_sci_run_next(&at, &r);
+        if(kui_sci_run_live() || !kui_sci_run_held()) fail("the full run is not ended and held");
+        if(kui_sci_run_start(70, DEST, DEST + 64u * 512u)) fail("armed over an ended run not yet stopped");
         (void)kui_sci_run_stop();
         if(card.cmd18 != 1u) fail("%u CMD18 for one run", card.cmd18);
     }
@@ -581,6 +626,7 @@ int main(int argc, char **argv) {
             reset_all();
             card.gap_max = 9; card.gap_seed = at + 1u;
             m.loss_at = at;
+            m.late_take = at & 1u;
             m.step = 1u + at % 211u;
             struct read_result r = read_request(4000, 20, DEST, 1000u + at % 3000u, 0, 100000);
             if(r.blocks != 20) {fail("lost at %u: %u blocks", at, r.blocks); break;}
