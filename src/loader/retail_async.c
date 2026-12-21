@@ -699,13 +699,16 @@ static bool native_payload_write(uint32_t address,const uint8_t *bytes,uint32_t 
 }
 #endif
 #if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
-/* out: output bytes the request has delivered (the end of the last write);
- * resume: no run before this card block (the rate rule); counts for the
- * return page: runs armed, runs ended short, blocks taken from runs. */
+/* The return page's counts first (spec 10): runs armed, runs ended short,
+ * blocks taken from runs, requests no run could serve (not a plain read into
+ * main memory). Then out: output bytes the request has delivered (the end of
+ * the last write); resume: no run before this card block (the rate rule). */
 static struct {
-    uint32_t out, resume, arms, shorts, blocks, taken;
+    uint32_t arms, shorts, blocks, skipped, out, resume, taken;
     uint8_t short_row;
 } run;
+const uint32_t *kui_retail_run_counts(void);
+const uint32_t *kui_retail_run_counts(void) { return &run.arms; }
 #endif
 static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint32_t count) {
     (void)unused;
@@ -806,7 +809,7 @@ bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end);
 const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result);
 bool kui_sci_run_held(void);
 enum kui_sci_stream_result kui_sci_run_stop(void);
-enum { RUN_IRQ_BLOCKS = 8u, RUN_SHORT = 4u, RUN_BACKOFF = 64u, RUN_POLLS = 200000u,
+enum { RUN_CALL_BLOCKS = 64u, RUN_SHORT = 4u, RUN_BACKOFF = 64u, RUN_POLLS = 200000u,
        RUN_WIRE_BLOCK = 516u, RUN_CARD_WAIT = 4096u };
 /* The run ends here: its reception stopped, the card left to the stream's
  * next fetch (spec 3.5), and the rate rule's count (spec 3.6). */
@@ -821,57 +824,39 @@ static enum kui_sci_stream_result run_end(void) {
 }
 /* A plain read into main memory, at a block the stream does not already
  * hold, outside the rate rule's pause. */
-static bool run_eligible(void) {
+static bool run_plain(void) {
     struct kui_retail_gd *s = &R.shared.service;
-    return (s->command == KUI_GD_DMAREAD || s->command == KUI_GD_PIOREAD) &&
-        (e.destination >> 24) == 0x8cu && !kui_sci_stream_busy() &&
+    return (s->command == KUI_GD_DMAREAD || s->command == KUI_GD_PIOREAD) && (e.destination >> 24) == 0x8cu;
+}
+static bool run_eligible(void) {
+    return run_plain() && !kui_sci_stream_busy() &&
         !kui_sci_stream_ready(e.cursor.block) &&
         (int32_t)(e.cursor.block - run.resume) >= 0;
 }
-/* Serve the request from a run: take what has arrived (at most 8 blocks in
- * the interrupt), wait in a call for the floor while the run still brings
- * blocks, end a run and arm the next. False: the stream's single blocks
- * serve the rest of this visit. */
-static bool run_serve(uint32_t wait, uint32_t *delivered) {
-    uint32_t polls = 0;
+/* The block the read needs next, from the run (spec 3.6): a run is armed
+ * when none holds the card and the read is eligible; a run that ended, failed
+ * or moved off the read's blocks is ended. NULL with the run still held: its
+ * block has not arrived. NULL without a run: the stream serves this block. */
+static const uint8_t *run_take(uint32_t lba, enum kui_sci_stream_result *r) {
     for(;;) {
-        if(!e.active || e.failed) {
-            if(kui_sci_run_held()) (void)run_end();
-            return false;
-        }
         if(kui_sci_run_held()) {
-            enum kui_sci_stream_result r;
-            uint32_t lba;
-            const uint8_t *block = kui_sci_run_next(&lba, &r);
-            if(block && lba == e.cursor.block) {
-                if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
-                ++*delivered; ++e.since; ++run.blocks; ++run.taken;
-                if(e.in_irq) ++e.stats.irq_blocks;
-                else ++e.stats.call_blocks;
-                if(e.cursor.done == e.cursor.count) e.active = 0;
-                if(e.in_irq && *delivered >= RUN_IRQ_BLOCKS) return true;
-                continue;
-            }
-            if(!block && r == KUI_SCI_STREAM_PENDING) {
-                if(e.in_irq || *delivered >= wait || ++polls >= RUN_POLLS) return true;
-                continue;
-            }
-            /* Ended, a bad block, a jump to another extent, or the port. */
-            if(run_end() == KUI_SCI_STREAM_RESET) {failure(KUI_SCI_STREAM_RESET); return true;}
-            if(r > KUI_SCI_STREAM_OK && r != KUI_SCI_STREAM_OVERRUN) return false;
+            uint32_t at;
+            const uint8_t *block = kui_sci_run_next(&at, r);
+            if(block && at == lba) {++run.blocks; ++run.taken; return block;}
+            if(!block && *r == KUI_SCI_STREAM_PENDING) return NULL;
+            (void)run_end();
+            if(!block && *r != KUI_SCI_STREAM_OVERRUN) return NULL;
         }
-        if(e.in_irq && *delivered >= RUN_IRQ_BLOCKS) return true;
-        if(!run_eligible()) return false;
+        if(!run_eligible()) return NULL;
         uint32_t from = e.destination + run.out;
         uint32_t end = e.destination + e.cursor.count * (e.cursor.raw ? KUI_GAME_RAW_BYTES : KUI_GAME_DATA_BYTES);
-        uint32_t room = e.cursor.run * RUN_WIRE_BLOCK + RUN_CARD_WAIT;
-        if(end - from > room + 512u) end = from + room + 512u;
-        if(!kui_sci_run_start(e.cursor.block, from, end)) {
-            run.resume = e.cursor.block + RUN_BACKOFF;
-            return false;
+        uint32_t room = e.cursor.run * RUN_WIRE_BLOCK + RUN_CARD_WAIT + 512u;
+        if(end - from > room) end = from + room;
+        if(!kui_sci_run_start(lba, from, end)) {
+            run.resume = lba + RUN_BACKOFF;
+            return NULL;
         }
         ++run.arms;
-        if(e.in_irq) return true; /* the run's end raises the next interrupt */
     }
 }
 #endif
@@ -889,7 +874,7 @@ __attribute__((noipa))
 deliver_work(uint32_t wait) {
     uint32_t delivered = 0;
 #if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
-    if(run_serve(wait, &delivered)) return;
+    uint32_t harvested = 0, polls = 0;
 #endif
 #if KUI_TOY_SUITE_ASYNC_DEMAND
     const bool bounded=R.shared.stream.toy_suite_active && (
@@ -925,7 +910,13 @@ deliver_work(uint32_t wait) {
 #if KUI_RETAIL_NATIVE_HYBRID
         /* Retain the proved 20/25-block catch-up and full DMA wait. Only
          * stop the formerly unlimited run of already-completed blocks. */
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+        /* Blocks a run brought cost a sort, not a wait: a call takes up to
+         * 64 of them beside its own cap (spec 3.6). */
+        if(harvested >= RUN_CALL_BLOCKS || delivered - harvested>=(
+#else
         if(delivered>=(
+#endif
 #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
             e.in_irq==2u?KUI_RETAIL_NATIVE_PUMP_BATCH_LIMIT:
 #endif
@@ -1034,6 +1025,16 @@ deliver_work(uint32_t wait) {
         const bool pooled = ra_holds(lba);
         const uint8_t *block = pooled ? ra_block(lba) : kui_sci_stream_take(lba, &r);
         if(pooled) ++e.ra_served;
+#elif KUI_BG_RUN
+        const uint8_t *block = run_take(lba, &r);
+        if(block) ++harvested;
+        else if(kui_sci_run_held()) {
+            /* The run still brings this block: a call waits for the floor,
+             * the interrupt returns (the run's end calls it back). */
+            if(e.in_irq || delivered >= wait) return;
+            if(++polls >= RUN_POLLS) (void)run_end();
+            continue;
+        } else block = kui_sci_stream_take(lba, &r);
 #else
         const uint8_t *block = kui_sci_stream_take(lba, &r);
 #endif
@@ -1301,6 +1302,9 @@ static void start(void) {
         return;
     }
     e.active = 1;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(!run_plain()) ++run.skipped;
+#endif
 #if KUI_RETAIL_CE_READAHEAD
     e.ra_seq = e.cursor.block == e.ra_expect || ra_holds(e.cursor.block);
 #endif
