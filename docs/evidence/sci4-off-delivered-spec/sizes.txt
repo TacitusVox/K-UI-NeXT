@@ -1,0 +1,45 @@
+# The SCI resident in the parent, in the new module and in the builds the console ran on 20 December (HEAD f2f39f983023)
+# (docs/evidence/sci4-spec/sizes.py: counts from the linked files)
+
+build                                 code    BSS   free  map slots that fit
+tested control (ed076f3b)           11,144  3,156     12                  65
+parent (fa0ef218, old driver)       11,140  3,156     12                  65
+new module (SCI4 exchanged)         10,352  3,176    792                 130
+
+functions that differ, parent (fa0ef218, old driver) to new module (SCI4 exchanged):
+  _ask                                   0 ->    44  +44
+  _await.constprop.0                     0 ->    96  +96
+  _begin                                 4 ->     0  -4
+  _capture                               0 ->   552  +552
+  _command.constprop.0                   0 ->   240  +240
+  _end                                  12 ->     0  -12
+  _finish.constprop.0                    0 ->   160  +160
+  _kui_loader_sd_stream_next           424 ->     0  -424
+  _kui_sci_sd_acquire                  204 ->   248  +44
+  _kui_sci_sd_release                  192 ->   152  -40
+  _multi_active                         40 ->     0  -40
+  _multi_command.constprop.0           244 ->     0  -244
+  _multi_ready                         112 ->     0  -112
+  _prepare                             120 ->     0  -120
+  _raw                                   0 ->    92  +92
+  _read_run                            444 ->   728  +284
+  _read_sectors                        248 ->   236  -12
+  _release                              32 ->     0  -32
+  _select                                0 ->    40  +40
+  _select_card                          72 ->     0  -72
+  _stream_finish                       176 ->     0  -176
+  _ticks.lto_priv.0                      6 ->     0  -6
+  _ticks.lto_priv.1                     12 ->     0  -12
+  _transfer.lto_priv.0                  14 ->     0  -14
+  _transfer.lto_priv.1                 140 ->     0  -140
+  _transfer_block                      816 ->     0  -816
+  _wait_flag                            60 ->     0  -60
+  sum                                               -784
+
+build                                 code    BSS   free  map slots that fit
+tested SCI3 (ed076f3b)              10,116  3,176  1,016                 148
+tested SCI4 (ed076f3b)              10,356  3,176    792                 130
+new module (SCI4 exchanged)         10,352  3,176    792                 130
+
+functions that differ, tested SCI4 (ed076f3b) to new module (SCI4 exchanged):
+  sum                                                 +0

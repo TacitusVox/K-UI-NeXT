@@ -1,0 +1,183 @@
+{
+  "account": {
+    "front_bytes": 56504,
+    "words": {
+      "address": 105,
+      "size": 2
+    }
+  },
+  "exchange": {
+    "Makefile.retail-physical-sci4-test": "ca1d8954efd719ae75138d61ee9690675aca20b2e1df95ef973ed9fc94cf3dd2",
+    "src/experimental/sci3/sci3.c": "83e07b795537a405b7cd12134da97d5988c5ee537b733ebb2a42f690759b0872",
+    "tools/check_retail_loader_layout.py": "e61a47d9cea1992636b5d9016d2a3734946cb7675dabc5fde5e42e0974d71b9a"
+  },
+  "exchanged": {
+    "resident-sci.bin": {
+      "build": "f2f39f983023",
+      "bytes": 10352,
+      "parent_bytes": 11140,
+      "parent_sha256": "7f3228be6790fb56821df711c87b630e478ed1ba1be40463d6069a30ead120d5",
+      "sha256": "e2da040b86605dba4c9d2be7e0cd2cd5d8728d5021df1fb64d3f2d7002b4a2ee"
+    }
+  },
+  "label": "f8807cb16561",
+  "module": {
+    "bytes": 100284,
+    "gate": {
+      "entry": {
+        "memory_end": "0x8c02877c",
+        "payload_bytes": 100220,
+        "unresolved_symbols": 0
+      },
+      "resident-ide": {
+        "memory_end": "0x8c007500",
+        "payload_bytes": 10428,
+        "unresolved_symbols": 0
+      },
+      "resident-sci": {
+        "memory_end": "0x8c0074e8",
+        "payload_bytes": 10352,
+        "unresolved_symbols": 0
+      },
+      "resident-scia": {
+        "memory_end": "0x8c007b80",
+        "payload_bytes": 12268,
+        "unresolved_symbols": 0
+      },
+      "resident-scif": {
+        "memory_end": "0x8c007610",
+        "payload_bytes": 10668,
+        "unresolved_symbols": 0
+      },
+      "resident_stacks": {
+        "ide": {
+          "assembly_allowance": 256,
+          "available_bytes": 1232,
+          "conservative_bytes": 1072,
+          "retained_c_frames": 50
+        },
+        "sci": {
+          "assembly_allowance": 256,
+          "available_bytes": 1232,
+          "conservative_bytes": 976,
+          "retained_c_frames": 33
+        },
+        "scia": {
+          "available_bytes": 304,
+          "call_graph": true,
+          "margin": 64,
+          "worst_bytes": 220
+        },
+        "scif": {
+          "assembly_allowance": 256,
+          "available_bytes": 1232,
+          "conservative_bytes": 1068,
+          "retained_c_frames": 49
+        }
+      },
+      "sci3": {
+        "sci": {
+          "sci4_capture": {
+            "bytes": 552,
+            "function": "_capture",
+            "leaf": true
+          }
+        }
+      },
+      "stage": {
+        "memory_end": "0x8ce43928",
+        "payload_bytes": 92028,
+        "unresolved_symbols": 0
+      }
+    },
+    "runtime": {
+      "build": "f2f39f983023",
+      "crc32": "42695e18",
+      "format": 1,
+      "memory_bytes": 100220,
+      "payload_bytes": 100220
+    },
+    "sha256": "7639e0648484a33dfc66c3d938acd23f41c4e1ae43776456890f4e3909e726b1"
+  },
+  "parent": {
+    "bytes": 101072,
+    "gate": {
+      "entry": {
+        "memory_end": "0x8c028a90",
+        "payload_bytes": 101008,
+        "unresolved_symbols": 0
+      },
+      "resident-ide": {
+        "memory_end": "0x8c007500",
+        "payload_bytes": 10428,
+        "unresolved_symbols": 0
+      },
+      "resident-sci": {
+        "memory_end": "0x8c0077f4",
+        "payload_bytes": 11140,
+        "unresolved_symbols": 0
+      },
+      "resident-scia": {
+        "memory_end": "0x8c007b80",
+        "payload_bytes": 12268,
+        "unresolved_symbols": 0
+      },
+      "resident-scif": {
+        "memory_end": "0x8c007610",
+        "payload_bytes": 10668,
+        "unresolved_symbols": 0
+      },
+      "resident_stacks": {
+        "ide": {
+          "assembly_allowance": 256,
+          "available_bytes": 1232,
+          "conservative_bytes": 1072,
+          "retained_c_frames": 50
+        },
+        "sci": {
+          "assembly_allowance": 256,
+          "available_bytes": 1232,
+          "conservative_bytes": 1108,
+          "retained_c_frames": 42
+        },
+        "scia": {
+          "available_bytes": 304,
+          "call_graph": true,
+          "margin": 64,
+          "worst_bytes": 220
+        },
+        "scif": {
+          "assembly_allowance": 256,
+          "available_bytes": 1232,
+          "conservative_bytes": 1068,
+          "retained_c_frames": 49
+        }
+      },
+      "stage": {
+        "memory_end": "0x8ce43c48",
+        "payload_bytes": 92816,
+        "unresolved_symbols": 0
+      }
+    },
+    "runtime": {
+      "build": "5032d31d211d",
+      "crc32": "e6ec7b4d",
+      "format": 1,
+      "memory_bytes": 101008,
+      "payload_bytes": 101008
+    },
+    "sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6"
+  },
+  "retained": {
+    "resident-ide.bin": "8f6a542fc1ab98b2b69f08c7f337d8a94bf7b2b04bc3e337c6ea481c2448cf19",
+    "resident-scia.bin": "fe758a9f0449b46249dbe18c31d3bf2e41dc633d3cb9a6ed306e883144d5812b",
+    "resident-scif.bin": "f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854"
+  },
+  "revision": "f2f39f9830234735c9c13e7a6a94133dda125c0f",
+  "source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+  "tool": {
+    "clean": true,
+    "commit": "f2f39f9830234735c9c13e7a6a94133dda125c0f"
+  },
+  "vga_revision": "5032d31d211d56389ed2c845f7a8663cf79aae63"
+}

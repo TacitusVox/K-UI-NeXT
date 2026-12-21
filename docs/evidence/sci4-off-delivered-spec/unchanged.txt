@@ -1,0 +1,22 @@
+# With the tree at HEAD f2f39f983023
+
+## python3 tools/stage_distribution.py --print-reader-inputs
+e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273
+(recorded: e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273)
+
+## git diff --stat ed076f3b HEAD -- src/experimental/sci3/sci3.c
+no difference: the driver is the file the console ran on 20 December
+
+## The three test modules of 20 December, rebuilt by the changed recipe without KUI_SCI_BUILD_ID
+identical to the record: control (make -f Makefile.retail-physical-sci4-test BUILD_ID=ed076f3bb0fb KUI_SCI3=0) cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1
+identical to the record: sci3 (make -f Makefile.retail-physical-sci4-test BUILD_ID=ed076f3bb0fb KUI_SCI4=0) c198ebc35e878b87b080eaf1960cc24a00db1837e3cdf487d0c635e8d153831e
+identical to the record: sci4 (make -f Makefile.retail-physical-sci4-test BUILD_ID=ed076f3bb0fb ) 906a8351ccb6c1806626b77e488adf4f70b0760afb3a7e8b154b275cd29176f3
+
+## python3 tools/build_vga_sd.py <new folder> --revision 5032d31d211d: the seven distributed SD readers
+identical to resources/distribution: lzo-boot.kui c78853690920569f52b47e0487cae89e0ea0de9c0353f79835aeca99e2812fed
+identical to resources/distribution: retail-boot.kui d9490ec629cf2d649e5aff91f3a9830afa01e3973934028e50a1b1b20a015f06
+identical to resources/distribution: retail-native-dual-a1.kui ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce
+identical to resources/distribution: retail-native-dual.kui 8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85
+identical to resources/distribution: retail-native-standalone.kui 0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb
+identical to resources/distribution: retail-physical.kui fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6
+identical to resources/distribution: zso-boot.kui da5822834b84f109e4d0731e456d3f61c4a1536bb7da48f6d09f9fb9d5b4223a
