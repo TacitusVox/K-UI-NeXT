@@ -1,0 +1,12 @@
+build                                 code    BSS   free  map slots that fit
+today's SCI (KUI_SCI3=0)            12,104  2,112     96                  72
+SCI3 (KUI_SCI3=1)                   11,364  2,112    832                 133
+SCI4 sketch (KUI_SCI4=1)            11,516  2,112    704                 122
+SCI4 sketch without the question    11,408  2,112    800                 130
+
+functions that differ, SCI3 (KUI_SCI3=1) to SCI4 sketch (KUI_SCI4=1):
+  _ask                                   0 ->    44  +44
+  _block512.constprop.0                476 ->   464  -12
+  _feed_read                           104 ->   168  +64
+  _read_run                            500 ->   564  +64
+  sum                                               +160

@@ -63,6 +63,11 @@ def reader_input_paths(root=ROOT):
     inputs.update({"dependencies.json", "tools/setup_kos.sh", "tools/runtime_package.py",
                    "tools/retail_package.py", "tools/loader_package.py",
                    "tools/rebuild_distribution_wince.py", "tools/build_vga_disc.py", "tools/build_vga_sd.py"} & tracked)
+    # retail-physical.kui is tools/build_sci4_physical.py's output since 20 December 2026
+    # (docs/sci4-off-delivered-spec.md 13). Its recipe has "test" in its name and no
+    # delivered recipe names its driver, so they are named here.
+    inputs.update({"tools/build_sci4_physical.py", "Makefile.retail-physical-sci4-test",
+                   "src/experimental/sci3/sci3.c"} & tracked)
     inputs.update(p for p in tracked if p.startswith("tools/patches/"))
     # Reader recipes name their linked common code and generated inputs. Makefile.dc
     # also builds the GUI in its prologue; GUI objects are outside the freestanding build.

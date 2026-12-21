@@ -1,0 +1,4 @@
+identical  build/retail             answer sha256 79139280d3883824…, no "sci3" key: yes
+identical  build/retail-bench       answer sha256 581741f6ee938d62…, no "sci3" key: yes
+identical  --ce build/retail-ce     answer sha256 9f17074736aeb800…, no "sci3" key: yes
+identical  build/retail-physical    answer sha256 b77cdb9276e76480…, no "sci3" key: yes

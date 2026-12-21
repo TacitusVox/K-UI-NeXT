@@ -1,0 +1,15 @@
+delivered driver against block-new-vmu: 0 differing lines of 4040 in 39 scenarios
+delivered driver against block-new4-vmu: 0 differing lines of 4040 in 39 scenarios
+SCI3 against SCI4, lines marked by design included: 0 differing lines
+PASS block-new-vmu own checks: 7 checks passed, 0 failures
+PASS block-new4-vmu own checks: 8 checks passed, 0 failures
+PASS block-new4-vmu-retry own checks: 9 checks passed, 0 failures
+         1536 held-bus cases (512 positions x 3 lengths)
+    ok   a bus held at any byte of a capture, for less than the poll ceiling, costs no byte
+    ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+    ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+    ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+    ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+    ok   the lent table refuses the slow rate: no byte is clocked and the fault is reported
+    ok   a capture that fails while the port is lent returns with the fault latched and clocks nothing more
+    ok   the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture

@@ -1,0 +1,8 @@
+build/retail-physical-control-test: relay refers to the handoff; the stage defines the handoff, the candidate and the catalog; the packaged module carries the linked stage
+build/retail-physical-sci4-test: relay refers to the handoff; the stage defines the handoff, the candidate and the catalog; the packaged module carries the linked stage
+build/retail-physical-sci3-test: relay refers to the handoff; the stage defines the handoff, the candidate and the catalog; the packaged module carries the linked stage
+build/retail-physical-sci4-test: 159 VGA symbols (3 of them BSS), the control's names and sizes; 3 at another address; loaded bytes differ in 1: _kui_native_vga_handoff
+build/retail-physical-sci4-test: the profile table (2816 bytes) is identical
+build/retail-physical-sci3-test: 159 VGA symbols (3 of them BSS), the control's names and sizes; 3 at another address; loaded bytes differ in 1: _kui_native_vga_handoff
+build/retail-physical-sci3-test: the profile table (2816 bytes) is identical
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
