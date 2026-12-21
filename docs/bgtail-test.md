@@ -3,7 +3,8 @@
 
 Package `KUI-ReadTail-DOA2-21DEC2026-1407CST-f8f5f7ff62ad.zip`, 92,265 bytes, sha256
 `4ea2a3194ef3bd3b3880f73919173fb042632350c671fcf36594ffef80348e77`. One console launch of Dead or Alive 2
-on the read-boundary build with one behaviour change. Console: not yet run.
+on the read-boundary build with one behaviour change. Console: run once on 21 December 2026, REFUTED,
+result in [bgtail-result.md](bgtail-result.md).
 
 ## Why
 
@@ -112,7 +113,6 @@ next step, asked first.
 
 ## Not checked
 
-- The trial has not run on a console.
 - One launch: the spread between launches is three runs' worth (0.9%).
 - Gameplay cost: a call can hold the game for up to 20 blocks, as before, but now does so more often at
   the end of a read. DOA2 reads during loading. A game that streams while playing could drop a frame. That
