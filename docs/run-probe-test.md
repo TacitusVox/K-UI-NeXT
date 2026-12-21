@@ -37,7 +37,7 @@ changes: `tools/stage_distribution.py --print-reader-inputs` still gives `d26297
 `make -f Makefile.native-standalone-runprobe-test runprobe-gates` at `bfc0db8d`, from a clean worktree:
 
 - Fit: `__retail_resident_bss_end` 0x8c007e80 against `__retail_hook_stack_bottom` 0x8c007ea0, 32 bytes
-  to spare. The probe's state and counters are 54 bytes of BSS; its code is mostly inlined into
+  to spare. The probe's state and counters are 62 bytes of BSS; its code is mostly inlined into
   `kui_retail_resident_dispatch`.
 - Stack: `check_retail_stack.py` worst 216 of 304 with its 64-byte margin (the same terminal-report path
   as stage 1). The SDK SCI route reaches the probe's interrupt front (a 4-byte frame) before the reader's
