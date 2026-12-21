@@ -9,13 +9,17 @@
  *
  * How it is linked. Makefile.native-standalone-bgtime-test builds the run
  * reader (KUI_BG_RUN=1) or its control, SCI3 stage 1 (KUI_BG_RUN=0), and
- * renames five public functions in the objects of retail_async.c and sci3.c,
- * so that the functions below sit in front of them:
+ * renames two public functions in retail_async.c's object, so that the
+ * functions below sit in front of them:
  *   kui_retail_async_call        a GD call's start;
- *   kui_retail_async_after       its end;
+ *   kui_retail_async_after       its end.
+ * The return page asks for the timer's row in place of its last row
+ * (retail_resident.c, under KUI_BG_TIME). Makefile.native-standalone-bgdiag-
+ * test (the control only, KUI_BG_DIAG) renames three more, for the
+ * read-pattern diagnostic below:
  *   kui_retail_async_irq         the reader's interrupt, by its own vector;
  *   kui_retail_sdk_sci_dispatch  the same, by the game's SDK route;
- *   kui_sci_stream_stats         prints the timer's rows on the return page.
+ *   kui_retail_gd_progress       the service's progress report (retail_gd.c).
  * Inside retail_async.c the SDK route calls the renamed interrupt, so one
  * interrupt is timed once. With the renames gone the reader is the same
  * reader again.
@@ -25,13 +29,14 @@
  * toy_pilot_clock.h). TCR0 and TCOR0 are shown as read at the end, so the
  * page itself says whether that held. A difference is taken modulo 2^32.
  *
- * What is timed. A GD call from the reader's start of it to its end, and an
- * interrupt from its entry to its return: the processor time the reader takes
- * from the game. A read (PIOREAD or DMAREAD) from the start of the call that
- * accepted it to the end of the call or interrupt after which it is no
- * longer pending: the time the game waits for that read. Its bytes are the
- * bytes the read had completed then. GD calls and the interrupt run with
- * interrupts masked and never nest, so one start time each is enough. */
+ * What is timed. A GD call from the reader's start of it to its end: the
+ * processor time the reader takes from the game in calls (CALL). A read
+ * (PIOREAD or DMAREAD) from the end of the call that accepted it to the end
+ * of the first call at which it is no longer pending, or at which another
+ * read has taken its place: the time the game waits for that read (WAIT).
+ * The diagnostic adds the interrupt, from its entry to its return. GD calls
+ * and the interrupt run with interrupts masked and never nest, so one start
+ * time each is enough. */
 #include <stdint.h>
 #include <stdbool.h>
 #include "kui/gd_service.h"
@@ -75,6 +80,103 @@ enum { TOKEN, MARK, START, SECTORS, WAIT, CALL, TCR, SPARE, WORDS };
 #endif
 _Static_assert(sizeof(R.vector400) == WORDS * sizeof(uint32_t), "the timer's words fill vector400");
 
+#if KUI_BG_DIAG
+/* The read-pattern diagnostic (docs/bgdiag-test.md), control only: the
+ * control has room, so its words are ordinary BSS. Each read (PIOREAD or
+ * DMAREAD) is followed from the start of the call that accepted it:
+ *   done      TCNT0 when the service saw its last sector (the wrapper on
+ *             kui_retail_gd_progress below), or the end of the call at which
+ *             it stopped being pending if that never came (an abort);
+ *   BUSY      ticks from the accepting call's start to done: the reader's
+ *             time for the read;
+ *   LAG       ticks from done to the end of the call at which the game
+ *             learns of it;
+ *   SEQ       reads that start where the last read ended (lba == the last
+ *             read's lba + count), and SEQSECT their sectors;
+ *   idle      for a read, the ticks from the last read's done to the start
+ *             of the call that accepted it: card time no read was using;
+ *   HIDE      for each SEQ read, the lesser of its idle and its BUSY: what a
+ *             reader that had read it ahead, straight after the last read,
+ *             could have taken off its BUSY;
+ *   HIDE16    the same with a 32 KiB buffer: a read of more than 16 sectors
+ *             counts that share (16 / count) of it;
+ *   IRQ       ticks inside the reader's interrupt, how many, and the
+ *             longest one;
+ *   NOSTAMP   reads that closed with no done from the progress report, whose
+ *             done is then the end of that call (their LAG is 0). */
+void kui_bg_time_inner_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t error);
+void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t error);
+uint32_t kui_bg_time_inner_irq(void);
+uint32_t kui_bg_time_inner_dispatch(uint32_t event);
+uint32_t kui_retail_async_irq(void);
+uint32_t kui_retail_sdk_sci_dispatch(uint32_t event);
+const uint32_t *kui_bg_diag_rows(void);
+enum { READS, SEQ, SEQSECT, MAXSECT, BUSY, LAG, HIDE, HIDE16, IRQT, IRQN, IRQMAX, NOSTAMP, DWORDS };
+static struct {
+    uint32_t row[DWORDS];
+    uint32_t token, done, done_token, start, idle, count, next_lba, last_done;
+    bool open, seq, have_last, have_done;
+} d;
+
+static void diag_close(uint32_t now) {
+    bool stamped = d.done_token == d.token;
+    uint32_t done = stamped ? d.done : now;
+    if(!stamped) ++d.row[NOSTAMP];
+    uint32_t busy = d.start - done;
+    d.row[BUSY] += busy;
+    d.row[LAG] += done - now;
+    if(d.seq) {
+        uint32_t hide = d.idle < busy ? d.idle : busy;
+        d.row[HIDE] += hide;
+        d.row[HIDE16] += d.count > 16u ? hide * 16u / d.count : hide; /* hide < 2^28: 343 s */
+    }
+    d.last_done = done;
+    d.have_done = true;
+    d.open = false;
+}
+/* At a call's end: close the read that is no longer pending, then open the
+ * read this call accepted (closed at once if it is already done). */
+static void diag_after(uint32_t now, uint32_t start, const struct kui_retail_gd *s) {
+    if(d.open && (!s->pending || s->token != d.token)) diag_close(now);
+    if(d.open || (s->command != KUI_GD_PIOREAD && s->command != KUI_GD_DMAREAD) || s->token == d.token)
+        return;
+    d.open = true;
+    d.token = s->token;
+    d.start = start;
+    d.count = s->count;
+    d.idle = d.have_done ? d.last_done - start : 0u;
+    d.seq = d.have_last && s->lba == d.next_lba;
+    d.have_last = true;
+    d.next_lba = s->lba + s->count;
+    ++d.row[READS];
+    if(d.seq) { ++d.row[SEQ]; d.row[SEQSECT] += s->count; }
+    if(s->count > d.row[MAXSECT]) d.row[MAXSECT] = s->count;
+    if(!s->pending) diag_close(now);
+}
+void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t error) {
+    uint32_t was = s->pending;
+    kui_bg_time_inner_progress(s, sectors, error);
+    if(was && !s->pending) { d.done = TCNT0; d.done_token = s->token; }
+}
+static uint32_t irq_end(uint32_t start, uint32_t result) {
+    uint32_t ticks = start - TCNT0;
+    d.row[IRQT] += ticks;
+    ++d.row[IRQN];
+    if(ticks > d.row[IRQMAX]) d.row[IRQMAX] = ticks;
+    return result;
+}
+uint32_t kui_retail_async_irq(void) {
+    uint32_t start = TCNT0;
+    return irq_end(start, kui_bg_time_inner_irq());
+}
+uint32_t kui_retail_sdk_sci_dispatch(uint32_t event) {
+    uint32_t start = TCNT0;
+    return irq_end(start, kui_bg_time_inner_dispatch(event));
+}
+/* The return page's three rows (retail_resident.c), at the end. */
+const uint32_t *kui_bg_diag_rows(void) { return d.row; }
+#endif
+
 void kui_retail_async_call(uint32_t function) {
     R.vector400[START] = TCNT0;
     kui_bg_time_inner_call(function);
@@ -90,6 +192,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
     if(w[TOKEN]) w[WAIT] += w[MARK] - now;
     w[TOKEN] = s->pending && (s->command == KUI_GD_PIOREAD || s->command == KUI_GD_DMAREAD) ? s->token : 0u;
     w[MARK] = now;
+#if KUI_BG_DIAG
+    diag_after(now, w[START], s);
+#endif
 }
 /* Asked for only by the return page and the stop page, at the end, in place
  * of their last row (retail_resident.c, native_stream_report). */

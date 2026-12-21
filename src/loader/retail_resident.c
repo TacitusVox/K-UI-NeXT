@@ -793,6 +793,9 @@ const uint32_t *kui_retail_run_counts(void);
 /* The read timer's row (src/experimental/bgtime/bg_time.c), linked only by
  * Makefile.native-standalone-bgtime-test. */
 const uint32_t *kui_bg_time_row(void);
+#if KUI_BG_DIAG
+const uint32_t *kui_bg_diag_rows(void);
+#endif
 #endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
@@ -807,6 +810,14 @@ static void __attribute__((noinline)) native_stream_report(void) {
     /* The timer's row takes the last row's place: the run reader's RDR row,
      * or SCI3's third row, which SCI3 never counts. Room is short. */
     retail_display_values("TM SECT WAIT CALL TCR",kui_bg_time_row(),4u);
+#if KUI_BG_DIAG
+    {
+        const uint32_t *diag=kui_bg_diag_rows();
+        retail_display_values("RD READ SEQ SEQSECT MAXSECT",diag,4u);
+        retail_display_values("RD BUSY LAG HIDE HIDE16",diag+4u,4u);
+        retail_display_values("IRQ TICK N MAX NOSTAMP",diag+8u,4u);
+    }
+#endif
 #elif KUI_BG_RUN
     retail_display_values("RDR IRQ CALL WAIT",&kui_retail_async_region.engine.stats.irq_blocks,3u);
 #else
