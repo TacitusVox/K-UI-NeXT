@@ -3,7 +3,8 @@
 
 Package `KUI-ReadEnds-DOA2-21DEC2026-1433CST-fee62d97fd11.zip`, 92,195 bytes, sha256
 `9016b6eab5464572f53ddfe336d66753c3b5ae71036c665367346c9779c8750c`. One console launch of Dead or Alive 2
-on the read-boundary build, measuring only. Console: not yet run.
+on the read-boundary build, measuring only. Console: run once on 21 December 2026, result in
+[bgends-result.md](bgends-result.md).
 
 ## Why
 
@@ -98,7 +99,6 @@ earlier runs (2,332 and 2,341 ticks).
 
 ## Not checked
 
-- The split has not run on a console.
 - One launch.
 - A block a fetch takes by programmed bytes (PIO, about 0.15% of blocks) does not update where the last
   reception ended. A read whose last block came that way is counted by its previous reception.
