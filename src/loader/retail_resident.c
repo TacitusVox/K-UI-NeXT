@@ -789,6 +789,11 @@ _Static_assert(sizeof(struct kui_sci_stream_stats)==11u*sizeof(uint32_t) &&
 #if KUI_BG_RUN
 const uint32_t *kui_retail_run_counts(void);
 #endif
+#if KUI_BG_TIME
+/* The read timer's row (src/experimental/bgtime/bg_time.c), linked only by
+ * Makefile.native-standalone-bgtime-test. */
+const uint32_t *kui_bg_time_row(void);
+#endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
@@ -797,6 +802,12 @@ static void __attribute__((noinline)) native_stream_report(void) {
     /* SCI3 never counts the third row's repairs: runs take its place
      * (docs/background-run-spec.md 10). */
     retail_display_values("RUN ARM SHORT BLK SKIP",kui_retail_run_counts(),4u);
+#endif
+#if KUI_BG_TIME
+    /* The timer's row takes the last row's place: the run reader's RDR row,
+     * or SCI3's third row, which SCI3 never counts. Room is short. */
+    retail_display_values("TM SECT WAIT CALL TCR",kui_bg_time_row(),4u);
+#elif KUI_BG_RUN
     retail_display_values("RDR IRQ CALL WAIT",&kui_retail_async_region.engine.stats.irq_blocks,3u);
 #else
     retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);
@@ -885,7 +896,9 @@ static void __attribute__((noinline)) native_reader_report(const char *label
     /* A LOW build gives these two rows' bytes to the LOW row: without them
      * the low resident fits (the owner's choice, 7 December 2026,
      * docs/cdda-speed-devils-ram-map.md). */
-#if !KUI_NATIVE_RAM_MAP_LOW
+#if !KUI_NATIVE_RAM_MAP_LOW && !KUI_BG_TIME
+    /* The read timer's builds give these two rows' bytes to its own row:
+     * the run reader is 76 bytes short without them. */
     retail_display_values("FN CMD",&service.diag.last_function,2u);
     retail_display_values("LBA COUNT DEST",&service.diag.last_lba,3u);
 #endif

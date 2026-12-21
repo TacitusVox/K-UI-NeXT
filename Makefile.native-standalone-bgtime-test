@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The read timer pair (21 December 2026): the run reader (KUI_BG_RUN=1) and
+# its control, SCI3 stage 1 (KUI_BG_RUN=0), each as
+# Makefile.native-standalone-bgrun-test builds it, with
+# src/experimental/bgtime/bg_time.c in front of five public functions. Each is
+# renamed in the one object that defines it, so that the timer's function of
+# that name is the one the rest of the reader reaches, as the run probe did.
+# A test recipe: no delivered source or recipe changes; with the renames gone
+# each module is its reader again.
+KUI_BG_RUN ?= 1
+BUILD ?= build/native-standalone-bgtime-test/run-$(KUI_BG_RUN)
+include Makefile.native-standalone-bgrun-test
+RESIDENT_SRC += src/experimental/bgtime/bg_time.c
+RESIDENT_FLAGS += -DKUI_BG_TIME=1
+BGTIME_OBJ = $(BUILD)/resident/src/experimental/bgtime/bg_time.o
+$(BUILD)/resident-sci.elf: $(BGTIME_OBJ)
+$(BGTIME_OBJ): $(BUILD)/config
+-include $(BGTIME_OBJ:.o=.d)
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += \
+ -Dkui_retail_async_call=kui_bg_time_inner_call \
+ -Dkui_retail_async_after=kui_bg_time_inner_after
+# A rename that did not land is a second definition of that name, so the link
+# itself fails.
+.PHONY: bgtime-gates
+bgtime-gates: $(BUILD)/retail-native-standalone.kui
+	python3 tests/test_retail_stack_graph.py
+	python3 tools/check_retail_stack.py $(BUILD)/resident-sci.elf.ltrans0.ltrans.ci
+	python3 tools/runtime_package.py verify $<
