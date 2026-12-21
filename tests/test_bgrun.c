@@ -35,8 +35,8 @@ const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *resul
 bool kui_sci_run_held(void);
 bool kui_sci_run_live(void);
 enum kui_sci_stream_result kui_sci_run_stop(void);
-struct kui_sci_run {
-    uint32_t base, count, have, parsed, lba, saved[4];
+struct kui_sci_run { /* as sci3.c has it */
+    uint32_t base, count, have, parsed, lba;
     uint8_t state, data, bad, cut;
 };
 extern struct kui_sci_run sci3_host_run;
@@ -117,8 +117,6 @@ void sci3_host_run_purge(uint32_t address, uint32_t bytes) {
         line_state[line] = ABSENT;
     }
 }
-uint32_t sci3_host_run_physical(uint32_t address);
-uint32_t sci3_host_run_physical(uint32_t address) { return address & 0x1fffffffu; }
 /* A stopped run's unread bytes are dead: the next output may cover them. */
 static void run_dropped(void) { memset(stored_unread, 0, sizeof stored_unread); }
 /* The cursor's output: written by the CPU through the cache. */
