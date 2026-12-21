@@ -23,15 +23,25 @@ fighter wins in the red-lit stage, then the Kasumi stage).
 | Stretch | Control | Run reader |
 |---|---|---|
 | "K.O." to the win pose | 2.5 s | 2.75 s |
-| Win pose with its line ("This is not the end of my battle"), until the screen goes black | 7.0 s, the last 3.5 s a still picture | 3.25 s, moving throughout |
+| Win pose with its line ("This is not the end of my battle"), until the screen goes black | 7.0 s: arm raised at 6.0 s, then a close-up the camera moves into until about 8.0 s, then still to 9.5 s | 3.25 s: cut to black just after the arm is raised |
 | Black | 0.5 s | 0.5 s |
 | Introduction (first close-up to "GET READY") | 7.75 s | 7.25 s |
 | **"K.O." to "GET READY"** | **18.0 s** | **14.0 s** |
 
-Each figure is good to about a quarter second. The stretch that runs faster is the win pose, where
-the game loads the next stage while it shows the winner: on the control it freezes on one picture for
-about 3.5 s; on the run reader it does not freeze and ends 3.75 s sooner. The introduction itself is a
-scripted scene of about the same length on both.
+Each figure is good to about a quarter second. The whole difference is in the win pose. The owner
+pointed out that button presses can cut the win pose short, and the video does not show the controller.
+
+Second look (frame by frame, after the owner's question): the run reader's pose ends just after the arm
+is raised. On the control, the same pose goes on to a close-up after the arm is raised, so the pose
+normally runs longer than 3.25 s. That points to a button press during the run reader's pose.
+The first reading of "a 3.5 s freeze" on the control was too strong: the camera still moves into the
+close-up until about 8.0 s, and only about 1.5 s is still, which can be the pose's own ending.
+
+What a press cannot change: a press can end the pose only once the next stage has loaded. So the run
+reader's stage was loaded within 3.25 s of the win pose starting. The video does not show how long the
+control would have taken if pressed at the same point. The KO-to-GET-READY figures therefore do not
+measure the reader. The black gap (0.5 s on both) and the introduction (7.25 s against 7.75 s, a
+scripted scene) show no difference.
 
 ## The return pages [console]
 
@@ -53,7 +63,7 @@ scripted scene of about the same length on both.
 
 | Part | Result |
 |---|---|
-| The wait before the next fight clearly shorter | Yes: KO to GET READY 14.0 s against 18.0 s. The freeze before the stage loads is gone |
+| The wait before the next fight clearly shorter | Not shown: the 4 s gap is in the win pose, which a button press can cut short. Needs a retest with the same presses on both |
 | Fights as solid as the control | No difference seen in the videos. The owner has not said otherwise |
 | `RUN BLK` most of the blocks | 73% |
 | `SD CRC` and `SD TOK` 0 | 0 and 0 |
