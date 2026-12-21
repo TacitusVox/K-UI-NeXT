@@ -796,6 +796,11 @@ const uint32_t *kui_bg_time_row(void);
 #if KUI_BG_DIAG
 const uint32_t *kui_bg_diag_rows(void);
 #endif
+#if KUI_BG_PHASE
+/* The phase breakdown's rows (src/experimental/bgtime/bg_phase.c), linked
+ * only by Makefile.native-standalone-bgphase-test. */
+const uint32_t *kui_bg_phase_rows(void);
+#endif
 #endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
@@ -816,6 +821,15 @@ static void __attribute__((noinline)) native_stream_report(void) {
         retail_display_values("RD READ SEQ SEQSECT MAXSECT",diag,4u);
         retail_display_values("RD BUSY LAG HIDE HIDE16",diag+4u,4u);
         retail_display_values("IRQ TICK N MAX NOSTAMP",diag+8u,4u);
+    }
+#endif
+#if KUI_BG_PHASE
+    {
+        const uint32_t *phase=kui_bg_phase_rows();
+        retail_display_values("BK CONT CYCLE BETW FETCH",phase,4u);
+        retail_display_values("END FINN FIN IRQEND IRQLAT",phase+4u,4u);
+        retail_display_values("RST N TICK WAIT IRQN",phase+8u,4u);
+        retail_display_values("CPU TAKE FEED IRQOTH IRQT",phase+12u,4u);
     }
 #endif
 #elif KUI_BG_RUN
