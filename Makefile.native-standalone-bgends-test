@@ -9,5 +9,11 @@ BUILD ?= build/native-standalone-bgends-test
 include Makefile.native-standalone-bgbound-test
 RESIDENT_FLAGS += -DKUI_BG_ENDS=1
 BGTIME_REPORT_FLAGS = --ends
+# Its gates: the timeline's (the linked report check reads the EN row) and
+# the host test of the split.
 .PHONY: bgends-gates
 bgends-gates: bgbound-gates
+	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+	 -fno-sanitize-recover=undefined -DBG_TIME_HOST -Itests/bgbound_host -Iinclude \
+	 tests/test_bg_ends.c -o $(BUILD)/test_bg_ends
+	$(BUILD)/test_bg_ends

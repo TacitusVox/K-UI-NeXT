@@ -30,6 +30,11 @@ order from its own BSS (bg_bound.c, bg_bound.row), read only:
   RD N TOTAL DMA FETCH
   RS N TICK OVRN LOST
   ID START OK OVR END
+With --ends (Makefile.native-standalone-bgends-test) the same twelve words
+follow with the END split's row in the second place:
+  RD N TOTAL DMA FETCH
+  EN IRQN IRQT LEFT CALLS
+  ID START OK OVR END
 The layout is compiled with the recipe's own flags. A host check, not a
 console result.
 """
@@ -60,10 +65,15 @@ PHASE_SYMBOL = '_bg_phase'
 BOUND_RECIPE = 'Makefile.native-standalone-bgbound-test'
 BOUND_ROWS = ('RD N TOTAL DMA FETCH', 'RS N TICK OVRN LOST', 'ID START OK OVR END')
 BOUND_SYMBOL = '_bg_bound'
+ENDS_RECIPE = 'Makefile.native-standalone-bgends-test'
+ENDS_ROWS = ('RD N TOTAL DMA FETCH', 'EN IRQN IRQT LEFT CALLS', 'ID START OK OVR END')
 # The extra rows of each kind: (switch, recipe, symbol, labels).
 EXTRAS = {None: None, 'diag': ('-DKUI_BG_DIAG=1', DIAG_RECIPE, DIAG_SYMBOL, DIAG_ROWS),
           'phase': ('-DKUI_BG_PHASE=1', PHASE_RECIPE, PHASE_SYMBOL, PHASE_ROWS),
-          'bound': ('-DKUI_BG_BOUND=1', BOUND_RECIPE, BOUND_SYMBOL, BOUND_ROWS)}
+          'bound': ('-DKUI_BG_BOUND=1', BOUND_RECIPE, BOUND_SYMBOL, BOUND_ROWS),
+          'ends': ('-DKUI_BG_ENDS=1', ENDS_RECIPE, BOUND_SYMBOL, ENDS_ROWS)}
+# The END split is built on the timeline: its recipe carries both switches.
+BUILT_ON = {'ends': {'bound'}}
 RUN_ROW = ('RUN ARM SHORT BLK SKIP', '_run', 4)
 TIME_ROW = 'TM SECT WAIT CALL TCR'
 TCR0 = 0xffd80010
@@ -86,7 +96,8 @@ def layout(run, extra=None):
         require(('-DKUI_BG_RUN=1' in flags) == bool(run), 'The recipe does not build the reader asked for')
         for kind, spec in EXTRAS.items():
             if spec:
-                require((spec[0] in flags) == (kind == extra), 'The recipe does not build the rows asked for')
+                wanted = kind == extra or kind in BUILT_ON.get(extra, ())
+                require((spec[0] in flags) == wanted, 'The recipe does not build the rows asked for')
         source = directory / 'layout.c'
         binary = directory / 'layout.o'
         source.write_text('#include <stddef.h>\n#include "retail_async.h"\n' +
@@ -218,7 +229,7 @@ def check(path, run, extra=None):
     return dict(schema='kui.bgtime.report.audit.v1', run_reader=bool(run),
                 vector400_offset=TimeReportCPU.offsets[0], sectors_read_offset=TimeReportCPU.offsets[1],
                 actual_linked_report_cases=result['actual_linked_report_cases'],
-                diagnostic=extra == 'diag', phase=extra == 'phase', bound=extra == 'bound',
+                diagnostic=extra == 'diag', phase=extra == 'phase', bound=extra == 'bound', ends=extra == 'ends',
                 rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) + [TIME_ROW] +
                      (list(EXTRAS[extra][3]) if extra else []),
                 mmio=['TCR0 read once'], region_writes=['vector400 words 3 and 6'],
@@ -234,8 +245,10 @@ def main():
     kind.add_argument('--diag', action='store_true', help='the read-pattern diagnostic (control only)')
     kind.add_argument('--phase', action='store_true', help='the phase breakdown (control only)')
     kind.add_argument('--bound', action='store_true', help='the read-boundary timeline (control only)')
+    kind.add_argument('--ends', action='store_true', help='the timeline with the END split (control only)')
     args = parser.parse_args()
-    extra = 'diag' if args.diag else 'phase' if args.phase else 'bound' if args.bound else None
+    extra = ('diag' if args.diag else 'phase' if args.phase else 'bound' if args.bound else
+             'ends' if args.ends else None)
     try:
         print(json.dumps(check(args.elf, args.run, extra), indent=2))
     except (OSError, KeyError, ValueError, AssertionError) as error:
