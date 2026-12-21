@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The call-finishes-tail trial (docs/bgtail-test.md, 21 December 2026): the
+# read-boundary timeline (Makefile.native-standalone-bgbound-test) with one
+# behaviour change in retail_async.c, KUI_BG_TAIL: an EXEC or CHECK that finds
+# a read in its last four sectors waits for the rest (at most the call's
+# existing 20-block wait), so the read is reported done before the call
+# returns. The page is the timeline's. A test recipe: no delivered source or
+# recipe changes; with KUI_BG_TAIL off the module is the timeline again.
+BUILD ?= build/native-standalone-bgtail-test
+include Makefile.native-standalone-bgbound-test
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += -DKUI_BG_TAIL=1
+.PHONY: bgtail-gates
+bgtail-gates: bgbound-gates

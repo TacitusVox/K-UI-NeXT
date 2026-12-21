@@ -119,6 +119,16 @@ static uintptr_t stream_event(uint32_t event,uintptr_t argument) {
  * quarter more. */
 #define TARGET_X 20u
 #define TARGET_Y 25u
+#if KUI_BG_TAIL
+#if defined(KUI_RETAIL_CE) || !KUI_RETAIL_NATIVE_HYBRID
+#error The tail trial is for the native hybrid reader
+#endif
+/* The tail trial (docs/bgtail-test.md): sectors left at which an EXEC or
+ * CHECK waits for the rest of the read. Four 2352-byte sectors span at most
+ * 20 card blocks (TARGET_X), so the call's wait is no longer than a call's
+ * wait can already be. */
+#define TAIL_SECTORS 4u
+#endif
 /* The GD caller's SR, published by the resident's hook entry. */
 extern volatile uint32_t kui_retail_hook_sr;
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -1655,6 +1665,19 @@ void kui_retail_async_call(uint32_t function) {
         /* An EXEC or CHECK waits for the blocks nothing delivered since the
          * previous one, up to the target: the data a game waits for keeps
          * coming while the interrupt is held off. */
+#if KUI_BG_TAIL
+        /* The read's tail: the interrupt delivers blocks but only a GD call
+         * reports a read done, so a read the interrupt finishes stays
+         * pending until the game's next call. A call that finds the read in
+         * its last sectors waits for all of them instead (up to the target),
+         * and the read is reported done before the call returns. Otherwise
+         * the call waits as below. (The waits counter is not kept: no row of
+         * this reader's page shows it, and the module has no bytes to spare.) */
+        if(tops_up(function)) {
+            if(e.cursor.count - e.cursor.done <= TAIL_SECTORS) wait = e.target;
+            else if(e.since < e.target) wait = e.target - e.since;
+        }
+#else
 #if KUI_TOY_TEST_BUILD
         if(
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -1669,6 +1692,7 @@ void kui_retail_async_call(uint32_t function) {
             ++e.stats.waits;
 #endif
         }
+#endif
     }
     deliver(wait);
 #if KUI_TOY_SUITE_ASYNC_DEMAND
