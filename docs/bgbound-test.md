@@ -3,7 +3,8 @@
 
 Package `KUI-ReadBounds-DOA2-21DEC2026-1349CST-a5d7b9047a5d.zip`, 92,242 bytes, sha256
 `384edc07da81bcb79ab9f6c33e2dd8731ed9c94bebee952104b2a1bd0b45e671`. One console launch of Dead or Alive 2
-on the read timer's control with a read timeline. Console: not yet run.
+on the read timer's control with a read timeline. Console: run once on 21 December 2026, result in
+[bgbound-result.md](bgbound-result.md).
 
 ## Why
 
@@ -99,7 +100,7 @@ up to O exactly. Each is a **TARGET** if 4 × part ≥ O:
 | FETCH | `FETCH` | the token search and arming |
 | START | `START` | a read waiting for its first fetch: start the stream inside the accepting call, or keep it streaming across reads |
 | OK | `OK` | the card idle between good blocks of a read: start the next block before the check and copy wherever the loop does not yet |
-| END | `END` | the last block's check and copy delay "done": the faster block check (bit order and CRC16, 72 µs a block) shortens it directly |
+| END | `END` | the last block's check and copy delay "done": the faster block check (bit order and CRC16, 72 µs a block) shortens it directly (corrected after the run: the code reports a read done only in a GD call, see [bgbound-result.md](bgbound-result.md)) |
 
 Per read: `START` / `RD N` and `END` / `RD N`. Per lost block: (`LOST` + `OVR` + `TICK`) / `OVRN`.
 
@@ -109,7 +110,6 @@ counts as general. That needs extra launches, and will be asked first.
 
 ## Not checked
 
-- The timeline has not run on a console.
 - One launch: the spread between launches is unknown.
 - The longest single spans are not shown (no room). Averages per read are.
 - Time between GD reads, when no read is pending, is not followed: the game is not waiting then.
