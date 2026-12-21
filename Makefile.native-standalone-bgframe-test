@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The frame row (docs/bgframe-test.md, 21 December 2026): the read-boundary
+# timeline (Makefile.native-standalone-bgbound-test) with KUI_BG_FRAME, whose
+# page row FR takes the RS row's place: GD calls during which a vertical
+# blank passed, calls over 4 ms and over 8 ms, and the longest call. Measuring
+# only: no delivered source or recipe changes, and no reader behaviour
+# changes. KUI_BG_TAIL_WIDE=1 on the command line adds the wide tail trial's
+# one behaviour change (Makefile.native-standalone-bgwide-test) in its own
+# build folder.
+KUI_BG_TAIL_WIDE ?= 0
+ifeq ($(KUI_BG_TAIL_WIDE),1)
+BUILD ?= build/native-standalone-bgframe-test/wide
+else ifeq ($(KUI_BG_TAIL_WIDE),0)
+BUILD ?= build/native-standalone-bgframe-test/control
+else
+$(error KUI_BG_TAIL_WIDE must be 0 or 1)
+endif
+include Makefile.native-standalone-bgbound-test
+RESIDENT_FLAGS += -DKUI_BG_FRAME=1
+ifeq ($(KUI_BG_TAIL_WIDE),1)
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += -DKUI_BG_TAIL_WIDE=1
+endif
+BGTIME_REPORT_FLAGS = --frame
+.PHONY: bgframe-gates
+bgframe-gates: bgbound-gates

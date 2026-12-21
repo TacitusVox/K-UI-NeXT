@@ -56,10 +56,16 @@ extern uint32_t bg_time_host_tcr, bg_time_host_tcor;
 #define TCNT0 bg_time_host_tcnt()
 #define TCR0 bg_time_host_tcr
 #define TCOR0 bg_time_host_tcor
+#if KUI_BG_FRAME
+extern uint32_t bg_time_host_line(void);
+#define SCANLINE_AT_START bg_time_host_line()
+#endif
 #else
 #define TCNT0 (*(volatile const uint32_t *)(uintptr_t)UINT32_C(0xffd8000c))
 #define TCR0 (*(volatile const uint16_t *)(uintptr_t)UINT32_C(0xffd80010))
 #define TCOR0 (*(volatile const uint32_t *)(uintptr_t)UINT32_C(0xffd80008))
+/* SPG_STATUS's scanline (bits 0..9), for the frame row. */
+#define SCANLINE_AT_START ((*(volatile const uint32_t *)(uintptr_t)UINT32_C(0xa05f810c)) & 0x3ffu)
 #endif
 
 /* Where the timer keeps its words. The run reader has 84 bytes of BSS to
@@ -74,7 +80,8 @@ extern uint32_t bg_time_host_tcr, bg_time_host_tcor;
  *   SECTORS..   the page's row: sectors the service completed (its own
  *               count, copied at the end), ticks the game waited for reads,
  *               ticks inside GD calls, and TCR0 as read at the end.
- *   SPARE       unused. */
+ *   SPARE       unused; with KUI_BG_FRAME, the scanline (SPG_STATUS) at
+ *               this call's start, for the frame row (bg_bound.c). */
 #define R kui_retail_async_region
 enum { TOKEN, MARK, START, SECTORS, WAIT, CALL, TCR, SPARE, WORDS };
 #if !KUI_NATIVE_SDK_SCI_ROUTE
@@ -185,6 +192,11 @@ uint32_t kui_bg_time_call_start(void);
 #endif
 void kui_retail_async_call(uint32_t function) {
     R.vector400[START] = TCNT0;
+#if KUI_BG_FRAME
+    /* The frame row (bg_bound.c): the scanline at the call's start, in the
+     * spare word. */
+    R.vector400[SPARE] = SCANLINE_AT_START;
+#endif
     kui_bg_time_inner_call(function);
 }
 /* The end of a call. If a read was pending at the last call's end, the game
@@ -209,6 +221,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 /* The read-boundary timeline (bg_bound.c) follows a read from the start of
  * the call that accepted it. */
 uint32_t kui_bg_time_call_start(void) { return R.vector400[START]; }
+#endif
+#if KUI_BG_FRAME
+uint32_t kui_bg_time_call_line(void) { return R.vector400[SPARE]; }
 #endif
 /* Asked for only by the return page and the stop page, at the end, in place
  * of their last row (retail_resident.c, native_stream_report). */

@@ -49,7 +49,16 @@
  *   EN   IRQN (reads whose last block a poll in the interrupt ended), IRQT
  *        (their END ticks), LEFT (for those reads, receptions the interrupt
  *        ended after the last GD call before the report), CALLS (GD calls
- *        that ended while a read was followed) */
+ *        that ended while a read was followed)
+ *
+ * With KUI_BG_FRAME (Makefile.native-standalone-bgframe-test, docs/bgframe-test.md)
+ * the RS row gives way instead to what GD calls cost the game's frames
+ * (21 December 2026). Restarts are FETCH time and lost blocks are not
+ * counted, as with KUI_BG_ENDS. Over every GD call, followed or not:
+ *   FR   VBX (calls during which a vertical blank passed: the scanline
+ *        counter, SPG_STATUS, wrapped, or the call outlasted a frame), OVER4
+ *        and OVER8 (calls longer than 4 ms and 8 ms), MAXC (the longest
+ *        call's ticks) */
 #include <stdint.h>
 #include <stdbool.h>
 #include "kui/gd_service.h"
@@ -58,8 +67,17 @@
 #ifdef BG_TIME_HOST
 extern uint32_t bg_time_host_tcnt(void);
 #define TCNT0 bg_time_host_tcnt()
+#if KUI_BG_FRAME
+extern uint32_t bg_time_host_line(void);
+#define SCANLINE bg_time_host_line()
+#endif
 #else
 #define TCNT0 (*(volatile const uint32_t *)(uintptr_t)UINT32_C(0xffd8000c))
+/* SPG_STATUS: bits 0..9 the scanline being drawn; it restarts at 0 each frame. */
+#define SCANLINE ((*(volatile const uint32_t *)(uintptr_t)UINT32_C(0xa05f810c)) & 0x3ffu)
+#endif
+#if KUI_BG_ENDS && KUI_BG_FRAME
+#error The END split and the frame row share the words of the RS row
 #endif
 #define R kui_retail_async_region
 
@@ -85,6 +103,19 @@ static struct {
     uint32_t state, mark, token, irq_run; /* receptions the interrupt ended since a call */
     bool following, irq_last; /* the last reception ended in the interrupt */
 } bg_bound;
+#elif KUI_BG_FRAME
+/* The RS row's words carry the frame cost; a restart is FETCH time. */
+enum { VBX = RSTN, OVER4 = T_RST, OVER8 = OVRN, MAXC = LOST };
+enum { S_START = T_START, S_DMA = T_DMA, S_FETCH = T_FETCH, S_RST = T_FETCH,
+       S_OK = T_OK, S_OVR = T_OVR, S_END = T_END };
+/* 4 ms and 8 ms, and just under a 60 Hz frame (16.64 ms), in TMU0 ticks. */
+enum { TICKS_4MS = 3125u, TICKS_8MS = 6250u, TICKS_FRAME = 13000u };
+static struct {
+    uint32_t row[WORDS];
+    uint32_t state, mark, token;
+    bool following;
+} bg_bound;
+uint32_t kui_bg_time_call_line(void);
 #else
 enum { S_START = T_START, S_DMA = T_DMA, S_FETCH = T_FETCH, S_RST = T_RST,
        S_OK = T_OK, S_OVR = T_OVR, S_END = T_END };
@@ -132,7 +163,7 @@ enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_lim
     bool carry = st->state == STREAM_PAUSED && st->position == lba;
     uint32_t start = TCNT0;
     follow(kui_bg_time_call_start(), start);
-#if KUI_BG_ENDS
+#if KUI_BG_ENDS || KUI_BG_FRAME
     (void)carry;
     change(S_FETCH, start);
     enum kui_sci_stream_result result = kui_bg_bound_inner_fetch(lba, token_limit, polled);
@@ -156,6 +187,12 @@ static void ended(uint32_t now, bool interrupt) {
     change(R.shared.stream.state == STREAM_PAUSED ? S_OK : S_OVR, now);
 }
 #define ENDED(now, interrupt) ended(now, interrupt)
+#elif KUI_BG_FRAME
+/* A reception that a poll or wait ended: well (PAUSED) or lost. */
+static void ended(uint32_t now) {
+    change(R.shared.stream.state == STREAM_PAUSED ? S_OK : S_OVR, now);
+}
+#define ENDED(now, interrupt) ended(now)
 #else
 /* A reception that a poll or wait ended: well (PAUSED) or lost. */
 static void ended(uint32_t now) {
@@ -211,6 +248,14 @@ void kui_bg_bound_after(uint32_t now, uint32_t call_start) {
 #if KUI_BG_ENDS
     B.row[CALLS] += B.following;
     B.irq_run = 0;
+#elif KUI_BG_FRAME
+    {
+        uint32_t ticks = call_start - now;
+        B.row[VBX] += SCANLINE < kui_bg_time_call_line() || ticks > TICKS_FRAME;
+        B.row[OVER4] += ticks > TICKS_4MS;
+        B.row[OVER8] += ticks > TICKS_8MS;
+        if(ticks > B.row[MAXC]) B.row[MAXC] = ticks;
+    }
 #endif
     follow(call_start, now);
 }
