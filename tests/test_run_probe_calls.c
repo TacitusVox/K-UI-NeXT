@@ -34,7 +34,7 @@ const struct kui_sci_stream_stats *kui_sci_stream_stats(void);
 
 enum { ORER = 0x20, TE = 2, RECEIVE = 0x50, CS = 0x80, SINK_CHANNEL = 0x0911,
        FAKE_END = 0x4910, CLOSED = 0, PAUSED = 1, DMA = 2, LOST = 3,
-       RUN_BYTES = 0x10000, SAMPLE = 8, ERI = 0x4e0, RXI = 0x500, TMU = 0x400,
+       RUN_BYTES = 0x10000, SAMPLE = 16, ERI = 0x4e0, RXI = 0x500, TMU = 0x400,
        GAME_DAR = 0x0c345600 };
 #define PHYSICAL(p) ((uint32_t)(uintptr_t)(p) & UINT32_C(0x1fffffff))
 #define SINK_ADDRESS_UNKNOWN 0u
@@ -110,7 +110,7 @@ static bool armed(void) {
     return run_probe_host_sci.scr == RECEIVE && run_probe_host_dmac.chcr == SINK_CHANNEL;
 }
 /* EXECs that leave a block in flight until the probe arms: exactly one in
- * eight, counted from the last. */
+ * sixteen, counted from the last. */
 static unsigned candidate_since;
 static void arm_probe(void) {
     unsigned before = model.afters, n = 0;

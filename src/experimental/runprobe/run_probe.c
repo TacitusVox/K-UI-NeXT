@@ -11,14 +11,14 @@
  * SCI3 stand-alone reader and renames four public functions in the objects of
  * retail_async.c and sci3.c, so that the functions below sit in front of them:
  *   kui_retail_async_call       passes a call by while a probe runs, or ends it;
- *   kui_retail_async_after      arms a probe at the end of one call in eight;
+ *   kui_retail_async_after      arms a probe at the end of one call in sixteen;
  *   kui_retail_sdk_sci_dispatch ends it when its interrupt comes first;
  *   kui_sci_stream_stats        prints the probe's rows on the return page.
  * No delivered source changes, and with the renames gone the reader is stage
  * 1's again.
  *
  * A probe. After an EXEC or CHECK that leaves a block in flight, one such call
- * in eight waits for that block (it stays ready for the game), then clocks
+ * in sixteen waits for that block (it stays ready for the game), then clocks
  * the card on without a stop: channel 1 takes the receiver's bytes into one
  * fixed word for up to 64 KiB. While it runs, the game's EXEC, CHECK and drive
  * status calls pass by: the reader does no work in them, as if the drive were
@@ -46,7 +46,7 @@ const struct kui_sci_stream_stats *kui_sci_stream_stats(void);
 enum {
     ORER = 0x20, RECEIVE = 0x50, MOSI_HIGH_EIO = 0x83, PIN_CONTROL = 0x8a,
     PIN_EXPECTED = 0x82, CS = 0x80, SINK_CHANNEL = 0x0911, FAKE_END = 0x4910,
-    PAUSED = 1, DMA = 2, AREA_BYTES = 513, RUN_BYTES = 0x10000, SAMPLE = 8,
+    PAUSED = 1, DMA = 2, AREA_BYTES = 513, RUN_BYTES = 0x10000, SAMPLE = 16,
     FIRST_KIB = 1024, ERI_EVENT = 0x4e0, RXI_EVENT = 0x500
 };
 enum { IDLE, ARMED, ENDED };
