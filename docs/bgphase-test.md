@@ -3,7 +3,7 @@
 
 Package `KUI-ReaderPhases-DOA2-21DEC2026-1333CST-2f81c5abe7ef.zip`, 92,684 bytes, sha256
 `eed67dc6c01f2ce20d07b58c0161726d4a57e13709733fbee0198776cb7bba34`. One console launch of Dead or Alive 2
-on the read timer's control with phase timers. Console: not yet run.
+on the read timer's control with phase timers. Console: run 21 December ([result](bgphase-result.md)).
 
 Why: the read-pattern result ([bgdiag-result.md](bgdiag-result.md)) ruled out read-ahead for DOA2 and
 left two targets, which the owner asked to work on, reader only and with no change to game copies:
@@ -138,7 +138,6 @@ owner's call after the result.
 
 ## Not checked
 
-- The breakdown has not run on a console.
 - One launch: the spread between launches is unknown.
 - The game's own interrupt entry before the SDK route, and how long the game keeps interrupts masked,
   are not separated: both are in `IRQLAT`.
