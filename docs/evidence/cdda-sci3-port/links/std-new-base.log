@@ -1,0 +1,16 @@
++ sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -DKUI_RETAIL_OBSERVE=0 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_GAME_RAM_PATCHES_STAGE=0 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_SCI_DIAGNOSTIC=0 -DKUI_SCI_DMA_PACED=0 -DKUI_SCI_DMA_REUSE_TDRE=0 -DKUI_GENERAL_SCI_RESUM ...
+
++ sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -fno-guess-branch-probability -mbranch-cost=1 -fno-caller-saves -flto -mrelax -Os -fno-tree-scev-cprop -fstack-usage -fcallgraph-info=su -Wl,--relax -Wl,-u,_memcpy -Wl,-u,_memset -Wl,-u,_kui_vmu_native_background_init -Wl,-u,_kui_retail_resident_dispatch -Wl,-u,_kui_retail_gd_ ...
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (756) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (536) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (716) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (821) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (837) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (883) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (739) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: offset (782) greater than or equal to .debug_line_str size (401)
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: DWARF error: invalid abstract instance DIE ref
+/tmp/ccaAova9.ltrans0.ltrans.o: in function `.LM1811':
+<artificial>:(.text+0x1378): undefined reference to `kui_sci_stream_token_budget'
+collect2: error: ld returned 1 exit status
+failed with exit code 1
