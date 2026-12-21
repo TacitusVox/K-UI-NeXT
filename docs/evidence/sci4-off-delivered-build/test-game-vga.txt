@@ -1,0 +1,2 @@
+# make test-game-vga (HEAD 9209cc9e1e42, clean worktree), exit 0
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
