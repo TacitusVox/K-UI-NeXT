@@ -841,7 +841,11 @@ static void __attribute__((noinline)) native_stream_report(void) {
     {
         const uint32_t *bound=kui_bg_bound_rows();
         retail_display_values("RD N TOTAL DMA FETCH",bound,4u);
+#if KUI_BG_ENDS
+        retail_display_values("EN IRQN IRQT LEFT CALLS",bound+4u,4u);
+#else
         retail_display_values("RS N TICK OVRN LOST",bound+4u,4u);
+#endif
         retail_display_values("ID START OK OVR END",bound+8u,4u);
     }
 #endif

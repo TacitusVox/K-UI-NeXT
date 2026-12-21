@@ -39,7 +39,17 @@
  *   RS   N (restart fetches), RST, OVRN (blocks lost), LOST (their DMA
  *        ticks, start to end)
  *   ID   START, OK, OVR, END
- * TMU0 counts down at 781,250 ticks a second; a difference is modulo 2^32. */
+ * TMU0 counts down at 781,250 ticks a second; a difference is modulo 2^32.
+ *
+ * With KUI_BG_ENDS (Makefile.native-standalone-bgends-test, docs/bgends-test.md)
+ * the RS row gives way to one that splits END, the time from a read's last
+ * block to the report that it is done (21 December 2026). Restarts are then
+ * FETCH time (the six states still sum to TOTAL) and lost blocks are not
+ * counted. The row:
+ *   EN   IRQN (reads whose last block a poll in the interrupt ended), IRQT
+ *        (their END ticks), LEFT (for those reads, receptions the interrupt
+ *        ended after the last GD call before the report), CALLS (GD calls
+ *        that ended while a read was followed) */
 #include <stdint.h>
 #include <stdbool.h>
 #include "kui/gd_service.h"
@@ -65,6 +75,17 @@ const uint32_t *kui_bg_bound_rows(void);
 
 enum { READS, TOTAL, T_DMA, T_FETCH, RSTN, T_RST, OVRN, LOST,
        T_START, T_OK, T_OVR, T_END, WORDS };
+#if KUI_BG_ENDS
+/* The RS row's words carry the END split; a restart is FETCH time. */
+enum { IRQN = RSTN, IRQT = T_RST, LEFT = OVRN, CALLS = LOST };
+enum { S_START = T_START, S_DMA = T_DMA, S_FETCH = T_FETCH, S_RST = T_FETCH,
+       S_OK = T_OK, S_OVR = T_OVR, S_END = T_END };
+static struct {
+    uint32_t row[WORDS];
+    uint32_t state, mark, token, irq_run; /* receptions the interrupt ended since a call */
+    bool following, irq_last; /* the last reception ended in the interrupt */
+} bg_bound;
+#else
 enum { S_START = T_START, S_DMA = T_DMA, S_FETCH = T_FETCH, S_RST = T_RST,
        S_OK = T_OK, S_OVR = T_OVR, S_END = T_END };
 static struct {
@@ -72,6 +93,7 @@ static struct {
     uint32_t state, mark, token, dma_start;
     bool following;
 } bg_bound;
+#endif
 #define B bg_bound
 
 static bool dma(void) { return R.shared.stream.state == STREAM_DMA; }
@@ -110,14 +132,31 @@ enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_lim
     bool carry = st->state == STREAM_PAUSED && st->position == lba;
     uint32_t start = TCNT0;
     follow(kui_bg_time_call_start(), start);
+#if KUI_BG_ENDS
+    (void)carry;
+    change(S_FETCH, start);
+    enum kui_sci_stream_result result = kui_bg_bound_inner_fetch(lba, token_limit, polled);
+    uint32_t now = TCNT0;
+#else
     change(carry ? S_FETCH : S_RST, start);
     if(!carry && B.following) ++B.row[RSTN];
     enum kui_sci_stream_result result = kui_bg_bound_inner_fetch(lba, token_limit, polled);
     uint32_t now = TCNT0;
     if(dma()) B.dma_start = now;
+#endif
     change(dma() ? S_DMA : st->state == STREAM_PAUSED ? S_OK : S_OVR, now);
     return result;
 }
+#if KUI_BG_ENDS
+/* A reception that a poll or wait ended: well (PAUSED) or lost; and where:
+ * a poll in the interrupt, or a GD call. */
+static void ended(uint32_t now, bool interrupt) {
+    B.irq_last = interrupt;
+    B.irq_run += interrupt;
+    change(R.shared.stream.state == STREAM_PAUSED ? S_OK : S_OVR, now);
+}
+#define ENDED(now, interrupt) ended(now, interrupt)
+#else
 /* A reception that a poll or wait ended: well (PAUSED) or lost. */
 static void ended(uint32_t now) {
     bool well = R.shared.stream.state == STREAM_PAUSED;
@@ -127,17 +166,19 @@ static void ended(uint32_t now) {
     }
     change(well ? S_OK : S_OVR, now);
 }
+#define ENDED(now, interrupt) ended(now)
+#endif
 __attribute__((noinline))
 enum kui_sci_stream_result kui_sci_stream_poll(bool interrupt) {
     bool was = dma();
     enum kui_sci_stream_result result = kui_bg_bound_inner_poll(interrupt);
-    if(was && !dma()) ended(TCNT0);
+    if(was && !dma()) ENDED(TCNT0, interrupt);
     return result;
 }
 enum kui_sci_stream_result kui_sci_stream_wait(void) {
     bool was = dma();
     enum kui_sci_stream_result result = kui_bg_bound_inner_wait();
-    if(was && !dma()) ended(TCNT0);
+    if(was && !dma()) ENDED(TCNT0, false);
     return result;
 }
 /* The service's report: when the followed read stops being pending, its
@@ -147,6 +188,13 @@ void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t 
     kui_bg_bound_inner_progress(s, sectors, error);
     if(was && !s->pending && B.following) { /* the service's one read is the followed one */
         uint32_t now = TCNT0;
+#if KUI_BG_ENDS
+        if(B.state == S_OK && B.irq_last) {
+            ++B.row[IRQN];
+            B.row[IRQT] += B.mark - now;
+            B.row[LEFT] += B.irq_run;
+        }
+#endif
         if(B.state == S_OK) B.state = S_END; /* the idle since the last block is END */
         change(B.state, now);
         B.following = false; /* follow() sets the state when the next read starts */
@@ -160,6 +208,10 @@ void kui_bg_bound_after(uint32_t now, uint32_t call_start) {
         change(B.state, now);
         B.following = false;
     }
+#if KUI_BG_ENDS
+    B.row[CALLS] += B.following;
+    B.irq_run = 0;
+#endif
     follow(call_start, now);
 }
 /* The return page's three rows (retail_resident.c), at the end. */

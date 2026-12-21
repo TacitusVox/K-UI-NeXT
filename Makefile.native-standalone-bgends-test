@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The END split (docs/bgends-test.md, 21 December 2026): the read-boundary
+# timeline (Makefile.native-standalone-bgbound-test) with KUI_BG_ENDS, whose
+# page row EN takes the RS row's place: reads whose last block the interrupt
+# ended, their END ticks, the receptions the interrupt ended after their last
+# GD call, and the GD calls that ended during reads. A test recipe: no
+# delivered source or recipe changes, and no reader behaviour changes.
+BUILD ?= build/native-standalone-bgends-test
+include Makefile.native-standalone-bgbound-test
+RESIDENT_FLAGS += -DKUI_BG_ENDS=1
+BGTIME_REPORT_FLAGS = --ends
+.PHONY: bgends-gates
+bgends-gates: bgbound-gates
