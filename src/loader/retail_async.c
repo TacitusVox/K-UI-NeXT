@@ -715,6 +715,11 @@ static struct {
 } run;
 const uint32_t *kui_retail_run_counts(void);
 const uint32_t *kui_retail_run_counts(void) { return &run.arms; }
+#ifdef KUI_RETAIL_ASYNC_TEST
+/* The host test's _start: the run counts are BSS too. */
+void kui_retail_run_test_reset(void);
+void kui_retail_run_test_reset(void) { memset(&run, 0, sizeof(run)); }
+#endif
 #endif
 static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint32_t count) {
     (void)unused;
