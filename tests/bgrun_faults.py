@@ -11,7 +11,10 @@ Left out as harmless (the test passes with them, and the spec says why, 6.3):
 skipping a wrong token byte and searching on (the CRC16 then stops the run on
 the next false token); reading to DAR less 32 bytes without rounding to a line
 (the line before that byte is always wholly stored); trusting what a run stored
-before another owner took the channel (those bytes are the card's).
+before another owner took the channel (those bytes are the card's); not
+checking the source address while sorting a live run (a takeover leaves the
+receiver without its channel, so it overruns within two bytes and the running
+test ends the run; the end of a reception checks ownership itself).
 
     python3 tests/bgrun_faults.py [output directory]
 """
@@ -26,22 +29,22 @@ FAULTS = [
      "(at & ~(uint32_t)(RUN_LINE - 1u)) - RUN_LINE : 0", "at : 0"),
     ("half a line of margin while running",
      "(at & ~(uint32_t)(RUN_LINE - 1u)) - RUN_LINE : 0", "at - 16u : 0"),
-    ("running treated as stopped", "uint32_t have = run_stored(r, dmac, true);", "uint32_t have = run_stored(r, dmac, false);"),
+    ("stopped reception not ended", "run_running(dmac) ? run_stored(r, dmac) : ~UINT32_C(0)", "run_stored(r, dmac)"),
     ("no one-block margin", "uint32_t base = (from + 512u + RUN_LINE - 1u)", "uint32_t base = (from + RUN_LINE - 1u)"),
     ("margin short of a block", "uint32_t base = (from + 512u + RUN_LINE - 1u)", "uint32_t base = (from + 448u + RUN_LINE - 1u)"),
     ("end not rounded to a line", "    end &= ~(uint32_t)(RUN_LINE - 1u);\n    if(r->state", "    if(r->state"),
     ("no 64 KiB cap", "    if(count > RUN_MAX) count = RUN_MAX;\n", "\n"),
     ("4 KiB floor dropped", "end - base < RUN_MIN ||", "end - base < 1u ||"),
-    ("busy channel not refused", "!channel_idle(dmac) || !kui_sci_sd_healthy()) return false;", "!kui_sci_sd_healthy()) return false;"),
+    ("busy channel not refused", "!channel_idle(dmac_base()) || !kui_sci_sd_healthy()) return false;", "!kui_sci_sd_healthy()) return false;"),
     ("second run while one is held", "if(r->state != RUN_IDLE || s->state == DMA ||", "if(s->state == DMA ||"),
-    ("card not stopped before CMD18", "if(s->state != CLOSED && stop_card(s) != KUI_SCI_STREAM_OK) return false;", ""),
-    ("pin latch not checked", "    if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return false;\n    for(unsigned j = 0; j < 4u; ++j) r->saved", "    for(unsigned j = 0; j < 4u; ++j) r->saved"),
-    ("bit order left LSB first", "    SCI_W(sci, scr, 0);\n    SCI_W(sci, scmr, SDIR);\n", "    SCI_W(sci, scr, 0);\n"),
-    ("game's channel not restored", "        for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, r->saved[j]);\n    } else {", "    } else {"),
-    ("foreign channel's registers overwritten", "    if(DMA_R(dmac, sar) != RDR_PHYSICAL || at > r->count) return ~UINT32_C(0);", "    if(at > r->count) return ~UINT32_C(0);"),
-    ("module not reset after an overrun", "if(!kui_sci_sd_healthy() || ((status & ORER) && !reset_module()) || !configure(state_base()->sptr)) {", "if(!kui_sci_sd_healthy() || !configure(state_base()->sptr)) {"),
-    ("card left selected at the end", "    unsigned tail = 0, status = drain(sci, &tail);\n    select(false);\n    r->state = RUN_ENDED;", "    unsigned tail = 0, status = drain(sci, &tail);\n    r->state = RUN_ENDED;"),
-    ("fast setting not restored", "|| !configure(state_base()->sptr)) {", ") {"),
+    ("card not stopped before CMD18", "(s->state != CLOSED && stop_card(s) != KUI_SCI_STREAM_OK) || start(s, lba, 0)", "start(s, lba, 0)"),
+    ("pin latch not checked", "    if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return false;\n", ""),
+    ("bit order left LSB first", "arm(s, RUN_PHYSICAL(base), count, SDIR)", "arm(s, RUN_PHYSICAL(base), count, 0)"),
+    ("game's channel not restored", "            for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, s->saved[j]);\n        }\n    }\n    *status", "        }\n    }\n    *status"),
+    ("foreign channel's registers overwritten", "bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= bytes;", "bool ours = DMA_R(dmac, dar) - base <= bytes;"),
+    ("module not reset after an overrun", "((*status & ORER) && !reset_module()) || !configure(s->sptr)", "!configure(s->sptr)"),
+    ("card left selected at the end", "    *status = drain(sci, tail);\n    select(false);\n", "    *status = drain(sci, tail);\n"),
+    ("fast setting not restored", "!reset_module()) || !configure(s->sptr)) {\n        port.fault = true;\n        return -1;", "!reset_module())) {\n        port.fault = true;\n        return -1;"),
     ("token not checked", "            if(RUN_BYTE(r, at) != TOKEN_SENT) {", "            if(0) {"),
     ("CRC not checked", "    if(crc != ((uint32_t)RUN_BYTE(r, at + 512u) << 8 | RUN_BYTE(r, at + 513u))) {", "    if(0) {"),
     ("CRC bytes swapped", "((uint32_t)RUN_BYTE(r, at + 512u) << 8 | RUN_BYTE(r, at + 513u))", "((uint32_t)RUN_BYTE(r, at + 513u) << 8 | RUN_BYTE(r, at + 512u))"),
@@ -49,13 +52,13 @@ FAULTS = [
     ("block numbers not advanced", "    *lba = r->lba++;", "    *lba = r->lba;"),
     ("data flag kept after a block", "    r->parsed = at + 514u;\n    r->data = 0;", "    r->parsed = at + 514u;"),
     ("parse skips the CRC bytes short", "    r->parsed = at + 514u;", "    r->parsed = at + 513u;"),
-    ("a failed block is skipped over", "        r->bad = 1;\n        ++state_base()->stats.crc_errors;", "        r->parsed = at + 514u; r->data = 0;\n        ++state_base()->stats.crc_errors;"),
+    ("a failed block is skipped over", "        r->bad = 1;\n        ++s->stats.crc_errors;", "        r->parsed = at + 514u; r->data = 0;\n        ++s->stats.crc_errors;"),
     ("ended run reported pending", "r->state == RUN_LIVE ? KUI_SCI_STREAM_PENDING : KUI_SCI_STREAM_OVERRUN", "KUI_SCI_STREAM_PENDING"),
-    ("stop leaves the reception going", "    bool healthy = r->state != RUN_LIVE || run_finish(r);", "    bool healthy = true;"),
+    ("stop leaves the reception going", "    bool healthy = r->state != RUN_LIVE || run_finish(state_base(), r);", "    bool healthy = true;"),
     ("running test ignores the overrun", "    return !(control & 2u) && (control & 1u) && !(SCI_R(sci_base(), ssr) & ORER) &&\n        (DMA_R(dmac, dmaor) & 7u) == 1u;\n}\n/* The next checked", "    return !(control & 2u) && (control & 1u) &&\n        (DMA_R(dmac, dmaor) & 7u) == 1u;\n}\n/* The next checked"),
-    ("stream not told the card moved", "    s->state = LOST; /* the card no longer follows the stream */", "    s->state = CLOSED;"),
-    ("wrong address to CMD18", "if(command(CMD18, s->card->high_capacity ? lba : lba << 9) || !kui_sci_sd_healthy()) return false;", "if(command(CMD18, s->card->high_capacity ? lba + 1u : lba << 9) || !kui_sci_sd_healthy()) return false;"),
-    ("channel counted past its region", "DMA_W(dmac, tcr, count);", "DMA_W(dmac, tcr, count + 64u);"),
+    ("stream not told the card moved", "    r->state = RUN_LIVE;\n    return true;", "    r->state = RUN_LIVE;\n    s->state = CLOSED;\n    return true;"),
+    ("wrong address to CMD18", "|| start(s, lba, 0) != KUI_SCI_STREAM_OK", "|| start(s, lba + 1u, 0) != KUI_SCI_STREAM_OK"),
+    ("channel counted past its region", "arm(s, RUN_PHYSICAL(base), count, SDIR)", "arm(s, RUN_PHYSICAL(base), count + 64u, SDIR)"),
 ]
 
 def main():
