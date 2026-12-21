@@ -1,0 +1,10 @@
+Two faults the host model cannot see, tried once each against the linked module's audit
+(tests/run_sci3_standard_gates.py, which runs tools/check_native_vmu_only.sci_rx_policy). One-off builds of
+Makefile.vmu-native-vmu-lite-paced-sci4-test KUI_SCI4=1 with one line of the sketch changed. Host checks.
+
+aud-cached: the feed reads the block through the cached address: (area | 0xa0000000) became (area | 0x80000000)
+    refused: ValueError: Paced receive helper lacks its bounded count/error/arbitration checks
+aud-bound: the credit wait keeps the flag wait's bound: WAIT_POLLS became FLAG_POLLS in feed_read
+    refused: ValueError: Paced receive helper lacks its bounded count/error/arbitration checks
+
+The sketch itself passes the same audit (gates-sketch.json).

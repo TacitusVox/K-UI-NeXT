@@ -1,0 +1,593 @@
+diff --git a/Makefile.vmu-native-vmu-lite-paced-sci4-test b/Makefile.vmu-native-vmu-lite-paced-sci4-test
+new file mode 100644
+index 0000000..fb96764
+--- /dev/null
++++ b/Makefile.vmu-native-vmu-lite-paced-sci4-test
+@@ -0,0 +1,18 @@
++# SPDX-License-Identifier: GPL-3.0-only
++# SCI4 for the Standard reader (docs/sci4-spec.md): the SCI3 Standard test
++# recipe with SCI4's capture.
++#   KUI_SCI4=1 (the default here) adds -DKUI_SCI4=1 to the resident.
++#   KUI_SCI4=0 is Makefile.vmu-native-vmu-lite-paced-sci3-test unchanged.
++# A test recipe: the reader-inputs digest leaves it out, and no delivered
++# recipe changes.
++KUI_SCI4 ?= 1
++BUILD ?= build/native-vmu-lite-paced-sci4-test/sci4-$(KUI_SCI4)
++include Makefile.vmu-native-vmu-lite-paced-sci3-test
++ifeq ($(KUI_SCI4),1)
++ifneq ($(KUI_SCI3),1)
++$(error SCI4 is SCI3 with its speed step: KUI_SCI3 must be 1)
++endif
++RESIDENT_FLAGS += -DKUI_SCI4=1
++else ifneq ($(KUI_SCI4),0)
++$(error KUI_SCI4 must be 0 or 1)
++endif
+diff --git a/src/experimental/sci3/sci3.c b/src/experimental/sci3/sci3.c
+index a3f4693..eb7d0e4 100644
+--- a/src/experimental/sci3/sci3.c
++++ b/src/experimental/sci3/sci3.c
+@@ -52,6 +52,9 @@ __asm__(".global __kui_sci3_resident\n"
+ #ifndef KUI_SCI3_RETRY
+ #define KUI_SCI3_RETRY 0
+ #endif
++#ifndef KUI_SCI4
++#define KUI_SCI4 0
++#endif
+ #ifndef KUI_VMU_NATIVE_PERSISTENT_PROBE
+ #define KUI_VMU_NATIVE_PERSISTENT_PROBE 0
+ #endif
+@@ -70,6 +73,17 @@ __asm__(".global __kui_sci3_resident\n"
+ #if KUI_SCI3_RETRY && STREAM
+ #error "SCI3 block retry belongs to the block reader"
+ #endif
++#if KUI_SCI4 && (STREAM || !KUI_NATIVE_VMU_SCI_RX_PACED)
++#error "SCI4 is the speed step of the paced block capture"
++#endif
++#if KUI_SCI4 && !defined(SCI3_HOST)
++/* The mark of the speed step (docs/sci4-spec.md): this reader's capture is
++ * SCI4's, and its credit wait has this bound. */
++__asm__(".global __kui_sci4_resident\n"
++        ".set __kui_sci4_resident,1\n"
++        ".global __kui_sci4_credit_max_polls\n"
++        ".set __kui_sci4_credit_max_polls,200000\n");
++#endif
+ 
+ #define SCI_SCR UINT32_C(0xffe00008)
+ #define RDR_PHYSICAL UINT32_C(0x1fe00014)
+@@ -89,7 +103,8 @@ enum {
+     BYTE_POLLS = 16384, FLAG_POLLS = 10000, WAIT_POLLS = 200000,
+     START_IDLE_BYTES = 50000, STOP_BUSY_BYTES = 200001,
+     READY_BYTES = 781250, STREAM_BUDGET = 1000000, STREAM_MAX = 64,
+-    REVIVE_LIMIT = 3
++    REVIVE_LIMIT = 3,
++    SDIR = 0x08, TOKEN_SENT = 0xfe
+ };
+ 
+ /* SH-4 reaches a byte at base+0..15 and a long at base+0..60 in one two-byte
+@@ -446,6 +461,24 @@ static uint32_t eligible(const uint8_t *buffer) {
+     p &= UINT32_C(0x1fffffff);
+     return p <= UINT32_C(0x0d000000) - 512u ? p : 0;
+ }
++#if KUI_SCI4
++/* Whether this console's receiver delivers bytes as sent when asked. The
++ * delivered port structure's `slow` is free for it: SCI3 has no slow rate
++ * and never writes the field. False until a data token has said so. */
++#define AS_SENT (port.slow)
++/* The receiver's bit order (0 or SDIR), changed with the port stopped and
++ * idle, and one bit interval before it is started again (the order the
++ * manual gives for a change of format). A faulted port stays off. */
++static void ask(unsigned bits) {
++    if(port.fault) return;
++    struct sci_registers *sci = sci_base();
++    SCI_W(sci, scr, 0);
++    SCI_W(sci, scmr, bits);
++    settle(64); /* more than one bit time at 12.5 MHz */
++    SCI_W(sci, scr, DUPLEX);
++    (void)SCI_R(sci, ssr); /* TDRE read set for the next byte */
++}
++#else
+ /* Turn the bit order of one received block in place and return its CRC16. */
+ static uint32_t settle_block(uint8_t *area) {
+     uint32_t crc = 0;
+@@ -458,6 +491,7 @@ static uint32_t settle_block(uint8_t *area) {
+     }
+     return crc;
+ }
++#endif
+ #if KUI_NATIVE_VMU_SCI_RX_PACED
+ /* The paced capture's two waits are named functions that are not inlined,
+  * each with its own base and bound, because the Standard reader's linked
+@@ -479,6 +513,49 @@ static bool __attribute__((noinline, noclone)) wait_flag(unsigned wanted) {
+     return false;
+ }
+ #define flag(sci, wanted) ((void)(sci), wait_flag(wanted))
++#if KUI_SCI4
++/* SCI4's paced feed. As in SCI3 a byte is clocked only after the channel has
++ * stored the one before it, so a held bus cannot cost a byte. What differs
++ * is what the CPU does while a byte is on the wire:
++ *   the receiver delivers the bytes as sent (capture() asks for that), so
++ *   nothing is turned round and nothing is written back;
++ *   the CRC16 is taken here, one byte behind the channel, from bytes read
++ *   past the cache (the channel writes memory, not the cache);
++ *   TDRE is seen set before the credit is waited for, so nothing stands
++ *   between the credit and the next clock but the write that clears it.
++ * area: the block's physical address. The block's CRC16 with bit 16 set; 0
++ * if a wait ran out or the port reported an error. */
++static uint32_t __attribute__((noinline, noclone)) feed_read(uintptr_t area) {
++    struct dmac_registers *dmac = dmac_base();
++    struct sci_registers *sci = sci_base();
++#ifdef SCI3_HOST
++    const volatile uint8_t *bytes = (const volatile uint8_t *)area; /* the test's buffer */
++#else
++    /* An uncached read waits for the bus, where the channel goes first: a
++     * byte the channel has counted has landed when the read returns (the
++     * stream's fence). This function carries the alias so that the linked
++     * audit, which reads its body, can see it. */
++    const volatile uint8_t *bytes = (const volatile uint8_t *)(area | UINT32_C(0xa0000000));
++#endif
++    uint32_t crc = 0, expected = 512u;
++    SCI_W(sci, tdr, 0xffu);
++    (void)SCI_R(sci, ssr); /* TDRE, set since the port was stopped: read before the first clear */
++    do {
++        SCI_W(sci, ssr, CLEAR_TDRE); /* clocks exactly one byte */
++        /* The byte before it has its credit. */
++        if(expected != 512u) crc = crc16(crc, *bytes++);
++        --expected;
++        if(!wait_flag(TDRE)) return 0; /* seen set again, and no error */
++        /* One credit: the channel has stored the byte just clocked. */
++        for(uint32_t polls = WAIT_POLLS;;) {
++            uint32_t delta = DMA_R(dmac, tcr) - expected;
++            if(!delta) break;
++            if(delta != 1u || !--polls) return 0;
++        }
++    } while(expected);
++    return crc16(crc, *bytes) | UINT32_C(0x10000);
++}
++#else
+ /* Paced (Standard, Virtual VMU On): a byte is clocked only after the channel
+  * has stored the one before it, so a held bus cannot cost a byte. */
+ static bool __attribute__((noinline, noclone)) feed_read(void) {
+@@ -501,6 +578,7 @@ static bool __attribute__((noinline, noclone)) feed_read(void) {
+     } while(expected);
+     return true;
+ }
++#endif
+ #else
+ static bool flag(struct sci_registers *sci, unsigned wanted) {
+     for(unsigned n = FLAG_POLLS; n; --n) {
+@@ -514,7 +592,8 @@ static bool flag(struct sci_registers *sci, unsigned wanted) {
+ /* 512 bytes into p by channel 1 while the CPU clocks them, with interrupts
+  * masked from the look at the channel until it is given back.
+  * -1: the channel is in use and nothing was touched (programmed bytes
+- * instead). 0: failed, the fault is latched. 1: the block is in p. */
++ * instead). 0: failed, the fault is latched. 1: the block is in p (SCI4:
++ * its CRC16 with bit 16 set). */
+ static int capture(uint8_t *p, uint32_t address) {
+     struct dmac_registers *dmac = dmac_base();
+     struct sci_registers *sci = sci_base();
+@@ -529,6 +608,15 @@ static int capture(uint8_t *p, uint32_t address) {
+         (void)p;
+         for(uintptr_t line = address | UINT32_C(0x80000000), end = line + 512u; line < end; line += 32u)
+             __asm__ __volatile__("ocbp @%0" : : "r"(line) : "memory");
++#endif
++#if KUI_SCI4
++        /* The receiver is asked for bytes as sent (SCSCMR1.SDIR), with the
++         * port stopped, for these 512 bytes only. Every byte sent meanwhile
++         * is 0xff, the same in either order. The channel's five registers
++         * are written between the request and the start, as in the run that
++         * showed this console honours it (Toy Commander Test 74). */
++        SCI_W(sci, scr, 0);
++        SCI_W(sci, scmr, SDIR);
+ #endif
+         DMA_W(dmac, chcr, 0);
+         DMA_W(dmac, sar, RDR_PHYSICAL);
+@@ -537,7 +625,14 @@ static int capture(uint8_t *p, uint32_t address) {
+         DMA_W(dmac, chcr, RX_CHANNEL);
+         SCI_W(sci, scr, CAPTURE);
+         bool ok = true;
+-#if KUI_NATIVE_VMU_SCI_RX_PACED
++#if KUI_SCI4
++#ifdef SCI3_HOST
++        uint32_t fed = feed_read((uintptr_t)p);
++#else
++        uint32_t fed = feed_read(address);
++#endif
++        ok = fed != 0;
++#elif KUI_NATIVE_VMU_SCI_RX_PACED
+         ok = feed_read();
+ #else
+         /* Unpaced (Standard, Virtual VMU Off), as delivered: the next byte is
+@@ -557,6 +652,9 @@ static int capture(uint8_t *p, uint32_t address) {
+         ok = ok && (DMA_R(dmac, dmaor) & 7u) == 1u && !DMA_R(dmac, tcr) && flag(sci, TEND);
+         if(ok) settle(32); /* TEND can rise during the last bit: let its edge pass */
+         SCI_W(sci, scr, 0);
++#if KUI_SCI4
++        SCI_W(sci, scmr, 0); /* the port's own order again, before any other byte */
++#endif
+         DMA_W(dmac, chcr, 0);
+         (void)DMA_R(dmac, chcr); /* a request just finishing may have set TE */
+         DMA_W(dmac, chcr, 0);
+@@ -564,7 +662,12 @@ static int capture(uint8_t *p, uint32_t address) {
+         /* TEND was read set, so TDRE was too: the witness for the next byte. */
+         if(ok) SCI_W(sci, scr, DUPLEX);
+         else port.fault = true;
++#if KUI_SCI4
++        (void)SCI_R(sci, ssr); /* TDRE read again in the setting the next byte is sent in */
++        result = ok ? (int)fed : 0;
++#else
+         result = ok;
++#endif
+     }
+     unmask(before);
+     return result;
+@@ -572,9 +675,17 @@ static int capture(uint8_t *p, uint32_t address) {
+ /* One block's 512 data bytes in logical order and their CRC16. False: the
+  * port fault is latched and the stream position is unknown. */
+ static bool block512(uint8_t *out, uint32_t *crc_out, bool programmed) {
++#if KUI_SCI4
++    /* The channel is used only where the receiver is known to deliver bytes
++     * as sent; anywhere else the block comes by programmed bytes. */
++    uint32_t address = programmed || !AS_SENT ? 0 : eligible(out), crc = 0;
++    int captured = address ? capture(out, address) : -1;
++    if(captured > 0) crc = (uint32_t)captured & 0xffffu;
++#else
+     uint32_t address = programmed ? 0 : eligible(out), crc = 0;
+     int captured = address ? capture(out, address) : -1;
+     if(captured > 0) crc = settle_block(out);
++#endif
+     else if(!captured) return false;
+     else {
+         for(unsigned i = 0; i < 512u; ++i) {
+@@ -1146,7 +1257,24 @@ static enum kui_loader_sd_result start(struct kui_loader_sd *card,
+ /* The next block of the run: its token, 512 bytes and both CRC bytes. */
+ static enum kui_loader_sd_result data(struct kui_loader_sd *card,
+     struct kui_loader_sd_stream *run, uint8_t *out, bool programmed) {
++#if KUI_SCI4
++    /* Until a token has said that this console's receiver delivers bytes as
++     * sent, each token is waited for with the receiver asked to: 0xfe says
++     * it does, 0x7f that it ignores the request. Every byte sent meanwhile
++     * is 0xff. */
++    bool asking = !AS_SENT;
++    if(asking) ask(SDIR);
+     int value = await(run, false);
++    if(asking) {
++        ask(0);
++        if(value == TOKEN_SENT) {
++            AS_SENT = true;
++            value = WIRE_TOKEN;
++        }
++    }
++#else
++    int value = await(run, false);
++#endif
+     if(value < 0) return KUI_LOADER_SD_TIMEOUT;
+     if(value != WIRE_TOKEN) return KUI_LOADER_SD_TOKEN;
+     if(run->budget < 514u) return KUI_LOADER_SD_TIMEOUT;
+@@ -1158,6 +1286,10 @@ static enum kui_loader_sd_result data(struct kui_loader_sd *card,
+     }
+     uint32_t sent = reverse(raw(0xffu)) << 8;
+     sent |= reverse(raw(0xffu));
++#if KUI_SCI4
++    /* A failed check withdraws the answer: the next token is asked again. */
++    if(crc != sent) AS_SENT = false;
++#endif
+     if(crc != sent) return KUI_LOADER_SD_CRC;
+     return run->budget ? KUI_LOADER_SD_OK : KUI_LOADER_SD_TIMEOUT;
+ }
+diff --git a/tests/sci3_model.h b/tests/sci3_model.h
+index 9f42ff5..f99a7d0 100644
+--- a/tests/sci3_model.h
++++ b/tests/sci3_model.h
+@@ -257,7 +257,21 @@ static struct {
+      * the test gives it (P1 0x8c......, P2 0xac......, or anything else). */
+     uint8_t *extra; uint32_t extra_addr, extra_bytes;
+     unsigned purges, module_resets, dma_starts, paced_starts, settles, fences, wakes;
++    /* SCSCMR1.SDIR (bit 3): the receiver asked for bytes most significant
++     * bit first, as the card sends them. The owner's console honours the
++     * request in clocked synchronous mode (docs/toy-wire-stream-test-74.md,
++     * finding 3); sdir_ignored models a console that does not. sdir_bytes
++     * counts the bytes received with the request standing, sdir_asks the
++     * times it was made. */
++    bool sdir_ignored;
++    unsigned sdir_bytes, sdir_asks, order_wait;
++    /* Whether a flag read as 1 before the transmitter was stopped still
++     * counts as read once it runs again is not on record for the console.
++     * A run that sets this takes the careful side: turning the transmitter
++     * on forgets that TDRE and TEND were read. */
++    bool strict_witness;
+ } m;
++static bool as_sent(void) { return (m.scmr & 8u) && !m.sdir_ignored; }
+ static bool cs_high(void) { return (m.pctra & 0xc000u) != 0x4000u || m.latch; }
+ static uint8_t *memory(uint32_t address) {
+     for(unsigned i = 0; i < 2; ++i) {
+@@ -282,7 +296,8 @@ static void receive(void) {
+     if(m.foreign_during_rx) {m.sar = 0x0c300000u; m.foreign_during_rx = false;}
+     for(;;) {
+         const uint8_t sent = card_clock(0xff);
+-        const uint8_t byte = rev8(sent);
++        const uint8_t byte = as_sent() ? sent : rev8(sent);
++        if(m.scmr & 8u) ++m.sdir_bytes;
+         wire_receive();
+         bool held = m.loss_armed && 513u - m.tcr == m.loss_at;
+         if(channel_on() && !held) {
+@@ -322,15 +337,19 @@ static void channel_take(void) {
+ /* A programmed byte reaches its last bit. */
+ static void complete(void) {
+     m.shifting = false;
++    /* With the request standing only 0xff may be sent: it is the same byte
++     * in either order, whatever the console does with the request. */
++    assert(!(m.scmr & 8u) || m.tsr == 0xffu);
+     const uint8_t mosi = rev8(m.tsr);
+     wire_byte(mosi);
++    if((m.scmr & 8u) && (m.scr & 0x10u)) ++m.sdir_bytes;
+     const uint8_t miso = cs_high() ? 0xffu : card_clock(mosi);
+     ++m.programmed;
+     if(m.error_at && m.programmed == m.error_at) {m.error_at = 0; raise(F_FER);}
+     if(m.scr & 0x10u) {
+         if(m.ssr & F_RDRF) raise(F_ORER);
+         else {
+-            m.rdr = rev8(miso); raise(F_RDRF);
++            m.rdr = as_sent() ? miso : rev8(miso); raise(F_RDRF);
+             if(m.scr == 0x70u && channel_on()) {
+                 m.taking = true;
+                 m.take_left = m.arb_delay;
+@@ -413,6 +432,11 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
+         assert(m.lax_standby); /* nor written */
+         if(address != M_SPTR) return; /* the pin register is not the module's */
+     }
++    /* A changed bit order is followed by at least one bit interval before
++     * the port is started (the manual's order for a change of format): a
++     * settle, or five register writes as in Toy Commander Test 74. */
++    if(address == M_SCR && (value & 0x30u) && !(m.scr & 0x30u)) assert(!m.order_wait);
++    if(m.order_wait && address != M_SCMR) --m.order_wait;
+     switch(address) {
+     case M_SMR: assert(width == 1); m.smr = (uint8_t)value; break;
+     case M_BRR: assert(width == 1); if(!m.stuck_brr) m.brr = (uint8_t)value; break;
+@@ -420,6 +444,7 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
+         assert(width == 1);
+         /* The receiver and transmitter change only between whole bytes. */
+         assert(!m.shifting || (uint8_t)value == m.scr || !value);
++        if(m.strict_witness && !(m.scr & 0x20u) && (value & 0x20u)) m.seen &= (uint8_t)~(F_TDRE | F_TEND);
+         m.scr = (uint8_t)value;
+         if(!(value & 0x20u)) {m.ssr |= F_TDRE | F_TEND; m.shifting = false; m.queued = false;}
+         if(!(value & 0x10u)) {m.rx = false; m.taking = false;}
+@@ -457,7 +482,14 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
+         }
+         break;
+     }
+-    case M_SCMR: assert(width == 1); m.scmr = (uint8_t)value; break;
++    case M_SCMR:
++        assert(width == 1);
++        /* The bit order is changed only with the port stopped. */
++        assert(!((m.scmr ^ value) & 8u) || !m.scr);
++        if((value & 8u) && !(m.scmr & 8u)) ++m.sdir_asks;
++        if((m.scmr ^ value) & 8u) m.order_wait = 5;
++        m.scmr = (uint8_t)value;
++        break;
+     case M_SPTR: assert(width == 1); m.sptr_touched = true; if(!m.sptr_stuck) m.sptr = (uint8_t)value; break;
+     case M_STBCR:
+         assert(width == 1);
+@@ -546,7 +578,7 @@ void kui_sci_sd_test_cache_purge(void *buffer, size_t count);
+ 
+ uint32_t sci3_host_read(uint32_t address, unsigned width) { return model_read(address, width); }
+ void sci3_host_write(uint32_t address, uint32_t value, unsigned width) { model_write(address, value, width); }
+-void sci3_host_settle(unsigned count) { (void)count; ++m.settles; }
++void sci3_host_settle(unsigned count) { (void)count; ++m.settles; m.order_wait = 0; }
+ void sci3_host_fence(void) { model_fence(); }
+ uint32_t sci3_host_physical(const void *buffer) { return model_physical(buffer); }
+ uint32_t sci3_host_address(const void *buffer) { return model_address(buffer); }
+@@ -557,7 +589,7 @@ void sci3_host_purge(const void *buffer, unsigned bytes) {
+ }
+ uint32_t kui_sci_stream_test_read(uint32_t address, unsigned width) { return model_read(address, width); }
+ void kui_sci_stream_test_write(uint32_t address, uint32_t value, unsigned width) { model_write(address, value, width); }
+-void kui_sci_stream_test_settle(unsigned count) { (void)count; ++m.settles; }
++void kui_sci_stream_test_settle(unsigned count) { (void)count; ++m.settles; m.order_wait = 0; }
+ uint32_t kui_sci_stream_test_physical(const void *area) {
+     uint32_t address = model_physical(area);
+     assert(address);
+@@ -570,7 +602,7 @@ void kui_sci_stream_test_purge(const void *area, unsigned bytes) {
+ void kui_sci_stream_test_fence(void) { model_fence(); }
+ uint32_t kui_sci_sd_test_read(uint32_t address, unsigned width) { return model_read(address, width); }
+ void kui_sci_sd_test_write(uint32_t address, uint32_t value, unsigned width) { model_write(address, value, width); }
+-void kui_sci_sd_test_delay(uint32_t count) { (void)count; ++m.settles; }
++void kui_sci_sd_test_delay(uint32_t count) { (void)count; ++m.settles; m.order_wait = 0; }
+ /* Both drivers' captures mask interrupts through these: the value handed
+  * back must be the one given out, and the mask is never left set. */
+ static uint32_t model_mask(void) { ++m.masks; return 0x600000f0u + m.masked++; }
+diff --git a/tests/test_sci3_block.c b/tests/test_sci3_block.c
+index 411eb0d..39d426d 100644
+--- a/tests/test_sci3_block.c
++++ b/tests/test_sci3_block.c
+@@ -27,12 +27,22 @@ static bool quiet;
+ /* The delivered bus keeps its port to itself: its fault latch is read through
+  * the calls a reader has. */
+ static void drv_clear(void) {}
++#define ANSWERED() ((void)0)
+ #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+ static bool drv_fault(void) { return kui_sci_sd_faulted(); }
+ #endif
+ #else
+ void sci3_host_clear(void);
+ bool sci3_host_fault(void);
++#if KUI_SCI4
++/* SCI4 keeps the console's answer to its bit-order question in the port
++ * state's unused flag. A scenario that begins with the port lent says here
++ * what the reader's own reads would have learnt before any save. */
++extern struct kui_sci_sd_port sci3_host_port;
++#define ANSWERED() (sci3_host_port.slow = true)
++#else
++#define ANSWERED() ((void)0)
++#endif
+ static void drv_clear(void) { sci3_host_clear(); }
+ static bool drv_fault(void) { return sci3_host_fault(); }
+ #endif
+@@ -90,6 +100,9 @@ static void fresh(void) {
+ #ifdef OLD_DRIVER
+     m.lax_standby = true;
+ #endif
++#if KUI_SCI4
++    m.strict_witness = true; /* SCI4 reads TDRE again whenever it has turned the transmitter on */
++#endif
+ #ifndef PACED_CHECK
+     m.allow_queue = true; /* the unpaced capture, old and new */
+ #endif
+@@ -444,6 +457,7 @@ static void refused(void) {
+ static void loan(void) {
+     fresh();
+     title("the port lent to the save worker");
++    ANSWERED();
+     (void)claim();
+     const struct kui_loader_sd_bus *bus = &sd.bus;
+     say("  [by design] table: begin=%d end=%d", bus->begin != NULL, bus->end != NULL);
+@@ -722,6 +736,7 @@ static void lent_fault(void) {
+     quiet = true;
+     for(unsigned at = 0; at < 512u; at += 73u) {
+         fresh();
++        ANSWERED();
+         CHECK(claim() == KUI_LOADER_SD_OK, "claim");
+         const struct kui_loader_sd_bus *bus = &sd.bus;
+         bus->select(bus->ctx, true);
+@@ -742,6 +757,89 @@ static void lent_fault(void) {
+     pass("a capture that fails while the port is lent returns with the fault latched and clocks nothing more");
+ }
+ #endif
++#if KUI_SCI4
++/* SCI4 asks the console whether its receiver delivers bytes as sent, with a
++ * data token, and uses the channel only after a yes. */
++static void bit_order(void) {
++    quiet = true;
++    /* A console that says yes (the owner's): asked with the first token,
++     * then for each capture and nowhere else. */
++    fresh();
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    for(unsigned i = 0; i < 3u; ++i)
++        CHECK(read(100 + i, 3 - i, blocks[i]) == KUI_LOADER_SD_OK, "yes: block %u", i);
++    CHECK(m.paced_starts == 3u && m.sdir_asks == 4u && m.sdir_bytes == 41u + 3u * 512u && !m.scmr,
++        "yes: %u captures, %u requests, %u bytes under them", m.paced_starts, m.sdir_asks, m.sdir_bytes);
++    kui_sci_sd_release();
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    CHECK(read(200, 1, blocks[0]) == KUI_LOADER_SD_OK && m.paced_starts == 4u && m.sdir_asks == 5u,
++        "yes: the answer is kept across claims (%u requests)", m.sdir_asks);
++    kui_sci_sd_release();
++    CHECK(!m.scmr, "yes: the register at release");
++    /* A console that ignores the request: every token is asked, every block
++     * comes by programmed bytes, and the data is right. */
++    fresh();
++    m.sdir_ignored = true;
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    for(unsigned i = 0; i < 3u; ++i)
++        CHECK(read(100 + i, 3 - i, blocks[i]) == KUI_LOADER_SD_OK, "ignored: block %u", i);
++    CHECK(m.paced_starts == 0 && m.sdir_asks == 3u && !m.scmr, "ignored: %u captures, %u requests",
++        m.paced_starts, m.sdir_asks);
++    kui_sci_sd_release();
++#if !KUI_SCI3_RETRY /* with retry the same blocks are read again at once (retries()) */
++    /* A wrong token under the question is a wrong token; the next is asked. */
++    fresh();
++    card.bad_token_lba = 100; card.bad_token_count = 1;
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    enum kui_loader_sd_result r = read(100, 1, blocks[0]);
++    CHECK(r == KUI_LOADER_SD_TOKEN && !m.scmr && m.paced_starts == 0, "wrong token: %s", sn(r));
++    CHECK(read(100, 1, blocks[0]) == KUI_LOADER_SD_OK && m.paced_starts == 1u && m.sdir_asks == 3u,
++        "wrong token: the next block (%u requests)", m.sdir_asks);
++    kui_sci_sd_release();
++    /* A failed check withdraws the answer: the next token is asked again. */
++    fresh();
++    card.corrupt_lba = 100; card.corrupt_count = 1;
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    r = read(100, 1, blocks[0]);
++    CHECK(r == KUI_LOADER_SD_CRC && m.paced_starts == 1u && m.sdir_asks == 2u, "failed check: %s", sn(r));
++    CHECK(read(100, 1, blocks[0]) == KUI_LOADER_SD_OK && m.paced_starts == 2u && m.sdir_asks == 4u,
++        "failed check: asked again (%u requests)", m.sdir_asks);
++    kui_sci_sd_release();
++#else
++    enum kui_loader_sd_result r;
++#endif
++    /* A port that fails while the token is waited for under the question
++     * stays off, and release puts the register back. */
++    fresh();
++    m.error_at = 20;
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    r = read(100, 1, blocks[0]);
++    CHECK(r == KUI_LOADER_SD_TIMEOUT && drv_fault() && m.scr == 0 && m.scmr == 8u && m.paced_starts == 0,
++        "fault under the question: %s SCR=%02x SCMR=%02x", sn(r), m.scr, m.scmr);
++    kui_sci_sd_release();
++    CHECK(!m.scmr && (m.stbcr & 1u), "fault under the question: release");
++    /* The port lent before any answer: the block comes by programmed bytes. */
++    fresh();
++    CHECK(claim() == KUI_LOADER_SD_OK, "claim");
++    const struct kui_loader_sd_bus *bus = &sd.bus;
++    static const uint8_t start18[6] = {0x52, 0, 0, 0, 100, 0x01};
++    bus->select(bus->ctx, true);
++    for(unsigned i = 0; i < 6; ++i) (void)bus->transfer(bus->ctx, start18[i], false);
++    uint8_t value = 0xff;
++    for(unsigned i = 0; i < 20u && (value & 0x80u); ++i) value = bus->transfer(bus->ctx, 0xff, false);
++    CHECK(!value, "lent: CMD18 answered %02x", value);
++    value = 0xff;
++    for(unsigned i = 0; i < 1000u && value == 0xff; ++i) value = bus->transfer(bus->ctx, 0xff, false);
++    uint16_t crc = 0;
++    m.extra = blocks[0]; m.extra_addr = P1_BUFFER; m.extra_bytes = 512;
++    CHECK(value == 0xfe && bus->transfer_block(bus->ctx, NULL, blocks[0], 512, false, &crc) &&
++        good(blocks[0], 100) && m.paced_starts == 0 && m.sdir_asks == 0,
++        "lent before an answer: token %02x, %u captures", value, m.paced_starts);
++    kui_sci_sd_release();
++    quiet = false;
++    pass("the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture");
++}
++#endif
+ #if KUI_SCI3_RETRY
+ static void retries(void) {
+     quiet = true;
+@@ -813,6 +911,9 @@ int main(int argc, char **argv) {
+         no_slow();
+         lent_fault();
+ #endif
++#if KUI_SCI4
++        bit_order();
++#endif
+ #if KUI_SCI3_RETRY
+         retries();
+ #endif
+diff --git a/tools/check_native_vmu_only.py b/tools/check_native_vmu_only.py
+index 84308c1..9544ee3 100644
+--- a/tools/check_native_vmu_only.py
++++ b/tools/check_native_vmu_only.py
+@@ -301,12 +301,23 @@ def sci_rx_policy(stage, low, transport, self_test=True):
+         # SCI3 (src/experimental/sci3/sci3.c) reaches its registers from a
+         # base: channel 1's SAR (TCR and DMAOR from it) and SCR (SSR from it).
+         sci3=low[4].get('__kui_sci3_resident')==ONE
++        # SCI4 (docs/sci4-spec.md) is SCI3 with another feed: its credit wait
++        # reads the count alone, under a bound of its own that the resident
++        # states, and the flag wait that precedes it keeps the 10000. It
++        # takes the block's check there too, from bytes read past the cache.
++        sci4=low[4].get('__kui_sci4_resident')==ONE
++        credit=low[4].get('__kui_sci4_credit_max_polls')
++        require((sci3 and credit==(200000,0,0,0xfff1)) if sci4 else credit is None,
++                'SCI4 capture lacks SCI3 or its stated credit bound')
+         feed_literals=(0xffa00010,0xffe00008) if sci3 else (0xffa00018,0xffa00040,0xffe00010)
++        # SCI4's feed reads each byte the channel has stored through the
++        # uncached alias of main memory, for its check.
++        if sci4: feed_literals+=(0xa0000000,)
+         wait_literal=0xffe00008 if sci3 else 0xffe00010
+         address,body,section=symbol_bytes(low,'_feed_read',2)
+         require(section[2]&7==6 and 0 < len(body) <= 1024 and
+                 all(struct.pack('<I',literal) in body for literal in feed_literals) and
+-                struct.pack('<H',10000) in body,
++                (struct.pack('<I',200000) if sci4 else struct.pack('<H',10000)) in body,
+                 'Paced receive helper lacks its bounded count/error/arbitration checks')
+         wait_address,wait_body,wait_section=symbol_bytes(low,'_wait_flag',2)
+         require(wait_section[2]&7==6 and 0 < len(wait_body) <= 256 and
+@@ -314,11 +325,13 @@ def sci_rx_policy(stage, low, transport, self_test=True):
+                 struct.pack('<I',wait_literal) in wait_body,
+                 'Paced receive TDRE waiter lacks its compiled bounded SCI flag check')
+         result['sci3']=sci3
++        result['sci4']=sci4
+         result.update(receive_helper='_feed_read',receive_helper_address=hex(address),
+                       receive_helper_bytes=len(body),receive_helper_sha256=sha(body),
+                       compiled_max_polls=10000,
+                       compiled_max_polls_scope='each RX-credit or TDRE phase per byte; not combined',
+-                      credit_max_polls_per_byte=10000,tdre_wait_max_polls_per_byte=10000,
++                      credit_max_polls_per_byte=200000 if sci4 else 10000,
++                      tdre_wait_max_polls_per_byte=10000,
+                       tdre_wait_helper='_wait_flag',tdre_wait_helper_address=hex(wait_address),
+                       tdre_wait_helper_bytes=len(wait_body),tdre_wait_helper_sha256=sha(wait_body),
+                       bound_evidence='compiled marker, helper literals, and production-C MMIO tests')

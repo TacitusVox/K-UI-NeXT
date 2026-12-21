@@ -1,0 +1,112 @@
+-- Background readers: tools/check_retail_stack.py's walk --
+== Background New
+kui_retail_async_irq           today  224   sketch  192
+    today  kui_retail_async_irq(20) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(44) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(8) -> deliver_work(36) -> kui_retail_cursor_feed(56) -> locate(28)
+kui_retail_menu_return         today  140   sketch  140
+    today  kui_retail_menu_return(4) -> native_reader_report(12) -> retail_display_values(76) -> retail_display_line(48)
+    sketch kui_retail_menu_return(4) -> native_reader_report(12) -> retail_display_values(76) -> retail_display_line(48)
+kui_retail_resident_dispatch   today  208   sketch  184
+    today  kui_retail_resident_dispatch(48) -> deliver(8) -> deliver_work(40) -> kui_sci_stream_fetch(44) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(48) -> native_reader_report(12) -> retail_display_values(76) -> retail_display_line(48)
+worst: today 224, sketch 192 (the gate adds 64 and compares with the stack the reader has)
+== Background Legacy
+kui_retail_async_irq           today  252   sketch  212
+    today  kui_retail_async_irq(20) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(40) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(20) -> deliver(72) -> kui_sci_stream_fetch.constprop.0(32) -> stop_card(16) -> command(28)
+kui_retail_menu_return         today  148   sketch  148
+    today  kui_retail_menu_return(8) -> native_reader_report(16) -> retail_display_values(76) -> retail_display_line(48)
+    sketch kui_retail_menu_return(8) -> native_reader_report(16) -> retail_display_values(76) -> retail_display_line(48)
+kui_retail_resident_dispatch   today  228   sketch  192
+    today  kui_retail_resident_dispatch(40) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(40) -> stop_card(24) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(44) -> deliver(72) -> kui_sci_stream_fetch.constprop.0(32) -> stop_card(16) -> command(28)
+worst: today 252, sketch 212 (the gate adds 64 and compares with the stack the reader has)
+== Background New, no virtual VMU
+kui_retail_async_irq           today  220   sketch  204
+    today  kui_retail_async_irq(8) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(44) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(16) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(40) -> command(28)
+kui_retail_menu_return         today  156   sketch  156
+    today  kui_retail_menu_return(8) -> native_reader_report(20) -> retail_display_values(76) -> retail_display_line(52)
+    sketch kui_retail_menu_return(8) -> native_reader_report(20) -> retail_display_values(76) -> retail_display_line(52)
+kui_retail_resident_dispatch   today  212   sketch  196
+    today  kui_retail_resident_dispatch(44) -> deliver(80) -> kui_sci_stream_fetch.constprop.0(44) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(48) -> native_reader_report(20) -> retail_display_values(76) -> retail_display_line(52)
+worst: today 220, sketch 204 (the gate adds 64 and compares with the stack the reader has)
+== Plain Background
+kui_retail_async_irq           today  220   sketch  200
+    today  kui_retail_async_irq(12) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(44) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_async_irq(12) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(40) -> command(28)
+kui_retail_menu_return         today  152   sketch  152
+    today  kui_retail_menu_return(12) -> stream_lines(12) -> retail_display_values(80) -> retail_display_line(48)
+    sketch kui_retail_menu_return(12) -> stream_lines(12) -> retail_display_values(80) -> retail_display_line(48)
+kui_retail_resident_dispatch   today  220   sketch  208
+    today  kui_retail_resident_dispatch(56) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(44) -> command(20) -> byte(0) -> transfer(24)
+    sketch kui_retail_resident_dispatch(52) -> report_fault(16) -> stream_lines(12) -> retail_display_values(80) -> retail_display_line(48)
+worst: today 220, sketch 208 (the gate adds 64 and compares with the stack the reader has)
+-- Standard readers: each one's own gate measure --
+== Standard, Virtual VMU On
+kui_retail_resident_dispatch   today  512   sketch  408
+    today  kui_retail_resident_dispatch(24) -> step(40) -> kui_retail_gd_dispatch(76) -> read_sectors(40) -> kui_retail_image_read(92) -> file_read(36) -> read_block(0) -> read_run(36) -> kui_loader_sd_stream_next(48) -> stream_finish(40) -> multi_command.constprop.0(44) -> transfer.lto_priv.0(0) -> transfer.lto_priv.1(16) -> prepare(20)
+    sketch kui_retail_resident_dispatch(24) -> step(40) -> kui_retail_gd_dispatch(76) -> read_sectors(40) -> kui_retail_image_read(92) -> file_read(36) -> read_block(0) -> read_run(36) -> finish.constprop.0(24) -> command.constprop.0(40)
+kui_retail_menu_return         today  132   sketch  132
+    today  kui_retail_menu_return(16) -> retail_display_values(68) -> retail_display_line(48)
+    sketch kui_retail_menu_return(16) -> retail_display_values(68) -> retail_display_line(48)
+worst path  today 768, sketch 664, each with the allowance, of 1232
+== Standard, Virtual VMU Off
+frame sum   today  42 frames,  852 bytes, with the allowance 1108 of 1232
+frame sum   sketch 31 frames,  688 bytes, with the allowance  944 of 1232
+-- lent functions: their depth on the borrower's stack (reported, not judged) --
+== Background New
+kui_sci_sd_acquire     today    0   sketch   32   deeper by 32
+    today  kui_sci_sd_acquire(0)
+    sketch kui_sci_sd_acquire(12) -> kui_sci_sd_release(20)
+kui_sci_sd_release     today   12   sketch   20   deeper by 8
+    today  kui_sci_sd_release(12)
+    sketch kui_sci_sd_release(20)
+select_card            today    8   sketch    0
+    today  select_card(8)
+    sketch select_card(0)
+transfer               today   24   sketch    8
+    today  transfer(24)
+    sketch transfer(8)
+loan_ticks             today    0   sketch    0
+    today  loan_ticks(0)
+    sketch loan_ticks(0)
+deepest of them: today 24, sketch 32
+== Background Legacy
+kui_sci_sd_acquire     today    0   sketch   32   deeper by 32
+    today  kui_sci_sd_acquire(0)
+    sketch kui_sci_sd_acquire(12) -> kui_sci_sd_release(20)
+kui_sci_sd_release     today   12   sketch   20   deeper by 8
+    today  kui_sci_sd_release(12)
+    sketch kui_sci_sd_release(20)
+select_card            today    8   sketch    0
+    today  select_card(8)
+    sketch select_card(0)
+transfer               today   24   sketch    8
+    today  transfer(24)
+    sketch transfer(8)
+loan_ticks             today    0   sketch    0
+    today  loan_ticks(0)
+    sketch loan_ticks(0)
+deepest of them: today 24, sketch 32
+== Standard, Virtual VMU On
+kui_sci_sd_acquire     today    0   sketch   24   deeper by 24
+    today  kui_sci_sd_acquire(0)
+    sketch kui_sci_sd_acquire(4) -> kui_sci_sd_release(20)
+kui_sci_sd_release     today   32   sketch   20
+    today  kui_sci_sd_release(32)
+    sketch kui_sci_sd_release(20)
+select_card            today    8   sketch    0
+    today  select_card(8)
+    sketch select_card(0)
+transfer               today   36   sketch    8
+    today  transfer.lto_priv.1(16) -> prepare(20)
+    sketch transfer(8)
+ticks                  today    0   sketch    0
+    today  ticks.lto_priv.1(0)
+    sketch ticks(0)
+transfer_block         today   64   sketch   84   deeper by 20
+    today  transfer_block(44) -> prepare(20)
+    sketch transfer_block(32) -> block512.constprop.0(52)
+deepest of them: today 64, sketch 84

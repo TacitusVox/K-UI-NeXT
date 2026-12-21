@@ -1,0 +1,11 @@
+# Admission on the host: src/core/native_vmu_standard.c and its inputs compiled with each header (admit.c), run on the packaged bytes
+## test header (vga-standard-sci4-test.h): the test K-UI
+1-CONTROL/KUI/apps/games/retail-boot.kui ADMITTED slot=123296
+2-SCI4/KUI/apps/games/retail-boot.kui ADMITTED slot=123296
+## tracked header (resources/updater-bindings/vga-standard.h): the installed K-UI
+1-CONTROL/KUI/apps/games/retail-boot.kui refused slot=-1
+2-SCI4/KUI/apps/games/retail-boot.kui refused slot=-1
+## Virtual VMU Off capability (capability.c): K-UI loads retail-physical.kui and needs the physical descriptor
+1-CONTROL/KUI/apps/games/retail-boot.kui foreground=0 physical=0 -> REFUSED
+2-SCI4/KUI/apps/games/retail-boot.kui foreground=0 physical=0 -> REFUSED
+stage (tools/stage_distribution.py --output, 2236bae+merge)/apps/games/retail-physical.kui foreground=0 physical=1 -> PHYSICAL

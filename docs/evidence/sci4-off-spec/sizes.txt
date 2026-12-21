@@ -1,0 +1,19 @@
+build                                 code    BSS   free  map slots that fit
+today                               11,144  3,156     12                  65
+sci3                                10,116  3,176  1,016                 148
+sci4                                10,356  3,176    792                 130
+
+functions that differ, sci3 to sci4:
+  _ask                                   0 ->    44  +44
+  _capture                               0 ->   552  +552
+  _read_run                           1072 ->   728  -344
+  sum                                               +252
+
+the same by address, sci3 to sci4: bytes from a function's address to the next
+function's (in brackets the size its symbol carries):
+  _ask                                   0 ->    44    +44   [0 -> 44]
+  _capture                               0 ->   552   +552   [0 -> 552]
+  _kui_retail_resident_init            674 ->   678     +4   [686 -> 686]
+  _read_run                           1028 ->   668   -360   [1072 -> 728]
+  sum                                               +240
+  .text                               9380 ->  9620   +240

@@ -1,0 +1,21 @@
+# docs/evidence/sci4-off-delivered-spec/tool_faults.py (HEAD f2f39f983023)
+PASS without a fault: module 7639e0648484, 100284 bytes
+CAUGHT  1. the pinned parent is another file
+        Main's VGA build not reproduced: retail-physical
+CAUGHT  2. the recipe builds SCI3 without the speed step
+        The layout gate does not report SCI4's capture in the SCI resident alone
+CAUGHT  3. the recipe builds the old driver
+        The SCI resident is still the parent's
+CAUGHT  4. the exchange build has another build label
+        Another resident changed: scif
+CAUGHT  5. the exchanged resident gets no label of its own
+        The SCI resident does not name its own build
+CAUGHT  6. one letter of a stage text changes
+        The entry or the stage differs from the parent's at payload offset 0x787c: 4c4e4f20 became 4c4e3020
+CAUGHT  7. a stage text grows by four bytes
+        The entry and the stage changed their length
+CAUGHT  8. the recorded source already holds a driver file
+        The recorded source already holds src/experimental/sci3/sci3.c
+CAUGHT  9. the revision's gate reads a module differently
+        The revision's layout gate reads the parent differently from the recorded source's
+9 of 9 deliberate faults caught by their own check

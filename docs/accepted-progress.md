@@ -3057,3 +3057,29 @@ fast CRC only in updater paths, and opens the pinned transport directly.
 KUI/updater-startup.txt records phase timings so another video is unnecessary.
 Cold selection still reads and verifies a distinct bank GUI once; no console
 timing improvement is asserted from host read-budget or integrity tests.
+
+## SCI4 in the distributed Standard reader without the virtual VMU, 9209cc9e1e42, 2026-12-20
+
+The owner chose to exchange only the SD driver of the distributed `retail-physical.kui` for SCI4
+([spec](sci4-off-delivered-spec.md)). Built by `tools/build_sci4_physical.py` from the reader's recorded
+source with Main's VGA stage: the three other residents are the parent's bytes and every other word is
+accounted for ([build record](evidence/sci4-off-delivered-build/README.md)). Console, 20 December
+evening, Background loading Off, Virtual VMU Off, CD music Off
+([record](evidence/sci4-off-delivered-test/console-2026-12-20.md)): Dead or Alive 2 on the same card
+COST16 1,020 with the release's reader and 936 with the new module (8.2% less time per sector, 3.56 to
+4.15 sectors per step); Skies of Arcadia's opening FMV played to its end. The owner: "I think if DOA2 and
+Skies pass, we're probably good", then accepted it. **`retail-physical.kui` build `9209cc9e1e42` (sha256
+`3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18`, 100,284 bytes, payload CRC32
+`08A51045`) is the distributed Virtual VMU Off Standard reader**; its stage and its SCIF, IDE and SCIA
+residents keep `f8807cb16561`. Its parent `fa0ef218…` is what `tools/build_vga_sd.py` still makes for
+this role.
+
+The reader inputs gain exactly `tools/build_sci4_physical.py`, `Makefile.retail-physical-sci4-test` and
+`src/experimental/sci3/sci3.c`; no existing input changed, so no other reader's inputs moved.
+`reader_inputs_sha256` becomes `d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634`. From a
+clean worktree, six SD readers rebuild to their distributed bytes with `tools/build_vga_sd.py --revision
+5032d31d211d`, and this one with `tools/build_sci4_physical.py --revision 9209cc9e1e42`
+([proof](evidence/sci4-off-delivered-accept/proof.txt)). That rebuild reads commit `9209cc9e` and must
+stay reachable: merge its pull request with a merge commit, or tag that commit. Not run on the console:
+launches through the module's IDE, SCIF and SCIA residents (the parent's bytes), other games, long
+sessions.

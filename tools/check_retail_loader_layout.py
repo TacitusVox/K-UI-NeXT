@@ -48,6 +48,55 @@ CE_READAHEAD_STACK_BOTTOM=0x8c00dc00
 # (KUI_ARMADA_CE_STREAM_SMALL_STACK): 1 KiB stack, code still below d800.
 CE_CDDA_SMALL_STACK_BOTTOM=0x8c00dc00
 CDDA_SMALL_STACK_MARKER='__kui_ce_cdda_small_stack_resident'
+# SCI3 (src/experimental/sci3/sci3.c) in the ordinary SCI resident, and its
+# speed step SCI4 (docs/sci3-spec.md 13.2, docs/sci4-off-spec.md 8.3).
+SCI3_MARKER='__kui_sci3_resident'
+SCI4_MARKER='__kui_sci4_resident'
+SCI4_CAPTURE='_capture'
+SCI4_CAPTURE_MAX_BYTES=1024
+SCI_RECEIVE_SOURCE=0x1fe00014
+UNCACHED_ALIAS=0xa0000000
+SAVE_RETURN_ADDRESS=0x4f22 # sts.l pr,@-r15
+
+
+def local_function(data,name,base,payload):
+    """The bytes of the one function symbol called name, which may be local."""
+    h=EH.unpack(region(data,0,EH.size,'ELF header'))
+    sections=[SH.unpack(region(data,h[6]+i*SH.size,SH.size,'ELF section')) for i in range(h[12])]
+    tables=[s for s in sections if s[1]==2]
+    if len(tables)!=1:raise ValueError('Requires one static symbol table')
+    table=tables[0];strings=sections[table[6]]
+    names=region(data,strings[4],strings[5],'symbol strings');found=[]
+    for at in range(table[4],table[4]+table[5],SYM.size):
+        start,value,size,info,_,index=SYM.unpack(region(data,at,SYM.size,'symbol'))
+        if not start:continue
+        end=names.find(b'\0',start)
+        if not 0<=start<len(names) or end<0:raise ValueError('Invalid symbol name')
+        if names[start:end].decode('ascii')==name and info&15==2:found.append((value,size))
+    if len(found)!=1:raise ValueError(f'Requires exactly one function {name}')
+    value,size=found[0]
+    if value%2 or not base<=value<value+size<=base+len(payload):raise ValueError(f'{name} is outside the reader')
+    return payload[value-base:value-base+size]
+
+
+def check_sci4_capture(data,resident,base):
+    """SCI4's unpaced capture takes the block's check between two clocks, from
+    words the channel has counted. The one function that does it holds the
+    channel's source (the receive register) and the uncached alias its reads
+    go through, and calls nothing: it never saves its return address."""
+    symbols=resident['symbols']
+    if '__kui_native_vmu_sci_rx_paced_bus' in symbols or '__kui_sci4_credit_max_polls' in symbols:
+        raise ValueError('The ordinary SCI resident carries the paced capture')
+    body=local_function(data,SCI4_CAPTURE,base,resident['payload'])
+    if not 0<len(body)<=SCI4_CAPTURE_MAX_BYTES:
+        raise ValueError('SCI4 capture is not one bounded function')
+    words={struct.unpack_from('<H',body,at)[0] for at in range(0,len(body)-1,2)}
+    literals={struct.unpack_from('<I',body,at)[0] for at in range(0,len(body)-3,2)}
+    if not {SCI_RECEIVE_SOURCE,UNCACHED_ALIAS}<=literals:
+        raise ValueError('SCI4 capture lacks its receive source or its uncached alias')
+    if SAVE_RETURN_ADDRESS in words:
+        raise ValueError('SCI4 capture makes a call between two clocks')
+    return {'function':SCI4_CAPTURE,'bytes':len(body),'leaf':True}
 
 
 def exact_profile_marker(data,name):
@@ -157,9 +206,15 @@ def check_stack_usage(directory, symbols, transport="scif", ce=False, low=False)
                 raise ValueError(f"Invalid resident stack frame: {name}")
             frames[name] = max(frames.get(name, 0), frame)
             emitted_frames.append(frame)
+    # SCI3 has no old engine: its run reader is part of the image reader. The
+    # frame asked for in its place is its claim, which the link always keeps.
+    # symbols may be a set of names (tools/report_retail_sizes.py); the gate
+    # has checked the marker's exact form before it gets here.
+    sci3 = transport == "sci" and SCI3_MARKER in symbols
     for name in ("kui_retail_resident_dispatch", "kui_retail_gd_dispatch",
                  "kui_retail_image_read",
-                 "kui_ata_read_run" if transport == "ide" else "kui_loader_sd_stream_next"):
+                 "kui_ata_read_run" if transport == "ide" else
+                 "kui_sci_sd_acquire" if sci3 else "kui_loader_sd_stream_next"):
         if name not in frames or "_" + name not in symbols:
             raise ValueError(f"Missing runtime stack-usage frame: {name}")
     available = (stack_top(transport, ce, low) - stack_bottom(transport, ce, low) -
@@ -240,6 +295,7 @@ def check_directory(directory, ce=False):
     check_bss(stage, stage_address, "__retail_stage")
     ss, es = stage["symbols"], entry["symbols"]
     stacks = {}
+    drivers = {}  # residents that carry SCI3, and what was read of SCI4's capture
     for transport in RESIDENTS:
         name = "resident-" + transport
         resident = images[name]
@@ -268,7 +324,19 @@ def check_directory(directory, ce=False):
         elif transport == "ide":
             required += ["_kui_ata_read_run", "_kui_ata_read_stop"]
         else:
-            required += ["_kui_loader_sd_stream_next"]
+            data = (directory / (name + ".elf")).read_bytes()
+            sci3 = exact_profile_marker(data, SCI3_MARKER)
+            sci4 = exact_profile_marker(data, SCI4_MARKER)
+            if (sci3 or sci4) and (transport != "sci" or ce):
+                raise ValueError("SCI3 belongs to the ordinary SCI resident only")
+            if sci4 and not sci3:
+                raise ValueError("SCI4 is SCI3 with its speed step")
+            if sci3:
+                if "_kui_loader_sd_stream_next" in resident["symbols"]:
+                    raise ValueError("An SCI3 reader carries the old engine's entry")
+                drivers[transport] = {"sci4_capture": check_sci4_capture(data, resident, resident_address)} if sci4 else {}
+            else:
+                required += ["_kui_loader_sd_stream_next"]
             prefix = "_kui_retail_sd_" if transport == "scif" else "_kui_sci_sd_"
             required += [prefix + "acquire", prefix + "release"]
         for symbol in required:
@@ -336,6 +404,7 @@ def check_directory(directory, ce=False):
                      "memory_end": f"0x{image['memory_end']:08x}",
                      "unresolved_symbols": 0} for name, image in images.items()}
     result["resident_stacks"] = stacks
+    if drivers:result['sci3']=drivers
     if runtime:result['write_runtime_profile']=True
     if probe:result['wce_probe']=True
     return result

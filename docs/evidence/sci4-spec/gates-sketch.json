@@ -1,0 +1,61 @@
+{
+ "build": "build/native-vmu-lite-paced-sci4-test/sci4-1",
+ "sci3": true,
+ "sizes": {
+  "code": 11516,
+  "bss": 2112,
+  "free": 704
+ },
+ "rx_policy": {
+  "policy": "paced",
+  "sci3": true,
+  "receive_helper_bytes": 168,
+  "tdre_wait_helper_bytes": 36,
+  "mutation_rejections": 6
+ },
+ "stack_walk": {
+  "worst_worker_bytes": 1936,
+  "worker_available_bytes": 4096,
+  "ordinary_low_conservative_bytes": 684,
+  "ordinary_low_available_bytes": 1232,
+  "low_worst_paths": {
+   "kui_retail_resident_dispatch": [
+    "kui_retail_resident_dispatch(24)",
+    "step(40)",
+    "kui_retail_gd_dispatch(76)",
+    "read_sectors(40)",
+    "kui_retail_image_read(92)",
+    "file_read(36)",
+    "read_block(0)",
+    "read_run(36)",
+    "block512.constprop.0(56)",
+    "feed_read(28)"
+   ],
+   "kui_retail_menu_return": [
+    "kui_retail_menu_return(16)",
+    "retail_display_values(68)",
+    "retail_display_line(48)"
+   ]
+  }
+ },
+ "sd_stacks": {
+  "resident": {
+   "conservative_bytes": 1072,
+   "available_bytes": 1232,
+   "assembly_allowance": 256,
+   "retained_c_frames": 44,
+   "worker_only_gateway_frame": 72
+  },
+  "worker": {
+   "c_frame_sum": 392,
+   "resident_callback_c_frame_sum": 888,
+   "assembly_bytes": 84,
+   "guard_bytes": 32,
+   "available_bytes": 4096,
+   "conservative_bytes": 1396,
+   "linked_worker_frames": 11,
+   "linked_resident_frames": 45,
+   "required_worker_frame_coverage": 5
+  }
+ }
+}

@@ -49,6 +49,30 @@ class SCIRxPolicy(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         audit.sci_rx_policy(image(stage),image(changed),1)
 
+    def test_sci3_capture_is_audited_from_its_register_bases(self):
+        # SCI3 (src/experimental/sci3/sci3.c) reaches TCR and DMAOR from
+        # channel 1's SAR and SSR from SCR. Its marker selects those literals;
+        # each reader is held to its own set and never to the other's.
+        stage={'__kui_native_vmu_sci_rx_policy_stage':(1,0,0,0xfff1)}
+        low={'__kui_native_vmu_sci_rx_policy_resident':(1,0,0,0xfff1),
+             '__kui_native_vmu_sci_rx_paced_bus':audit.ONE,
+             '__kui_native_vmu_sci_rx_paced_max_polls':(10000,0,0,0xfff1)}
+        sci3=dict(low,__kui_sci3_resident=audit.ONE)
+        image=lambda symbols:(None,None,None,None,symbols)
+        old_body=struct.pack('<3IH',0xffa00018,0xffa00040,0xffe00010,10000)
+        sci3_body=struct.pack('<2IH',0xffa00010,0xffe00008,10000)
+        for symbols,body,accepted in ((sci3,sci3_body,True),(low,old_body,True),
+                                      (sci3,old_body,False),(low,sci3_body,False),
+                                      (sci3,struct.pack('<2I',0xffa00010,0xffe00008),False)):
+            with self.subTest(sci3='__kui_sci3_resident' in symbols,body=body.hex()):
+                with patch.object(audit,'symbol_bytes',return_value=(0x8c004000,body,(0,0,6))):
+                    if accepted:
+                        result=audit.sci_rx_policy(image(stage),image(symbols),1)
+                        self.assertEqual(result['sci3'],'__kui_sci3_resident' in symbols)
+                    else:
+                        with self.assertRaises(ValueError):
+                            audit.sci_rx_policy(image(stage),image(symbols),1)
+
     def test_compile_time_policy_guards(self):
         values={'KUI_NATIVE_VMU_ONLY':1,'KUI_NATIVE_VMU_LITE':1,
                 'KUI_NATIVE_VMU_ONLY_TRANSPORT':1,'KUI_NATIVE_VMU_SCI_RX_PACED':1,

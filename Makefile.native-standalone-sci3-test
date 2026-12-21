@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SCI3 stage 1 (docs/sci3-spec.md 12.2 and 17.2): the stand-alone New reader,
+# built as Makefile.native-standalone-general delivers it (128-slot map).
+#   KUI_SCI3=1 (the default here) links src/experimental/sci3/sci3.c in place
+#              of sci_stream.c and sci_sd_bus.c, with -DKUI_SCI3=1, and shows
+#              the SCI totals on the return screen as Makefile.native-
+#              standalone-stream-report does (read only there, never in play).
+#   KUI_SCI3=0 is the stage's control: today's driver, the delivered recipe
+#              unchanged. (With the totals, today's driver no longer fits:
+#              the stream-report recipe itself fails to link on this Main.)
+# A test recipe: the reader-inputs digest leaves it out, and no delivered
+# recipe changes. The module's stage and entry are built exactly as the
+# delivered recipe builds them.
+KUI_SCI3 ?= 1
+KUI_NATIVE_STANDALONE_MAP128 ?= 1
+BUILD ?= build/native-standalone-sci3-test/sci3-$(KUI_SCI3)
+include Makefile.native-standalone-general
+
+SCI3_OLD_DRIVER = src/loader/sci_stream.c src/loader/sci_sd_bus.c
+SCI3_OBJ = $(BUILD)/resident/src/experimental/sci3/sci3.o
+ifeq ($(KUI_SCI3),1)
+ifneq ($(words $(filter $(SCI3_OLD_DRIVER),$(RESIDENT_SRC))),2)
+$(error SCI3 replaces sci_stream.c and sci_sd_bus.c, and the resident list no longer has both)
+endif
+FLAGS += -DKUI_NATIVE_STREAM_REPORT=1
+# The included recipe expanded the resident's prerequisites from its own list,
+# so the old objects are still compiled, but the link takes RESIDENT_OBJ as
+# it stands when it runs: this list, with SCI3 and without the old driver.
+RESIDENT_SRC := $(filter-out $(SCI3_OLD_DRIVER),$(RESIDENT_SRC)) src/experimental/sci3/sci3.c
+RESIDENT_FLAGS += -DKUI_SCI3=1
+$(BUILD)/resident-sci.elf: $(SCI3_OBJ)
+$(SCI3_OBJ): $(BUILD)/config
+-include $(SCI3_OBJ:.o=.d)
+
+# The stream-report recipe's own checks, on this reader.
+.PHONY: sci3-stream-report-checks sci3-gates
+sci3-stream-report-checks: $(BUILD)/resident-sci.elf
+	python3 tests/test_native_stream_report_scope.py
+	python3 tools/check_native_stream_report.py $(BUILD)/resident-sci.elf --self-test
+
+# The gates of docs/sci3-spec.md 13.1 on this reader: the stack walk (with
+# its SCI3 twin) against the 304 bytes the reader has, the report's checks,
+# the scheduler's demand proof on SCI3, and the package.
+sci3-gates: $(BUILD)/retail-native-standalone.kui sci3-stream-report-checks
+	python3 tests/test_retail_stack_graph.py
+	python3 tools/check_retail_stack.py $(BUILD)/resident-sci.elf.ltrans0.ltrans.ci
+	python3 tests/run_sci3_demand.py --cc $(HOST_CC) --output $(abspath $(BUILD))/demand
+	python3 tools/runtime_package.py verify $<
+else ifneq ($(KUI_SCI3),0)
+$(error KUI_SCI3 must be 0 or 1)
+endif

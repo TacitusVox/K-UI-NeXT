@@ -32,11 +32,13 @@ class StreamReportScopeTests(unittest.TestCase):
                               text=True,capture_output=True)
 
     def test_transport_and_entry_sources_preprocess_identically(self):
-        for source in ('src/loader/retail_async.c','src/loader/sci_stream.c',
-                       'src/core/retail_cursor.c','src/loader/retail_resident.S'):
+        # SCI3 (docs/sci3-spec.md 13.1) as the SCI3 test recipe builds it.
+        for source,extra in (('src/loader/retail_async.c',[]),('src/loader/sci_stream.c',[]),
+                             ('src/experimental/sci3/sci3.c',['-DKUI_SCI3=1']),
+                             ('src/core/retail_cursor.c',[]),('src/loader/retail_resident.S',[])):
             with self.subTest(source=source):
-                before=self.preprocess(source,self.disabled)
-                after=self.preprocess(source,self.enabled)
+                before=self.preprocess(source,self.disabled+extra)
+                after=self.preprocess(source,self.enabled+extra)
                 self.assertEqual(before.returncode,0,before.stderr)
                 self.assertEqual(after.returncode,0,after.stderr)
                 self.assertEqual(before.stdout,after.stdout)

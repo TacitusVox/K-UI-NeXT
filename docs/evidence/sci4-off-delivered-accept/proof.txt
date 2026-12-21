@@ -1,0 +1,22 @@
+# The proof for the reader-inputs digest move (docs/sci4-off-delivered-spec.md 13, item 3), from a clean worktree at 5256d6fe5cf7
+
+## python3 tools/stage_distribution.py --print-reader-inputs
+d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634
+(config/distribution.json: d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634)
+
+## The input list at 5256d6fe against its parent commit da5d09db: ">" added, "<" removed
+> Makefile.retail-physical-sci4-test
+> src/experimental/sci3/sci3.c
+> tools/build_sci4_physical.py
+
+## python3 tools/build_vga_sd.py <new folder> --revision 5032d31d211d
+identical to resources/distribution: lzo-boot.kui c78853690920569f52b47e0487cae89e0ea0de9c0353f79835aeca99e2812fed
+identical to resources/distribution: retail-boot.kui d9490ec629cf2d649e5aff91f3a9830afa01e3973934028e50a1b1b20a015f06
+identical to resources/distribution: retail-native-dual-a1.kui ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce
+identical to resources/distribution: retail-native-dual.kui 8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85
+identical to resources/distribution: retail-native-standalone.kui 0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb
+the parent, as expected: retail-physical.kui fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6
+identical to resources/distribution: zso-boot.kui da5822834b84f109e4d0731e456d3f61c4a1536bb7da48f6d09f9fb9d5b4223a
+
+## python3 tools/build_sci4_physical.py <new folder> --revision 9209cc9e1e42
+identical to resources/distribution: retail-physical.kui 3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18

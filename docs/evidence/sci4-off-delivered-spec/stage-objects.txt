@@ -1,0 +1,72 @@
+# The stage's objects as compiled (HEAD f2f39f983023)
+
+## A: the parent's tree (the recorded source with Main's VGA stage). B: the same tree after the exchange.
+<module>/retail_stage.o                              same (488 sections)
+<module>/retail_stage_asm.o                          DIFFERS in 1 of 6 sections (0 of 1 code sections)
+    .resident_blob                                   44504 and 43716 bytes
+build/retail/src/core/ata.o                          same (20 sections)
+build/retail/src/core/game_ram_patches.o             same (14 sections)
+build/retail/src/core/hash.o                         same (17 sections)
+build/retail/src/core/retail_image.o                 same (29 sections)
+build/retail/src/dreamcast/ata_bus.o                 same (15 sections)
+build/retail/src/loader/minic.o                      same (8 sections)
+build/retail/src/loader/retail_display.o             same (15 sections)
+build/retail/src/loader/retail_sd.o                  same (14 sections)
+build/retail/src/loader/retail_storage.o             same (14 sections)
+build/retail/src/loader/sci_sd_bus.o                 same (28 sections)
+build/retail/src/loader/sd_reader.o                  same (33 sections)
+12 of 13 objects are the same in both trees
+
+## A: the parent's tree. B: this tree, whose SCI4 module (906a8351) the console ran on 20 December.
+<module>/retail_stage.o                              DIFFERS in 34 of 508 sections (10 of 27 code sections)
+    .bss.native_low_keep_profile                     only in B
+    .bss.native_tv60_profile                         only in B
+    .rodata.applied.1                                only in B
+    .rodata.applied.5                                only in B
+    .rodata.digits.2                                 only in A
+    .rodata.digits.8                                 only in B
+    .rodata.japan.3                                  only in B
+    .rodata.kui_game_low_keep_profiles               only in B
+    .rodata.kui_game_tv60_profiles                   only in B
+    .rodata.kui_game_vga_profiles                    bytes differ
+    .rodata.kui_low_keep_freestyle_pal               only in B
+    .rodata.kui_retail_stage_main.str1.4             1020 and 1104 bytes
+    .rodata.kui_tv60_giga_wing_pal                   only in B
+    .rodata.kui_tv60_monaco_online_pal               only in B
+    .rodata.magic.1                                  only in A
+    .rodata.magic.7                                  only in B
+    .rodata.refused.0                                only in B
+    .rodata.refused.4                                only in B
+    .rodata.str1.4                                   4620 and 4636 bytes
+    .rodata.table.3                                  only in A
+    .rodata.table.9                                  only in B
+    .rodata.us.2                                     only in B
+    .rodata.zero.0                                   only in A
+    .rodata.zero.6                                   only in B
+    .text                                            0 and 32 bytes
+    .text.kui_game_tv60_apply.constprop.0.isra.0     only in B
+    .text.kui_game_vga_apply_profile.constprop.0.isra.0 only in B
+    .text.kui_game_vga_sha_matches.part.0            references differ
+    .text.kui_game_vga_source_sha_matches            only in B
+    .text.kui_game_vga_source_sha_matches.constprop.0 only in A
+    .text.kui_native_vga_handoff                     460 and 124 bytes
+    .text.kui_retail_map_diagnostic_crc.part.0       references differ
+    .text.kui_retail_stage_main                      3752 and 4800 bytes
+    .text.kui_stage_crc32                            references differ
+<module>/retail_stage_asm.o                          DIFFERS in 1 of 6 sections (0 of 1 code sections)
+    .resident_blob                                   44504 and 43732 bytes
+build/retail/src/core/ata.o                          same (20 sections)
+build/retail/src/core/game_ram_patches.o             same (14 sections)
+build/retail/src/core/hash.o                         DIFFERS in 1 of 17 sections (1 of 9 code sections)
+    .text.kui_crc32_capture                          284 and 300 bytes
+build/retail/src/core/retail_image.o                 same (29 sections)
+build/retail/src/dreamcast/ata_bus.o                 same (15 sections)
+build/retail/src/loader/minic.o                      same (8 sections)
+build/retail/src/loader/retail_display.o             DIFFERS in 2 of 15 sections (1 of 8 code sections)
+    .rodata.retail_display_restore.str1.4            56 and 60 bytes
+    .text.retail_display_restore                     bytes differ
+build/retail/src/loader/retail_sd.o                  same (14 sections)
+build/retail/src/loader/retail_storage.o             same (14 sections)
+build/retail/src/loader/sci_sd_bus.o                 same (28 sections)
+build/retail/src/loader/sd_reader.o                  same (33 sections)
+9 of 13 objects are the same in both trees

@@ -1,0 +1,31 @@
+SCI3 with the SCI4 sketch in the tree (docs/evidence/sci4-spec/sketch.patch on aa3649d). Host checks.
+
+make -f Makefile.vmu-native-vmu-lite-paced-sci4-test KUI_SCI4=0 BUILD_ID=7bb47ec8a800
+  retail-native-vmu-lite-paced.kui sha256 57ceb766a3b123960cd6489b6628ec561c54ece36978327ac978048a99f65c46
+  recorded for SCI3 in docs/evidence/sci3-standard-build/modules.txt: 57ceb766a3b123960cd6489b6628ec561c54ece36978327ac978048a99f65c46
+
+make test-sci3 (exit 0):
+  SAME  stream-new = stream-old: 35 scenarios, 1252 transcript lines identical
+  SAME  stream-new-loan = stream-old-loan: 37 scenarios, 1301 transcript lines identical
+  SAME  stream-new-slice = stream-old: 35 scenarios, 1252 transcript lines identical
+  SAME  stream-new-loan-slice = stream-old-loan: 37 scenarios, 1301 transcript lines identical
+  SAME  stream-new-revive = stream-old: 35 scenarios, 1252 transcript lines identical
+  SAME  stream-new-slice-revive = stream-old: 35 scenarios, 1252 transcript lines identical
+  PASS  stream-new own checks
+  PASS  stream-new-loan own checks
+  PASS  stream-new-slice own checks
+  PASS  stream-new-loan-slice own checks
+  PASS  stream-new-revive own checks
+  PASS  stream-new-slice-revive own checks
+  SAME  block-new-vmu = block-old-vmu: 39 scenarios, 4040 transcript lines identical
+  SAME  block-new-off = block-old-off: 40 scenarios, 4069 transcript lines identical
+  PASS  block-new-vmu own checks
+  PASS  block-new-off own checks
+  PASS  block-new-vmu-retry own checks
+  PASS  block-new-off-retry own checks
+
+make test-sci3-faults (exit 0):
+  48 of 48 deliberate faults caught by a check
+
+python3 tools/stage_distribution.py --print-reader-inputs
+  e3d7cf57769b1e0c4da15976ea06eaa81cded40a1d1c01feb1ea584da958f273

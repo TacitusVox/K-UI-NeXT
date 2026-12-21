@@ -1,0 +1,27 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Second run probe, Dead or Alive 2: one console launch",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "module": "Makefile.native-standalone-runprobe-test at c48f9cad460c (record docs/run-probe2-test.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the second run probe: stage 1 SCI3 stand-alone New reader plus src/experimental/runprobe/run_probe.c (Makefile.native-standalone-runprobe-test)",
+      "bytes": 74436,
+      "sha256": "a68626a6476cf720af3372ea0cafeeff9e9a113bb37a37776745a36c7c702c65",
+      "build": "c48f9cad460c"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

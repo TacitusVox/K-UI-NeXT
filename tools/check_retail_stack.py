@@ -41,6 +41,10 @@ REBOOT = {("kui_retail_menu_return", "retail_resident.c"),
 # The probe's card writes call the reader's own SCI bus (select, transfer and
 # the byte-work clock it adds for them); its block callback is never linked.
 PROBE_INDIRECT = {"sci_sd_storage.c": ("select_card", "transfer", "loan_ticks")}
+# A reader with SCI3 (docs/sci3-spec.md 13.1): its stream calls its byte and
+# select functions directly, so the old stream's line leaves the table and an
+# indirect call from sci3.c fails as unexpected. Roots and margin unchanged.
+SCI3_SOURCES = ("sci3.c", "sci_stream.c")
 # Covers the compiler's library calls, which the call graph does not list:
 # the resident links only __udivsi3, which pushes PR (4 bytes).
 MARGIN = 64
@@ -59,6 +63,19 @@ def name(title):
 
 def base(function):
     return name(function).split(".", 1)[0]
+
+
+def sci3_reader(reports):
+    """True when the call graph holds SCI3's functions; both drivers is an error."""
+    files = set()
+    for report in reports:
+        for source in re.findall(r'node: \{ title: "[^"]+" label: "[^"\\]*\\n([^":]+):\d+:\d+',
+                                 Path(report).read_text()):
+            files.add(source.rsplit("/", 1)[-1])
+    found = files & set(SCI3_SOURCES)
+    if len(found) > 1:
+        raise ValueError("A reader with both SD drivers")
+    return found == {"sci3.c"}
 
 
 def load(reports, *, qualified=False, scope=None, bare=False):
@@ -147,7 +164,7 @@ STREAM_BUS_INDIRECT = {
 
 def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
           armada_stream=False, roots_override=None, armada_maple=False,
-          armada_maple_proof=False):
+          armada_maple_proof=False, sci3=False):
     if armada_maple_proof and not (ce and armada_bind and armada_maple):
         raise ValueError("CE Maple mapping proof requires its isolated metadata controller")
     roots, indirect = (CE_ROOTS, CE_INDIRECT) if ce else (ROOTS, INDIRECT)
@@ -155,6 +172,8 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
         indirect = dict(indirect, **PROBE_INDIRECT)
     if roots_override is not None:
         roots = roots_override
+    if sci3:
+        indirect = {source: targets for source, targets in indirect.items() if source != "sci_stream.c"}
     by_function = {}
     narrow_files = set()
     if armada_bind:
@@ -277,7 +296,9 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
 
 
 def check(directory, available, ce=False):
-    reports = sorted(Path(directory).glob("lto/*.ci"))
+    # A build directory's LTO reports, or one reader's call graph (.ci).
+    reports = ([Path(directory)] if Path(directory).suffix == ".ci" else
+               sorted(Path(directory).glob("lto/*.ci")))
     if not reports:
         raise ValueError("Missing compiler call-graph reports")
     excerpt_report = Path(directory).parent / "excerpt.ci"
@@ -339,7 +360,8 @@ def check(directory, available, ce=False):
                 raise ValueError("Authored Maple assembly leaf has a compiler frame")
             frames[symbol] = size  # complete bytes are pinned by the Maple audit
     result = worst(frames, calls, ce, armada_bind, armada_excerpt, armada_stream,
-                   armada_maple=armada_maple, armada_maple_proof=armada_maple_proof)
+                   armada_maple=armada_maple, armada_maple_proof=armada_maple_proof,
+                   sci3=sci3_reader(reports))
     deepest = max(entry["bytes"] for entry in result.values())
     if deepest + MARGIN > available:
         raise ValueError(f"Resident worst-case stack {deepest} + {MARGIN} exceeds {available}")

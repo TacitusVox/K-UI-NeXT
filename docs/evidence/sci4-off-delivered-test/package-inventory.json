@@ -1,0 +1,31 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "SCI4 in the distributed Standard reader, Virtual VMU Off: console test",
+  "changed_on_card": [
+    "KUI/apps/games/retail-physical.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "module": "tools/build_sci4_physical.py --revision 9209cc9e1e4215e6e676af4252df06f6bbc022c2 (build record docs/evidence/sci4-off-delivered-build)",
+    "control": "resources/distribution/apps/games/retail-physical.kui, the release's copy, pinned in config/distribution.json"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "KUI/apps/games/retail-physical.kui": {
+      "role": "launches 2 and 3: the distributed Standard reader, Virtual VMU Off, with SCI4 in its SCI resident (tools/build_sci4_physical.py at 9209cc9e1e42)",
+      "bytes": 100284,
+      "sha256": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
+      "build": "9209cc9e1e42",
+      "payload_bytes": 100220,
+      "payload_crc32": "08A51045"
+    },
+    "CONTROL/KUI/apps/games/retail-physical.kui": {
+      "role": "launch 1: the distributed Standard reader, Virtual VMU Off, as the release ships it (old driver)",
+      "bytes": 101072,
+      "sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6",
+      "build": "5032d31d211d",
+      "payload_bytes": 101008,
+      "payload_crc32": "E6EC7B4D"
+    }
+  }
+}

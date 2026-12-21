@@ -53,11 +53,27 @@
       "The SCI2 driver cleanup line claude/project-thread-inrmqp through 6df45621 (test-only transmit code removed, shared helpers, bulk PIO receive, fewer DMA register reads, about 5 s of card busy time for artwork saves), merged as cc6766dd. The owner console-tested this driver on 19 December 2026 and asked to keep the 5 s wait.",
       "Looney Tunes fix L1: a no-change merge of Main fa292790 (379c1c31), the memory-fit row under TOY_SPACE_RACE_FIT c04a6a31, the reader-inputs record f70b3b77 (cee213c4), S's recipe 08d46058, K-UI's trial_s row 81323897; merged as 2c55d024."
     ],
+    "check_gui_lines": "Fails on claude/great-darwin-yjmgfi and codex/gui-priority-fixes, which share no commit with the current history (root 7423a8b9); 8132389774cc fails the same way. The other four lines are contained.",
     "previous": {
       "build": "cc6766ddcea1",
       "source": "cc6766ddcea1cad52f2ea7d369bdb28d5e09042f",
       "line": "claude/hopeful-franklin-iw92h9",
       "history": "19 December 2026 (CST). KUI-CD-Music-All-Tests-19DEC2026-1842-CST-cc6766ddcea1.zip: every pending test in one archive at the owner's request. Reader M (914a28b493c2, new file retail-native-cdda-m.kui) for Star Gladiator 2 trial J, Star Gladiator 2 J and Plasma Sword U; reader V' (639839a7adba) replacing V at retail-native-cdda-v.kui for Viva Rock Vegas PAL; Looney Tunes round A on the standard reader; the B1 RAM-map build 51494846b661 at retail-native-standalone.kui (the B1 map round's bytes). Host verified: against K-UI 6cb08771e479 built with the same ID only the four SCI2 objects differ; verify-gui 1556 checks; the B1 admission answers equal those of 3b9385f0698b; every accepted reader rebuilds byte for byte (ltv-build checks). See docs/cdda-all-tests-19dec.md. Console, 19 December 2026 (Part A): Star Gladiator 2 trial runs on M; Star Gladiator 2 J froze; Plasma Sword U refused for card fragmentation; Looney Tunes froze after the bootstrap; Viva Rock Vegas races with music on V'. Accepted 19 December 2026 for reader V' (Viva Rock Vegas PAL); not for design M or Looney Tunes round A. Part B, 19 December 2026, partly run (Deep Fighter x4, Shutokou Battle J, Test Drive V-Rally U, Fire Pro Wrestling D); see docs/cdda-b1-map-round.md."
     }
-  }
+  },
+  "test_builds": [
+    {
+      "build": "90dc5a7618f5",
+      "source": "90dc5a7618f508e9cccc19f46df994ecd3434df1",
+      "line": "claude/sci4-test-kui",
+      "source_branch": "claude/sci4-test-kui",
+      "delivered": "20 December 2026 (CST). KUI-SCI4-Test-VMU-On-20DEC2026-1410CST-90dc5a7618f5-0f22e1181db5.zip: a test K-UI for the SCI4 console test, Virtual VMU On. Host verified. See docs/sci4-test-delivery.md. Console: not run yet.",
+      "recipe": "Power off, back up the physical GUI pair and KUI/apps/games/retail-boot.kui, copy boot.kui and runtime.kui together, then cold boot from CD. Built in a clean worktree at 90dc5a76 with build ID 90dc5a7618f5 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h. Afterwards put back the backed-up files (K-UI 8132389774cc).",
+      "contains": [
+        "Installed K-UI 8132389774cc's line (claude/hopeful-franklin-iw92h9) at 2236bae7, whose 34 commits after 8132389774cc change reader sources only.",
+        "claude/project-thread-f3qmr9 at 9036536e: SCI3 and SCI4 behind their switches (reader recipes only) and two test entries in the Standard admission.",
+        "Every Standard binding of the tracked header, byte for byte, plus the SCI4 test module and its control (build 0f22e1181db5)."
+      ]
+    }
+  ]
 }
