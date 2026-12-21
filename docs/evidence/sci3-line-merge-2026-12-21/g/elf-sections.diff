@@ -1,0 +1,10 @@
+24,27c24,27
+<   [22] .debug_line_str   PROGBITS        00000000 11598d2 007492 01  MS  0   0  1
+<   [23] .symtab           SYMTAB          00000000 1160d64 01ea80 10     24 5335  4
+<   [24] .strtab           STRTAB          00000000 117f7e4 01db24 00      0   0  1
+<   [25] .shstrtab         STRTAB          00000000 119d308 0000f0 00      0   0  1
+---
+>   [22] .debug_line_str   PROGBITS        00000000 11598d2 007498 01  MS  0   0  1
+>   [23] .symtab           SYMTAB          00000000 1160d6c 01ea80 10     24 5335  4
+>   [24] .strtab           STRTAB          00000000 117f7ec 01db24 00      0   0  1
+>   [25] .shstrtab         STRTAB          00000000 119d310 0000f0 00      0   0  1

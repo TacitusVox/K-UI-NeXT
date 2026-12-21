@@ -1,0 +1,9 @@
+## python3 tools/build_sci4_physical.py <new folder> --revision 9209cc9e1e4215e6e676af4252df06f6bbc022c2  (in 83de8469a6c3837b01614740dcd6c466866a434c, changes 0)
+Context reduced to (0/0) to apply fragment at 429
+Context reduced to (0/0) to apply fragment at 1543
+
+real	0m6.198s
+user	0m10.921s
+sys	0m1.241s
+exit 0
+tools worktree changes after: 0
