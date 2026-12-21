@@ -698,6 +698,15 @@ static bool native_payload_write(uint32_t address,const uint8_t *bytes,uint32_t 
     return true;
 }
 #endif
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+/* out: output bytes the request has delivered (the end of the last write);
+ * resume: no run before this card block (the rate rule); counts for the
+ * return page: runs armed, runs ended short, blocks taken from runs. */
+static struct {
+    uint32_t out, resume, arms, shorts, blocks, taken;
+    uint8_t short_row;
+} run;
+#endif
 static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint32_t count) {
     (void)unused;
     struct kui_retail_gd *s = &R.shared.service;
@@ -732,6 +741,9 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
         }
         return;
     }
+#endif
+#if KUI_BG_RUN
+    if(offset + count > run.out) run.out = offset + count;
 #endif
 #if KUI_NATIVE_SESSION_CONTROLS
     /* Fence the actual guest write, not merely the later completion report.
@@ -787,6 +799,82 @@ static bool movie_poll_can_yield(void) {
     return !(caller_sr&UINT32_C(0x100000f0));
 }
 #endif
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+/* Runs (docs/background-run-spec.md 3.6): who serves them, when one is
+ * armed, and when the reader takes the card back for single blocks. */
+bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end);
+const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result);
+bool kui_sci_run_held(void);
+enum kui_sci_stream_result kui_sci_run_stop(void);
+enum { RUN_IRQ_BLOCKS = 8u, RUN_SHORT = 4u, RUN_BACKOFF = 64u, RUN_POLLS = 200000u,
+       RUN_WIRE_BLOCK = 516u, RUN_CARD_WAIT = 4096u };
+/* The run ends here: its reception stopped, the card left to the stream's
+ * next fetch (spec 3.5), and the rate rule's count (spec 3.6). */
+static enum kui_sci_stream_result run_end(void) {
+    enum kui_sci_stream_result r = kui_sci_run_stop();
+    if(run.taken < RUN_SHORT) {
+        ++run.shorts;
+        if(++run.short_row >= 2u) {run.short_row = 0; run.resume = e.cursor.block + RUN_BACKOFF;}
+    } else run.short_row = 0;
+    run.taken = 0;
+    return r;
+}
+/* A plain read into main memory, at a block the stream does not already
+ * hold, outside the rate rule's pause. */
+static bool run_eligible(void) {
+    struct kui_retail_gd *s = &R.shared.service;
+    return (s->command == KUI_GD_DMAREAD || s->command == KUI_GD_PIOREAD) &&
+        (e.destination >> 24) == 0x8cu && !kui_sci_stream_busy() &&
+        !kui_sci_stream_ready(e.cursor.block) &&
+        (int32_t)(e.cursor.block - run.resume) >= 0;
+}
+/* Serve the request from a run: take what has arrived (at most 8 blocks in
+ * the interrupt), wait in a call for the floor while the run still brings
+ * blocks, end a run and arm the next. False: the stream's single blocks
+ * serve the rest of this visit. */
+static bool run_serve(uint32_t wait, uint32_t *delivered) {
+    uint32_t polls = 0;
+    for(;;) {
+        if(!e.active || e.failed) {
+            if(kui_sci_run_held()) (void)run_end();
+            return false;
+        }
+        if(kui_sci_run_held()) {
+            enum kui_sci_stream_result r;
+            uint32_t lba;
+            const uint8_t *block = kui_sci_run_next(&lba, &r);
+            if(block && lba == e.cursor.block) {
+                if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
+                ++*delivered; ++e.since; ++run.blocks; ++run.taken;
+                if(e.in_irq) ++e.stats.irq_blocks;
+                else ++e.stats.call_blocks;
+                if(e.cursor.done == e.cursor.count) e.active = 0;
+                if(e.in_irq && *delivered >= RUN_IRQ_BLOCKS) return true;
+                continue;
+            }
+            if(!block && r == KUI_SCI_STREAM_PENDING) {
+                if(e.in_irq || *delivered >= wait || ++polls >= RUN_POLLS) return true;
+                continue;
+            }
+            /* Ended, a bad block, a jump to another extent, or the port. */
+            if(run_end() == KUI_SCI_STREAM_RESET) {failure(KUI_SCI_STREAM_RESET); return true;}
+            if(r > KUI_SCI_STREAM_OK && r != KUI_SCI_STREAM_OVERRUN) return false;
+        }
+        if(e.in_irq && *delivered >= RUN_IRQ_BLOCKS) return true;
+        if(!run_eligible()) return false;
+        uint32_t from = e.destination + run.out;
+        uint32_t end = e.destination + e.cursor.count * (e.cursor.raw ? KUI_GAME_RAW_BYTES : KUI_GAME_DATA_BYTES);
+        uint32_t room = e.cursor.run * RUN_WIRE_BLOCK + RUN_CARD_WAIT;
+        if(end - from > room + 512u) end = from + room + 512u;
+        if(!kui_sci_run_start(e.cursor.block, from, end)) {
+            run.resume = e.cursor.block + RUN_BACKOFF;
+            return false;
+        }
+        ++run.arms;
+        if(e.in_irq) return true; /* the run's end raises the next interrupt */
+    }
+}
+#endif
 /* Finish an arrived block, then deliver blocks in order: the next one of the
  * run is started before each block is checked and copied. Returns while a block is in
  * flight, after up to wait blocks have been waited for. Without an active
@@ -800,6 +888,9 @@ __attribute__((noipa))
 #endif
 deliver_work(uint32_t wait) {
     uint32_t delivered = 0;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(run_serve(wait, &delivered)) return;
+#endif
 #if KUI_TOY_SUITE_ASYNC_DEMAND
     const bool bounded=R.shared.stream.toy_suite_active && (
 #if KUI_TOY_SUITE_MOVIE_POLL
@@ -1134,6 +1225,10 @@ static bool reads(uint32_t command) {
 }
 static void start(void) {
     struct kui_retail_gd *s = &R.shared.service;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(kui_sci_run_held()) (void)run_end();
+    run.out = 0; run.resume = 0; run.short_row = 0;
+#endif
     e.token = s->token;
 #if KUI_NATIVE_SESSION_CONTROLS
     e.disc_generation=s->disc_generation;
@@ -1506,6 +1601,10 @@ void kui_retail_async_call(uint32_t function) {
     if(native_loan_blocked()) return;
 #endif
     uint32_t wait = 0;
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(kui_sci_run_held() && function != KUI_GD_EXEC && function != KUI_GD_CHECK && function != KUI_GD_DRIVE)
+        (void)run_end();
+#endif
 #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
     if(loan_blocked()) return;
     struct kui_retail_gd *s=&R.shared.service;
@@ -1761,6 +1860,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #endif
     } else if(!s->pending || e.token != s->token) {
         e.active = 0; /* aborted or reset: nothing more is written */
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+        if(kui_sci_run_held()) (void)run_end();
+#endif
 #if KUI_TOY_SUITE_SLOW_RETRY
         R.shared.stream.toy_suite_slow_pending=0u;
 #endif
@@ -1772,6 +1874,8 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #ifdef KUI_RETAIL_CE
     if(kui_sci_stream_busy()) hook(); /* a block in flight ends by interrupt */
     else unhook();
+#elif KUI_BG_RUN
+    if(!kui_sci_stream_busy() && !kui_sci_run_held()) unhook();
 #else
     if(!kui_sci_stream_busy()) unhook();
 #endif
@@ -1804,6 +1908,9 @@ uint32_t kui_retail_async_irq(void) {
     /* An SCI event without a reception: not ours, passed on as any other
      * (under CE: its level is dropped). */
     if(!kui_sci_stream_busy()
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+       && !kui_sci_run_held()
+#endif
 #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
        && e.in_irq!=2u /* A cooperative visit also restarts an idle run. */
 #endif
@@ -1835,7 +1942,11 @@ uint32_t kui_retail_async_irq(void) {
      * one to resume later): CE's driver calls for the rest. */
     if((e.active || e.spill_bytes) && !kui_sci_stream_busy()) wake();
 #endif
+#if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
+    if(!kui_sci_stream_busy() && !kui_sci_run_held()) unhook();
+#else
     if(!kui_sci_stream_busy()) unhook();
+#endif
     return 0;
 }
 #if KUI_NATIVE_SDK_SCI_ROUTE
