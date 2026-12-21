@@ -7,6 +7,9 @@
 #   KUI_SCI3=1 (the default here)  SCI3 in that resident, with -DKUI_SCI3=1
 #   KUI_SCI4=1 (the default here)  and its speed step, with -DKUI_SCI4=1
 #   KUI_SCI3=0 KUI_SCI4=0          Makefile.dc's commands, unchanged
+#   KUI_SCI_BUILD_ID=<label>       with KUI_SCI3=1: the SCI resident's pages
+#                                  name this build instead of BUILD_ID
+#                                  (docs/sci4-off-delivered-spec.md 5)
 # The module's three other residents, its stage and its entry stay
 # Makefile.dc's, and so do Windows CE, ZSO and LZO, which share the lists.
 #
@@ -50,4 +53,10 @@ build/retail/resident-sci.elf: private RETAIL_SCI_LINK := $(filter-out $(SCI3_OL
 build/retail/resident-sci.elf: $(SCI3_OBJ) force-build-id
 $(SCI3_OBJ): private RETAIL_NATIVE_SCI_DEFS += -DKUI_SCI3=1 $(if $(filter 1,$(KUI_SCI4)),-DKUI_SCI4=1)
 $(SCI3_OBJ): force-build-id
+# The exchanged resident can name a build of its own on its pages
+# (docs/sci4-off-delivered-spec.md 5): KUI_SCI_BUILD_ID. The three other
+# residents and the stage keep BUILD_ID. Unset, nothing changes.
+ifneq ($(KUI_SCI_BUILD_ID),)
+build/retail/sci/src/loader/retail_display.o: private RETAIL_FLAGS := $(filter-out -DKUI_BUILD_ID=%,$(RETAIL_FLAGS)) -DKUI_BUILD_ID='"$(KUI_SCI_BUILD_ID)"'
+endif
 endif
