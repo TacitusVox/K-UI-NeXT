@@ -68,6 +68,12 @@ def reader_input_paths(root=ROOT):
     # delivered recipe names its driver, so they are named here.
     inputs.update({"tools/build_sci4_physical.py", "Makefile.retail-physical-sci4-test",
                    "src/experimental/sci3/sci3.c"} & tracked)
+    # retail-native-standalone.kui is tools/build_standalone_runs.py's output since 22 December
+    # 2026 (docs/bgcall-delivered.md): SCI3 with runs and the call rule, as the console ran it.
+    # Its recipes have "test" in their names, so they and the sources they add are named here.
+    inputs.update({"tools/build_standalone_runs.py", "Makefile.native-standalone-bgtime-test",
+                   "Makefile.native-standalone-bgrun-test", "Makefile.native-standalone-sci3-test",
+                   "src/experimental/bgtime/bg_time.c", "src/loader/retail_resident_bgrun.ld"} & tracked)
     inputs.update(p for p in tracked if p.startswith("tools/patches/"))
     # Reader recipes name their linked common code and generated inputs. Makefile.dc
     # also builds the GUI in its prologue; GUI objects are outside the freestanding build.
