@@ -62,3 +62,23 @@ Reported, not part of the rule: baseline `OVER8`, `OVER4`, `VBX` and `MAXC`; `CA
 
 - One launch each per game.
 - The other Background families (virtual VMU on, Legacy, Plain) have no runs; the rule does not reach them.
+
+## First attempt, 22 December 2026 (07:04 to 07:11 CST): not this test
+
+The owner ran Vigilante 8: Second Offense and Star Wars Demolition with **CD music On**, sent two clips
+(`20261222_070413677.mp4`, `20261222_070922759.mp4`) and two photos of Star Wars' page.
+
+- The page says `BUILD 78B9FEC622E6`, `HYBRID`, `NATIVE`: the standard CD music reader (`retail-native-cdda.kui`),
+  not either module of this package [console; record: accepted-progress on the CD music branch]. With CD music On,
+  K-UI launches the CD music reader, and `retail-native-standalone.kui` is not loaded. **Neither module was run.**
+- Star Wars: fault `00000100` at `8CB5A980` is the CD music reader's exit page: the game left through its exit (the
+  A+B+X+Y+Start soft reset reaches the game's exit to the BIOS), and the reader stopped it there and showed the page
+  [code: `vmu_native_passive.c`, `toy_exit_stack_rows`; inference that the combo caused it, from the owner's
+  account]. `GAME PR R14…` and `LINE NOT IN RAM FE7A7E1C` are the Kanon diagnostic rows, which that reader shows on
+  every 0x100 page; for this game they mean nothing. It is not a crash in play.
+- Vigilante 8: the combo restarted the game with no page [console, owner]. Why is not established; the game may
+  answer the soft reset itself before it reaches its exit [inference].
+- The call rule is in the run reader (stand-alone, SCI3). The CD music readers have no runs and stay on the old SCI
+  driver, so the rule does not reach CD music On today (spec section 10, step 4).
+
+The test as written needs CD music Off on all four launches.
