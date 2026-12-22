@@ -1,0 +1,7 @@
+file      retail-native-cdda.kui (the CD music reader with runs; 1-RUNS/KUI/apps/games/ of its ZIP)
+build     5feb45896865
+bytes     375408
+SHA-256   632029122ef80039a8f1cf0cccbb4c1df4bfa3a4c24ced5845995705a003fa31
+CRC-32    8555B2CB (whole file)
+payload   375344 bytes, CRC-32 4969CA4F (header field 4969CA4F)
+source    commit 5feb458968655706c00ffd452a9565824128d475, Makefile.vmu-native-toy-suite-sci3-test, KUI_SCI3=1 KUI_CDDA_RUN=1, C1's other arguments

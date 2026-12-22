@@ -1,0 +1,6 @@
+== switch on, final build 5feb45896865
+PASS auxiliary stack bound: 1088 bytes deepest with every indirect call charged 352 or the player 664, 1144 with the gate; 1776 usable of 1792 (1.55 x)
+PASS cached gate at 0x8c42727c: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 and 0xac427ff0 as before
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+== switch off (C1's recipe) at 5feb45896865
+PASS auxiliary stack bound: 1084 bytes deepest with every indirect call charged 352, 1140 with the gate; 1776 usable of 1792 (1.56 x)
