@@ -1,0 +1,39 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Call rule and intro recorder, Dead or Alive 2: three console launches (baseline with the recorder, the call rule, wide with the recorder)",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "modules": "Makefile.native-standalone-bgintro-test and Makefile.native-standalone-bgtime-test at 850609be (record docs/bgcall-test.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-BASELINE/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 with the read timer and the intro recorder (KUI_BG_INTRO): Makefile.native-standalone-bgintro-test KUI_BG_TAIL_WIDE=0 BUILD_ID=850609be5ffd",
+      "bytes": 74128,
+      "sha256": "03e8ad065b8cd0c7f6dadda896826e9251019399fecb6f29e3ee08e9ad6534e1",
+      "build": "850609be5ffd"
+    },
+    "2-CALLRULE/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 with the read timer, runs and the call rule (a GD call never waits on a run; still guard; MAXC on the timer row): Makefile.native-standalone-bgtime-test KUI_BG_RUN=1 BUILD_ID=8ba142e721b5",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "build": "8ba142e721b5"
+    },
+    "3-WIDE/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "as 1-BASELINE with the rejected wide tail trial (KUI_BG_TAIL_WIDE): Makefile.native-standalone-bgintro-test KUI_BG_TAIL_WIDE=1 BUILD_ID=ea58bb43cff8",
+      "bytes": 74156,
+      "sha256": "685d89e1885eb1da4303fe14b2eb102c4595d32bcae21086ae44e28a925e53ec",
+      "build": "ea58bb43cff8"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}
