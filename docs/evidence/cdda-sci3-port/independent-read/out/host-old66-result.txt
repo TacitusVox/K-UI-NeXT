@@ -1,0 +1,2 @@
+src/loader/sci_stream.c rc=0 diagnostics=0
+src/loader/sci_sd_bus.c rc=0 diagnostics=0
