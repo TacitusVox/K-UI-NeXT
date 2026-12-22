@@ -1,0 +1,43 @@
+
+../wt-a/build/sci3-a/resident-sci.elf:     file format elf32-shl
+
+
+Disassembly of section .text:
+
+8c0042a0 <_reverse.lto_priv.0>:
+8c0042a0:	0e d2       	mov.l	8c0042dc <_reverse.lto_priv.0+0x3c>,r2	! 55555555
+8c0042a2:	43 61       	mov	r4,r1
+8c0042a4:	01 41       	shlr	r1
+8c0042a6:	4a 21       	xor	r4,r1
+8c0042a8:	29 21       	and	r2,r1
+8c0042aa:	13 62       	mov	r1,r2
+8c0042ac:	2c 32       	add	r2,r2
+8c0042ae:	2c 31       	add	r2,r1
+8c0042b0:	0b d2       	mov.l	8c0042e0 <_reverse.lto_priv.0+0x40>,r2	! 33333333
+8c0042b2:	1a 24       	xor	r1,r4
+8c0042b4:	43 61       	mov	r4,r1
+8c0042b6:	09 41       	shlr2	r1
+8c0042b8:	4a 21       	xor	r4,r1
+8c0042ba:	29 21       	and	r2,r1
+8c0042bc:	13 62       	mov	r1,r2
+8c0042be:	08 42       	shll2	r2
+8c0042c0:	2c 31       	add	r2,r1
+8c0042c2:	08 d2       	mov.l	8c0042e4 <_reverse.lto_priv.0+0x44>,r2	! f0f0f0f
+8c0042c4:	1a 24       	xor	r1,r4
+8c0042c6:	43 61       	mov	r4,r1
+8c0042c8:	09 41       	shlr2	r1
+8c0042ca:	09 41       	shlr2	r1
+8c0042cc:	4a 21       	xor	r4,r1
+8c0042ce:	29 21       	and	r2,r1
+8c0042d0:	1a 24       	xor	r1,r4
+8c0042d2:	08 41       	shll2	r1
+8c0042d4:	43 60       	mov	r4,r0
+8c0042d6:	08 41       	shll2	r1
+8c0042d8:	0b 00       	rts	
+8c0042da:	1a 20       	xor	r1,r0
+8c0042dc:	55 55       	mov.l	@(20,r5),r5
+8c0042de:	55 55       	mov.l	@(20,r5),r5
+8c0042e0:	33 33       	cmp/ge	r3,r3
+8c0042e2:	33 33       	cmp/ge	r3,r3
+8c0042e4:	0f 0f       	mac.l	@r0+,@r15+
+8c0042e6:	0f 0f       	mac.l	@r0+,@r15+

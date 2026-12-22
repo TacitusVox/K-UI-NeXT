@@ -1,0 +1,51 @@
+66582b57129f59d711df4a61884cade29b56cc08
+(run on these files before they were committed as 66582b57)
+HOST_CC="cc" sh tests/run_sci3_cdda_faults.sh build/sci3-cdda-faults 4
+caught  f01-position-after-token     1: position set only after the token (SCI3's form); scenario 9
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f02-polled-kept-start        2: polled kept for a resumed start wait; scenario 8
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f03-start-left-selected      3: the card left selected on a failed start; scenario 8
+        5 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f04-start-command-for-reset  4: COMMAND for RESET on an unhealthy port at a failed start; scenario 8
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f05-open-clears-slice        5: open clearing token_bounded; scenario 16
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f06-budget-in-lost           6: the budget kept in `lost` (SCI3's storage); scenario 3
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f07-flag-in-wire             7: a flag written to wire[0]; scenario 2
+        0 transcripts differ, 1 runs stopped by the model, 0 builds fail their own checks
+caught  f08-budget-unspent           8: the budget not spent while bounded; scenario 2
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f09-pending-selected         9: PENDING with the card still selected; scenario 2
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f10-resumed-other-block      10: a wait resumed for another block; scenario 5
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f11-stop-keeps-bounded       11: stop not clearing token_bounded; scenario 7
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f12-stop-keeps-bits          12: stop not clearing bits 8 and 16; scenario 7
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f13-unbounded-bounds         13: token_budget(false) still bounding; scenario 17
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f14-stop-failed-lost         14: stop_failed lost across visits; scenario 6
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f15-spent-is-token           15: a spent budget giving TOKEN for PENDING; scenario 2
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f16-programmed-selected      16: a programmed block that ends with the card still selected; scenario 19
+        0 transcripts differ, 1 runs stopped by the model, 0 builds fail their own checks
+caught  f17-stop-wait-unchecked      17: no health check at a stop wait's byte; scenario 6
+        2 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f18-same-byte-pending        18: limit and budget ending on the same byte give PENDING; scenario 29
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f19-polled-from-new-call     19: a resumed token wait takes the new call's polled flag; scenario 28
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f20-stop-sliced              20: stop leaving card work for a later visit; scenario 21
+        11 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f21a-start-limit             21: the start's limit one byte off; scenario 29
+        4 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f21b-stop-limit              21: the stop's limit one byte off; scenario 29
+        5 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+caught  f21c-token-limit             21: the token's limit one byte off; scenario 29
+        4 transcripts differ, 0 runs stopped by the model, 0 builds fail their own checks
+23 of 23 deliberate faults caught by a check
+exit 0

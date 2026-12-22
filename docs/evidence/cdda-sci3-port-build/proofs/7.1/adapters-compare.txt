@@ -1,0 +1,6 @@
+same build/native-compat-mdk2/retail-mdk2-cdda.kui 7d39db09daf29f40a1ba50b80670bec7f182ed36f8145f51fc8a1a0387e0dcce
+same build/native-compat-toy-cooked/retail-toy-pilot.kui 5b7625e4eae80ba882ceba76c89b4bdea03024498663844476955add1f9c9f5a
+same build/native-compat-toy-raw/retail-toy-pilot.kui 8bf83b92189fa058b7e2367876fedc28a5be87a8558d68dd67d8a7635395cce5
+same build/native-reference-mdk2/retail-mdk2-cdda.kui 2a73dbff22a0e6dfa423ffce91e314badf5899ff3ec87f4f9af591af5f414485
+same build/native-reference-toy-cooked/retail-toy-pilot.kui 93f8da9e4b8f639c448731d84ee074ac6b1f50b256e902e67e4934b6a2bc6408
+same build/native-reference-toy-raw/retail-toy-pilot.kui 01ca4874e2f8ef175b033131cd2cf917c478dbaa30446c884ae834bf4f5ee141
