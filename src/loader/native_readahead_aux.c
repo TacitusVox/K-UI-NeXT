@@ -615,6 +615,9 @@ static bool toy_sequential_pio_step(kui_retail_async_region_type *r,bool selecte
     return offered && stream->stats.toy_pio_window_blocks!=reads;
 }
 #endif
+#if KUI_TOY_CDDA_RUN
+#include "toy_cdda_run_aux.inc"
+#endif
 static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
 #if KUI_TOY_WIRE_STREAM && KUI_TOY_WIRE_SEQ
     const bool raw=suite_raw(r);
