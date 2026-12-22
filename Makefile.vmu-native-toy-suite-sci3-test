@@ -65,6 +65,14 @@ toy-cdda-run-host-tests:
 	$(BUILD)/test-toy-cdda-run
 	python3 tests/test_toy_cdda_run_order.py $(HOST_CC) src/loader/native_readahead_aux.c -std=c11 -Iinclude -Isrc/loader \
 	 $(filter -D%,$(RA_FLAGS))
+	$(HOST_CC) $(filter-out -Wpedantic,$(TOY_WIRE_HOST_FLAGS)) $(filter-out -DKUI_TOY_CDDA_RUN=1,$(TOY_WIRE_TICK_FLAG)) \
+	 $(TOY_CDDA_OUTPUT_FLAGS) -Itests tests/test_toy_cdda_run_report.c -o $(BUILD)/test-toy-cdda-run-report-without
+	$(HOST_CC) $(filter-out -Wpedantic,$(TOY_WIRE_HOST_FLAGS)) $(TOY_WIRE_TICK_FLAG) \
+	 $(TOY_CDDA_OUTPUT_FLAGS) -Itests tests/test_toy_cdda_run_report.c -o $(BUILD)/test-toy-cdda-run-report-with
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-run-report-without > $(BUILD)/toy-cdda-run-report-without.txt
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-run-report-with > $(BUILD)/toy-cdda-run-report-with.txt
+	python3 tests/test_toy_cdda_run_report.py $(BUILD)/toy-cdda-run-report-without.txt \
+	 $(BUILD)/toy-cdda-run-report-with.txt
 # 11.5 and the two linked checks the spec names, on the linked build: the
 # auxiliary's stack bound with the player and its receiver charged, the
 # cached gate's stack, the page scripts.
