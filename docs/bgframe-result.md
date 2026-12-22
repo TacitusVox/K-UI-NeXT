@@ -104,5 +104,6 @@ the wrong pile. The intro table above is what the clips show; it is not a rule w
   on both. The written clip rule missed it (above). Caveat: different opponents' intros, one launch each.
 - The freezes are 15 to 70 times the longest call, so no one call explains them; why the wide rule stalls
   the intro is not measured.
-- Proposed gate for any later reader change, from these two runs: `OVER8` stays 0, and an intro clip shows
-  no held run longer than the baseline's (117 ms here) on the same opponent.
+- Gate for any later reader change, adopted by the owner on 21 December 2026 (18:10 CST): `OVER8` stays 0,
+  and an intro clip shows no held run longer than the baseline's (117 ms here) on the same opponent. It
+  applies on every Background game a change is confirmed on.
