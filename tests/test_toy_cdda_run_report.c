@@ -9,10 +9,7 @@
 #include "test_toy_wire_report.c"
 #undef main
 
-#if KUI_TOY_CDDA_RUN
-static uint32_t run_counts[4];
-const uint32_t *kui_toy_cdda_run_counts(void) { return run_counts; }
-#endif
+/* (The run counters, run_counts, are the report test's.) */
 
 static void fill(int byte) {
 #if KUI_TOY_CDDA_RUN

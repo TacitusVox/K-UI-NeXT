@@ -21,7 +21,12 @@
 /* Write back and drop one cache line of the region (its host test watches
  * which). */
 #ifndef TOY_RUN_PURGE
+#ifdef KUI_NATIVE_READAHEAD_AUX_HOST_TEST
+/* The helper built for the host (the wire integration test): no cache. */
+#define TOY_RUN_PURGE(address) ((void)(address))
+#else
 #define TOY_RUN_PURGE(address) __asm__ __volatile__("ocbp @%0" : : "r"(address) : "memory")
+#endif
 #endif
 enum { TOY_RUN_IDLE, TOY_RUN_LIVE, TOY_RUN_ENDED };
 enum { TOY_RUN_LINE=32u };
