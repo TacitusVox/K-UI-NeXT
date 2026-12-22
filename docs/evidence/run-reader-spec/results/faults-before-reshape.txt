@@ -1,0 +1,97 @@
+CAUGHT purge-none             a run's lines are not purged before the channel starts
+       quick run: /tmp/spec/host/run_check.c:130: look_start: Assertion `mon.purged[(((a) - ((0x8c010000u) & 0x1fffffffU)) >> 5)]' failed.
+CAUGHT purge-short            the purge stops one cache line short of the reception's end
+       quick run: /tmp/spec/host/run_check.c:130: look_start: Assertion `mon.purged[(((a) - ((0x8c010000u) & 0x1fffffffU)) >> 5)]' failed.
+CAUGHT purge-unaligned        the purge begins at the token's byte, not at its line
+       quick run: ./tests/sci3_demand_model.h:111: sci3_host_purge: Assertion `!(address & 31u) && bytes && bytes <= m.extra_bytes - (address - m.extra_base)' failed.
+CAUGHT tail-dropped           the byte the receiver holds behind a reception is not stored
+       quick run: /tmp/spec/host/run_check.c:328: read_clean: Assertion `after->overruns == before.overruns && after->crc_errors == before.crc_errors && after->token_errors == before.token_errors && after->foreign == before.foreign' failed.
+CAUGHT token-unwritten        the token the channel did not see is not put where the stream has it
+       quick run: /tmp/spec/host/run_check.c:328: read_clean: Assertion `after->overruns == before.overruns && after->crc_errors == before.crc_errors && after->token_errors == before.token_errors && after->foreign == before.foreign' failed.
+CAUGHT base-wrong             a reception's end is measured from the run's first unread byte
+       quick run: /tmp/spec/host/run_check.c:328: read_clean: Assertion `after->overruns == before.overruns && after->crc_errors == before.crc_errors && after->token_errors == before.token_errors && after->foreign == before.foreign' failed.
+CAUGHT follow-anywhere        the next reception is started wherever the last one ended
+       quick run: /tmp/spec/host/run_check.c:328: read_clean: Assertion `after->overruns == before.overruns && after->crc_errors == before.crc_errors && after->token_errors == before.token_errors && after->foreign == before.foreign' failed.
+CAUGHT never-never            receptions that end elsewhere never end the planning
+       quick run: /tmp/spec/host/run_check.c:469: gaps: Assertion `gap_code() == GAP_NEVER' failed.
+CAUGHT score-kept             a reception that ends well takes nothing off the score
+       quick run: /tmp/spec/host/run_check.c:463: gaps: Assertion `planned_ends() + 1u == receptions() && !score()' failed.
+CAUGHT gap-last-seen          the card's gap is the last one seen, not the smallest
+       quick run: /tmp/spec/host/run_check.c:451: gaps: Assertion `card.cmd18 == 1u + missed && planned_ends() + missed == receptions() && gap_code() == 2u' failed.
+CAUGHT gap-assumed-two        a card's gap not seen yet is taken as two fill bytes
+       quick run: /tmp/spec/host/run_check.c:162: look_start: Assertion `blocks && blocks == planned(mon.room)' failed.
+CAUGHT ready-stays            a receive area a run's block was lifted into still counts as holding a received block
+       quick run: /tmp/spec/host/run_check.c:670: stale_block: Assertion `!(*kui_retail_async_region_storage).shared.stream.ready[0] && !(*kui_retail_async_region_storage).shared.stream.ready[1]' failed.
+CAUGHT lift-in-flight         blocks are taken from a reception that is still in flight
+       quick run: /tmp/spec/host/run_check.c:199: look_map: Assertion `!(m.rx && mon.rx_run) || p + bytes < mon.rx_first' failed.
+CAUGHT position-stays         a lifted block does not move the stream's position
+       quick run: /tmp/spec/host/run_check.c:366: clean_runs: Assertion `receptions() > 20u && lifted() > 150u && planned_ends() == receptions()' failed.
+CAUGHT clean-not-paused       a run that ended on a block's end does not leave the card paused
+       quick run: /tmp/spec/host/run_check.c:387: clean_runs: Assertion `card.cmd18 == 1u && !card.cmd12 && planned_ends() == receptions() && !score()' failed.
+CAUGHT crc-from-next          a lifted block's second CRC byte is read one byte late
+       quick run: /tmp/spec/host/run_check.c:328: read_clean: Assertion `after->overruns == before.overruns && after->crc_errors == before.crc_errors && after->token_errors == before.token_errors && after->foreign == before.foreign' failed.
+CAUGHT channel-taken          a run starts on a channel another owner is using
+       quick run: /tmp/spec/host/run_check.c:542: channel_and_port: Assertion `!run_flags() && kui_sci_stream_stats()->polled > 10u' failed.
+CAUGHT fetch-past-run         a block is fetched past a run
+       quick run: /tmp/spec/host/run_check.c:784: driver_answers: Assertion `kui_sci_stream_fetch(p, 65536u, 0) == KUI_SCI_STREAM_BUSY' failed.
+CAUGHT stop-leaves-run        a stop does not drop the run first
+       quick run: /tmp/spec/host/run_check.c:185: look_store: Assertion `mon.begin && !hw.frozen && mon.rx_run' failed.
+CAUGHT halt-counts-overrun    a reception that was stopped counts as a lost byte
+       quick run: /tmp/spec/host/run_check.c:516: card_errors: Assertion `st->crc_errors == times && !st->token_errors && !st->overruns && !(*kui_retail_async_region_storage).shared.service.error' failed.
+CAUGHT halt-keeps-flag        a dropped run is still there
+       quick run: the checks did not end (stopped after 120 s; they take under 20 s)
+CAUGHT slack-two              no room for the two bytes a block's last word may reach
+       quick run: /tmp/spec/host/run_check.c:744: driver_answers: Assertion `!kui_sci_stream_runs(0u) && !kui_sci_stream_runs(513u + 516u + 3u) && kui_sci_stream_runs(513u + 516u + 4u)' failed.
+CAUGHT room-ignored           a reception is eight blocks whatever the room
+       quick run: /tmp/spec/host/run_check.c:192: look_purge: Assertion `mon.begin && address >= mon.edge && ((address + bytes - 1u) | 31u) < mon.end' failed.
+CAUGHT room-not-spent         a reception takes nothing off the run's room
+       quick run: /tmp/spec/host/run_check.c:192: look_purge: Assertion `mon.begin && address >= mon.edge && ((address + bytes - 1u) | 31u) < mon.end' failed.
+CAUGHT one-block-run          a run's reception may be one block
+       quick run: /tmp/spec/host/run_check.c:162: look_start: Assertion `blocks && blocks == planned(mon.room)' failed.
+CAUGHT fault-swallowed        a port that failed as a reception was started is not reported
+       quick run: ./tests/sci3_demand_model.h:73: sci3_host_write: Assertion `!(m.ssr & 0x38u) && (m.ssr & 0x04u)' failed.
+CAUGHT edge-line-below        a run begins on the cache line the delivered edge lies in
+       quick run: /tmp/spec/host/run_check.c:192: look_purge: Assertion `mon.begin && address >= mon.edge && ((address + bytes - 1u) | 31u) < mon.end' failed.
+CAUGHT end-unaligned          a run may use the destination's last, partial cache line
+       quick run: /tmp/spec/host/run_check.c:192: look_purge: Assertion `mon.begin && address >= mon.edge && ((address + bytes - 1u) | 31u) < mon.end' failed.
+CAUGHT blocks-uncapped        a run is not held to the blocks the read needs
+       quick run: /tmp/spec/host/run_check.c:162: look_start: Assertion `blocks && blocks == planned(mon.room)' failed.
+CAUGHT cap-as-before          a visit that has delivered its limit ends with nothing in flight
+       quick run: /tmp/spec/host/run_check.c:225: visited: Assertion `!(*kui_retail_async_region_storage).engine.active || (*kui_retail_async_region_storage).engine.failed || kui_sci_stream_busy() || kui_sci_stream_stats()->polled != polled' failed
+CAUGHT wait-before-taking     a visit that finds a reception in flight takes nothing of what ended ones brought
+       quick run: /tmp/spec/host/run_check.c:224: visited: Assertion `irq_blocks <= IRQ_MOST && run_have() <= IRQ_MOST * per_block() + 1u' failed.
+CAUGHT cancel-keeps-run       a cancelled read's run goes on until the next visit
+       quick run: /tmp/spec/host/run_check.c:601: cancelled: Assertion `!run_flags() && !kui_sci_stream_busy() && !(*kui_retail_async_region_storage).engine.active' failed.
+CAUGHT dead-read-keeps-run    a failed read's run goes on
+       quick run: /tmp/spec/host/run_check.c:125: look_start: Assertion `mon.bare || ((*kui_retail_async_region_storage).engine.active && !(*kui_retail_async_region_storage).engine.failed)' failed.
+CAUGHT prefetch-always        a block alone is started early even where a run could start
+       quick run: /tmp/spec/host/run_check.c:366: clean_runs: Assertion `receptions() > 20u && lifted() > 150u && planned_ends() == receptions()' failed.
+CAUGHT prefetch-never         no block alone is started before the last is checked and copied
+       quick run: /tmp/spec/host/run_check.c:374: clean_runs: Assertion `total.early - early >= EARLY_LEAST' failed.
+CAUGHT prefetch-clause-loose  no block alone is started early while the card's gap is planned with, room or not
+       quick run: /tmp/spec/host/run_check.c:374: clean_runs: Assertion `total.early - early >= EARLY_LEAST' failed.
+CAUGHT edge-not-reset         a new read begins with the last read's delivered edge
+       quick run: /tmp/spec/host/run_check.c:147: look_start: Assertion `token == to && to < end && (*kui_retail_async_region_storage).engine.cursor.run > 1u' failed.
+CAUGHT edge-not-moved         delivered bytes do not move the edge
+       quick run: /tmp/spec/host/run_check.c:192: look_purge: Assertion `mon.begin && address >= mon.edge && ((address + bytes - 1u) | 31u) < mon.end' failed.
+CAUGHT room-truncated         a run's room over 65,535 bytes is cut to its low 16 bits
+       quick run: /tmp/spec/host/run_check.c:162: look_start: Assertion `blocks && blocks == planned(mon.room)' failed.
+CAUGHT overrun-follows        a reception that lost a byte counts against the card's gap
+       quick run: /tmp/spec/host/run_check.c:928: lost_in_a_row: Assertion `lost >= 6u && st->overruns == lost && !st->crc_errors && !st->token_errors && card.cmd18 == 1u + lost' failed.
+CAUGHT follow-partial-block   a reception that ended inside a block counts as ended on a block's end
+       quick run with the address sanitizer: AddressSanitizer: use-after-poison follow src/experimental/sci3/sci3.c:1369 kui_sci_stream_poll src/experimental/sci3/sci3.c:1433
+CAUGHT whole-partial-block    a block is taken before all of it is stored
+       quick run: /tmp/spec/host/run_check.c:328: read_clean: Assertion `after->overruns == before.overruns && after->crc_errors == before.crc_errors && after->token_errors == before.token_errors && after->foreign == before.foreign' failed.
+CAUGHT run-anywhere           a run starts at another block than the card is paused in front of
+       quick run: /tmp/spec/host/run_check.c:366: clean_runs: Assertion `receptions() > 20u && lifted() > 150u && planned_ends() == receptions()' failed.
+CAUGHT lift-into-kept         a run's block is lifted into the area that holds the block taken before it
+       quick run: /tmp/spec/host/run_check.c:670: stale_block: Assertion `!(*kui_retail_async_region_storage).shared.stream.ready[0] && !(*kui_retail_async_region_storage).shared.stream.ready[1]' failed.
+CAUGHT other-block-keeps-run  a take for another block than the run is at does not drop the run
+       quick run: /tmp/spec/host/run_check.c:141: look_start: Assertion `run_have() <= IRQ_MOST * per_block()' failed.
+CAUGHT plan-off-by-one        a block that fits its room exactly is not planned
+       quick run: /tmp/spec/host/run_check.c:744: driver_answers: Assertion `!kui_sci_stream_runs(0u) && !kui_sci_stream_runs(513u + 516u + 3u) && kui_sci_stream_runs(513u + 516u + 4u)' failed.
+CAUGHT irq-waits              an interrupt entry waits for the reception in flight
+       quick run: /tmp/spec/host/run_check.c:216: run_check_wait: Assertion `!(*kui_retail_async_region_storage).engine.in_irq' failed.
+CAUGHT room-512               a run's room is counted at 512 bytes for each block the read needs
+       quick run: /tmp/spec/host/run_check.c:162: look_start: Assertion `blocks && blocks == planned(mon.room)' failed.
+48 of 48 deliberate faults caught

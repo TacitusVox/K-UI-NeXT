@@ -1,0 +1,117 @@
+# The run reader sketch built in five switch settings from 814d9fb7 with sketch.patch applied (final sketch, 21 December 2026, about 10:28 UTC).
+# Make file: Makefile.native-standalone-run-test. 'free' is the room left below __retail_hook_stack_bottom 0x8c007ea0.
+
+## All new switches off (KUI_SCI3_RUN=0 KUI_SCI3_RUN_ROWS=0 KUI_COLD_INIT=0): stage 1
+make rc=0
+bss_end 0x8c007ae0  free 960  change against stage 1: +0
+73556 build/native-standalone-run-test/off/retail-native-standalone.kui
+ "worst_bytes": 208,
+  "kui_retail_resident_dispatch": {
+   "bytes": 208,
+   "path": "kui_retail_resident_dispatch(48) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(76) -> retail_display_line(52)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 204,
+   "path": "kui_retail_async_irq(16) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(40) -> command(28)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 168,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(76) -> retail_display_line(52)"
+  }
+ }
+  "no_transport_or_mmio_calls": true,
+  "console_performance_measured": false
+}
+
+## Rows only (KUI_SCI3_RUN_ROWS=1)
+make rc=0
+bss_end 0x8c007b20  free 896  change against stage 1: +64
+73604 build/native-standalone-run-test/rows/retail-native-standalone.kui
+ "worst_bytes": 212,
+  "kui_retail_resident_dispatch": {
+   "bytes": 212,
+   "path": "kui_retail_resident_dispatch(48) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(80) -> retail_display_line(52)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 204,
+   "path": "kui_retail_async_irq(16) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(40) -> command(28)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 172,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(80) -> retail_display_line(52)"
+  }
+ }
+  "no_transport_or_mmio_calls": true,
+  "console_performance_measured": false
+}
+
+## Control (KUI_COLD_INIT=1 KUI_SCI3_RUN_ROWS=1)
+make rc=0
+bss_end 0x8c007840  free 1632  change against stage 1: -672
+73716 build/native-standalone-run-test/control/retail-native-standalone.kui
+ "worst_bytes": 212,
+  "kui_retail_resident_dispatch": {
+   "bytes": 212,
+   "path": "kui_retail_resident_dispatch(48) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(80) -> retail_display_line(52)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 204,
+   "path": "kui_retail_async_irq(16) -> deliver(76) -> kui_sci_stream_fetch.constprop.0(40) -> command(28)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 172,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(80) -> retail_display_line(52)"
+  }
+ }
+  "no_transport_or_mmio_calls": true,
+  "console_performance_measured": false
+}
+
+## Run reader without rows (KUI_SCI3_RUN=1 KUI_COLD_INIT=1)
+make rc=0
+bss_end 0x8c007d00  free 416  change against stage 1: +544
+74944 build/native-standalone-run-test/run4/retail-native-standalone.kui
+ "worst_bytes": 220,
+  "kui_retail_resident_dispatch": {
+   "bytes": 208,
+   "path": "kui_retail_resident_dispatch(48) -> deliver(80) -> kui_sci_stream_poll.isra.0(12) -> chain(40) -> token.constprop.0(8) -> await(20)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 220,
+   "path": "kui_retail_async_irq(16) -> deliver(80) -> kui_sci_stream_poll.isra.0(12) -> chain(40) -> token.constprop.0(8) -> await(20)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 168,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(76) -> retail_display_line(52)"
+  }
+ }
+  "no_transport_or_mmio_calls": true,
+  "console_performance_measured": false
+}
+
+## Run reader (KUI_SCI3_RUN=1 KUI_COLD_INIT=1 KUI_SCI3_RUN_ROWS=1)
+make rc=0
+bss_end 0x8c007d40  free 352  change against stage 1: +608
+74992 build/native-standalone-run-test/s5/retail-native-standalone.kui
+ "worst_bytes": 220,
+  "kui_retail_resident_dispatch": {
+   "bytes": 212,
+   "path": "kui_retail_resident_dispatch(48) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(80) -> retail_display_line(52)"
+  },
+  "kui_retail_async_irq": {
+   "bytes": 220,
+   "path": "kui_retail_async_irq(16) -> deliver(80) -> kui_sci_stream_poll.isra.0(12) -> chain(40) -> token.constprop.0(8) -> await(20)"
+  },
+  "kui_retail_menu_return": {
+   "bytes": 172,
+   "path": "kui_retail_menu_return(8) -> native_reader_report(20) -> native_stream_report(12) -> retail_display_values(80) -> retail_display_line(52)"
+  }
+ }
+  "no_transport_or_mmio_calls": true,
+  "console_performance_measured": false
+}
+
+## The all-off build against stage 1
+identical to stage 1: retail-native-standalone.kui b899912425ea3e5a19324800bfc0d344a26f9e78250ebeb26f85c42d52ae5818
+identical to stage 1: resident-sci.bin 8bf7762b6909f923549d72ff0239b257ac91d85fd9f0201064bcb336a65f76c8
+identical to stage 1: stage.bin e06baab2a589e06f886bc93bb9d059d14e9be4330057e3fc1f634ce8483ca2cf

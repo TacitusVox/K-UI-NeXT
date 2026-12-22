@@ -1,0 +1,1117 @@
+diff --git a/Makefile.native-standalone-run-test b/Makefile.native-standalone-run-test
+new file mode 100644
+index 00000000..766f81d9
+--- /dev/null
++++ b/Makefile.native-standalone-run-test
+@@ -0,0 +1,18 @@
++KUI_SCI3 := 1
++KUI_SCI3_RUN ?= 1
++KUI_SCI3_RUN_ROWS ?= 1
++KUI_COLD_INIT ?= 0
++BUILD ?= build/native-standalone-run-test/run-$(KUI_SCI3_RUN)
++include Makefile.native-standalone-sci3-test
++RESIDENT_FLAGS += -DKUI_SCI3_RUN=$(KUI_SCI3_RUN) -DKUI_SCI3_RUN_ROWS=$(KUI_SCI3_RUN_ROWS)
++ifeq ($(KUI_COLD_INIT),1)
++NATIVE_RESIDENT_LINKER_SCRIPT := src/loader/retail_resident_async_low_cold.ld
++NATIVE_RESIDENT_OBJCOPY_FLAGS := --remove-section=.cold_init
++FLAGS += -DKUI_NATIVE_STANDALONE_COLD_INIT=1
++endif
++ifeq ($(KUI_COLD_INIT),1)
++$(BUILD)/resident-cold.bin: $(BUILD)/resident-sci.elf
++	$(OBJCOPY) -O binary --only-section=.cold_init $< $@
++$(BUILD)/stage_asm.o: $(BUILD)/resident-cold.bin
++$(BUILD)/stage_asm.o: STAGE_FLAGS += -DKUI_NATIVE_STANDALONE_COLD_BIN='"$(BUILD)/resident-cold.bin"'
++endif
+diff --git a/src/experimental/sci3/sci3.c b/src/experimental/sci3/sci3.c
+index b2a1b331..728470ec 100644
+--- a/src/experimental/sci3/sci3.c
++++ b/src/experimental/sci3/sci3.c
+@@ -58,6 +58,9 @@ __asm__(".global __kui_sci3_resident\n"
+ #ifndef KUI_SCI4
+ #define KUI_SCI4 0
+ #endif
++#ifndef KUI_SCI3_RUN
++#define KUI_SCI3_RUN 0
++#endif
+ #ifndef KUI_VMU_NATIVE_PERSISTENT_PROBE
+ #define KUI_VMU_NATIVE_PERSISTENT_PROBE 0
+ #endif
+@@ -79,6 +82,15 @@ __asm__(".global __kui_sci3_resident\n"
+ #if KUI_SCI4 && STREAM
+ #error "SCI4 is the speed step of the block capture"
+ #endif
++#if KUI_SCI3_RUN && (!STREAM || KUI_SCI3_SLICE || KUI_SCI3_REVIVE || LOAN)
++#error "SCI3 runs belong to the stream of a reader that lends no port, without sliced waits or revival"
++#endif
++#if KUI_SCI3_RUN && !defined(SCI3_HOST)
++/* The mark of the run reader (docs/run-reader-spec.md): this reader's stream
++ * takes runs of blocks into the game's destination. */
++__asm__(".global __kui_sci3_run_resident\n"
++        ".set __kui_sci3_run_resident,1\n");
++#endif
+ #if KUI_SCI4 && !defined(SCI3_HOST)
+ /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
+  * is SCI4's. The paced capture's credit wait has the bound named here; the
+@@ -118,7 +130,8 @@ enum {
+     START_IDLE_BYTES = 50000, STOP_BUSY_BYTES = 200001,
+     READY_BYTES = 781250, STREAM_BUDGET = 1000000, STREAM_MAX = 64,
+     REVIVE_LIMIT = 3,
+-    SDIR = 0x08, TOKEN_SENT = 0xfe
++    SDIR = 0x08, TOKEN_SENT = 0xfe,
++    RUN_BLOCKS = 8, RUN_SLACK = 4, RUN_TOKEN = 65536, RUN_MISS = 8, RUN_LIMIT = 24, RUN_NEVER = 0xff
+ };
+ 
+ /* SH-4 reaches a byte at base+0..15 and a long at base+0..60 in one two-byte
+@@ -146,6 +159,7 @@ extern uint32_t sci3_host_address(const void *buffer);  /* the console address t
+ extern void sci3_host_purge(const void *buffer, unsigned bytes);
+ extern uint32_t sci3_host_mask(void);
+ extern void sci3_host_unmask(uint32_t before);
++extern volatile uint8_t *sci3_host_raw(uint32_t address); /* the test's memory at a console address */
+ #define HIDDEN(type, name, address) \
+     static inline type *name(void) { return (type *)0; }
+ #define SCI_R(sci, f) ((void)(sci), (uint8_t)sci3_host_read(SCI_SCR + (uint32_t)offsetof(struct sci_registers, f), 1))
+@@ -258,6 +272,54 @@ _Static_assert(sizeof(((struct kui_sci_stream_state *)0)->lost) == 4 &&
+ /* Revivals since the last good block, in the byte the base leaves zero. */
+ #define REVIVED(s) ((s)->unrepaired)
+ #endif
++#if KUI_SCI3_RUN
++/* A run (docs/run-reader-spec.md): receptions of a few blocks each into the
++ * game's own destination, above the part already delivered, each behind the
++ * last, so that the destination holds the card's stream as it came: for each
++ * block a token, 512 data bytes and two CRC bytes, and between two blocks of
++ * one reception the card's fill. A reception starts as a block's does, with
++ * the token found by programmed bytes, and ends as a block's does, on a
++ * block's first CRC byte. A block of a reception that has ended is checked
++ * straight out of the destination into a receive area and is from then on a
++ * received block like any other.
++ *
++ * The run's words, in fields the base leaves zero (the sliced waits'
++ * precedent): the console address of its next unread byte; the bytes from
++ * there that ended receptions stored; the length of the reception in
++ * flight, which begins behind those; the destination's bytes above it. The
++ * card's gap, once a reception has shown it (1 + the fill bytes between two
++ * blocks; 0: not seen yet, and taken as one; RUN_NEVER: not to be planned
++ * with), and the score of the receptions that did not end on a block's end
++ * (RUN_MISS for each, one off for each that did) are kept in the top bytes
++ * of two of the run's counters, where the return page shows them. */
++enum { RUN = 1, CLEAN = 2 };
++typedef uint16_t alias_half __attribute__((__may_alias__));
++#define RUN_AT(s) (*(alias_word *)(void *)(s)->lost)
++#define RUN_HAVE(s) (*(alias_half *)(void *)(s)->hold)
++#define RUN_BYTES(s) (*(alias_half *)(void *)(s)->held)
++#define RUN_ROOM(s) (*(alias_half *)(void *)(s)->wire)
++#define RUN_FLAGS(s) ((s)->unrepaired)
++#define RUNS(s) ((s)->stats.repaired)    /* receptions started for runs */
++#define LIFTED(s) ((s)->stats.ahead)     /* blocks taken out of runs; top byte: the score of misses */
++#define PAUSES(s) ((s)->stats.deferred)  /* receptions that ended on a block's end; top byte: the gap */
++#define RUN_STRUCK(s) (((uint8_t *)&LIFTED(s))[3])
++#define RUN_GAP(s) (((uint8_t *)&PAUSES(s))[3])
++_Static_assert(sizeof(((struct kui_sci_stream_state *)0)->lost) == 4 &&
++    !(offsetof(struct kui_sci_stream_state, lost) & 3u) &&
++    !(offsetof(struct kui_sci_stream_state, hold) & 1u) &&
++    !(offsetof(struct kui_sci_stream_state, held) & 1u) &&
++    !(offsetof(struct kui_sci_stream_state, wire) & 1u), "the run's words");
++#ifdef SCI3_HOST
++#define RAW(address) sci3_host_raw(address)
++#define LINES(address) ((const void *)sci3_host_raw(address))
++#else
++/* The channel stores into memory, not into the cache: its bytes are read
++ * past the cache, as the reader writes the game's data past it, and only
++ * once their reception has ended. */
++#define RAW(address) ((volatile uint8_t *)(uintptr_t)(((address) & UINT32_C(0x1fffffff)) | UINT32_C(0xa0000000)))
++#define LINES(address) ((const void *)(uintptr_t)(address))
++#endif
++#endif
+ #endif
+ #if defined(SCI3_HOST) && !defined(SCI3_HOST_REGION)
+ /* The host check keeps both structures itself. */
+@@ -1030,6 +1092,37 @@ static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t
+     if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
+     return r1 ? KUI_SCI_STREAM_COMMAND : token(s, limit);
+ }
++#if KUI_SCI3_RUN
++/* Channel 1 takes the receiver's next `bytes` bytes to memory at `to`, with
++ * the receiver clocking the card: a block's 513 into a receive area, or a
++ * reception of a run into the game's destination. Every cache line of
++ * `purge` bytes from `lines`, a line's first byte, is purged first, so that
++ * no line written before can be written back over the channel's bytes. */
++static enum kui_sci_stream_result launch(struct kui_sci_stream_state *s, const void *lines, uint32_t to,
++                                         uint32_t purge, uint32_t bytes) {
++    struct dmac_registers *dmac = dmac_base();
++    struct sci_registers *sci = sci_base();
++#ifdef SCI3_HOST
++    sci3_host_purge(lines, purge);
++#else
++    for(uint32_t line = 0; line < purge; line += 32u)
++        __asm__ __volatile__("ocbp @%0" : : "r"((const uint8_t *)lines + line) : "memory");
++#endif
++    /* TxD latched high as a pin before the transmitter is turned off. */
++    SCI_W(sci, sptr, MOSI_HIGH_EIO);
++    if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return KUI_SCI_STREAM_RESET;
++    for(unsigned j = 0; j < 4u; ++j) s->saved[j] = DMA_IR(dmac, j);
++    SCI_W(sci, scr, 0);
++    DMA_W(dmac, chcr, 0);
++    DMA_W(dmac, sar, RDR_PHYSICAL);
++    DMA_W(dmac, dar, to);
++    DMA_W(dmac, tcr, bytes);
++    DMA_W(dmac, chcr, RX_CHANNEL);
++    SCI_W(sci, scr, RECEIVE); /* the receiver clocks the card from here */
++    s->state = DMA;
++    return KUI_SCI_STREAM_OK;
++}
++#endif
+ /* The block whose token was just read, into the area that does not hold the
+  * last block taken, unless the last block received still awaits taking: then
+  * into the other area, the kept block giving way. By channel 1 when it is
+@@ -1056,6 +1149,9 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
+         ++s->stats.polled;
+         return arrived(s, area, tail);
+     }
++#if KUI_SCI3_RUN
++    return launch(s, p, physical(p), KUI_SCI_STREAM_AREA_BYTES, DMA_BYTES);
++#else
+ #ifdef SCI3_HOST
+     sci3_host_purge(p, KUI_SCI_STREAM_AREA_BYTES);
+ #else
+@@ -1076,10 +1172,16 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
+     SCI_W(sci, scr, RECEIVE); /* the receiver clocks the card from here */
+     s->state = DMA;
+     return KUI_SCI_STREAM_OK;
++#endif
+ }
+ enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_limit, bool polled) {
+     struct kui_sci_stream_state *s = state_base();
+     enum kui_sci_stream_result result;
++#if KUI_SCI3_RUN
++    /* A run that still holds blocks is taken from first (or dropped, by a
++     * take for another block): nothing is fetched past it. */
++    if(RUN_FLAGS(s) & RUN) return KUI_SCI_STREAM_BUSY;
++#endif
+     if(s->state == DMA) return KUI_SCI_STREAM_BUSY;
+     ENTER(s);
+ #if KUI_SCI3_SLICE
+@@ -1127,18 +1229,32 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
+     uint32_t area = s->fill, control = 0, count = 1;
+     uint8_t *p = s->area[area];
+     uint32_t base = physical(p);
++#if KUI_SCI3_RUN
++    /* A run's reception lies behind what its ended receptions stored. The
++     * run is forgotten here and remembered again below only if the channel
++     * was its own to the end. */
++    uint32_t bytes = DMA_BYTES;
++    unsigned flags = RUN_FLAGS(s);
++    if(flags & RUN) {
++        base = (RUN_AT(s) + RUN_HAVE(s)) & UINT32_C(0x1fffffff);
++        bytes = RUN_BYTES(s);
++        RUN_FLAGS(s) = 0;
++    }
++#else
++    enum { bytes = DMA_BYTES };
++#endif
+     s->state = LOST;
+     if(DMA_R(dmac, chcr) & 2u)
+         for(unsigned n = 512u; n && !(SCI_R(sci, ssr) & ORER); --n) {}
+     SCI_W(sci, scr, 0);
+     fence(p);
+-    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= DMA_BYTES;
++    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= bytes;
+     if(ours) {
+         DMA_W(dmac, chcr, DMA_R(dmac, chcr) & ~UINT32_C(5));
+         (void)DMA_R(dmac, chcr);
+         fence(p);
+         control = DMA_R(dmac, chcr); count = DMA_R(dmac, tcr);
+-        ours = DMA_R(dmac, dar) == base + DMA_BYTES - count;
++        ours = DMA_R(dmac, dar) == base + bytes - count;
+         if(ours) {
+             DMA_W(dmac, chcr, 0);
+             for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, s->saved[j]);
+@@ -1155,6 +1271,24 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
+         ++s->stats.foreign;
+         return KUI_SCI_STREAM_BUSY;
+     }
++#if KUI_SCI3_RUN
++    if(flags & RUN) {
++        /* What the channel stored joins the run: the card's stream without
++         * a break, up to a lost byte if one stopped it. Where the whole
++         * length was stored and one byte delivered behind it, as at a
++         * block's own end, that byte is the stream's next and joins too. */
++        enum kui_sci_stream_result result = KUI_SCI_STREAM_OVERRUN;
++        bytes -= count;
++        if(!count && (control & 2u) && (status & RDRF)) {
++            *RAW(base + bytes) = (uint8_t)tail;
++            ++bytes;
++            result = KUI_SCI_STREAM_OK;
++        } else if(status & ORER) ++s->stats.overruns; /* a lost byte; a reception that was stopped lost none */
++        RUN_HAVE(s) = (alias_half)(RUN_HAVE(s) + bytes);
++        RUN_FLAGS(s) = RUN;
++        return result;
++    }
++#endif
+     /* All 513 taken, and a 514th delivered behind them: no byte was lost. */
+     if(count || !(control & 2u) || !(status & RDRF)) {
+         ++s->stats.overruns;
+@@ -1163,6 +1297,127 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
+     ++s->stats.blocks;
+     return arrived(s, area, tail);
+ }
++#if KUI_SCI3_RUN
++/* Drop the run. A reception in flight is stopped first: the card is then
++ * inside a block, and the next fetch starts it afresh. */
++static void __attribute__((noinline)) halt(struct kui_sci_stream_state *s) {
++    if(s->state == DMA) (void)finish(s);
++    RUN_FLAGS(s) = 0;
++}
++void kui_sci_stream_halt(void) {
++    struct kui_sci_stream_state *s = state_base();
++    if(RUN_FLAGS(s) & RUN) halt(s);
++}
++/* The length of the reception a run would start with `room` bytes above its
++ * last byte, or 0 where it would start none: as many blocks, up to
++ * RUN_BLOCKS and never one alone, as the room holds, with the length that
++ * ends on a block's first CRC byte, so that the card pauses again behind the
++ * block. That takes the card's gap: until a reception has shown it, the one
++ * fill byte the console's captures show. The room holds the token's byte,
++ * the reception, the byte the receiver delivers behind it, and the two
++ * bytes that the last word read of a block may lie beyond that. */
++static uint32_t plan(const struct kui_sci_stream_state *s, uint32_t room) {
++    uint32_t gap = RUN_GAP(s), bytes = 513u;
++    if(gap == RUN_NEVER) return 0;
++    gap += gap ? 514u : 516u;
++    for(unsigned n = 1; n < RUN_BLOCKS && bytes + gap + RUN_SLACK <= room; ++n) bytes += gap;
++    return bytes == 513u ? 0 : bytes; /* one block is fetched alone */
++}
++bool kui_sci_stream_runs(uint32_t room) { return plan(state_base(), room) != 0; }
++/* Start a reception behind the run's last byte, where the card is paused in
++ * front of a block: the token by programmed bytes, as a block's, then the
++ * planned length by the channel. PENDING: nothing was started and the card
++ * is as it was. */
++static enum kui_sci_stream_result chain(struct kui_sci_stream_state *s) {
++    uint32_t room = RUN_ROOM(s), bytes = plan(s, room);
++    if(!bytes || !channel_idle(dmac_base())) return KUI_SCI_STREAM_PENDING;
++    select(true);
++    enum kui_sci_stream_result result = token(s, RUN_TOKEN);
++    uint32_t to = RUN_AT(s) + RUN_HAVE(s);
++    if(result == KUI_SCI_STREAM_OK) {
++        settle(64); /* the token byte's last edge */
++        result = launch(s, LINES(to & ~UINT32_C(31)), (to + 1u) & UINT32_C(0x1fffffff),
++                        (to & 31u) + bytes + 2u, bytes);
++    }
++    if(result != KUI_SCI_STREAM_OK) {
++        s->state = LOST;
++        return result;
++    }
++    /* The token the channel did not see, where the stream has it. */
++    *RAW(to) = WIRE_TOKEN;
++    RUN_HAVE(s) = (alias_half)(RUN_HAVE(s) + 1u);
++    RUN_BYTES(s) = (alias_half)bytes;
++    RUN_ROOM(s) = (alias_half)(room - bytes - 2u);
++    RUN_FLAGS(s) = RUN;
++    s->arrived = 0;
++    ++RUNS(s);
++    return KUI_SCI_STREAM_OK;
++}
++/* A reception of the run has stored its whole length. If what the run holds
++ * unread is whole blocks to its last byte, the card is paused behind a block
++ * and the run goes on from there; whether it is, is read from the stream
++ * itself, from a place known to lie in front of a block. A reception that
++ * ended elsewhere costs a restart of the card, more than eight that end
++ * well save: each adds RUN_MISS to a score that each good one takes one
++ * off, and at RUN_LIMIT (three in a row, or more than one in nine for long)
++ * this card's gap is not planned with again. RESET: the port failed as the
++ * next reception was started; otherwise OK, started or not. */
++static enum kui_sci_stream_result follow(struct kui_sci_stream_state *s) {
++    uint32_t have = RUN_HAVE(s);
++    const volatile uint8_t *raw = RAW(RUN_AT(s));
++    do {
++        while(have && *raw == 0xffu) { ++raw; --have; }
++        if(have < 515u || *raw != WIRE_TOKEN) {
++            unsigned struck = RUN_STRUCK(s) + (unsigned)RUN_MISS;
++            RUN_STRUCK(s) = (uint8_t)struck;
++            if(struck >= RUN_LIMIT) RUN_GAP(s) = RUN_NEVER;
++            return KUI_SCI_STREAM_OK;
++        }
++        raw += 515; have -= 515u;
++    } while(have);
++    if(RUN_STRUCK(s)) --RUN_STRUCK(s);
++    ++PAUSES(s);
++    enum kui_sci_stream_result result = chain(s);
++    if(result == KUI_SCI_STREAM_PENDING) RUN_FLAGS(s) |= CLEAN;
++    /* A token that did not come is the next fetch's to try again. */
++    return result == KUI_SCI_STREAM_RESET ? result : KUI_SCI_STREAM_OK;
++}
++/* Whether the run's next block lies whole in what its ended receptions
++ * stored. Fill in front of it is passed for good; between two blocks it is
++ * the card's gap. A stopped run without a whole block, or a byte that is
++ * neither fill nor a token, ends the run. */
++static bool whole(struct kui_sci_stream_state *s) {
++    uint32_t at = RUN_AT(s), have = RUN_HAVE(s), fill = 0;
++    const volatile uint8_t *raw = RAW(at);
++    while(fill < have && raw[fill] == 0xffu) ++fill;
++    raw += fill; have -= fill;
++    RUN_AT(s) = at + fill;
++    RUN_HAVE(s) = (alias_half)have;
++    if(have && *raw != WIRE_TOKEN) ++s->stats.token_errors;
++    else if(have >= 515u) {
++        /* The card's own gap is the shortest it shows: a longer one is a
++         * wait of the card's, and is not planned with. */
++        uint32_t gap = RUN_GAP(s);
++        if(fill > RUN_NEVER - 2u) fill = RUN_NEVER - 2u;
++        if(fill && gap != RUN_NEVER && (!gap || fill + 1u < gap)) RUN_GAP(s) = (uint8_t)(fill + 1u);
++        return true;
++    } else if(s->state == DMA) return false; /* its next block is still to come */
++    halt(s);
++    return false;
++}
++/* Start a run with card block lba at the console address `to`, a cache
++ * line's first byte, where `room` bytes may be written. Only from a stream
++ * paused in front of lba; PENDING otherwise, and where no run fits: fetch
++ * the block alone. */
++enum kui_sci_stream_result kui_sci_stream_run(uint32_t lba, uint32_t to, uint32_t room) {
++    struct kui_sci_stream_state *s = state_base();
++    if(s->state != PAUSED || s->position != lba) return KUI_SCI_STREAM_PENDING;
++    RUN_AT(s) = to;
++    RUN_HAVE(s) = 0;
++    RUN_ROOM(s) = (alias_half)(room > 0xffffu ? 0xffffu : room);
++    return chain(s);
++}
++#endif
+ enum kui_sci_stream_result kui_sci_stream_poll(bool interrupt) {
+     (void)interrupt;
+     struct kui_sci_stream_state *s = state_base();
+@@ -1173,7 +1428,13 @@ enum kui_sci_stream_result kui_sci_stream_poll(bool interrupt) {
+     /* Still receiving, unless the channel stopped or the receiver overran. */
+     if(!(control & 2u) && (control & 1u) && !(SCI_R(sci_base(), ssr) & ORER) &&
+        (DMA_R(dmac, dmaor) & 7u) == 1u) return KUI_SCI_STREAM_PENDING;
++#if KUI_SCI3_RUN
++    enum kui_sci_stream_result result = finish(s);
++    if(result == KUI_SCI_STREAM_OK && (RUN_FLAGS(s) & RUN)) result = follow(s);
++    return result;
++#else
+     return finish(s);
++#endif
+ }
+ enum kui_sci_stream_result kui_sci_stream_wait(void) {
+     for(uint32_t n = 0; n < WAIT_POLLS; ++n) {
+@@ -1184,6 +1445,56 @@ enum kui_sci_stream_result kui_sci_stream_wait(void) {
+ }
+ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *result) {
+     struct kui_sci_stream_state *s = state_base();
++#if KUI_SCI3_RUN
++    /* Where the block's words are read from, and how far its first byte
++     * sits from a word's: a received block from its own area; a run's block
++     * from the game's memory, past the cache, into the area that does not
++     * hold the last block taken. */
++    const volatile alias_word *in = NULL;
++    unsigned shift = 0, i = 2;
++    if(RUN_FLAGS(s) & RUN) {
++        /* While a run exists, nothing is taken but out of it. A run at
++         * another block is of no use to this read. */
++        if(s->position != lba) halt(s);
++        else {
++            if(!whole(s)) {
++                *result = KUI_SCI_STREAM_PENDING;
++                return NULL;
++            }
++            const volatile uint8_t *raw = RAW(RUN_AT(s));
++            i = s->kept == 1u;
++            s->area[i][512] = raw[513];
++            s->rdr[i] = raw[514];
++            ++raw;
++            shift = (unsigned)((uintptr_t)raw & 3u) * 8u;
++            in = (const volatile alias_word *)((uintptr_t)raw & ~(uintptr_t)3u);
++            RUN_AT(s) += 515u;
++            uint32_t have = RUN_HAVE(s) - 515u;
++            RUN_HAVE(s) = (alias_half)have;
++            s->position = lba + 1u;
++            ++LIFTED(s);
++            if(!have && (RUN_FLAGS(s) & CLEAN)) {
++                /* The last block of a run that ended on a block's end: the
++                 * card is paused behind it, as behind a block received alone. */
++                RUN_FLAGS(s) = 0;
++                s->state = PAUSED;
++            }
++        }
++    }
++    if(i > 1u) for(i = 0; i < 2u && (!s->ready[i] || s->ready_lba[i] != lba); ++i) {}
++    if(i < 2u) {
++        uint8_t *area = s->area[i];
++        /* Whatever the area held, received or kept, gives way. */
++        s->ready[i] = 0;
++        if(!in) in = (const volatile alias_word *)area;
++        uint32_t crc = 0, low = *in;
++        for(unsigned w = 0; w < 128u; ++w) {
++            /* None beyond the word that holds the block's last byte. */
++            uint32_t high = *++in;
++            uint32_t word = reverse(shift ? (low >> shift) | (high << (32u - shift)) : low);
++            low = high;
++            ((alias_word *)area)[w] = word;
++#else
+     for(unsigned i = 0; i < 2u; ++i) {
+         if(!s->ready[i] || s->ready_lba[i] != lba) continue;
+         s->ready[i] = 0;
+@@ -1192,6 +1503,7 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
+         for(unsigned w = 0; w < 128u; ++w) {
+             uint32_t word = reverse(((alias_word *)area)[w]);
+             ((alias_word *)area)[w] = word;
++#endif
+             for(unsigned b = 0; b < 4u; ++b) {
+                 crc = crc16(crc, word & 0xffu); word >>= 8;
+             }
+@@ -1250,6 +1562,9 @@ enum kui_sci_stream_result kui_sci_stream_stop(void) {
+     FLAGS(s) &= (uint8_t)~SLICED; /* a stop finishes its card work in one visit */
+ #endif
+     ENTER(s);
++#if KUI_SCI3_RUN
++    if(RUN_FLAGS(s) & RUN) halt(s);
++#endif
+     if(s->state == DMA) result = kui_sci_stream_wait();
+     if(result == KUI_SCI_STREAM_BUSY || result == KUI_SCI_STREAM_RESET) return result;
+     kui_sci_stream_discard();
+diff --git a/src/loader/retail_async.c b/src/loader/retail_async.c
+index 8f3398af..f778b662 100644
+--- a/src/loader/retail_async.c
++++ b/src/loader/retail_async.c
+@@ -119,6 +119,12 @@ static uintptr_t stream_event(uint32_t event,uintptr_t argument) {
+  * quarter more. */
+ #define TARGET_X 20u
+ #define TARGET_Y 25u
++#ifndef KUI_SCI3_RUN
++#define KUI_SCI3_RUN 0
++#endif
++#if KUI_SCI3_RUN && (!KUI_SCI3 || !KUI_NATIVE_STANDALONE_READER || !KUI_RETAIL_NATIVE_HYBRID)
++#error "SCI3's runs are specified for the stand-alone New reader on SCI3"
++#endif
+ /* The GD caller's SR, published by the resident's hook entry. */
+ extern volatile uint32_t kui_retail_hook_sr;
+ #if KUI_TOY_SUITE_MOVIE_POLL
+@@ -756,6 +762,9 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
+     if(out) memcpy(out, bytes, count);
+     else e.failed = KUI_GD_ERROR_MEMORY;
+ #endif
++#if KUI_SCI3_RUN
++    e.edge = e.destination + offset + count;
++#endif
+ }
+ static bool topping(uint32_t function) { return function == KUI_GD_EXEC || function == KUI_GD_CHECK; }
+ static bool tops_up(uint32_t function) {
+@@ -838,7 +847,14 @@ deliver_work(uint32_t wait) {
+ #if KUI_NATIVE_COOP_PUMP && !KUI_NATIVE_PACED_CHECK && !KUI_NATIVE_IRQ_REARM
+             e.in_irq==2u?KUI_RETAIL_NATIVE_PUMP_BATCH_LIMIT:
+ #endif
+-            e.in_irq?KUI_RETAIL_NATIVE_IRQ_BATCH_LIMIT:e.target)) return;
++            e.in_irq?KUI_RETAIL_NATIVE_IRQ_BATCH_LIMIT:e.target)
++#if KUI_SCI3_RUN
++           /* A visit that has delivered its limit ends only where a
++            * reception is in flight, whose end brings the next visit, or
++            * the read is over: it goes on until it has started one. */
++           && (!e.active || e.failed || kui_sci_stream_busy())
++#endif
++          ) return;
+ #endif
+ #ifndef KUI_RETAIL_CE
+         /* PIO fallback must not drain a whole request with interrupts
+@@ -869,6 +885,11 @@ deliver_work(uint32_t wait) {
+         if(wait == UINT32_MAX && e.piece_set && e.piece_filled == e.piece_bytes) return;
+ #endif
+         enum kui_sci_stream_result r = KUI_SCI_STREAM_OK;
++#if KUI_SCI3_RUN
++        /* A read that has ended has no run: one whose reception is still in
++         * flight is stopped here, before its end could start the next. */
++        if(!e.active || e.failed) kui_sci_stream_halt();
++#endif
+         if(kui_sci_stream_busy()) {
+             r = kui_sci_stream_poll(e.in_irq != 0);
+             if(r == KUI_SCI_STREAM_PENDING) {
+@@ -877,6 +898,11 @@ deliver_work(uint32_t wait) {
+                 if(e.active && !e.failed && ra_holds(e.cursor.block)) r = KUI_SCI_STREAM_OK;
+                 else {
+ #endif
++#if KUI_SCI3_RUN
++                /* What a run has brought is taken before anything is waited
++                 * for: the wait is below, behind the taking. */
++                r = KUI_SCI_STREAM_OK;
++#else
+                 if(!e.active || e.failed || delivered >= wait) return;
+ #ifdef KUI_RETAIL_CE
+                 /* read_part waits for its requested bytes, never for a
+@@ -884,6 +910,7 @@ deliver_work(uint32_t wait) {
+                 if(e.piece_set && e.piece_filled == e.piece_bytes) return;
+ #endif
+                 r = kui_sci_stream_wait();
++#endif
+ #if KUI_RETAIL_CE_READAHEAD
+                 }
+ #endif
+@@ -899,6 +926,21 @@ deliver_work(uint32_t wait) {
+         if(!e.active || e.failed) return;
+         if(r != KUI_SCI_STREAM_OK) {failure(r); continue;}
+         uint32_t lba = e.cursor.block;
++#if KUI_SCI3_RUN
++        /* What a run could take from here: the part of the destination that
++         * is still to be delivered, in whole cache lines, the first of them
++         * at or above everything delivered, and no more of it than the
++         * blocks the read still needs from here take up whatever the card's
++         * gap is (516 bytes each, and four). None for a single block. */
++        uint32_t to = (e.edge + 31u) & ~31u, room = 0;
++        if(e.cursor.run > 1u) {
++            uint32_t end = (e.destination + R.shared.service.request_bytes) & ~31u;
++            if(to < end) {
++                room = e.cursor.run * 516u + 4u;
++                if(room > end - to) room = end - to;
++            }
++        }
++#endif
+ #ifdef KUI_RETAIL_CE
+         if(!writable()) {
+ #if KUI_RETAIL_CE_READAHEAD
+@@ -916,6 +958,13 @@ deliver_work(uint32_t wait) {
+          * copied: the card streams while the CPU works. If it cannot start,
+          * its own fetch later retries it and counts the failure. */
+         if(e.cursor.run > 1u && kui_sci_stream_ready(lba)
++#if KUI_SCI3_RUN
++           /* Not where a run can start behind this block: that starts
++            * below, once this block is delivered and the place of its
++            * bytes is known. Delivering it moves that place by 512 bytes at
++            * most and takes one block off the count. */
++           && !(room > 516u && kui_sci_stream_runs(room - 516u))
++#endif
+ #if KUI_ARMADA_CE_STREAM
+            && stream_event(KUI_ARMADA_CE_STREAM_BUS_DATA_PREFETCH,0)
+ #endif
+@@ -990,9 +1039,25 @@ deliver_work(uint32_t wait) {
+             continue;
+ #endif
+         }
++#if KUI_SCI3_RUN
++        /* A reception is in flight and has nothing for this visit yet: a
++         * run's next block, or a block of its own. It is waited for only up
++         * to the blocks this visit still owes. */
++        if(kui_sci_stream_busy()) {
++            if(delivered >= wait) return;
++            r = kui_sci_stream_wait();
++            if(r != KUI_SCI_STREAM_OK) failure(r);
++            continue;
++        }
++        /* A run, where the driver finds one to start; otherwise the block
++         * alone. */
++        r = room ? kui_sci_stream_run(lba, to, room) : KUI_SCI_STREAM_PENDING;
++        if(r == KUI_SCI_STREAM_PENDING) r = kui_sci_stream_fetch(lba, TOKEN_LIMIT, retry_polled());
++#else
+         /* BUSY: the next block, started early, still arrives; this one is
+          * fetched again after it (not a failure of its own). */
+         r = kui_sci_stream_fetch(lba, TOKEN_LIMIT, retry_polled());
++#endif
+ #if KUI_TOY_SUITE_ASYNC_DEMAND
+         if(bounded && r==KUI_SCI_STREAM_PENDING) return;
+ #endif
+@@ -1193,6 +1258,9 @@ static void start(void) {
+ #else
+         e.destination = (s->destination & 0x00ffffffu) | 0x8c000000u;
+ #endif
++#endif
++#if KUI_SCI3_RUN
++    e.edge = e.destination; /* nothing delivered yet */
+ #endif
+     if(
+ #if KUI_NATIVE_STANDALONE_FOREGROUND
+@@ -1761,6 +1829,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
+ #endif
+     } else if(!s->pending || e.token != s->token) {
+         e.active = 0; /* aborted or reset: nothing more is written */
++#if KUI_SCI3_RUN
++        kui_sci_stream_halt(); /* not by a run's channel either */
++#endif
+ #if KUI_TOY_SUITE_SLOW_RETRY
+         R.shared.stream.toy_suite_slow_pending=0u;
+ #endif
+diff --git a/src/loader/retail_async.h b/src/loader/retail_async.h
+index 4c9e40d2..52bea161 100644
+--- a/src/loader/retail_async.h
++++ b/src/loader/retail_async.h
+@@ -116,6 +116,12 @@ struct kui_retail_async {
+      * foreground profile neither samples nor displays these maxima. */
+     uint32_t native_max_lba,native_max_count;
+ #endif
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++    /* The console address behind the last byte delivered to the game: a run
++     * begins on the first cache line at or above it. The gap's last four
++     * spare bytes. */
++    uint32_t edge;
++#endif
+ #ifdef KUI_RETAIL_CE
+     /* The current piece: request output bytes [piece_begin, piece_begin +
+      * piece_bytes) go to guest address piece_destination (or, from
+diff --git a/src/loader/retail_resident.c b/src/loader/retail_resident.c
+index 891c0ee5..657d2736 100644
+--- a/src/loader/retail_resident.c
++++ b/src/loader/retail_resident.c
+@@ -1,6 +1,12 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "kui/wce_probe.h"
+ #include "kui/toy_test_build.h"
++#ifndef KUI_NATIVE_STANDALONE_COLD_INIT
++#define KUI_NATIVE_STANDALONE_COLD_INIT 0
++#endif
++#if KUI_NATIVE_STANDALONE_COLD_INIT && !(defined(KUI_NATIVE_STANDALONE_READER) && KUI_NATIVE_STANDALONE_READER)
++#error "KUI_NATIVE_STANDALONE_COLD_INIT is the stand-alone reader's"
++#endif
+ #include "kui/retail_resident.h"
+ #if KUI_SMASH_MENU_LOADER
+ #include "kui/smash_menu_loader.h"
+@@ -790,7 +796,16 @@ static void __attribute__((noinline)) native_stream_report(void) {
+     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
+     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
+     retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++    /* Receptions started for runs, blocks taken out of runs, receptions
++     * that ended where planned: the three counters the base driver leaves
++     * zero. The top bytes of the last two: receptions in a row that ended
++     * elsewhere, and the card's gap (1 + its fill bytes; FF: not planned
++     * with any more). */
++    retail_display_values("RUN REC BLK END",st+8u,3u);
++#else
+     retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);
++#endif
+ }
+ #endif
+ #if KUI_NATIVE_RAM_MAP
+@@ -879,6 +894,12 @@ static void __attribute__((noinline)) native_reader_report(const char *label
+     retail_display_values("FN CMD",&service.diag.last_function,2u);
+     retail_display_values("LBA COUNT DEST",&service.diag.last_lba,3u);
+ #endif
++#if defined(KUI_SCI3_RUN_ROWS) && KUI_SCI3_RUN_ROWS
++    /* The run reader's console stage, on the run reader and on its control:
++     * blocks the interrupt and the GD calls delivered, calls that had blocks
++     * to make sure of, SCI levels put back, interrupt entries. */
++    retail_display_values("RDR IRQ CALL WAIT LVL INT",&reader.stats.irq_blocks,5u);
++#endif
+ #if KUI_NATIVE_STREAM_REPORT
+     /* Read existing totals only on terminal return or reader stop.
+      * No sampling, reset or transport work is added during play. */
+@@ -1372,6 +1393,13 @@ armada_return_pages:
+ /* Cold adoption completes before the first SCI receive. Its instructions
+  * may occupy receive-only storage until that one-way lifetime transition. */
+ __attribute__((section(".native_dma_cold_init"),noinline))
++#elif KUI_NATIVE_STANDALONE_COLD_INIT
++/* Runs once, from _start, on the stage's stack and from the stage's memory
++ * (retail_resident_async_low_cold.ld): the stage copies it there before it
++ * calls _start, and nothing calls it again. Not in low memory. */
++__asm__(".global __kui_native_standalone_cold_init\n"
++        ".set __kui_native_standalone_cold_init,1\n");
++__attribute__((section(".cold_init"),noinline))
+ #endif
+ int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
+     const struct kui_retail_storage *prepared_card, uint32_t original_gd_vector,
+diff --git a/src/loader/retail_resident_async_low_cold.ld b/src/loader/retail_resident_async_low_cold.ld
+new file mode 100644
+index 00000000..8bf1964a
+--- /dev/null
++++ b/src/loader/retail_resident_async_low_cold.ld
+@@ -0,0 +1,46 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* As retail_resident_async_low.ld, with the reader's launch-only code linked
++ * for the stage's memory. kui_retail_resident_init runs once, from _start,
++ * on the stage's stack, before the stage enters the owner's bootstrap; the
++ * stage copies that code to this address before it calls _start, and the
++ * memory is the game's afterwards. Nothing in low memory changes place. */
++OUTPUT_FORMAT("elf32-shl")
++OUTPUT_ARCH(sh)
++ENTRY(_start)
++PHDRS { resident PT_LOAD FLAGS(7); cold PT_LOAD FLAGS(5); }
++SECTIONS
++{
++    . = 0x8c004000;
++    .entry : { KEEP(*(.entry)) } :resident
++    .text : { *(.text .text.*) } :resident
++    /* The stage copies this blob in words; keep tail alignment in an
++     * initialized section so objcopy and the embedded span agree exactly. */
++    .rodata : { *(.rodata .rodata.*) . = ALIGN(4); } :resident
++    .data : { *(.data .data.*) } :resident
++    . = ALIGN(4);
++    __retail_resident_binary_end = .;
++    .bss (NOLOAD) : {
++        __retail_resident_bss_begin = .;
++        *(.bss .bss.* COMMON)
++        . = ALIGN(4);
++        __retail_resident_bss_end = .;
++    } :resident
++    __retail_hook_stack_bottom = DEFINED(__kui_native_standalone_map_slots) ? 0x8c007ea0 : 0x8c007ba0;
++    __retail_hook_stack = __retail_hook_stack_bottom + 352;
++    /* The 2 KiB under the stage's memory end (KUI_RETAIL_STAGE_MEMORY_END). */
++    __retail_resident_cold_begin = 0x8cfdf800;
++    .cold_init __retail_resident_cold_begin : {
++        KEEP(*(.cold_init))
++        . = ALIGN(4);
++    } :cold
++    __retail_resident_cold_end = .;
++    ASSERT(__retail_hook_stack <= 0x8c008000, "private stack overlaps IP.BIN")
++    ASSERT(_start == 0x8c004000, "resident entry moved")
++    ASSERT(__retail_resident_bss_end <= __retail_hook_stack_bottom,
++           "retail resident overlaps its guarded service stack")
++    ASSERT(__retail_resident_cold_end <= 0x8cfe0000, "launch-only code passes the stage's memory end")
++    ASSERT(_kui_retail_resident_init >= __retail_resident_cold_begin &&
++           _kui_retail_resident_init < __retail_resident_cold_end,
++           "the launch-only function is not in the stage's memory")
++    /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
++}
+diff --git a/src/loader/retail_stage.S b/src/loader/retail_stage.S
+index eeeb5aff..c716efd3 100644
+--- a/src/loader/retail_stage.S
++++ b/src/loader/retail_stage.S
+@@ -930,6 +930,14 @@ __retail_resident_ide_blob_start:
+ __retail_resident_scia_blob_start:
+ #if KUI_NATIVE_STANDALONE_READER
+     .incbin KUI_NATIVE_STANDALONE_RESIDENT_BIN
++#if KUI_NATIVE_STANDALONE_COLD_INIT
++    /* The reader's launch-only code follows its blob; the aliases below end
++     * before it, so the blob the stage installs and verifies is unchanged. */
++    .align 2
++    .global __retail_resident_cold_blob_start,__retail_resident_cold_blob_end
++    .global __kui_native_standalone_cold_stage
++    .set __kui_native_standalone_cold_stage,1
++#endif
+ #elif KUI_RETAIL_ZSO
+ #ifndef KUI_RETAIL_ZSO_RESIDENT_BIN
+ #define KUI_RETAIL_ZSO_RESIDENT_BIN "build/retail-zso/resident-sci.bin"
+@@ -943,6 +951,12 @@ __retail_resident_scif_blob_end:
+ __retail_resident_sci_blob_end:
+ __retail_resident_ide_blob_end:
+ __retail_resident_scia_blob_end:
++#if KUI_NATIVE_STANDALONE_READER && KUI_NATIVE_STANDALONE_COLD_INIT
++__retail_resident_cold_blob_start:
++    .incbin KUI_NATIVE_STANDALONE_COLD_BIN
++    .align 2
++__retail_resident_cold_blob_end:
++#endif
+ #else
+     .section .resident_blob,"a"
+     .align 2
+diff --git a/src/loader/retail_stage.c b/src/loader/retail_stage.c
+index e135243d..35f74178 100644
+--- a/src/loader/retail_stage.c
++++ b/src/loader/retail_stage.c
+@@ -1502,6 +1502,22 @@ static void install_resident(void) {
+            resident_blob,bytes);
+ #ifdef KUI_RETAIL_CE
+     memcpy((void *)(uintptr_t)KUI_RETAIL_CE_KERNEL,ce_kernel,sizeof(ce_kernel));
++#endif
++#if KUI_NATIVE_STANDALONE_READER && KUI_NATIVE_STANDALONE_COLD_INIT
++    /* The reader's launch-only code (retail_resident_async_low_cold.ld) is
++     * linked for the stage's own memory, under its memory end. It runs once,
++     * in the call below, and nothing refers to it afterwards. */
++    {
++        extern const uint8_t cold_begin[] __asm__("__retail_resident_cold_blob_start");
++        extern const uint8_t cold_end[] __asm__("__retail_resident_cold_blob_end");
++        extern const uint8_t stage_end[] __asm__("__retail_stage_bss_end");
++        const size_t cold=(size_t)(cold_end-cold_begin);
++        if(!cold || cold!=KUI_STANDALONE_COLD_END-KUI_STANDALONE_COLD ||
++           KUI_STANDALONE_COLD<(uint32_t)(uintptr_t)stage_end ||
++           KUI_STANDALONE_COLD_END>KUI_RETAIL_STAGE_MEMORY_END)
++            stopped("READER LAUNCH CODE BOUNDS FAILED",(uint32_t)cold);
++        memcpy((void *)(uintptr_t)KUI_STANDALONE_COLD,cold_begin,cold);
++    }
+ #endif
+     kui_retail_stage_sync();
+ #if KUI_VMU_NATIVE_BACKGROUND
+diff --git a/src/loader/retail_stage.ld b/src/loader/retail_stage.ld
+index f037d070..b49b2cef 100644
+--- a/src/loader/retail_stage.ld
++++ b/src/loader/retail_stage.ld
+@@ -28,6 +28,9 @@ SECTIONS {
+  } :image
+  ASSERT(__retail_stage_live_end<=(DEFINED(__retail_stage_live_limit) ? __retail_stage_live_limit : 0xffffffff),"retail stage live part passes its live limit")
+  ASSERT(.<=0x8cfe0000,"retail stage overlaps high stack")
++ /* retail_resident_async_low_cold.ld: the reader's launch-only code runs
++  * from the 2 KiB under the stage's memory end. */
++ ASSERT(!DEFINED(__kui_native_standalone_cold_stage) || .<=0x8cfdf800,"retail stage overlaps the reader's launch-only code")
+  /* A CE GIN continuation owns its original staged SAMPLE until the stage
+   * authenticates and restores it. Other cold profiles need no such bound. */
+  ASSERT(!DEFINED(__kui_smash_ce_gin_adoption) || .<=0x8cf90000,"CE adoption stage overlaps original SAMPLE")
+diff --git a/src/loader/sci_stream.h b/src/loader/sci_stream.h
+index 463b33ba..602e8f4c 100644
+--- a/src/loader/sci_stream.h
++++ b/src/loader/sci_stream.h
+@@ -311,6 +311,24 @@ enum kui_sci_stream_result kui_sci_stream_wait(void);
+ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *result);
+ /* Forget ready and kept blocks. */
+ void kui_sci_stream_discard(void);
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++/* SCI3's runs (src/experimental/sci3/sci3.c, docs/run-reader-spec.md). Start
++ * one with card block lba at the console address `to`, a cache line's first
++ * byte, where `room` bytes of the read's own destination, in whole cache
++ * lines, are still to be delivered. OK: the channel runs; kui_sci_stream_take
++ * lifts the run's blocks out as they arrive, and the run goes on by itself
++ * while the card pauses where planned and the room lasts. PENDING: no run
++ * here; fetch the block alone. RESET as kui_sci_stream_fetch. */
++enum kui_sci_stream_result kui_sci_stream_run(uint32_t lba, uint32_t to, uint32_t room);
++/* Whether a run given `room` bytes would start a reception: where it would
++ * not (too little room, or a card whose gap is not planned with), blocks
++ * are fetched alone, each started before the last is checked, as without
++ * runs. */
++bool kui_sci_stream_runs(uint32_t room);
++/* Drop a run, stopping the channel if it still takes the run's bytes:
++ * nothing more is written to the place the run was given. */
++void kui_sci_stream_halt(void);
++#endif
+ /* Wait for any in-flight block, then CMD12: the card is idle. */
+ enum kui_sci_stream_result kui_sci_stream_stop(void);
+ const struct kui_sci_stream_stats *kui_sci_stream_stats(void);
+diff --git a/tests/run_sci3.sh b/tests/run_sci3.sh
+index 53272d06..35536fc0 100755
+--- a/tests/run_sci3.sh
++++ b/tests/run_sci3.sh
+@@ -84,6 +84,9 @@ build stream-new-slice "$NEW_STREAM -DKUI_SCI3_SLICE=1" "$SCI3" "$HERE/test_sci3
+ build stream-new-loan-slice "$NEW_STREAM $NEW_LOAN -DKUI_SCI3_SLICE=1" "$SCI3" "$HERE/test_sci3_stream.c"
+ build stream-new-revive "$NEW_STREAM -DKUI_SCI3_REVIVE=1" "$SCI3" "$HERE/test_sci3_stream.c"
+ build stream-new-slice-revive "$NEW_STREAM -DKUI_SCI3_SLICE=1 -DKUI_SCI3_REVIVE=1" "$SCI3" "$HERE/test_sci3_stream.c"
++# SCI3 with its runs compiled in (docs/run-reader-spec.md) and none started:
++# every block is fetched alone, and the transcripts are the stream's.
++build stream-new-run "$NEW_STREAM -DKUI_SCI3_RUN=1" "$SCI3" "$HERE/test_sci3_stream.c"
+ same stream-old stream-new
+ same stream-old-loan stream-new-loan
+ same stream-old stream-new-slice
+@@ -91,7 +94,9 @@ same stream-old-loan stream-new-loan-slice
+ # Revival counts its tries in the byte the delivered engine calls unrepaired.
+ same stream-old stream-new-revive unrepaired
+ same stream-old stream-new-slice-revive unrepaired
+-for v in stream-new stream-new-loan stream-new-slice stream-new-loan-slice stream-new-revive stream-new-slice-revive; do own $v; done
++same stream-old stream-new-run
++for v in stream-new stream-new-loan stream-new-slice stream-new-loan-slice stream-new-revive stream-new-slice-revive \
++    stream-new-run; do own $v; done
+ 
+ echo "-- block profile (Standard readers) --"
+ # The flags the Standard readers compile the delivered files with: Virtual
+diff --git a/tests/sci3_demand_model.h b/tests/sci3_demand_model.h
+index 707b6b77..d19f587f 100644
+--- a/tests/sci3_demand_model.h
++++ b/tests/sci3_demand_model.h
+@@ -90,7 +90,34 @@ void sci3_host_settle(unsigned count) { kui_sci_stream_test_settle(count); }
+ void sci3_host_fence(void) { kui_sci_stream_test_fence(); }
+ uint32_t sci3_host_physical(const void *buffer) { return kui_sci_stream_test_physical(buffer); }
+ uint32_t sci3_host_address(const void *buffer) { (void)buffer; assert(!"the stream has no block capture"); return 0; }
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++/* Runs (docs/run-reader-spec.md): the channel stores into the game's memory,
++ * which the fixture names as the model's one more destination, and the
++ * driver reads it there past the cache. A run's lines are purged from a
++ * line's first byte; the model counts the bytes purged and the test keeps
++ * the lines. */
++static unsigned run_purges;
++static void (*run_purge_look)(uint32_t address, unsigned bytes);
++volatile uint8_t *sci3_host_raw(uint32_t address);
++volatile uint8_t *sci3_host_raw(uint32_t address) {
++    const uint32_t physical = address & 0x1fffffffu;
++    assert(m.extra && physical >= m.extra_base && physical - m.extra_base < m.extra_bytes);
++    return m.extra + (physical - m.extra_base);
++}
++void sci3_host_purge(const void *buffer, unsigned bytes) {
++    const uint8_t *p = buffer;
++    if(m.extra && p >= m.extra && p < m.extra + m.extra_bytes) {
++        const uint32_t address = m.extra_base + (uint32_t)(p - m.extra);
++        assert(!(address & 31u) && bytes && bytes <= m.extra_bytes - (address - m.extra_base));
++        ++run_purges;
++        if(run_purge_look) run_purge_look(address, bytes);
++        return;
++    }
++    kui_sci_stream_test_purge(buffer, bytes);
++}
++#else
+ void sci3_host_purge(const void *buffer, unsigned bytes) { kui_sci_stream_test_purge(buffer, bytes); }
++#endif
+ uint32_t sci3_host_mask(void) { assert(!"the stream never masks"); return 0; }
+ void sci3_host_unmask(uint32_t before) { (void)before; assert(!"the stream never masks"); }
+ #endif
+diff --git a/tests/sci3_faults.py b/tests/sci3_faults.py
+index 8c70b394..9347f617 100644
+--- a/tests/sci3_faults.py
++++ b/tests/sci3_faults.py
+@@ -76,16 +76,23 @@ FAULTS = [
+      "    if((scr & 0xf4u) || (SCI_R(sci, ssr) & (RDRF | ERRORS))) return KUI_LOADER_SD_UNSUPPORTED;",
+      "    if(0 && ((scr & 0xf4u) || (SCI_R(sci, ssr) & (RDRF | ERRORS)))) return KUI_LOADER_SD_UNSUPPORTED;"),
+     ("foreign-channel-taken", "a channel someone else reprogrammed is stopped and overwritten",
+-     "    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= DMA_BYTES;",
++     "    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= bytes;",
+      "    bool ours = true;"),
+     ("byte-address", "a standard-capacity card is addressed in blocks",
+      "    unsigned r1 = command(CMD18, s->card->high_capacity ? lba : lba << 9);",
+      "    unsigned r1 = command(CMD18, lba);"),
+     ("budget-not-charged", "the block reader's bytes are not charged to the run's budget",
+      "    --run->budget;\n    return raw(out);", "    (void)run;\n    return raw(out);"),
++    # The start of a reception is written twice: receive()'s own, and launch()
++    # where the driver is built with its runs (docs/run-reader-spec.md).
+     ("pin-not-latched", "a reception starts without TxD latched high as a pin",
++     "    struct sci_registers *sci = sci_base();\n    /* TxD latched high as a pin before the transmitter is turned off. */\n"
+      "    SCI_W(sci, sptr, MOSI_HIGH_EIO);\n    if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return KUI_SCI_STREAM_RESET;\n",
+-     ""),
++     "    struct sci_registers *sci = sci_base();\n"),
++    ("pin-not-latched-run", "with runs built in, a reception starts without TxD latched high as a pin",
++     "#endif\n    /* TxD latched high as a pin before the transmitter is turned off. */\n"
++     "    SCI_W(sci, sptr, MOSI_HIGH_EIO);\n    if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return KUI_SCI_STREAM_RESET;\n",
++     "#endif\n"),
+     ("loan-work-not-counted", "the lent byte transfer does not advance the worker's clock",
+      "    port.work += 8u; /* the worker's waits are counted in this byte work */\n", ""),
+     ("tail-byte-dropped", "the check value's second byte is not taken from the receiver",
+diff --git a/tests/sci3_model.h b/tests/sci3_model.h
+index b7daf57b..716538b4 100644
+--- a/tests/sci3_model.h
++++ b/tests/sci3_model.h
+@@ -586,6 +586,15 @@ void sci3_host_settle(unsigned count) { (void)count; ++m.settles; m.order_wait =
+ void sci3_host_fence(void) { model_fence(); }
+ uint32_t sci3_host_physical(const void *buffer) { return model_physical(buffer); }
+ uint32_t sci3_host_address(const void *buffer) { return model_address(buffer); }
++/* SCI3 built with its runs (docs/run-reader-spec.md): this model starts none,
++ * so the driver never asks for a run's memory. tests/test_run_reader.c has
++ * the model that gives it. */
++volatile uint8_t *sci3_host_raw(uint32_t address);
++volatile uint8_t *sci3_host_raw(uint32_t address) {
++    (void)address;
++    assert(!"a run was started on the model without runs");
++    return NULL;
++}
+ void sci3_host_purge(const void *buffer, unsigned bytes) {
+     (void)buffer;
+     assert(bytes == KUI_SCI_STREAM_AREA_BYTES || bytes == 512u);
+diff --git a/tests/sci_stream_model.h b/tests/sci_stream_model.h
+index 4134608a..46f161e3 100644
+--- a/tests/sci_stream_model.h
++++ b/tests/sci_stream_model.h
+@@ -181,6 +181,8 @@ static struct {
+      * byte. rx_brr: the rate the reception in flight started at. */
+     bool overrun_fast_only;
+     uint8_t rx_brr;
++    uint32_t rx_bytes; /* the count the reception in flight started with */
++    bool run_counts;   /* overrun positions count from that, not from 513 */
+     uint8_t *areas[2];
+     unsigned purges, module_resets, dma_starts, irq_starts, settles, fences;
+     uint32_t armed_chcr;
+@@ -190,6 +192,7 @@ static struct {
+      * programmed bus byte. All unused unless a test sets them. */
+     uint8_t *extra;
+     uint32_t extra_base, extra_bytes;
++    void (*extra_store)(uint32_t address); /* a test's look at every byte stored there */
+     bool (*stall_hook)(void);
+     void (*bus_check)(void);
+     /* SCSCMR1.SDIR: 0, the receiver ignores it; 1, it delivers bytes MSB
+@@ -201,8 +204,10 @@ static uint8_t *memory(uint32_t address) {
+         uint32_t base = AREA_BASE + i * 0x1000u;
+         if(address >= base && address < base + KUI_SCI_STREAM_AREA_BYTES) return m.areas[i] + (address - base);
+     }
+-    if(m.extra && address >= m.extra_base && address - m.extra_base < m.extra_bytes)
++    if(m.extra && address >= m.extra_base && address - m.extra_base < m.extra_bytes) {
++        if(m.extra_store) m.extra_store(address);
+         return m.extra + (address - m.extra_base);
++    }
+     assert(!"DMA outside the receive areas");
+     return NULL;
+ }
+@@ -215,7 +220,10 @@ static void receive(void) {
+         uint8_t wire = (m.scmr & 8u) && m.sdir_answer == 1u ? sent : rev8(sent);
+         ++m.received;
+         unsigned at = m.overrun_every ? m.overrun_every : m.overrun_after;
+-        bool stalled = at && 513u - m.tcr == at && !(m.overrun_fast_only && m.rx_brr);
++        /* Counted from the reception's first byte: a block's 513, or, where
++         * a test of runs says so, the count a run's reception started with. */
++        bool stalled = at && (m.run_counts ? m.rx_bytes : 513u) - m.tcr == at &&
++            !(m.overrun_fast_only && m.rx_brr);
+         if(m.stall_hook && m.stall_hook()) stalled = true;
+         bool dma = (m.chcr & 1u) && m.tcr && m.sar == (RDR & 0x1fffffffu) && (m.dmaor & 7u) == 1u &&
+             !stalled;
+@@ -292,6 +300,7 @@ void kui_sci_stream_test_write(uint32_t address, uint32_t value, unsigned width)
+             }
+             assert(m.brr == 0 || m.brr == 1); /* 12.5 or 6.25 MHz */
+             m.rx_brr = m.brr;
++            m.rx_bytes = m.tcr;
+             m.rx = true; m.rx_delay = m.delay; ++m.dma_starts;
+             if(m.on_dma_start) m.on_dma_start();
+             m.armed_chcr = m.chcr;
+diff --git a/tests/test_retail_async.c b/tests/test_retail_async.c
+index 5f5b0b39..03d88ac3 100644
+--- a/tests/test_retail_async.c
++++ b/tests/test_retail_async.c
+@@ -131,11 +131,19 @@ static void fixture(unsigned take_max, bool scattered) {
+ }
+ 
+ /* ---- Guest memory and GD calls, as the resident makes them ---- */
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++static bool (*map_look)(uint32_t address, uint32_t bytes);
++#endif
+ static uint8_t *map(void *unused, uint32_t address, uint32_t bytes, int writing) {
+     (void)unused;
+     CHECK(address >= BEGIN && address < END && bytes <= END - address);
+     if(writing == KUI_RETAIL_MAP_VALIDATE) return ram + sizeof(ram);
+     if(writing == 1 && address >= OUTPUT) {CHECK(!hw.frozen); ++hw.writes;}
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++    /* A test of runs looks at every write of delivered bytes, and may
++     * refuse one as the resident's map refuses a bad address. */
++    if(writing == 1 && address >= OUTPUT && map_look && !map_look(address, bytes)) return NULL;
++#endif
+     return ram + (address - BEGIN);
+ }
+ static int check(void *unused, uint32_t lba, uint32_t count, uint32_t bytes) {
+@@ -220,6 +228,11 @@ static void setup(uint32_t game_vbr, unsigned how, unsigned take_max, bool scatt
+     m.delay = RECEIVE_POLLS; m.late_take = true;
+     memset(&R, 0, sizeof(R)); /* _start clears resident BSS */
+     m.areas[0] = R.area0; m.areas[1] = R.area1;
++#if defined(KUI_SCI3_RUN) && KUI_SCI3_RUN
++    /* A run's channel stores into the game's memory. */
++    m.extra = ram; m.extra_base = BEGIN & 0x1fffffffu; m.extra_bytes = sizeof(ram);
++    m.run_counts = true;
++#endif
+     struct kui_loader_sd *sd = &R.shared.card.device.sd;
+     R.shared.card.transport = KUI_STORAGE_SCI;
+     sd->bus.select = bus_select; sd->bus.transfer = bus_transfer;
+diff --git a/tests/test_retail_async_standalone.c b/tests/test_retail_async_standalone.c
+index c3f50227..1aedd187 100644
+--- a/tests/test_retail_async_standalone.c
++++ b/tests/test_retail_async_standalone.c
+@@ -350,7 +350,13 @@ static void early_family_late_bind(void) {
+ }
+ 
+ #endif
++#ifdef KUI_STANDALONE_DEMAND_MAIN
++/* A test file that includes this one has its own main. */
++int KUI_STANDALONE_DEMAND_MAIN(void);
++int KUI_STANDALONE_DEMAND_MAIN(void) {
++#else
+ int main(void) {
++#endif
+ #if KUI_NATIVE_STANDALONE_STRUCTURAL && !defined(KUI_STANDALONE_DEMAND_ASAN)
+     {
+         void *early=mmap((void *)(uintptr_t)UINT32_C(0x8c000000),UINT32_C(0x200000),
+diff --git a/tools/check_native_stream_report.py b/tools/check_native_stream_report.py
+index b06a7dbe..8e306979 100644
+--- a/tools/check_native_stream_report.py
++++ b/tools/check_native_stream_report.py
+@@ -89,7 +89,9 @@ class ReportCPU(ScalarOps,SDKCPU):
+         self.write(self.symbols['_kui_retail_async_region_storage'][0],REGION)
+         for at in range(0,layout['region_bytes'],4):self.write(REGION+at,(at*391+seed)&0xffffffff)
+         for name,value in zip(FIELDS,values):self.write(REGION+layout[name],value)
+-        self.expected=[(label,tuple(values[start:start+count])) for label,start,count in ROWS]
++        # A run reader (docs/run-reader-spec.md) names its three counters.
++        rows=ROWS[:2]+(('RUN REC BLK END',8,3),) if '__kui_sci3_run_resident' in self.symbols else ROWS
++        self.expected=[(label,tuple(values[start:start+count])) for label,start,count in rows]
+         self.region_before=self.bytes_at(REGION,layout['region_bytes'])
+         self.writes=[];self.before=self.snapshot()
+ 
+diff --git a/tools/native_standalone_symbols.py b/tools/native_standalone_symbols.py
+index ef2d3134..a09191c9 100644
+--- a/tools/native_standalone_symbols.py
++++ b/tools/native_standalone_symbols.py
+@@ -36,6 +36,18 @@ if map128:
+     assert symbols['__retail_hook_stack_bottom'][0]==0x8c007ea0
+     assert symbols['__retail_hook_stack'][0]==0x8c008000
+ assert symbols['__retail_resident_bss_end'][0]<=(0x8c007ea0 if vram or map128 else 0x8c007e20 if pio and transfer else 0x8c007dc0 if pio else 0x8c007ba0)
++cold=symbols.get('__kui_native_standalone_cold_init')==(1,0,0,0xfff1)
++if cold:
++    # Launch-only code linked for the stage's memory (retail_resident_async_low_cold.ld).
++    assert map128 and not any((legacy,mmu,dma,pio,vram))
++    roles=dict(roles,COLD='__retail_resident_cold_begin',COLD_END='__retail_resident_cold_end')
++    begin,end=symbols['__retail_resident_cold_begin'][0],symbols['__retail_resident_cold_end'][0]
++    assert begin==0x8cfdf800 and begin<end<=0x8cfe0000 and not end&3
++    assert begin<=symbols['_kui_retail_resident_init'][0]<end
++    # Nothing else of the reader may lie outside its low reservation.
++    for name,(value,size,kind,section) in symbols.items():
++        if kind in (1,2) and section<0xff00:
++            assert 0x8c004000<=value<=0x8c008000 or begin<=value<=end,name
+ lines=['/* Generated from the linked standalone resident. */']
+ for name,symbol in roles.items():
+     lines.append('#define KUI_STANDALONE_'+name+' UINT32_C(0x%08x)'%symbols[symbol][0])

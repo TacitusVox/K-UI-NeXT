@@ -1,0 +1,92 @@
+{
+  "schema": "kui.sci3.run-reader-host-model.v1",
+  "result": "PASS",
+  "binder": "structural SDK family",
+  "driver": "src/experimental/sci3/sci3.c",
+  "transport": "Explicit byte/card/SCI/DMA register model (tests/sci_stream_model.h with SCI3 registers, tests/sci3_demand_model.h); no SD hardware",
+  "modes": {
+    "ubsan": {
+      "result": {
+        "checks": 2699319544,
+        "cases": 44,
+        "reads": 7575,
+        "run_receptions": 225782,
+        "receptions_by_blocks": [
+          0,
+          1495,
+          9168,
+          751,
+          707,
+          805,
+          1162,
+          211694
+        ],
+        "bytes_stored": 887137371,
+        "lines_purged": 28303509,
+        "delivered_writes": 1744450,
+        "visits": 177326,
+        "most_blocks_in_one_interrupt": 13,
+        "most_bytes_unread": 9095,
+        "lost_byte_positions": 6495,
+        "blocks_alone_started_early": 1447,
+        "runs": 47166,
+        "receptions_the_last_line_would_have_lengthened": 19,
+        "waits_in_calls": 116461,
+        "hardware_executed": false
+      },
+      "executable": "/tmp/spec/host/out-check/test-run-check-ubsan",
+      "sha256": "67505c7b995ab795c2fa1c1766a61a4f2967cfe2eb9ac68d205532b39d4cb534"
+    },
+    "asan-ubsan": {
+      "result": {
+        "checks": 2699319543,
+        "cases": 44,
+        "reads": 7575,
+        "run_receptions": 225782,
+        "receptions_by_blocks": [
+          0,
+          1495,
+          9168,
+          751,
+          707,
+          805,
+          1162,
+          211694
+        ],
+        "bytes_stored": 887137371,
+        "lines_purged": 28303509,
+        "delivered_writes": 1744450,
+        "visits": 177326,
+        "most_blocks_in_one_interrupt": 13,
+        "most_bytes_unread": 9095,
+        "lost_byte_positions": 6495,
+        "blocks_alone_started_early": 1447,
+        "runs": 47166,
+        "receptions_the_last_line_would_have_lengthened": 19,
+        "waits_in_calls": 116461,
+        "hardware_executed": false
+      },
+      "executable": "/tmp/spec/host/out-check/test-run-check-asan-ubsan",
+      "sha256": "8a4ca3f0f8de02c65f445385b619fb282449691f94a535de32e6b326f9da7b1a"
+    }
+  },
+  "source_sha256": {
+    "src/loader/retail_async.c": "46e4af33d78e6158d8b848a8fcccfc678b68a8335dc00d0d43aea88dbc79e2d6",
+    "src/experimental/sci3/sci3.c": "b67e26cbd5585a01cb647cb8c28a0d19873184b2d0262de4b240560e1d43584e",
+    "src/core/retail_cursor.c": "701ac44935b96320a0869b4f056f371a6b048d6a0ecacb10e40d0bee49be9a90",
+    "src/core/retail_image.c": "ed7ae8e9d1c579bb695741a2c78895406d2abdd9ecbed564e8f2fe382cd2c978",
+    "src/core/retail_gd.c": "8825a5a209af81ed5bd067241dd50d26406598ebbe9a7094e345274fc67d8577",
+    "tests/test_retail_async.c": "8a0dacf93784ee99784c057f1764677e3de21935d84da9f87d6c31035384f33c",
+    "tests/sci_stream_model.h": "34a51ce9f9bf42fc94795a8cc54c99dcefa9a986a59fa1e19f051407f8c52f51",
+    "tests/sci3_demand_model.h": "10dc437ea7f9b1c1f0910f1a7a6c3098c1e5d7c89d1da89706f9098898363597",
+    "src/loader/native_standalone_reader.inc": "efa517d9b31d004b49e1a09d776159a455e6f63380883dc0978621bb0cfaa5ad",
+    "src/loader/retail_async.h": "2b315380aba670895394f5dbb2e742f7b1e173788784c1b9852d2a6a9bc7cdc7",
+    "include/kui/native_standalone_reader.h": "9a016637ee256a4fa430d9699c1b04a3f6d4d76252a385e3b6e7121574dd975c",
+    "include/kui/native_sdk_sci_runtime.h": "dccd8d2d2c53362b8d7d1a3e51b75e1ca63bb5be833fe4d81742f07fc61ef8d5",
+    "src/loader/sci_stream.h": "47e38becc19d84741be1ab45939f9cd425523f8fbd5aed4bf744dc5c93c6c3d6",
+    "src/loader/sci_sd_bus.h": "0f2ec1560b2caa6ee06ef14c94d837efac008acdb663b198ddcc587fff8a11db",
+    "tests/run_sci3_demand.py": "820a381c1aa8453a05a49bba3634f10d784c12469a3d4e5c27a7e4b36b47549d"
+  },
+  "console_compatibility_proved": false,
+  "hardware_executed": false
+}

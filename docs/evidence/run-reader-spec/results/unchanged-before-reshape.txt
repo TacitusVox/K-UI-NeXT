@@ -1,0 +1,30 @@
+# The tree at 814d9fb7 with the sketch applied, against the same commit without it
+
+## python3 tools/stage_distribution.py --print-reader-inputs
+without the sketch: d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634
+with the sketch:    ccde44d95de9d304f5849f3c94e0a8d540cbd907b00d6454afd91a9675b4fbe8
+
+## The stand-alone New reader on today's driver (make -f Makefile.native-standalone-sci3-test KUI_SCI3=0)
+identical: retail-native-standalone.kui ddd5b7139825c21021a7a4a8ff1e8bc23f01178072adb2b01847ea2b2b02d993 74476 bytes
+identical: resident-sci.bin ea3a50db6ed8a5f91588316c11e6502fb808532c2af61e4346a9e103548a47a2 12272 bytes
+identical: stage.bin 1bccfcc8fd047b2888014b3815d4913f251ac0026a322e0317bad3840e215a35 66220 bytes
+
+## The stand-alone New reader on SCI3, stage 1 (make -f Makefile.native-standalone-sci3-test)
+identical: retail-native-standalone.kui b899912425ea3e5a19324800bfc0d344a26f9e78250ebeb26f85c42d52ae5818 73556 bytes
+identical: resident-sci.bin 8bf7762b6909f923549d72ff0239b257ac91d85fd9f0201064bcb336a65f76c8 11352 bytes
+identical: stage.bin e06baab2a589e06f886bc93bb9d059d14e9be4330057e3fc1f634ce8483ca2cf 65300 bytes
+
+## The Standard reader's three test modules of 20 December (make -f Makefile.retail-physical-sci4-test BUILD_ID=ed076f3bb0fb ...), in the sketched tree
+identical to the record: control (KUI_SCI3=0) cf4cdcea2ab9d16bc23c974919669d57c25ced88af6ba79e5fb47bf00e0b5cb1
+identical to the record: sci3 (KUI_SCI4=0) c198ebc35e878b87b080eaf1960cc24a00db1837e3cdf487d0c635e8d153831e
+identical to the record: sci4 () 906a8351ccb6c1806626b77e488adf4f70b0760afb3a7e8b154b275cd29176f3
+
+## make test-sci3 (sketched tree)
+      ok   retry: a failed check or token is read again up to three times, the last two by programmed bytes
+      9 checks passed, 0 failures
+PASS  block-sci4-off-retry own checks
+exit 0
+
+## make test-sci3-faults (sketched tree)
+foreign-channel-taken: the text to change occurs 0 times
+exit 1

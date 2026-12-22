@@ -1,0 +1,3 @@
+identical to stage 1: retail-native-standalone.kui b899912425ea3e5a19324800bfc0d344a26f9e78250ebeb26f85c42d52ae5818
+identical to stage 1: resident-sci.bin 8bf7762b6909f923549d72ff0239b257ac91d85fd9f0201064bcb336a65f76c8
+identical to stage 1: stage.bin e06baab2a589e06f886bc93bb9d059d14e9be4330057e3fc1f634ce8483ca2cf

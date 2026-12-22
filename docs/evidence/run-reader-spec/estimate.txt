@@ -1,0 +1,81 @@
+The wire's limit: 516 bytes, 330.24 us a block, 1514 KiB/s.
+Today's stream: 377.9 us a block, 87.4% of the limit; its turn between two blocks 49.6 us,
+47.7 us more than the three bytes the wire needs there.
+
+Receptions of n blocks without an end (extra per reception 4 / 8 / 16 us):
+  n =  2: 358.1 us a block, 92.2% of the limit (91.2% to 92.7%)
+  n =  3: 348.8 us a block, 94.7% of the limit (94.0% to 95.0%)
+  n =  4: 344.2 us a block, 96.0% of the limit (95.4% to 96.2%)
+  n =  6: 339.5 us a block, 97.3% of the limit (96.9% to 97.5%)
+  n =  8: 337.2 us a block, 97.9% of the limit (97.6% to 98.1%)
+  n = 12: 334.9 us a block, 98.6% of the limit (98.4% to 98.7%)
+  n = 16: 333.7 us a block, 99.0% of the limit (98.8% to 99.0%)
+
+Whole reads on the host model (counts.txt): what the design did with each, and what
+that would take on the wire. Blocks: those that came over the wire for the read.
+  2048-byte image:
+      1 sectors:    4 blocks in   1 receptions and 1 alone: 358.1 us a block, 92.2%
+      2 sectors:    8 blocks in   1 receptions and 1 alone: 344.2 us a block, 96.0%
+      3 sectors:   12 blocks in   2 receptions and 1 alone: 344.2 us a block, 96.0%
+      4 sectors:   16 blocks in   2 receptions and 1 alone: 340.7 us a block, 96.9%
+      6 sectors:   24 blocks in   3 receptions and 1 alone: 339.5 us a block, 97.3%
+      8 sectors:   32 blocks in   4 receptions and 1 alone: 338.9 us a block, 97.4%
+     12 sectors:   48 blocks in   6 receptions and 1 alone: 338.4 us a block, 97.6%
+     16 sectors:   64 blocks in   8 receptions and 1 alone: 338.1 us a block, 97.7%
+     24 sectors:   96 blocks in  12 receptions and 1 alone: 337.8 us a block, 97.8%
+     32 sectors:  128 blocks in  16 receptions and 1 alone: 337.6 us a block, 97.8%
+     48 sectors:  192 blocks in  24 receptions and 1 alone: 337.5 us a block, 97.9%
+     64 sectors:  256 blocks in  32 receptions and 2 alone: 337.6 us a block, 97.8%
+    100 sectors:  400 blocks in  51 receptions and 1 alone: 337.5 us a block, 97.9%
+    128 sectors:  512 blocks in  65 receptions and 1 alone: 337.4 us a block, 97.9%
+    200 sectors:  800 blocks in 101 receptions and 1 alone: 337.3 us a block, 97.9%
+    250 sectors: 1000 blocks in 126 receptions and 1 alone: 337.3 us a block, 97.9%
+     64 sectors from a card start:  256 blocks in  32 receptions and 2 alone: 337.6 us a block, 97.8%
+  2352-byte image, 2048 bytes of each sector delivered:
+      1 sectors:    4 blocks in   1 receptions and 1 alone: 358.1 us a block, 92.2%
+      2 sectors:    9 blocks in   1 receptions and 2 alone: 348.8 us a block, 94.7%
+      3 sectors:   13 blocks in   2 receptions and 2 alone: 347.4 us a block, 95.1%
+      4 sectors:   18 blocks in   3 receptions and 1 alone: 342.6 us a block, 96.4%
+      6 sectors:   27 blocks in   4 receptions and 1 alone: 340.5 us a block, 97.0%
+      8 sectors:   36 blocks in   5 receptions and 1 alone: 339.5 us a block, 97.3%
+     12 sectors:   55 blocks in   7 receptions and 2 alone: 339.3 us a block, 97.3%
+     16 sectors:   73 blocks in   9 receptions and 2 alone: 338.6 us a block, 97.5%
+     24 sectors:  110 blocks in  15 receptions and 1 alone: 338.3 us a block, 97.6%
+     32 sectors:  147 blocks in  19 receptions and 2 alone: 338.2 us a block, 97.6%
+     48 sectors:  220 blocks in  28 receptions and 2 alone: 337.8 us a block, 97.8%
+     64 sectors:  294 blocks in  38 receptions and 2 alone: 337.8 us a block, 97.8%
+    100 sectors:  459 blocks in  59 receptions and 1 alone: 337.5 us a block, 97.8%
+    128 sectors:  588 blocks in  75 receptions and 1 alone: 337.4 us a block, 97.9%
+    200 sectors:  918 blocks in 116 receptions and 1 alone: 337.3 us a block, 97.9%
+    250 sectors: 1148 blocks in 146 receptions and 1 alone: 337.4 us a block, 97.9%
+     64 sectors from a card start:  295 blocks in  37 receptions and 3 alone: 337.8 us a block, 97.8%
+  2352-byte image, whole sectors delivered:
+      1 sectors:    5 blocks in   1 receptions and 1 alone: 352.5 us a block, 93.7%
+      2 sectors:    9 blocks in   1 receptions and 1 alone: 342.6 us a block, 96.4%
+      3 sectors:   14 blocks in   2 receptions and 1 alone: 342.2 us a block, 96.5%
+      4 sectors:   19 blocks in   3 receptions and 1 alone: 342.0 us a block, 96.6%
+      6 sectors:   28 blocks in   4 receptions and 1 alone: 340.2 us a block, 97.1%
+      8 sectors:   37 blocks in   5 receptions and 1 alone: 339.3 us a block, 97.3%
+     12 sectors:   55 blocks in   7 receptions and 1 alone: 338.3 us a block, 97.6%
+     16 sectors:   74 blocks in   9 receptions and 2 alone: 338.5 us a block, 97.6%
+     24 sectors:  111 blocks in  14 receptions and 2 alone: 338.3 us a block, 97.6%
+     32 sectors:  147 blocks in  19 receptions and 1 alone: 337.8 us a block, 97.8%
+     48 sectors:  221 blocks in  28 receptions and 2 alone: 337.8 us a block, 97.8%
+     64 sectors:  294 blocks in  37 receptions and 1 alone: 337.4 us a block, 97.9%
+    100 sectors:  460 blocks in  58 receptions and 2 alone: 337.5 us a block, 97.8%
+    128 sectors:  588 blocks in  74 receptions and 1 alone: 337.3 us a block, 97.9%
+    200 sectors:  919 blocks in 116 receptions and 1 alone: 337.3 us a block, 97.9%
+    250 sectors: 1149 blocks in 145 receptions and 1 alone: 337.3 us a block, 97.9%
+     64 sectors from a card start:  295 blocks in  37 receptions and 2 alone: 337.6 us a block, 97.8%
+
+Lost bytes on Dead or Alive 2 with today's kind of reception [console], each costing a
+restart of 2.15 ms and half a block:
+  stage 1's launch: 764 of 90925 blocks, 0.84%: 19.5 us a block on average
+    today 397.4 us a block (83.1%); with receptions of 8 and the same count of lost bytes per block 356.7 us (92.6%)
+  the first probe's launch: 397 of 66165 blocks, 0.60%: 13.9 us a block on average
+    today 391.8 us a block (84.3%); with receptions of 8 and the same count of lost bytes per block 351.1 us (94.1%)
+  the second probe's launch: 438 of 66171 blocks, 0.66%: 15.3 us a block on average
+    today 393.2 us a block (84.0%); with receptions of 8 and the same count of lost bytes per block 352.5 us (93.7%)
+
+Interrupt entries the stream needs while nothing else attends it: one a block today,
+every 0.38 ms; one a reception of 8, every 2.70 ms.
