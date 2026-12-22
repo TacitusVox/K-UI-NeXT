@@ -6,7 +6,9 @@
  * it admits, and once more with KUI_TOY_CDDA_VISIT_END at the end of a delivery
  * visit from one of the game's GD calls (include/kui/native_readahead.h). It
  * runs on the auxiliary's private stack, under its gate (SR.BL and IMASK 15),
- * and calls nothing of the auxiliary's. The cold stage finds it through the
+ * and calls nothing of the auxiliary's, except, with runs (KUI_TOY_CDDA_RUN,
+ * docs/cdda-run-spec.md 5), the receiver's three functions that a delivery
+ * visit hands it for a run, and which it keeps only while that run is held. The cold stage finds it through the
  * worker's descriptor behind the loader timeline's
  * (src/loader/vmu_native_trace_hooks.S) and proves it lies in the worker.
  *
@@ -366,10 +368,29 @@ static void keep(struct kui_retail_gd *s,const kui_retail_async_region_type *r) 
     ++D.keeps;
 }
 #endif
+#ifndef KUI_TOY_CDDA_RUN
+#define KUI_TOY_CDDA_RUN 0
+#endif
+#if KUI_TOY_CDDA_RUN
+#include "kui/retail_image.h"
+#include "toy_cdda_run.inc"
+/* The report's row (docs/cdda-run-spec.md 9): the four counts. */
+const uint32_t *kui_toy_cdda_run_counts(void) { return &toy_run.arms; }
+#endif
 uint32_t kui_toy_cdda_player_visit(uint32_t event,uint32_t arg,
     kui_retail_async_region_type *r,const struct kui_native_ra_low_ops *ops) {
     (void)arg;(void)ops;
     struct kui_retail_gd *s=&r->shared.service;
+#if KUI_TOY_CDDA_RUN
+    /* docs/cdda-run-spec.md 7: the two calls a delivery visit makes for
+     * runs, and before anything else of any visit, the rule that a run
+     * never outlives the read it was armed for. */
+    if(event==KUI_TOY_CDDA_RUN_HARVEST)
+        return toy_run_harvest(r,ops,(struct kui_toy_cdda_run_call *)(uintptr_t)arg);
+    if(event==KUI_TOY_CDDA_RUN_BEGIN)
+        return toy_run_begin(r,ops,(struct kui_toy_cdda_run_call *)(uintptr_t)arg);
+    toy_run_guard(r,event);
+#endif
     if(event==KUI_NATIVE_RA_MOVIE_COMPLETE) {
         /* After the functions INIT and RESET, and an ABORT of the play's own
          * request before it was executed. */

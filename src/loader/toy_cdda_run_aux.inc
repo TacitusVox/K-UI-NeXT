@@ -12,6 +12,9 @@
  * stream, as a reception that is not its own (stream state DMA) and that
  * leaves the card's place unknown behind it (LOST). All of this lies in the
  * front page. */
+#if !(KUI_TOY_SUITE_VERIFIED_RESUME && KUI_TOY_WIRE_STREAM && KUI_TOY_WIRE_SEQ && KUI_TOY_WIRE_TITLES && KUI_TOY_CDDA_HOOK)
+#error "Runs are the CD music reader's (mode 66 with the window of Test 79 and the player of Test 84)"
+#endif
 #ifndef TOY_RUN_FRONT
 #define TOY_RUN_FRONT __attribute__((__noinline__, __section__(".native_ra_front_code")))
 #endif
