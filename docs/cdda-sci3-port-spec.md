@@ -1,5 +1,8 @@
 # The CD music readers on SCI3: port spec
 
+- **Built 21-22 December 2026 (CST):** file `0c3dccf39d6a` for stage C1, delivered as a module-only ZIP.
+  See [cdda-sci3-c1-delivery.md](cdda-sci3-c1-delivery.md). Not yet run on a console.
+
 21 December 2026 (CST), amended 22 December. A spec only. Nothing in it is built for delivery, committed or
 run on a console.
 

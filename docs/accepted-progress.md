@@ -3083,3 +3083,8 @@ clean worktree, six SD readers rebuild to their distributed bytes with `tools/bu
 stay reachable: merge its pull request with a merge commit, or tag that commit. Not run on the console:
 launches through the module's IDE, SCIF and SCIA residents (the parent's bytes), other games, long
 sessions.
+
+- 21-22 December 2026 (CST): CD music on SCI3, built and delivered for stage C1, not console-tested. The standard
+  CD music reader with SCI3 in its New low resident: build `0c3dccf39d6a`, SHA-256 `37159ab1…3b50d`, payload
+  CRC-32 `C38D0BB1`. Control: the delivered `78b9fec622e6`. Host checks only; accepted readers keep their
+  delivered bytes. Record: [cdda-sci3-c1-delivery.md](cdda-sci3-c1-delivery.md).
