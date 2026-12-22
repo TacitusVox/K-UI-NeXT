@@ -156,6 +156,10 @@ only.
 | `recipe_check.sh`, `token_diff.py` | the dry runs of the test recipe |
 | `from-sci3-spec/` | the SCI3 spec's own tools, unchanged from `814d9fb7:docs/evidence/sci3-spec/` |
 
+## Independent read
+
+`independent-read/` holds the independent read of the spec (22 December 2026): `independent-read.md`, its scripts and outputs, with their own `SHA256SUMS`. Verdict: ready after amendments M1 to M7. The spec was amended the same day.
+
 ## Limits
 
 - The sketch is not the option's code. The option's own size is bounded by the spec's stop rule 3 (5.6).
