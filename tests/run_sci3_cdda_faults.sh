@@ -12,6 +12,7 @@ REPO=$(cd "$HERE/.." && pwd)
 WORK=${1:-$REPO/build/sci3-cdda-faults}; JOBS=${2:-4}
 SCI3=$REPO/src/experimental/sci3/sci3.c
 mkdir -p "$WORK"
+WORK=$(cd "$WORK" && pwd)
 python3 "$HERE/sci3_cdda_faults.py" "$SCI3" "$WORK/src" > "$WORK/list.txt"
 one() { # name: run_sci3.sh on one faulted copy; its verdict into <name>.result
     name=$1

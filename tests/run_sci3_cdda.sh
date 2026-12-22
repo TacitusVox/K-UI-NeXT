@@ -18,6 +18,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/.." && pwd)
 OUT=${1:-$REPO/build/sci3-cdda-host}
 SCI3=${2:-$REPO/src/experimental/sci3/sci3.c}
+SCI3=$(cd "$(dirname "$SCI3")" && pwd)/$(basename "$SCI3") # the runner works in OUT
 SEEDS=${SCI3_CDDA_SEEDS:-256}
 CC=${HOST_CC:-cc}
 FLAGS="-std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
