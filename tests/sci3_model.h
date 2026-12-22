@@ -14,7 +14,11 @@
  *   - a record of the wire: chip-select edges and every byte clocked.
  * One model serves SCI3, the old stream engine and the old bus, so the
  * same card can be read by both drivers and the two wire records compared.
- * Include once, in one test file. */
+ * Include once, in one test file.
+ *
+ * MODEL_STORAGE (tests/test_sci3_cdda.c only) adds what the save worker
+ * sends through a lent port: CMD10, CMD17, CMD24 and CMD13, and sectors
+ * written. Without it the card is the one above, unchanged. */
 #ifndef SCI3_HOST_MODEL_H
 #define SCI3_HOST_MODEL_H
 #include "sci_stream.h"
@@ -62,8 +66,15 @@ static uint16_t model_crc16(const uint8_t *p, size_t n) {
 }
 /* A test may name one block that holds only zeros: its CRC16 is 0. */
 static uint32_t model_zero_lba = UINT32_MAX;
+#ifdef MODEL_STORAGE
+static const uint8_t *written_at(uint32_t lba);
+#endif
 static uint8_t data_at(uint32_t lba, unsigned i) {
     if(lba == model_zero_lba) return 0;
+#ifdef MODEL_STORAGE
+    const uint8_t *sector = written_at(lba);
+    if(sector) return sector[i];
+#endif
     return (uint8_t)(lba * 7u + i * 13u + (i >> 8) * 3u + (lba >> 3) + 0x5a);
 }
 
@@ -132,7 +143,21 @@ static struct {
     uint32_t idle_wait; /* bytes of 0x00 the card shows before it is idle, once */
     bool mute;          /* the card answers nothing: 0xff to every command */
     uint8_t last_cmd[6];
+    uint8_t cmd12_r1;   /* CMD12's answer (0: accepted) */
+#ifdef MODEL_STORAGE
+    bool single;        /* CMD17: the stream ends after one block */
+    unsigned wstate, wcount, cmd10, cmd17, cmd24, cmd13;
+    uint32_t wlba;
+    uint8_t wbuf[514];
+    struct { bool used; uint32_t lba; uint8_t data[512]; } written[4];
+#endif
 } card;
+#ifdef MODEL_STORAGE
+static const uint8_t *written_at(uint32_t lba) {
+    for(unsigned i = 0; i < 4u; ++i) if(card.written[i].used && card.written[i].lba == lba) return card.written[i].data;
+    return NULL;
+}
+#endif
 static void enqueue(uint8_t value) { assert(card.qlen < sizeof(card.queue)); card.queue[(card.qhead + card.qlen++) % sizeof(card.queue)] = value; }
 static uint8_t stream_byte(void) {
     uint32_t f = card.frame++;
@@ -152,6 +177,9 @@ static uint8_t stream_byte(void) {
         if(f == card.gap + 514u) {
             if(card.corrupt_count && card.lba == card.corrupt_lba) --card.corrupt_count;
             ++card.lba; card.frame = 0; card.gap = card.nac;
+#ifdef MODEL_STORAGE
+            if(card.single) {card.single = false; card.streaming = false;}
+#endif
         }
     }
     return value;
@@ -172,7 +200,7 @@ static void card_command(void) {
         card.streaming = card.start_after_queue = false;
         card.qlen = 0;
         enqueue(0x3c); /* stuff byte: whatever was on the line */
-        enqueue(0x00);
+        enqueue(card.cmd12_r1);
         for(uint32_t i = 0; i < card.busy; ++i) enqueue(0x00);
         return;
     }
@@ -188,8 +216,66 @@ static void card_command(void) {
         card.start_after_queue = true;
         return;
     }
+#ifdef MODEL_STORAGE
+    uint32_t lba = card.high_capacity ? argument : argument >> 9;
+    if(index == 17) {
+        ++card.cmd17;
+        assert(!card.streaming && !card.start_after_queue);
+        enqueue(0xff);
+        if(lba >= card.blocks) {enqueue(0x40); return;}
+        enqueue(0x00);
+        card.lba = lba; card.frame = 0; card.gap = card.nac_first;
+        card.start_after_queue = true; card.single = true;
+        return;
+    }
+    if(index == 10) {
+        ++card.cmd10;
+        uint8_t cid[16];
+        for(unsigned i = 0; i < 16u; ++i) cid[i] = (uint8_t)(0x10u + i * 5u);
+        uint16_t crc = model_crc16(cid, 16);
+        enqueue(0xff); enqueue(0x00); enqueue(0xff); enqueue(0xfe);
+        for(unsigned i = 0; i < 16u; ++i) enqueue(cid[i]);
+        enqueue((uint8_t)(crc >> 8)); enqueue((uint8_t)crc);
+        return;
+    }
+    if(index == 24) {
+        ++card.cmd24;
+        enqueue(0xff);
+        if(lba >= card.blocks) {enqueue(0x40); return;}
+        enqueue(0x00);
+        card.wstate = 1; card.wcount = 0; card.wlba = lba;
+        return;
+    }
+    if(index == 13) {
+        ++card.cmd13;
+        enqueue(0xff); enqueue(0x00); enqueue(0x00);
+        return;
+    }
+#endif
     assert(!"unexpected command");
 }
+#ifdef MODEL_STORAGE
+/* A CMD24's data block, byte by byte from MOSI: the start token, 512 bytes,
+ * the CRC; then the data response and eight busy bytes. */
+static void card_write(uint8_t mosi) {
+    if(card.wstate == 1) {
+        if(mosi == 0xfeu) {card.wstate = 2; card.wcount = 0;}
+        return;
+    }
+    card.wbuf[card.wcount++] = mosi;
+    if(card.wcount < sizeof(card.wbuf)) return;
+    card.wstate = 0;
+    uint16_t crc = model_crc16(card.wbuf, 512);
+    if(crc != (uint16_t)(card.wbuf[512] << 8 | card.wbuf[513])) {enqueue(0xeb); return;}
+    unsigned slot = 0;
+    while(slot < 4u && card.written[slot].used && card.written[slot].lba != card.wlba) ++slot;
+    assert(slot < 4u);
+    card.written[slot].used = true; card.written[slot].lba = card.wlba;
+    memcpy(card.written[slot].data, card.wbuf, 512);
+    enqueue(0xe5);
+    for(unsigned i = 0; i < 8u; ++i) enqueue(0x00);
+}
+#endif
 static uint8_t card_clock(uint8_t mosi) {
     uint8_t out;
     ++card.clocks;
@@ -198,6 +284,9 @@ static uint8_t card_clock(uint8_t mosi) {
     else if(card.streaming) out = stream_byte();
     else if(card.idle_wait) {--card.idle_wait; out = 0x00;}
     else out = 0xff;
+#ifdef MODEL_STORAGE
+    if(card.wstate) {card_write(mosi); return out;}
+#endif
     if(card.cmd_len || (mosi & 0xc0u) == 0x40u) {
         card.cmd[card.cmd_len++] = mosi;
         if(card.cmd_len == 6) {card.cmd_len = 0; card_command();}

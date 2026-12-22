@@ -21,7 +21,11 @@
  *                                    either of the two (docs/sci4-spec.md,
  *                                    docs/sci4-off-spec.md)
  * Options, all off by default:
- *   KUI_SCI3_SLICE   resumable card waits under a byte budget (stream)
+ *   KUI_SCI3_SLICE   resumable card waits under a byte budget (stream). In
+ *                    the CD music low reader (KUI_TOY_SUITE_ASYNC_DEMAND,
+ *                    Toy suite mode 66) the waits take the delivered mode 66
+ *                    engine's form instead: its fields, its API and its
+ *                    rules (docs/cdda-sci3-port-spec.md 5.2)
  *   KUI_SCI3_REVIVE  bring a faulted port back, three tries (stream, no loan)
  *   KUI_SCI3_RETRY   reread a failed block in the Standard reader
  * SCI3_HOST routes every register access to the host model. The host checks
@@ -78,6 +82,20 @@ __asm__(".global __kui_sci3_resident\n"
 #endif
 #if KUI_SCI4 && STREAM
 #error "SCI4 is the speed step of the block capture"
+#endif
+/* The CD music low reader (docs/cdda-sci3-port-spec.md 5.2 item 10). Its
+ * auxiliary slices the card's waits through the stream's own fields
+ * (toy_cdda_aux_card.inc), and its form is copied from Toy suite mode 66. */
+#if KUI_TOY_SUITE_ASYNC_DEMAND && !KUI_SCI3_SLICE
+#error "SCI3 in the CD music low reader needs KUI_SCI3_SLICE: its auxiliary slices the card's waits"
+#endif
+#if defined(KUI_TOY_SUITE_MODE) && KUI_TOY_SUITE_MODE != 0 && KUI_TOY_SUITE_MODE != 66
+#error "SCI3's CD music form is copied from Toy suite mode 66 only"
+#endif
+#if KUI_SCI3_SLICE && KUI_TOY_SUITE_ASYNC_DEMAND
+#define TOY_SLICE 1
+#else
+#define TOY_SLICE 0
 #endif
 #if KUI_SCI4 && !defined(SCI3_HOST)
 /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
@@ -241,7 +259,13 @@ typedef uint32_t alias_word __attribute__((__may_alias__));
  * stays unused. The waits of KUI_SCI3_SLICE take the old sliced engine's
  * numbers. */
 enum { CLOSED, PAUSED, DMA, LOST, TOKEN_WAIT = 5, STOP_WAIT, START_WAIT };
-#if KUI_SCI3_SLICE
+#if TOY_SLICE
+/* The CD music form keeps the delivered mode 66 engine's own words, which
+ * its auxiliary and scheduler write and read: token_bounded and
+ * token_budget (the slice), position (the block a wait stands for, from
+ * the start wait's entry), token_used (a wait's bytes, counted up from its
+ * entry), token_polled and stop_failed. Nothing in saved[] or wire[]. */
+#elif KUI_SCI3_SLICE
 /* The sliced waits' own words, in fields the base leaves zero or dead: the
  * byte count left and the block waited for in saved[0] and saved[1], which
  * are live only while the channel runs; the entry's byte budget in the two
@@ -884,7 +908,7 @@ static int await(uint32_t left, bool idle) {
     }
     return -1;
 }
-#else
+#elif !TOY_SLICE
 /* The sliced form keeps the bytes left in the state, so that a wait which
  * spent this entry's byte budget (-2) is resumed by a later entry. */
 static int await(struct kui_sci_stream_state *s, bool idle) {
@@ -900,6 +924,8 @@ static int await(struct kui_sci_stream_state *s, bool idle) {
     }
     return -1;
 }
+#endif
+#if KUI_SCI3_SLICE
 /* The budget is spent: no more clocks until the same wait is resumed. */
 static enum kui_sci_stream_result yield(struct kui_sci_stream_state *s) {
     select(false);
@@ -907,6 +933,32 @@ static enum kui_sci_stream_result yield(struct kui_sci_stream_state *s) {
     s->state = LOST;
     return KUI_SCI_STREAM_RESET;
 }
+#endif
+#if TOY_SLICE
+/* The CD music form's wait for an idle card (the stop's busy time and the
+ * start's idle wait), the delivered command_ready: each byte is counted in
+ * token_used up to limit and, while bounded, spends one byte of
+ * token_budget; the port's health is checked at every byte. PENDING: the
+ * budget is spent before the limit; COMMAND: the limit, also when the
+ * budget ends on the same byte. */
+static enum kui_sci_stream_result ready_wait(struct kui_sci_stream_state *s, uint32_t limit) {
+    while(s->token_used < limit && (!s->token_bounded || s->token_budget)) {
+        unsigned value = raw(0xffu);
+        ++s->token_used;
+        if(s->token_bounded) --s->token_budget;
+        if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
+        if(value == 0xffu) return KUI_SCI_STREAM_OK;
+    }
+    return s->token_used < limit ? KUI_SCI_STREAM_PENDING : KUI_SCI_STREAM_COMMAND;
+}
+/* The scheduler's slice, once a visit (retail_async.c): the auxiliary saves,
+ * sets and restores the same two fields itself. */
+void kui_sci_stream_token_budget(bool bounded) {
+    struct kui_sci_stream_state *s = state_base();
+    s->token_bounded = bounded;
+    s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;
+}
+#elif KUI_SCI3_SLICE
 void kui_sci3_budget(uint32_t bytes);
 void kui_sci3_budget(uint32_t bytes) {
     struct kui_sci_stream_state *s = state_base();
@@ -960,6 +1012,37 @@ static enum kui_sci_stream_result arrived(struct kui_sci_stream_state *s, uint32
     return KUI_SCI_STREAM_OK;
 }
 /* The data token after the card's wait. */
+#if TOY_SLICE
+/* The CD music form: the delivered mode 66 token wait. A resumed wait is
+ * measured against this call's limit; while bounded it clocks at most the
+ * bytes left in token_budget. A wait that spent its budget with every byte
+ * idle and the limit not reached yields; any other end without the token
+ * is a token error, a wait whose limit and budget end on the same byte
+ * included. On a latched fault raw clocks nothing, and the wait still
+ * counts its bytes and spends its budget, as mode 66 does: what the next
+ * call finds is the same. */
+static enum kui_sci_stream_result token(struct kui_sci_stream_state *s, uint32_t limit) {
+    if(s->state != TOKEN_WAIT) {
+        s->token_used = 0;
+        s->state = TOKEN_WAIT;
+    }
+    uint32_t remaining = s->token_used < limit ? limit - s->token_used : 0, run = remaining, n = 0;
+    if(s->token_bounded && run > s->token_budget) run = s->token_budget;
+    unsigned value = 0xffu;
+    while(n < run) {
+        value = raw(0xffu);
+        ++n;
+        if(value != 0xffu) break;
+    }
+    s->token_used += n;
+    if(s->token_bounded) s->token_budget = (uint8_t)(s->token_budget - n);
+    if(value == WIRE_TOKEN) return KUI_SCI_STREAM_OK;
+    if(value == 0xffu && n < remaining && kui_sci_sd_healthy()) return yield(s);
+    s->state = LOST;
+    ++s->stats.token_errors;
+    return kui_sci_sd_healthy() ? KUI_SCI_STREAM_TOKEN : KUI_SCI_STREAM_RESET;
+}
+#else
 static enum kui_sci_stream_result token(struct kui_sci_stream_state *s, uint32_t limit) {
 #if KUI_SCI3_SLICE
     if(s->state != TOKEN_WAIT) {
@@ -978,8 +1061,58 @@ static enum kui_sci_stream_result token(struct kui_sci_stream_state *s, uint32_t
     ++s->stats.token_errors;
     return kui_sci_sd_healthy() ? KUI_SCI_STREAM_TOKEN : KUI_SCI_STREAM_RESET;
 }
+#endif
 /* CMD12 into the stream, its busy time, deselection and an idle byte. An
  * idle card answers "illegal command": it is stopped all the same. */
+#if TOY_SLICE
+/* The CD music form: the delivered mode 66 stop. A start wait sent nothing
+ * and is dropped. CMD12 is sent once; its failure is kept in stop_failed
+ * while the busy wait is carried by later visits. A spent budget deselects
+ * and yields without the idle byte. */
+static enum kui_sci_stream_result stop_card(struct kui_sci_stream_state *s) {
+    if(s->state == START_WAIT) {
+        s->state = CLOSED;
+        return KUI_SCI_STREAM_OK;
+    }
+    select(true);
+    if(s->state != STOP_WAIT) {
+        s->stop_failed = (command(CMD12, 0) & ~(unsigned)WIRE_R1_ILLEGAL) != 0;
+        s->state = STOP_WAIT;
+        s->token_used = 0;
+    }
+    enum kui_sci_stream_result result = ready_wait(s, STOP_BUSY_BYTES);
+    select(false);
+    if(result == KUI_SCI_STREAM_PENDING) return result;
+    (void)raw(0xffu);
+    if(result == KUI_SCI_STREAM_OK && s->stop_failed) result = KUI_SCI_STREAM_COMMAND;
+    s->state = result == KUI_SCI_STREAM_OK ? CLOSED : LOST;
+    return kui_sci_sd_healthy() ? result : KUI_SCI_STREAM_RESET;
+}
+/* The CD music form: the delivered mode 66 start. position names the block
+ * from the start wait's entry. A failed wait deselects and closes the
+ * stream (COMMAND at the limit, RESET on an unhealthy port); a spent budget
+ * deselects and yields. */
+static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t lba, uint32_t limit) {
+    select(true);
+    if(s->state != START_WAIT) {
+        s->state = START_WAIT;
+        s->position = lba;
+        s->token_used = 0;
+    }
+    enum kui_sci_stream_result ready = ready_wait(s, START_IDLE_BYTES);
+    if(ready != KUI_SCI_STREAM_OK) {
+        select(false);
+        if(ready != KUI_SCI_STREAM_PENDING) s->state = CLOSED;
+        return ready;
+    }
+    s->state = LOST; /* CMD18 may be running from here on */
+    ++s->stats.starts;
+    uint32_t address = s->card->high_capacity ? lba : lba << 9;
+    unsigned r1 = command(CMD18, address);
+    if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
+    return r1 ? KUI_SCI_STREAM_COMMAND : token(s, limit);
+}
+#else
 static enum kui_sci_stream_result stop_card(struct kui_sci_stream_state *s) {
     enum kui_sci_stream_result result = KUI_SCI_STREAM_OK;
 #if KUI_SCI3_SLICE
@@ -1030,6 +1163,7 @@ static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t
     if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
     return r1 ? KUI_SCI_STREAM_COMMAND : token(s, limit);
 }
+#endif
 /* The block whose token was just read, into the area that does not hold the
  * last block taken, unless the last block received still awaits taking: then
  * into the other area, the kept block giving way. By channel 1 when it is
@@ -1077,6 +1211,39 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
     s->state = DMA;
     return KUI_SCI_STREAM_OK;
 }
+#if TOY_SLICE
+/* The CD music form: the delivered mode 66 fetch. A token wait is resumed
+ * only for its block, with the first call's polled flag; a start wait only
+ * for its block, with no stop before it and this call's flag. A stop wait
+ * is resumed by the next fetch whatever its block. Revival
+ * (KUI_SCI3_REVIVE) is not part of this form: mode 66's layout has no byte
+ * for its count. */
+enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_limit, bool polled) {
+    struct kui_sci_stream_state *s = state_base();
+    enum kui_sci_stream_result result;
+    if(s->state == DMA) return KUI_SCI_STREAM_BUSY;
+    bool pending = s->state == TOKEN_WAIT && s->position == lba;
+    if(!pending) s->token_polled = polled;
+    else polled = s->token_polled;
+    if(pending || (s->state == PAUSED && s->position == lba)) {
+        select(true);
+        result = token(s, token_limit);
+        if(result != KUI_SCI_STREAM_OK) {
+            if(result != KUI_SCI_STREAM_PENDING) s->state = LOST;
+            return result;
+        }
+    } else {
+        if(s->state != CLOSED && !(s->state == START_WAIT && s->position == lba) &&
+           (result = stop_card(s)) != KUI_SCI_STREAM_OK) return result;
+        result = start(s, lba, token_limit);
+        if(result != KUI_SCI_STREAM_OK) return result;
+    }
+    s->position = lba;
+    result = receive(s, polled);
+    if(result != KUI_SCI_STREAM_OK) s->state = LOST;
+    return result;
+}
+#else
 enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_limit, bool polled) {
     struct kui_sci_stream_state *s = state_base();
     enum kui_sci_stream_result result;
@@ -1116,6 +1283,7 @@ enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_lim
     if(result != KUI_SCI_STREAM_OK) s->state = LOST;
     return SETTLED(s, result);
 }
+#endif
 /* End a reception. The receiver has taken the second CRC byte into RDR and
  * stopped on the next byte's overrun, or stopped earlier on a lost byte.
  * Stop the SCI and the channel, give the channel back, keep the RDR byte and
@@ -1226,7 +1394,7 @@ enum kui_sci_stream_result kui_sci_stream_open(const struct kui_loader_sd *card,
     s->area[0] = area0; s->area[1] = area1;
     s->state = unknown ? LOST : CLOSED;
     kui_sci_stream_discard();
-#if KUI_SCI3_SLICE
+#if KUI_SCI3_SLICE && !TOY_SLICE
     FLAGS(s) = 0;
 #endif
 #if KUI_SCI3_REVIVE
@@ -1246,7 +1414,12 @@ const struct kui_sci_stream_stats *kui_sci_stream_stats(void) { return &state_ba
 enum kui_sci_stream_result kui_sci_stream_stop(void) {
     struct kui_sci_stream_state *s = state_base();
     enum kui_sci_stream_result result = KUI_SCI_STREAM_OK;
-#if KUI_SCI3_SLICE
+#if TOY_SLICE
+    /* A stop finishes its card work in one visit, and ends the auxiliary's
+     * staged delivery (its two bits), as the delivered mode 66 stop does. */
+    s->token_bounded = 0;
+    s->toy_suite_active &= (uint8_t)~(KUI_TOY_SUITE_RESUME_ACTIVE | KUI_TOY_SUITE_RESUME_FOREGROUND);
+#elif KUI_SCI3_SLICE
     FLAGS(s) &= (uint8_t)~SLICED; /* a stop finishes its card work in one visit */
 #endif
     ENTER(s);

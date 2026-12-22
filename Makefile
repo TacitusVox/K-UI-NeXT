@@ -82,6 +82,15 @@ test-sci3-faults:
 	HOST_CC="$(CC)" sh tests/run_sci3_faults.sh build/sci3-faults 4
 test: test-sci3
 
+# SCI3's CD music form (docs/cdda-sci3-port-spec.md 6): the delivered mode 66
+# engine and SCI3 on one host model, the same calls through every scenario.
+.PHONY: test-sci3-cdda test-sci3-cdda-faults
+test-sci3-cdda:
+	HOST_CC="$(CC)" sh tests/run_sci3_cdda.sh build/sci3-cdda-host
+test-sci3-cdda-faults:
+	HOST_CC="$(CC)" sh tests/run_sci3_cdda_faults.sh build/sci3-cdda-faults 4
+test: test-sci3-cdda
+
 # SCI4 in the distributed Standard reader without the virtual VMU
 # (docs/sci4-off-delivered-spec.md 9.2): the rule by which
 # tools/build_sci4_physical.py accounts for the rebuilt module's entry and
