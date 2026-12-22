@@ -1280,6 +1280,8 @@ the take (D9) and the adapters' room. Each costs minutes. Ask the owner first.
 
 **Answered 22 December 2026 (CST).** The owner accepted all nine recommendations: D1-a, D2 leave it, D3 yes, D4 yes, D5 the replay tree if the check passes, D6 yes, D7 yes, D8 yes with pass rule 7, D9 yes. The build runs at high effort (section 11).
 
+On D1 the owner asked whether Toy Commander needs its own rule. They kept D1-a for C1. If the US Toy Commander's movie stutters in C1 where the second control's does not, D1-b (the resume as a Toy Commander option of its own) is the next round.
+
 ## Evidence
 
 [`evidence/cdda-sci3-port/README.md`](evidence/cdda-sci3-port/README.md) lists every file, how it was made
