@@ -382,7 +382,8 @@ void retail_display_values(const char *legend,const uint32_t *values,unsigned co
     *next = 0; retail_display_line(out);
 #else
     char out[50]; unsigned n=0;
-#if KUI_NATIVE_OCRAM_BOOTSTRAP
+#if KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_BG_INTRO
+    /* An empty legend draws no line (the intro recorder's ring page). */
     if(*legend)
 #endif
         retail_display_line(legend);

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reader_inputs_sha256": "d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634",
+  "reader_inputs_sha256": "a3f1f65251ac119b712fa120137ad4959e4022ad42707a39c4539ce237b799f4",
   "files": {
     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
@@ -41,7 +41,7 @@
     "apps/games/retail-cdda-mdk2.kui": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56",
     "apps/games/retail-native-dual-a1.kui": "ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce",
     "apps/games/retail-native-dual.kui": "8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85",
-    "apps/games/retail-native-standalone.kui": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+    "apps/games/retail-native-standalone.kui": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
     "apps/games/retail-physical.kui": "3110e06f0b1ea7f6993bec50a52c8bf7126d52b1a49cbd1840a2421b94c7fc18",
     "apps/games/retail-smash-menu.kui": "e6d0bef744f007a6cae87a10f9e83b7084801fedbdbc15b93b974ab3a3ee9117",
     "apps/games/retail-smash-native-menu.kui": "b2d633f5254e5db852382f6e1263f283d6dd00434c7841ed852ca9f15e67de2e",

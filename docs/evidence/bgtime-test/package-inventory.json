@@ -1,0 +1,33 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "Read timer pair, Dead or Alive 2: two console launches (control, run reader)",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "modules": "Makefile.native-standalone-bgtime-test at f3cd81fd (record docs/bgtime-test.md); both modules also build from 1c42658e",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-CONTROL/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 with the read timer: Makefile.native-standalone-bgtime-test KUI_BG_RUN=0 BUILD_ID=f3cd81fdbd05",
+      "bytes": 73608,
+      "sha256": "0698b83eb6e6a16b418b9d1b483697fa9fb51ef3a35d5297622b6f665cb88df2",
+      "build": "f3cd81fdbd05"
+    },
+    "2-RUNS/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the run reader with the read timer: Makefile.native-standalone-bgtime-test KUI_BG_RUN=1 BUILD_ID=1c42658ecc3f",
+      "bytes": 76200,
+      "sha256": "ecfc49a26108ba059a5f6cc028c3d75b130d25c36db3793d3d4530fb7f52e70d",
+      "build": "1c42658ecc3f"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

@@ -1,0 +1,141 @@
+Size counts for docs/background-call-spec.md, sections 4.2 and 5.5.
+
+Small stand-alone extracts, compiled with the host's cross compiler:
+  sh4-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+  flags: -Os -ml -m4-nofpu -ffreestanding -fno-pic -fno-pie -fomit-frame-pointer
+This is not the project's compiler (sh-elf-gcc with the recipe's flags and LTO), nothing is
+linked, and nothing was run. The figures say roughly what each change costs; the build's own
+link decides. Columns are those of 'size': text, data, bss, total.
+
+guard.c  GUARD=0  92 0 24 116
+guard.c  GUARD=1  144 0 28 172
+guard.c  GUARD=2  128 0 28 156
+maxc.c   MAXC=0  48 0 0 48
+maxc.c   MAXC=1  56 0 0 56
+poll.c   RULE=0  188 0 0 188
+poll.c   RULE=1  148 0 0 148
+irqw.c   IRQW=0  168 0 32 200
+irqw.c   IRQW=1  188 0 36 224
+bg_intro_sketch.c  LEVELS=1 BINS=60  461 0 280 741
+bg_intro_sketch.c  LEVELS=1 BINS=75  461 0 340 801
+bg_intro_sketch.c  LEVELS=0 BINS=60  429 0 280 709
+bg_intro_sketch.c  LEVELS=0 BINS=75  429 0 340 769
+
+The first form of the recorder (84 ms bins, eight fields, two ring pages), same compiler and flags:
+first form         BINS=90  697 0 412 1109
+first form         BINS=125  705 0 552 1257
+
+---- guard.c ----
+/* The still guard in kui_sci_run_next (spec 5.3). GUARD: 0 as today, 1 a
+ * compare against 200, 2 the byte's wrap (the form the spec takes). */
+#include <stdint.h>
+struct run { uint32_t base, count, have, parsed, lba; uint8_t state, data, bad, cut
+#if GUARD
+    , still
+#endif
+    ; };
+struct run rs;
+uint32_t run_stored(struct run *r, void *dmac);
+int run_running(void *dmac);
+int run_finish(void *s, struct run *r);
+int refresh(void *s, void *dmac) {
+    struct run *r = &rs;
+    if(r->state == 1) {
+        uint32_t have = run_running(dmac) ? run_stored(r, dmac) : ~UINT32_C(0);
+#if GUARD == 1
+        if(have == r->have && ++r->still >= 200) have = ~UINT32_C(0);
+        if(have != ~UINT32_C(0)) { if(have != r->have) r->still = 0; r->have = have; }
+#elif GUARD == 2
+        if(have != r->have) r->still = 0;
+        else if(!++r->still) have = ~UINT32_C(0);
+        if(have != ~UINT32_C(0)) r->have = have;
+#else
+        if(have != ~UINT32_C(0)) r->have = have;
+#endif
+        else if(!run_finish(s, r)) return -1;
+    }
+    return 0;
+}
+
+---- maxc.c ----
+/* The longest call in the timer's spare word (spec 5.4). MAXC: 0 as today, 1 with it. */
+#include <stdint.h>
+extern uint32_t V[8];
+#define TCNT0 (*(volatile uint32_t *)(uintptr_t)0xffd8000cu)
+enum { TOKEN, MARK, START, SECTORS, WAIT, CALL, TCR, SPARE };
+void after(uint32_t token) {
+    uint32_t now = TCNT0, *w = V;
+    w[CALL] += w[START] - now;
+#if MAXC
+    if(w[START] - now > w[SPARE]) w[SPARE] = w[START] - now;
+#endif
+    if(w[TOKEN]) w[WAIT] += w[MARK] - now;
+    w[TOKEN] = token;
+    w[MARK] = now;
+}
+
+---- poll.c ----
+/* The call rule in deliver_work's run branch (spec 5.1). RULE: 0 as today, 1 with it. */
+#include <stdint.h>
+const uint8_t *run_take(uint32_t lba, int *r);
+const uint8_t *stream_take(uint32_t lba, int *r);
+int run_held(void); int run_end(void);
+void feed(const uint8_t *b);
+extern struct { uint8_t in_irq; uint32_t block; } e;
+enum { RUN_POLLS = 200000 };
+void work(uint32_t wait) {
+    uint32_t delivered = 0, harvested = 0;
+#if !RULE
+    uint32_t polls = 0;
+#endif
+    for(;;) {
+        if(harvested >= 64u || delivered - harvested >= (e.in_irq ? 8u : 20u)) return;
+        int r = 0; uint32_t lba = e.block;
+        const uint8_t *block = run_take(lba, &r);
+        if(block) ++harvested;
+        else if(run_held()) {
+#if RULE
+            return;
+#else
+            if(e.in_irq || delivered >= wait) return;
+            if(++polls >= RUN_POLLS) (void)run_end();
+            continue;
+#endif
+        } else block = stream_take(lba, &r);
+        if(block) { feed(block); ++delivered; }
+        else if(delivered >= wait) return;
+    }
+}
+
+---- irqw.c ----
+/* The optional fifth word of the RUN row (spec 5.4). IRQW: 0 as today, 1 with it. */
+#include <stdint.h>
+static struct { uint32_t arms, shorts, blocks, skipped,
+#if IRQW
+    irq,
+#endif
+    out, resume, taken; uint8_t short_row; } run;
+extern struct { uint32_t pad[40]; uint8_t in_irq; uint32_t block; } e;
+const uint8_t *run_next(uint32_t *at, int *r);
+int run_held(void); int run_end(void);
+const uint32_t *counts(void) { return &run.arms; }
+const uint8_t *take(uint32_t lba, int *r) {
+    for(;;) {
+        if(run_held()) {
+            uint32_t at;
+            const uint8_t *block = run_next(&at, r);
+            if(block && at == lba) {
+                ++run.blocks; ++run.taken;
+#if IRQW
+                if(e.in_irq) ++run.irq;
+#endif
+                return block;
+            }
+            if(!block && *r == 1) return 0;
+            (void)run_end();
+            if(!block && *r != 2) return 0;
+        }
+        if((int32_t)(e.block - run.resume) < 0) return 0;
+        ++run.arms;
+    }
+}

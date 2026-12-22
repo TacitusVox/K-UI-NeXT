@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The wide tail trial (docs/bgwide-test.md, 21 December 2026): the END split
+# (Makefile.native-standalone-bgends-test) with one behaviour change in
+# retail_async.c, KUI_BG_TAIL_WIDE: an EXEC or CHECK that finds a read's
+# remaining blocks more than its own wait but at most 10 more waits for all of
+# them, so the read is reported done before the call returns. The page is the
+# END split's. A test recipe: no delivered source or recipe changes; with
+# KUI_BG_TAIL_WIDE off the module is the END split again.
+BUILD ?= build/native-standalone-bgwide-test
+include Makefile.native-standalone-bgends-test
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += -DKUI_BG_TAIL_WIDE=1
+.PHONY: bgwide-gates
+# Its gates: the END split's, and the wide tail rule on the real native
+# hybrid reader and the SCI/card/DMA model (tests/test_retail_async_native_wide.c).
+bgwide-gates: bgends-gates
+	$(HOST_CC) -std=c11 -O2 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined \
+	 -fno-omit-frame-pointer -DKUI_BG_TAIL_WIDE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_SCI_SD_NO_BLOCK=1 \
+	 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 \
+	 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 \
+	 -DKUI_RETAIL_TRANSPORT=1 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c \
+	 src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c \
+	 tests/test_retail_async_native_wide.c -o $(BUILD)/test_retail_async_native_wide
+	$(BUILD)/test_retail_async_native_wide

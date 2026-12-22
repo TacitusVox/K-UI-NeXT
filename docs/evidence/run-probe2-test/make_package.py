@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Make the second run probe's manual-copy ZIP (docs/run-probe2-test.md).
+
+    python3 docs/evidence/run-probe-test/make_package.py MODULE OUTPUT_DIR STAMP
+
+MODULE is build/native-standalone-runprobe-test/retail-native-standalone.kui
+built at the source commit; STAMP is the CST date and time, e.g. 21DEC2026-0017.
+"""
+import datetime, hashlib, json, sys, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+TARGET = 'KUI/apps/games/retail-native-standalone.kui'
+RELEASE = ROOT / 'resources/distribution/apps/games/retail-native-standalone.kui'
+sys.path.insert(0, str(ROOT / 'tools'))
+
+def describe(data, role, build):
+    return dict(role=role, bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), build=build)
+
+def main():
+    module, out, stamp = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    probe, release = module.read_bytes(), RELEASE.read_bytes()
+    build = sys.argv[4] if len(sys.argv) > 4 else 'c48f9cad460c'
+    files = {
+        TARGET: (probe, describe(probe, 'the second run probe: stage 1 SCI3 stand-alone New reader plus '
+                                 'src/experimental/runprobe/run_probe.c (Makefile.native-standalone-runprobe-test)', build)),
+        'RELEASE-COPY/' + TARGET: (release, describe(release, "the release's stand-alone reader, pinned in "
+                                   'config/distribution.json, for putting back if the backup is lost', '5032d31d211d')),
+    }
+    readme = (HERE / 'package-README.txt').read_bytes()
+    inventory = dict(schema='kui.manual-zip.inventory.v1',
+                     package='Second run probe, Dead or Alive 2: one console launch',
+                     changed_on_card=[TARGET], retained='everything else on the card, K-UI included',
+                     sources=dict(module='Makefile.native-standalone-runprobe-test at ' + build +
+                                  ' (record docs/run-probe2-test.md)',
+                                  release='resources/distribution/apps/games/retail-native-standalone.kui'),
+                     excluded='no K-UI, game data, saves, cards, banks, KUPs or settings',
+                     files={path: meta for path, (_, meta) in files.items()})
+    inv = (json.dumps(inventory, indent=2) + '\n').encode()
+    members = {path: data for path, (data, _) in files.items()}
+    members['README.txt'] = readme
+    members['inventory.json'] = inv
+    sums = ''.join(f'{hashlib.sha256(d).hexdigest()}  {p}\n' for p, d in sorted(members.items()))
+    members['SHA256SUMS.txt'] = sums.encode()
+    name = f'KUI-RunProbe2-DOA2-{stamp}CST-{build}.zip'
+    out.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out / name, 'w', zipfile.ZIP_DEFLATED) as z:
+        for path in ['README.txt', 'inventory.json', 'SHA256SUMS.txt', TARGET, 'RELEASE-COPY/' + TARGET]:
+            info = zipfile.ZipInfo(path, datetime.datetime.strptime(stamp, '%d%b%Y-%H%M').timetuple()[:6])
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, members[path])
+    (HERE / 'package-inventory.json').write_bytes(inv)
+    (HERE / 'package-SHA256SUMS.txt').write_bytes(members['SHA256SUMS.txt'])
+    data = (out / name).read_bytes()
+    print(name, len(data), hashlib.sha256(data).hexdigest())
+
+if __name__ == '__main__':
+    main()

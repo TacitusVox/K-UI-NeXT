@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The call-finishes-tail trial (docs/bgtail-test.md, 21 December 2026): the
+# read-boundary timeline (Makefile.native-standalone-bgbound-test) with one
+# behaviour change in retail_async.c, KUI_BG_TAIL: an EXEC or CHECK that finds
+# a read in its last four sectors waits for the rest (at most the call's
+# existing 20-block wait), so the read is reported done before the call
+# returns. The page is the timeline's. A test recipe: no delivered source or
+# recipe changes; with KUI_BG_TAIL off the module is the timeline again.
+BUILD ?= build/native-standalone-bgtail-test
+include Makefile.native-standalone-bgbound-test
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += -DKUI_BG_TAIL=1
+.PHONY: bgtail-gates
+# Its gates: the timeline's, and the tail rule on the real native hybrid
+# reader and the SCI/card/DMA model (tests/test_retail_async_native_tail.c).
+bgtail-gates: bgbound-gates
+	$(HOST_CC) -std=c11 -O2 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined \
+	 -fno-omit-frame-pointer -DKUI_BG_TAIL=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_SCI_SD_NO_BLOCK=1 \
+	 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 \
+	 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 \
+	 -DKUI_RETAIL_TRANSPORT=1 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c \
+	 src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c \
+	 tests/test_retail_async_native_tail.c -o $(BUILD)/test_retail_async_native_tail
+	$(BUILD)/test_retail_async_native_tail

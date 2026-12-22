@@ -167,7 +167,15 @@ static void demand_variants(void) {
                 int32_t token=request(45001u,64u,OUTPUT);
                 unsigned before=R.engine.stats.call_blocks;
                 CHECK(gd(KUI_GD_CHECK,(uint32_t)token,STATUS)==KUI_GD_PROCESSING);
+#if KUI_BG_RUN
+                /* Runs with the call rule (docs/background-call-spec.md
+                 * 5.1): a call never waits on a run; it takes what the run
+                 * already stored, at most 64. The floor of 20 no longer
+                 * holds on a run (it did before the rule). */
+                CHECK(R.engine.stats.call_blocks-before<=64u);
+#else
                 CHECK(R.engine.stats.call_blocks-before==20u);
+#endif
                 complete_standalone(token,45001u,64u,irq!=0u);
                 CHECK(publication_visits==
 #ifdef KUI_STANDALONE_DEMAND_ASAN

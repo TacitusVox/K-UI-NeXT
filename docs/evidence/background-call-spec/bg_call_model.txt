@@ -1,0 +1,79 @@
+60 reads of 40 to 234 blocks (7519 blocks), one after another; frame work 6 ms
+
+1. paced, the handler asks for the next read; the handler's own work 1 ms
+  single     read   48.8 ms  in calls  55.7%  interrupt 14.4%  single blocks by interrupt 38.1%  calls/read     7.8  over 4 ms 3.62  over 8 ms 0.00  longest call  7.03 ms  frames drawn  78 of 175  longest without a new frame  173.0 ms
+  wide       read   46.7 ms  in calls  88.9%  interrupt  2.0%  single blocks by interrupt  5.1%  calls/read     7.5  over 4 ms 5.82  over 8 ms 0.33  longest call 10.42 ms  frames drawn  10 of 168  longest without a new frame 1520.1 ms
+  runfloor   read   45.8 ms  in calls  60.8%  interrupt  2.6%  single blocks by interrupt  1.0%  calls/read     7.5  over 4 ms 3.72  over 8 ms 0.17  longest call  8.32 ms  frames drawn  95 of 164  longest without a new frame  161.7 ms
+  runcall    read   50.9 ms  in calls  10.9%  interrupt  6.7%  single blocks by interrupt  3.2%  calls/read     8.1  over 4 ms 0.00  over 8 ms 0.00  longest call  3.30 ms  frames drawn 183 of 183  longest without a new frame   22.0 ms
+
+1. paced, the handler asks for the next read; the handler's own work 2 ms
+  single     read   51.5 ms  in calls  62.5%  interrupt  9.5%  single blocks by interrupt 26.5%  calls/read     8.2  over 4 ms 4.32  over 8 ms 0.00  longest call  7.03 ms  frames drawn  59 of 185  longest without a new frame  504.3 ms
+  wide       read   49.3 ms  in calls  86.2%  interrupt  1.0%  single blocks by interrupt  2.8%  calls/read     7.5  over 4 ms 5.98  over 8 ms 0.33  longest call 10.42 ms  frames drawn   5 of 177  longest without a new frame 2748.2 ms
+  runfloor   read   46.3 ms  in calls  59.3%  interrupt  2.1%  single blocks by interrupt  0.9%  calls/read     7.5  over 4 ms 3.63  over 8 ms 0.13  longest call  8.32 ms  frames drawn  86 of 166  longest without a new frame  169.5 ms
+  runcall    read   50.9 ms  in calls  11.6%  interrupt  6.1%  single blocks by interrupt  3.1%  calls/read     8.1  over 4 ms 0.00  over 8 ms 0.00  longest call  3.56 ms  frames drawn 183 of 183  longest without a new frame   22.2 ms
+
+1. paced, the handler asks for the next read; the handler's own work 3 ms
+  single     read   53.2 ms  in calls  79.6%  interrupt  1.0%  single blocks by interrupt  2.9%  calls/read     8.3  over 4 ms 5.97  over 8 ms 0.00  longest call  7.03 ms  frames drawn   7 of 191  longest without a new frame 2963.0 ms
+  wide       read   52.0 ms  in calls  82.6%  interrupt  0.6%  single blocks by interrupt  1.8%  calls/read     7.5  over 4 ms 6.05  over 8 ms 0.35  longest call 10.42 ms  frames drawn   4 of 187  longest without a new frame 2987.8 ms
+  runfloor   read   46.4 ms  in calls  60.7%  interrupt  1.4%  single blocks by interrupt  0.7%  calls/read     7.5  over 4 ms 3.28  over 8 ms 0.20  longest call  8.32 ms  frames drawn  63 of 166  longest without a new frame  171.8 ms
+  runcall    read   50.9 ms  in calls  12.1%  interrupt  5.8%  single blocks by interrupt  2.8%  calls/read     8.1  over 4 ms 0.00  over 8 ms 0.00  longest call  3.56 ms  frames drawn 183 of 183  longest without a new frame   23.0 ms
+
+2. paced, the main thread asks for the next read; the handler's own work 1 ms
+  single     read   48.5 ms  in calls  56.9%  interrupt 14.1%  single blocks by interrupt 37.2%  calls/read     7.9  over 4 ms 3.68  over 8 ms 0.00  longest call  7.03 ms  frames drawn  76 of 176  longest without a new frame  181.4 ms
+  wide       read   46.8 ms  in calls  71.3%  interrupt  9.4%  single blocks by interrupt 24.0%  calls/read     7.4  over 4 ms 4.48  over 8 ms 0.22  longest call 10.42 ms  frames drawn  47 of 170  longest without a new frame  230.3 ms
+  runfloor   read   46.1 ms  in calls  60.4%  interrupt  2.4%  single blocks by interrupt  1.2%  calls/read     7.6  over 4 ms 3.65  over 8 ms 0.10  longest call  8.32 ms  frames drawn 101 of 167  longest without a new frame   79.3 ms
+  runcall    read   50.4 ms  in calls  11.5%  interrupt  6.4%  single blocks by interrupt  3.0%  calls/read     8.1  over 4 ms 0.00  over 8 ms 0.00  longest call  3.56 ms  frames drawn 183 of 183  longest without a new frame   22.0 ms
+
+2. paced, the main thread asks for the next read; the handler's own work 2 ms
+  single     read   51.1 ms  in calls  60.4%  interrupt 10.7%  single blocks by interrupt 29.7%  calls/read     8.2  over 4 ms 4.18  over 8 ms 0.00  longest call  7.03 ms  frames drawn  69 of 187  longest without a new frame  150.6 ms
+  wide       read   48.5 ms  in calls  76.1%  interrupt  5.9%  single blocks by interrupt 15.7%  calls/read     7.5  over 4 ms 5.05  over 8 ms 0.27  longest call 10.42 ms  frames drawn  32 of 179  longest without a new frame  433.1 ms
+  runfloor   read   46.2 ms  in calls  63.5%  interrupt  1.5%  single blocks by interrupt  0.8%  calls/read     7.6  over 4 ms 3.95  over 8 ms 0.17  longest call  8.32 ms  frames drawn  81 of 169  longest without a new frame   88.0 ms
+  runcall    read   51.0 ms  in calls  11.5%  interrupt  6.3%  single blocks by interrupt  2.9%  calls/read     8.2  over 4 ms 0.00  over 8 ms 0.00  longest call  3.56 ms  frames drawn 187 of 187  longest without a new frame   23.0 ms
+
+2. paced, the main thread asks for the next read; the handler's own work 3 ms
+  single     read   52.4 ms  in calls  70.0%  interrupt  5.6%  single blocks by interrupt 16.1%  calls/read     8.3  over 4 ms 4.83  over 8 ms 0.00  longest call  7.03 ms  frames drawn  40 of 194  longest without a new frame  529.3 ms
+  wide       read   50.7 ms  in calls  78.5%  interrupt  3.3%  single blocks by interrupt  9.1%  calls/read     7.5  over 4 ms 5.45  over 8 ms 0.33  longest call 10.42 ms  frames drawn  21 of 192  longest without a new frame  617.5 ms
+  runfloor   read   46.4 ms  in calls  61.4%  interrupt  1.9%  single blocks by interrupt  1.0%  calls/read     7.6  over 4 ms 3.73  over 8 ms 0.18  longest call  8.32 ms  frames drawn  67 of 172  longest without a new frame  117.6 ms
+  runcall    read   50.8 ms  in calls  12.1%  interrupt  5.8%  single blocks by interrupt  2.8%  calls/read     8.3  over 4 ms 0.00  over 8 ms 0.00  longest call  3.56 ms  frames drawn 188 of 188  longest without a new frame   23.3 ms
+
+3. paced as 1 (handler 1 ms), but the first EXEC does not follow REQUEST at once
+  single     read   49.9 ms  in calls  33.4%  interrupt 23.0%  single blocks by interrupt 62.2%  calls/read     7.0  over 4 ms 2.18  over 8 ms 0.00  longest call  6.95 ms  frames drawn 114 of 179  longest without a new frame   39.4 ms
+  wide       read   48.5 ms  in calls  37.4%  interrupt 22.3%  single blocks by interrupt 58.7%  calls/read     6.8  over 4 ms 2.28  over 8 ms 0.20  longest call 10.07 ms  frames drawn 103 of 174  longest without a new frame   45.1 ms
+  runfloor   read   46.4 ms  in calls  41.3%  interrupt  3.0%  single blocks by interrupt  1.2%  calls/read     6.6  over 4 ms 2.27  over 8 ms 0.10  longest call  8.19 ms  frames drawn 141 of 167  longest without a new frame   42.3 ms
+  runcall    read   50.9 ms  in calls  10.9%  interrupt  6.7%  single blocks by interrupt  3.2%  calls/read     7.1  over 4 ms 0.00  over 8 ms 0.00  longest call  3.30 ms  frames drawn 183 of 183  longest without a new frame   22.0 ms
+
+4. paced as 1 (handler 1 ms), the reader's interrupt never let in
+  single     read   53.0 ms  in calls  82.3%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     8.3  over 4 ms 6.18  over 8 ms 0.00  longest call  7.03 ms  frames drawn  51 of 190  longest without a new frame  199.1 ms
+  wide       read   46.9 ms  in calls  93.3%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     7.5  over 4 ms 6.18  over 8 ms 0.35  longest call 10.42 ms  frames drawn   3 of 168  longest without a new frame 2597.2 ms
+  runfloor   read   48.1 ms  in calls  66.4%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     7.7  over 4 ms 4.23  over 8 ms 0.15  longest call  8.32 ms  frames drawn  92 of 172  longest without a new frame   82.3 ms
+  runcall    read   62.6 ms  in calls  15.7%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     9.5  over 4 ms 0.00  over 8 ms 0.00  longest call  3.69 ms  frames drawn 225 of 225  longest without a new frame   21.8 ms
+
+5. spin: the main thread calls EXEC and CHECK without pause
+  single     read   46.5 ms  in calls  93.5%  interrupt  0.8%  single blocks by interrupt  2.0%  calls/read     8.3  over 4 ms 6.17  over 8 ms 0.00  longest call  7.03 ms
+  wide       read   46.3 ms  in calls  93.9%  interrupt  0.7%  single blocks by interrupt  1.9%  calls/read     7.5  over 4 ms 6.17  over 8 ms 0.33  longest call 10.07 ms
+  runfloor   read   44.4 ms  in calls  94.0%  interrupt  0.2%  single blocks by interrupt  0.1%  calls/read     8.3  over 4 ms 6.23  over 8 ms 0.15  longest call  8.32 ms
+  runcall    read   44.3 ms  in calls  68.2%  interrupt  1.9%  single blocks by interrupt  0.0%  calls/read  1775.5  over 4 ms 0.05  over 8 ms 0.00  longest call  4.37 ms
+
+6. the main thread calls every 1.5 ms, the reader's interrupt never let in (a boot)
+  single     read   54.3 ms  in calls  79.5%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     8.3  over 4 ms 6.15  over 8 ms 0.00  longest call  7.03 ms
+  wide       read   52.9 ms  in calls  81.8%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     7.5  over 4 ms 6.15  over 8 ms 0.35  longest call 10.19 ms
+  runfloor   read   46.6 ms  in calls  77.2%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     8.3  over 4 ms 6.17  over 8 ms 0.00  longest call  7.77 ms
+  runcall    read   46.9 ms  in calls  21.4%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read    25.8  over 4 ms 0.12  over 8 ms 0.00  longest call  4.59 ms
+
+7. one read of 2,122 blocks (DOA2's largest), paced, handler 1 ms
+  single     read  787.1 ms  in calls  42.6%  interrupt 21.1%  single blocks by interrupt 53.2%  calls/read    96.0  over 4 ms 47.00  over 8 ms 0.00  longest call  7.03 ms  frames drawn  23 of  47  longest without a new frame   33.9 ms
+  wide       read  787.2 ms  in calls  42.6%  interrupt 21.1%  single blocks by interrupt 53.2%  calls/read    96.0  over 4 ms 47.00  over 8 ms 0.00  longest call  7.03 ms  frames drawn  23 of  47  longest without a new frame   33.9 ms
+  runfloor   read  723.1 ms  in calls  49.0%  interrupt  1.0%  single blocks by interrupt  0.0%  calls/read    88.0  over 4 ms 44.00  over 8 ms 0.00  longest call  7.35 ms  frames drawn  43 of  43  longest without a new frame   18.8 ms
+  runcall    read  737.2 ms  in calls  14.1%  interrupt  2.6%  single blocks by interrupt  0.0%  calls/read    90.0  over 4 ms 0.00  over 8 ms 0.00  longest call  3.37 ms  frames drawn  44 of  44  longest without a new frame   20.8 ms
+
+8. 120 reads of 21 to 30 blocks, paced, handler 1 ms
+  single     read   16.7 ms  in calls  46.8%  interrupt  5.1%  single blocks by interrupt 22.4%  calls/read     4.0  over 4 ms 1.00  over 8 ms 0.00  longest call  7.03 ms  frames drawn 120 of 120  longest without a new frame   17.9 ms
+  wide       read   16.7 ms  in calls  58.8%  interrupt  0.0%  single blocks by interrupt  0.0%  calls/read     4.0  over 4 ms 1.00  over 8 ms 0.83  longest call 10.51 ms  frames drawn  81 of 120  longest without a new frame   35.5 ms
+  runfloor   read   16.7 ms  in calls  48.1%  interrupt  6.3%  single blocks by interrupt 20.0%  calls/read     4.0  over 4 ms 1.00  over 8 ms 0.68  longest call  8.17 ms  frames drawn 120 of 120  longest without a new frame   17.5 ms
+  runcall    read   16.7 ms  in calls   1.2%  interrupt 16.9%  single blocks by interrupt 26.1%  calls/read     4.0  over 4 ms 0.00  over 8 ms 0.00  longest call  0.16 ms  frames drawn 120 of 120  longest without a new frame   19.4 ms
+
+9. the new rule against the cost of sorting one block of a run (paced as 1, handler 1 ms)
+  42 us  runcall    read   50.3 ms  in calls   9.0%  interrupt  5.8%  single blocks by interrupt  3.1%  calls/read     8.0  over 4 ms 0.00  over 8 ms 0.00  longest call  3.56 ms  frames drawn 181 of 181  longest without a new frame   21.1 ms
+  55 us  runcall    read   50.9 ms  in calls  10.9%  interrupt  6.7%  single blocks by interrupt  3.2%  calls/read     8.1  over 4 ms 0.00  over 8 ms 0.00  longest call  3.30 ms  frames drawn 183 of 183  longest without a new frame   22.0 ms
+  70 us  runcall    read   50.9 ms  in calls  14.0%  interrupt  7.3%  single blocks by interrupt  3.1%  calls/read     8.1  over 4 ms 0.62  over 8 ms 0.00  longest call  4.35 ms  frames drawn 183 of 183  longest without a new frame   23.3 ms
+  83 us  runcall    read   50.9 ms  in calls  16.6%  interrupt  7.7%  single blocks by interrupt  3.0%  calls/read     8.1  over 4 ms 0.90  over 8 ms 0.00  longest call  5.47 ms  frames drawn 183 of 183  longest without a new frame   24.4 ms
