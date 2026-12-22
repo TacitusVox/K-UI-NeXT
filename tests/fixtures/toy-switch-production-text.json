@@ -16,7 +16,7 @@
     },
     "include/kui/native_readahead_layout.h": {
       "mode": "code",
-      "sha256": "e07866da3257439f42d221599c86f9aa37b71a84d7372109fc405e2426b8c95c"
+      "sha256": "71f4b4d6b05685541a510eda7527054b221953ad2f3a0fd18b1eb46134091b37"
     },
     "include/kui/retail_loader_layout.h": {
       "mode": "code",
@@ -28,7 +28,7 @@
     },
     "src/core/hash.c": {
       "mode": "code",
-      "sha256": "c0188422405b60cab0dbaf7382f6985ea470a2ba7aed6075b7777379ac03625e"
+      "sha256": "7ac67ad166102b57246735efb79ba8db63c7f03ae39d2f975c55a77a4179583f"
     },
     "src/core/wce_probe_fat.c": {
       "mode": "exact",
@@ -40,7 +40,7 @@
     },
     "src/loader/native_readahead_aux.c": {
       "mode": "code",
-      "sha256": "6955abd5d1e84ed2e362c009354143f481bcf58b4a688dc9ec7efc77dc5d52b3"
+      "sha256": "058a749491f365e5688f06e8e67757106d1ccdf512fb8365a17c1666220300bc"
     },
     "src/loader/native_readahead_aux_entry.S": {
       "mode": "code",
@@ -60,7 +60,7 @@
     },
     "src/loader/retail_async.c": {
       "mode": "exact",
-      "sha256": "99d70d805f29469df0cd82d4e3ab0113c88c17121b5a3ed76493184e7aa0f34c"
+      "sha256": "8339ec8369a0f37179391d0b5ad6baf8c83ffa32180b8884f4cd80a7509ed412"
     },
     "src/loader/retail_async.h": {
       "mode": "code",
@@ -68,7 +68,7 @@
     },
     "src/loader/retail_display.c": {
       "mode": "code",
-      "sha256": "1eb785bc7b14b0d4b414721e59c73736863d232d4b24ed82cd371c6043dfb6b1"
+      "sha256": "9ec58a92c69c9a4a278bcd40f639be2df44d3e48e8e5e81f7c34b7ef0017a1f4"
     },
     "src/loader/retail_resident.S": {
       "mode": "code",
@@ -76,19 +76,19 @@
     },
     "src/loader/retail_resident.c": {
       "mode": "code",
-      "sha256": "6abd0ab951d7bb75b4e41a3b896a79cf956357418178077069767d04856ecf38"
+      "sha256": "0473d6d9e9d7b072c6ff4cb4840e20fc638598aa07a0810cb132e4ffa461d7f0"
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
-      "sha256": "13f853d9e68d6119e52b9af03fd22fe0dc3b2f9f409ec5605ea7340f8b156aac"
+      "sha256": "65166e50e9041878666a0b7a38a4177a1dd620ebfd73342718d32330e1e15736"
     },
     "src/loader/sci_sd_bus.c": {
       "mode": "code",
-      "sha256": "27b6d10898250df0be6de1e5e1ed64db142a9567f72f1375efa6b55c31435b61"
+      "sha256": "0d33cdd7d6a08b95addbca60e478a0928f6979c9a4657723af1c3eff0e4df2f4"
     },
     "src/loader/sci_sd_bus.h": {
       "mode": "code",
-      "sha256": "bbf2670be23133998a0a31385c41c96a924d3e3d355bc4a19fc08247588d5e1d"
+      "sha256": "3e6150189f94c4b48f335e00123b48203d687a7c5af1483cfded8df81d1578c4"
     },
     "src/loader/sci_stream.c": {
       "mode": "exact",
@@ -100,19 +100,19 @@
     },
     "src/loader/vmu_native_background_resident.c": {
       "mode": "code",
-      "sha256": "b845189dc5eace2cd98ebd8d6d4a552e1390d5d3314127f9530c585ceb8d271b"
+      "sha256": "4a596bbe979b91ee06ae1ab93af717acc6a879ae593dccb9105956d643b98f01"
     },
     "src/loader/vmu_native_heap_probe_stage.c": {
       "mode": "code",
-      "sha256": "43cd37ef80d2226c8bfc04cc5909b282afe06ef159213dbe43a26b9331c4ddc2"
+      "sha256": "dbede0525867cd5c25f0f94cf57e23a3c1ed6b310b5f8e54ca8a0fcb84a6b685"
     },
     "src/loader/vmu_native_passive.c": {
       "mode": "code",
-      "sha256": "6880faf7297534541f14503f3890c60bada442f73e7e757129d99a0a1e9f666a"
+      "sha256": "afc014f1e28ec9b16732441b3d6b1f338754a21a447ee3d659e5f92fe295152d"
     },
     "src/loader/vmu_native_passive_stage.inc": {
       "mode": "code",
-      "sha256": "227049b707ea58022e610e942ae5d7b4160d4ba67e4bb206bfa89325961ec142"
+      "sha256": "7ae2af659280dbd8d865204242ec8e502917dac0f2931846aebeebdfdebdc085"
     },
     "src/loader/vmu_native_readahead_stage.inc": {
       "mode": "code",
@@ -120,7 +120,7 @@
     },
     "src/loader/vmu_native_reader_capture.inc": {
       "mode": "code",
-      "sha256": "72e72b85c06adab966c4dccceeb85c637943bab710013c327ae7c6eeb7bb24e0"
+      "sha256": "7ad58a7879edd9d0ab8adf512dad4698546cba252d8451636e70f10589105370"
     }
   }
 }

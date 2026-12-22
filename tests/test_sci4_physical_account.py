@@ -61,7 +61,8 @@ refused(words(0x8ce14000), words(0x8ce13d20), "does not name the end",
         old_symbols=[row for row in OLD if row[1] != END])
 print("PASS the account's rule on made-up words: 5 accepted kinds, 9 refusals")
 
-if len(sys.argv) > 1:
+# An output folder is this script's own argument, never unittest discovery's.
+if __name__ == "__main__" and len(sys.argv) > 1:
     out = Path(sys.argv[1])
     record = json.loads((out / "qualification.json").read_text())
     blobs = {}

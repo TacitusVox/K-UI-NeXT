@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/media_scan_report.h"
+#include "kui/target.h"
 #include "games_scan_storage.h"
 #include "ff.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef __DREAMCAST__
+#if KUI_ON_CONSOLE
 #include <kos/timer.h>
 #else
 #include <time.h>
@@ -38,7 +39,7 @@ bool kui_media_report_saved(void) { return last_saved; }
 
 /* Unsigned subtraction also handles a scan crossing a 32-bit clock wrap. */
 unsigned kui_media_scan_ms(void) {
-#ifdef __DREAMCAST__
+#if KUI_ON_CONSOLE
     return (unsigned)timer_ms_gettime64();
 #else
     struct timespec now;
