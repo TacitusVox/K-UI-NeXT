@@ -146,7 +146,8 @@ static unsigned cursor_reads,worker_opens,worker_closes;
 static struct kui_games_selection {unsigned id;} games_selection_loaded,games_selection_requested;
 static unsigned games_selection_generation,games_selection_request,games_selection_saved;
 static struct {unsigned generation,slot;bool ok,enabled;} vmu_tools_preference;
-static bool screenshot_frame_pending,storage_test_running,salvage_defer_pending,cancel_requested;
+static bool screenshot_frame_pending,storage_test_running,salvage_defer_pending,cancel_requested,
+    vmu_collection_clear_pending;
 static unsigned worker_active_action,ui_hz_busy,vmu_reads;
 static unsigned enter_while_reading;
 #define KUI_OPT_UI_FULL 0
