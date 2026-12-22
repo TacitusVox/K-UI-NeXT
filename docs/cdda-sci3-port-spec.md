@@ -1278,10 +1278,12 @@ the take (D9) and the adapters' room. Each costs minutes. Ask the owner first.
 | D8 | Go to C1 while the cause of the 20 December black screen is open (3.2). This reader shares the claim, the release, the byte clock and the lent select and byte with that module, and lends only at the report gesture, after play | yes, with pass rule 7. Cost: nothing beyond reading the page's save line and `STREAM.TXT`, which C1 brings back anyway. A failed save stops the stage (8.1). The owner parked that cause on 20 December until the Virtual VMU is redone |
 | D9 | A host instruction count of the take per block before C1: the old engine against SCI3's CD music form, for a block read by DMA and one read by programmed bytes (3.6; R6). Counted from the disassembly of today's New resident and the build's, as `evidence/sci4-off-spec/capture-paths.txt` counted SCI4's capture (`sci4-off-spec.md` L246-256). It gives a size to read a slower load against; it is a count, not a timing | yes. Cost: minutes, during the build, once the build's New resident exists; no console time. If declined, 8.1's line per game (a load that felt longer than the control's) stands alone |
 
+**Answered 22 December 2026 (CST).** The owner accepted all nine recommendations: D1-a, D2 leave it, D3 yes, D4 yes, D5 the replay tree if the check passes, D6 yes, D7 yes, D8 yes with pass rule 7, D9 yes. The build runs at high effort (section 11).
+
 ## Evidence
 
 [`evidence/cdda-sci3-port/README.md`](evidence/cdda-sci3-port/README.md) lists every file, how it was made
 and what it shows. `SHA256SUMS` covers each file. The independent read, its scripts and their outputs are
 in [`evidence/cdda-sci3-port/independent-read/`](evidence/cdda-sci3-port/independent-read/independent-read.md),
-with their own `SHA256SUMS`; that README does not list them yet. The amendment of 22 December cites them as
+with their own `SHA256SUMS`; that README lists them. The amendment of 22 December cites them as
 `independent-read/…`.
