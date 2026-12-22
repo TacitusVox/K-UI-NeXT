@@ -58,7 +58,7 @@ uint32_t kui_bg_time_inner_dispatch(uint32_t event) { tcnt -= irq_ticks; return 
 static void finish(uint32_t sectors) { progress(gd(), sectors); }
 #endif
 static const uint32_t *row(void) { return kui_bg_time_row(); }
-enum { R_SECT, R_WAIT, R_CALL, R_TCR };
+enum { R_SECT, R_WAIT, R_CALL, R_TCR, R_MAXC };
 
 #if KUI_BG_DIAG
 static void read_at(uint32_t lba, uint32_t count) { next_lba = lba; next_count = count; }
@@ -170,8 +170,22 @@ int main(void) {
     assert(row()[R_TCR] == 0x0102u);
     uint32_t calls = 2u + 3u + 1u + 2u + 2u + 2u + 3u;
     assert(gd()->diag.calls == calls);
+#if KUI_BG_MAXC
+    /* 9. The row's fifth word is the longest call: 50 ticks (case 6, across
+     *    TMU0's zero). A shorter call leaves it; a longer one, also across
+     *    zero, raises it; it never shrinks. */
+    assert(row()[R_MAXC] == 50u);
+    call(49, nothing); assert(row()[R_MAXC] == 50u);
+    tcnt = 30u; call(6251, nothing); assert(row()[R_MAXC] == 6251u);
+    call(1, nothing); assert(row()[R_MAXC] == 6251u);
+    calls += 3u;
+    assert(gd()->diag.calls == calls);
+#endif
     printf("BG_TIME_HOST PASS: sect %u wait %u call %u calls %u\n",
         (unsigned)row()[R_SECT], (unsigned)row()[R_WAIT], (unsigned)row()[R_CALL], (unsigned)calls);
+#if KUI_BG_MAXC
+    printf("BG_TIME_HOST MAXC PASS: longest %u\n", (unsigned)row()[R_MAXC]);
+#endif
 #if KUI_BG_DIAG
     diag_cases();
 #endif

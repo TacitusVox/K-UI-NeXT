@@ -819,7 +819,11 @@ static void __attribute__((noinline)) native_stream_report(void) {
 #if KUI_BG_TIME
     /* The timer's row takes the last row's place: the run reader's RDR row,
      * or SCI3's third row, which SCI3 never counts. Room is short. */
+#if KUI_BG_MAXC
+    retail_display_values("TM SECT WAIT CALL TCR MAXC",kui_bg_time_row(),5u);
+#else
     retail_display_values("TM SECT WAIT CALL TCR",kui_bg_time_row(),4u);
+#endif
 #if KUI_BG_DIAG
     {
         const uint32_t *diag=kui_bg_diag_rows();

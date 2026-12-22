@@ -85,9 +85,15 @@ EXTRAS = {None: None, 'diag': ('-DKUI_BG_DIAG=1', DIAG_RECIPE, DIAG_SYMBOL, DIAG
 BUILT_ON = {'ends': {'bound'}, 'frame': {'bound'}}
 RUN_ROW = ('RUN ARM SHORT BLK SKIP', '_run', 4)
 TIME_ROW = 'TM SECT WAIT CALL TCR'
+# With KUI_BG_MAXC (the run reader's row, docs/background-call-spec.md 5.4)
+# the row has a fifth word, the longest call (vector400 word 7), read only.
+MAXC_ROW = 'TM SECT WAIT CALL TCR MAXC'
 TCR0 = 0xffd80010
 # bg_time.c: TOKEN, MARK, START, SECTORS, WAIT, CALL, TCR, SPARE
-SECTORS, WAIT, CALL, TCR = 3, 4, 5, 6
+SECTORS, WAIT, CALL, TCR, SPARE = 3, 4, 5, 6, 7
+
+
+MAXC = False
 
 
 def layout(run, extra=None):
@@ -101,6 +107,9 @@ def layout(run, extra=None):
         subprocess.run(['make', '--no-print-directory', '-s', '-f', str(directory / 'flags.mk'),
                         'dump-bgtime-flags'], cwd=ROOT, check=True)
         flags = [x for x in shlex.split(flags_file.read_text()) if x.startswith(('-D', '-I'))]
+        global MAXC
+        MAXC = '-DKUI_BG_MAXC=1' in flags
+        require(MAXC == bool(run), 'The longest call is on the run reader row only')
         require('-DKUI_BG_TIME=1' in flags, 'The recipe does not build the timer')
         require(('-DKUI_BG_RUN=1' in flags) == bool(run), 'The recipe does not build the reader asked for')
         for kind, spec in EXTRAS.items():
@@ -147,7 +156,16 @@ class TimeReportCPU(ReportCPU):
             self.run_words = (address, 32)
             self.run_before = self.bytes_at(*self.run_words)
         sectors = self.read(report.REGION + sectors_read)
-        rows.append((TIME_ROW, (sectors, self.read(self.words + 4 * WAIT), self.read(self.words + 4 * CALL), self.tcr)))
+        time_words = (sectors, self.read(self.words + 4 * WAIT), self.read(self.words + 4 * CALL), self.tcr)
+        # retail_display_values shows at most five words; only the MAXC row
+        # has five.
+        self.row_limit = 5 if MAXC else 4
+        if MAXC:
+            self.write(self.words + 4 * SPARE, (0x00001851 + seed * 0x10001) & 0xffffffff)
+            self.region_before = self.bytes_at(report.REGION, self.layout['region_bytes'])
+            rows.append((MAXC_ROW, time_words + (self.read(self.words + 4 * SPARE),)))
+        else:
+            rows.append((TIME_ROW, time_words))
         if self.extra:
             _, _, symbol, labels = EXTRAS[self.extra]
             address = self.symbols[symbol][0]
@@ -239,7 +257,8 @@ def check(path, run, extra=None):
                 vector400_offset=TimeReportCPU.offsets[0], sectors_read_offset=TimeReportCPU.offsets[1],
                 actual_linked_report_cases=result['actual_linked_report_cases'],
                 diagnostic=extra == 'diag', phase=extra == 'phase', bound=extra == 'bound', ends=extra == 'ends', frame=extra == 'frame',
-                rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) + [TIME_ROW] +
+                rows=[row['label'] for row in result['rows'][:2]] + ([RUN_ROW[0]] if run else []) +
+                     [MAXC_ROW if MAXC else TIME_ROW] +
                      (list(EXTRAS[extra][3]) if extra else []),
                 mmio=['TCR0 read once'], region_writes=['vector400 words 3 and 6'],
                 formatter_count_fixed_at_4=TimeReportCPU.constant_count,

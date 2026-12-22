@@ -12,6 +12,13 @@ BUILD ?= build/native-standalone-bgtime-test/run-$(KUI_BG_RUN)
 include Makefile.native-standalone-bgrun-test
 RESIDENT_SRC += src/experimental/bgtime/bg_time.c
 RESIDENT_FLAGS += -DKUI_BG_TIME=1
+# The run reader's row also shows the longest GD call (MAXC, the frame gate's
+# number; docs/background-call-spec.md 5.4). The control's row stays as it
+# was, so its module and those built on it do not change.
+ifeq ($(KUI_BG_RUN),1)
+RESIDENT_FLAGS += -DKUI_BG_MAXC=1
+BGTIME_HOST_FLAGS += -DKUI_BG_MAXC=1
+endif
 BGTIME_OBJ = $(BUILD)/resident/src/experimental/bgtime/bg_time.o
 $(BUILD)/resident-sci.elf: $(BGTIME_OBJ)
 $(BGTIME_OBJ): $(BUILD)/config

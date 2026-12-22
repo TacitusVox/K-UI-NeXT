@@ -81,7 +81,9 @@ extern uint32_t bg_time_host_line(void);
  *               count, copied at the end), ticks the game waited for reads,
  *               ticks inside GD calls, and TCR0 as read at the end.
  *   SPARE       unused; with KUI_BG_FRAME, the scanline (SPG_STATUS) at
- *               this call's start, for the frame row (bg_bound.c). */
+ *               this call's start, for the frame row (bg_bound.c); with
+ *               KUI_BG_MAXC, the longest call's ticks (MAXC), shown as the
+ *               row's fifth word (docs/background-call-spec.md 5.4). */
 #define R kui_retail_async_region
 enum { TOKEN, MARK, START, SECTORS, WAIT, CALL, TCR, SPARE, WORDS };
 #if !KUI_NATIVE_SDK_SCI_ROUTE
@@ -206,7 +208,16 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
     kui_bg_time_inner_after(function, result);
     uint32_t now = TCNT0, *w = R.vector400;
     const struct kui_retail_gd *s = &R.shared.service;
+#if KUI_BG_MAXC
+#if KUI_BG_FRAME
+#error The frame row keeps the scanline in the spare word
+#endif
+    uint32_t ticks = w[START] - now;
+    w[CALL] += ticks;
+    if(ticks > w[SPARE]) w[SPARE] = ticks;
+#else
     w[CALL] += w[START] - now;
+#endif
     if(w[TOKEN]) w[WAIT] += w[MARK] - now;
     w[TOKEN] = s->pending && (s->command == KUI_GD_PIOREAD || s->command == KUI_GD_DMAREAD) ? s->token : 0u;
     w[MARK] = now;
