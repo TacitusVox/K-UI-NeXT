@@ -806,6 +806,12 @@ const uint32_t *kui_bg_bound_rows(void);
  * only by Makefile.native-standalone-bgphase-test. */
 const uint32_t *kui_bg_phase_rows(void);
 #endif
+#if KUI_BG_INTRO
+/* The intro recorder's row and ring (src/experimental/bgtime/bg_intro.c),
+ * linked only by Makefile.native-standalone-bgintro-test. */
+const uint32_t *kui_bg_intro_row(void);
+const uint32_t *kui_bg_intro_ring(void);
+#endif
 #endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
@@ -823,6 +829,9 @@ static void __attribute__((noinline)) native_stream_report(void) {
     retail_display_values("TM SECT WAIT CALL TCR MAXC",kui_bg_time_row(),5u);
 #else
     retail_display_values("TM SECT WAIT CALL TCR",kui_bg_time_row(),4u);
+#endif
+#if KUI_BG_INTRO
+    retail_display_values("IN AT MARK NOW LV",kui_bg_intro_row(),4u);
 #endif
 #if KUI_BG_DIAG
     {
@@ -1206,6 +1215,15 @@ void kui_retail_menu_return(uint32_t command,uint32_t caller,uint32_t stack
     for(;;) __asm__ volatile("nop");
 #else
 #if !KUI_TOY_SUITE_ASYNC_DEMAND
+    retail_display_pause(900u);
+#endif
+#if KUI_BG_INTRO
+    /* The intro recorder's ring, a second page on the return only
+     * (docs/background-call-spec.md 4.3): five words a line, word 0 first,
+     * no legends. */
+    retail_display_restore(&display);
+    for(unsigned word=0u;word<KUI_BG_INTRO_BINS;word+=5u)
+        retail_display_values("",kui_bg_intro_ring()+word,5u);
     retail_display_pause(900u);
 #endif
     ((void (*)(void))(uintptr_t)0xa0000000u)();

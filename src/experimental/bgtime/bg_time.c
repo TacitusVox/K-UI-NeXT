@@ -192,6 +192,10 @@ const uint32_t *kui_bg_diag_rows(void) { return d.row; }
 void kui_bg_bound_after(uint32_t now, uint32_t call_start);
 uint32_t kui_bg_time_call_start(void);
 #endif
+#if KUI_BG_INTRO
+/* The intro recorder (bg_intro.c), told of each call's end. */
+void kui_bg_intro_after(uint32_t now, uint32_t start);
+#endif
 void kui_retail_async_call(uint32_t function) {
     R.vector400[START] = TCNT0;
 #if KUI_BG_FRAME
@@ -226,6 +230,9 @@ void kui_retail_async_after(uint32_t function, int32_t result) {
 #endif
 #if KUI_BG_BOUND
     kui_bg_bound_after(now, w[START]);
+#endif
+#if KUI_BG_INTRO
+    kui_bg_intro_after(now, w[START]);
 #endif
 }
 #if KUI_BG_BOUND
