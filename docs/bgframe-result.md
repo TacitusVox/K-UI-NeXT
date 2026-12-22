@@ -68,8 +68,41 @@ Not scored against the rule: it needs a baseline clip. What the clip does show:
   stall that long is the game waiting, most likely for data, or the intro's own design. Only a baseline clip
   of the same stretch tells those apart.
 
+## The baseline clip [host, on the owner's video]
+
+`20261221_180616040.mp4` (project files), sent after the first record: 43.0 s, 1280×720, 2,479 frames at
+16.7 ms (88 phone-skipped gaps of 33.4 ms). Same method and threshold (0.7). Content: loading screen
+(0–5.8 s), intro (about 6–12 s: Bass, then Kasumi), fight (12–33 s), K.O. (33.3 s), replay (40 s on).
+The wide clip's opponent was Leon on the same stage, so the intros are not the same animation.
+
+Looking again at the wide clip's intro (it starts at about 6.7 s): the 43-frame run at 7.81 s, which the
+first record put with the still scenes, is the intro frozen mid-move (stills at 7.9, 8.2 and 8.5 s are the
+same picture, subtitle and all).
+
+| Intro | Baseline (5.5–12.5 s) | Wide (6.6–11.0 s) |
+|---|---|---|
+| frames | 419 | 264 |
+| held frames | 42 (10%) | 127 (48%) |
+| longest held run | 7 frames (117 ms) | 43 frames (717 ms) |
+| runs of 5 frames or more | 1 | 5 (43, 29, 14, 9, 17 frames: 1.87 s in all) |
+
+Fight: both clips have no held run over 4 frames (baseline 32 s: 2 and 4 frames, just before the K.O.;
+wide: none over 2).
+
+The rule as written (runs of 1 to 30 frames, whole clip, wide ≥ 1.5 × baseline and ≥ 5 more): wide 73
+hitches (184 frames), baseline 62 (96 frames). 73 is under 1.5 × 62, so **by the written rule the clips do
+not agree.** The rule was badly made: most of its counts are single held frames in dark and loading
+scenes, and it set aside runs over 30 frames as still scenes, which put the wide intro's worst freeze in
+the wrong pile. The intro table above is what the clips show; it is not a rule written before the run.
+
 ## Outcome
 
-The row tells the two builds apart, as the rule asked: the wide rule adds calls over 8 ms. The clip's
-intro stalls are much longer than any call, so the 8 ms calls alone do not explain what the owner saw.
-Next, asked first: a baseline clip of the same stretch (loading screen, intro, fight 1).
+- The row tells the two builds apart, as its rule asked: the wide rule adds 412 calls over 8 ms (none on
+  the baseline) and lengthens the longest call from 7.97 to 10.23 ms.
+- The clips show what the owner saw: the wide build freezes the fight intro, for up to 717 ms at a time
+  and 1.87 s in all; the baseline's intro is smooth (longest hold 117 ms). The fights themselves are smooth
+  on both. The written clip rule missed it (above). Caveat: different opponents' intros, one launch each.
+- The freezes are 15 to 70 times the longest call, so no one call explains them; why the wide rule stalls
+  the intro is not measured.
+- Proposed gate for any later reader change, from these two runs: `OVER8` stays 0, and an intro clip shows
+  no held run longer than the baseline's (117 ms here) on the same opponent.
