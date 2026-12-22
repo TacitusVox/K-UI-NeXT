@@ -60,6 +60,9 @@ FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE immediately){
     assert(!fs && !strcmp(path,"0:") && !immediately && connected);++releases;
     return release_ok?FR_OK:FR_DISK_ERR;
 }
+/* main.c opens and closes the card through the checked storage session; the
+ * driver-free host form uses the connect, mount and disconnect stubs above. */
+#include "storage_session.h"
 bool kui_problem_report_export_mounted(const struct kui_problem_report_options *options,
     const char *version,const char *build,const void *data,size_t bytes,
     struct kui_problem_report_view *view,kui_log_fn log,kui_cancel_fn cancel){
@@ -137,7 +140,7 @@ with tempfile.TemporaryDirectory(prefix='kui-companion-dispatch-') as tmp:
     c.write_text(prefix+'\n\n'.join(function(n) for n in
         ('log_row','append_log_locked','problem_report_freeze_locked','companion_stopped_locked','problem_report_operation','worker_action'))+suffix)
     command=['cc','-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wpedantic',
-        '-fsanitize=address,undefined','-fno-omit-frame-pointer','-Iinclude','-I.deps/fatfs/source',
+        '-fsanitize=address,undefined','-fno-omit-frame-pointer','-Iinclude','-I.deps/fatfs/source','-Isrc/dreamcast',
         '-Ifirmware/kui-wifi/components/kwlink/include',str(c),'-o',str(binary)]
     subprocess.run(command,cwd=ROOT,check=True)
     subprocess.run([str(binary)],cwd=ROOT,env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0'),check=True)

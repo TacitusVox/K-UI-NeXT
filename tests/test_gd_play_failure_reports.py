@@ -16,16 +16,10 @@ source = (ROOT / 'src/dreamcast/main.c').read_text()
 
 
 def function(name):
+    # main.c's functions close with a "}" in column 0. Counting braces would
+    # miscount a body whose #ifdef branches each open the same block.
     at = source.rfind('static ', 0, source.index(name + '('))
-    brace = source.index('{', at)
-    depth, end = 1, brace + 1
-    while depth:
-        if source[end] == '{':
-            depth += 1
-        elif source[end] == '}':
-            depth -= 1
-        end += 1
-    return source[at:end]
+    return source[at:source.index('\n}\n', at) + 2]
 
 
 # Gate placement: app calls return before saving. The launch-success branch
@@ -89,6 +83,10 @@ static bool kui_sd_connect(void) {
 static void kui_sd_disconnect(void) {assert(connected && !locked);++disconnects;connected=false;}
 static void salvage_session_forget(void) {++forgets;}
 static void salvage_session_observe_errors(void) {++observations;}
+/* main.c opens and closes the card through the checked storage session; the
+ * driver-free host form uses the connect and disconnect stubs above. */
+#define f_mount(fs,root,mode) ((void)(fs),(void)(root),(void)(mode),FR_OK)
+#include "storage_session.h"
 enum kui_report_result kui_report_save(const void *data,size_t bytes,char path[96],
     kui_log_fn log,kui_cancel_fn cancel) {
     assert(connected && busy && saving_report && !locked && !optical_owned && !files_open);
@@ -170,6 +168,6 @@ with tempfile.TemporaryDirectory(prefix='kui-gd-play-report-') as folder:
     path.write_text(program)
     subprocess.run([*shlex.split(os.environ.get('CC','cc')),'-std=c11','-O1','-g',
         '-Wall','-Wextra','-Werror','-Wpedantic','-fsanitize=address,undefined',
-        '-fno-omit-frame-pointer','-fno-pie','-no-pie','-Iinclude','-I.deps/fatfs/source',
+        '-fno-omit-frame-pointer','-fno-pie','-no-pie','-Iinclude','-I.deps/fatfs/source','-Isrc/dreamcast',
         str(path),'-o',str(binary)],cwd=ROOT,check=True)
     subprocess.run([str(binary)],check=True,env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0'))
