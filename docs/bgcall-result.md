@@ -42,6 +42,9 @@ are the kept SD block checks; each caught its block and it was read again, which
 43 s of waiting. Everything else the rule asks holds. Whether to count the launch is the owner's call; the rule is
 not rewritten here. (The frame row's rule allowed `CRC` + `TOK` ≤ 2; the call spec asked for 0.)
 
+**Owner's decision (21 December, 21:26 CST): "Count it as a pass."** Launch 2 is recorded as a **PASS** of the
+owner's gate, reads inside the line, with the two retries as a stated departure from the written validity rule.
+
 ## Against earlier pages [console; arithmetic]
 
 Per sector, three Arcade fights each. The control and the run reader without the rule are the timer pages of
@@ -90,6 +93,12 @@ Caveats on launch 2's clip:
 
 Launch 3's intro holds up to 167 ms and 24% of its frames, on a different opponent from the 21 December wide clip
 (Leon: 717 ms, 48%). The owner saw the same lag as before.
+
+## Outcome
+
+**PASS** (counted by the owner despite one CRC and one token retry). By spec 9.5 the rule stays in the run reader
+(`KUI_BG_RUN`, test recipes only; no delivered recipe changes), and the owner picks the next step of spec
+section 10.
 
 ## What this does not settle
 
