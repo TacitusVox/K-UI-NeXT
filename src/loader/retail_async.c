@@ -841,7 +841,7 @@ bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end);
 const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result);
 bool kui_sci_run_held(void);
 enum kui_sci_stream_result kui_sci_run_stop(void);
-enum { RUN_CALL_BLOCKS = 64u, RUN_SHORT = 4u, RUN_BACKOFF = 64u, RUN_POLLS = 200000u,
+enum { RUN_CALL_BLOCKS = 64u, RUN_SHORT = 4u, RUN_BACKOFF = 64u,
        RUN_WIRE_BLOCK = 516u, RUN_CARD_WAIT = 4096u };
 /* The run ends here: its reception stopped, the card left to the stream's
  * next fetch (spec 3.5), and the rate rule's count (spec 3.6). */
@@ -906,7 +906,7 @@ __attribute__((noipa))
 deliver_work(uint32_t wait) {
     uint32_t delivered = 0;
 #if KUI_BG_RUN && !defined(KUI_RETAIL_CE)
-    uint32_t harvested = 0, polls = 0;
+    uint32_t harvested = 0;
 #endif
 #if KUI_TOY_SUITE_ASYNC_DEMAND
     const bool bounded=R.shared.stream.toy_suite_active && (
@@ -1066,11 +1066,12 @@ deliver_work(uint32_t wait) {
         const uint8_t *block = run_take(lba, &r);
         if(block) ++harvested;
         else if(kui_sci_run_held()) {
-            /* The run still brings this block: a call waits for the floor,
-             * the interrupt returns (the run's end calls it back). */
-            if(e.in_irq || delivered >= wait) return;
-            if(++polls >= RUN_POLLS) (void)run_end();
-            continue;
+            /* The run still brings this block and needs no one to wait for
+             * it: a call returns here as the interrupt does (the run's end
+             * calls the interrupt back). A run that stops moving is ended
+             * by sci3.c's still guard (docs/background-call-spec.md 5.1,
+             * 5.3). */
+            return;
         } else block = kui_sci_stream_take(lba, &r);
 #else
         const uint8_t *block = kui_sci_stream_take(lba, &r);

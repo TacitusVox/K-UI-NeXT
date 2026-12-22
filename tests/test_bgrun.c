@@ -38,6 +38,7 @@ enum kui_sci_stream_result kui_sci_run_stop(void);
 struct kui_sci_run { /* as sci3.c has it */
     uint32_t base, count, have, parsed, lba;
     uint8_t state, data, bad, cut;
+    uint8_t still;
 };
 extern struct kui_sci_run sci3_host_run;
 extern struct kui_sci_stream_state sci3_host_stream;
@@ -645,6 +646,84 @@ int main(int argc, char **argv) {
             check_output(77, 90, DEST);
             ++reads;
         }
+    }
+    /* The still guard (docs/background-call-spec.md 5.3): a run whose
+     * channel stops storing while it still reads as running is ended at the
+     * 256th look in a row that finds the same count, not the 255th, keeps
+     * what it stored, and the read completes. One that stands for 255 looks
+     * and then stores a line goes on. */
+    SCENARIO("a run that stands still while it reads as running: ended at the 256th look") {
+        for(unsigned resume = 0; resume < 2u; ++resume) {
+            reset_all();
+            const uint32_t first = 600u, blocks = 60u;
+            if(!kui_sci_run_start(first, DEST, DEST + blocks * 512u)) stop("arm");
+            advance(3000u + 10u * 516u);
+            enum kui_sci_stream_result r; uint32_t at; const uint8_t *block;
+            unsigned got = 0;
+            /* Take what is whole until the run is waited for, then the wire
+             * stands (the channel still reads as running) and the run is
+             * looked at until it is waited for again. */
+#define TAKE_ALL() \
+            while((block = kui_sci_run_next(&at, &r))) { \
+                if(at != first + got) stop("block %u for %u", at, first + got); \
+                for(unsigned i = 0; i < 512u; ++i) if(block[i] != data_at(at, i)) stop("block %u byte %u", at, i); \
+                cpu_write(DEST + got * 512u, block, 512u); \
+                ++got; \
+            }
+            TAKE_ALL();
+            m.step = 0;
+            TAKE_ALL();
+            if(r != KUI_SCI_STREAM_PENDING || !kui_sci_run_live() || !got) stop("not standing live: %d, %u", r, got);
+            unsigned so_far = sci3_host_run.still;
+            if(so_far > 1u) fail("%u still looks before the stand was looked at", so_far);
+            for(unsigned look = so_far; look < 255u; ++look) {
+                if(kui_sci_run_next(&at, &r) || r != KUI_SCI_STREAM_PENDING || !kui_sci_run_live())
+                    {fail("ended at still look %u", look + 1u); break;}
+            }
+            if(sci3_host_run.still != 255u || !kui_sci_run_live()) fail("still %u after 255 looks", sci3_host_run.still);
+            if(resume) {
+                m.step = 97; /* it stores a line: the run goes on */
+                advance(1);
+                TAKE_ALL();
+                if(!kui_sci_run_live() || sci3_host_run.still) fail("a moving run was ended or still counted");
+                advance(200000);
+                TAKE_ALL();
+            } else {
+                /* The 256th look ends the reception: what the channel stored
+                 * stays readable, the whole blocks first. */
+                unsigned before = got;
+                TAKE_ALL();
+                if(kui_sci_run_live() || !kui_sci_run_held() || r != KUI_SCI_STREAM_OVERRUN)
+                    fail("not ended at the 256th still look: live %d result %d", kui_sci_run_live(), r);
+                if(got - before > 1u) fail("%u blocks after the end", got - before);
+                m.step = 97;
+            }
+#undef TAKE_ALL
+            if(kui_sci_run_stop() != KUI_SCI_STREAM_OK) stop("stop");
+            run_dropped();
+            struct read_result rest = read_request(first + got, blocks - got, DEST + got * 512u, 3000, 0, 100000);
+            if(rest.blocks != blocks - got) fail("%s: %u of the rest", resume ? "resumed" : "ended", rest.blocks);
+            check_output(first, blocks, DEST);
+            check_port(true);
+            ++reads;
+        }
+    }
+    SCENARIO("a healthy run looked at 10,000 times in a row never trips the still guard") {
+        m.step = 1; /* the slowest wire: 4 bytes a look, a line every 8 looks */
+        if(!kui_sci_run_start(50, DEST, DEST + 130u * 512u)) stop("arm");
+        enum kui_sci_stream_result r; uint32_t at; const uint8_t *block;
+        unsigned got = 0, most = 0;
+        for(unsigned look = 0; look < 10000u; ++look) {
+            if((block = kui_sci_run_next(&at, &r))) {
+                if(at != 50u + got) stop("block %u for %u", at, 50u + got);
+                for(unsigned i = 0; i < 512u; ++i) if(block[i] != data_at(at, i)) stop("block %u byte %u", at, i);
+                ++got;
+            } else if(r != KUI_SCI_STREAM_PENDING) {fail("result %d at look %u", r, look); break;}
+            if(sci3_host_run.still > most) most = sci3_host_run.still;
+        }
+        if(!kui_sci_run_live() || most > 16u || !got) fail("live %d, most still looks %u, %u blocks", kui_sci_run_live(), most, got);
+        if(sci3_host_stream.stats.overruns) fail("%u overruns", sci3_host_stream.stats.overruns);
+        (void)kui_sci_run_stop();
     }
     printf("blocks taken while their run still received: %u; after it ended: %u\n", live_takes, ended_takes);
     if(!live_takes || !ended_takes) fail("both kinds of take must occur");

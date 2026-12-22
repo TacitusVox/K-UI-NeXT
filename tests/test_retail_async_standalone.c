@@ -168,10 +168,11 @@ static void demand_variants(void) {
                 unsigned before=R.engine.stats.call_blocks;
                 CHECK(gd(KUI_GD_CHECK,(uint32_t)token,STATUS)==KUI_GD_PROCESSING);
 #if KUI_BG_RUN
-                /* Runs (docs/background-run-spec.md 3.6): the floor holds, and
-                 * a call takes what a run already brought, up to 64 more. */
-                CHECK(R.engine.stats.call_blocks-before>=20u &&
-                    R.engine.stats.call_blocks-before<=20u+64u);
+                /* Runs with the call rule (docs/background-call-spec.md
+                 * 5.1): a call never waits on a run; it takes what the run
+                 * already stored, at most 64. The floor of 20 no longer
+                 * holds on a run (it did before the rule). */
+                CHECK(R.engine.stats.call_blocks-before<=64u);
 #else
                 CHECK(R.engine.stats.call_blocks-before==20u);
 #endif

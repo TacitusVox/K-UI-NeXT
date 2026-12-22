@@ -25,7 +25,7 @@ static void bgrun_init(const struct kui_retail_manifest *manifest);
 #define kui_retail_async_init bgrun_init
 #include "test_retail_async_standalone.c"
 #undef kui_retail_async_init
-extern struct kui_sci_run_host { uint32_t words[5]; uint8_t flags[4]; } sci3_host_run;
+extern struct kui_sci_run_host { uint32_t words[5]; uint8_t flags[5]; } sci3_host_run;
 /* The return page's run counts (arms, shorts, blocks, skipped), summed over
  * every request the test makes. */
 static uint32_t totals[4];
@@ -62,8 +62,104 @@ void sci3_host_run_purge(uint32_t address, uint32_t bytes) {
     m.sdir_answer = 1u;
     ++run_purges;
 }
+/* The call rule (docs/background-call-spec.md 5.1, checks 7.1 to 7.5).
+ * sci3.c's kui_sci_run_next is renamed for this unit set
+ * (tests/run_bgrun_demand.py): the scheduler reaches it through here, which
+ * counts the looks that find the run's next block missing. */
+bool kui_sci_run_held(void);
+bool kui_sci_run_live(void);
+const uint8_t *bgrun_inner_run_next(uint32_t *lba, enum kui_sci_stream_result *result);
+static unsigned pending_looks, rule_calls, tail_calls;
+const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result);
+const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result) {
+    const uint8_t *block = bgrun_inner_run_next(lba, result);
+    if(!block && *result == KUI_SCI_STREAM_PENDING) ++pending_looks;
+    return block;
+}
+/* One topping call: the blocks it delivered. No call makes more than one
+ * look that finds the run's next block missing (7.5). */
+static unsigned rule_call(int32_t token, int32_t *status) {
+    unsigned before = R.engine.stats.call_blocks;
+    pending_looks = 0;
+    *status = gd(KUI_GD_CHECK, (uint32_t)token, STATUS);
+    CHECK(pending_looks <= 1u);
+    ++rule_calls;
+    return R.engine.stats.call_blocks - before;
+}
+/* A request whose run's reception stands still at once: the run is armed
+ * and live, with nothing stored. Returns the model's byte count there. */
+static unsigned paused_request(int32_t *token) {
+    setup_standalone(true, true, false);
+    m.pause = true; m.pause_at = m.received;
+    *token = request(45001u, 64u, OUTPUT);
+    elapse(); /* the reception's start is due (it stands at pause_at) */
+    CHECK(kui_sci_run_held() && kui_sci_run_live());
+    return m.received;
+}
+static void call_rule_checks(void) {
+    int32_t token, status;
+    /* 7.1: a call that owes the whole floor meets a live run with nothing
+     * new stored: no block, the run neither waited for nor ended. */
+    unsigned start = paused_request(&token);
+    CHECK(rule_call(token, &status) == 0u && status == KUI_GD_PROCESSING);
+    CHECK(kui_sci_run_held() && kui_sci_run_live());
+    /* The run stores 32 bytes at a time: each call takes what is whole and
+     * returns, at most one block a step here. Where the third block becomes
+     * whole is noted. */
+    unsigned got = 0, third = 0;
+    for(unsigned at = start + 32u; got < 3u; at += 32u) {
+        CHECK(at - start < 8000u);
+        m.pause_at = at;
+        unsigned took = rule_call(token, &status);
+        CHECK(took <= 1u && status == KUI_GD_PROCESSING && kui_sci_run_live());
+        got += took;
+        if(got == 3u) third = at - start;
+    }
+    /* 7.2: the same request again, the reception standing where three
+     * blocks are whole: one call delivers exactly three; the next, none. */
+    start = paused_request(&token);
+    m.pause_at = start + third;
+    CHECK(rule_call(token, &status) == 3u && kui_sci_run_live());
+    CHECK(rule_call(token, &status) == 0u && kui_sci_run_live());
+    /* 7.3: more than 64 blocks stored: one call delivers exactly 64. This
+     * model's runs hold about 50 blocks (the manifest's extents), so the
+     * reception goes on at once and each next run's too (no start delay):
+     * the call sorts the rest of this run and goes on into the next. */
+    unsigned delay = m.delay;
+    m.pause = false; m.delay = 0;
+    CHECK(rule_call(token, &status) == 64u);
+    m.delay = delay;
+    /* 7.4: the rest of the request. A call that meets no run before or
+     * after (the single-block tail, a read no run takes) waits as today:
+     * the floor of 20 blocks, unless the read ends in it. */
+    for(unsigned round = 0u; round < 2000u; ++round) {
+        bool held = kui_sci_run_held();
+        unsigned took = rule_call(token, &status);
+        if(!held && !kui_sci_run_held()) {
+            ++tail_calls;
+            CHECK(took <= 20u && (took == 20u || status == KUI_GD_COMPLETED));
+        }
+        if(status == KUI_GD_COMPLETED) break;
+        CHECK(status == KUI_GD_PROCESSING && round < 1999u);
+    }
+    CHECK(status == KUI_GD_COMPLETED && tail_calls);
+    compare(45001u, 64u, OUTPUT); ++requests_verified;
+    printf("BGRUN_CALL_RULE PASS: third block whole at byte %u; %u calls, %u without a run\n",
+        third, rule_calls, tail_calls);
+}
 /* After the test's own main has passed. */
 __attribute__((destructor)) static void bgrun_report(void) {
+    /* The call rule's checks, on the test's own P1 mapping as its main
+     * makes it (main has unmapped its own by now). */
+#ifndef KUI_STANDALONE_DEMAND_ASAN
+    void *mapped=mmap((void *)(uintptr_t)UINT32_C(0x8c000000),UINT32_C(0x200000),
+        PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0);
+    CHECK(mapped==(void *)(uintptr_t)UINT32_C(0x8c000000));
+#endif
+    call_rule_checks();
+#ifndef KUI_STANDALONE_DEMAND_ASAN
+    CHECK(!munmap(mapped,UINT32_C(0x200000)));
+#endif
     bgrun_sum();
     const struct kui_sci_stream_stats *st = kui_sci_stream_stats();
     printf("BGRUN_DEMAND_JSON {\"run_arms\":%u,\"run_shorts\":%u,\"run_blocks\":%u,"

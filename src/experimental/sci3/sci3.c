@@ -1372,6 +1372,7 @@ enum { RUN_IDLE, RUN_LIVE, RUN_ENDED, RUN_MIN = 4096, RUN_MAX = 65536, RUN_LINE 
 struct kui_sci_run {
     uint32_t base, count, have, parsed, lba;
     uint8_t state, data, bad, cut;
+    uint8_t still; /* looks in a row at the same stored count (spec 5.3) */
 };
 #ifdef SCI3_HOST
 /* The host test places the destination and checks every byte the run reads
@@ -1418,7 +1419,7 @@ bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end) {
         return false;
     }
     r->base = base; r->count = count; r->have = 0; r->parsed = 0; r->lba = lba;
-    r->data = 0; r->bad = 0; r->cut = 0;
+    r->data = 0; r->bad = 0; r->cut = 0; r->still = 0;
     r->state = RUN_LIVE;
     return true;
 }
@@ -1467,6 +1468,12 @@ const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *resul
     if(r->state == RUN_IDLE) { *result = KUI_SCI_STREAM_OVERRUN; return NULL; }
     if(r->state == RUN_LIVE) {
         uint32_t have = run_running(dmac) ? run_stored(r, dmac) : ~UINT32_C(0);
+        /* A reception that takes bytes stores a line every 20 us. One that
+         * shows the same count at 256 looks in a row (the byte wraps) has
+         * stopped without saying so, and is ended like any other
+         * (docs/background-call-spec.md 5.3). */
+        if(have != r->have) r->still = 0;
+        else if(!++r->still) have = ~UINT32_C(0);
         if(have != ~UINT32_C(0)) r->have = have;
         else if(!run_finish(s, r)) { *result = KUI_SCI_STREAM_RESET; return NULL; }
     }

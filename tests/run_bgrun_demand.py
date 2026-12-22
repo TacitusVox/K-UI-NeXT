@@ -19,8 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
 import run_sci3_demand as base  # noqa: E402
 
+# sci3.c's kui_sci_run_next is renamed so that the test sees each look the
+# scheduler makes (tests/bgrun_demand.c, the call rule's checks).
 UNITS = [('tests/bgrun_demand.c', ['-Dkui_sci_sd_healthy=sci3_demand_old_model_healthy'])] + \
-    [unit for unit in base.UNITS if unit[0] != 'tests/test_retail_async_standalone.c']
+    [(unit, own + ['-Dkui_sci_run_next=bgrun_inner_run_next'] if unit == 'src/experimental/sci3/sci3.c' else own)
+     for unit, own in base.UNITS if unit != 'tests/test_retail_async_standalone.c']
 
 
 def main():

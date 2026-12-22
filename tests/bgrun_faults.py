@@ -59,6 +59,9 @@ FAULTS = [
     ("stream not told the card moved", "    r->state = RUN_LIVE;\n    return true;", "    r->state = RUN_LIVE;\n    s->state = CLOSED;\n    return true;"),
     ("wrong address to CMD18", "|| start(s, lba, 0) != KUI_SCI_STREAM_OK", "|| start(s, lba + 1u, 0) != KUI_SCI_STREAM_OK"),
     ("channel counted past its region", "arm(s, RUN_PHYSICAL(base), count, SDIR)", "arm(s, RUN_PHYSICAL(base), count + 64u, SDIR)"),
+    # The still guard (docs/background-call-spec.md 5.3).
+    ("still guard removed", "        else if(!++r->still) have = ~UINT32_C(0);\n", ""),
+    ("still guard trips at the first still look", "else if(!++r->still) have", "else if(++r->still) have"),
 ]
 
 def main():
