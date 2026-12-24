@@ -119,7 +119,11 @@ static void test_read_only(void) {
     assert(decoded==expected_pages);
     struct kui_games_media_job all={.kinds=KUI_GAMES_MEDIA_MANUAL,.all=true};
     struct kui_app_status out;
+    /* A scan of all games saves a new game list first. This card takes no
+     * writes, so the scan has to say so and go on with the saved list. */
+    refuse_list=true;
     (void)kui_games_media_run(&all,&out,log_line,cancelled,NULL);
+    refuse_list=false;
     assert(out.complete && out.passed && !card_open && !mock.online);
     char checked[48],guides[48];
     snprintf(checked,sizeof(checked),"Games checked: %u ",(unsigned)DISC_COUNT);
@@ -127,7 +131,8 @@ static void test_read_only(void) {
     assert(strstr(out.lines[0],checked) && strstr(out.lines[0],"Installed: 0") &&
            strstr(out.lines[0],"Already present: 0"));
     assert(strstr(out.lines[1],"Unavailable assets: 0") && strstr(out.lines[1],"Unmatched games: 0"));
-    assert(strstr(out.lines[2],guides));
+    assert(!strcmp(out.lines[2],"Could not update the game list. Used the saved one."));
+    assert(strstr(out.lines[3],guides));
     assert(reports==DISC_COUNT+1);
     for(unsigned i=0;i<DISC_COUNT;i++)assert(detail[i]==2);
     assert(!connections && !covers && !clips && !pages && !pdfs);
