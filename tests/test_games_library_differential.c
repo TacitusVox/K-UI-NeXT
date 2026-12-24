@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "kui/games_activity.h"
+#include "kui/destination.h"
 
 static unsigned activity_lookups;
 static const struct kui_games_activity_entry *counted_find(
@@ -17,6 +18,14 @@ static const struct kui_games_activity_entry *counted_find(
     return kui_games_activity_find(table,path,group);
 }
 #define kui_games_activity_find counted_find
+/* The complete record check validates each row's name. Reading a row of an
+ * admitted catalogue must not check anything again. */
+static unsigned name_checks;
+static bool counted_name_valid(const char *name) {
+    ++name_checks;
+    return kui_destination_name_valid(name);
+}
+#define kui_destination_name_valid counted_name_valid
 /* Every allocation of the library and of the frozen copy can be refused. */
 static void *test_malloc(size_t bytes);
 static void *test_calloc(size_t count,size_t bytes);
@@ -24,6 +33,7 @@ static void *test_calloc(size_t count,size_t bytes);
 #define calloc(count,bytes) test_calloc(count,bytes)
 #include "../src/apps/games_library.c"
 #undef kui_games_activity_find
+#undef kui_destination_name_valid
 
 /* Frozen copy of games_library.c at 40ac038, before the header-first cold
  * load, precomputed display keys and grouping changes: decode, validation,
@@ -529,14 +539,176 @@ static void admit(struct library *lib,const uint8_t *wire,size_t bytes,bool prev
     if(previous)require(old_library_validate(lib,ROOT,volume_id,generation) && old_library_groups(lib));
     else require(library_validate(lib,ROOT,volume_id,generation) && library_groups(lib));
 }
+/* The layouts written by earlier builds, which the loader still admits:
+ * version 3 has no IP field block; version 2 also has no region field and a
+ * 12-byte record header. */
+static uint8_t *encode_legacy(unsigned version,unsigned count,const char *root,uint64_t sequence,size_t *bytes) {
+    require(version==2u || version==3u);
+    unsigned fields=version==2u?4u:5u,header=version==2u?12u:16u;
+    size_t root_bytes=strlen(root),total=LIBRARY_HEADER+root_bytes;
+    for(unsigned i=0;i<count;i++) {
+        const struct record *r=&records[i];const char *text[]={r->name,r->path,r->variant,r->title,r->region};
+        total+=header;
+        for(unsigned f=0;f<fields;f++)total+=strlen(text[f]);
+    }
+    uint8_t *wire=calloc(1,total);require(wire);
+    memcpy(wire,version==2u?"KUIGLIB2":"KUIGLIB3",8);put32(wire+8,version);put32(wire+12,(uint32_t)total);put64(wire+16,sequence);put64(wire+24,generation);
+    memcpy(wire+32,volume_id,32);put16(wire+64,(unsigned)root_bytes);put16(wire+66,count);memcpy(wire+LIBRARY_HEADER,root,root_bytes);
+    size_t at=LIBRARY_HEADER+root_bytes;
+    for(unsigned i=0;i<count;i++) {
+        const struct record *r=&records[i];const char *text[]={r->name,r->path,r->variant,r->title,r->region};
+        uint8_t *p=wire+at;
+        for(unsigned f=0;f<fields;f++)put16(p+2u*f,(unsigned)strlen(text[f]));
+        p[fields*2u]=(uint8_t)((r->directory?1u:0u)|(r->disabled?2u:0u));
+        at+=header;
+        for(unsigned f=0;f<fields;f++) {size_t n=strlen(text[f]);memcpy(wire+at,text[f],n);at+=n;}
+    }
+    require(at==total);
+    put32(wire+68,kui_crc32(0,wire+LIBRARY_HEADER,total-LIBRARY_HEADER));put32(wire+72,kui_crc32(0,wire,72));
+    *bytes=total;return wire;
+}
+/* Admitted by the frozen copy, then grouped and sorted by the current code.
+ * Only the current check lets later reads of a catalogue skip the record
+ * checks, so every read of this one still runs all of them. */
+static void admit_checked(struct library *lib,const uint8_t *wire,size_t bytes) {
+    memset(lib,0,sizeof(*lib));lib->wire=malloc(bytes);require(lib->wire);memcpy(lib->wire,wire,bytes);lib->bytes=bytes;
+    require(old_library_validate(lib,ROOT,volume_id,generation) && library_groups(lib));
+}
+static struct {unsigned rows,views,pages,page_rows;} compared;
+/* Each row of an admitted catalogue reads back as the frozen complete
+ * decode gives it, edit included, and without checking its name again. */
+static void rows_same(const struct library *checked,const struct library *current) {
+    require(checked->count==current->count);
+    for(unsigned i=0;i<current->count;i++) {
+        struct kui_games_entry before,after;const struct kui_games_metadata_entry *found=NULL;
+        memset(&before,0x5a,sizeof(before));memset(&after,0xa5,sizeof(after));
+        require(old_decode_record(checked,i,&before));
+        name_checks=0;
+        require(decode_record_edit(current,i,&after,&found));
+        require(!name_checks);
+        require(!memcmp(&before,&after,sizeof(before)));
+        require(found==(edits?kui_games_metadata_find(edits,before.path,""):NULL));
+        ++compared.rows;
+    }
+    struct kui_games_entry none;
+    require(!decode_record(current,current->count,&none) && !decode_record(current,UINT_MAX,&none));
+}
+/* Make one catalogue the menu's current folder; its caches travel with it. */
+static struct library *selected;
+static void select_library(struct library *lib) {
+    if(selected)*selected=saved;
+    if(lib)saved=*lib;
+    else memset(&saved,0,sizeof(saved));
+    selected=lib;
+}
+/* One view of the Games page on both catalogues: every page of it, and the
+ * row list that a letter jump, a letter step and a name lookup walk. */
+static void view_same(struct library *checked,struct library *current,const char *group,const struct kui_games_query *query) {
+    static struct kui_games_page before,after;
+    ++compared.views;
+    for(unsigned offset=0;;offset+=KUI_GAMES_ROWS) {
+        memset(&before,0,sizeof(before));memset(&after,0,sizeof(after));
+        select_library(checked);name_checks=0;
+        bool was=fill_page_query(group,offset,query,&before,NULL);
+        require(name_checks || !before.count);
+        select_library(current);name_checks=0;
+        bool now=fill_page_query(group,offset,query,&after,NULL);
+        require(!name_checks);
+        select_library(NULL);
+        require(was==now && !memcmp(&before,&after,sizeof(before)));
+        require(checked->query_ready==current->query_ready && checked->query_count==current->query_count);
+        if(now)require(!memcmp(checked->query_display,current->query_display,current->query_count*sizeof(*current->query_display)));
+        ++compared.pages;compared.page_rows+=after.count;
+        if(!now || !after.has_more)break;
+    }
+}
+/* Favourites and play times on ordinary rows, on disc sets and on single
+ * members of sets, with ties. */
+static void activity_table(const struct library *lib) {
+    memset(activity,0,sizeof(*activity));
+    for(unsigned at=roll(3);at<lib->display_count && activity->count<KUI_GAMES_ACTIVITY_CAP;at+=1u+roll(lib->display_count/60u+2u)) {
+        unsigned index=lib->display[at],g=active_group(lib,index);struct kui_games_entry row;
+        require(decode_record(lib,index,&row));
+        struct kui_games_activity_entry *e=&activity->entries[activity->count];
+        memset(e,0,sizeof(*e));
+        if(row.directory || row.disabled)continue;
+        if(!(g && roll(3)?kui_games_activity_key(e,lib->root,lib->groups[g-1u].key):kui_games_activity_key(e,row.path,"")))continue;
+        bool repeated=false;
+        for(unsigned i=0;i<activity->count;i++)
+            repeated|=!strcmp(activity->entries[i].path,e->path) && !strcmp(activity->entries[i].group,e->group);
+        if(repeated) {memset(e,0,sizeof(*e));continue;}
+        e->favorite=roll(3)!=0;e->played=e->favorite && roll(3)?0u:1u+roll(40);
+        if(e->played>activity->clock)activity->clock=e->played;
+        ++activity->count;
+    }
+}
+static void pages_same(struct library *checked,struct library *current) {
+    static const char *const texts[]={"","a","taxi","disc","(usa)","zzqq","\xc3\xa9"};
+    struct kui_games_query query;
+    for(unsigned t=0;t<sizeof(texts)/sizeof(texts[0]);t++) {
+        kui_games_query_default(&query);strcpy(query.text,texts[t]);view_same(checked,current,"",&query);
+    }
+    for(unsigned region=KUI_GAMES_REGION_JAPAN;region<KUI_GAMES_REGION_COUNT;region++) {
+        kui_games_query_default(&query);query.region=region;view_same(checked,current,"",&query);
+    }
+    for(unsigned disc=1;disc<=3u;disc++) {
+        kui_games_query_default(&query);query.disc=disc;
+        if(disc==2u)strcpy(query.text,"a");
+        view_same(checked,current,"",&query);
+    }
+    for(unsigned filter=KUI_GAMES_FILTER_FAVORITES;filter<KUI_GAMES_FILTER_COUNT;filter++) {
+        kui_games_query_default(&query);query.activity=filter;view_same(checked,current,"",&query);
+        strcpy(query.text,"a");view_same(checked,current,"",&query);
+        query.text[0]=0;query.region=KUI_GAMES_REGION_USA;view_same(checked,current,"",&query);
+    }
+    /* Disc choosers, and a set that no longer exists. */
+    unsigned sets=0;
+    for(unsigned g=0;g<current->group_count && sets<24u;g++)if(current->groups[g].valid) {
+        char key[33];strcpy(key,current->groups[g].key);
+        kui_games_query_default(&query);view_same(checked,current,key,&query);
+        if(!(sets++%4u)) {query.disc=1;view_same(checked,current,key,&query);}
+    }
+    kui_games_query_default(&query);view_same(checked,current,"0123456789abcdef0123456789abcdef",&query);
+}
+/* The menu's reads of one admitted catalogue against the same catalogue
+ * with the complete record check on every read. */
+static void reads_same(const uint8_t *wire,size_t bytes) {
+    uint32_t keep=seed_state;
+    struct library checked,current;admit_checked(&checked,wire,bytes);admit(&current,wire,bytes,false);
+    same_library(&checked,&current);require(checked.media_groups==current.media_groups);
+    for(unsigned i=0;i<current.count;i++)require(checked.members[i].duplicate==current.members[i].duplicate);
+    for(unsigned g=0;g<current.group_count;g++)require(checked.groups[g].media_slot==current.groups[g].media_slot);
+    rows_same(&checked,&current);
+    activity_table(&current);
+    pages_same(&checked,&current);
+    library_free(&checked);library_free(&current);
+    seed_state=keep;
+}
+/* Edits that change what a row shows besides its title. */
+static void reads_same_edited(const uint8_t *wire,size_t bytes) {
+    struct kui_games_metadata *plain=malloc(sizeof(*plain));require(plain);*plain=*edits;
+    for(unsigned i=0;i<edits->count;i++) {
+        struct kui_games_metadata_entry *e=&edits->entries[i];
+        if(!(i%3u))strcpy(e->region,i%2u?"E":"JU");
+        if(!(i%4u))e->disc=1u+i%3u;
+        if(!(i%5u))strcpy(e->edit.cover_path,"/KUI/art/custom.png");
+        if(!(i%7u))e->edit.alias[0]=0;
+    }
+    reads_same(wire,bytes);
+    *edits=*plain;free(plain);
+}
 static void catalogue_check(enum mode mode,unsigned limit,uint32_t seed) {
     unsigned count=generate(mode,limit,seed);size_t bytes=0;uint8_t *wire=encode(count,ROOT,7,&bytes);
+    /* Reads with no edits table and with an empty one. */
+    struct kui_games_metadata *table=edits;
+    memset(edits,0,sizeof(*edits));edits=NULL;reads_same(wire,bytes);edits=table;reads_same(wire,bytes);
     memset(edits,0,sizeof(*edits));alias_records(count,mode==SHORT_NAMES?7u:13u);
     struct library previous,current;
     admit(&previous,wire,bytes,true);admit(&current,wire,bytes,false);same_library(&previous,&current);
     unsigned record_aliases=edits->count;alias_groups(&previous,count);
     library_free(&previous);library_free(&current);
     admit(&previous,wire,bytes,true);admit(&current,wire,bytes,false);same_library(&previous,&current);
+    reads_same_edited(wire,bytes);
     /* Without the key table the sort decodes rows on every comparison. */
     struct library fallback;refuse('m',1,count*sizeof(struct display_key),1);admit(&fallback,wire,bytes,false);
     require(fault.hit || current.display_count<2u);refuse(0,0,0,0);same_library(&previous,&fallback);library_free(&fallback);
@@ -805,12 +977,222 @@ static void test_recent_order(void) {
     library_free(&saved);
     free(activity);activity=NULL;
 }
+/* Catalogues saved by earlier builds read back the same way. */
+static void legacy_check(unsigned version,unsigned limit,uint32_t seed) {
+    unsigned count=generate(MIXED,limit,seed);size_t bytes=0;uint8_t *wire=encode_legacy(version,count,ROOT,7,&bytes);
+    memset(edits,0,sizeof(*edits));
+    struct library previous,current;
+    admit(&previous,wire,bytes,true);admit(&current,wire,bytes,false);same_library(&previous,&current);
+    require(current.version==version);
+    library_free(&previous);library_free(&current);
+    reads_same(wire,bytes);
+    alias_records(count,9u);reads_same_edited(wire,bytes);
+    printf("PASS version %u layout, %u records: every row and page reads as the complete check decodes it\n",version,count);
+    free(wire);
+}
+
+/* Damaged catalogues. Each case changes one thing in a small catalogue and,
+ * unless the case is about them, repairs the size field and both checksums,
+ * so only the record and structure checks can refuse it. */
+enum {PLAIN,PAIRED,TITLED,FOLDER,DISABLED,PROVEN,PROVEN_TWO,LAST,DAMAGE_ROWS};
+static unsigned damage_records(void) {
+    unsigned count=0;struct record *r;
+    as_file(add(&count),"Alpha");
+    r=add(&count);as_file(r,"Beta");strcpy(r->variant,ROOT "/Beta-2048/disc.gdi");
+    r=add(&count);as_file(r,"Gamma");strcpy(r->title,"GAMMA QUEST");strcpy(r->region,"JUE");
+    r=add(&count);strcpy(r->name,"Shelf");strcpy(r->path,ROOT "/Shelf");r->directory=true;
+    r=add(&count);strcpy(r->name,"Broken");r->disabled=true;
+    r=add(&count);as_file(r,"Delta");prove(r,1,2,1234,1,"JUE","DELTA FORCE");
+    r=add(&count);as_file(r,"Delta (2)");prove(r,2,2,1234,1,"JUE","DELTA FORCE");
+    as_file(add(&count),"Omega");
+    require(count==DAMAGE_ROWS);return count;
+}
+struct damaged {uint8_t *wire;size_t bytes;const uint32_t *offsets;unsigned header;};
+static uint8_t *damaged_record(const struct damaged *d,unsigned row) {return d->wire+d->offsets[row];}
+static uint8_t *damaged_field(const struct damaged *d,unsigned row,unsigned field) {
+    uint8_t *record=damaged_record(d,row),*value=record+d->header;
+    for(unsigned i=0;i<field;i++)value+=get16(record+2u*i);
+    return value;
+}
+/* Replace remove bytes at value with insert bytes: content, or fill. Rows
+ * after the change move, so a case splices once, in the row it damages. */
+static void damaged_splice(struct damaged *d,const uint8_t *value,size_t remove,size_t insert,const void *content,int fill) {
+    size_t at=(size_t)(value-d->wire),tail=d->bytes-at-remove;
+    uint8_t *wire=malloc(d->bytes-remove+insert);require(wire);
+    memcpy(wire,d->wire,at);
+    if(content)memcpy(wire+at,content,insert);else memset(wire+at,fill,insert);
+    memcpy(wire+at+insert,d->wire+at+remove,tail);
+    free(d->wire);d->wire=wire;d->bytes=d->bytes-remove+insert;
+}
+/* Grow a field to exactly bytes, the size of the buffer it is copied into. */
+static void damaged_fill(struct damaged *d,unsigned row,unsigned field,unsigned bytes) {
+    unsigned old=get16(damaged_record(d,row)+2u*field);require(old<bytes);
+    damaged_splice(d,damaged_field(d,row,field)+old,0,bytes-old,NULL,'a');
+    put16(damaged_record(d,row)+2u*field,bytes);
+}
+static void damaged_seal(struct damaged *d) {
+    put32(d->wire+12,(uint32_t)d->bytes);
+    put32(d->wire+68,kui_crc32(0,d->wire+LIBRARY_HEADER,d->bytes-LIBRARY_HEADER));put32(d->wire+72,kui_crc32(0,d->wire,72));
+}
+/* The IP field block that ends a version 4 record. */
+static uint8_t *damaged_evidence(const struct damaged *d,unsigned row) {return damaged_field(d,row,5);}
+/* NULL after the last case. row: the damaged row, when one row is. */
+static const char *damage(unsigned kind,struct damaged *d,unsigned *row,bool *seal) {
+    uint8_t *w=d->wire;unsigned n;char copy[KUI_GAMES_FILE_CAP];
+    switch(kind) {
+    case 0:*row=PLAIN;put16(damaged_record(d,PLAIN),get16(damaged_record(d,PLAIN))+1u);return "name one byte longer than stored";
+    case 1:*row=TITLED;put16(damaged_record(d,TITLED)+6,0xffffu);return "title length past the end of the file";
+    case 2:*row=PLAIN;damaged_fill(d,PLAIN,0,KUI_DEST_NAME_CAP);return "name as long as its buffer";
+    case 3:*row=PLAIN;damaged_fill(d,PLAIN,1,KUI_GAMES_FILE_CAP);return "image path as long as its buffer";
+    case 4:*row=PAIRED;damaged_fill(d,PAIRED,2,KUI_GAMES_FILE_CAP);return "2048 path as long as its buffer";
+    case 5:*row=TITLED;damaged_fill(d,TITLED,3,KUI_COVER_TITLE_CAP);return "title as long as its buffer";
+    case 6:*row=TITLED;damaged_fill(d,TITLED,4,9);return "region as long as its buffer";
+    case 7:*row=LAST;damaged_field(d,LAST,0)[0]='?';return "name with a reserved character";
+    case 8:*row=LAST;damaged_field(d,LAST,0)[4]='.';return "name ending in a dot";
+    case 9:*row=PLAIN;damaged_field(d,PLAIN,0)[2]=0;return "name with a NUL inside";
+    case 10:*row=PLAIN;damaged_field(d,PLAIN,1)[9]=0;return "image path with a NUL inside";
+    case 11:*row=LAST;damaged_splice(d,damaged_field(d,LAST,0),5,2,"..",0);put16(damaged_record(d,LAST),2);return "name that is a parent reference";
+    case 12:*row=PLAIN;damaged_field(d,PLAIN,1)[1]='X';return "image path outside the catalogue folder";
+    case 13:*row=PLAIN;damaged_field(d,PLAIN,1)[7]='/';return "image path with an empty folder name";
+    case 14:*row=PLAIN;n=get16(damaged_record(d,PLAIN)+2);damaged_field(d,PLAIN,1)[n-1u]='/';return "image path ending in a slash";
+    case 15:*row=FOLDER;damaged_field(d,FOLDER,1)[7]='/';return "folder path that is not normalised";
+    case 16:*row=FOLDER;damaged_splice(d,damaged_field(d,FOLDER,1)+7,5,2,"..",0);put16(damaged_record(d,FOLDER)+2,9);return "folder path through a parent reference";
+    case 17:*row=PLAIN;n=get16(damaged_record(d,PLAIN)+2);damaged_splice(d,damaged_field(d,PLAIN,1),n,0,NULL,0);put16(damaged_record(d,PLAIN)+2,0);return "enabled row without a path";
+    case 18:*row=PLAIN;damaged_record(d,PLAIN)[10]|=4u;return "unknown flag bit";
+    case 19:*row=TITLED;damaged_record(d,TITLED)[13]=1;return "reserved record byte";
+    case 20:*row=LAST;damaged_record(d,LAST)[15]=0x80;return "last reserved record byte";
+    case 21:*row=PAIRED;damaged_record(d,PAIRED)[10]=1;return "2048 path on a folder row";
+    case 22:*row=PAIRED;damaged_record(d,PAIRED)[10]=2;return "2048 path on a disabled row";
+    case 23:*row=PAIRED;n=get16(damaged_record(d,PAIRED)+2);memcpy(copy,damaged_field(d,PAIRED,1),n);
+        damaged_splice(d,damaged_field(d,PAIRED,2),get16(damaged_record(d,PAIRED)+4),n,copy,0);put16(damaged_record(d,PAIRED)+4,n);
+        return "2048 path equal to the image path";
+    case 24:*row=PAIRED;damaged_field(d,PAIRED,2)[1]='X';return "2048 path outside the catalogue folder";
+    case 25:*row=TITLED;damaged_field(d,TITLED,3)[3]=0x1f;return "control character in the title";
+    case 26:*row=TITLED;damaged_field(d,TITLED,3)[0]=0x7f;return "DEL in the title";
+    case 27:*row=TITLED;damaged_field(d,TITLED,4)[1]=0x80;return "region byte outside ASCII";
+    case 28:*row=TITLED;damaged_field(d,TITLED,4)[0]=9;return "control character in the region";
+    case 29:*row=PLAIN;damaged_record(d,PLAIN)[12]=2;return "disc total without a disc number";
+    case 30:*row=LAST;damaged_evidence(d,LAST)[40]='x';return "IP fields without a disc number";
+    case 31:*row=PROVEN;damaged_record(d,PROVEN)[11]=3;return "disc number above its set's total";
+    case 32:*row=PROVEN_TWO;damaged_record(d,PROVEN_TWO)[11]=1;damaged_record(d,PROVEN_TWO)[12]=1;return "set of one disc";
+    case 33:*row=PROVEN;damaged_record(d,PROVEN)[12]=10;return "set of ten discs";
+    case 34:*row=PROVEN;memset(damaged_evidence(d,PROVEN),'A',11);return "IP product without a terminator";
+    case 35:*row=PROVEN;damaged_evidence(d,PROVEN)[10]='x';return "byte after an IP field's terminator";
+    case 36:*row=PROVEN;memcpy(damaged_evidence(d,PROVEN),"MK-ABCDE",8);return "IP product without a digit";
+    case 37:*row=PROVEN;memset(damaged_evidence(d,PROVEN)+18,0,129);return "empty IP title";
+    case 38:*row=PROVEN;damaged_evidence(d,PROVEN)[11]=' ';return "IP version starting with a space";
+    case 39:*row=PROVEN_TWO;damaged_evidence(d,PROVEN_TWO)[147]=0x1f;return "control character in the IP region";
+    case 40:d->bytes-=20u;return "last row cut short";
+    case 41:d->bytes=d->offsets[LAST];return "last row missing";
+    case 42:d->bytes=d->offsets[LAST]+8u;return "half a record header at the end";
+    case 43:damaged_splice(d,w+d->bytes,0,16,NULL,0);return "bytes after the last row";
+    case 44:put16(w+66,DAMAGE_ROWS-1u);return "one row fewer than the file holds";
+    case 45:put16(w+66,DAMAGE_ROWS+1u);return "one row more than the file holds";
+    case 46:put16(w+66,LIBRARY_ROWS+1u);return "more rows than a catalogue may hold";
+    case 47:*seal=false;put32(w+12,(uint32_t)d->bytes+1u);put32(w+72,kui_crc32(0,w,72));return "size field one more than the file";
+    case 48:*seal=false;w[d->bytes-1u]^=0x5a;return "body checksum";
+    case 49:*seal=false;w[20]^=1u;return "header checksum";
+    case 50:w[80]=1;return "reserved byte in the file header";
+    case 51:w[LIBRARY_HEADER+1u]^=0x20;return "catalogue of another folder";
+    case 52:put64(w+16,0);return "sequence zero";
+    case 53:put64(w+24,generation+1u);return "generation of an earlier scan";
+    case 54:w[40]^=1u;return "another card's identity";
+    case 55:put32(w+8,5);return "unknown layout version";
+    case 56:put32(w+8,3);return "layout version that disagrees with its magic";
+    case 57:put16(w+64,(unsigned)strlen(ROOT)+1u);return "root length field";
+    default:return NULL;
+    }
+}
+static enum load_result load_slots(bool previous,struct library *lib) {
+    memset(&io,0,sizeof(io));refuse(0,0,0,0);memset(lib,0,sizeof(*lib));
+    enum load_result result=previous?old_library_load(lib,ROOT,volume_id,generation,cancel):
+        library_load(lib,ROOT,volume_id,generation,cancel);
+    require(!io.open_files && (result==LOAD_OK)==(lib->wire!=NULL));return result;
+}
+static void slot_set(unsigned slot,const uint8_t *data,size_t bytes) {
+    slot_clear(slot);struct slot_file *s=&slots[slot];
+    s->data=malloc(bytes);require(s->data);memcpy(s->data,data,bytes);s->size=bytes;s->present=true;
+}
+/* intact: the same catalogue undamaged, saved with a later sequence than 4. */
+static void refused_everywhere(const uint8_t *intact,size_t intact_bytes,unsigned count,const struct damaged *d,unsigned row) {
+    /* The frozen check and the current check both refuse the file. */
+    struct library before={0},after={0};struct kui_games_entry entry;
+    before.wire=malloc(d->bytes);after.wire=malloc(d->bytes);require(before.wire && after.wire);
+    memcpy(before.wire,d->wire,d->bytes);memcpy(after.wire,d->wire,d->bytes);before.bytes=after.bytes=d->bytes;
+    require(!old_library_validate(&before,ROOT,volume_id,generation) && !before.resource_error);
+    require(!library_validate(&after,ROOT,volume_id,generation) && !after.resource_error);
+    /* A refused file keeps the complete check on its rows. */
+    if(row<DAMAGE_ROWS) {
+        require(after.offsets && after.offsets[row] && !decode_record(&after,row,&entry));
+        for(unsigned i=0;i<row;i++)require(decode_record(&after,i,&entry));
+    }
+    library_free(&before);library_free(&after);
+    /* As the newer slot it is passed over for the older complete one, and
+     * alone it is no catalogue. */
+    for(unsigned previous=0;previous<2;previous++) {
+        struct library lib;
+        slot_set(0,intact,intact_bytes);put64(slots[0].data+16,4);put32(slots[0].data+72,kui_crc32(0,slots[0].data,72));
+        slot_set(1,d->wire,d->bytes);
+        require(load_slots(previous!=0,&lib)==LOAD_OK && lib.slot==0 && lib.count==count && lib.sequence==4);library_free(&lib);
+        slot_clear(0);
+        require(load_slots(previous!=0,&lib)==LOAD_MISSING);library_free(&lib);
+        slot_clear(1);
+    }
+    /* An admitted catalogue whose bytes then change is refused when it is
+     * checked again, and the damaged row no longer reads. */
+    struct library again;admit(&again,intact,intact_bytes,false);
+    free(again.wire);again.wire=malloc(d->bytes);require(again.wire);memcpy(again.wire,d->wire,d->bytes);again.bytes=d->bytes;
+    free(again.offsets);again.offsets=NULL;
+    require(!library_validate(&again,ROOT,volume_id,generation));
+    if(row<DAMAGE_ROWS)require(again.offsets && again.offsets[row] && !decode_record(&again,row,&entry));
+    library_free(&again);
+}
+static void damage_checks(void) {
+    unsigned count=damage_records(),cases=0;size_t bytes=0;uint8_t *wire=encode(count,ROOT,9,&bytes);
+    memset(edits,0,sizeof(*edits));
+    struct library intact;admit(&intact,wire,bytes,false);
+    reads_same(wire,bytes);
+    for(unsigned kind=0;;kind++) {
+        struct damaged d={malloc(bytes),bytes,intact.offsets,RECORD_HEADER};require(d.wire);memcpy(d.wire,wire,bytes);
+        unsigned row=DAMAGE_ROWS;bool seal=true;
+        const char *name=damage(kind,&d,&row,&seal);
+        if(!name) {free(d.wire);break;}
+        if(seal)damaged_seal(&d);
+        refused_everywhere(wire,bytes,count,&d,row);
+        printf("PASS refused: %s\n",name);
+        free(d.wire);++cases;
+    }
+    library_free(&intact);free(wire);
+    /* Earlier layouts: a version 3 record has no disc number byte and a
+     * version 2 record ends four bytes sooner. */
+    static const struct {unsigned version,row,field,at,value;bool header;const char *name;} legacy[]={
+        {3,PROVEN,0,11,1,true,"version 3 record with a disc number byte"},
+        {3,TITLED,4,0,0x80,false,"version 3 region byte outside ASCII"},
+        {3,PLAIN,0,0,'?',false,"version 3 name with a reserved character"},
+        {2,PLAIN,0,9,1,true,"version 2 reserved record byte"},
+        {2,TITLED,3,0,0x1f,false,"version 2 control character in the title"},
+        {2,LAST,1,1,'X',false,"version 2 image path outside the catalogue folder"}};
+    for(unsigned i=0;i<sizeof(legacy)/sizeof(legacy[0]);i++) {
+        count=damage_records();wire=encode_legacy(legacy[i].version,count,ROOT,9,&bytes);
+        admit(&intact,wire,bytes,false);reads_same(wire,bytes);
+        struct damaged d={malloc(bytes),bytes,intact.offsets,legacy[i].version==2u?12u:16u};require(d.wire);memcpy(d.wire,wire,bytes);
+        (legacy[i].header?damaged_record(&d,legacy[i].row):damaged_field(&d,legacy[i].row,legacy[i].field))[legacy[i].at]=(uint8_t)legacy[i].value;
+        damaged_seal(&d);
+        refused_everywhere(wire,bytes,count,&d,legacy[i].row);
+        printf("PASS refused: %s\n",legacy[i].name);
+        free(d.wire);library_free(&intact);free(wire);++cases;
+    }
+    printf("PASS %u damaged catalogues refused by the check, by the loader and on a second check of an admitted catalogue\n",cases);
+}
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     edits=calloc(1,sizeof(*edits));require(edits);
     test_region_rows();
     test_recent_order();
     test_media_family();
+    activity=calloc(1,sizeof(*activity));require(activity);
+    damage_checks();
+    legacy_check(3,300,51);legacy_check(2,300,52);legacy_check(2,LIBRARY_ROWS,53);
     static const struct {enum mode mode;unsigned count;uint32_t seed;} catalogues[]={
         {MIXED,0,1},{MIXED,1,2},{MIXED,2,3},{MIXED,3,4},{MIXED,7,5},{MIXED,41,6},{MIXED,300,7},{MIXED,300,8},
         {MIXED,1000,9},{MIXED,LIBRARY_ROWS,10},{SHORT_NAMES,64,21},{SHORT_NAMES,300,22},{SHORT_NAMES,LIBRARY_ROWS,23},
@@ -818,6 +1200,9 @@ int main(void) {
         {SCATTERED,40,41},{SCATTERED,300,42},{SCATTERED,300,43},{SCATTERED,LIBRARY_ROWS,44}};
     for(unsigned i=0;i<sizeof(catalogues)/sizeof(catalogues[0]);i++)catalogue_check(catalogues[i].mode,catalogues[i].count,catalogues[i].seed);
     load_checks();
+    printf("PASS reads of admitted catalogues: %u rows, and %u views (%u pages, %u page rows) equal to the complete check with no name checked again\n",
+        compared.rows,compared.views,compared.pages,compared.page_rows);
+    free(activity);activity=NULL;
     free(edits);edits=NULL;
     puts("PASS saved Games catalogue load, grouping and order match the frozen previous implementation");
     return 0;

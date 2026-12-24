@@ -1649,7 +1649,7 @@ build/games-library-image: tests/games_library_image.c $(GAMES_COVERS) $(GAMES_A
 
 # Cold load, grouping and display order against a frozen previous copy.
 GAMES_LIBRARY_DIFFERENTIAL = src/apps/internet_cover.c src/core/destination.c src/core/games_group.c src/core/games_metadata.c src/core/games_activity.c \
-    src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/hash.c src/core/data.c
+    src/core/games_query.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/hash.c src/core/data.c
 build/test-games-library-differential: tests/test_games_library_differential.c src/apps/games_library.c $(GAMES_LIBRARY_DIFFERENTIAL) include/kui/games_library.h include/kui/games_group.h include/kui/games_metadata.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -ffunction-sections -fdata-sections tests/test_games_library_differential.c $(GAMES_LIBRARY_DIFFERENTIAL) -Wl,--gc-sections -o $@

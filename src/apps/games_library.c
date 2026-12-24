@@ -49,6 +49,9 @@ struct library {
     uint8_t identity[32];
     char root[KUI_DEST_ROOT_CAP];
     bool resource_error;
+    /* library_validate has checked every record and no record byte has
+     * changed since: a read copies the fields without checking them again. */
+    bool admitted;
     uint32_t filtered[2][KUI_GAMES_ACTIVITY_CAP];
     unsigned filtered_count[2];
     bool filtered_ready;
@@ -322,10 +325,8 @@ static bool record_evidence(const struct library *lib,unsigned index,struct kui_
     }
     return kui_games_group_evidence_equal(out,out);
 }
-/* found, when given, receives the edit applied to a decoded record. */
-static bool decode_record_edit(const struct library *lib,unsigned index,struct kui_games_entry *entry,
-    const struct kui_games_metadata_entry **found) {
-    if(index>=lib->count)return false;
+/* The complete check of one record: its lengths, text, paths and IP fields. */
+static bool record_checked(const struct library *lib,unsigned index,struct kui_games_entry *entry) {
     unsigned fields=record_fields(lib),header=record_header(lib),flags=fields*2u;
     size_t at=lib->offsets[index];if(at>lib->bytes || lib->bytes-at<header)return false;
     const uint8_t *p=lib->wire+at;unsigned lengths[5]={0};size_t total=header+(lib->version>=4?GROUP_EVIDENCE_BYTES:0u);
@@ -349,6 +350,29 @@ static bool decode_record_edit(const struct library *lib,unsigned index,struct k
     for(const unsigned char *c=(const unsigned char *)entry->region;*c;c++)if(*c<32 || *c>126)return false;
     struct kui_games_group_evidence evidence;if(!record_evidence(lib,index,&evidence))return false;
     if(evidence.disc) {entry->disc=evidence.disc;if(!entry->region[0])strcpy(entry->region,evidence.region);}
+    return true;
+}
+/* What record_checked gives for a record library_validate has admitted,
+ * with no check repeated: the admitted lengths fit their buffers, and an
+ * IP region is terminated and zero filled within its nine bytes. */
+_Static_assert(sizeof(((struct kui_games_entry *)0)->region)==sizeof(((struct kui_games_group_evidence *)0)->region),"IP region copy");
+static void record_copy(const struct library *lib,unsigned index,struct kui_games_entry *entry) {
+    unsigned fields=record_fields(lib);
+    const uint8_t *record=lib->wire+lib->offsets[index],*p=record+record_header(lib);
+    memset(entry,0,sizeof(*entry));char *strings[]={entry->name,entry->path,entry->variant_2048_path,entry->title,entry->region};
+    for(unsigned i=0;i<fields;i++) {unsigned length=get16(record+2u*i);memcpy(strings[i],p,length);p+=length;}
+    entry->directory=(record[fields*2u]&1u)!=0;entry->disabled=(record[fields*2u]&2u)!=0;
+    if(lib->version>=4 && record[11]) {
+        entry->disc=record[11];
+        if(!entry->region[0])memcpy(entry->region,p+11u+7u+129u,sizeof(entry->region));
+    }
+}
+/* found, when given, receives the edit applied to a decoded record. */
+static bool decode_record_edit(const struct library *lib,unsigned index,struct kui_games_entry *entry,
+    const struct kui_games_metadata_entry **found) {
+    if(index>=lib->count)return false;
+    if(lib->admitted)record_copy(lib,index,entry);
+    else if(!record_checked(lib,index,entry))return false;
     const struct kui_games_metadata_entry *edit=edits?kui_games_metadata_find(edits,entry->path,""):NULL;
     if(found)*found=edit;
     if(edit) {
@@ -377,6 +401,7 @@ static bool library_header(const uint8_t *p,size_t bytes,const char *root,const 
 }
 static bool library_validate(struct library *lib,const char *root,const uint8_t identity[32],uint64_t epoch) {
     const uint8_t *p=lib->wire;
+    lib->admitted=false; /* every record below gets the complete check */
     if(!library_header(p,lib->bytes,root,identity,epoch) ||
        get32(p+68)!=kui_crc32(0,p+LIBRARY_HEADER,lib->bytes-LIBRARY_HEADER))return false;
     lib->version=get32(p+8);
@@ -394,7 +419,7 @@ static bool library_validate(struct library *lib,const char *root,const uint8_t 
         if(!decode_record(lib,i,&entry))return false;
         at+=record_bytes(lib,p+lib->offsets[i]);
     }
-    return at==lib->bytes;
+    lib->admitted=at==lib->bytes;return lib->admitted;
 }
 static const struct library *sorting;
 static const char *group_title(const struct library *lib,unsigned group) {
@@ -809,6 +834,7 @@ static bool append_record(struct library *lib,const struct kui_games_entry *entr
     const char *strings[]={entry->name,entry->path,entry->variant_2048_path,entry->title,entry->region};size_t lengths[5],bytes=RECORD_HEADER+GROUP_EVIDENCE_BYTES;
     for(unsigned i=0;i<5;i++) {lengths[i]=strlen(strings[i]);bytes+=lengths[i];}
     if(bytes>LIBRARY_MAX_BYTES-lib->bytes)return false;
+    lib->admitted=false;
     uint8_t *grown=realloc(lib->wire,lib->bytes+bytes);if(!grown)return false;lib->wire=grown;
     uint8_t *p=grown+lib->bytes;memset(p,0,RECORD_HEADER);
     for(unsigned i=0;i<5;i++)put16(p+2*i,(unsigned)lengths[i]);
@@ -821,6 +847,7 @@ static bool append_record(struct library *lib,const struct kui_games_entry *entr
  * header for each matching name family before considering it a disc set. */
 static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_fn cancel,bool check_numbered) {
     struct family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;};
+    lib->admitted=false; /* IP fields are written into the records below */
     struct family *families=calloc(lib->count?lib->count:1u,sizeof(*families));
     lib->offsets=calloc(lib->count?lib->count:1u,sizeof(*lib->offsets));
     if(!families || !lib->offsets) {free(families);return false;}
