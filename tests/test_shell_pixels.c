@@ -21,7 +21,8 @@
  * picture is drawn a second time over different noise on a canvas two bytes
  * off a four-byte boundary (the alignment tests/test_shell.c uses): the two
  * must be equal, so a pixel the renderer leaves unwritten, or a fast path
- * that only works on an aligned canvas, fails the page. */
+ * that only works on an aligned canvas, fails the page. Text that the footer
+ * rule would strike through fails its page too. */
 #define _POSIX_C_SOURCE 200809L
 #include "kui/shell.h"
 #include "kui/hash.h"
@@ -57,17 +58,17 @@ struct px_look {
     const char *recorded; /* The digest of every page under this look. */
 };
 static const struct px_look px_looks[]={
-    {"original",NULL,false,0,"7264c59f4887ce792ed64a4d8d55cbe5cac999522702156dbb259ee8b1774cbc"},
+    {"original",NULL,false,0,"9c880e06f8d7b4ac8421752af57513ab2a4a2e0ebfe94c6238b06aa4d1d3c8bb"},
     /* The factory theme: a banner image and its own palette. */
-    {"moonlit-muramasa","resources/themes/moonlit-muramasa",false,0,"3555fafdb53ce1c6d2ff6f146c1236652002ee2db570fc61a785d4d19daa1e85"},
+    {"moonlit-muramasa","resources/themes/moonlit-muramasa",false,0,"5edea173ff6150e1f171e1ba4bddc1b592edc2b9f5750df8921dc656ecfc7328"},
     /* A palette that is neither Original nor factory: highlighted rows take the selection ink. */
-    {"gravy-racer","resources/themes/gravy-racer",false,0,"18ae90d379146e46b07354204b7dbb61cb8a3b036a11450fec7e9a5e422dd78b"},
+    {"gravy-racer","resources/themes/gravy-racer",false,0,"f8c51c6d86f0e735eb5fd7c1ed2a08969035968e6bf3768a55375aa93b460b5c"},
     /* A banner-only pack: the header text moves beside the wide logo. */
-    {"midnight-forge","resources/themes/midnight-forge",false,0,"fd874e6d2f43b9141597eb238f3336c1eb500d546033e33ace5d5bff1dad78e2"},
+    {"midnight-forge","resources/themes/midnight-forge",false,0,"acd30d51688ca13239c0450c5fbf2c2dbdf7592884b5b871c6b213876df10a19"},
     /* No bundled pack has a backdrop, so the factory splash stands in for one. */
-    {"backdrop","resources/themes/moonlit-muramasa",true,0,"49d982a4954a581bb02a63c6b3d1ccbd001a619c73b5ab153439edce48803137"},
-    {"safe-area-16",NULL,false,16,"5b2667d6e6cca0ce2e1275ade20999377eaa2d77d6e3092ac0fea810cc9f4b89"},
-    {"safe-area-32","resources/themes/moonlit-muramasa",false,32,"f10c6df070ec7242a65967298a002754a9e30b860673d811ac06b40fbad99f89"},
+    {"backdrop","resources/themes/moonlit-muramasa",true,0,"59cfce3aec1be983fe05ed7c03cbf738faefe01e8411abf479c85989e1795e57"},
+    {"safe-area-16",NULL,false,16,"78e8b3535149a425e530979c0c360d7acb103fb50b4437b7492f1eca1e1c3718"},
+    {"safe-area-32","resources/themes/moonlit-muramasa",false,32,"39468ef5b18a16402397f9a3745087b4adb84756bcdb8d40164b3e1b847b8ebc"},
 };
 #define PX_LOOKS PX_COUNT(px_looks)
 
@@ -143,7 +144,8 @@ static const char *const px_modes[]={
 
 /* Pages tests/render_shell.c has no mode for. Each starts from one of its
  * pages and changes the copy handed to the renderer. */
-enum px_kind {PX_APPEARANCE,PX_PICKER,PX_COLORS,PX_MENU_PREVIEW,PX_SPLASH_PREVIEW,PX_JAPANESE,PX_MOVIE};
+enum px_kind {PX_APPEARANCE,PX_PICKER,PX_COLORS,PX_MENU_PREVIEW,PX_SPLASH_PREVIEW,PX_JAPANESE,PX_MOVIE,
+    PX_SMASH_TESTS,PX_UPDATE_DETAILS};
 enum {PX_SAVED,PX_EDITED,PX_PREVIEWED,PX_STALE,PX_LOADING,PX_FAILED};
 struct px_extra {
     const char *name,*base;
@@ -195,6 +197,8 @@ static const struct px_extra px_extras[]={
     {"movie-compact","games-compact",PX_MOVIE,0,0,0,0},
     {"movie-gallery","games-gallery",PX_MOVIE,0,0,0,0},
     {"movie-flow","games-flow",PX_MOVIE,0,0,0,0},
+    {"games-tests-smash","games-retail",PX_SMASH_TESTS,2,0,0,0},
+    {"updates-details-truncated","updates-review",PX_UPDATE_DETAILS,0,0,0,0},
 };
 
 /* One page of the run: a render_shell mode, its press- variant, or an extra. */
@@ -365,13 +369,29 @@ static void px_adjust(const struct px_extra *extra,struct kui_shell *s,struct ku
                 (((i/KUI_PREVIEW_WIDTH)*63u/KUI_PREVIEW_HEIGHT)<<5) | ((i/KUI_PREVIEW_WIDTH+i)&31u));
         v->game_preview_frame=px_movie;v->busy=false;
         break;
+    case PX_SMASH_TESTS:
+        /* Four rows and two lines: the fullest form of Developer tests. */
+        s->page=KUI_SHELL_GAMES_TESTS;s->games_tests_from_options=true;s->game_tests_selected=extra->row;
+        s->games_loading=false;s->games_detail.stopped=false;s->games_detail.smash_native_child=true;
+        if(!kui_shell_games_smash_native_ready(s)) {fputs("pixels: the Smash Pack tests are not ready\n",stderr);_exit(3);}
+        break;
+    case PX_UPDATE_DETAILS: {
+        /* More changed files than the comparison keeps, with long paths. */
+        static struct kui_update_changes changes={.known=true,.added=300,.replaced=20,.removed=3,.count=3,.rows={
+            {"KUI/loaders/game-boot-general-prefetch-vmu.kui",KUI_UPDATE_CHANGE_REPLACE},
+            {"KUI/themes/moonlit-muramasa/variants/an-unusually-long-folder/header.kuiimg",KUI_UPDATE_CHANGE_ADD},
+            {"KUI/themes/moonlit-muramasa/variants/an-unusually-long-folder/splash.kuiimg",KUI_UPDATE_CHANGE_REMOVE}}};
+        s->update.changes=&changes;s->update_details=true;s->update_detail_page=0;
+        s->update.online_info.note_count=0;
+        break;
+    }
     }
 }
 
+static unsigned px_page_now;
 static _Alignas(32) uint16_t px_canvas[PX_PIXELS],px_squeezed[PX_PIXELS];
 static _Alignas(32) uint16_t px_offset_canvas[PX_PIXELS+1u];
 static const struct px_extra *px_extra_now;
-static unsigned px_page_now;
 static int px_result_fd=-1;
 static const char *px_ppm_path;
 static unsigned px_ppm_look;
@@ -406,11 +426,23 @@ static uint64_t px_hash(const uint16_t *pixels) {
 static bool px_same_art(const struct px_look *a,const struct px_look *b) {
     return a->backdrop==b->backdrop && (a->pack==b->pack || (a->pack && b->pack && !strcmp(a->pack,b->pack)));
 }
-static void px_draw(uint16_t *canvas,uint32_t seed,const struct kui_shell *s,const struct kui_shell_view *v) {
+/* The footer rule is rows 416 and 417. Text whose ink reaches it is struck
+ * through. The lowest ink of the small font, the tail of a g or a j, is in
+ * its 16th row, that of the large font in its 24th. */
+static bool px_rule_struck;
+static void px_rule_check(void *ctx,unsigned x,unsigned y,uint16_t color,const char *text,bool large) {
+    (void)ctx;(void)color;
+    if(y>=418u || y+(large?24u:16u)<=416u) return;
+    char name[96];px_page_name(px_page_now,name,sizeof(name));
+    fprintf(stderr,"pixels: %s draws \"%s\" at %u,%u across the footer rule\n",name,text,x,y);
+    px_rule_struck=true;
+}
+static void px_draw(uint16_t *canvas,uint32_t seed,const struct kui_shell *s,const struct kui_shell_view *v,
+        kui_shell_text_fn text) {
     px_noise(canvas,seed);
     /* The console's order: background first, then content. */
     kui_shell_draw_background(canvas,s,v);
-    kui_shell_draw_content(canvas,s,v,NULL,NULL);
+    kui_shell_draw_content(canvas,s,v,text,NULL);
 }
 static void px_page(uint16_t *frame_,const struct kui_shell *s,const struct kui_shell_view *v,
         kui_shell_text_fn text,void *ctx) {
@@ -439,11 +471,12 @@ static void px_page(uint16_t *frame_,const struct kui_shell *s,const struct kui_
             themed.theme_palette=&theme.palette;themed.theme_images=theme.images;
             themed.theme_asset_status=theme.status;themed.branded_banner=theme.definition.banner_only;
         }
-        px_draw(px_canvas,px_page_now*31u+i,s,&themed);
+        px_draw(px_canvas,px_page_now*31u+i,s,&themed,i || s->page==KUI_SHELL_THEME_SPLASH_PREVIEW?NULL:px_rule_check);
+        if(px_rule_struck) _exit(8);
         hashes[i]=px_hash(px_canvas);
         px_ppm(i,px_canvas);
         /* Again over other noise, two bytes off a four-byte boundary. */
-        px_draw(px_offset_canvas+1,px_page_now*37u+i+101u,s,&themed);
+        px_draw(px_offset_canvas+1,px_page_now*37u+i+101u,s,&themed,NULL);
         if(memcmp(px_canvas,px_offset_canvas+1,sizeof(px_canvas))) {
             char name[96];px_page_name(px_page_now,name,sizeof(name));
             fprintf(stderr,"pixels: %s under %s depends on the canvas alignment or on what the canvas\n"

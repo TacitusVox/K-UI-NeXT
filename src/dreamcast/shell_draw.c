@@ -945,22 +945,22 @@ static void advanced(struct paint *p,const struct kui_shell *s) {
     }
     list_scrollbar(p,600,156,174,first,8,KUI_SHELL_RIPPER_TOOL_COUNT);
     if(s->capture_network && selected==KUI_SHELL_RIPPER_TOOL_JOB) {
-        label(p,40,344,AMBER,"PC Resume and Verify use Automatic.");
-        label(p,40,362,MUTED,"Switch to local storage to select a saved job.");
-        path_words(p,40,401,608,CYAN,s->destination);
+        label(p,40,336,AMBER,"PC Resume and Verify use Automatic.");
+        label(p,40,354,MUTED,"Switch to local storage to select a saved job.");
+        path_words(p,40,393,608,CYAN,s->destination);
         return;
     }
-    for(unsigned i=0;i<3;i++) label(p,40,344+i*18,MUTED,details[selected][i]);
+    for(unsigned i=0;i<3;i++) label(p,40,336+i*18,MUTED,details[selected][i]);
     if(selected==KUI_SHELL_RIPPER_TOOL_JOB) {
-        panel(p,32,397,576,22,PANEL);
-        path_words(p,40,401,608,CYAN,kui_shell_capture_job(s)[0]?s->capture_job:"Automatic latest matching job");
+        panel(p,32,389,576,22,PANEL);
+        path_words(p,40,393,608,CYAN,kui_shell_capture_job(s)[0]?s->capture_job:"Automatic latest matching job");
     } else if(selected==KUI_SHELL_RIPPER_TOOL_LABEL) {
-        panel(p,32,397,576,22,PANEL);
-        label(p,40,401,CYAN,s->capture_folder_label[0]?s->capture_folder_label:"Auto (disc title)");
+        panel(p,32,389,576,22,PANEL);
+        label(p,40,393,CYAN,s->capture_folder_label[0]?s->capture_folder_label:"Auto (disc title)");
     } else if(selected==KUI_SHELL_RIPPER_TOOL_NETWORK) {
-        label(p,40,401,CYAN,s->capture_network?"Selected: PC volume":"Selected: local storage");
+        label(p,40,393,CYAN,s->capture_network?"Selected: PC volume":"Selected: local storage");
     } else if(selected==KUI_SHELL_RIPPER_TOOL_CD_SOURCE) {
-        label(p,40,401,CYAN,s->capture_cd_toc?"CD capture/recovery: enabled (single session)":"CD source: disabled");
+        label(p,40,393,CYAN,s->capture_cd_toc?"CD capture/recovery: enabled (single session)":"CD source: disabled");
     }
 }
 static void ripper_settings(struct paint *p, const struct kui_shell *s,
@@ -1359,7 +1359,7 @@ static void update_details_page(struct paint *p,const struct kui_shell *s) {
     unsigned total=c->added+c->replaced+c->removed;
     if(total>c->count) {
         snprintf(line,sizeof(line),"Showing %u of %u changed paths",c->count,total);
-        label(p,40,412,MUTED,line);
+        label(p,40,140,MUTED,line);
     }
 }
 static const char *update_choice_scope(const struct kui_update_choice *c) {
@@ -3699,7 +3699,7 @@ static void history_page(struct paint *p,const struct kui_shell *s) {
         !s->vmu_history.known?"History unavailable. Refresh before writing.":"No checkpoints yet. START creates one.");
     words(p,40,354,608,s->vmu_history_loading?CYAN:s->vmu_history.known?MUTED:AMBER,s->vmu_history.notice,false);
     if(s->vmu_history.exported)words(p,40,375,608,CYAN,s->vmu_history.export_path,false);
-    if(s->vmu_history.known)label(p,40,402,WHITE,"A Restore   X Export   Y Refresh   START Checkpoint");
+    if(s->vmu_history.known)label(p,40,396,WHITE,"A Restore   X Export   Y Refresh   START Checkpoint");
 }
 /* The exporter publishes one REPORT-nnnnnn directory only after readback.
  * Keep that receipt separate from the next export's screenshot choice. */
@@ -4158,15 +4158,15 @@ static void games_tests(struct paint *p,const struct kui_shell *s) {
     const char *hints[]={"Read samples from the selected GDI.","Run the standalone SD loader test program.",
         "Start with VC2's shared test card in A1.","Start with VC2's shared test card in A1."};
     for(unsigned i=0;i<(smash?4u:2u);i++) {
-        unsigned y=smash?180+i*52:186+i*72;bool ready=i || (kui_shell_games_image_ready(s) &&
+        unsigned y=smash?164+i*52:186+i*72;bool ready=i || (kui_shell_games_image_ready(s) &&
             s->games_detail.format==KUI_GAME_IMAGE_GDI);
         panel(p,32,y,576,smash?46:62,s->game_tests_selected==i?SELECTED:PANEL);
         label(p,48,y+(smash?4u:8u),ready?WHITE:MUTED,names[i]);
         label(p,48,y+(smash?25u:34u),MUTED,ready?hints[i]:"Requires an inspected GDI image.");
     }
     if(smash) {
-        label(p,40,392,MUTED,"VMU entries start the selected game directly.");
-        label(p,40,410,MUTED,"Normal Smash Pack launch still opens its menu.");
+        label(p,40,376,MUTED,"VMU entries start the selected game directly.");
+        label(p,40,394,MUTED,"Normal Smash Pack launch still opens its menu.");
     } else {
         label(p,40,360,MUTED,"These tests do not start a game.");
         label(p,40,392,MUTED,"Each test has a separate confirmation before it runs.");
