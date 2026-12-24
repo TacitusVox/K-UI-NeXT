@@ -72,3 +72,6 @@ Not checked: any console; the fixes have had no read by a second person; the mod
 
 Four launches, one each: UEFA Dream Soccer (standard; the one game whose runs met bad blocks), CART, Expendable, Airforce Delta. The
 launches of earlier the same day are the comparison. If they pass, the owner has already said the line goes to Main.
+
+ZIP: `KUI-CD-Music-Run-Fixes-24DEC2026-1644-CST-9697e21d4a05.zip`, 16,884,051 bytes, SHA-256
+`689730bf8b0783d0e36de2d8537aa13cfee8bca521e763012373198a44c877df`.
