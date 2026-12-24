@@ -36,7 +36,7 @@
     "source": "55e8593d95a2c2db63099120e79931018d153483",
     "line": "claude/project-thread-wnfca3",
     "source_branch": "claude/project-thread-wnfca3",
-    "delivered": "24 December 2026 (CST). KUI-CD-Music-Other-Readers-Runs-24DEC2026-*-CST-55e8593d95a2.zip: K-UI plus ten CD music readers with SCI3 and runs. The paths of kits F, G, H, I, C, L, V', S and J and of the Expendable reader each take a second pinned file, the same reader with runs; the accepted files stay valid. Host verified: see docs/cdda-run-readers.md. Until the owner copies it the card runs 90dc5a7618f5 (test_builds). Console: not run yet.",
+    "delivered": "24 December 2026 (CST). KUI-CD-Music-Other-Readers-Runs-24DEC2026-1204-CST-55e8593d95a2.zip: K-UI plus ten CD music readers with SCI3 and runs. The paths of kits F, G, H, I, C, L, V', S and J and of the Expendable reader each take a second pinned file, the same reader with runs; the accepted files stay valid. Host verified: see docs/cdda-run-readers.md. Until the owner copies it the card runs 90dc5a7618f5 (test_builds). Console: not run yet.",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 55e8593d with build ID 55e8593d95a2 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",

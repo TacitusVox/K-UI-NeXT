@@ -70,3 +70,6 @@ Four launches that matter: CART (US), Expendable (US), Vanishing Point (US), Air
 start-up checks: Vigilante 8 Second Battle, Disney, Cool Boarders Burrrn, Redline Racer, Lake Masters Pro, Viva
 Rock Vegas. No control launches: every game has run on its current reader. The ZIP's `2-CURRENT` holds the ten
 current readers and K-UI `90dc5a7618f5`.
+
+ZIP: `KUI-CD-Music-Other-Readers-Runs-24DEC2026-1204-CST-55e8593d95a2.zip`, 16,402,973 bytes, SHA-256
+`1014210b438acf851aa5b1ba6d42fb1c74961dea3f4500fdf63d3a846a84b9dd`.
