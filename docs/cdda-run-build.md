@@ -3,7 +3,7 @@
 The build of [`docs/cdda-run-spec.md`](cdda-run-spec.md): the standard CD music reader on SCI3 (C1,
 `0c3dccf39d6a`) with runs and the call rule behind the recipe switch `KUI_CDDA_RUN`. Branch
 `claude/project-thread-wnfca3`. Evidence: [`docs/evidence/cdda-run-build/`](evidence/cdda-run-build/README.md).
-All results here are host checks. **Nothing here has run on a console.**
+Results are host checks unless marked [console]. Both console rounds of 24 December 2026 passed (below).
 
 ## Commits
 
@@ -99,7 +99,7 @@ Against spec 13's pass rules:
 - **`BAD` 0 and CRC 0** on every launch. Token and foreign counts are on no row of this reader.
 - **`RUN ARM` and `BLK` above zero:** on all three titles, although every image keeps its data track raw
   (section "Not measured" expected it might stay 0). On MagForce, run blocks are 24,764 against SD BLOCKS'
-  25,926; whether SD BLOCKS counts run blocks is not settled here [not checked].
+  25,926. SD BLOCKS counts run blocks [code: `toy_run_next` adds each to `stats.blocks`].
 - PIO, read against the controls: 1,021 to 725 (Toy Commander), 131 to 108 (Jet Coaster Dream).
 - The music stream's own counters (`CD C BLK RB RR`) stay in C1's range: MagForce 26,795 blocks, 7.2%
   rebuilt, 0.24% read again; no stream refused or failed (`DCL`, `ERR` 0).
@@ -108,9 +108,44 @@ Against spec 13's pass rules:
 Result: **the runs round passes** spec 13 on every rule its files and photos show. Still not measured:
 the longest call (no row), so the owner's 8 ms goal is judged only by feel.
 
+## The standard reader's four-game round, 24 December 2026 [console]
+
+Files: `docs/evidence/cdda-run-build/console-2026-12-24-standard/`. K-UI `90dc5a7618f5`, reader
+`5feb45896865`, payload CRC `4969CA4F` on all four; all four reports saved (slots 3 to 6). No control was run.
+
+| Game | `RUN ARM SHORT BLK BAD` | SD BLOCKS, PIO, OVR, CRC | From runs | OVR share | Music: blocks, underruns |
+|---|---|---|---|---|---|
+| Re-Volt (US) | 516, 17, 17,521, 0 | 20,988, 158, 400, 0 | 83% | 1.9% | 44,552, 0 |
+| Star Wars Demolition (US) | 89, 2, 3,740, 0 | 5,027, 467, 133, 0 | 74% | 2.6% | 28,134, 11 |
+| UEFA Dream Soccer (EU) | 572, 163, 14,738, 4 | 22,272, 403, 541, 3 | 66% | 2.4% | 8,403, 0 |
+| Marionette Handler 2 (J) | 226, 19, 4,726, 0 | 29,464, 711, 1,412, 0 | 16% | 4.8% | 24,312, 0 |
+
+The owner: Re-Volt "is playable now, input lag is mostly gone"; Star Wars Demolition "more of the same, maybe
+slightly better lag"; the other two "ran fine". No fault page.
+
+- **UEFA's 4 bad runs and 3 CRC errors.** Four runs ended on a block that failed its check. At most three
+  of the four were CRC errors; the rest ended on a bad token or a lost channel, which this report does not
+  separate. Such a block is never fed to the game: the run ends and the low reader reads it again [code:
+  `toy_run_next`, `toy_run_harvest`]. This game also had damaged sectors on readers without runs: the
+  window's own check (`CD E BAD`) refused 11 on 18 December (`65376f42d237`) and 4 on 19 December
+  (`78b9fec622e6`), and 13 here [console]. So damaged receptions in this game are not new with runs. That
+  they have the same cause is an inference; the cause itself is not known.
+- **UEFA's short runs.** 163 of 572 runs brought fewer than four blocks. This costs speed, not data.
+- **Marionette's 4.8% overruns.** One run counts at most one overrun, so at most 226 of the 1,412 came from
+  runs; at least 1,186 came from single-block receptions, over about 24,700 single blocks. Only 16% of this
+  game's blocks came by runs. An overrun is a reception cut short and read again. The share is under the 5%
+  the port spec set as its limit for Jet Coaster Dream (`cdda-sci3-port-spec.md` 8.1). No page 2/2 of
+  this game exists on another reader, so whether SCI3 raised it is not known.
+- **Star Wars Demolition's 11 underruns.** 3.9 per 10,000 music blocks. The US disc's accepted run of
+  14 December had 9 (2.8), and the PAL disc's two runs 12 and 7 (4.9 and 4.4), all on readers without runs.
+  In line with those. The owner noticed no gaps but was not listening closely.
+- **The music stream** in all four: no stream refused or failed (`DCL`, `ERR` 0).
+
+Result: **the round passes** spec 13. The second ZIP (`docs/cdda-run-readers.md`) is cleared for its launches.
+No control launch is asked for: none of the three findings would change the decision.
+
 ## Not measured
 
-- Nothing on a console.
 - The longest call: the report has no such row. The owner's 8 ms goal cannot be read from this round.
 - Whether `RUN ARM` rises above 0 on these games. The surveyed images all keep their data tracks raw
   (`TRACKS … RAW 3 COOKED 0` in every survey file in the evidence), where the movie window takes the

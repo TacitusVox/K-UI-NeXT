@@ -2,8 +2,8 @@
 
 24 December 2026. The owner: "Okay, give me a list of what to do. I want to knock this new run reader out today
 and make sure we're good." The standard reader with runs (`5feb45896865`, [cdda-run-build.md](cdda-run-build.md))
-passed its round the same day; four more games run on it first. This record is for the other readers, which wait
-for those four games. Nothing here has run on a console.
+passed its round the same day; four more games then passed on it as well
+(`cdda-run-build.md`), so this record's launches are cleared. This record is for the other readers. Nothing here has run on a console.
 
 ## What was built [host]
 
