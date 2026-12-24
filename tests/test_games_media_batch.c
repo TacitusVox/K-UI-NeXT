@@ -335,6 +335,20 @@ static void retry_jobs(void) {
         assert(status.passed && state.checked==1 && state.seen[12][i]==1 && state.requests==1);
         assert(!state.main_pages && !state.folder_pages && !state.cleanups);
     }
+    /* Of a mixed report only the failed file is asked for again. The other
+     * rows are copied. Asking for one of them would fail its path check. */
+    reset();
+    source=(struct kui_media_report_page){.total=4,.count=4,.entries={
+        {.category="Unavailable",.asset="Preview",.path="/Games/Test 2/disc.gdi",.product="T-2",.title="Game 2"},
+        {.category="Connection failure",.asset="Preview",.path="/Games/Test 12/disc.gdi",.product="T-12",.title="Game 12"},
+        {.category="Failed",.asset="Artwork",.path="/Games/Test 3/disc.gdi",.product="T-3",.title="Game 3"},
+        {.category="Unmatched",.asset="Artwork",.path="/Games/Test 4/disc.gdi",.title="Game 4"}}};
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==1 && state.requests==1 && state.seen[12][KUI_MEDIA_PREVIEW]==1);
+    assert(state.detail_count==3 && !strcmp(state.details[0].title,"Game 2") &&
+        !strcmp(state.details[1].title,"Game 3") && !strcmp(state.details[2].title,"Game 4"));
+    source=(struct kui_media_report_page){.total=1,.count=1,.entries={{
+        .category="Connection failure",.asset="Preview",.product="T-12",.title="Game 12"}}};
     reset();strcpy(source.entries[0].path,"/Games/../Bad.cdi");
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(!status.passed && !state.opens && !state.checked && !state.report_state[0]);
@@ -398,6 +412,12 @@ int main(void) {
     assert(!status.passed && status.errors==1 && state.requests==34 && state.main_pages==2);
     assert(strstr(status.message,"Retry 1 failed connection") && strstr(status.lines[2],"Failed Manual: Game 0"));
     assert(strstr(status.lines[3],"media.example.org:443") && state.seen[0][KUI_MEDIA_PREVIEW]);
+    /* A clip that needs more memory than there is costs one row as well. */
+    reset();state.inject_at=3;state.inject=KUI_MEDIA_MISSING;state.inject_reason=KUI_MEDIA_REASON_PREVIEW_MEMORY;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.requests==34 && !strcmp(state.report_state,"Completed"));
+    assert(!strcmp(state.details[1].category,"Unavailable") && !strcmp(state.details[1].asset,"Preview") &&
+        !strcmp(state.details[1].reason,"Not enough memory to convert this preview"));
     reset();state.inject_at=1;state.inject_count=3;state.inject=KUI_MEDIA_CONNECT_FAILED;
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(!status.passed && status.errors==3 && state.requests==3 && state.main_pages==1);

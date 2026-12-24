@@ -262,7 +262,7 @@ enum kui_http_result kui_internet_get(struct kui_internet *s,const char *url,uin
         for(size_t pos=0;pos<test.pdf_size;) {
             size_t bytes=test.pdf_size-pos;
             if(bytes>test.block_size) bytes=test.block_size;
-            if(!sink(ctx,test.clip+pos,bytes)) return KUI_HTTP_ERROR;
+            if(!sink(ctx,test.clip+pos,bytes)) return KUI_HTTP_WRITE_FAILED;
             pos+=bytes;
             if(progress) progress(progress_ctx,(uint32_t)pos,max);
             if(pos>200000 && test.response!=KUI_HTTP_OK) {
@@ -318,7 +318,7 @@ enum kui_http_result kui_internet_get(struct kui_internet *s,const char *url,uin
     assert(n<max);
     for(size_t pos=0;pos<n;) {
         size_t size=n-pos > 31 ? 31 : n-pos;
-        if(!sink(ctx,data+pos,size))return KUI_HTTP_ERROR;
+        if(!sink(ctx,data+pos,size))return KUI_HTTP_WRITE_FAILED;
         pos+=size;
         if(test.response!=KUI_HTTP_OK) {
             test.stop=test.response==KUI_HTTP_STOPPED;
@@ -745,7 +745,7 @@ static void mirror_tests(void) {
     assert(fetch(KUI_MEDIA_MANUAL)==KUI_MEDIA_ERROR && !test.lookups && !test.alternates);
 
     const enum kui_http_result stop[]={KUI_HTTP_STOPPED,KUI_HTTP_LIMITED,KUI_HTTP_ERROR};
-    const enum kui_media_result expected[]={KUI_MEDIA_STOPPED,KUI_MEDIA_LIMITED,KUI_MEDIA_ERROR};
+    const enum kui_media_result expected[]={KUI_MEDIA_STOPPED,KUI_MEDIA_LIMITED,KUI_MEDIA_CONNECT_FAILED};
     for(unsigned i=0;i<3;i++) for(unsigned j=0;j<2;j++) {
         mirrored_book();
         if(j)test.alternate_error=stop[i];
@@ -754,6 +754,30 @@ static void mirror_tests(void) {
         assert(test.alternates==j && !test.saved);
     }
     puts("PASS authenticated server pair, first-page and direct stalls, card rollback, fallback and retry limits");
+}
+/* A site that refuses one file, a dropped connection, TLS and DNS all end
+ * as KUI_HTTP_ERROR, with or without bytes in the staged file. The scan must
+ * not confuse them with a card that fails or fills up during the same GET. */
+static void failed_transfers(void) {
+    for(unsigned k=0;k<4;k++) {
+        enum kui_media_kind kind=k==3?KUI_MEDIA_MANUAL:(enum kui_media_kind)k;
+        for(unsigned card=0;card<3;card++) {
+            reset();
+            test.pages=k==3?3:0; /* The last pass reads a book page by page. */
+            test.alternate_clips=true;
+            test.response=card?KUI_HTTP_OK:KUI_HTTP_ERROR;
+            test.short_write=card==1;
+            test.dirty=card==2;
+            enum kui_media_result expected=card?KUI_MEDIA_ERROR:KUI_MEDIA_CONNECT_FAILED;
+            assert(fetch(kind)==expected && !test.saved && !test.temp && !test.video);
+            assert(card || test.gets==1); /* No second source, page retry or PDF. */
+            assert(!test.commits && !test.checkpoint_size);
+        }
+        /* Both at once: the card still wins. */
+        reset();test.pages=k==3?3:0;test.response=KUI_HTTP_ERROR;test.close_error=true;
+        assert(fetch(kind)==KUI_MEDIA_ERROR && !test.saved);
+    }
+    puts("PASS one refused, dropped or unreachable file is a connection failure, a failed or full card is not");
 }
 static void interrupted_book(void) {
     reset();test.pages=3;test.offline_page=2;test.stalls=2;test.has_url=false;
@@ -986,7 +1010,7 @@ static void refresh_covers(void) {
     test.artwork_mode=KUI_ART_CHECK;
     test.new_pixels=true;
     test.response=KUI_HTTP_ERROR;
-    assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_ERROR && !test.second_bytes && test.refs==0);
+    assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_CONNECT_FAILED && !test.second_bytes && test.refs==0);
     test.response=KUI_HTTP_OK;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_INSTALLED && test.commits==2 && test.refs==1);
     assert(test.second_bytes==test.saved_length && memcmp(test.second_file,test.saved_file,test.saved_length));
@@ -1129,7 +1153,7 @@ int main(void) {
     reset();test.small_url=true;test.small_result=test.response=KUI_HTTP_SERVER_ERROR;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_CONNECT_FAILED && test.gets==2 && !test.temp && !test.provider_responded);
     reset();test.small_url=true;test.small_result=KUI_HTTP_ERROR;
-    assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_ERROR && test.gets==1 && !test.temp);
+    assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_CONNECT_FAILED && test.gets==1 && !test.temp);
     reset();test.small_url=true;test.small_result=test.response=KUI_HTTP_CONNECT_FAILED;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_CONNECT_FAILED && test.gets==2 && !test.saved && !test.temp);
     assert(!test.provider_responded);
@@ -1206,7 +1230,7 @@ int main(void) {
     reset();test.pages=3;test.offer_route=true;test.direct_error=KUI_HTTP_LIMITED;
     assert(fetch(KUI_MEDIA_MANUAL)==KUI_MEDIA_LIMITED && !test.saved && test.direct_calls==1 && !test.retry_messages);
     reset();test.pages=3;test.offer_route=true;test.direct_error=KUI_HTTP_ERROR;
-    assert(fetch(KUI_MEDIA_MANUAL)==KUI_MEDIA_ERROR && !test.saved && test.direct_calls==1 && !test.retry_messages);
+    assert(fetch(KUI_MEDIA_MANUAL)==KUI_MEDIA_CONNECT_FAILED && !test.saved && test.direct_calls==1 && !test.retry_messages);
     reset();test.pages=3;test.offer_route=true;test.direct_error=KUI_HTTP_STOPPED;
     assert(fetch(KUI_MEDIA_MANUAL)==KUI_MEDIA_STOPPED && !test.saved && test.direct_calls==1 && !test.retry_messages);
     puts("PASS stale page server, invalid JPEG, rate limit, stop and error handling");
@@ -1320,11 +1344,14 @@ int main(void) {
     assert(kui_media_file_path(&game,KUI_MEDIA_PREVIEW,test.legacy_path));
     assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_MISSING && test.last_reason==KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW &&
         test.preview_requests==3 && !test.saved && test.legacy && !test.removed);
-    for(unsigned i=0;i<2;i++) {
-        reset();test.alternate_clips=true;
-        test.conversion=i==0?KUI_CONVERSION_IO_ERROR:KUI_CONVERSION_NO_MEMORY;
-        assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_ERROR && test.preview_requests==1 && !test.saved);
-    }
+    reset();test.alternate_clips=true;test.conversion=KUI_CONVERSION_IO_ERROR;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_ERROR && test.preview_requests==1 && !test.saved);
+    /* No memory for this clip says nothing about the card or the next game.
+     * A different source would need the same memory, so none is asked. */
+    reset();test.alternate_clips=true;test.conversion=KUI_CONVERSION_NO_MEMORY;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_MISSING && test.last_reason==KUI_MEDIA_REASON_PREVIEW_MEMORY);
+    assert(test.preview_requests==1 && !test.saved && !test.temp && !test.video);
+    failed_transfers();
     for(unsigned upgrade=0;upgrade<2;upgrade++) {
         reset();
         assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_INSTALLED);

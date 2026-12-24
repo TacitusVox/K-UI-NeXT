@@ -83,6 +83,13 @@ static unsigned direct_pages;
 static unsigned manual_retries,manual_copies;
 static bool stopping,cancel_page,completed_prefix,missing_pages,fail_clip;
 static unsigned pdfs, damaged_sources;
+/* One file of the origin fails after some bytes, or the card is truly full. */
+static struct {
+    bool on, card_full;
+    const char *url;
+    enum kui_http_result result;
+    unsigned at, requests;
+} origin_fault;
 static const char *release_url, *book_url;
 static unsigned page_count;
 
@@ -223,7 +230,8 @@ struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn 
     return &mock;
 }
 const char *kui_internet_adapter(const struct kui_internet *s) {assert(s==&mock && s->online);return "Fixture";}
-const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->online);return "";}
+const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->online);
+    return !origin_fault.on?"":origin_fault.card_full?"Cannot save downloaded media to storage":"Website returned HTTP 403";}
 void kui_internet_close(struct kui_internet *s) {
 #if KUI_SCI2_NETWORK_GUI
     assert(guard.active && !guard.paused);
@@ -257,6 +265,8 @@ enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *
         asset="page.jpg";
     } else if(strstr(url,"skies_arcadia.pdf")) {
         asset="original.pdf"; ++pdfs;
+    } else if(origin_fault.on && strstr(url,"/SegaDreamcastVideoSnaps/") && strstr(url,"Evolution%202")) {
+        asset="clip.ogv";++origin_fault.requests;
     } else if(strstr(url,"/SegaDreamcastVideoSnaps/") && strstr(url,"Evolution%202") && strstr(url,".ogv")) {
         /* A successful, complete HTTP response containing unplayable media. */
         static const char broken[]="OggS truncated response saved by the provider";
@@ -283,12 +293,20 @@ enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *
     uint32_t received=0,total=(uint32_t)st.st_size;
     unsigned char bytes[317];
     while(received<total) {
+        if(origin_fault.url && strstr(url,origin_fault.url) && received>=origin_fault.at) {
+            assert(!fclose(f));
+            return origin_fault.result;
+        }
         size_t size=fread(bytes,1,sizeof(bytes),f);
         assert(size);
         if(!write(ctx,bytes,size)) {
+            if(origin_fault.card_full) {
+                assert(!fclose(f));
+                return KUI_HTTP_WRITE_FAILED;
+            }
 #if KUI_SCI2_NETWORK_GUI
             assert(guard.blocked && received && guard.preview && !fclose(f));
-            return KUI_HTTP_ERROR;
+            return KUI_HTTP_WRITE_FAILED;
 #else
             assert(0);
 #endif
@@ -1489,6 +1507,72 @@ static void preview_batch(void) {
     }
     puts("PASS damaged Evolution 2 preview reported; later Skies preview installed; local clips preserved");
 }
+/* One bad file costs one row. The next game is still scanned, Retry asks
+ * for exactly that file, and a card with no room left still ends the scan. */
+static void failed_files(void) {
+    const char *const fill="0:/fill.bin";
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled) && rows.count==2);
+    char clip[2][KUI_GAMES_FILE_CAP];
+    for(unsigned i=0;i<2;i++) assert(kui_media_file_path(&rows.entries[i],KUI_MEDIA_PREVIEW,clip[i]));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_PREVIEW};
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    FILINFO info;
+    origin_fault.on=true;origin_fault.result=KUI_HTTP_ERROR;
+    /* Refused before the first byte, then dropped in the middle of the file. */
+    for(unsigned at=0;at<=2000;at+=2000) {
+        for(unsigned retry=0;retry<2;retry++) {
+            unsigned asked=origin_fault.requests,others=clips;
+            origin_fault.url=retry?NULL:"Evolution%202";
+            origin_fault.at=at;
+            job.retry_failed=retry!=0;
+            scan_media(&job,&s,report);
+            assert(!s.stopped && s.passed==(retry!=0) && s.errors==1u-retry);
+            assert(origin_fault.requests==asked+1 && clips==others+1u-retry);
+            assert(!strcmp(s.message,retry?"Retry finished.":"Scan finished. Retry 1 failed connection."));
+            assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1u-retry);
+            assert(!strcmp(page.status,retry?"Completed":"Completed with errors"));
+            if(!retry) {
+                const struct kui_media_report_entry *e=&page.entries[0];
+                assert(!strcmp(e->path,rows.entries[0].path) && !strcmp(e->category,"Connection failure") &&
+                    !strcmp(e->asset,"Preview") && !strcmp(e->reason,"Website returned HTTP 403"));
+            }
+            assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+            verify_media(&rows.entries[1],KUI_MEDIA_PREVIEW,100);
+            assert(f_stat(clip[0],&info)==(retry?FR_OK:FR_NO_FILE));
+            assert(f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE && f_stat("0:/KUI/media/video.tmp",&info)==FR_NO_FILE);
+            if(retry) for(unsigned i=0;i<2;i++) assert(f_unlink(clip[i])==FR_OK);
+            assert(kui_games_storage_release());
+        }
+    }
+    job.retry_failed=false;
+    /* Leave a few clusters, so the report fits but no clip does. */
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FIL file;
+    FATFS *volume;
+    DWORD clusters;
+    assert(f_open(&file,fill,FA_WRITE|FA_CREATE_ALWAYS)==FR_OK && f_getfree("0:",&clusters,&volume)==FR_OK);
+    unsigned keep=65536u/(volume->csize*512u);
+    if(keep<4) keep=4;
+    assert(clusters>keep);
+    FSIZE_t bytes=(FSIZE_t)(clusters-keep)*volume->csize*512u;
+    assert(f_lseek(&file,bytes)==FR_OK && f_tell(&file)==bytes && f_close(&file)==FR_OK);
+    assert(kui_games_storage_release());
+    unsigned asked=origin_fault.requests,others=clips;
+    origin_fault.url=NULL;origin_fault.card_full=true;
+    scan_media(&job,&s,report);
+    assert(!s.passed && !s.stopped && s.errors==1 && !strcmp(s.message,"Cannot save downloaded media to storage"));
+    assert(origin_fault.requests==asked+1 && clips==others); /* The second game is not tried. */
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1 &&
+        !strcmp(page.status,"Incomplete") && !strcmp(page.entries[0].category,"Failed"));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE && f_stat("0:/KUI/media/video.tmp",&info)==FR_NO_FILE);
+    assert(f_unlink(fill)==FR_OK && kui_games_storage_release());
+    puts("PASS a refused and a dropped file are skipped and retried alone; a full card ends the scan");
+}
 static void loose_progress(const struct kui_app_status *s) {
     assert(!strstr(s->message,"Checking Manual on SD:") && !strstr(s->message,"Checking Preview on SD:"));
     report(s);
@@ -1918,6 +2002,12 @@ int main(int argc,char **argv) {
     }
     if(argc==5 && !strcmp(argv[4],"loose")) {
         loose_bins();
+        assert(!fclose(card));
+        return 0;
+    }
+    if(argc==5 && !strcmp(argv[4],"failed-files")) {
+        release_url="Skies%20of%20Arcadia";
+        failed_files();
         assert(!fclose(card));
         return 0;
     }

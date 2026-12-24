@@ -273,6 +273,11 @@ def main():
             run(formatter, kind, preview_card)
             run(ROOT / "build/games-covers-image", preview_card, preview_source, "seed", "network-media")
             run(ROOT / args.binary, preview_card, folder, "-", "preview-batch")
+            failed_card = folder / (kind + "-failed-files.img")
+            run(formatter, kind, failed_card)
+            run(ROOT / "build/games-covers-image", failed_card, preview_source, "seed", "network-media")
+            run(ROOT / args.binary, failed_card, folder, "-", "failed-files")
+            failed_card.unlink()
             frogger_card = folder / f"{kind}-frogger.img"
             run(formatter, kind, frogger_card)
             run(ROOT / "build/games-covers-image", frogger_card, frogger_source, "seed", "network-media")

@@ -380,7 +380,7 @@ static enum kui_http_result body(struct transfer *t,uint32_t count,bool until_eo
         }
         if(!t->write(t->destination,t->input+t->at,n)) {
             fail(t->session,"Cannot save downloaded media to storage");
-            return KUI_HTTP_ERROR;
+            return KUI_HTTP_WRITE_FAILED;
         }
         t->at+=n;t->received+=(uint32_t)n;
         if(!until_eof) count-=(uint32_t)n;
@@ -657,8 +657,10 @@ static enum kui_http_result get(struct kui_internet *s,const char *url,uint32_t 
         result=request(t,&again);
         if(t->reusable && !stopped(s)) park_link(t);
         if(t->tls) {kui_media_tls_free(t->tls);t->tls=NULL;}
-        if(!close_socket(t)) result=KUI_HTTP_ERROR;
-        else if(t->idle_timeout && result==KUI_HTTP_ERROR) result=KUI_HTTP_IDLE_TIMEOUT;
+        if(!close_socket(t)) {
+            /* Never let a socket fault hide a card fault or a rate limit. */
+            if(result!=KUI_HTTP_WRITE_FAILED && result!=KUI_HTTP_LIMITED) result=KUI_HTTP_ERROR;
+        } else if(t->idle_timeout && result==KUI_HTTP_ERROR) result=KUI_HTTP_IDLE_TIMEOUT;
         else if(t->reused && result==KUI_HTTP_ERROR && (t->peer_closed || t->eof==-2) &&
                 !t->end && !t->received && !stopped(s)) {
             /* Peer closed in the gap between our socket check and GET.
