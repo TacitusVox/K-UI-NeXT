@@ -4235,7 +4235,7 @@ static void screenshot_request(void) {
         screenshot_frame_pending=shell_frame;
         shell_frame=NULL;shell_frame_ready=false;
         snprintf(screenshot_notice,sizeof(screenshot_notice),"Screenshot queued; saving when storage is free.");
-        if(!busy && !pending) {pending=108u;busy=true;cancel_requested=false;}
+        if(!busy && !pending) {pending=108u;busy=true;cancel_requested=false;ui_hz_busy=2;}
     }
     screenshot_notice_until=timer_ms_gettime64()+5000u;
 }
@@ -4422,7 +4422,7 @@ static void *worker(void *unused) {
         pending = 0;
 #ifdef KUI_SD_RUNTIME
         if(!action && screenshot_frame_pending) {
-            action=108u;busy=true;cancel_requested=false;
+            action=108u;busy=true;cancel_requested=false;ui_hz_busy=2;
         }
         worker_active_action=action;
         bool clear_games_cache=games_cache_clear_pending;
@@ -4436,7 +4436,7 @@ static void *worker(void *unused) {
            !busy && !pending && !cancel_requested && vmu_emulation_generation &&
            vmu_emulation_ok && vmu_emulation_enabled && !boot_ready && !probe_launch_ready &&
            !video_preview && !sci_video_quiet.requested && !salvage_session.parked) {
-            action=117u;worker_active_action=action;busy=true;
+            action=117u;worker_active_action=action;busy=true;ui_hz_busy=2;
             vmu_history_resume_needed=false;
         }
 #endif
