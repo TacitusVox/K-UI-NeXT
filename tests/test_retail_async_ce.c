@@ -9,6 +9,9 @@
 #include "sci_stream_model.h"
 #include "kui/retail_image.h"
 #include "kui/retail_loader_layout.h"
+#ifndef KUI_SCI3
+#define KUI_SCI3 0 /* 1: SCI3 in place of sci_stream.c (tests/run_sci3_ce.sh) */
+#endif
 
 #define BEGIN 0x8c010000u
 #define END 0x8c200000u
@@ -60,7 +63,7 @@ void kui_retail_async_test_write32(uint32_t address, uint32_t value) {
 volatile uint32_t kui_retail_hook_sr;
 enum kui_loader_sd_result kui_sci_sd_acquire(void) {
     ++hw.acquires;
-#if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
+#if KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_SCI3 /* SCI3 answers its port's health from here */
     R.shared.port.acquired=true;R.shared.port.fault=false;
 #endif
     return KUI_LOADER_SD_OK;
@@ -879,6 +882,19 @@ static void test_deferred_repair_stays_dma(void) {
     m.overrun_after = 100u; /* A repairable data-byte loss. */
     arrived_irq();
     const struct kui_sci_stream_stats *ss = kui_sci_stream_stats();
+#if KUI_SCI3
+    /* SCI3 does not resume the damaged block, whose take the old engine
+     * always refused: its interrupt already refetches it at 6.25 MHz. */
+    CHECK(ss->overruns == 1u && !ss->repaired && !ss->deferred);
+    CHECK(R.engine.retries == 1u && !R.engine.early_polled && !ss->polled);
+    CHECK(R.engine.cursor.block == first && m.dma_starts == dma + 1u && m.rx_brr == 1u);
+    CHECK(!R.engine.piece_filled && R.shared.service.pending && kui_sci_stream_busy());
+    untouched(ram + OUTPUT - BEGIN, 3u * 2048u);
+    CHECK(finish(token, 5) == KUI_GD_COMPLETED && !ss->polled && !ss->crc_errors);
+    reference_read(45000, 3);
+    CHECK(!memcmp(ram + OUTPUT - BEGIN, expected, 3u * 2048u));
+    return;
+#endif
     CHECK(ss->repaired == 1u && ss->deferred == 1u && !ss->overruns);
     CHECK(!R.engine.early_polled && !R.engine.retries && !ss->polled);
     CHECK(R.engine.cursor.block == first && m.dma_starts == dma);
@@ -1018,7 +1034,7 @@ static void test_stress(void) {
     printf("stress CE: irq %u call %u waits %u hooks %u | dma %u polled %u repaired %u deferred %u\n",
         st->irq_blocks, st->call_blocks, st->waits, st->hooks, ss->blocks, ss->polled,
         ss->repaired, ss->deferred);
-    CHECK(st->irq_blocks > st->call_blocks && ss->repaired);
+    CHECK(st->irq_blocks > st->call_blocks && (ss->repaired || (KUI_SCI3 && ss->overruns)));
 }
 
 static void test_cooked_reads(void) {

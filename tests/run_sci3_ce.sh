@@ -1,0 +1,82 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+# Host check of SCI3's Windows CE form (docs/wince-sci3.md) against the
+# delivered CE engine. A host test on a model, not a console result.
+#
+#   tests/run_sci3_ce.sh [output directory] [sci3.c]
+#
+# 1. The two engines on one model, with the CD music modules' reader flags
+#    (tests/test_sci3_ce.c): seeded readers' lives, call by call, compared by
+#    tests/sci3_cdda_compare.py; then SCI3's own checks.
+# 2. The Windows CE reader's whole suites with SCI3 in place of
+#    sci_stream.c: tests/test_retail_async_ce_cdda.c (without and with the
+#    PVR pieces) and tests/test_armada_ce_stream_boot.c, on their own model
+#    with SCI3's registers added (tests/sci3_demand_model.h).
+# Exits non-zero on any difference, failed check or model stop.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/.." && pwd)
+OUT=${1:-$REPO/build/sci3-ce-host}
+SCI3=${2:-$REPO/src/experimental/sci3/sci3.c}
+SCI3=$(cd "$(dirname "$SCI3")" && pwd)/$(basename "$SCI3")
+SEEDS=${SCI3_CE_SEEDS:-512}
+CC=${HOST_CC:-cc}
+mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
+cd "$REPO"
+WARN="-std=c11 -O1 -g -Wall -Wextra -Werror"
+SAN="-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+INC="-Iinclude -Isrc/loader"
+# The reader fixes of the CD music modules (Makefile.armada-stream's defaults).
+READER="-DKUI_RETAIL_CE=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 \
+ -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 \
+ -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_RETAIL_FAST_IO=1 -DKUI_RETAIL_LOW_RESIDENT=0"
+# The suites' own flags: CE_CDDA_READER_FLAGS of the Makefile.
+SUITE="$READER -DKUI_SCI3=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_ARMADA_CE_STREAM_TRANSPORT_TEST=1 \
+ -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 \
+ -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 \
+ -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0"
+status=0
+
+suite() { # name, test, sanitizers, flags, extra sources
+    name=$1; test=$2; flags="$WARN $3 -fno-pie -no-pie -pthread $SUITE $4 $INC"; extra=$5
+    echo failed > "$OUT/$name.status"
+    # shellcheck disable=SC2086
+    {
+        $CC $flags -DSCI3_HOST=1 -DSCI3_HOST_REGION=1 -Dkui_sci_sd_acquire=sci3_real_acquire -c "$SCI3" -o "$OUT/$name.sci3.o" &&
+        $CC -D_GNU_SOURCE= $flags -include tests/sci3_demand_model.h -Dkui_sci_sd_healthy=sci3_demand_old_model_healthy \
+            -c "$test" -o "$OUT/$name.test.o" &&
+        $CC $flags "$OUT/$name.test.o" "$OUT/$name.sci3.o" src/loader/retail_async.c $extra src/core/retail_cursor.c \
+            src/core/retail_image.c src/core/retail_gd.c -o "$OUT/$name" &&
+        "$OUT/$name" && echo ok > "$OUT/$name.status"
+    } > "$OUT/$name.txt" 2>&1 || true
+}
+suite reader tests/test_retail_async_ce_cdda.c "$SAN" "" "" &
+suite reader-pvr tests/test_retail_async_ce_cdda.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1" "" &
+suite boot tests/test_armada_ce_stream_boot.c "-fsanitize=undefined -fno-omit-frame-pointer" "" src/loader/armada_ce_stream_trace.c &
+
+echo "-- the two engines on one model --"
+# shellcheck disable=SC2086
+$CC $WARN $SAN $READER -DOLD_DRIVER -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_SCI_SD_TEST=1 $INC \
+    src/loader/sci_stream.c src/loader/sci_sd_bus.c tests/test_sci3_ce.c -o "$OUT/ce-old"
+# shellcheck disable=SC2086
+$CC $WARN $SAN $READER -DKUI_SCI3=1 -DSCI3_HOST -DSCI3_HOST_STREAM $INC "$SCI3" tests/test_sci3_ce.c -o "$OUT/ce-new"
+for v in old new; do
+    if ! "$OUT/ce-$v" same "$SEEDS" > "$OUT/ce-$v.same.txt" 2> "$OUT/ce-$v.same.err"; then
+        echo "STOP  ce-$v: $(grep -m 1 . "$OUT/ce-$v.same.err" | cut -c1-200) $(grep -m 1 FAIL "$OUT/ce-$v.same.txt" || true)"
+        status=1
+    fi
+done
+if [ "$status" -eq 0 ]; then
+    python3 tests/sci3_cdda_compare.py "$OUT/ce-old.same.txt" "$OUT/ce-new.same.txt" > "$OUT/compare.txt" || status=1
+    head -n 30 "$OUT/compare.txt"
+fi
+"$OUT/ce-new" own > "$OUT/ce-new.own.txt" 2>&1 || status=1
+head -n 20 "$OUT/ce-new.own.txt"
+wait
+echo "-- the Windows CE reader's suites on SCI3 --"
+for name in reader reader-pvr boot; do
+    if [ "$(cat "$OUT/$name.status")" = ok ]; then echo "PASS  $name: $(tail -n 1 "$OUT/$name.txt")"
+    else echo "FAIL  $name: $(tail -n 3 "$OUT/$name.txt" | cut -c1-300)"; status=1; fi
+done
+exit $status

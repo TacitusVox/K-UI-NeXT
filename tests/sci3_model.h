@@ -18,7 +18,10 @@
  *
  * MODEL_STORAGE (tests/test_sci3_cdda.c only) adds what the save worker
  * sends through a lent port: CMD10, CMD17, CMD24 and CMD13, and sectors
- * written. Without it the card is the one above, unchanged. */
+ * written. Without it the card is the one above, unchanged.
+ *
+ * MODEL_SLOW_RECEIVE (tests/test_sci3_ce.c only) admits a reception at
+ * 6.25 MHz (BRR 1) and shows it in the wire record as "S515". */
 #ifndef SCI3_HOST_MODEL_H
 #define SCI3_HOST_MODEL_H
 #include "sci_stream.h"
@@ -98,6 +101,12 @@ static void wire_put(const char *s) {
     memcpy(wire.text + wire.used, s, n + 1);
     wire.used += n;
 }
+#ifdef MODEL_SLOW_RECEIVE
+static bool wire_slow(void);
+#define WIRE_RECEIVE (wire_slow() ? 'S' : 'R')
+#else
+#define WIRE_RECEIVE 'R'
+#endif
 static void wire_flush(void) {
     char line[40];
     if(wire.byte_run) {
@@ -107,7 +116,7 @@ static void wire_flush(void) {
         wire_put(line);
     }
     if(wire.receive_run) {
-        snprintf(line, sizeof(line), "R%u ", wire.receive_run);
+        snprintf(line, sizeof(line), "%c%u ", WIRE_RECEIVE, wire.receive_run);
         wire.receive_run = 0;
         wire_put(line);
     }
@@ -360,9 +369,15 @@ static struct {
      * finding 3); sdir_ignored models a console that does not. sdir_bytes
      * counts the bytes received with the request standing, sdir_asks the
      * times it was made. */
+#ifdef MODEL_SLOW_RECEIVE
+    uint8_t rx_brr;      /* the clock divisor of the last reception armed */
+#endif
     bool sdir_ignored;
     unsigned sdir_bytes, sdir_asks, order_wait;
 } m;
+#ifdef MODEL_SLOW_RECEIVE
+static bool wire_slow(void) { return m.rx_brr != 0; }
+#endif
 static bool as_sent(void) { return (m.scmr & 8u) && !m.sdir_ignored; }
 static bool cs_high(void) { return (m.pctra & 0xc000u) != 0x4000u || m.latch; }
 static uint8_t *memory(uint32_t address) {
@@ -543,7 +558,12 @@ static void model_write(uint32_t address, uint32_t value, unsigned width) {
         else if(value == 0x50u) {
             /* Receive only: TxD is a pin held high, the card is selected. */
             assert(m.sptr == 0x83u && !cs_high() && !m.flying);
+#ifdef MODEL_SLOW_RECEIVE
+            assert(m.brr <= 1u && m.smr == 0x80u);
+            m.rx_brr = m.brr;
+#else
             assert(m.brr == 0 && m.smr == 0x80u);
+#endif
             m.rx = true; m.rx_delay = m.delay; ++m.dma_starts;
         } else if(value == 0x70u) {
             assert(!cs_high() && m.brr == 0 && m.smr == 0x80u);

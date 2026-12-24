@@ -20,6 +20,11 @@
  *   KUI_SCI4                         the block capture's speed step, for
  *                                    either of the two (docs/sci4-spec.md,
  *                                    docs/sci4-off-spec.md)
+ *   KUI_RETAIL_CE with KUI_RETAIL_ASYNC  the Windows CE stream: the token
+ *                    wait sliced through the stream's own fields, the slow
+ *                    window after an overrun, the table check of a block and
+ *                    CE's counters (KUI_CE_READER_FIXES=1), as the delivered CE engine has them
+ *                    (docs/wince-sci3.md)
  * Options, all off by default:
  *   KUI_SCI3_SLICE   resumable card waits under a byte budget (stream). In
  *                    the CD music low reader (KUI_TOY_SUITE_ASYNC_DEMAND,
@@ -105,6 +110,23 @@ __asm__(".global __kui_sci3_resident\n"
 #define TOY_SLICE 1
 #else
 #define TOY_SLICE 0
+#endif
+/* The Windows CE stream (docs/wince-sci3.md). Its waits for an idle card are
+ * whole, as the delivered CE engine's are: only the token wait is sliced. */
+#if STREAM && defined(KUI_RETAIL_CE)
+#define CE_FORM 1
+#if KUI_SCI3_SLICE || KUI_SCI3_REVIVE || KUI_BG_RUN || LOAN
+#error "SCI3's Windows CE form has its own sliced wait, and no revival, runs or loan"
+#endif
+#if KUI_RETAIL_CE_READAHEAD
+#error "SCI3's Windows CE form does not carry the read-ahead trial"
+#endif
+#if !KUI_CE_SCI_SLOW_AFTER_OVERRUN || !KUI_CE_SCI_FAST_TAKE
+#error "SCI3's Windows CE form is written for KUI_CE_READER_FIXES=1"
+#endif
+#include "sci_stream_check.h"
+#else
+#define CE_FORM 0
 #endif
 #if KUI_SCI4 && !defined(SCI3_HOST)
 /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
@@ -1009,6 +1031,34 @@ static enum kui_sci_stream_result settled(struct kui_sci_stream_state *s, enum k
 #define SETTLED(s, result) (result)
 #define ENTER(s) ((void)0)
 #endif
+#if CE_FORM
+/* The slow window, the delivered CE engine's rules and fields: slow holds
+ * the receptions still to run at 6.25 MHz and, in bit 7, whether the one in
+ * flight does; slow_adapt the window's size and the fast receptions since. */
+#define SLOW_RX 0x80u
+#define SLOW_LEFT 0x7fu
+_Static_assert((KUI_SCI_STREAM_SLOW_BLOCKS << KUI_SCI_STREAM_SLOW_ADAPT) <= SLOW_LEFT,
+    "slow window fits seven bits");
+bool kui_sci_stream_slow_pending(void) { return (state_base()->slow & SLOW_LEFT) != 0; }
+/* After a completed reception: one fewer still to run slowly. */
+static void slow_done(struct kui_sci_stream_state *s) { if(s->slow & SLOW_LEFT) --s->slow; }
+/* An overrun: at the slow clock it ends the window; at the fast clock it
+ * starts one, twice the last if the bus was still held when that one ended
+ * (fewer than QUICK fast receptions since), otherwise half. */
+static void slow_overrun(struct kui_sci_stream_state *s) {
+    if(s->slow & SLOW_RX) { ++s->stats.slow_overruns; s->slow = 0; return; }
+#if KUI_SCI_STREAM_SLOW_ADAPT
+    unsigned level = s->slow_adapt >> 4;
+    if((s->slow_adapt & 0x0fu) < KUI_SCI_STREAM_SLOW_QUICK) {
+        if(level < KUI_SCI_STREAM_SLOW_ADAPT) ++level;
+    } else if(level) --level;
+    s->slow_adapt = (uint8_t)(level << 4);
+    s->slow = (uint8_t)(KUI_SCI_STREAM_SLOW_BLOCKS << level);
+#else
+    s->slow = KUI_SCI_STREAM_SLOW_BLOCKS;
+#endif
+}
+#endif
 static enum kui_sci_stream_result arrived(struct kui_sci_stream_state *s, uint32_t area, unsigned tail) {
     s->rdr[area] = (uint8_t)tail;
     s->ready[area] = 1;
@@ -1021,7 +1071,54 @@ static enum kui_sci_stream_result arrived(struct kui_sci_stream_state *s, uint32
     return KUI_SCI_STREAM_OK;
 }
 /* The data token after the card's wait. */
-#if TOY_SLICE
+#if CE_FORM
+/* Once per service entry, shared by its work (retail_async.c and the music's
+ * controller). */
+void kui_sci_stream_token_budget(bool bounded) {
+    struct kui_sci_stream_state *s = state_base();
+    s->token_bounded = bounded;
+    s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;
+}
+bool kui_sci_stream_token_pending(void) { return state_base()->state == TOKEN_WAIT; }
+static void token_count(struct kui_sci_stream_state *s) {
+    uint32_t bytes = s->token_used;
+    s->stats.token_bytes += bytes;
+    if(bytes > s->stats.token_max) s->stats.token_max = bytes;
+}
+/* The Windows CE form: the delivered CE engine's token wait. Its limit is
+ * the first call's; while bounded it clocks at most the bytes left in
+ * token_budget, then deselects and yields. */
+static enum kui_sci_stream_result token(struct kui_sci_stream_state *s, uint32_t limit) {
+    if(s->state != TOKEN_WAIT) {
+        s->token_limit = limit;
+        s->token_used = 0;
+        s->state = TOKEN_WAIT;
+    }
+    uint32_t remaining = s->token_limit - s->token_used, run = remaining, n = 0;
+    if(s->token_bounded && run > s->token_budget) run = s->token_budget;
+    unsigned value = 0xffu;
+    while(n < run) {
+        value = raw(0xffu);
+        ++n;
+        if(value != 0xffu) break;
+    }
+    s->token_used += n;
+    if(s->token_bounded) s->token_budget -= n;
+    if(value == WIRE_TOKEN) {
+        token_count(s);
+        return KUI_SCI_STREAM_OK;
+    }
+    if(value == 0xffu && n < remaining && kui_sci_sd_healthy()) {
+        select(false); /* no more clocks until the same wait is resumed */
+        if(n) ++s->stats.token_yields;
+        return KUI_SCI_STREAM_PENDING;
+    }
+    token_count(s);
+    s->state = LOST;
+    ++s->stats.token_errors;
+    return kui_sci_sd_healthy() ? KUI_SCI_STREAM_TOKEN : KUI_SCI_STREAM_RESET;
+}
+#elif TOY_SLICE
 /* The CD music form: the delivered mode 66 token wait. A resumed wait is
  * measured against this call's limit; while bounded it clocks at most the
  * bytes left in token_budget. A wait that spent its budget with every byte
@@ -1140,6 +1237,10 @@ static enum kui_sci_stream_result stop_card(struct kui_sci_stream_state *s) {
     if(idle == -2) return yield(s);
     if(idle < 0 || (FLAGS(s) & STOP_FAILED)) result = KUI_SCI_STREAM_COMMAND;
 #else
+#if CE_FORM
+    if(s->state == TOKEN_WAIT) token_count(s); /* a wait given up */
+    ++s->stats.stops;
+#endif
     select(true);
     if(command(CMD12, 0) & ~(unsigned)WIRE_R1_ILLEGAL) result = KUI_SCI_STREAM_COMMAND;
     if(await(STOP_BUSY_BYTES, true) < 0) result = KUI_SCI_STREAM_COMMAND;
@@ -1170,6 +1271,9 @@ static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t
     ++s->stats.starts;
     unsigned r1 = command(CMD18, s->card->high_capacity ? lba : lba << 9);
     if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
+#if CE_FORM
+    s->position = lba; /* the block a sliced token wait stands for */
+#endif
 #if KUI_BG_RUN
     /* limit 0: a run takes the card's wait and its token itself. */
     return r1 ? KUI_SCI_STREAM_COMMAND : limit ? token(s, limit) : KUI_SCI_STREAM_OK;
@@ -1224,6 +1328,9 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
         select(false);
         if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
         ++s->stats.polled;
+#if CE_FORM
+        slow_done(s);
+#endif
         return arrived(s, area, tail);
     }
 #ifdef SCI3_HOST
@@ -1241,6 +1348,15 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
     if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return KUI_SCI_STREAM_RESET;
     for(unsigned j = 0; j < 4u; ++j) s->saved[j] = DMA_IR(dmac, j);
     SCI_W(sci, scr, 0);
+#if CE_FORM
+    /* 6.25 MHz for this reception only: configure restores 12.5 MHz. */
+    s->slow &= SLOW_LEFT;
+    if(s->slow) {
+        s->slow |= SLOW_RX;
+        BRR_W(sci, 1u);
+        settle(64); /* more than one bit time before the receiver starts */
+    }
+#endif
     DMA_W(dmac, chcr, 0);
     DMA_W(dmac, sar, RDR_PHYSICAL);
     DMA_W(dmac, dar, physical(p));
@@ -1296,13 +1412,20 @@ enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_lim
     else FLAGS(s) = (uint8_t)(polled ? FLAGS(s) | POLLED : FLAGS(s) & ~POLLED);
     WAIT_LBA(s) = lba;
     if((s->state == PAUSED && s->position == lba) || (waiting && s->state == TOKEN_WAIT)) {
+#elif CE_FORM
+    /* A token wait left unfinished is resumed only for its block, with the
+     * first call's polled. */
+    bool waiting = s->state == TOKEN_WAIT && s->position == lba;
+    if(waiting) polled = s->token_polled;
+    else s->token_polled = polled;
+    if(waiting || (s->state == PAUSED && s->position == lba)) {
 #else
     if(s->state == PAUSED && s->position == lba) {
 #endif
         select(true);
         result = token(s, token_limit);
         if(result != KUI_SCI_STREAM_OK) {
-#if KUI_SCI3_SLICE
+#if KUI_SCI3_SLICE || CE_FORM
             if(result != KUI_SCI_STREAM_PENDING)
 #endif
                 s->state = LOST;
@@ -1424,10 +1547,21 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
     }
     /* All 513 taken, and a 514th delivered behind them: no byte was lost. */
     if(count || !(control & 2u) || !(status & RDRF)) {
+#if CE_FORM
+        ++s->stats.incomplete[!count ? 0u : count <= 128u ? 1u : count <= 384u ? 2u : 3u];
+        if(status & ORER) slow_overrun(s);
+#endif
         ++s->stats.overruns;
         return KUI_SCI_STREAM_OVERRUN;
     }
     ++s->stats.blocks;
+#if CE_FORM
+    if(s->slow & SLOW_RX) ++s->stats.slow_blocks;
+#if KUI_SCI_STREAM_SLOW_ADAPT
+    else if((s->slow_adapt & 0x0fu) < KUI_SCI_STREAM_SLOW_QUICK) ++s->slow_adapt;
+#endif
+    slow_done(s);
+#endif
     return arrived(s, area, tail);
 }
 #endif
@@ -1456,6 +1590,9 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
         if(!s->ready[i] || s->ready_lba[i] != lba) continue;
         s->ready[i] = 0;
         uint8_t *area = s->area[i];
+#if CE_FORM
+        uint32_t crc = kui_sci_check_words((kui_sci_check_word *)(void *)area, true);
+#else
         uint32_t crc = 0;
         for(unsigned w = 0; w < 128u; ++w) {
             uint32_t word = reverse(((alias_word *)area)[w]);
@@ -1464,6 +1601,7 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
                 crc = crc16(crc, word & 0xffu); word >>= 8;
             }
         }
+#endif
         if(crc != reverse((uint32_t)area[512] << 8 | s->rdr[i])) {
             ++s->stats.crc_errors;
             *result = KUI_SCI_STREAM_CRC;
@@ -1499,6 +1637,12 @@ enum kui_sci_stream_result kui_sci_stream_open(const struct kui_loader_sd *card,
 #endif
 #if KUI_SCI3_REVIVE
     REVIVED(s) = 0;
+#endif
+#if CE_FORM
+    s->slow = 0;
+#if KUI_SCI_STREAM_SLOW_ADAPT
+    s->slow_adapt = KUI_SCI_STREAM_SLOW_QUICK; /* a first overrun starts the shortest window */
+#endif
 #endif
     s->sptr = SCI_R(sci, sptr);
     /* A deselected idle byte: the card sees whole bytes from the start. */
