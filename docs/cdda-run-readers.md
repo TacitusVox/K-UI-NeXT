@@ -107,4 +107,41 @@ each game's own start.
   without runs: 4.03 s for 73.6 s (5.5%), longest 2.88 ms. Expendable today: 5.6%, 2.95 ms. Vanishing Point's cost is
   not higher than that of a game the owner calls far more playable.
 - What is left [inference]: that steady music cost weighing more on this game, or the game or K-UI's route
-  without the music. One launch with CD music Off separates the two; asked for on 24 December.
+  without the music. One launch with CD music Off separates the two. **Shelved by the
+  owner on 24 December** ("Just shelve that issue for later. Game works."), so that launch is not asked for
+  ([shelved.md](shelved.md)).
+
+## Becoming the delivered CD music readers
+
+"Delivered" here means the readers the owner's card uses and later builds are compared with. CD music readers are
+manual-copy only (`AGENTS.md`), so no distribution file, updater catalog entry or K-UI build changes with this.
+
+**Needed:**
+1. The six games left (Vigilante 8 Second Battle, Disney, Cool Boarders Burrrn, Redline Racer, Lake Masters Pro, Viva
+   Rock Vegas) start and play with music on their runs reader.
+2. The owner's word that the runs readers are accepted.
+
+**Ready:**
+- The baseline: [reader-builds-runs.txt](evidence/cdda-run-readers/reader-builds-runs.txt), twelve readers.
+  [check-runs-readers.sh](evidence/cdda-run-readers/check-runs-readers.sh) rebuilds and compares them, about two minutes.
+  From a clean worktree at `576ed63b` all twelve are the delivered bytes
+  ([output](evidence/cdda-run-readers/results/check-runs-readers.txt)). It takes over from `reader-builds-c3.txt`, which stays the record
+  of the fallback readers and of D and M.
+- K-UI `55e8593d95a2`: takes both files of every reader. No new K-UI is needed.
+- The entry for `accepted-progress.md`, to go in on the owner's word, with the six games' results filled in:
+
+  > ## CD music readers with SCI3 and runs, 24 December 2026
+  >
+  > The standard CD music reader is `5feb45896865` and the readers of `docs/cdda-run-readers.md` are the runs builds,
+  > on K-UI `55e8593d95a2`. Console: seven games on the standard reader, CART, Expendable, Airforce Delta and
+  > Vanishing Point on theirs, and [the six games' results]. 219,043 blocks came by runs in the eleven launches; four
+  > runs ended on a failed check, all in UEFA Dream Soccer, and were read again. Bytes: `reader-builds-runs.txt`. The readers
+  > before them (`reader-builds-c3.txt`) stay valid on the card. Known and open: Vanishing Point's input lag ([shelved.md](shelved.md)).
+
+**Not in the way, but open:**
+- D (Yamazaki, Rogue Spear) and M (Star Gladiator 2, Plasma Sword) have no runs build: their current readers are not
+  accepted. S (Looney Tunes, EU) has one, not packaged: no result is recorded for its current reader.
+- The run code has had no independent read. The console rounds passed without one; a read is advised before the
+  line goes to Main.
+- Main does not have this line. `claude/project-thread-wnfca3` contains all of Main (`d4db8232`) and is about 280
+  commits ahead, the whole regular-games and CD music line with it. Taking it to Main is a decision of its own.
