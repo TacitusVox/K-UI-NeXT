@@ -2270,6 +2270,7 @@ test-vmu-menu: build/test-shell build/test-ui-rate build/test-vmu-app build/test
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_library.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_delete.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_delete_dispatch.py
+	python3 tests/test_vmu_backups_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_wizard.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_game_info.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_lookup_dispatch.py

@@ -4509,7 +4509,11 @@ static void *worker(void *unused) {
         bool ordinary_continue=action==47 && !salvage_defer_pending && !salvage_trial_pending && !salvage_read_trial_pending &&
             !salvage_speed_probe_pending && salvage_diagnostic_pending==KUI_SALVAGE_DIAGNOSTIC_NONE;
         if(!kui_salvage_session_policy_action(action,ordinary_continue))salvage_session_forget();
-        if(action && action!=31 && backup_index.rows) kui_vmu_backup_index_clear(&backup_index);
+        /* A restore preview (32) and an image listing (84) open the card for
+         * reading only, so the sorted backups list stays right. Any other
+         * job may change the backups: they are read again. */
+        if(action && action!=31 && action!=32 && action!=84 && backup_index.rows)
+            kui_vmu_backup_index_clear(&backup_index);
         bool release_failed=action && !games_session_action(action) && !kui_games_storage_release();
 #if KUI_SCI2_STORAGE_GUI
         if(release_failed && action==KUI_SCI2_CHECK_JOB) kui_sci2_halt("Browser storage release failed");
@@ -5503,6 +5507,8 @@ static void *worker(void *unused) {
                 active_app=action;kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 kui_vmu_restore_run(vmu_restore_path_pending,vmu_slot_pending,action==33,
                     &result,kui_log,kui_cancelled,app_progress);
+                /* A failure can mean another card: do not page an old list. */
+                if(!result.status.passed) kui_vmu_backup_index_clear(&backup_index);
                 mutex_lock(&lock);vmu_snapshot=result;++vmu_restore_generation;mutex_unlock(&lock);
                 if(action==33) {
                     kui_log("VMU restore result: %s",result.status.message);
@@ -5589,6 +5595,7 @@ static void *worker(void *unused) {
                 active_app=action;kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 kui_vmu_image_run(vmu_image_path_pending,vmu_image_page_pending,vmu_image_selected_pending,
                     action-84,&result,kui_log,kui_cancelled,app_progress);
+                if(!result.status.passed) kui_vmu_backup_index_clear(&backup_index);
                 mutex_lock(&lock);vmu_image_snapshot=result;++vmu_image_generation;mutex_unlock(&lock);
             }
             if(action==123 || action==124) {active_app=action;vmu_virtual_delete_work(action==124);}
