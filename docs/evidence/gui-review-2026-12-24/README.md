@@ -21,6 +21,9 @@ second reviewer's attempt to refute it. Where the two disagree, the check wins.
 | NET | Internet scan, FTP, updater pages | yes | not finished |
 | PREP | Launch preparation before a reader runs | not finished | not finished |
 
+What the owner approved from these reports is in
+[the menu work list](../../menu-work-list.md).
+
 How to read them:
 
 - A finding without a second check is one reviewer's claim. It is not a
