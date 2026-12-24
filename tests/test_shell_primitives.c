@@ -72,8 +72,40 @@ static void panels(void) {
     }
     puts("PASS shell primitives: panels of every size stay inside their rectangle");
 }
+/* What a page shows never depends on what the canvas held before: the
+ * background may leave out only rows the content is sure to paint. Images of
+ * a size the renderer refuses are drawn as if they were absent. */
+static void backgrounds(void) {
+    static struct kui_shell s;
+    static uint16_t art[PIXELS];
+    static const struct {unsigned width,height;} headers[]={{0,0},{640,100},{640,99},{639,100},{640,480}},
+        fulls[]={{0,0},{640,480},{640,479},{639,480}};
+    static const enum kui_shell_page pages[]={KUI_SHELL_HOME,KUI_SHELL_APPEARANCE,
+        KUI_SHELL_THEME_MENU_PREVIEW,KUI_SHELL_THEME_SPLASH_PREVIEW};
+    kui_shell_init(&s,&(struct kui_settings){0});
+    for(unsigned i=0;i<PIXELS;i++) art[i]=(uint16_t)next();
+    unsigned step=0;
+    for(unsigned page=0;page<4;page++) for(unsigned h=0;h<5;h++) for(unsigned b=0;b<4;b++) for(unsigned offset=0;offset<2;offset++,step++) {
+        struct kui_theme_image images[KUI_THEME_ASSET_COUNT]={0};
+        if(headers[h].width) images[KUI_THEME_HEADER]=(struct kui_theme_image){art,headers[h].width,headers[h].height};
+        if(fulls[b].width) images[KUI_THEME_BACKDROP]=images[KUI_THEME_SPLASH]=
+            (struct kui_theme_image){art,fulls[b].width,fulls[b].height};
+        struct kui_shell_view v={.theme_images=images};
+        s.page=pages[page];
+        noise();
+        uint16_t *fast=fast_store+GUARD+offset,*plain=plain_store+GUARD+offset;
+        kui_shell_draw_background(fast,&s,&v);kui_shell_draw_content(fast,&s,&v,NULL,NULL);
+        for(unsigned i=0;i<PIXELS;i++) plain[i]=b==1?art[i]:0x0864;
+        if(h!=1) images[KUI_THEME_HEADER]=(struct kui_theme_image){0};
+        if(b!=1) images[KUI_THEME_BACKDROP]=images[KUI_THEME_SPLASH]=(struct kui_theme_image){0};
+        kui_shell_draw_content(plain,&s,&v,NULL,NULL);
+        require(same(),"background",step);
+    }
+    puts("PASS shell primitives: every row of the background is painted under any banner, backdrop or splash");
+}
 int main(void) {
     boxes();
     panels();
+    backgrounds();
     return 0;
 }

@@ -189,10 +189,16 @@ static const char *state(const struct kui_shell_view *v) {
     if(v->busy) return v->cancel_requested ? "STOP REQUESTED" : "WORKING";
     return "READY";
 }
+/* A banner image that covers the top rows of the screen from edge to edge.
+ * The background fill skips those rows, so both must ask the same question. */
+static bool full_banner(const struct kui_shell_view *v) {
+    const struct kui_theme_image *header=v->theme_images?&v->theme_images[KUI_THEME_HEADER]:NULL;
+    return header && header->pixels && header->width==640u && header->height==KUI_THEME_HEADER_HEIGHT;
+}
 static void heading(struct paint *p, const struct kui_shell *s,const struct kui_shell_view *v) {
     const struct kui_theme_image *header=v->theme_images?&v->theme_images[KUI_THEME_HEADER]:NULL;
-    if(header && header->pixels && header->width==640u && header->height==100u)
-        memcpy(p->fb,header->pixels,640u*100u*sizeof(*p->fb));
+    if(full_banner(v))
+        memcpy(p->fb,header->pixels,640u*KUI_THEME_HEADER_HEIGHT*sizeof(*p->fb));
     else if(!v->theme_asset_status || v->theme_asset_status[KUI_THEME_HEADER]!=KUI_THEME_ASSET_DISABLED)
         original_brand(p,32,20);
     const char *credit=v->busy || v->saving?state(v):"by TacitusVox / READY";
@@ -4700,25 +4706,16 @@ void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *s,
 
 void kui_shell_draw_background(uint16_t *frame,const struct kui_shell *s,const struct kui_shell_view *v) {
     if(!frame || !s || !v) return;
+    /* The splash preview page paints the whole screen itself. */
+    if(s->page==KUI_SHELL_THEME_SPLASH_PREVIEW) return;
+    /* On every other page heading() copies a full banner over the top rows. */
+    unsigned first=full_banner(v)?640u*KUI_THEME_HEADER_HEIGHT:0u;
     const struct kui_theme_image *background=v->theme_images?&v->theme_images[KUI_THEME_BACKDROP]:NULL;
     if(background && background->pixels && background->width==640u && background->height==480u) {
-        memcpy(frame,background->pixels,640u*480u*sizeof(*frame));return;
+        memcpy(frame+first,background->pixels+first,(640u*480u-first)*sizeof(*frame));return;
     }
     uint16_t color=v->theme_palette?kui_theme_rgb565(v->theme_palette->colors[KUI_THEME_BACKGROUND]):0x0864;
-#if defined(__GNUC__)
-    /* The console uses GCC and an aligned framebuffer. may_alias permits
-     * packed stores into uint16_t pixels even under strict aliasing; direct
-     * stores also stay fast with the console's -fno-builtin compilation. */
-    typedef uint32_t frame_pair __attribute__((__may_alias__));
-    if(!((uintptr_t)frame&3u)) {
-        frame_pair *pairs=(frame_pair *)(void *)frame;
-        uint32_t pair=(uint32_t)color|((uint32_t)color<<16);
-        for(unsigned i=0;i<640u*480u/2u;i++)pairs[i]=pair;
-        return;
-    }
-#endif
-    /* Host tests intentionally exercise a two-byte-offset framebuffer. */
-    for(unsigned i=0;i<640u*480u;i++)frame[i]=color;
+    fill_span(frame+first,640u*480u-first,color);
 }
 void kui_shell_draw(uint16_t *frame, const struct kui_shell *s,
         const struct kui_shell_view *v, kui_shell_text_fn text, void *ctx) {
