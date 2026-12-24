@@ -58,7 +58,8 @@ enum kui_report_result kui_report_save(const void *data,size_t bytes,char path[9
     opened=true;size_t written=0;
     while(written<bytes) {
         if(cancelled()) {result=KUI_REPORT_STOPPED;goto out;}
-        UINT count=bytes-written>4096?4096:(UINT)(bytes-written),done=0;
+        /* Each piece is at least one card command with its own busy wait. */
+        UINT count=bytes-written>32768u?32768u:(UINT)(bytes-written),done=0;
         r=f_write(&file,(const uint8_t *)data+written,count,&done);
         if(r!=FR_OK || done!=count) {
             log("Report write failed/full: FatFs=%u bytes=%u/%u",(unsigned)r,done,count);goto out;

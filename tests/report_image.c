@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 static struct {
-    FILE *image;uint64_t blocks;unsigned writes,checks,reads;
+    FILE *image;uint64_t blocks;unsigned writes,checks,reads,body;
     const char *fault;bool payload_seen,injected;
 } test;
 static char payload[60000];
@@ -23,8 +23,8 @@ static void log_line(const char *format,...) {
 }
 static bool cancelled(void) {
     ++test.checks;
-    return fault("cancel-before") || (fault("cancel-during") && test.checks>=6) ||
-        (fault("cancel-publish") && test.checks>=4+(sizeof(payload)+4095)/4096);
+    return fault("cancel-before") || (fault("cancel-during") && test.checks>=5) ||
+        (fault("cancel-publish") && test.checks>=4+(sizeof(payload)+32767)/32768);
 }
 static uint64_t blocks(void *p) {(void)p;return test.blocks;}
 static int read_image(void *p,uint32_t block,size_t count,uint8_t *data) {
@@ -33,6 +33,7 @@ static int read_image(void *p,uint32_t block,size_t count,uint8_t *data) {
 }
 static int write_image(void *p,uint32_t block,size_t count,const uint8_t *data) {
     (void)p;++test.writes;
+    if(count && data[256]=='R' && data[511]=='R') ++test.body;
     if(count && !memcmp(data,payload,32)) {
         test.payload_seen=true;
         if(fault("write-fail")) {test.injected=true;return -1;}
@@ -119,9 +120,15 @@ int main(int argc,char **argv) {
         assert(f_mount(NULL,"0:",0)==FR_OK);
     }
     if(!strcmp(argv[2],"full")) fill_card();
-    test.fault=argv[2];test.payload_seen=false;test.writes=0;
+    test.fault=argv[2];test.payload_seen=false;test.writes=test.body=0;
     char path[96];enum kui_report_result result=kui_report_save(payload,sizeof(payload),path,log_line,cancelled);
     unsigned writes=test.writes;
+    /* One cluster holds this body, so each piece is one command. The last,
+     * partial sector follows from the file's own buffer. */
+    if(fault("commands")) {
+        printf("report body of %u bytes: %u write commands\n",(unsigned)sizeof(payload),test.body);
+        assert(test.body==2u);
+    }
     bool stop=fault("cancel-before") || fault("cancel-during") || fault("cancel-publish");
     bool failure=fault("write-fail") || fault("sync-fail") || fault("full");
     assert(result==(stop?KUI_REPORT_STOPPED:failure?KUI_REPORT_FAILED:KUI_REPORT_SAVED));
