@@ -206,8 +206,47 @@ static void messages(void) {
     }
     puts("PASS shell primitives: messages are cut and wrapped at the same bytes as by measuring every prefix");
 }
+/* The footer names the buttons of a page, so none may be cut off. First what
+ * each page shows, then every text the footer can choose, read from its
+ * source: from media_controls() to the end of footer(). */
+static char footer_text[160];
+static void footer_seen(void *ctx,unsigned x,unsigned y,uint16_t color,const char *text,bool large) {
+    (void)ctx;(void)x;(void)color;(void)large;
+    if(y>416u) snprintf(footer_text,sizeof(footer_text),"%s",text);
+}
+static void hints(void) {
+    static struct kui_shell s;
+    struct kui_shell_view v={0};
+    struct paint p={.fb=fast_store+GUARD,.text=footer_seen};
+    kui_shell_init(&s,&(struct kui_settings){0});
+    for(unsigned page=0;page<=KUI_SHELL_SCI2_CHECK;page++) {
+        s.page=(enum kui_shell_page)page;footer_text[0]=0;
+        footer(&p,&s,&v);
+        if(!footer_text[0] || strstr(footer_text,"...")) fprintf(stderr,"footer hint: %s\n",footer_text);
+        require(footer_text[0] && !strstr(footer_text,"..."),"footer hint of page",page);
+    }
+    static char source[512u*1024u];
+    FILE *file=fopen("src/dreamcast/shell_draw.c","rb");
+    require(file!=NULL,"renderer source",0);
+    size_t bytes=fread(source,1,sizeof(source)-1u,file);
+    require(!fclose(file) && bytes+1u<sizeof(source),"renderer source",1);
+    char *at=strstr(source,"\nstatic const char *media_controls("),*end=strstr(source,"\nstatic void footer(");
+    require(at && end && (end=strstr(end,"\n}\n"))!=NULL && at<end,"footer source",0);
+    unsigned found=0;
+    while((at=strchr(at,'"'))!=NULL && at<end) {
+        char *close=strchr(++at,'"');
+        require(close && close<end,"footer source",1);
+        *close=0;
+        if(kui_shell_font_width(at,false)>568u) fprintf(stderr,"footer hint: %s\n",at);
+        require(kui_shell_font_width(at,false)<=568u,"footer hint width",found);
+        ++found;at=close+1;
+    }
+    require(found>150u,"footer hints found",found);
+    printf("PASS shell primitives: %u footer hints fit their line\n",found);
+}
 int main(void) {
     boxes();
+    hints();
     messages();
     artwork();
     panels();
