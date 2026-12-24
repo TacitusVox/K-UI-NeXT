@@ -1,0 +1,27 @@
+{
+  "schema": "kui.manual-zip.inventory.v1",
+  "package": "END split, Dead or Alive 2: one console launch (the timeline with the END split)",
+  "changed_on_card": [
+    "KUI/apps/games/retail-native-standalone.kui"
+  ],
+  "retained": "everything else on the card, K-UI included",
+  "sources": {
+    "module": "Makefile.native-standalone-bgends-test at fee62d97 (record docs/bgends-test.md)",
+    "release": "resources/distribution/apps/games/retail-native-standalone.kui"
+  },
+  "excluded": "no K-UI, game data, saves, cards, banks, KUPs or settings",
+  "files": {
+    "1-ENDS/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "SCI3 stage 1 with the read timer, the read-boundary timeline with the END split (KUI_BG_ENDS): Makefile.native-standalone-bgends-test BUILD_ID=fee62d97fd11",
+      "bytes": 74404,
+      "sha256": "a64ece5526cf54bf86d4c8cebe599c890fb09e1c13fe5d24e7f47899d57f9559",
+      "build": "fee62d97fd11"
+    },
+    "RELEASE-COPY/KUI/apps/games/retail-native-standalone.kui": {
+      "role": "the release's stand-alone reader, pinned in config/distribution.json, for putting back if the backup is lost",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "build": "5032d31d211d"
+    }
+  }
+}

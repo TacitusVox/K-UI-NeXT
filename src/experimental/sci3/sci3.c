@@ -62,6 +62,9 @@ __asm__(".global __kui_sci3_resident\n"
 #ifndef KUI_SCI4
 #define KUI_SCI4 0
 #endif
+#ifndef KUI_BG_RUN
+#define KUI_BG_RUN 0
+#endif
 #ifndef KUI_VMU_NATIVE_PERSISTENT_PROBE
 #define KUI_VMU_NATIVE_PERSISTENT_PROBE 0
 #endif
@@ -79,6 +82,12 @@ __asm__(".global __kui_sci3_resident\n"
 #endif
 #if KUI_SCI3_RETRY && STREAM
 #error "SCI3 block retry belongs to the block reader"
+#endif
+#if KUI_BG_RUN && !STREAM
+#error "runs belong to the stream"
+#endif
+#if KUI_BG_RUN && (KUI_SCI3_SLICE || KUI_SCI3_REVIVE || LOAN)
+#error "runs are sketched for the stand-alone reader: no sliced waits, revival or loan"
 #endif
 #if KUI_SCI4 && STREAM
 #error "SCI4 is the speed step of the block capture"
@@ -1161,7 +1170,34 @@ static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t
     ++s->stats.starts;
     unsigned r1 = command(CMD18, s->card->high_capacity ? lba : lba << 9);
     if(!kui_sci_sd_healthy()) return KUI_SCI_STREAM_RESET;
+#if KUI_BG_RUN
+    /* limit 0: a run takes the card's wait and its token itself. */
+    return r1 ? KUI_SCI_STREAM_COMMAND : limit ? token(s, limit) : KUI_SCI_STREAM_OK;
+#else
     return r1 ? KUI_SCI_STREAM_COMMAND : token(s, limit);
+#endif
+}
+#endif
+#if KUI_BG_RUN
+/* Arm channel 1 for a reception of bytes into physical memory at base: TxD
+ * latched high as a pin first, the channel's owner's registers saved in the
+ * stream state, the receiver's bit order (0, or SDIR for a run), then the
+ * receiver clocks the card. False: the pin did not take, nothing armed. */
+static bool arm(struct kui_sci_stream_state *s, uint32_t base, uint32_t bytes, unsigned order) {
+    struct dmac_registers *dmac = dmac_base();
+    struct sci_registers *sci = sci_base();
+    SCI_W(sci, sptr, MOSI_HIGH_EIO);
+    if((SCI_R(sci, sptr) & PIN_CONTROL) != PIN_EXPECTED) return false;
+    for(unsigned j = 0; j < 4u; ++j) s->saved[j] = DMA_IR(dmac, j);
+    SCI_W(sci, scr, 0);
+    if(order) SCI_W(sci, scmr, order);
+    DMA_W(dmac, chcr, 0);
+    DMA_W(dmac, sar, RDR_PHYSICAL);
+    DMA_W(dmac, dar, base);
+    DMA_W(dmac, tcr, bytes);
+    DMA_W(dmac, chcr, RX_CHANNEL);
+    SCI_W(sci, scr, RECEIVE); /* the receiver clocks the card from here */
+    return true;
 }
 #endif
 /* The block whose token was just read, into the area that does not hold the
@@ -1196,6 +1232,9 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
     for(unsigned line = 0; line < KUI_SCI_STREAM_AREA_BYTES; line += 32u)
         __asm__ __volatile__("ocbp @%0" : : "r"(p + line) : "memory");
 #endif
+#if KUI_BG_RUN
+    if(!arm(s, physical(p), DMA_BYTES, 0)) return KUI_SCI_STREAM_RESET;
+#else
     struct sci_registers *sci = sci_base();
     /* TxD latched high as a pin before the transmitter is turned off. */
     SCI_W(sci, sptr, MOSI_HIGH_EIO);
@@ -1208,6 +1247,7 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
     DMA_W(dmac, tcr, DMA_BYTES);
     DMA_W(dmac, chcr, RX_CHANNEL);
     SCI_W(sci, scr, RECEIVE); /* the receiver clocks the card from here */
+#endif
     s->state = DMA;
     return KUI_SCI_STREAM_OK;
 }
@@ -1289,6 +1329,65 @@ enum kui_sci_stream_result kui_sci_stream_fetch(uint32_t lba, uint32_t token_lim
  * Stop the SCI and the channel, give the channel back, keep the RDR byte and
  * put the SCI back into the fast setting. A channel someone else reprogrammed
  * is left alone; the SCI is handed back in every case. */
+#if KUI_BG_RUN
+/* The end of a reception into [base, base + bytes) of physical memory:
+ * receiver and channel stopped, the channel checked to be still ours, its
+ * owner's registers put back, the receiver's byte kept in *tail, the module
+ * reset after an overrun, the fast setting. 1: ours, with the channel's
+ * control and count left; 0: someone else reprogrammed the channel, left
+ * alone; -1: the port faulted (latched). The SCI is handed back in every
+ * case. */
+static int end_dma(struct kui_sci_stream_state *s, uint32_t base, uint32_t bytes,
+                   uint32_t *control, uint32_t *count, unsigned *status, unsigned *tail) {
+    struct dmac_registers *dmac = dmac_base();
+    struct sci_registers *sci = sci_base();
+    const void *line = (const void *)(uintptr_t)base;
+    (void)line;
+    *control = 0; *count = 1;
+    if(DMA_R(dmac, chcr) & 2u)
+        for(unsigned n = 512u; n && !(SCI_R(sci, ssr) & ORER); --n) {}
+    SCI_W(sci, scr, 0);
+    fence(line);
+    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= bytes;
+    if(ours) {
+        DMA_W(dmac, chcr, DMA_R(dmac, chcr) & ~UINT32_C(5));
+        (void)DMA_R(dmac, chcr);
+        fence(line);
+        *control = DMA_R(dmac, chcr); *count = DMA_R(dmac, tcr);
+        ours = DMA_R(dmac, dar) == base + bytes - *count;
+        if(ours) {
+            DMA_W(dmac, chcr, 0);
+            for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, s->saved[j]);
+        }
+    }
+    *status = drain(sci, tail);
+    select(false);
+    if(!kui_sci_sd_healthy() || !(PDTRA_R(pin_base()) & CS) ||
+       ((*status & ORER) && !reset_module()) || !configure(s->sptr)) {
+        port.fault = true;
+        return -1;
+    }
+    return ours;
+}
+static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
+    uint32_t area = s->fill, control, count;
+    unsigned tail = 0, status;
+    s->state = LOST;
+    int ours = end_dma(s, physical(s->area[area]), DMA_BYTES, &control, &count, &status, &tail);
+    if(ours < 0) return SETTLED(s, KUI_SCI_STREAM_RESET);
+    if(!ours) {
+        ++s->stats.foreign;
+        return KUI_SCI_STREAM_BUSY;
+    }
+    /* All 513 taken, and a 514th delivered behind them: no byte was lost. */
+    if(count || !(control & 2u) || !(status & RDRF)) {
+        ++s->stats.overruns;
+        return KUI_SCI_STREAM_OVERRUN;
+    }
+    ++s->stats.blocks;
+    return arrived(s, area, tail);
+}
+#else
 static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
     struct dmac_registers *dmac = dmac_base();
     struct sci_registers *sci = sci_base();
@@ -1331,6 +1430,7 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
     ++s->stats.blocks;
     return arrived(s, area, tail);
 }
+#endif
 enum kui_sci_stream_result kui_sci_stream_poll(bool interrupt) {
     (void)interrupt;
     struct kui_sci_stream_state *s = state_base();
@@ -1429,6 +1529,176 @@ enum kui_sci_stream_result kui_sci_stream_stop(void) {
     return s->state == CLOSED ? KUI_SCI_STREAM_OK : SETTLED(s, stop_card(s));
 }
 
+#if KUI_BG_RUN
+/* ----------------------------------------------------------------- runs ---- */
+/* docs/background-run-spec.md 3: one reception of many blocks, written by
+ * channel 1 into the part of the game's destination the read has not reached
+ * yet, and sorted out afterwards from where it lies. The receiver takes the
+ * card's bytes MSB first (SCMR.SDIR), so a block needs no reversal: the token
+ * is 0xfe and the CRC16 runs over the bytes as stored. The run state is the
+ * run's own; the stream's state is only told that the card moved (LOST). */
+enum { RUN_IDLE, RUN_LIVE, RUN_ENDED, RUN_MIN = 4096, RUN_MAX = 65536, RUN_LINE = 32 };
+/* base, count: the region (the game's cached addresses); have: bytes that
+ * may be read; parsed: bytes sorted out; lba: the card block the next token
+ * opens. The game's channel registers are kept in the stream's saved[],
+ * free while a run holds the card. */
+struct kui_sci_run {
+    uint32_t base, count, have, parsed, lba;
+    uint8_t state, data, bad, cut;
+    uint8_t still; /* looks in a row at the same stored count (spec 5.3) */
+};
+#ifdef SCI3_HOST
+/* The host test places the destination and checks every byte the run reads
+ * against what its channel has stored and what the cache holds. */
+struct kui_sci_run sci3_host_run;
+#define run_state sci3_host_run
+extern uint8_t sci3_host_run_byte(uint32_t address);
+extern const uint8_t *sci3_host_run_block(uint32_t address);
+extern void sci3_host_run_purge(uint32_t address, uint32_t bytes);
+#define RUN_BYTE(r, i) sci3_host_run_byte((r)->base + (i))
+#define RUN_BLOCK(r, i) sci3_host_run_block((r)->base + (i))
+#else
+static struct kui_sci_run run_state;
+#define RUN_BYTE(r, i) (((const uint8_t *)(uintptr_t)(r)->base)[i])
+#define RUN_BLOCK(r, i) ((const uint8_t *)(uintptr_t)(r)->base + (i))
+#endif
+#define RUN_PHYSICAL(a) ((a) & UINT32_C(0x1fffffff))
+/* Arm a run at card block lba into [from, end) of the game's cached
+ * addresses: CMD12 if the card streams, CMD18, and the channel at once; the
+ * run takes the card's wait and its token itself (spec 3.3). False: nothing
+ * armed, the stream state LOST if the card was touched. */
+bool kui_sci_run_start(uint32_t lba, uint32_t from, uint32_t end) {
+    struct kui_sci_stream_state *s = state_base();
+    struct kui_sci_run *r = &run_state;
+    uint32_t base = (from + 512u + RUN_LINE - 1u) & ~(uint32_t)(RUN_LINE - 1u);
+    end &= ~(uint32_t)(RUN_LINE - 1u);
+    if(r->state != RUN_IDLE || s->state == DMA || end <= base || end - base < RUN_MIN ||
+       !channel_idle(dmac_base()) || !kui_sci_sd_healthy()) return false;
+    uint32_t count = end - base;
+    if(count > RUN_MAX) count = RUN_MAX;
+    s->arrived = 0;
+    if((s->state != CLOSED && stop_card(s) != KUI_SCI_STREAM_OK) || start(s, lba, 0) != KUI_SCI_STREAM_OK) {
+        select(false);
+        return false;
+    }
+#ifdef SCI3_HOST
+    sci3_host_run_purge(base, count);
+#else
+    for(uint32_t line = 0; line < count; line += RUN_LINE)
+        __asm__ __volatile__("ocbp @%0" : : "r"(base + line) : "memory");
+#endif
+    if(!arm(s, RUN_PHYSICAL(base), count, SDIR)) {
+        select(false);
+        return false;
+    }
+    r->base = base; r->count = count; r->have = 0; r->parsed = 0; r->lba = lba;
+    r->data = 0; r->bad = 0; r->cut = 0; r->still = 0;
+    r->state = RUN_LIVE;
+    return true;
+}
+/* Whole lines the channel has stored: everything below DAR once it has
+ * stopped; while it runs, only lines wholly below DAR less one line
+ * (spec 3.2, rule 2). ~0: the channel is no longer ours. */
+static uint32_t run_stored(struct kui_sci_run *r, struct dmac_registers *dmac) {
+    fence((const void *)(uintptr_t)r->base);
+    uint32_t at = DMA_R(dmac, dar) - RUN_PHYSICAL(r->base);
+    if(DMA_R(dmac, sar) != RDR_PHYSICAL || at > r->count) return ~UINT32_C(0);
+    return at >= 2u * RUN_LINE ? (at & ~(uint32_t)(RUN_LINE - 1u)) - RUN_LINE : 0;
+}
+/* End the run's reception (spec 3.5) through the stream's own end of a
+ * reception. Everything the channel stored stays readable. False: the port
+ * faulted. */
+static bool run_finish(struct kui_sci_stream_state *s, struct kui_sci_run *r) {
+    uint32_t control, left;
+    unsigned tail = 0, status;
+    r->state = RUN_ENDED;
+    int ours = end_dma(s, RUN_PHYSICAL(r->base), r->count, &control, &left, &status, &tail);
+    if(ours > 0) {
+        r->have = r->count - left;
+        r->cut = left != 0;
+        if(left) ++s->stats.overruns;
+    } else if(!ours) {
+        ++s->stats.foreign;
+        r->bad = 1; /* nothing past what was sorted is trusted */
+    }
+    return ours >= 0;
+}
+/* Is the reception still taking bytes? */
+static bool run_running(struct dmac_registers *dmac) {
+    uint32_t control = DMA_R(dmac, chcr);
+    return !(control & 2u) && (control & 1u) && !(SCI_R(sci_base(), ssr) & ORER) &&
+        (DMA_R(dmac, dmaor) & 7u) == 1u;
+}
+/* The next checked block of the run, in place, and its card block in *lba;
+ * NULL with *result: PENDING (not wholly stored yet, the run still going),
+ * OVERRUN (the run has ended and holds no more whole blocks), CRC or TOKEN
+ * (a bad block: the run is over and nothing past it is used), RESET (the port
+ * faulted). Spec 3.4. */
+const uint8_t *kui_sci_run_next(uint32_t *lba, enum kui_sci_stream_result *result) {
+    struct kui_sci_stream_state *s = state_base();
+    struct kui_sci_run *r = &run_state;
+    struct dmac_registers *dmac = dmac_base();
+    if(r->state == RUN_IDLE) { *result = KUI_SCI_STREAM_OVERRUN; return NULL; }
+    if(r->state == RUN_LIVE) {
+        uint32_t have = run_running(dmac) ? run_stored(r, dmac) : ~UINT32_C(0);
+        /* A reception that takes bytes stores a line every 20 us. One that
+         * shows the same count at 256 looks in a row (the byte wraps) has
+         * stopped without saying so, and is ended like any other
+         * (docs/background-call-spec.md 5.3). */
+        if(have != r->have) r->still = 0;
+        else if(!++r->still) have = ~UINT32_C(0);
+        if(have != ~UINT32_C(0)) r->have = have;
+        else if(!run_finish(s, r)) { *result = KUI_SCI_STREAM_RESET; return NULL; }
+    }
+    uint32_t at = r->parsed, have = r->have;
+    if(!r->bad && !r->data) {
+        while(at < have && RUN_BYTE(r, at) == 0xffu) ++at;
+        r->parsed = at;
+        if(at < have) {
+            if(RUN_BYTE(r, at) != TOKEN_SENT) {
+                r->bad = 1;
+                ++s->stats.token_errors;
+                *result = KUI_SCI_STREAM_TOKEN;
+                return NULL;
+            }
+            r->parsed = ++at;
+            r->data = 1;
+        }
+    }
+    /* 512 data bytes and the CRC, wholly stored. */
+    if(r->bad || !r->data || have - at < 514u) {
+        *result = r->bad ? KUI_SCI_STREAM_TOKEN :
+            r->state == RUN_LIVE ? KUI_SCI_STREAM_PENDING : KUI_SCI_STREAM_OVERRUN;
+        return NULL;
+    }
+    uint32_t crc = 0;
+    for(unsigned i = 0; i < 512u; ++i) crc = crc16(crc, RUN_BYTE(r, at + i));
+    if(crc != ((uint32_t)RUN_BYTE(r, at + 512u) << 8 | RUN_BYTE(r, at + 513u))) {
+        r->bad = 1;
+        ++s->stats.crc_errors;
+        *result = KUI_SCI_STREAM_CRC;
+        return NULL;
+    }
+    r->parsed = at + 514u;
+    r->data = 0;
+    *lba = r->lba++;
+    ++s->stats.blocks;
+    *result = KUI_SCI_STREAM_OK;
+    return RUN_BLOCK(r, at);
+}
+/* Whether a run holds the card (armed, or ended and not yet stopped). */
+bool kui_sci_run_held(void) { return run_state.state != RUN_IDLE; }
+/* Whether the run's reception still takes bytes. */
+bool kui_sci_run_live(void) { return run_state.state == RUN_LIVE; }
+/* Stop the run wherever it is: its reception ended, the card stopped by the
+ * next fetch (the stream is LOST). Unsorted bytes are dropped. */
+enum kui_sci_stream_result kui_sci_run_stop(void) {
+    struct kui_sci_run *r = &run_state;
+    bool healthy = r->state != RUN_LIVE || run_finish(state_base(), r);
+    r->state = RUN_IDLE;
+    return healthy ? KUI_SCI_STREAM_OK : KUI_SCI_STREAM_RESET;
+}
+#endif
 #else
 /* -------------------------------------------------------- block reader ---- */
 

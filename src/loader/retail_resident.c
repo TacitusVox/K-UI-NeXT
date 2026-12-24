@@ -787,6 +787,33 @@ _Static_assert(sizeof(struct kui_sci_stream_stats)==11u*sizeof(uint32_t) &&
     offsetof(struct kui_sci_stream_stats,overruns)==4u*sizeof(uint32_t) &&
     offsetof(struct kui_sci_stream_stats,repaired)==8u*sizeof(uint32_t),
     "Terminal stream rows require the original eleven native counters");
+#if KUI_BG_RUN
+const uint32_t *kui_retail_run_counts(void);
+#endif
+#if KUI_BG_TIME
+/* The read timer's row (src/experimental/bgtime/bg_time.c), linked only by
+ * Makefile.native-standalone-bgtime-test. */
+const uint32_t *kui_bg_time_row(void);
+#if KUI_BG_DIAG
+const uint32_t *kui_bg_diag_rows(void);
+#endif
+#if KUI_BG_BOUND
+/* The read-boundary timeline's rows (src/experimental/bgtime/bg_bound.c),
+ * linked only by Makefile.native-standalone-bgbound-test. */
+const uint32_t *kui_bg_bound_rows(void);
+#endif
+#if KUI_BG_PHASE
+/* The phase breakdown's rows (src/experimental/bgtime/bg_phase.c), linked
+ * only by Makefile.native-standalone-bgphase-test. */
+const uint32_t *kui_bg_phase_rows(void);
+#endif
+#if KUI_BG_INTRO
+/* The intro recorder's row and ring (src/experimental/bgtime/bg_intro.c),
+ * linked only by Makefile.native-standalone-bgintro-test. */
+const uint32_t *kui_bg_intro_row(void);
+const uint32_t *kui_bg_intro_ring(void);
+#endif
+#endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
 #if KUI_NATIVE_STOP_STEP
@@ -795,7 +822,58 @@ static void __attribute__((noinline)) native_stream_report(void) {
 #endif
     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
     retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
+#if KUI_BG_RUN
+    /* SCI3 never counts the third row's repairs: runs take its place
+     * (docs/background-run-spec.md 10). */
+    retail_display_values("RUN ARM SHORT BLK SKIP",kui_retail_run_counts(),4u);
+#endif
+#if KUI_BG_TIME
+    /* The timer's row takes the last row's place: the run reader's RDR row,
+     * or SCI3's third row, which SCI3 never counts. Room is short. */
+#if KUI_BG_MAXC
+    retail_display_values("TM SECT WAIT CALL TCR MAXC",kui_bg_time_row(),5u);
+#else
+    retail_display_values("TM SECT WAIT CALL TCR",kui_bg_time_row(),4u);
+#endif
+#if KUI_BG_INTRO
+    retail_display_values("IN AT MARK NOW LV",kui_bg_intro_row(),4u);
+#endif
+#if KUI_BG_DIAG
+    {
+        const uint32_t *diag=kui_bg_diag_rows();
+        retail_display_values("RD READ SEQ SEQSECT MAXSECT",diag,4u);
+        retail_display_values("RD BUSY LAG HIDE HIDE16",diag+4u,4u);
+        retail_display_values("IRQ TICK N MAX NOSTAMP",diag+8u,4u);
+    }
+#endif
+#if KUI_BG_PHASE
+    {
+        const uint32_t *phase=kui_bg_phase_rows();
+        retail_display_values("BK CONT CYCLE BETW FETCH",phase,4u);
+        retail_display_values("END FINN FIN IRQEND IRQLAT",phase+4u,4u);
+        retail_display_values("RST N TICK WAIT IRQN",phase+8u,4u);
+        retail_display_values("CPU TAKE FEED IRQOTH IRQT",phase+12u,4u);
+    }
+#endif
+#if KUI_BG_BOUND
+    {
+        const uint32_t *bound=kui_bg_bound_rows();
+        retail_display_values("RD N TOTAL DMA FETCH",bound,4u);
+#if KUI_BG_ENDS
+        retail_display_values("EN IRQN IRQT LEFT CALLS",bound+4u,4u);
+#elif KUI_BG_FRAME
+        retail_display_values("FR VBX OVER4 OVER8 MAXC",bound+4u,4u);
+#else
+        retail_display_values("RS N TICK OVRN LOST",bound+4u,4u);
+#endif
+        retail_display_values("ID START OK OVR END",bound+8u,4u);
+    }
+#endif
+#elif KUI_BG_RUN
+    retail_display_values("RDR IRQ CALL WAIT",&kui_retail_async_region.engine.stats.irq_blocks,3u);
+#else
     retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);
+#endif
 }
 #endif
 #if KUI_NATIVE_RAM_MAP
@@ -880,7 +958,9 @@ static void __attribute__((noinline)) native_reader_report(const char *label
     /* A LOW build gives these two rows' bytes to the LOW row: without them
      * the low resident fits (the owner's choice, 7 December 2026,
      * docs/cdda-speed-devils-ram-map.md). */
-#if !KUI_NATIVE_RAM_MAP_LOW
+#if !KUI_NATIVE_RAM_MAP_LOW && !KUI_BG_TIME
+    /* The read timer's builds give these two rows' bytes to its own row:
+     * the run reader is 76 bytes short without them. */
     retail_display_values("FN CMD",&service.diag.last_function,2u);
     retail_display_values("LBA COUNT DEST",&service.diag.last_lba,3u);
 #endif
@@ -1142,6 +1222,15 @@ void kui_retail_menu_return(uint32_t command,uint32_t caller,uint32_t stack
 #if !KUI_TOY_SUITE_ASYNC_DEMAND
     retail_display_pause(900u);
 #endif
+#if KUI_BG_INTRO
+    /* The intro recorder's ring, a second page on the return only
+     * (docs/background-call-spec.md 4.3): five words a line, word 0 first,
+     * no legends. */
+    retail_display_restore(&display);
+    for(unsigned word=0u;word<KUI_BG_INTRO_BINS;word+=5u)
+        retail_display_values("",kui_bg_intro_ring()+word,5u);
+    retail_display_pause(900u);
+#endif
     ((void (*)(void))(uintptr_t)0xa0000000u)();
     for(;;) __asm__ volatile("nop");
 #endif
@@ -1377,6 +1466,13 @@ armada_return_pages:
 /* Cold adoption completes before the first SCI receive. Its instructions
  * may occupy receive-only storage until that one-way lifetime transition. */
 __attribute__((section(".native_dma_cold_init"),noinline))
+#elif KUI_BG_RUN
+/* The run reader's room (docs/background-run-spec.md 5): adoption runs once,
+ * before the first SCI reception, from the region's two receive areas
+ * (src/loader/retail_resident_bgrun.ld), each at most 544 bytes: this half
+ * in area0, the rest in area1. */
+static int resident_init_rest(void);
+__attribute__((section(".bgrun_cold_a"),noinline))
 #endif
 int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
     const struct kui_retail_storage *prepared_card, uint32_t original_gd_vector,
@@ -1425,6 +1521,12 @@ int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
        kui_retail_storage_blocks(&card) < RETAIL_MANIFEST->card_sectors ||
        card.transport != RETAIL_MANIFEST->storage_transport)
         return KUI_RETAIL_RESIDENT_SD;
+#if KUI_BG_RUN
+    return resident_init_rest();
+}
+__attribute__((section(".bgrun_cold_b"),noinline))
+static int resident_init_rest(void) {
+#endif
     /* _start cleared all resident BSS, including image/cache/stream/counters. */
 #ifdef KUI_RETAIL_ASYNC
     kui_retail_async_init(RETAIL_MANIFEST);
@@ -1474,6 +1576,11 @@ int kui_retail_resident_init(const struct kui_retail_manifest *prepared,
     extern unsigned char __native_dma_cold_begin[] __asm__("__native_dma_cold_begin");
     purge((uint32_t)(uintptr_t)__native_dma_cold_begin,
           (uint32_t)(__retail_resident_bss_end-__native_dma_cold_begin));
+#elif KUI_BG_RUN
+    /* The region now lies below the BSS, its first part in the image. */
+    extern unsigned char __bgrun_region_begin[] __asm__("__bgrun_region_begin");
+    purge((uint32_t)(uintptr_t)__bgrun_region_begin,
+          (uint32_t)(__retail_resident_bss_end-__bgrun_region_begin));
 #else
     purge((uint32_t)(uintptr_t)__retail_resident_bss_begin,
           (uint32_t)(__retail_resident_bss_end - __retail_resident_bss_begin));

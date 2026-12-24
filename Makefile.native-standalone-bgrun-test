@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The run reader's sketch (docs/background-run-spec.md 5): SCI3's stand-alone
+# New reader (Makefile.native-standalone-sci3-test, stage 1) with runs on.
+#   KUI_BG_RUN=1 (the default here) adds -DKUI_BG_RUN=1 to the resident and
+#                the stage, and links with retail_resident_bgrun.ld.
+#   KUI_BG_RUN=0 is the control: SCI3 stage 1's reader, which must rebuild to
+#                its recorded bytes with the sketch in the tree.
+# A test recipe: no delivered recipe changes.
+KUI_BG_RUN ?= 1
+BUILD ?= build/native-standalone-bgrun-test/run-$(KUI_BG_RUN)
+ifeq ($(KUI_BG_RUN),1)
+# The launch-only adoption code lives in the region's receive areas (spec 5);
+# the stage accepts an image that ends there and checks the code below it.
+NATIVE_RESIDENT_LINKER_SCRIPT = src/loader/retail_resident_bgrun.ld
+endif
+include Makefile.native-standalone-sci3-test
+ifeq ($(KUI_BG_RUN),1)
+RESIDENT_FLAGS += -DKUI_BG_RUN=1
+STAGE_FLAGS += -DKUI_BG_RUN=1
+else ifneq ($(KUI_BG_RUN),0)
+$(error KUI_BG_RUN must be 0 or 1)
+endif

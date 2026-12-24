@@ -3058,6 +3058,23 @@ KUI/updater-startup.txt records phase timings so another video is unnecessary.
 Cold selection still reads and verifies a distinct bank GUI once; no console
 timing improvement is asserted from host read-budget or integrity tests.
 
+## The stand-alone New reader with SCI3, runs and the call rule, 8ba142e721b5, 2026-12-22
+
+The owner made the call rule the default for Background loading New with Virtual VMU Off and CD music Off
+("Yes, go for it", 22 December; [record](bgcall-delivered.md)). Console: Dead or Alive 2 passed the owner's
+frame gate ([result](bgcall-result.md): longest call 6.89 ms, intro smooth, 42% less time inside calls a sector,
+reads 6% slower, counted by the owner with one CRC and one token retry); Star Wars Demolition and Vigilante 8:
+Second Offense held every call under 8 ms ([result](bgcall-games-result.md); no baseline with CD music Off).
+**`retail-native-standalone.kui` build `8ba142e721b5` (sha256
+`0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0`, 76,232 bytes, payload CRC32 `BD31B1E7`) is
+the distributed stand-alone New reader**, the exact bytes the console ran, read timer included. Its parent
+`0b657f02…` is what `tools/build_vga_sd.py` still makes for this role; `tools/build_standalone_runs.py
+--revision ab14b1b1` rebuilds this one. `reader_inputs_sha256` becomes
+`a3f1f65251ac119b712fa120137ad4959e4022ad42707a39c4539ce237b799f4`
+([proof](evidence/bgcall-delivered/proof.txt)). Commit `ab14b1b1` must stay reachable: merge with a merge
+commit. Not run: other games, long sessions, saves. CD music On, Virtual VMU On, Legacy and Plain readers are
+unchanged and have no runs.
+
 ## SCI4 in the distributed Standard reader without the virtual VMU, 9209cc9e1e42, 2026-12-20
 
 The owner chose to exchange only the SD driver of the distributed `retail-physical.kui` for SCI4

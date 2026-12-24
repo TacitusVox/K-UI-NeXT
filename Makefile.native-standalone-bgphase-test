@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The reader phase breakdown (docs/bgphase-test.md, 21 December 2026): the
+# read timer's control (Makefile.native-standalone-bgtime-test, KUI_BG_RUN=0,
+# SCI3 stage 1) with src/experimental/bgtime/bg_phase.c in front of six
+# more public functions, each renamed in the one object that defines it. A
+# test recipe: no delivered source or recipe changes; with the renames gone
+# the module is the timer's control again.
+KUI_BG_RUN := 0
+BUILD ?= build/native-standalone-bgphase-test
+include Makefile.native-standalone-bgtime-test
+RESIDENT_SRC += src/experimental/bgtime/bg_phase.c
+RESIDENT_FLAGS += -DKUI_BG_PHASE=1
+BGPHASE_OBJ = $(BUILD)/resident/src/experimental/bgtime/bg_phase.o
+$(BUILD)/resident-sci.elf: $(BGPHASE_OBJ)
+$(BGPHASE_OBJ): $(BUILD)/config
+-include $(BGPHASE_OBJ:.o=.d)
+$(BUILD)/resident/src/experimental/sci3/sci3.o: RESIDENT_FLAGS += \
+ -Dkui_sci_stream_fetch=kui_bg_phase_inner_fetch \
+ -Dkui_sci_stream_poll=kui_bg_phase_inner_poll \
+ -Dkui_sci_stream_wait=kui_bg_phase_inner_wait \
+ -Dkui_sci_stream_take=kui_bg_phase_inner_take
+$(BUILD)/resident/src/core/retail_cursor.o: RESIDENT_FLAGS += \
+ -Dkui_retail_cursor_feed=kui_bg_phase_inner_feed
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += \
+ -Dkui_retail_sdk_sci_dispatch=kui_bg_phase_inner_dispatch
+# Its gates: the timer's (bgtime-gates, with the linked report's phase rows)
+# and the host test of the breakdown's arithmetic.
+BGTIME_REPORT_FLAGS = --phase
+.PHONY: bgphase-gates
+bgphase-gates: bgtime-gates
+	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+	 -fno-sanitize-recover=undefined -DBG_TIME_HOST -Itests/bgphase_host -Iinclude \
+	 tests/test_bg_phase.c -o $(BUILD)/test_bg_phase
+	$(BUILD)/test_bg_phase

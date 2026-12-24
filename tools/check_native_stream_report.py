@@ -116,7 +116,7 @@ class ReportCPU(ScalarOps,SDKCPU):
             if not byte:break
             label.append(byte)
         else:raise ValueError('Unbounded counter label')
-        count=self.r[6];require(0<count<=4,'Terminal row count escaped its four-word limit')
+        count=self.r[6];require(0<count<=getattr(self,'row_limit',4),'Terminal row count escaped its four-word limit')
         row=(bytes(label).decode('ascii'),tuple(self.read(self.r[5]+4*i) for i in range(count)))
         self.shown.append(row)
         continuation=self.pr

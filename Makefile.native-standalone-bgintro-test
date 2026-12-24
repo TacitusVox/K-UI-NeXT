@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The intro recorder (docs/background-call-spec.md 4, 22 December 2026): the
+# read timer's control (Makefile.native-standalone-bgtime-test, KUI_BG_RUN=0,
+# SCI3 stage 1) with src/experimental/bgtime/bg_intro.c, told of each GD
+# call's end by the timer. Its page adds the row IN AT MARK NOW LV, and the
+# return shows a second page: the ring of KUI_BG_INTRO_BINS bins. Measuring
+# only: no delivered source or recipe changes, and no reader behaviour
+# changes. KUI_BG_TAIL_WIDE=1 on the command line adds the wide tail trial's
+# one behaviour change (Makefile.native-standalone-bgwide-test) in its own
+# build folder.
+KUI_BG_TAIL_WIDE ?= 0
+ifeq ($(KUI_BG_TAIL_WIDE),1)
+BUILD ?= build/native-standalone-bgintro-test/wide
+else ifeq ($(KUI_BG_TAIL_WIDE),0)
+BUILD ?= build/native-standalone-bgintro-test/control
+else
+$(error KUI_BG_TAIL_WIDE must be 0 or 1)
+endif
+# The ring's length: the largest multiple of 5 from 60 to 75 with which both
+# modules fit (spec 4.2).
+KUI_BG_INTRO_BINS ?= 75
+KUI_BG_RUN := 0
+include Makefile.native-standalone-bgtime-test
+RESIDENT_SRC += src/experimental/bgtime/bg_intro.c
+RESIDENT_FLAGS += -DKUI_BG_INTRO=1 -DKUI_BG_INTRO_BINS=$(KUI_BG_INTRO_BINS)
+BGINTRO_OBJ = $(BUILD)/resident/src/experimental/bgtime/bg_intro.o
+$(BUILD)/resident-sci.elf: $(BGINTRO_OBJ)
+$(BGINTRO_OBJ): $(BUILD)/config
+-include $(BGINTRO_OBJ:.o=.d)
+ifeq ($(KUI_BG_TAIL_WIDE),1)
+$(BUILD)/resident/src/loader/retail_async.o: RESIDENT_FLAGS += -DKUI_BG_TAIL_WIDE=1
+endif
+BGTIME_REPORT_FLAGS = --intro
+.PHONY: bgintro-gates
+bgintro-gates: bgtime-gates
+	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+	 -fno-sanitize-recover=undefined -DBG_TIME_HOST -Itests/bgintro_host -Iinclude \
+	 tests/test_bg_intro.c -o $(BUILD)/test_bg_intro
+	$(BUILD)/test_bg_intro
+ifeq ($(KUI_BG_TAIL_WIDE),1)
+# The wide build also passes the wide tail rule's host test (as in
+# Makefile.native-standalone-bgwide-test).
+	$(HOST_CC) -std=c11 -O2 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined \
+	 -fno-omit-frame-pointer -DKUI_BG_TAIL_WIDE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_SCI_SD_NO_BLOCK=1 \
+	 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 \
+	 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 \
+	 -DKUI_RETAIL_TRANSPORT=1 -Iinclude -Isrc/loader src/loader/retail_async.c src/loader/sci_stream.c \
+	 src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c \
+	 tests/test_retail_async_native_wide.c -o $(BUILD)/test_retail_async_native_wide
+	$(BUILD)/test_retail_async_native_wide
+endif

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The read-boundary timeline (docs/bgbound-test.md, 21 December 2026): the
+# read timer's control (Makefile.native-standalone-bgtime-test, KUI_BG_RUN=0,
+# SCI3 stage 1) with src/experimental/bgtime/bg_bound.c in front of four more
+# public functions, each renamed in the one object that defines it. A test
+# recipe: no delivered source or recipe changes; with the renames gone the
+# module is the timer's control again.
+KUI_BG_RUN := 0
+BUILD ?= build/native-standalone-bgbound-test
+include Makefile.native-standalone-bgtime-test
+RESIDENT_SRC += src/experimental/bgtime/bg_bound.c
+RESIDENT_FLAGS += -DKUI_BG_BOUND=1
+BGBOUND_OBJ = $(BUILD)/resident/src/experimental/bgtime/bg_bound.o
+$(BUILD)/resident-sci.elf: $(BGBOUND_OBJ)
+$(BGBOUND_OBJ): $(BUILD)/config
+-include $(BGBOUND_OBJ:.o=.d)
+$(BUILD)/resident/src/experimental/sci3/sci3.o: RESIDENT_FLAGS += \
+ -Dkui_sci_stream_fetch=kui_bg_bound_inner_fetch \
+ -Dkui_sci_stream_poll=kui_bg_bound_inner_poll \
+ -Dkui_sci_stream_wait=kui_bg_bound_inner_wait
+$(BUILD)/resident/src/core/retail_gd.o: RESIDENT_FLAGS += \
+ -Dkui_retail_gd_progress=kui_bg_bound_inner_progress
+# Its gates: the timer's (bgtime-gates, with the linked report's timeline
+# rows) and the host test of the timeline.
+BGTIME_REPORT_FLAGS = --bound
+.PHONY: bgbound-gates
+bgbound-gates: bgtime-gates
+	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+	 -fno-sanitize-recover=undefined -DBG_TIME_HOST -Itests/bgbound_host -Iinclude \
+	 tests/test_bg_bound.c -o $(BUILD)/test_bg_bound
+	$(BUILD)/test_bg_bound

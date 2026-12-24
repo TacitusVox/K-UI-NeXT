@@ -19,11 +19,14 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--repo", type=Path, default=HERE.parent)
 parser.add_argument("--guides", type=Path, default=None)
 parser.add_argument("--temp", type=Path, default=Path(tempfile.gettempdir()))
-args = parser.parse_args()
+# Under unittest discovery its arguments are not this script's: use the
+# defaults, and run the replay in its own process (OfflineMediaGuides below).
+args = parser.parse_args(None if __name__ == "__main__" else [])
 ROOT = args.repo.resolve()
 GUIDES = args.guides.resolve() if args.guides else ROOT / "resources/distribution/assets/guides"
 args.temp.mkdir(parents=True, exist_ok=True)
-os.environ.update(TMPDIR=str(args.temp.resolve()), ASAN_OPTIONS="detect_leaks=0:abort_on_error=1", UBSAN_OPTIONS="halt_on_error=1")
+if __name__ == "__main__":
+    os.environ.update(TMPDIR=str(args.temp.resolve()), ASAN_OPTIONS="detect_leaks=0:abort_on_error=1", UBSAN_OPTIONS="halt_on_error=1")
 sys.path.insert(0, str(ROOT / "tests"))
 from games_fixture import make_fixture
 from test_games_library_images import private_formatter
@@ -140,3 +143,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+else:
+    import unittest
+
+    class OfflineMediaGuides(unittest.TestCase):
+        def test_replay(self):
+            subprocess.run([sys.executable, "-B", str(Path(__file__).resolve())], check=True)
