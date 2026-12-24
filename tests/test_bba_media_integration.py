@@ -292,11 +292,12 @@ def main():
             run(ROOT / "build/games-covers-image", failed_card, preview_source, "seed", "network-media")
             run(ROOT / args.binary, failed_card, folder, "-", "failed-files")
             failed_card.unlink()
-            changed_card = folder / (kind + "-changed.img")
-            run(formatter, kind, changed_card)
-            run(ROOT / "build/games-covers-image", changed_card, changed_source, "seed", "network-media")
-            run(ROOT / args.binary, changed_card, folder, "-", "changed-card")
-            changed_card.unlink()
+            for case in ("changed-card", "old-list"):
+                changed_card = folder / f"{kind}-{case}.img"
+                run(formatter, kind, changed_card)
+                run(ROOT / "build/games-covers-image", changed_card, changed_source, "seed", "network-media")
+                run(ROOT / args.binary, changed_card, folder, "-", case)
+                changed_card.unlink()
             frogger_card = folder / f"{kind}-frogger.img"
             run(formatter, kind, frogger_card)
             run(ROOT / "build/games-covers-image", frogger_card, frogger_source, "seed", "network-media")

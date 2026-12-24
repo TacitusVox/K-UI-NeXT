@@ -44,6 +44,10 @@ static unsigned refresh_from,refresh_reads;
 static unsigned cleanup_sectors_read;
 static const char *fixtures;
 static bool card_open;
+/* The card refuses a new game list, so the scan keeps the old one. */
+static bool refuse_list;
+/* Every read fails, for an answer that is not "no such file". */
+static bool fail_reads;
 #if KUI_SCI2_NETWORK_GUI
 static struct {
     bool active, paused;
@@ -117,6 +121,7 @@ static int read_blocks(void *ctx, uint32_t block, size_t count, uint8_t *data) {
         }
     }
 #endif
+    if(fail_reads) return -1;
     ++read_calls;read_sectors+=(unsigned)count;
     if(count_cleanup_reads) {
         if(count>1) assert(!kui_media_read_cache_active());
@@ -1639,6 +1644,99 @@ static void changed_card(void) {
     assert(kui_games_storage_release());
     puts("PASS a deleted game, a renamed game and a deleted folder: the scan reads the folders first and finishes");
 }
+static void edit_card(const char *gone) {
+    new_session();
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    delete_tree(gone);
+    new_session();
+}
+static const struct kui_media_report_entry *report_row(const struct kui_media_report_page *page,const char *path) {
+    for(unsigned i=0;i<page->count;i++) if(!strcmp(page->entries[i].path,path)) return &page->entries[i];
+    return NULL;
+}
+static void assert_gone(const struct kui_media_report_page *page,const char *path,const char *asset) {
+    const struct kui_media_report_entry *e=report_row(page,path);
+    assert(e && !strcmp(e->category,"Not on card") && !strcmp(e->asset,asset));
+    assert(!strcmp(e->reason,"No longer on the card. Refresh library updates the list."));
+}
+#if !KUI_SCI2_NETWORK_GUI
+static void fail_at_alpha(const struct kui_app_status *s) {
+    if(!strcmp(s->message,"Checking Artwork on SD: Alpha")) fail_reads=true;
+}
+#endif
+/* The refresh failed, so the saved list is really old. What the card no
+ * longer has is listed and skipped, down to the last game. */
+static void old_list(void) {
+    static const char gone[]="This game is no longer on the card. Refresh the library.";
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_ART},one;
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    scan_media(&job,&s,report);
+    assert(s.passed && strstr(s.lines[0],"Games checked: 6 "));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled) && rows.count==5);
+    one=(struct kui_games_media_job){0};
+    for(unsigned i=0;i<rows.count;i++) if(!strcmp(rows.entries[i].path,"/Games/Alpha/disc.gdi")) one.selected=rows.entries[i];
+    assert(one.selected.path[0]);
+    /* A finished clip is used without opening the game it belongs to. */
+    one.kinds=KUI_GAMES_MEDIA_PREVIEW;
+    scan_media(&one,&s,report);
+    assert(s.passed && clips==1);
+    refuse_list=true;
+    edit_card("0:/Games/Shelf/One");
+    scan_media(&job,&s,report);
+    assert(s.passed && !strcmp(s.message,"Missing-media scan finished.") && strstr(s.lines[0],"Games checked: 5 "));
+    assert(!strcmp(s.lines[2],"Could not update the game list. Used the saved one.") && !strcmp(s.lines[3],"No longer on the card: 1"));
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1 && !strcmp(page.status,"Completed"));
+    assert_gone(&page,"/Games/Shelf/One/disc.gdi","Game");
+    edit_card("0:/Games/Shelf");
+    edit_card("0:/Games/Alpha");
+    scan_media(&job,&s,report);
+    assert(s.passed && !s.errors && strstr(s.lines[0],"Games checked: 3 ") && !strcmp(s.lines[3],"No longer on the card: 2"));
+    assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==2);
+    assert_gone(&page,"/Games/Alpha/disc.gdi","Game");
+    assert_gone(&page,"/Games/Shelf","Folder");
+    /* Each kind says the same about the missing game, with its cover on the
+     * card and its manual not. */
+    unsigned asked=connections;
+    for(unsigned kind=0;kind<3;kind++) {
+        one.kinds=1u<<kind;
+        scan_media(&one,&s,report);
+        assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK);
+        if(one.kinds==KUI_GAMES_MEDIA_PREVIEW) {
+            assert(s.passed && !page.total && strstr(s.lines[0],"Already present: 1"));
+            continue;
+        }
+        assert(!s.passed && !s.stopped && s.errors==1 && !strcmp(s.message,gone));
+        assert(page.total==1 && !strcmp(page.status,"Incomplete"));
+        assert_gone(&page,"/Games/Alpha/disc.gdi","Game");
+    }
+    /* The same without its clip. */
+    char clip[KUI_GAMES_FILE_CAP];
+    assert(kui_media_file_path(&one.selected,KUI_MEDIA_PREVIEW,clip));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FRESULT old=f_unlink(clip);
+    clip[strlen(clip)-1]='2';
+    FRESULT upgraded=f_unlink(clip);
+    assert((old==FR_OK || upgraded==FR_OK) && kui_games_storage_release());
+    one.kinds=KUI_GAMES_MEDIA_PREVIEW;
+    scan_media(&one,&s,report);
+    assert(!s.passed && !strcmp(s.message,gone));
+    assert(connections==asked);
+#if !KUI_SCI2_NETWORK_GUI
+    /* A card that cannot answer proves nothing about the missing game. */
+    kui_games_media_run(&job,&s,log_line,cancelled,fail_at_alpha);
+    assert(fail_reads);
+    fail_reads=false;
+    assert(!s.passed && !s.stopped && s.errors==1 && strstr(s.lines[0],"Games checked: 0 "));
+    assert(!strcmp(s.message,"Artwork failed for Alpha. Check diagnostics."));
+    for(unsigned i=0;i<s.line_count;i++) assert(!strstr(s.lines[i],"No longer"));
+#endif
+    puts("PASS an old game list: missing games and folders are listed once, the last game is reached, a read error still ends the scan");
+}
 static void loose_progress(const struct kui_app_status *s) {
     assert(!strstr(s->message,"Checking Manual on SD:") && !strstr(s->message,"Checking Preview on SD:"));
     report(s);
@@ -2081,9 +2179,10 @@ int main(int argc,char **argv) {
         assert(!fclose(card));
         return 0;
     }
-    if(argc==5 && !strcmp(argv[4],"changed-card")) {
+    if(argc==5 && (!strcmp(argv[4],"changed-card") || !strcmp(argv[4],"old-list"))) {
         release_url="Skies%20of%20Arcadia";
-        changed_card();
+        if(!strcmp(argv[4],"old-list")) old_list();
+        else changed_card();
         assert(!fclose(card));
         return 0;
     }

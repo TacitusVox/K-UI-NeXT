@@ -38,7 +38,7 @@ struct batch {
     char connection_problem[128],failed_asset[KUI_APP_LINE_CAP],failed_site[KUI_APP_LINE_CAP];
     unsigned skipped_connections,consecutive_connections,retry_kind;
     char attempt[104];
-    unsigned unavailable[3],us_manuals,loose_bins,guides;
+    unsigned unavailable[3],us_manuals,loose_bins,guides,gone;
     enum kui_media_reason missing_reason[3];
     unsigned covers_removed,previews_removed;
     bool cover_cleanup_pending,preview_cleanup_pending,local_copy;
@@ -92,6 +92,8 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
     if(s->complete && b->loose_bins)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Review %u possible extra BIN file%s. Files kept.",
             b->loose_bins,b->loose_bins==1?"":"s");
+    if(s->complete && b->gone)
+        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"No longer on the card: %u",b->gone);
     if(b->manual != MANUAL_UNCHECKED) {
         static const char *const labels[] = {
             [MANUAL_READABLE] = "Manual ready for offline reading.",
@@ -257,6 +259,13 @@ static void record_issue(struct batch *b,const struct kui_games_entry *entry,
         snprintf(e.reason,sizeof(e.reason),"%.*s | %s",(int)(sizeof(e.reason)-4-strlen(b->attempt)),reason,b->attempt);
     else snprintf(e.reason,sizeof(e.reason),"%s",reason);
     kui_media_report_add(b->report,&e);
+}
+/* Retry never takes these rows. */
+static void record_gone(struct batch *b,const struct kui_games_entry *entry,
+        const struct kui_games_disc_identity *id,const char *asset) {
+    ++b->gone;
+    record_issue(b,entry,id,"Not on card",asset,"No longer on the card. Refresh library updates the list.");
+    if(b->log)b->log("Media: not on card: %.110s",entry->path);
 }
 /* Each attempt, including a fresh read-only lookup after remount, owns
  * its wait policy. Leave the scope before checking for storage faults. */
@@ -444,6 +453,14 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             snprintf(b->out->message,sizeof(b->out->message),"Provider limit reached. Retry later to continue.");
             return false;
         default: {
+            /* Only now ask whether the game itself is gone. An ordinary
+             * game costs no extra read. */
+            if(kui_games_storage_absent(entry->path,b->log)) {
+                record_gone(b,entry,id,"Game");
+                if(b->job->all || b->job->selected.group[0]) return true;
+                snprintf(b->out->message,sizeof(b->out->message),"This game is no longer on the card. Refresh the library.");
+                return false;
+            }
             const char *problem=b->local_copy?"Could not reuse media on SD. Check free space and diagnostics.":
                 b->requested_connection && b->session?kui_internet_problem(b->session):b->connection_problem;
             snprintf(b->failed_asset,sizeof(b->failed_asset),"Failed %.24s: %.45s",asset,b->current);
@@ -488,11 +505,11 @@ static bool walk(struct batch *b,const char *root,const char *group,unsigned dep
             }
             if(entry->disabled)continue;
             if(entry->directory) {
-                if(depth<KUI_GAMES_SCAN_DEPTH)ok=walk(b,entry->path,"",depth+1u,NULL);
-                else {
+                if(depth>=KUI_GAMES_SCAN_DEPTH) {
                     ++b->folders_skipped;
                     record_issue(b,entry,NULL,"Folder skipped","Library","Below the maximum scan depth");
-                }
+                } else if(kui_games_storage_absent(entry->path,b->log)) record_gone(b,entry,NULL,"Folder");
+                else ok=walk(b,entry->path,"",depth+1u,NULL);
             } else if(!*group && entry->group[0]) {
                 ok=walk(b,root,entry->group,depth,entry);
             } else {

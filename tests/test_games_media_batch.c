@@ -43,6 +43,8 @@ static struct {
     enum {REFRESHED,REFRESH_FAILS,REFRESH_STOPS,REFRESH_FAULTS} refresh;
     char order[48];
     const char *absent; /* The only path the card says it does not have. */
+    unsigned gone_checks;
+    enum kui_media_kind gone_from; /* The first kind that needs the missing file. */
 } state;
 /* Cleanup, game list refresh, root listing and progress, as they happen. */
 static void note(char c) {
@@ -216,6 +218,10 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         assert(!state.checked++ && kind==KUI_MEDIA_COVER);
         game->reason=state.inject_reason;
         return KUI_MEDIA_UNIDENTIFIED;
+    }
+    if(state.absent && kind>=state.gone_from && !strcmp(entry->path,state.absent)) {
+        ++state.gone_checks;
+        return KUI_MEDIA_ERROR;
     }
     if(!state.books)state.books=game->manual_batch;
     assert(state.books && state.books==game->manual_batch);
@@ -421,12 +427,54 @@ static void refresh_jobs(void) {
     assert(status.passed && state.checked==2 && !strncmp(state.order,"cll",3) && !strchr(state.order,'r'));
     puts("PASS game list refresh: order, saved list after a failure, no folder, Stop and fault; one game and a set do not refresh");
 }
+static void gone_row(const struct kui_media_report_entry *e,const char *asset,const char *path) {
+    assert(!strcmp(e->category,"Not on card") && !strcmp(e->asset,asset) && !strcmp(e->path,path));
+    assert(!strcmp(e->reason,"No longer on the card. Refresh library updates the list."));
+}
+/* An old list names a game or a folder the card no longer has. */
+static void gone_jobs(void) {
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.kinds=7};
+    const char *const last="/Games/Test 0/disc.gdi";
+    for(unsigned from=KUI_MEDIA_COVER;from<=KUI_MEDIA_PREVIEW;from++) {
+        reset();state.cached=100;state.absent=last;state.gone_from=from;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(status.passed && !status.errors && state.gone_checks==1 && state.checked==33+from);
+        assert(state.seen[12][KUI_MEDIA_PREVIEW] && strstr(status.lines[0],"Games checked: 11 "));
+        assert(strstr(status.lines[1],"Unavailable assets: 0") && strstr(status.lines[1],"Unmatched games: 0"));
+        assert(!strcmp(status.lines[2],"No longer on the card: 1") && !strcmp(state.report_state,"Completed"));
+        assert(state.detail_count==1);gone_row(&state.details[0],"Game",last);
+    }
+    reset();state.cached=100;state.absent="/Games/Category";
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !state.folder_pages && state.checked==33 && state.seen[12][KUI_MEDIA_PREVIEW]);
+    assert(!strcmp(status.lines[2],"No longer on the card: 1") && state.detail_count==1);
+    gone_row(&state.details[0],"Folder","/Games/Category");
+    /* One game ends with its own message. A disc set names the missing disc. */
+    job=(struct kui_games_media_job){.kinds=7};game(&job.selected,12);
+    reset();state.absent=job.selected.path;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.complete && !status.passed && !status.stopped && status.errors==1 && state.gone_checks==1);
+    assert(!strcmp(status.message,"This game is no longer on the card. Refresh the library."));
+    assert(state.detail_count==1 && !strcmp(state.report_state,"Incomplete"));
+    gone_row(&state.details[0],"Game",job.selected.path);
+    strcpy(job.selected_root,"/Games/Category");
+    game(&job.selected,10);strcpy(job.selected.group,"two-discs");
+    reset();state.cached=100;state.selected_group=state.independent_media=true;state.absent="/Games/Test 10/disc.gdi";
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==3 && state.seen[11][KUI_MEDIA_PREVIEW] && state.detail_count==1);
+    assert(strstr(status.lines[0],"Discs checked: 1 ") && !strcmp(status.lines[2],"No longer on the card: 1"));
+    assert(strstr(state.details[0].title,"(Disc 1)"));gone_row(&state.details[0],"Game",state.absent);
+    puts("PASS a missing game, folder or disc is listed once and the scan goes on; one missing game says so");
+}
 int main(void) {
 #if KUI_SCI2_SPECIAL_GUI
+    kui_games_storage_hold(true); /* As the I/O worker does. */
     native_cases();
 #endif
     retry_jobs();
     refresh_jobs();
+    gone_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));
