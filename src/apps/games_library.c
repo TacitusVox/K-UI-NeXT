@@ -1399,7 +1399,12 @@ bool kui_games_library_rows_query(const char *root,const char *group,unsigned of
        (group && strlen(group)>32) || filter>=KUI_GAMES_FILTER_COUNT)return false;
     if(group)strcpy(out->group,group);
     if(stopped(cancel)) {snprintf(out->message,sizeof(out->message),"Games library stopped.");return false;}
-    if(!ensure_library(root,log,cancel)) {snprintf(out->message,sizeof(out->message),"Cannot load Games library; scan or check storage.");return false;}
+    if(!ensure_library(root,log,cancel)) {
+        /* The first request scans the folder, and that scan can be stopped. */
+        snprintf(out->message,sizeof(out->message),"%s",stopped(cancel)?
+            "Games library stopped.":"Cannot load Games library; scan or check storage.");
+        return false;
+    }
     if(!ensure_activity(log) && filter!=KUI_GAMES_FILTER_ALL) {snprintf(out->message,sizeof(out->message),"Favorites/recent history unavailable. Use Game library for all games.");return false;}
     out->view=kui_games_library_view(view,log,cancel);out->artwork=true;
     return out->view<KUI_GAMES_VIEW_COUNT && fill_page_query(group,offset,query,out,cancel);

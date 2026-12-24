@@ -931,9 +931,32 @@ static void numbered_media(void) {
     assert(test.game_opens==opens && test.readdirs==dirs);
     puts("EVIDENCE legacy filename groups stayed per-disc; explicit rescan shared the verified numbered set only; cold page and both media lookups opened zero game images");
 }
+/* The first scan runs inside the first request for rows. A stop there must
+ * read as a stop; only a real failure may send the user to the card. */
+static void stopped_first_scan(void) {
+    static const char stop[]="Games library stopped.",failure[]="Cannot load Games library; scan or check storage.";
+    struct kui_games_page rows;
+    test.cancel_directory=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && test.cancelled);
+    printf("EVIDENCE stop while reading folders: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,stop) && !rows.count && !strcmp(rows.root,"/Games") && !kui_games_library_ready("/Games"));
+    test.cancel_directory=test.cancelled=false;
+    test.cancel_readback=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && test.cancelled);
+    printf("EVIDENCE stop while saving the catalogue: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,stop) && !rows.count && !kui_games_library_ready("/Games"));
+    test.cancel_readback=test.cancelled=false;
+    test.fail_source=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && !test.cancelled);
+    printf("EVIDENCE read error during the scan: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,failure) && !rows.count);
+    test.fail_source=false;clear();
+    page(0,&rows);assert(rows.count && kui_games_library_ready("/Games"));cold_check();
+}
 static void check(const char *name) {
     test.active=true;
     if(!strcmp(name,"numbered-media")) numbered_media();
+    else if(!strcmp(name,"stopped-first-scan")) stopped_first_scan();
     else if(!strcmp(name,"first-write-fail")) {
         test.fail_write=true;struct kui_games_page result;page(0,&result);assert(result.count && kui_games_library_ready("/Games"));
         unsigned reads=test.block_reads,opens=test.opens;page(0,&result);assert(test.block_reads==reads && test.opens==opens);
