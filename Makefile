@@ -1216,6 +1216,17 @@ build/test-shell-pixels: $(SHELL_PIXEL_SOURCES) tests/render_shell.c src/dreamca
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(SHELL_PIXEL_SOURCES) -o $@
 
+# The renderer's private helpers against the plain loops they replaced.
+SHELL_PRIMITIVE_SOURCES = $(filter-out src/dreamcast/shell_draw.c src/core/viewport.c tests/test_shell_pixels.c,$(SHELL_PIXEL_SOURCES)) tests/test_shell_primitives.c
+build/test-shell-primitives: $(SHELL_PRIMITIVE_SOURCES) src/dreamcast/shell_draw.c src/dreamcast/shell_art.inc src/dreamcast/shell_font_data.inc src/dreamcast/shell_font_ja_data.inc include/kui/shell.h include/kui/shell_font.h include/kui/japanese_text.h include/kui/theme.h include/kui/games.h include/kui/media_container.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast $(EXPORT_CODEC_FLAGS) $(SHELL_PRIMITIVE_SOURCES) -o $@
+
+.PHONY: test-shell-primitives
+test: test-shell-primitives
+test-shell-primitives: build/test-shell-primitives
+	./build/test-shell-primitives
+
 .PHONY: test-shell-pixels
 test: test-shell-pixels
 test-shell-pixels: build/test-shell-pixels

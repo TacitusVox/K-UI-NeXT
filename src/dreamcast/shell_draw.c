@@ -54,6 +54,25 @@ static void centred(struct paint *,unsigned,unsigned,unsigned,uint16_t,const cha
 static unsigned word_width(const struct paint *p,const char *text,bool large) {
     return p->crisp?kui_shell_font_width_crisp(text,large):kui_shell_font_width(text,large);
 }
+/* Paint count pixels in one color: one 16-bit store to reach a four-byte
+ * boundary, 32-bit pairs, then the odd pixel. The pairs run downwards, eight
+ * a turn, because the SH-4 has a pre-decrement store: 11 instructions for 16
+ * pixels where a store a pixel took 64. may_alias permits packed stores into
+ * uint16_t pixels under strict aliasing. */
+typedef uint32_t pixel_pair __attribute__((__may_alias__));
+static inline void fill_span(uint16_t *d,unsigned count,uint16_t color) {
+    if(!count) return;
+    if((uintptr_t)d&2u) {*d++=color;--count;}
+    if(count&1u) d[count-1u]=color;
+    uint32_t pair=(uint32_t)color|((uint32_t)color<<16);
+    unsigned pairs=count>>1;
+    pixel_pair *q=(pixel_pair *)(void *)d+pairs;
+    for(unsigned i=pairs>>3;i;--i) {
+        *--q=pair;*--q=pair;*--q=pair;*--q=pair;
+        *--q=pair;*--q=pair;*--q=pair;*--q=pair;
+    }
+    for(unsigned i=pairs&7u;i;--i) *--q=pair;
+}
 static void box(struct paint *p, unsigned x, unsigned y,
         unsigned w, unsigned h, uint16_t color) {
     if(x >= 640 || y >= 480) return;
@@ -64,8 +83,7 @@ static void box(struct paint *p, unsigned x, unsigned y,
         if(y<p->clip_top) {h-=p->clip_top-y;y=p->clip_top;}
         if(h>p->clip_bottom-y)h=p->clip_bottom-y;
     }
-    for(unsigned row=y; row<y+h; ++row)
-        for(unsigned col=x; col<x+w; ++col) p->fb[row*640+col] = color;
+    for(uint16_t *line=p->fb+y*640+x;h;--h,line+=640) fill_span(line,w,color);
 }
 /* The thumb covers the visible fraction and reaches the bottom on the last page. */
 static void list_scrollbar(struct paint *p,unsigned x,unsigned y,unsigned height,
