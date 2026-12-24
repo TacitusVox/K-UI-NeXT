@@ -24,12 +24,14 @@ static struct {
     FILE *image;
     uint64_t blocks;
     bool active,connected,cancelled,cancel_directory,cancel_readback,fail_write,fail_read,fail_source,fail_group_ip,cancel_group_ip;
+    bool logged_limit;
     unsigned block_reads,block_writes,opens,game_opens,dir_opens,readdirs,stats,writes,non_trace_writes,trace_writes,unlinks,files,dirs,fail_generation,group_reads,group_bytes;
     struct {FIL *file;bool index,generation,source,ip,trace;} opened[16];
 } test;
 static FATFS fs;
 static void log_line(const char *format,...) {
-    va_list args;va_start(args,format);vprintf(format,args);va_end(args);putchar('\n');
+    char line[256];va_list args;va_start(args,format);vsnprintf(line,sizeof(line),format,args);va_end(args);puts(line);
+    if(strstr(line,"/Games/Crowded") && strstr(line,"1025") && strstr(line,"1024"))test.logged_limit=true;
 }
 static uint64_t blocks(void *ctx) {(void)ctx;return test.blocks;}
 static int read_image(void *ctx,uint32_t block,size_t count,uint8_t *data) {
@@ -953,6 +955,35 @@ static void stopped_first_scan(void) {
     test.fail_source=false;clear();
     page(0,&rows);assert(rows.count && kui_games_library_ready("/Games"));cold_check();
 }
+static void crowded_file(unsigned index,bool add) {
+    char path[64];snprintf(path,sizeof(path),"0:/Games/Crowded/Crowded %04u.iso",index);
+    if(add)write_file(path,"GAME",4);else assert(f_unlink(path)==FR_OK);
+}
+/* One folder holds at most 1,024 listed items. One more must name that limit
+ * and the folder, never suggest a card fault, and lose no saved list. */
+static void crowded_folder(void) {
+    static const char crowded[]="/Games/Crowded",limit[]="More than 1024 items. Move some into subfolders of /Games/Crowded.";
+    struct kui_games_page rows;
+    clear();test.active=false;mounted(true);
+    assert(f_mkdir("0:/Games/Crowded")==FR_OK);for(unsigned i=0;i<1025u;i++)crowded_file(i,true);
+    mounted(false);test.active=true;
+    assert(!kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel));
+    printf("EVIDENCE first scan of 1025 items: \"%s\"\n",rows.message);
+    assert(!strcmp(rows.message,limit) && !rows.count && test.logged_limit);
+    /* The reason belongs to that request only. */
+    clear();test.fail_read=true;
+    assert(!kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel));
+    assert(!strcmp(rows.message,"Cannot load Games library; scan or check storage."));test.fail_read=false;
+    clear();test.cancel_directory=true;
+    assert(!kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && test.cancelled);
+    assert(!strcmp(rows.message,"Games library stopped."));test.cancel_directory=test.cancelled=false;
+    clear();test.active=false;mounted(true);crowded_file(1024u,false);mounted(false);test.active=true;
+    assert(kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && rows.total==1024u);
+    clear();test.active=false;mounted(true);crowded_file(1024u,true);mounted(false);test.active=true;test.logged_limit=false;
+    assert(!kui_games_library_scan(crowded,false,log_line,cancel) && test.logged_limit);
+    clear();assert(kui_games_library_rows(crowded,"",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancel) && rows.total==1024u);
+    puts("EVIDENCE 1024 items list; a rescan with one more logs the limit and keeps the saved list");
+}
 static void check(const char *name) {
     test.active=true;
     if(!strcmp(name,"numbered-media")) numbered_media();
@@ -966,6 +997,7 @@ static void check(const char *name) {
         if(!strncmp(name,"activity",8))activity_check(name);
         else if(!strcmp(name,"rescan-subfolders") || !strcmp(name,"rebuild-subfolders"))rescan_armada("/Games",!strcmp(name,"rebuild-subfolders"));
         else if(!strcmp(name,"refresh-folder"))refresh_folder();
+        else if(!strcmp(name,"crowded-folder"))crowded_folder();
         else if(!strcmp(name,"scan-volume-root"))rescan_armada("/",false);
         else if(!strcmp(name,"extracted-sources"))extracted_sources();
         else if(!strcmp(name,"recent-folders"))recent_folders();

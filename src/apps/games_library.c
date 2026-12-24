@@ -64,6 +64,8 @@ static struct library saved;
  * folders during one live Games mount. Large catalogues still work normally. */
 #define RECENT_FOLDER_BYTES (512u*1024u)
 static struct library recent_folders[2];
+/* Set when a scan refuses a folder for holding more than LIBRARY_ROWS items. */
+static bool folder_crowded;
 static bool distrust_disk;
 static struct kui_games_activity *activity;
 static bool activity_attempted;
@@ -901,7 +903,12 @@ static bool build_catalogue(struct library *out,const char *root,const uint8_t i
     for(unsigned offset=0;;offset+=KUI_GAMES_ROWS) {
         scan_checkpoint("before-list-page",NULL,out->count,out->count,offset,false);
         if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel) ||
-           page->total>LIBRARY_ROWS || (page->has_more && !page->count)) {ok=false;break;}
+           (page->has_more && !page->count)) {ok=false;break;}
+        if(page->total>LIBRARY_ROWS) {
+            folder_crowded=true;ok=false;
+            if(log)log("Games library: %s holds %u items; the limit is %u per folder",root,page->total,LIBRARY_ROWS);
+            break;
+        }
         (void)kui_games_prefetch_titles(page,log,cancel);
         if(stopped(cancel) || !kui_games_list_rows(root,offset,KUI_GAMES_VIEW_SAVED,page,log,cancel)) {ok=false;break;}
         for(unsigned i=0;i<page->count;i++) {
@@ -1399,9 +1406,13 @@ bool kui_games_library_rows_query(const char *root,const char *group,unsigned of
        (group && strlen(group)>32) || filter>=KUI_GAMES_FILTER_COUNT)return false;
     if(group)strcpy(out->group,group);
     if(stopped(cancel)) {snprintf(out->message,sizeof(out->message),"Games library stopped.");return false;}
+    folder_crowded=false;
     if(!ensure_library(root,log,cancel)) {
-        /* The first request scans the folder, and that scan can be stopped. */
-        snprintf(out->message,sizeof(out->message),"%s",stopped(cancel)?
+        /* The first request scans the folder, and that scan can be stopped.
+         * The folder comes last, so a long path cannot push out the advice. */
+        if(!stopped(cancel) && folder_crowded)snprintf(out->message,sizeof(out->message),
+            "More than %u items. Move some into subfolders of %.70s.",LIBRARY_ROWS,root);
+        else snprintf(out->message,sizeof(out->message),"%s",stopped(cancel)?
             "Games library stopped.":"Cannot load Games library; scan or check storage.");
         return false;
     }
