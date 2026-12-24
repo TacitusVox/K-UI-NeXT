@@ -169,7 +169,13 @@ static bool toy_run_begin(kui_retail_async_region_type *r,const struct kui_nativ
         n->resume=e->cursor.block;
         n->short_once=0u;
     }
+#if KUI_TOY_CDDA_RUN_FIX
+    /* Only the 64 card blocks before `resume` are held off. A file that
+     * goes on lower on the card than where the read began is not. */
+    if(n->resume-e->cursor.block-1u<RUN_BACKOFF || !toy_run_region(r,&base))return false;
+#else
     if((int32_t)(e->cursor.block-n->resume)<0 || !toy_run_region(r,&base))return false;
+#endif
     call->wait=0u;
     if(ops->busy()) {
         result=ops->poll(e->in_irq!=0u);

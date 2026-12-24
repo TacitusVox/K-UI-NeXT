@@ -587,6 +587,32 @@ int main(void) {
     printf("  A single block that never arrives: %s\n", KUI_TOY_CDDA_RUN_FIX ?
         "every 256th call gives it to the low reader's bounded wait" : "looked at without a limit (the accepted readers' rule)");
 
+    /* A file that goes on lower on the card: with the fix it still gets
+     * runs there, and the 64 blocks before `resume` hold them off still. */
+    fresh();
+    read_new(34u, 64u, 5000u);
+    jump_at = 40u; jump_to = 1000u;
+    {
+        struct kui_toy_cdda_run_call c = call_of(20u);
+        assert(toy_run_begin(R, &ops, &c) && live);
+        rx_stop(&toy_run.run, R);
+        fed_index = 40u;
+        cursor_place();
+        assert(E->cursor.block == 1000u);
+        c = call_of(20u);
+        assert(toy_run_begin(R, &ops, &c) == (KUI_TOY_CDDA_RUN_FIX != 0) && c.wait == (KUI_TOY_CDDA_RUN_FIX ? 0u : 20u));
+        if(live) rx_stop(&toy_run.run, R);
+        toy_run.resume = 1000u + RUN_BACKOFF;
+        for(uint32_t k = 0; k <= RUN_BACKOFF; ++k) {
+            fed_index = 40u + k;
+            cursor_place();
+            c = call_of(20u);
+            assert(toy_run_begin(R, &ops, &c) == (k == RUN_BACKOFF));
+        }
+    }
+    printf("  A file that goes on lower on the card: %s\n", KUI_TOY_CDDA_RUN_FIX ?
+        "runs there too" : "single blocks to the read's end (the accepted readers' rule)");
+
     /* The report's four counts lie together, in their order. */
     assert(&toy_run.shorts == &toy_run.arms + 1 && &toy_run.blocks == &toy_run.arms + 2 &&
         &toy_run.returned == &toy_run.arms + 3);
