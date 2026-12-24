@@ -1209,6 +1209,18 @@ build/render-shell: $(DRIVE_CONTROLS) $(SALVAGE_DISPLAY) include/kui/games_selec
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(STORAGE_TEST_MODEL) src/core/wifi_text.c src/core/destination.c src/core/files_path.c src/core/data.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c src/core/theme.c src/core/shell.c src/core/clock.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/apps/system_settings.c src/core/salvage_display.c src/core/drive_controls.c tests/render_shell.c -o $@
 
+# The renderer's pixel check: every menu page under every look, one recorded
+# digest per look. A drawing change that moves a pixel fails here.
+SHELL_PIXEL_SOURCES = $(STORAGE_TEST_MODEL) src/core/wifi_text.c src/core/destination.c src/core/files_path.c src/core/data.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c src/core/theme.c src/core/shell.c src/core/clock.c src/core/viewport.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/apps/system_settings.c src/core/salvage_display.c src/core/drive_controls.c tests/test_shell_pixels.c
+build/test-shell-pixels: $(SHELL_PIXEL_SOURCES) tests/render_shell.c src/dreamcast/shell_art.inc src/dreamcast/shell_font_data.inc src/dreamcast/shell_font_ja_data.inc include/kui/shell.h include/kui/shell_font.h include/kui/japanese_text.h include/kui/theme.h include/kui/games.h include/kui/viewport.h include/kui/hash.h include/kui/media_container.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(SHELL_PIXEL_SOURCES) -o $@
+
+.PHONY: test-shell-pixels
+test: test-shell-pixels
+test-shell-pixels: build/test-shell-pixels
+	./build/test-shell-pixels
+
 build/test-bench-adapter: tests/test_bench_adapter.c src/dreamcast/bench.c src/dreamcast/capture_dma.h src/dreamcast/platform.h include/kui/bench.h include/kui/capture.h include/kui/options.h include/kui/settings.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/stubs -Isrc/dreamcast src/dreamcast/bench.c tests/test_bench_adapter.c -o $@
