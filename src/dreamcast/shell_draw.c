@@ -54,6 +54,40 @@ static void centred(struct paint *,unsigned,unsigned,unsigned,uint16_t,const cha
 static unsigned word_width(const struct paint *p,const char *text,bool large) {
     return p->crisp?kui_shell_font_width_crisp(text,large):kui_shell_font_width(text,large);
 }
+/* The advance of the small glyph at text, measured as word_width() does, and
+ * how many bytes it takes. */
+static unsigned glyph_advance(const char *text,size_t *bytes) {
+    uint32_t scalar;
+    *bytes=kui_utf8_next(text,&scalar);
+    unsigned advance=kui_shell_font_advance(scalar,false);
+    return advance?advance:kui_shell_font_advance('?',false);
+}
+/* The most leading bytes of text no wider than room in the small font. A cut
+ * inside a character counts too: each byte before the cut is then a '?'. */
+static size_t fitting_bytes(const struct paint *p,const char *text,unsigned room) {
+    unsigned gap=p->crisp?0u:KUI_SHELL_FONT_LETTER_SPACING,width=0;
+    unsigned unknown=kui_shell_font_advance('?',false);
+    size_t fits=0,bytes;
+    for(size_t at=0;text[at];at+=bytes) {
+        unsigned step=glyph_advance(text+at,&bytes),before=at?width+gap:0u;
+        for(size_t cut=1;cut<bytes && before+cut*unknown+(cut-1u)*gap<=room;cut++) fits=at+cut;
+        width=before+step;
+        if(width>room) break;
+        fits=at+bytes;
+    }
+    return fits;
+}
+/* The longest end of text no wider than room, never starting inside a character. */
+static const char *fitting_end(const char *text,unsigned room) {
+    unsigned width=kui_shell_font_width(text,false);
+    while(*text && width>room) {
+        const char *next=text+1;
+        while(((unsigned char)*next&0xc0u)==0x80u) ++next;
+        for(size_t bytes;text<next;text+=bytes)
+            width-=glyph_advance(text,&bytes)+KUI_SHELL_FONT_LETTER_SPACING;
+    }
+    return text;
+}
 /* Paint count pixels in one color: one 16-bit store to reach a four-byte
  * boundary, 32-bit pairs, then the odd pixel. The pairs run downwards, eight
  * a turn, because the SH-4 has a pre-decrement store: 11 instructions for 16
@@ -822,14 +856,8 @@ static void keyboard(struct paint *p,const struct kui_shell *s) {
         "Folder path on SD; START or DONE saves your choice.");
     panel(p,32,160,576,32,PANEL);
     char input[sizeof(s->keyboard)+8];
-    const char *start=s->keyboard;
-    bool clipped=false;
-    while(*start && kui_shell_font_width(start,false)>510) {
-        ++start;
-        while(((unsigned char)*start&0xc0u)==0x80u) ++start;
-        clipped=true;
-    }
-    snprintf(input,sizeof(input),"%s%s_",clipped?"...":"",start);
+    const char *start=fitting_end(s->keyboard,510u);
+    snprintf(input,sizeof(input),"%s%s_",start!=s->keyboard?"...":"",start);
     label(p,44,167,WHITE,input);
     for(unsigned key=0;key<KUI_SHELL_KEY_COUNT;key++) {
         unsigned x,y,w;
@@ -1729,8 +1757,7 @@ static void wizard_message(struct paint *p,const char *message,uint16_t color) {
     while(message && *message && row<2u) {
         while(*message==' ') ++message;
         char text[160];snprintf(text,sizeof(text),"%s",message);
-        size_t count=strlen(text),take=count;
-        while(take && word_width(p,text,false)>568u) text[--take]=0;
+        size_t count=strlen(text),take=fitting_bytes(p,text,568u);
         if(take<count) {
             size_t space=take;while(space && text[space-1u]!=' ') --space;
             if(space) take=space-1u;
@@ -2074,8 +2101,7 @@ static unsigned recovery_outcome(struct paint *p,const char *message,uint16_t co
     while(message && *message && lines<3) {
         while(*message==' ')++message;
         char text[160];snprintf(text,sizeof(text),"%s",message);
-        size_t count=strlen(text),take=count;
-        while(take && word_width(p,text,false)>568u)text[--take]=0;
+        size_t count=strlen(text),take=fitting_bytes(p,text,568u);
         if(take<count) {
             size_t space=take;while(space && text[space-1]!=' ')--space;
             if(space)take=space-1;
@@ -3035,11 +3061,14 @@ static void gd_message(struct paint *p,const char *text,uint16_t color) {
     for(unsigned row=0;row<4u && remaining && *text;row++) {
         while(remaining && *text==' ') {++text;--remaining;}
         char line[128];size_t n=0,space=0;
+        unsigned width=0,gap=p->crisp?0u:KUI_SHELL_FONT_LETTER_SPACING;
         while(n<remaining && text[n] && n+1u<sizeof(line)) {
             unsigned char c=(unsigned char)text[n];
-            line[n++]=c>=32u && c<=126u?(char)c:'?';line[n]=0;
-            if(word_width(p,line,false)>544u) {--n;break;}
-            if(c==' ') space=n-1u;
+            line[n]=c>=32u && c<=126u?(char)c:'?';
+            width+=(n?gap:0u)+kui_shell_font_advance((unsigned char)line[n],false);
+            if(width>544u) break;
+            if(c==' ') space=n;
+            ++n;
         }
         /* Keep enough progress for all127 bytes even if a very long word
          * follows a short one. Four rows each admit at least32 glyphs. */

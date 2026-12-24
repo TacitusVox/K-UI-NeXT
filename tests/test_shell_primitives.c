@@ -146,8 +146,69 @@ static void artwork(void) {
     }
     puts("PASS shell primitives: icons, brand and artwork with gaps are copied exactly");
 }
+/* The measuring loops the text helpers had before: shorten, measure again. */
+static size_t plain_fitting_bytes(const struct paint *p,const char *value,unsigned room) {
+    char text[160];snprintf(text,sizeof(text),"%s",value);
+    size_t take=strlen(text);
+    while(take && word_width(p,text,false)>room) text[--take]=0;
+    return take;
+}
+static const char *plain_fitting_end(const char *start,unsigned room) {
+    while(*start && kui_shell_font_width(start,false)>room) {
+        ++start;
+        while(((unsigned char)*start&0xc0u)==0x80u) ++start;
+    }
+    return start;
+}
+static void plain_gd_message(struct paint *p,const char *text,uint16_t color) {
+    size_t remaining=127u;
+    for(unsigned row=0;row<4u && remaining && *text;row++) {
+        while(remaining && *text==' ') {++text;--remaining;}
+        char line[128];size_t n=0,space=0;
+        while(n<remaining && text[n] && n+1u<sizeof(line)) {
+            unsigned char c=(unsigned char)text[n];
+            line[n++]=c>=32u && c<=126u?(char)c:'?';line[n]=0;
+            if(word_width(p,line,false)>544u) {--n;break;}
+            if(c==' ') space=n-1u;
+        }
+        if(n<remaining && text[n] && space>=32u) n=space;
+        if(!n) break;
+        line[n]=0;words(p,48,260u+18u*row,592,color,line,false);text+=n;remaining-=n;
+    }
+}
+static void random_text(char *out,size_t capacity) {
+    static const char *const pieces[]={" ","  ","i","W","m",".","?","word ","COMMANDER","\x7f","\n",
+        "\xc3\xa9","\xe3\x81\x82","\xe4\xb8\x80","\xef\xbd\xbb","\xf0\x9f\x8e\xae",
+        "\xe3","\xe3\x81","\x81","\x81\x82","\xc0\xaf","\xff"};
+    unsigned kinds=next()&1u?11u:sizeof(pieces)/sizeof(pieces[0]),length=below((unsigned)capacity);
+    size_t used=0;
+    for(;;) {
+        const char *piece=pieces[below(kinds)];
+        size_t bytes=strlen(piece);
+        if(used+bytes>length) break;
+        memcpy(out+used,piece,bytes);used+=bytes;
+    }
+    out[used]=0;
+}
+static void messages(void) {
+    struct paint fast={.fb=fast_store+GUARD},plain={.fb=plain_store+GUARD};
+    noise();
+    for(unsigned k=0;k<20000;k++) {
+        char text[160];
+        random_text(text,sizeof(text));
+        unsigned room=k%4u?below(600):568u;
+        fast.crisp=plain.crisp=k%8u==7u;
+        require(fitting_bytes(&fast,text,room)==plain_fitting_bytes(&plain,text,room),"text that fits",k);
+        require(fitting_end(text,room)==plain_fitting_end(text,room),"end of text that fits",k);
+        if(k%20u) continue;
+        gd_message(&fast,text,0xffff);plain_gd_message(&plain,text,0xffff);
+        require(same(),"GD message",k);
+    }
+    puts("PASS shell primitives: messages are cut and wrapped at the same bytes as by measuring every prefix");
+}
 int main(void) {
     boxes();
+    messages();
     artwork();
     panels();
     backgrounds();
