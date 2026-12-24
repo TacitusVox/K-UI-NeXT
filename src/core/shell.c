@@ -4312,10 +4312,15 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         }
         if(s->games_vmu_disc && buttons==KUI_SHELL_A && !s->games_vmu_info.known)
             return disc_vmu_request(s);
-        if(buttons==KUI_SHELL_START && !s->games_vmu_disc && kui_vmu_game_info_choose(&s->games_vmu_info,s->games_vmu_card_selected,&s->games_vmu_selection)) {
-            memset(&s->vmu_history,0,sizeof(s->vmu_history));memset(&s->vmu_history_request,0,sizeof(s->vmu_history_request));
-            s->vmu_history_request.card=s->games_vmu_selection;s->vmu_history.card=s->games_vmu_selection;
-            s->page=KUI_SHELL_VMU_HISTORY;s->vmu_history_selected=0;return history_request(s,KUI_VMU_HISTORY_LIST);
+        if(buttons==KUI_SHELL_START && !s->games_vmu_disc) {
+            /* Looking at a card's history does not choose it: the launch card
+             * changes only with A here or after a confirmed restore. */
+            struct kui_vmu_game_selection shown;
+            if(kui_vmu_game_info_choose(&s->games_vmu_info,s->games_vmu_card_selected,&shown)) {
+                memset(&s->vmu_history,0,sizeof(s->vmu_history));memset(&s->vmu_history_request,0,sizeof(s->vmu_history_request));
+                s->vmu_history_request.card=shown;s->vmu_history.card=shown;
+                s->page=KUI_SHELL_VMU_HISTORY;s->vmu_history_selected=0;return history_request(s,KUI_VMU_HISTORY_LIST);
+            }
         }
         if(s->games_vmu_disc && buttons==KUI_SHELL_A && s->games_vmu_info.known &&
            (!s->games_vmu_info.enabled || !s->games_vmu_info.count)) {

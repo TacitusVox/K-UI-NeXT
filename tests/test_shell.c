@@ -8196,6 +8196,23 @@ static void medium_foundations_controls(void) {
     strcpy(s.games_vmu_info.product,"KUITEST");s.games_vmu_info.count=1;
     s.games_vmu_info.storage.card_sectors=4096;s.games_vmu_info.storage.partition_first=1;s.games_vmu_info.storage.partition_end=4000;
     s.games_vmu_info.cards[0].pair=1;s.games_vmu_info.cards[0].identity[0]=1;
+    /* Looking at a card's history must not choose it for the launch. Two cards,
+     * the first one chosen: history of the second, then Back, keeps the first. */
+    s.games_vmu_info.count=2;s.games_vmu_info.cards[1].pair=22;s.games_vmu_info.cards[1].identity[0]=2;
+    assert(kui_vmu_game_info_choose(&s.games_vmu_info,0,&s.games_vmu_selection));
+    struct kui_vmu_game_selection launch_card=s.games_vmu_selection;
+    s.games_vmu_card_selected=1;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_HISTORY_RUN && s.page==KUI_SHELL_VMU_HISTORY);
+    assert(s.vmu_history_request.card.pair==22u && s.vmu_history.card.pair==22u);
+    assert(!memcmp(&s.games_vmu_selection,&launch_card,sizeof(launch_card)));
+    s.vmu_history_loading=false;
+    (void)press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_VMU_CARD);
+    assert(!memcmp(&s.games_vmu_selection,&launch_card,sizeof(launch_card)));
+    /* A card that cannot be chosen (no identity) opens no history and clears nothing. */
+    s.games_vmu_loading=false;s.games_vmu_info.cards[1].identity[0]=0;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_VMU_CARD);
+    assert(!memcmp(&s.games_vmu_selection,&launch_card,sizeof(launch_card)));
+    s.games_vmu_info.count=1;s.games_vmu_card_selected=0;
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_HISTORY_RUN && s.page==KUI_SHELL_VMU_HISTORY);
     struct kui_vmu_history_request request=s.vmu_history_request;
     struct kui_vmu_history_view history={.known=true,.count=1,.card=request.card};
