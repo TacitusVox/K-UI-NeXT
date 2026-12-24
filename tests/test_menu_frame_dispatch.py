@@ -110,3 +110,95 @@ int main(void) {
     return 0;
 }
 ''')
+
+# The figures of painted frames. The painting half of draw_shell_frame runs
+# with a clock that only its own steps move.
+begin = SOURCE.index("    unsigned first=0,rows=480;")
+painting = SOURCE[begin:SOURCE.index("    shell_frame_ready=frame!=NULL;\n", begin)]
+frame = block("static bool draw_shell_frame(bool force) {")
+# The line for the Diagnostics page is in the log before its rows are copied.
+assert frame.index("mutex_lock(&lock);\n    paint_cost_opened_locked();") < frame.index("view.log_count=log_window_locked(")
+export = SOURCE[SOURCE.index("if(action==116) {"):]
+assert export.index("report_idle_cost_locked();") < export.index("problem_report_freeze_locked();")
+run("paint_cost", r'''
+#define KUI_SCI2_RIPPER 1
+#include "kui/shell.h"
+#include "kui/ui_rate.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#define LINE_BYTES 77
+static struct kui_shell shell;
+static char logged[8][160];
+static unsigned lines;
+static void append_log_locked(const char *text) {
+    assert(lines<8 && strlen(text)<LINE_BYTES);strcpy(logged[lines++],text);
+}
+static uint64_t now_us=5000000;
+static uint64_t timer_us_gettime64(void) {return now_us;}
+static const struct {unsigned fb_count;} mode={2},*vid_mode=&mode;
+static uint16_t vram[640*480],canvas[640*480],*vram_s=vram;
+static unsigned draw_step=24000,copied;
+static bool panel;
+static bool ripper_panel_only(bool eligible,const struct kui_shell_view *v) {(void)v;return eligible;}
+void kui_shell_redraw_ripper_panel(uint16_t *f,const struct kui_shell_view *v) {(void)f;(void)v;now_us+=3000;}
+void kui_shell_draw_background(uint16_t *f,const struct kui_shell *s,const struct kui_shell_view *v) {
+    (void)f;(void)s;(void)v;now_us+=1000;
+}
+void kui_shell_draw_content(uint16_t *f,const struct kui_shell *s,const struct kui_shell_view *v,
+        kui_shell_text_fn text,void *ctx) {(void)f;(void)s;(void)v;(void)text;(void)ctx;now_us+=draw_step;}
+static void kui_viewport_inset(uint16_t *f,unsigned w,unsigned h,unsigned inset,uint16_t color) {
+    (void)f;(void)w;(void)h;(void)inset;(void)color;now_us+=5;
+}
+static void sq_cpy(uint16_t *to,const uint16_t *from,size_t bytes) {
+    assert(to>=vram && from>=canvas);copied+=(unsigned)bytes;now_us+=8000;
+}
+static void sq_wait(void) {now_us+=20;}
+static struct kui_ui_idle_cost idle_cost[3];
+static struct kui_ui_paint_cost paint_total,paint_recent;
+''' + block("static void report_paint_cost_locked(") + "\n" + block("static void report_idle_cost_locked(") + "\n" +
+    block("static void paint_cost_opened_locked(") + r'''
+static void paint(uint16_t *frame) {
+    struct kui_shell_view view={0};
+    bool panel_candidate=panel;
+    unsigned screen_inset=0;uint16_t theme_background=0;
+''' + painting + r'''
+}
+static void expect(const char *text) {
+    if(lines!=1 || strcmp(logged[0],text)) {fprintf(stderr,"%u lines, first: %s\n",lines,logged[0]);assert(!text);}
+    lines=0;
+}
+int main(void) {
+    /* Nothing painted, nothing to say. */
+    shell.page=KUI_SHELL_DIAGNOSTICS;paint_cost_opened_locked();assert(!lines);
+    shell.page=KUI_SHELL_HOME;paint_cost_opened_locked();
+    paint(canvas);draw_step=30000;paint(canvas);draw_step=24000;
+    paint_cost_opened_locked();assert(!lines);
+    /* Frames without the RAM picture have no copy to time, and the Ripper's
+     * partial panel is not a page: neither counts. */
+    unsigned bytes=copied;
+    paint(NULL);assert(copied==bytes);
+    panel=true;paint(canvas);panel=false;
+    assert(paint_recent.frames==2);
+    shell.page=KUI_SHELL_DIAGNOSTICS;paint_cost_opened_locked();
+    expect("UI paint 2: draw 56010 us max 31005, copy 16040 us max 8020");
+    /* Once per visit, then only what was painted since. */
+    paint(canvas);paint_cost_opened_locked();assert(!lines);
+    shell.page=KUI_SHELL_GAMES;paint_cost_opened_locked();paint(canvas);
+    shell.page=KUI_SHELL_DIAGNOSTICS;paint_cost_opened_locked();
+    expect("UI paint 2: draw 50010 us max 25005, copy 16040 us max 8020");
+    /* The support export has all of them, and does not disturb the visits. */
+    paint(canvas);
+    report_idle_cost_locked();
+    expect("UI total 5: draw 131025 us max 31005, copy 40100 us max 8020");
+    report_idle_cost_locked();
+    expect("UI total 5: draw 131025 us max 31005, copy 40100 us max 8020");
+    assert(paint_recent.frames==1 && paint_total.frames==4);
+    /* An hour at 30 frames a second still fits one log row. */
+    paint_total=(struct kui_ui_paint_cost){.frames=108000,.draw_us=2700000000u,.copy_us=864000000u,
+        .draw_worst_us=130000,.copy_worst_us=9000};
+    report_paint_cost_locked("UI total",&paint_total);assert(lines==1);
+    puts("PASS painted-frame figures: whole canvas frames only, one line per Diagnostics visit, totals in the support export");
+    return 0;
+}
+''')

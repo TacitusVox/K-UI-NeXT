@@ -238,6 +238,22 @@ static void idle_repaint_skips(void) {
     assert(idle.us==40 && idle.checks==2 && idle.skipped==1);
     idle.checks=UINT32_MAX;kui_ui_idle_observe(&idle,1000,1100,true);
     assert(idle.us==40 && idle.checks==UINT32_MAX && idle.skipped==1);
+    /* Painted frames: count, total and worst of each half. */
+    struct kui_ui_paint_cost paint={0},all={0};
+    kui_ui_paint_observe(&paint,1000,26000,34000);
+    kui_ui_paint_observe(&paint,40000,71000,78000);
+    assert(paint.frames==2 && paint.draw_us==56000 && paint.draw_worst_us==31000);
+    assert(paint.copy_us==15000 && paint.copy_worst_us==8000);
+    kui_ui_paint_observe(&paint,5000,4000,6000);             /* clock went back */
+    kui_ui_paint_observe(&paint,5000,6000,5500);
+    assert(paint.frames==2 && paint.draw_us==56000 && paint.copy_us==15000);
+    kui_ui_paint_add(&all,&paint);
+    paint=(struct kui_ui_paint_cost){0};
+    kui_ui_paint_observe(&paint,0,UINT64_C(0x200000000),UINT64_C(0x200000001));
+    assert(paint.draw_us==UINT64_C(0x200000000) && paint.draw_worst_us==UINT32_MAX && paint.copy_worst_us==1);
+    kui_ui_paint_add(&all,&paint);
+    assert(all.frames==3 && all.draw_us==UINT64_C(0x200000000)+56000 && all.copy_us==15001);
+    assert(all.draw_worst_us==UINT32_MAX && all.copy_worst_us==8000);
     assert(kui_ui_frame_unchanged(false,true,true,7,7,1500,1000));
     assert(!kui_ui_frame_unchanged(true,true,true,7,7,1500,1000));    /* input/result */
     assert(!kui_ui_frame_unchanged(false,false,true,7,7,1500,1000));  /* no cached frame */

@@ -5931,9 +5931,19 @@ static void draw_boot(void) {
  * of the published pixel buffers, whose contents change together with the
  * reducer state that selects them. */
 static uint64_t shell_frame_fingerprint;
-/* Draw-thread counters. Read only on explicit support export, under lock.
- * No on-frame logging or changes to busy capture cadence. */
+/* Draw-thread counters. Read only on explicit support export and when the
+ * Diagnostics page opens, under lock. No on-frame logging or changes to busy
+ * capture cadence. */
 static struct kui_ui_idle_cost idle_cost[3];
+static struct kui_ui_paint_cost paint_total,paint_recent;
+static void report_paint_cost_locked(const char *label,const struct kui_ui_paint_cost *c) {
+    if(!c->frames) return;
+    char line[128];
+    snprintf(line,sizeof(line),"%s %lu: draw %llu us max %lu, copy %llu us max %lu",label,(unsigned long)c->frames,
+        (unsigned long long)c->draw_us,(unsigned long)c->draw_worst_us,
+        (unsigned long long)c->copy_us,(unsigned long)c->copy_worst_us);
+    append_log_locked(line);
+}
 static void report_idle_cost_locked(void) {
     static const char *const labels[]={"Home","Files","Flow"};
     for(unsigned i=0;i<3;i++) {
@@ -5944,6 +5954,19 @@ static void report_idle_cost_locked(void) {
             (unsigned long long)c->us,(unsigned long)c->checks,(unsigned long)c->skipped);
         append_log_locked(line);
     }
+    struct kui_ui_paint_cost all=paint_total;
+    kui_ui_paint_add(&all,&paint_recent);
+    report_paint_cost_locked("UI total",&all);
+}
+/* Opening the Diagnostics page logs what was painted since it last did. */
+static void paint_cost_opened_locked(void) {
+    static bool showing;
+    bool opened=!showing && shell.page==KUI_SHELL_DIAGNOSTICS;
+    showing=shell.page==KUI_SHELL_DIAGNOSTICS;
+    if(!opened) return;
+    report_paint_cost_locked("UI paint",&paint_recent);
+    kui_ui_paint_add(&paint_total,&paint_recent);
+    paint_recent=(struct kui_ui_paint_cost){0};
 }
 static bool shell_frame_fingerprint_valid;
 static uint64_t shell_frame_drawn_at;
@@ -6055,6 +6078,7 @@ static bool draw_shell_frame(bool force) {
     kui_sci2_transfer_begin();
 #endif
     mutex_lock(&lock);
+    paint_cost_opened_locked();
     view.log_count=log_window_locked(&shell.scroll,KUI_SHELL_LOG_ROWS,visible,log_rows);
     view.total_log_lines=line_count;
     view.log_truncated = log_truncated;
@@ -6217,6 +6241,8 @@ static bool draw_shell_frame(bool force) {
      * send a complete RAM image to each page once before narrowing uploads. */
     uint16_t theme_background=kui_theme_rgb565(theme->palette.colors[KUI_THEME_BACKGROUND]);
     unsigned first=0,rows=480;
+    bool whole=false;
+    uint64_t draw_started=timer_us_gettime64();
 #if KUI_SCI2_RIPPER
     static unsigned prime;
     if(ripper_panel_only(panel_candidate,&view)) {
@@ -6231,13 +6257,17 @@ static bool draw_shell_frame(bool force) {
         if(storage_halted) draw_storage_halt(frame?frame:vram_s);
 #endif
         kui_viewport_inset(frame?frame:vram_s,640,480,screen_inset,theme_background);
+        whole=true;
 #if KUI_SCI2_RIPPER
         prime=vid_mode->fb_count;
 #endif
     }
     if(frame) {
+        uint64_t drawn=timer_us_gettime64();
         sq_cpy(vram_s+first*640u,frame+first*640u,640u*rows*sizeof(*frame));
         sq_wait();
+        /* The Ripper's partial panel would hide what a page costs. */
+        if(whole) kui_ui_paint_observe(&paint_recent,draw_started,drawn,timer_us_gettime64());
 #if KUI_SCI2_RIPPER
         if(prime) --prime;
 #endif

@@ -130,6 +130,25 @@ static inline void kui_ui_idle_observe(struct kui_ui_idle_cost *cost,
     ++cost->checks;cost->us+=finish-start;
     if(skipped) ++cost->skipped;
 }
+/* What painted frames cost: drawing the page into RAM, then copying it to
+ * video memory. Elapsed time, so it includes any other thread's turn. */
+struct kui_ui_paint_cost {
+    uint64_t draw_us,copy_us;
+    uint32_t frames,draw_worst_us,copy_worst_us;
+};
+static inline void kui_ui_paint_observe(struct kui_ui_paint_cost *cost,
+        uint64_t started,uint64_t drawn,uint64_t copied) {
+    if(drawn<started || copied<drawn || cost->frames==UINT32_MAX) return;
+    uint64_t draw=drawn-started,copy=copied-drawn;
+    ++cost->frames;cost->draw_us+=draw;cost->copy_us+=copy;
+    if(draw>cost->draw_worst_us) cost->draw_worst_us=draw<UINT32_MAX?(uint32_t)draw:UINT32_MAX;
+    if(copy>cost->copy_worst_us) cost->copy_worst_us=copy<UINT32_MAX?(uint32_t)copy:UINT32_MAX;
+}
+static inline void kui_ui_paint_add(struct kui_ui_paint_cost *total,const struct kui_ui_paint_cost *part) {
+    total->frames+=part->frames;total->draw_us+=part->draw_us;total->copy_us+=part->copy_us;
+    if(part->draw_worst_us>total->draw_worst_us) total->draw_worst_us=part->draw_worst_us;
+    if(part->copy_worst_us>total->copy_worst_us) total->copy_worst_us=part->copy_worst_us;
+}
 /* Skip a repaint only when a complete cached frame shows the same state and
  * the periodic refresh is not yet due. Input, published results, busy edges
  * and motion force a repaint through `force`. */
