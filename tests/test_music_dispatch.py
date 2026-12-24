@@ -58,6 +58,11 @@ static void mutex_unlock(int *m) {assert(m==&lock && locked);locked=0;}
 static struct kui_music_status music_snapshot,live;
 static int music_requested=-1;
 static unsigned music_request_generation,music_cache_attempted;
+static uint64_t music_retry_at,now_ms=1000;
+static uint64_t timer_ms_gettime64(void) {return now_ms;}
+static unsigned skips;
+void kui_music_skip(unsigned index) {assert(!locked);++skips;live.skipped_mask|=1u<<index;}
+const char *kui_music_track_name(unsigned index) {(void)index;return "song";}
 static unsigned requests,request_index,request_number,publishes,status_copies;
 static unsigned mounted_reads,own_reads,releases,opens;
 static bool session_active,session_ok=true,cache_ok=true,mark_missing,cancelled;
@@ -120,7 +125,6 @@ bool kui_system_settings_load(struct kui_system_settings *s,bool legacy,kui_log_
 bool kui_system_settings_save(const struct kui_system_settings *s,kui_log_fn log) {
     (void)log;if(write_failed) return false;stored=*s;return true;
 }
-#define timer_ms_gettime64() 0
 #define kui_sd_set_params(mode,crc) ((void)0)
 #define kui_sd_connect() (++connections,true)
 #define kui_sd_disconnect() ((void)0)
@@ -140,7 +144,7 @@ static bool vmu_tools_warm_ready;
 #define kui_vmu_emulation_settings_load_full(on,slot,log) (assert(0),false)
 #define f_mount(fs,root,mode) FR_OK
 #include "storage_session.h"
-''' + function("next_after_missing") + "\n" + function("music_idle_work") + "\n" + function("configure_music") + "\n" + function("system_transfer") + "\n" + function("system_operation") + r'''
+''' + "\n".join(re.findall(r"^#define MUSIC_\w*TRIES .*$", SOURCE, re.M)) + "\n" + function("music_retry_waiting") + "\n" + function("music_read_failed") + "\n" + function("next_after_missing") + "\n" + function("music_idle_work") + "\n" + function("configure_music") + "\n" + function("system_transfer") + "\n" + function("system_operation") + r'''
 static unsigned cd_track_pending=3,cd_publications;
 static bool cd_failure;
 static struct kui_cd_audio_status cd;
@@ -274,10 +278,21 @@ int main(void) {
     live=(struct kui_music_status){.enabled=true,.volume=50u,.invalid_mask=1u<<6};
     cache_ok=false;music_requested=6;
     music_idle_work();assert(music_requested==7 && own_reads==prior+1u);
-    music_idle_work();assert(music_requested==-1 && own_reads==prior+2u);
+    /* An unexplained failure keeps the request, but not at every idle pass. */
+    music_idle_work();assert(music_requested==7 && own_reads==prior+2u && music_cache_attempted==1u);
+    music_idle_work();assert(own_reads==prior+2u && music_retry_waiting());
+    now_ms+=5000;music_idle_work();music_idle_work();assert(own_reads==prior+3u && music_requested==7);
+    now_ms+=14999;music_idle_work();assert(own_reads==prior+3u && !skips);
+    now_ms+=1;music_idle_work();assert(own_reads==prior+4u && skips==1u && live.skipped_mask==1u<<7);
+    /* The song after it gets one try, and then the request ends. */
+    assert(music_requested==8 && !music_retry_waiting());
+    music_idle_work();assert(own_reads==prior+5u && music_requested==-1 && skips==1u);
+    prior+=3u;
     live=(struct kui_music_status){.enabled=true,.playing=true,.adpcm=true,.next_index=7,.current_index=6};
     music_idle_work();assert(own_reads==prior+2u);
     live.volume=40;cache_ok=true;
+    music_idle_work();assert(own_reads==prior+2u);
+    ++music_request_generation;
     music_idle_work();assert(own_reads==prior+3u);
     live.cached_mask=1u<<7;
     music_idle_work();assert(own_reads==prior+3u);
@@ -289,7 +304,7 @@ int main(void) {
     live=(struct kui_music_status){0};
     preferences();
     cd_settings();
-    puts("PASS music dispatch: actual step/preload C, no audio wait on L/R, newest-request stepping, cached/uncached routing, Games session shared and released only on unexplained failure");
+    puts("PASS music dispatch: actual step/preload C, no audio wait on L/R, newest-request stepping, paced retries with an end, cached/uncached routing, Games session shared and released only on unexplained failure");
     return 0;
 }
 '''

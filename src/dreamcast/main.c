@@ -353,7 +353,11 @@ static unsigned update_restart_generation;
 static struct kui_app_status probe_status;
 static uint64_t splash_deadline;
 static int music_requested=-1;
-static unsigned music_request_generation,music_cache_attempted;
+static unsigned music_request_generation;
+/* Song reads that failed in a row, and when the worker may try the next one.
+ * Zero again after a success, a new request, a playlist change or Clear cache. */
+static unsigned music_cache_attempted;
+static uint64_t music_retry_at;
 static struct kui_music_player_page music_listing;
 static struct kui_app_status player_status;
 static unsigned music_listing_generation,music_offset_pending;
@@ -1076,12 +1080,32 @@ static bool music_preload_cancelled(void) {
     mutex_unlock(&lock);
     return stop;
 }
-/* Skip missing and damaged recordings once. A transport error or
- * cancellation is never a reason to start trying more files on that card. */
+/* A missing or damaged recording is passed over at once. Anything else (a
+ * card error, not enough RAM) may be over in a moment: the same song is tried
+ * three times, 5 and then 15 seconds apart, and then passed over. If the song
+ * after it fails as well, the fault is not in one file: the worker stops
+ * asking until there is a new request. Returns true to ask again. */
+#define MUSIC_SONG_TRIES 3u
+#define MUSIC_TRIES (MUSIC_SONG_TRIES+1u)
+static bool music_retry_waiting(void) {
+    return music_cache_attempted && music_cache_attempted<MUSIC_SONG_TRIES && timer_ms_gettime64()<music_retry_at;
+}
+static bool music_read_failed(unsigned index) {
+    struct kui_music_status status;
+    kui_music_status_copy(&status);
+    if((status.missing_mask|status.invalid_mask)>>index&1u) return false;
+    if(++music_cache_attempted<MUSIC_SONG_TRIES) {
+        music_retry_at=timer_ms_gettime64()+(music_cache_attempted==1u?5000u:15000u);
+        return true;
+    }
+    if(music_cache_attempted==MUSIC_SONG_TRIES) kui_music_skip(index);
+    kui_log("Music: gave up on %s after %u failed reads in a row",kui_music_track_name(index),music_cache_attempted);
+    return false;
+}
 static int next_after_missing(unsigned wanted) {
     struct kui_music_status status;
     kui_music_status_copy(&status);
-    unsigned bad=status.missing_mask|status.invalid_mask;
+    unsigned bad=status.missing_mask|status.invalid_mask|status.skipped_mask;
     if(!(bad>>wanted&1u)) return -1;
     unsigned next=kui_music_next_index_in(&status,wanted,1);
     return next<KUI_MUSIC_TRACKS && !(bad>>next&1u)?(int)next:-1;
@@ -1112,6 +1136,9 @@ static void music_idle_work(void) {
     unsigned generation=music_request_generation;
     mutex_unlock(&lock);
     if(!status.enabled || !status.volume) return;
+    static unsigned seen_generation;
+    if(seen_generation!=generation) {seen_generation=generation;music_cache_attempted=0;}
+    if(music_retry_waiting()) return;
     if(wanted>=0) {
         /* A retained custom selection is RAM-only. Never feed it into
          * the bundled filename lookup, even if the mailbox is still pending. */
@@ -1119,12 +1146,13 @@ static void music_idle_work(void) {
             (status.cached_mask&(1u<<(unsigned)wanted));
         bool ok=cached || ((unsigned)wanted<KUI_MUSIC_TRACKS && music_cache((unsigned)wanted));
         if(!music_preload_cancelled()) {
-            int retry=ok?-1:next_after_missing((unsigned)wanted);
+            bool again=!ok && (unsigned)wanted<KUI_MUSIC_TRACKS && music_read_failed((unsigned)wanted);
+            int retry=ok?-1:again?wanted:music_cache_attempted<MUSIC_TRIES?next_after_missing((unsigned)wanted):-1;
             mutex_lock(&lock);
             if(generation==music_request_generation) {
                 if(ok) kui_music_select_cached((unsigned)wanted);
                 music_requested=retry;
-                music_cache_attempted=0;
+                if(ok) music_cache_attempted=0;
             }
             mutex_unlock(&lock);
         }
@@ -1132,7 +1160,8 @@ static void music_idle_work(void) {
         /* The next song has priority. Only the six short originals can
          * be kept as a whole set. Successful preloads remain eligible
          * after eviction. Failed reads never spin on a busy or bad card. */
-        unsigned skip=status.cached_mask|status.missing_mask|status.invalid_mask|music_cache_attempted;
+        if(music_cache_attempted>=MUSIC_TRIES) return;
+        unsigned skip=status.cached_mask|status.missing_mask|status.invalid_mask|status.skipped_mask;
         unsigned index=status.next_index;
         if(skip&(1u<<index)) {
             /* Avoid eviction churn with a large custom song or a mixed
@@ -1145,7 +1174,8 @@ static void music_idle_work(void) {
             if(index==KUI_MUSIC_CLASSIC) return;
         }
         bool ok=music_cache(index);
-        if(!ok && !music_preload_cancelled()) music_cache_attempted|=1u<<index;
+        if(ok) music_cache_attempted=0;
+        else if(!music_preload_cancelled()) (void)music_read_failed(index);
     } else return;
     publish_music();
 }
@@ -4227,7 +4257,8 @@ static bool games_prefetch_idle_work(void) {
 static void games_warm_idle_work(void) {
     if(games_warm_done || kui_cd_audio_owns_drive() || games_warm_cancelled()) return;
     mutex_lock(&lock);bool song_pending=music_requested>=0 && music_snapshot.enabled && music_snapshot.volume;mutex_unlock(&lock);
-    if(song_pending) return;
+    /* A song that waits for its next try does not hold the Games library back. */
+    if(song_pending && !music_retry_waiting()) return;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     bool ok=kui_games_library_rows(KUI_GAMES_SCAN_ROOT,"",0,KUI_GAMES_VIEW_SAVED,&games_idle_rows,kui_log,games_warm_cancelled);
     if(!games_warm_cancelled()) {

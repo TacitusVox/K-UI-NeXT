@@ -334,16 +334,21 @@ static unsigned walk(const struct kui_music_status *s,unsigned mask,unsigned cur
     }
     return current;
 }
+/* A skipped song is still a choice when nothing else is left. */
+static unsigned step(const struct kui_music_status *s,unsigned mask,unsigned current,int direction) {
+    unsigned next=walk(s,mask&~s->skipped_mask,current,direction);
+    return next==current?walk(s,mask,current,direction):next;
+}
 unsigned kui_music_next_index_in(const struct kui_music_status *s,unsigned current,int direction) {
     if(!s) return current;
-    return walk(s,available(s)|(s->cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX)),current,direction);
+    return step(s,available(s)|(s->cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX)),current,direction);
 }
 static void update_next_locked(void) {
     struct kui_music_status *s=&music.status;
     unsigned next=s->current_index;
     if(music.queued) next=music.feed_index;
-    else if(!s->loaded) next=walk(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
-    else if(s->adpcm && s->mode!=KUI_MUSIC_REPEAT) next=walk(s,available(s),s->current_index,1);
+    else if(!s->loaded) next=step(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
+    else if(s->adpcm && s->mode!=KUI_MUSIC_REPEAT) next=walk(s,available(s)&~s->skipped_mask,s->current_index,1);
     s->next_index=next;
     const char *title=next<KUI_MUSIC_TRACKS?titles[next]:s->title;
     memcpy(s->next_title,title,strlen(title)+1u);
@@ -354,10 +359,15 @@ bool kui_music_set_playlist(unsigned collection,unsigned mode) {
     bool changed=music.status.collection!=collection;
     if(changed || music.status.mode!=mode) {
         music.status.collection=collection;music.status.mode=mode;
+        music.status.skipped_mask=0;
         order_locked();update_next_locked();
     }
     unlock_audio();
     return changed;
+}
+void kui_music_skip(unsigned index) {
+    if(index>=KUI_MUSIC_TRACKS) return;
+    lock_audio();music.status.skipped_mask|=1u<<index;update_next_locked();unlock_audio();
 }
 static void set_loop_locked(unsigned index) {
     const struct cached_track *t=&music.tracks[index];
@@ -794,7 +804,7 @@ out:
     /* The first cached Ogg keeps its staging arena as the shared decoder arena. */
     if(format==MUSIC_VORBIS && !music.arena) {music.arena=staging;staging=NULL;}
     release_file_locked(staging);music.status.loading_bytes=0;music.status.missing_mask&=~(1u<<index);
-    music.status.invalid_mask&=~(1u<<index);
+    music.status.invalid_mask&=~(1u<<index);music.status.skipped_mask&=~(1u<<index);
     trim_arena_locked();cache_status_locked();update_next_locked();
     /* Custom loads also select their new PCM in this same transaction. Leaving
      * the old loop visible after freeing its selected file would let a Resume
@@ -860,7 +870,7 @@ void kui_music_clear_cache(void) {
     }
     release_file_locked(music.arena);music.arena=NULL;
     /* The card may have changed; look for missing songs again. */
-    unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=0;update_next_locked();
+    unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=music.status.skipped_mask=0;update_next_locked();
     notice_locked("Music stopped; song cache released");
     unlock_audio();
 }
