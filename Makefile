@@ -1400,7 +1400,7 @@ build/test-vmu-menu-backup: tests/test_vmu_menu_backup.c tests/test_vmu_app.c $(
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -DKUI_VMU_CAPTURE_TEST_WRAP_CRC=1 $(INCLUDES) -Itests/vmu_stubs -Isrc/dreamcast $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c tests/test_vmu_menu_backup.c -Wl,--wrap=kui_crc32,--wrap=kui_vmu_image_pack -o $@
 
-build/test-vmu-app build/test-vmu-menu-backup build/test-vmu-image-compat: include/kui/numbered_folder.h
+build/test-vmu-app build/test-vmu-menu-backup build/test-vmu-image-compat build/maintenance-image: include/kui/numbered_folder.h
 
 .PHONY: test-vmu-menu-backup
 test-vmu-menu-backup: build/test-vmu-menu-backup

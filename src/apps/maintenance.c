@@ -2,6 +2,7 @@
 #include "kui/maintenance.h"
 #include "kui/files.h"
 #include "kui/hash.h"
+#include "kui/numbered_folder.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
@@ -49,8 +50,14 @@ void kui_maintenance_execute(unsigned action,const struct kui_maintenance_source
     bool bios=action==KUI_MAINTENANCE_BIOS_BACKUP;uint32_t bytes=bios?KUI_MAINTENANCE_BIOS_BYTES:KUI_MAINTENANCE_FLASH_BYTES;
     out->total=(uint64_t)bytes*2;message(&s,bios?"Backing up the currently visible BIOS bank":"Backing up all settings-flash partitions");
     if(!mkdir_checked(&s,"0:/KUI")||!mkdir_checked(&s,"0:/KUI/backups")||!mkdir_checked(&s,ROOT))goto done;
-    unsigned index;for(index=1;index<=9999;index++){snprintf(folder,sizeof(folder),ROOT "/%s-%04u",bios?"bios":"flash",index);FRESULT r=f_mkdir(folder);if(r==FR_OK)break;if(r!=FR_EXIST){error(&s,"Cannot allocate a new backup directory");goto done;}}
-    if(index>9999){error(&s,"Backup directory sequence is full");goto done;}
+    uint8_t used[KUI_NUMBERED_FOLDER_BYTES];kui_numbered_folder_mark(ROOT,bios?"bios-":"flash-",used,NULL);
+    unsigned index;for(index=1;index<=KUI_NUMBERED_FOLDER_MAX;index++){
+        if(kui_numbered_folder_used(used,index))continue;
+        snprintf(folder,sizeof(folder),ROOT "/%s-%04u",bios?"bios":"flash",index);FRESULT r=f_mkdir(folder);
+        if(r==FR_OK)break;
+        if(r!=FR_EXIST){error(&s,"Cannot allocate a new backup directory");goto done;}
+    }
+    if(index>KUI_NUMBERED_FOLDER_MAX){error(&s,"Backup directory sequence is full");goto done;}
     snprintf(part,sizeof(part),"%s/image.part",folder);snprintf(final,sizeof(final),"%s/image.bin",folder);snprintf(report,sizeof(report),"%s/verified.txt",folder);
     if(f_open(&file,part,FA_WRITE|FA_CREATE_NEW)!=FR_OK){error(&s,"Cannot create backup file");goto done;}opened=true;
     for(uint32_t off=0;off<bytes;off+=sizeof(data)){
