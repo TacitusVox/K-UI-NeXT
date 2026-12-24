@@ -7098,10 +7098,11 @@ int main(void) {
         if(kui_ui_screenshot_poll(&screenshot,buttons,&pressed,&held,KUI_BUTTON_MSTATS|KUI_BUTTON_BENCH,
                 CONT_Y,CONT_B,shell.page,busy)) {screenshot_request();last_draw=0;}
         if(splash_active || vmu_virtual_refresh!=KUI_SHELL_NONE)screenshot.pending=0;
+        unsigned edges=pressed; /* real new presses, without repeat steps */
         pressed=kui_ui_navigation_repeat_configured(held,pressed,&held_navigation,&repeat_at,input_at,
             kui_system_repeat_delay_ms(&shell.system_saved),kui_system_repeat_interval_ms(&shell.system_saved));
         /* Preserve Stop/cancel priority even if B was held before an A edge. */
-        if(pressed && (buttons & CONT_B)) pressed |= CONT_B;
+        pressed=kui_ui_back_priority(pressed,edges,buttons,CONT_B);
         if(splash_active) {if(pressed&CONT_B) {startup_skip=true;splash_active=false;last_draw=0;}}
         else if(requested==KUI_SHELL_NONE) {
             requested=vmu_virtual_refresh!=KUI_SHELL_NONE?vmu_virtual_refresh:

@@ -102,6 +102,13 @@ static inline unsigned kui_ui_navigation_repeat(unsigned held,unsigned pressed,
         unsigned *previous_held,uint64_t *repeat_at,uint64_t now_ms) {
     return kui_ui_navigation_repeat_configured(held,pressed,previous_held,repeat_at,now_ms,250u,80u);
 }
+/* Back/Stop goes with every real new press while it is held, so it wins even
+ * over an A pressed later. `edges` are this poll's new presses, taken before
+ * the repeat helper: a repeated direction is not a new press, and must not
+ * send Back again. */
+static inline unsigned kui_ui_back_priority(unsigned pressed,unsigned edges,unsigned buttons,unsigned back) {
+    return edges?pressed|(buttons&back):pressed;
+}
 /* Games polls controls faster while idle without repainting the whole screen
  * on every poll. Input and completed listings/details appear immediately;
  * operation caps and their start/end edges keep the shared rule above. */

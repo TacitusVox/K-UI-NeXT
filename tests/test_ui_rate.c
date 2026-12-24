@@ -180,6 +180,18 @@ static void menu_navigation_edges(void) {
     assert(!kui_ui_navigation_repeat(0,0,&held,&repeat_at,9999));
 }
 
+/* B goes with a real new press, never with a repeat step alone. */
+static void back_priority(void) {
+    enum { DOWN=2u, ACTION=4u, B=8u };
+    assert(kui_ui_back_priority(B,B,B,B)==B);
+    assert(kui_ui_back_priority(ACTION,ACTION,ACTION|B,B)==(ACTION|B));
+    assert(kui_ui_back_priority(DOWN,DOWN,DOWN|B,B)==(DOWN|B));
+    assert(kui_ui_back_priority(DOWN|ACTION,ACTION,DOWN|ACTION|B,B)==(DOWN|ACTION|B));
+    assert(kui_ui_back_priority(DOWN,0,DOWN|B,B)==DOWN);
+    assert(kui_ui_back_priority(DOWN,DOWN,DOWN,B)==DOWN);
+    assert(!kui_ui_back_priority(0,0,B,B));
+}
+
 /* Idle menus repaint only when what they show changes, plus a 1 s refresh. */
 static void idle_repaint_skips(void) {
     struct kui_ui_fingerprint a,b;
@@ -345,6 +357,7 @@ int main(void) {
     all_menu_input_latency();
     flow_animation_cadence();
     menu_navigation_edges();
+    back_priority();
     /* Idle always redraws, whatever the cap says. */
     assert(kui_ui_redraw_due(false, false, 0, 5000, 5000));
     assert(kui_ui_redraw_due(false, false, 4, 5001, 5000));
