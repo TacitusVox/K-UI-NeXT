@@ -202,6 +202,34 @@ static void idle_repaint_skips(void) {
         bytes[i]=1;kui_ui_fingerprint_init(&b);kui_ui_fingerprint_bytes(&b,bytes,sizeof(bytes));
         assert(kui_ui_fingerprint_value(&a)!=kui_ui_fingerprint_value(&b));bytes[i]=0;
     }
+    /* One changed bit anywhere is seen, whatever its position in the word and
+     * however many words follow it. (Folded into 32 bits the two sums let a
+     * top bit an odd number of words from the end cancel.) */
+    for(unsigned count=8;count<=9;count++) {
+        uint32_t state[9];
+        for(unsigned i=0;i<count;i++) state[i]=UINT32_C(0x9e3779b9)*(i+1u)^UINT32_C(0x00c0ffee)<<(i%8u);
+        kui_ui_fingerprint_init(&a);kui_ui_fingerprint_words(&a,state,count);
+        for(unsigned i=0;i<count;i++) for(unsigned bit=0;bit<32;bit++) {
+            state[i]^=UINT32_C(1)<<bit;
+            kui_ui_fingerprint_init(&b);kui_ui_fingerprint_words(&b,state,count);
+            assert(kui_ui_fingerprint_value(&a)!=kui_ui_fingerprint_value(&b));
+            state[i]^=UINT32_C(1)<<bit;
+        }
+    }
+    /* A block is hashed as words where it is aligned and as bytes otherwise;
+     * either way every byte of it counts, and nothing outside it. */
+    _Alignas(uint32_t) unsigned char object[48];
+    for(unsigned i=0;i<sizeof(object);i++) object[i]=(unsigned char)(i*37u+11u);
+    for(unsigned start=0;start<4;start++) for(unsigned length=0;length<=11;length++) {
+        kui_ui_fingerprint_init(&a);kui_ui_fingerprint_block(&a,object+start,length);
+        for(unsigned i=0;i<sizeof(object);i++) {
+            object[i]^=0x80u;
+            kui_ui_fingerprint_init(&b);kui_ui_fingerprint_block(&b,object+start,length);
+            bool inside=i>=start && i<start+length;
+            assert((kui_ui_fingerprint_value(&a)!=kui_ui_fingerprint_value(&b))==inside);
+            object[i]^=0x80u;
+        }
+    }
     /* Decision rule. */
     struct kui_ui_idle_cost idle={0};
     kui_ui_idle_observe(&idle,500,529,true);
@@ -215,6 +243,7 @@ static void idle_repaint_skips(void) {
     assert(!kui_ui_frame_unchanged(false,false,true,7,7,1500,1000));  /* no cached frame */
     assert(!kui_ui_frame_unchanged(false,true,false,7,7,1500,1000));  /* first frame */
     assert(!kui_ui_frame_unchanged(false,true,true,7,8,1500,1000));   /* state changed */
+    assert(!kui_ui_frame_unchanged(false,true,true,7,UINT64_C(0x100000007),1500,1000)); /* second sum only */
     assert(!kui_ui_frame_unchanged(false,true,true,7,7,2000,1000));   /* periodic refresh */
     assert(!kui_ui_frame_unchanged(false,true,true,7,7,999,1000));    /* clock went back */
     /* Ten idle seconds checked every 33 ms, state changing every 2 s: paint the
