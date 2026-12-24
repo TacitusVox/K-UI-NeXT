@@ -278,9 +278,10 @@ static const uint8_t volume_id[32]={0x4b,0x55,0x49,1,2,3,4,5,6,7,8,9,10,11,12,13
 static const uint64_t generation=3;
 
 /* The two slot files of ROOT. A read reaching bad_from fails; one reaching
- * short_from returns fewer bytes; reported, when set, replaces f_size. */
-static struct slot_file {uint8_t *data;size_t size,reported,bad_from,short_from;bool present;FRESULT open_result,close_result;} slots[2];
-static struct {unsigned opens,reads,open_files;size_t bytes,cancel_after;bool cancelled;} io;
+ * short_from returns fewer bytes; reported, when set, replaces f_size; the
+ * byte at flip_at, when flip is set, reads back changed. */
+static struct slot_file {uint8_t *data;size_t size,reported,bad_from,short_from,flip_at;bool present,flip;FRESULT open_result,close_result;} slots[2];
+static struct {unsigned opens,reads,writes,open_files;size_t bytes,largest_read,cancel_after;bool cancelled;} io;
 static bool cancel(void) {
     if(io.cancel_after && io.bytes>=io.cancel_after)io.cancelled=true;
     return io.cancelled;
@@ -290,8 +291,14 @@ static unsigned slot_of(const char *path) {
     require(!strcmp(path,a) || !strcmp(path,b));return !strcmp(path,b);
 }
 FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
-    require(mode==FA_READ);++io.opens;
-    unsigned slot=slot_of(path);const struct slot_file *s=&slots[slot];
+    require(mode==FA_READ || mode==(FA_WRITE|FA_CREATE_ALWAYS));++io.opens;
+    unsigned slot=slot_of(path);struct slot_file *s=&slots[slot];
+    if(mode!=FA_READ) {
+        /* A new file replaces the slot; the faults set for it stay. */
+        free(s->data);s->data=NULL;s->size=0;s->present=true;
+        memset(file,0,sizeof(*file));file->obj.sclust=slot+1u;file->flag=FA_WRITE;
+        ++io.open_files;return FR_OK;
+    }
     if(!s->present)return FR_NO_FILE;
     if(s->open_result!=FR_OK)return s->open_result;
     memset(file,0,sizeof(*file));file->obj.sclust=slot+1u;file->obj.objsize=s->reported?s->reported:s->size;
@@ -306,8 +313,22 @@ FRESULT f_read(FIL *file,void *out,UINT count,UINT *got) {
     if(s->short_from && end>s->short_from)end=s->short_from;
     size_t n=end>at?end-at:0;
     if(n)memcpy(out,s->data+at,n);
+    if(s->flip && s->flip_at>=at && s->flip_at<at+n)((uint8_t *)out)[s->flip_at-at]^=0x40;
+    if(count>io.largest_read)io.largest_read=count;
     file->fptr+=n;*got=(UINT)n;io.bytes+=n;return FR_OK;
 }
+FRESULT f_write(FIL *file,const void *data,UINT count,UINT *put) {
+    require((file->obj.sclust==1u || file->obj.sclust==2u) && file->flag==FA_WRITE);
+    struct slot_file *s=&slots[file->obj.sclust-1u];
+    uint8_t *grown=realloc(s->data,s->size+count+1u);require(grown);
+    memcpy(grown+s->size,data,count);s->data=grown;s->size+=count;
+    ++io.writes;file->fptr+=count;*put=count;return FR_OK;
+}
+FRESULT f_sync(FIL *file) {require(file->flag==FA_WRITE);return FR_OK;}
+/* A scan's breadcrumbs stay off here, so its card calls are never made. */
+unsigned kui_storage_active(void) {abort();}
+enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {(void)log;abort();}
+bool kui_games_scan_log_write(const char *text,size_t bytes,kui_log_fn log) {(void)text;(void)bytes;(void)log;abort();}
 FRESULT f_close(FIL *file) {
     require((file->obj.sclust==1u || file->obj.sclust==2u) && io.open_files);
     FRESULT result=slots[file->obj.sclust-1u].close_result;file->obj.sclust=0;--io.open_files;return result;
@@ -1184,12 +1205,70 @@ static void damage_checks(void) {
     }
     printf("PASS %u damaged catalogues refused by the check, by the loader and on a second check of an admitted catalogue\n",cases);
 }
+/* The publish step writes a file and reads all of it back. The reads now
+ * come in large pieces, and every fault is still seen wherever it falls. */
+static bool readback(const uint8_t *data,size_t bytes) {
+    char path[96];library_path(path,ROOT,1);memset(&io,0,sizeof(io));
+    bool ok=write_checked(path,data,bytes,cancel);
+    require(!io.open_files);
+    return ok;
+}
+#ifndef CHECK_READ_CHUNK
+#define CHECK_READ_CHUNK 512u
+#endif
+static void readback_checks(void) {
+    static const size_t sizes[]={0,1,64,511,512,513,4096,16384,32767,32768,32769,65536,100000,305000,LIBRARY_MAX_BYTES};
+    uint8_t *data=malloc(LIBRARY_MAX_BYTES);require(data);
+    seed_state=77;for(size_t i=0;i<LIBRARY_MAX_BYTES;i++)data[i]=(uint8_t)roll(256);
+    unsigned cases=0,reads=0,sector_reads=0;
+    for(unsigned i=0;i<sizeof(sizes)/sizeof(sizes[0]);i++) {
+        size_t bytes=sizes[i];
+        /* Intact: accepted, in pieces of at least 16 KiB once the file is larger than a sector. */
+        slot_clear(1);refuse(0,0,0,0);
+        require(readback(data,bytes) && slots[1].size==bytes && (!bytes || !memcmp(slots[1].data,data,bytes)) && io.bytes==bytes);
+        if(bytes>512u)require(io.reads<=(bytes+16383u)/16384u && io.largest_read<=65536u);
+        else require(io.reads==(bytes?1u:0u));
+        reads+=io.reads;sector_reads+=(unsigned)((bytes+511u)/512u);
+        if(!bytes)continue;
+        /* One changed byte anywhere is seen: first, last, and around the piece boundaries. */
+        const size_t marks[]={0,bytes-1u,bytes/2u,511,512,16383,16384,32767,32768,65535,65536,bytes>600u?bytes-513u:0};
+        for(unsigned m=0;m<sizeof(marks)/sizeof(marks[0]);m++)if(marks[m]<bytes) {
+            slot_clear(1);slots[1].flip=true;slots[1].flip_at=marks[m];
+            require(!readback(data,bytes));++cases;
+        }
+        /* A short read, a read error, a wrong size and a stop all fail it. */
+        if(bytes>1u) {
+            slot_clear(1);slots[1].short_from=bytes-1u;require(!readback(data,bytes) && io.reads);
+            slot_clear(1);slots[1].bad_from=bytes-1u;require(!readback(data,bytes) && io.reads);
+            cases+=2;
+        }
+        slot_clear(1);slots[1].reported=bytes+1u;require(!readback(data,bytes) && !io.reads);
+        slot_clear(1);slots[1].close_result=FR_DISK_ERR;require(!readback(data,bytes));
+        slot_clear(1);io.cancelled=false;
+        {char path[96];library_path(path,ROOT,1);memset(&io,0,sizeof(io));io.cancel_after=1;
+         require(!write_checked(path,data,bytes,cancel) && !io.open_files && (bytes<=CHECK_READ_CHUNK || io.bytes<bytes));}
+        cases+=3;
+        /* With no heap for the large piece it falls back to one sector at a time, with the same verdicts. */
+        if(bytes>512u) {
+            size_t piece=bytes<CHECK_READ_CHUNK?bytes:CHECK_READ_CHUNK;
+            slot_clear(1);refuse('m',1,piece,1);
+            require(readback(data,bytes) && fault.hit && io.reads==(bytes+511u)/512u && io.largest_read==512u);
+            slot_clear(1);slots[1].flip=true;slots[1].flip_at=bytes-1u;refuse('m',1,piece,1);
+            require(!readback(data,bytes) && fault.hit);
+            refuse(0,0,0,0);cases+=2;
+        }
+    }
+    slot_clear(1);free(data);
+    printf("PASS publish readback: %u files read back in %u reads where one sector at a time takes %u; %u faulted readbacks refused\n",
+        (unsigned)(sizeof(sizes)/sizeof(sizes[0])),reads,sector_reads,cases);
+}
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     edits=calloc(1,sizeof(*edits));require(edits);
     test_region_rows();
     test_recent_order();
     test_media_family();
+    readback_checks();
     activity=calloc(1,sizeof(*activity));require(activity);
     damage_checks();
     legacy_check(3,300,51);legacy_check(2,300,52);legacy_check(2,LIBRARY_ROWS,53);

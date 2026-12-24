@@ -202,6 +202,7 @@ static bool epoch_load(const uint8_t identity[32],uint64_t *sequence,unsigned *s
     if(corrupt)*corrupt=damaged && !*sequence;
     return !damaged || *sequence!=0;
 }
+#define CHECK_READ_CHUNK (32u*1024u)
 static bool write_checked(const char *path,const uint8_t *wire,size_t bytes,kui_cancel_fn cancel) {
     if(stopped(cancel) || bytes>UINT_MAX)return false;
     FIL file;if(f_open(&file,path,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK)return false;
@@ -216,12 +217,20 @@ static bool write_checked(const char *path,const uint8_t *wire,size_t bytes,kui_
     if(!ok || stopped(cancel))return false;
     scan_phase("publish-readback");
     if(f_open(&file,path,FA_READ)!=FR_OK)return false;
-    ok=f_size(&file)==bytes;at=0;uint8_t buffer[512];
+    /* One read command per piece. Without the memory for a piece the same
+     * comparison runs one sector at a time. */
+    uint8_t sector[512],*buffer=sector,*piece=NULL;size_t cap=sizeof(sector);
+    ok=f_size(&file)==bytes;at=0;
+    if(ok && bytes>sizeof(sector)) {
+        size_t wanted=bytes<CHECK_READ_CHUNK?bytes:CHECK_READ_CHUNK;
+        piece=malloc(wanted);if(piece) {buffer=piece;cap=wanted;}
+    }
     while(ok && at<bytes) {
         if(stopped(cancel)) {ok=false;break;}
-        UINT count=(UINT)(bytes-at>sizeof(buffer)?sizeof(buffer):bytes-at),done=0;
+        UINT count=(UINT)(bytes-at>cap?cap:bytes-at),done=0;
         ok=f_read(&file,buffer,count,&done)==FR_OK && done==count && !memcmp(buffer,wire+at,count);at+=done;
     }
+    free(piece);
     if(f_close(&file)!=FR_OK)ok=false;
     return ok && !stopped(cancel);
 }
