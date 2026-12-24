@@ -2,7 +2,8 @@
 # Windows CE CD music by runs (step 2 of the new reader)
 
 24 December 2026 (CST). Step 2 of [the review's order](wince-reader-review.md#6-recommended-design-design), approved by
-the owner the same day. It builds on [step 1, SCI3](wince-sci3.md). **Host checked. Not run on a console.**
+the owner the same day. It builds on [step 1, SCI3](wince-sci3.md). **The first build
+failed on the console (music gaps); its fix, `42158ee6183e`, is host checked only.**
 
 `KUI_CE_CDDA_RUNS=1` ([Makefile.armada-stream](../Makefile.armada-stream), 0 by default) needs `KUI_CE_SCI3=1`. The build
 directory gets the suffix `-sci3-runs`.
@@ -13,15 +14,17 @@ One SCI3 reception of a whole music job's blocks, up to 60 KiB, into the pool's 
 gaps, tokens and CRCs come in as they are on the wire. The bank had no other user, so no RAM is added. The combined
 Armada VMU module keeps its spill there, and its build stops if runs are asked for.
 
-- **Start.** Only the source worker starts a run, and only while the game is not reading and four blocks or more are left.
-- **Interrupt.** It only ends the run. One interrupt replaces one per block.
-- **Sorting.** The worker finds each token, checks each block's CRC and copies up to 32 blocks a visit, with interrupts
-  enabled. It may sort whole cache lines behind the channel while the run goes on.
-- **Game reads.** A game read ends the run at once. What it brought is kept and sorted later. Against a game read the music
-  keeps its single-block receptions and quotas from step 1.
-- **Errors.** A run without a block, or a block with a bad CRC, sends that block to its own reception, whose retries are
-  counted and bounded as before. After two short runs in a row the next run is at 6.25 MHz. A run that stops moving is ended
-  after 64 identical looks.
+- **Start.** Whoever pumps the music next starts a run, the interrupt first, but only while the game is not reading and four
+  blocks or more are left.
+- **Parts.** A lost byte or a game read ends a part of the run. The interrupt (or the next pump) counts the whole blocks it
+  brought by their tokens and starts the next part behind them in the bank, at the first block missing. No part waits for
+  the music worker. After a lost byte the rest of the run goes at 6.25 MHz, since lost bytes come in clusters.
+- **Sorting.** The worker checks each block's CRC and copies every whole block the bank holds, with interrupts enabled,
+  also from a part still coming in (whole cache lines only).
+- **Game reads.** A game read ends the part at once. Against a game read, once the worker has sorted the bank, and in an
+  emergency (under half a second of music), the music keeps its single-block receptions and quotas from step 1.
+- **Errors.** A block with a bad CRC, or one no part brings, comes by its own reception, whose retries are counted and
+  bounded as before.
 
 ## Counts
 
@@ -29,11 +32,11 @@ Armada VMU module keeps its spill there, and its build stops if runs are asked f
 |---|---|---|
 | Resident reader, bytes | 15,578 | 16,090 |
 | Room below the hook stack, bytes | 1,120 | 608 |
-| Resident worst stack, of 2,000 | 488 | 516 |
+| Resident worst stack, of 2,000 | 488 | 544 |
 
-World Party: 16,122 bytes, worst stack 520.
+World Party: 16,122 bytes, worst stack 548.
 
-## Host checks
+## Host checks (first build)
 
 - `tests/run_sci3_ce.sh` runs `tests/test_wince_music_runs.c`, the music transport and SCI3 as built on the SCI, DMA and
   card model:
@@ -48,7 +51,7 @@ World Party: 16,122 bytes, worst stack 520.
 - With `KUI_CE_SCI3=1` alone, step 1's two delivered modules rebuild byte for byte.
 - K-UI's launch preparation takes both test modules: World Party with its real kernel, Armada with an authored one.
 
-## Test build `f7383679069f`
+## Test build `f7383679069f` (withdrawn)
 
 `KUI-WinCE-Music-Runs-24DEC2026-1604-CST-f7383679069f.zip`
 (SHA-256 `b8b3f6e3bac76769316da8d3da32c4c9cebc40f9db542e289904ae9f5e0e2f17`), with the shipped `1ba2fa7e7040` files in
@@ -62,7 +65,46 @@ World Party: 16,122 bytes, worst stack 520.
 One launch of each, after step 1's. **Pass:** boots, music without a gap, click or repeat, no new lag, and on the report no
 reserve below the 566 ms of 21 November and less interrupt time than that run's 6.7% of play.
 
-## Seven more US games, the same build
+## Console: `f7383679069f` failed (24 December 2026)
+
+The owner, on Armada (US) and World Party: "the music just completely cutting out and then popping in ~1-2 seconds later".
+Report pages: music ran dry 4 times (Armada) and 8 times (World Party); no fault, no refused call.
+
+**Cause.** In that build only the worker started a run and only the worker continued one, at most 32 blocks a visit. An
+overrun or a game read therefore cost a worker step each. Armada's measured play of 21 November had 4,353 steps in 244.5 s,
+one per 56 ms, so about 4 in the 213 ms a job plays, and 7% of the music's receptions overran. Once dry, the player fills
+seven jobs (1.5 s of music) before it plays again; at that rate this takes the seconds that were heard.
+
+**Reproduced** in `tests/test_wince_music_runs.c` (`pace`): worker steps a job needs when all receptions and interrupts
+have had their time between two steps.
+
+| Blocks that lose a byte | Game reads a step | `f7383679` | `42158ee6` |
+|---|---|---|---|
+| none | 0 | 2.2 | 1.3 |
+| 1 in 14 | 0 | 9.0 | 1.3 |
+| 1 in 14 | 1 | 11.6 | 1.2 |
+| 1 in 5 | 0 | 9.7 | 1.4 |
+| 1 in 5 | 1 | 19.7 | 1.2 |
+
+Interrupts a job: 1.2 on a clean card, 2.1 to 2.2 with losses; the single-block reader takes one a block, 74.
+The suite now fails above 1.5 steps a job. The earlier host tests checked every byte but let the worker run as often as it
+liked, so they could not show this.
+
+**That the wait is the console's cause is an inference** from these numbers and the report pages; the fixed build's launch
+is the proof.
+
+## Test build `42158ee6183e`
+
+`KUI-WinCE-Music-Runs-Gap-Fix-24DEC2026-1736-CST-42158ee6183e.zip`
+(SHA-256 `84e3d47a1b90d31bc8cfe09ec8c1d0f3610715fc826862fea83186d2aa864e4a`), with the shipped files in `IF-NEEDED/`.
+`ce-cdda-armada.kui` 136,996 bytes, payload CRC `474D0ACB`; `ce-cdda-wwp.kui` 137,620 bytes, `7CFF0AE5`. The low reader
+is unchanged; worst stacks 544 and 548 of 2,000. 600 seeded lives (373,615,054 checks), all nine modules' linked checks and
+launch preparation pass, and 24 of 24 shipped modules rebuild to their payloads. One launch of each game.
+
+The seven games below are built at `42158ee6183e` too and are packaged once these two pass. The ZIP named there has the fault
+and is withdrawn.
+
+## Seven more US games, build `f7383679069f` (withdrawn)
 
 `KUI-WinCE-Seven-US-Games-New-Reader-24DEC2026-1711-CST-f7383679069f.zip`
 (SHA-256 `d12198bfbbbcba7678ce1dd58fcf80a8240fd33c6662769983818e9d88d6b0d0`). It replaces the three ZIPs of
@@ -84,7 +126,7 @@ can be the game's kernel or the new reader; Armada and World Party run first bec
 
 ## Not known
 
-- Anything on a console. The model's timing is seeded, not measured.
+- The fixed build on a console. The model's timing is seeded, not measured.
 - How often a real game leaves the card free long enough for a run. The run counters stay in memory and no page shows them;
   the report's interrupt time is the measure for now.
 - How often a 60 KiB reception overruns on the console while the game is drawing.
