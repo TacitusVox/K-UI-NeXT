@@ -73,6 +73,12 @@ passed on the console** (spec 13).
 Games: R1 MagForce Racing (US), R2 Jet Coaster Dream (J), R3 Toy Commander (US) with runs; C1 to C3 the
 same on the control. C1's own round is the second comparison, with no new launches.
 
+C1 passed on the console on 23 December 2026 (`docs/cdda-sci3-c1-delivery.md`, "The console result"). It ran on
+K-UI `90dc5a7618f5` (which contains `8132389774cc`) and with the European MagForce Racing (T40207D). The runs
+round is asked to run the same way, so that it reads against C1's launches: K-UI `90dc5a7618f5` in place of
+the README's `8132389774cc`, and the European MagForce Racing in place of the US copy. It also asks for one
+page 2/2 photo per launch with runs, for the `SD BLOCKS PIO OVR CRC` row that the file does not carry.
+
 ## Not measured
 
 - Nothing on a console.

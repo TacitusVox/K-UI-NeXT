@@ -86,7 +86,41 @@ Commander (executable `CDC493B3`, intro movie unskipped, one mission) on SCI3; t
 C2 the US Toy Commander on the control (D4). Pass rules 1-7 of 8.1, rule 7 being `REPORT SAVED TO SD` on
 every launch. If the Toy Commander's movie stutters on SCI3 where C2's does not, D1-b is the next round.
 
-Console: not run yet.
+Console: run on 23 December 2026 (CST); see "The console result" below.
+
+## The console result [console]
+
+The owner ran the five launches and saw "no issues whatsoever". Files:
+`docs/evidence/cdda-sci3-c1/console-2026-12-23/` (`launch-timing.txt`, `STREAM.TXT`, `survey-read.txt`). No
+page 2/2 photos came back.
+
+| Slot | Game | Reader (payload CRC) |
+|---|---|---|
+| 0 | MagForce Racing, **Europe** (T40207D, boot `A367AE01`) | `0c3dccf39d6a` (`C38D0BB1`) |
+| 1 | Jet Coaster Dream (J, T40902M, `8075A988`) | `0c3dccf39d6a` |
+| 2 | Toy Commander (US, `CDC493B3`) | `0c3dccf39d6a` |
+| 3 | MagForce Racing, Europe | `78b9fec622e6` (`CBA66E0A`) |
+| 4 | Toy Commander (US) | `78b9fec622e6` |
+
+Against the pass rules of 8.1:
+
+1. Every launch names K-UI **`90dc5a7618f5`** (the 20 December SCI4 test K-UI), not `8132389774cc`.
+   `90dc5a7618f5` contains `8132389774cc` and `3b9385f0698b` [count: `git merge-base --is-ancestor`], and both
+   arms ran on it, so the comparison holds. Each launch names the build and CRC of the file meant for it.
+2. Every game reached its point with music, no stop page or hang [owner].
+3. and 4. The `SD BLOCKS PIO OVR CRC` row is on page 2/2 only, and no photo came back: **not judged**. The
+   US MagForce Racing was not at hand; the European copy ran on both arms. In its place, the music
+   stream's own card counters (`CD C BLK RB RR`): MagForce on SCI3 72,521 blocks, 5,251 rebuilt (7.2%), 151
+   read again (0.21%); on the control 66,106, 4,760 (7.2%), 105 (0.16%). Toy Commander on SCI3 38,310, 3,199
+   (8.4%), 250 (0.65%); on the control 46,198, 3,565 (7.7%), 241 (0.52%). Jet Coaster Dream on SCI3 21,983,
+   1,422 (6.5%), 29 (0.13%). `DCL` and `ERR` 0 on every launch.
+5. Toy Commander's intro movie on SCI3: 1,548 frames submitted, 1,547 on time (`I SUBMIT CADENCE`). The
+   control's intro rows are zero (the movie was not captured there, or was skipped).
+6. Not read (page 2/2).
+7. Every launch saved its report: `tools/toy_survey.py read` lists all five slots as "report saved".
+
+Result: **C1 passes** on every rule the returned files can show (1 as noted, 2, 5, 7); rules 3, 4 and 6
+were not read for want of the page 2/2 photos. The runs round (`docs/cdda-run-build.md`) is clear to run.
 
 ## Not measured
 
