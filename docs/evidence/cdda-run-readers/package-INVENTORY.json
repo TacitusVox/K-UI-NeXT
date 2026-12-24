@@ -3,7 +3,7 @@
   "package": "KUI-CD-Music-Other-Readers-Runs-24DEC2026-1204-CST-55e8593d95a2.zip",
   "prepared": "2026-12-24 12:04 CST (America/Chicago)",
   "round": "CD music runs for ten more readers (docs/cdda-run-readers.md). Run only after the standard runs reader 5feb45896865 has passed its four games",
-  "packaged_at": "55e8593d95a2c2db63099120e79931018d153483",
+  "packaged_at": "753f7558f07ce6f18880771e27225c364bec2d51",
   "gui": {
     "build": "55e8593d95a2",
     "replaced": true,

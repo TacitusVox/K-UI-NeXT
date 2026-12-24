@@ -54,8 +54,8 @@ THE FOUR THAT MATTER, IN THIS ORDER
     29AC1786). Last, because this reader has the least memory left.
 
 OPTIONAL, BEFORE AIRFORCE DELTA, IF YOU HAVE TIME
-Their run code is byte for byte Vanishing Point's. Only the part
-that starts the game differs, so reaching play with music is enough.
+They carry the same run code as Vanishing Point's reader and differ
+in how they start their game, so reaching play with music is enough.
  a  Vigilante 8 Second Battle (Japan, T36501M, 6F076661)
  b  Disney's Magical Racing Tour (US, T36804N, F3C7105E)
  c  Cool Boarders Burrrn (Japan, T36901M, 9807B549)
