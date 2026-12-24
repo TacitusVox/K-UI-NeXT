@@ -175,6 +175,10 @@ bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void
     (void)cancel;CHECK(mounted && lookup);++visiting;bool ok=true;
     if(scan_mode==1) {
         for(unsigned i=0;i<2001 && ok;i++) ok=visit(context,"many.gdi",false);
+    } else if(scan_mode==2) {
+        for(unsigned i=0;i<300 && ok;i++) {
+            char name[32];snprintf(name,sizeof(name),"extra%u.gdi",i);ok=visit(context,name,false);
+        }
     } else if(!strcmp(root,"/Games")) {
         const char *names[]={"alpha-disc1.gdi","alpha-disc2.gdi","beta-ce.gdi","bad.gdi","nested"};
         for(unsigned i=0;i<5 && ok;i++) ok=visit(context,names[i],i==4);
@@ -559,6 +563,15 @@ int main(void) {
     CHECK(result.status.stopped && !result.total);cancel_after=0;manual_games();CHECK(result.total==13);
     init();run(KUI_VMU_WIZARD_CAPTURE);scan_mode=1;inspected=inspects;manual_games();
     CHECK(result.status.errors && !result.total && inspects==inspected);
+    CHECK(!strcmp(result.status.message,"Over 2000 folders and images in /Games, the scan limit. Move some out, then try again."));
+    scan_mode=2;manual_games();CHECK(result.status.errors && !result.total);
+    CHECK(!strcmp(result.status.message,"Over 256 games in /Games, the limit (300 images found). Move some out, then try again."));
+    /* A folder too long for the message is shortened between two characters. */
+    strcpy(request.root,"/A folder name with thirty six by\xc3\xa9\xc3\xa9\xc3\xa9 and then more");
+    manual_games();CHECK(result.status.errors &&
+        !strcmp(result.status.message,"Over 256 games in /A folder name with thirty six by\xc3\xa9\xc3\xa9..., the limit (300 images found). Move some out, then try again."));
+    scan_mode=1;manual_games();CHECK(result.status.errors && strstr(result.status.message,", the scan limit. Move some out, then try again."));
+    strcpy(request.root,"/Games");
     scan_mode=0;manual_games();CHECK(result.total==13);
     init();request.slot=3;run(KUI_VMU_WIZARD_CAPTURE);CHECK(result.summary[0].files==10);
     manual_games();request.index=0;run(KUI_VMU_WIZARD_OPEN_SAVES);
