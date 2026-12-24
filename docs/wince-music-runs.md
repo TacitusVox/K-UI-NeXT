@@ -3,7 +3,7 @@
 
 24 December 2026 (CST). Step 2 of [the review's order](wince-reader-review.md#6-recommended-design-design), approved by
 the owner the same day. It builds on [step 1, SCI3](wince-sci3.md). **The first build
-failed on the console (music gaps); its fix, `42158ee6183e`, is host checked only.**
+failed on the console (music gaps); its fix, `42158ee6183e`, played both games with no gap.**
 
 `KUI_CE_CDDA_RUNS=1` ([Makefile.armada-stream](../Makefile.armada-stream), 0 by default) needs `KUI_CE_SCI3=1`. The build
 directory gets the suffix `-sci3-runs`.
@@ -104,8 +104,35 @@ is the proof.
 is unchanged; worst stacks 544 and 548 of 2,000. 600 seeded lives (373,615,054 checks), all nine modules' linked checks and
 launch preparation pass, and 24 of 24 shipped modules rebuild to their payloads. One launch of each game.
 
-The seven games below are built at `42158ee6183e` too and are packaged once these two pass. The ZIP named there has the fault
-and is withdrawn.
+### Console result (24 December 2026)
+
+| Report page | Armada (US) | World Party |
+|---|---|---|
+| Music read (SOURCE) | `C60C00`, 74 s | `2CE7C00`, 267 s |
+| GAPS | 0 | 0 |
+| ATTEMPT / PLAY / REFUSED / HR | 1 / 1 / 0 / 0 | 8 / 4 / 0 / 0 |
+
+No fault in either. The failed build had 4 gaps in 57 s and 8 in 44 s. Armada's run was short; the owner has not yet said
+whether anything was heard. Interrupt time and the lowest reserve were not measured.
+
+The report has one page in these builds: the history pages gave their room in the low reader to the slow refetch
+(`KUI_ARMADA_CE_HISTORY_PAGES` 0). Its last line, `5S PER PAGE`, is left over.
+
+## Seven US games, build `42158ee6183e`
+
+`KUI-WinCE-Seven-US-Games-Gap-Fix-24DEC2026-1756-CST-42158ee6183e.zip`
+(SHA-256 `f919293aef86317be87dcb2e3fceb6a5975eacb9b0a3922f7876e9be0e7d271a`). It replaces the old-reader ZIPs of these
+games (their files are in `IF-NEEDED/`) and the withdrawn ZIP below. Host checked only.
+
+| Module | Game | Bytes | Payload CRC | SHA-256 |
+|---|---|---|---|---|
+| `ce-cdda-018e747e54e5.kui` | Sega Rally 2 (US, MK-51019) | 137,908 | `D2292017` | `ef50f838996480f4...` |
+| `ce-cdda-46d1ef5e8559.kui` | Q*bert (US, T40403N) | 137,636 | `8F09C54F` | `adb2cd12931a37b4...` |
+| `ce-cdda-e4a5f96869ad.kui` | Tomb Raider Chronicles (US, T36812N) | 137,668 | `098EE7D6` | `7ac3dfcf55e23820...` |
+| `ce-cdda-1e092410c41e.kui` | Midway's Greatest Arcade Hits 2 (US, T-9714N) | 137,620 | `04AEC764` | `d4efde5f59a29f95...` |
+| `ce-cdda-70202952058f.kui` | NFL Quarterback Club 2001 (US, T-8115N) | 137,620 | `002F2FF8` | `12988d63f115e070...` |
+| `ce-cdda-10a7d074a115.kui` | Urban Chaos (US, T36810N) | 137,620 | `5D9E11DE` | `13f628f080a284dc...` |
+| `ce-cdda-c625a8811ab2.kui` | Spirit of Speed 1937 (US, T-8118N) | 137,620 | `3779B3B6` | `32a1e3b2f5ad6bb0...` |
 
 ## Seven more US games, build `f7383679069f` (withdrawn)
 
@@ -129,7 +156,7 @@ can be the game's kernel or the new reader; Armada and World Party run first bec
 
 ## Not known
 
-- The fixed build on a console. The model's timing is seeded, not measured.
+- A long Armada run on the fixed build. The model's timing is seeded, not measured.
 - How often a real game leaves the card free long enough for a run. The run counters stay in memory and no page shows them;
   the report's interrupt time is the measure for now.
 - How often a 60 KiB reception overruns on the console while the game is drawing.
