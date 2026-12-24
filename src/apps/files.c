@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/files.h"
+#include "kui/media.h"
 #include "platform.h"
 #include "storage_session.h"
 #include "diskio.h"
@@ -16,6 +17,8 @@
 #define WALK_CAP 1600u
 #define CHUNK (32u * 1024u)
 #define SCAN_LIMIT 32768u
+/* Sectors a counting walk keeps: the most diskio.c takes, 258 KiB. */
+#define MEMO_SECTORS 512u
 static const char STOPPED[] = "Stopped";
 static const char CHANGED[] = "The item or card changed. Review it again.";
 
@@ -322,7 +325,7 @@ struct tally { uint64_t bytes, allocated; unsigned files, folders, read_only; si
 static uint64_t rounded(uint64_t bytes, uint64_t cluster) {
     return cluster ? (bytes + cluster - 1u) / cluster * cluster : bytes;
 }
-static const char *count_tree(struct walker *w, const char *root, uint64_t cluster, struct tally *t,
+static const char *count_walk(struct walker *w, const char *root, uint64_t cluster, struct tally *t,
                               struct kui_app_status *status, kui_app_progress_fn progress, kui_cancel_fn cancel) {
     if(!walk_start(w, root, 0, 0)) return "Cannot open this folder";
     size_t base = strlen(root);
@@ -352,6 +355,21 @@ static const char *count_tree(struct walker *w, const char *root, uint64_t clust
             report(progress, status);
         }
     }
+}
+/* The walk opens every child folder by its full path, which reads the folders
+ * above it again each time. Counting writes nothing, so those sectors are
+ * kept for this one walk: empty at its start and gone at its end, before
+ * anything is written. Without memory for them it reads as it always did. */
+static const char *count_tree(struct walker *w, const char *root, uint64_t cluster, struct tally *t,
+                              struct kui_app_status *status, kui_app_progress_fn progress, kui_cancel_fn cancel) {
+    size_t bytes = MEMO_SECTORS * (512u + sizeof(uint32_t));
+    void *memo = malloc(bytes);
+    if(!memo) memo = malloc(bytes /= 2u);
+    bool kept = memo && kui_media_read_cache_begin(memo, bytes);
+    const char *problem = count_walk(w, root, cluster, t, status, progress, cancel);
+    if(kept) kui_media_read_cache_end();
+    free(memo);
+    return problem;
 }
 
 /* ---- Names in a destination ---- */

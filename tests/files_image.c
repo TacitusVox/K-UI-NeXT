@@ -19,6 +19,8 @@ static struct {
     uint64_t blocks;
     const char *fault, *fail_unlink;
     unsigned files, dirs, progress, cancel_after, writes, fail_after;
+    unsigned long reads;
+    size_t refuse; /* malloc fails from this size up; 0: never. */
     bool active, connected, cancelled, other_volume;
     FIL *corrupt;
 } test;
@@ -30,6 +32,7 @@ static void log_line(const char *format, ...) {
 static uint64_t blocks(void *ctx) { (void)ctx; return test.blocks; }
 static int read_image(void *ctx, uint32_t block, size_t count, uint8_t *data) {
     (void)ctx;
+    ++test.reads;
     if(fseeko(test.image, (off_t)block * 512, SEEK_SET) || fread(data, 512, count, test.image) != count) return -1;
     if(test.other_volume && !block && count) data[!memcmp(data + 3, "EXFAT   ", 8) ? 100 : 67] ^= 1;
     return 0;
@@ -60,8 +63,17 @@ static void progress(const struct kui_app_status *status) {
     if(++test.progress == test.cancel_after) test.cancelled = true;
 }
 
+void *__real_malloc(size_t bytes);
+void *__wrap_malloc(size_t bytes) { return test.refuse && bytes >= test.refuse ? NULL : __real_malloc(bytes); }
+/* Sectors kept for a counting walk are gone before anything is written. */
+static void writing(void) { assert(!test.active || !kui_media_read_cache_active()); }
+FRESULT __real_f_mkdir(const TCHAR *path);
+FRESULT __wrap_f_mkdir(const TCHAR *path) { writing(); return __real_f_mkdir(path); }
+FRESULT __real_f_rename(const TCHAR *from, const TCHAR *to);
+FRESULT __wrap_f_rename(const TCHAR *from, const TCHAR *to) { writing(); return __real_f_rename(from, to); }
 FRESULT __real_f_unlink(const TCHAR *path);
 FRESULT __wrap_f_unlink(const TCHAR *path) {
+    writing();
     if(test.active && test.fail_unlink && !strcmp(path, test.fail_unlink)) {
         test.fail_unlink = NULL; /* A silent retry would succeed. */
         return FR_DISK_ERR;
@@ -70,6 +82,7 @@ FRESULT __wrap_f_unlink(const TCHAR *path) {
 }
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
+    if(flags & FA_WRITE) writing();
     FRESULT result = __real_f_open(file, path, flags);
     if(test.active && result == FR_OK) {
         ++test.files;
@@ -99,6 +112,7 @@ FRESULT __wrap_f_closedir(DIR *dir) {
 }
 FRESULT __real_f_write(FIL *file, const void *data, UINT bytes, UINT *written);
 FRESULT __wrap_f_write(FIL *file, const void *data, UINT bytes, UINT *written) {
+    writing();
     if(test.active && test.fail_after && ++test.writes > test.fail_after) { *written = 0; return FR_DISK_ERR; }
     return __real_f_write(file, data, bytes, written);
 }
@@ -950,6 +964,55 @@ static void case_saves(void) {
     assert(run(j, &pv, &st));
 }
 
+/* A counting walk gives the same answer from kept sectors as from the card,
+ * with a fraction of the reads, and still works without memory for them. */
+static bool counted(const struct kui_files_preview *a, const struct kui_files_preview *b) {
+    return a->bytes == b->bytes && a->files == b->files && a->folders == b->folders && a->read_only == b->read_only &&
+        a->tree_crc == b->tree_crc && a->source_crc == b->source_crc && a->volume_crc == b->volume_crc &&
+        a->free_bytes == b->free_bytes && a->ready == b->ready && !strcmp(a->status.message, b->status.message) &&
+        !strcmp(a->job.name, b->job.name);
+}
+static void case_count(void) {
+    static const enum kui_files_op ops[] = {KUI_FILES_OP_DETAILS, KUI_FILES_OP_DELETE, KUI_FILES_OP_COPY};
+    static const size_t refuse[] = {200000, 60000};
+    struct kui_files_preview direct, kept; struct kui_app_status st;
+    mounted(true);
+    folder("/Tree"); folder("/Out");
+    char p[96];
+    for(unsigned i = 0; i < 40; ++i) {
+        snprintf(p, sizeof(p), "/Tree/A folder with a long name %02u", i); folder(p);
+        for(unsigned k = 0; k < 3; ++k) {
+            snprintf(p, sizeof(p), "/Tree/A folder with a long name %02u/track%02u.bin", i, k); put(p, 10u + i * k, i + k);
+        }
+    }
+    mounted(false);
+    for(unsigned o = 0; o < 3; ++o) {
+        struct kui_files_job j = job(ops[o], "/Tree", ops[o] == KUI_FILES_OP_COPY ? "/Out" : NULL, NULL);
+        test.refuse = refuse[1]; test.reads = 0;
+        assert(check(j, &direct) && direct.files == 120 && direct.folders == 40);
+        unsigned long before = test.reads;
+        test.refuse = refuse[0]; test.reads = 0;
+        assert(check(j, &kept) && counted(&direct, &kept));
+        unsigned long half = test.reads;
+        test.refuse = 0; test.reads = 0;
+        assert(check(j, &kept) && counted(&direct, &kept));
+        printf("count op %u: %lu card reads without kept sectors, %lu with half, %lu with all\n", (unsigned)ops[o], before, half, test.reads);
+        assert(test.reads * 2 < before && half * 2 < before);
+        assert(!kui_media_read_cache_active());
+    }
+    /* Stopping the walk, and a folder that changed since, end it as before. */
+    test.cancel_after = 2;
+    assert(!check(job(KUI_FILES_OP_DELETE, "/Tree", NULL, NULL), &kept) && kept.status.stopped);
+    test.cancel_after = 0; test.cancelled = false;
+    assert(!kui_media_read_cache_active());
+    assert(check(job(KUI_FILES_OP_DELETE, "/Tree", NULL, NULL), &kept));
+    mounted(true); put("/Tree/A folder with a long name 39/late.bin", 3, 3); mounted(false);
+    assert(!run(job(KUI_FILES_OP_DELETE, "/Tree", NULL, NULL), &kept, &st) && strstr(st.message, "changed"));
+    mounted(true); assert(entries("/Tree") == 40 && present("/Tree/A folder with a long name 00/track00.bin")); mounted(false);
+    assert(checked_run(KUI_FILES_OP_DELETE, "/Tree", NULL, &kept, &st) && st.done == st.total && st.total == 162);
+    mounted(true); assert(!present("/Tree")); mounted(false);
+}
+
 int main(int argc, char **argv) {
     if(argc != 3) { fprintf(stderr, "usage: files-image IMAGE CASE\n"); return 2; }
     test.image = fopen(argv[1], "r+b");
@@ -973,6 +1036,7 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "mkdir")) case_mkdir();
     else if(!strcmp(name, "picture")) case_picture();
     else if(!strcmp(name, "saves")) case_saves();
+    else if(!strcmp(name, "count")) case_count();
     else { fprintf(stderr, "unknown case %s\n", name); return 2; }
     assert(!test.connected && !fclose(test.image));
     printf("PASS File Manager image %s\n", name);

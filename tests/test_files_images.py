@@ -12,7 +12,7 @@ from test_games_library_images import private_formatter
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = str(ROOT / "build/files-image")
 CASES = ("list", "scroll", "copy", "cancel", "write-fail", "verify-fail", "full", "move", "stale", "delete", "rename",
-         "mkdir", "picture", "saves")
+         "mkdir", "picture", "saves", "count")
 
 
 def main():
