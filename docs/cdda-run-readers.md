@@ -173,7 +173,7 @@ manual-copy only (`AGENTS.md`), so no distribution file, updater catalog entry o
 **Not in the way, but open:**
 - D (Yamazaki, Rogue Spear) and M (Star Gladiator 2, Plasma Sword) have no runs build: their current readers are not
   accepted. S (Looney Tunes, EU) has one, not packaged: no result is recorded for its current reader.
-- The run code has had no independent read. The console rounds passed without one; a read is advised before the
-  line goes to Main.
+- The run code was read independently after acceptance ([cdda-run-review.md](cdda-run-review.md)). Three rare faults; the readers with
+  the fixes are in [cdda-run-fix.md](cdda-run-fix.md).
 - Main does not have this line. `claude/project-thread-wnfca3` contains all of Main (`d4db8232`) and is about 280
   commits ahead, the whole regular-games and CD music line with it. Taking it to Main is a decision of its own.

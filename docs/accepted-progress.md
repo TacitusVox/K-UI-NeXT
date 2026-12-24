@@ -3137,4 +3137,6 @@ Re-Volt "playable now, input lag is mostly gone" and Expendable "a LOT more play
   underruns, there before runs and not heard by the owner; Lake Masters Pro asked for no CD music in the time played, on either
   reader, so CD music in it is not shown.
 - Not accepted, not run: the runs build of S (`3064c5959abc`, Looney Tunes Space Race EU). D and M have none.
-- Not checked: long sessions, saves, the other regions of these games, an independent read of the run code.
+- Not checked: long sessions, saves, the other regions of these games. The run code was read independently after acceptance,
+  the same day ([cdda-run-review.md](cdda-run-review.md)): three rare faults, none seen in the 17 games, fixed in readers
+  that wait for their console round ([cdda-run-fix.md](cdda-run-fix.md)).

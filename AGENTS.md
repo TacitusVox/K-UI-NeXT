@@ -392,7 +392,7 @@ the CD music readers move too: "Include CD music readers".
   settled titles on SCI3. Prove every accepted reader rebuilds to its
   delivered bytes whenever the reader-inputs hash moves.
 - The CD music readers need their own port spec first
-  (`docs/cdda-sci3-port-spec.md`, once written). Specs for this move are
+  (`docs/cdda-sci3-port-spec.md`). Specs for this move are
   written at max or extra-high effort, at the owner's request.
 - A run already delivered on the old driver (Deep Fighter diag A) keeps
   it, so its result answers its own question.
