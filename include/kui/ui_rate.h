@@ -109,6 +109,12 @@ static inline unsigned kui_ui_navigation_repeat(unsigned held,unsigned pressed,
 static inline unsigned kui_ui_back_priority(unsigned pressed,unsigned edges,unsigned buttons,unsigned back) {
     return edges?pressed|(buttons&back):pressed;
 }
+/* The menus move the row first and then act on it. An action that is a real
+ * new press in the poll of a repeat step drops that step, so it acts on the
+ * row on the screen. Directions really pressed in the same poll stay. */
+static inline unsigned kui_ui_action_over_repeat(unsigned pressed,unsigned edges,unsigned navigation) {
+    return edges&~navigation?pressed&(edges|~navigation):pressed;
+}
 /* Games polls controls faster while idle without repainting the whole screen
  * on every poll. Input and completed listings/details appear immediately;
  * operation caps and their start/end edges keep the shared rule above. */

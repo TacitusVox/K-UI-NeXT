@@ -180,6 +180,18 @@ static void menu_navigation_edges(void) {
     assert(!kui_ui_navigation_repeat(0,0,&held,&repeat_at,9999));
 }
 
+/* A repeat step in the same poll as a new action is dropped. */
+static void action_over_repeat(void) {
+    enum { UP=1u, DOWN=2u, NAV=UP|DOWN, ACTION=4u, LATE=16u };
+    assert(kui_ui_action_over_repeat(DOWN|ACTION,ACTION,NAV)==ACTION);
+    assert(kui_ui_action_over_repeat(DOWN|ACTION,DOWN|ACTION,NAV)==(DOWN|ACTION));
+    assert(kui_ui_action_over_repeat(DOWN|UP|ACTION,UP|ACTION,NAV)==(UP|ACTION));
+    assert(kui_ui_action_over_repeat(DOWN,0,NAV)==DOWN);
+    assert(kui_ui_action_over_repeat(DOWN|UP,UP,NAV)==(DOWN|UP));
+    assert(kui_ui_action_over_repeat(ACTION|LATE,ACTION,NAV)==(ACTION|LATE));
+    assert(!kui_ui_action_over_repeat(0,0,NAV));
+}
+
 /* B goes with a real new press, never with a repeat step alone. */
 static void back_priority(void) {
     enum { DOWN=2u, ACTION=4u, B=8u };
@@ -357,6 +369,7 @@ int main(void) {
     all_menu_input_latency();
     flow_animation_cadence();
     menu_navigation_edges();
+    action_over_repeat();
     back_priority();
     /* Idle always redraws, whatever the cap says. */
     assert(kui_ui_redraw_due(false, false, 0, 5000, 5000));

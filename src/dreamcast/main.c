@@ -7101,6 +7101,7 @@ int main(void) {
         unsigned edges=pressed; /* real new presses, without repeat steps */
         pressed=kui_ui_navigation_repeat_configured(held,pressed,&held_navigation,&repeat_at,input_at,
             kui_system_repeat_delay_ms(&shell.system_saved),kui_system_repeat_interval_ms(&shell.system_saved));
+        pressed=kui_ui_action_over_repeat(pressed,edges,navigation);
         /* Preserve Stop/cancel priority even if B was held before an A edge. */
         pressed=kui_ui_back_priority(pressed,edges,buttons,CONT_B);
         if(splash_active) {if(pressed&CONT_B) {startup_skip=true;splash_active=false;last_draw=0;}}

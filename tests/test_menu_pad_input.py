@@ -91,9 +91,40 @@ static void one_back(void) {
     assert(!poll(CONT_B|CONT_DPAD_DOWN,1280));
     assert(poll(CONT_B|CONT_DPAD_DOWN,1290)==CONT_DPAD_DOWN);
 }
+static void action_on_shown_row(void) {
+    /* The reducer moves the row before it tests an action. An action pressed
+     * in the poll of a repeat step must act on the row on the screen. */
+    static const unsigned actions[]={CONT_A,CONT_X,CONT_Y,CONT_START,CONT_B};
+    unsigned moved=0,cases=0;
+    for(unsigned i=0;i<sizeof(actions)/sizeof(actions[0]);i++)
+        for(unsigned at=300;at<620;at+=10,++cases) {
+            unsigned steps=0;
+            restart();
+            for(unsigned t=0;t<1000;t+=10) {
+                unsigned pressed=poll(CONT_DPAD_DOWN|(t>=at && t<at+100?actions[i]:0u),1000u+t);
+                if(t==at) {
+                    assert(pressed&actions[i]);
+                    if(pressed&CONT_DPAD_DOWN) ++moved;
+                } else assert(!(pressed&actions[i]));
+                if(pressed&CONT_DPAD_DOWN) ++steps;
+            }
+            /* The dropped step is one step late, never a stopped or a faster
+             * list: 250 ms, then one each 80 ms, is 11 steps in a second. */
+            assert(steps==10u || steps==11u);
+        }
+    printf("actions that also moved the row: %u of %u\n",moved,cases);fflush(stdout);
+    assert(!moved);
+    /* A direction really pressed together with the action stays. */
+    restart();
+    assert(poll(CONT_DPAD_DOWN|CONT_A,1000)==(CONT_DPAD_DOWN|CONT_A));
+    restart();
+    assert(poll(CONT_DPAD_DOWN,1000)==CONT_DPAD_DOWN);
+    assert(poll(CONT_DPAD_RIGHT|CONT_A,1250)==(CONT_DPAD_RIGHT|CONT_A));
+}
 int main(void) {
     one_back();
-    puts("PASS menu pad input: main.c's own lines, one Back per B press");
+    action_on_shown_row();
+    puts("PASS menu pad input: main.c's own lines, one Back per B press, an action never moves the row by a repeat step");
     return 0;
 }
 '''
