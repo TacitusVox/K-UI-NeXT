@@ -853,8 +853,14 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
             "DMA failure latch: %s\n",dma_degraded?
             "SET; PIO remains usable; reboot to restore DMA":"not observed this boot");
 #endif
-        for(unsigned i=0;i<line_count;i++)
-            used+=(size_t)snprintf(report+used,sizeof(report)-used,"%s\n",log_row(i));
+        /* Whole rows only. A log full of full-width rows and the longest
+         * header do not fit together; the length must stay in the buffer. */
+        for(unsigned i=0;i<line_count;i++) {
+            const char *line=log_row(i);
+            size_t bytes=strlen(line);
+            if(bytes+1u>=sizeof(report)-used) break;
+            memcpy(report+used,line,bytes);used+=bytes;report[used++]='\n';
+        }
         mutex_unlock(&lock);
         result=kui_report_save(report,used,path,kui_log,kui_cancelled);
 #ifdef KUI_SD_RUNTIME
