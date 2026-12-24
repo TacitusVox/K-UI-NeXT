@@ -3595,13 +3595,15 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
 }
 static bool games_action_invalidates(unsigned action) {
     /* Read-only identity, music, directory and metadata jobs retain discovery.
-     * Writers, transport probes and memory handoffs explicitly invalidate it. */
-    return action==2 || action==3 || (action>=4 && action<=9) || action==11 ||
-        action==14 || action==17 || action==18 || action==19 || action==21 || action==22 ||
+     * So do settings, volume and log saves: they write only their own files
+     * under /KUI. Writers, transport probes and memory handoffs explicitly
+     * invalidate it. */
+    return action==2 || (action>=4 && action<=7) || action==11 ||
+        action==17 || action==18 || action==19 || action==22 ||
         action==25 || action==KUI_WORK_SCAN || action==33 || action==38 || action==40 ||
         (action>=42 && action<=48) || (action>=56 && action<=58) || action==62 ||
         action==64 || action==65 || action==67 || action==79 || action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY || action==KUI_WORK_REREAD ||
-        action==83 || action==118 || action==119 || action==120 || action==126 || action==85 || action==86 || action==90 || action==92 || action==95 || action==98 || action==100 || action==104 || action==105 || action==106 || action==107 || (action>=68 && action<=71);
+        action==83 || action==118 || action==119 || action==120 || action==126 || action==85 || action==86 || action==90 || action==92 || action==95 || action==98 || action==104 || action==105 || (action>=68 && action<=71);
 }
 static bool games_action_changes_content(unsigned action) {
     /* Directory-changing writers can add/remove launch selectors. Saved
