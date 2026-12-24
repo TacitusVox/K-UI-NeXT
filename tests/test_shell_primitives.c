@@ -2,7 +2,17 @@
 /* The renderer's fast paths against the plain loops they replaced. The
  * production file is included so that its private helpers can be called with
  * positions, sizes and clips no menu page uses today. */
+#include <stdlib.h>
+/* The renderer's one allocation, the unpacked artwork, can be made to fail. */
+static unsigned allocations,refusals;
+static void *test_malloc(size_t bytes) {
+    ++allocations;
+    if(refusals) {--refusals;return NULL;}
+    return malloc(bytes);
+}
+#define malloc test_malloc
 #include "../src/dreamcast/shell_draw.c"
+#undef malloc
 
 #define PIXELS (640u*480u)
 #define GUARD 640u
@@ -244,7 +254,36 @@ static void hints(void) {
     require(found>150u,"footer hints found",found);
     printf("PASS shell primitives: %u footer hints fit their line\n",found);
 }
+/* Must run first: no artwork has been unpacked yet. */
+static bool home_drawn(struct kui_shell *s,const struct kui_shell_view *v,enum kui_shell_page page) {
+    s->page=page;
+    kui_shell_draw(fast_store+GUARD,s,v,NULL,NULL);
+    if(page!=KUI_SHELL_HOME) return false;
+    /* The middle of the large icon, on the panel's own color without it. */
+    const uint16_t *icon=fast_store+GUARD+178*640+372;
+    for(unsigned row=0;row<128;row++) for(unsigned col=0;col<128;col++)
+        if(icon[row*640+col]!=kui_theme_rgb565(0x121a31)) return true;
+    return false;
+}
+static void artwork_retry(void) {
+    static struct kui_shell s;
+    struct kui_shell_view idle={0},busy={.busy=true};
+    kui_shell_init(&s,&(struct kui_settings){0});
+    refusals=2;
+    require(!home_drawn(&s,&idle,KUI_SHELL_HOME) && allocations==1u,"artwork refused",0);
+    /* Repaints of one page do not ask again, nor does a page opened while a job runs. */
+    require(!home_drawn(&s,&idle,KUI_SHELL_HOME) && allocations==1u,"artwork repaint",1);
+    (void)home_drawn(&s,&busy,KUI_SHELL_SETTINGS);
+    require(!home_drawn(&s,&busy,KUI_SHELL_HOME) && allocations==1u,"artwork while busy",2);
+    (void)home_drawn(&s,&idle,KUI_SHELL_SETTINGS);
+    require(allocations==2u,"artwork refused again",3);
+    require(home_drawn(&s,&idle,KUI_SHELL_HOME) && allocations==3u,"artwork after a refusal",4);
+    (void)home_drawn(&s,&idle,KUI_SHELL_SETTINGS);
+    require(home_drawn(&s,&idle,KUI_SHELL_HOME) && allocations==3u,"artwork kept",5);
+    puts("PASS shell primitives: artwork refused by a full heap is asked for again on a later page");
+}
 int main(void) {
+    artwork_retry();
     boxes();
     hints();
     messages();

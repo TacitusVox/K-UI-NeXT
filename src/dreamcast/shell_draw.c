@@ -212,19 +212,28 @@ static void art_measure(struct art_span *span,const uint16_t *row,unsigned w) {
 /* The launcher artwork ships deflate-compressed (tools/generate_shell_art.py)
  * and is inflated into RAM once, by the first frame that draws it, after the
  * startup splash; its row spans follow the pixels in the same allocation, in
- * pack order. Without RAM for it the artwork is not drawn. */
+ * pack order. Without RAM for it the artwork is not drawn, and art_retry()
+ * says when to ask again. */
+static bool art_failed;
 static uint16_t *art_pack(void) {
     static uint16_t *pixels;
-    static bool tried;
-    if(!pixels && !tried) {
-        tried=true;
+    if(!pixels && !art_failed) {
         pixels=malloc(KUI_ART_PACK_PIXELS*sizeof(*pixels)+ART_ROWS*sizeof(struct art_span));
         if(pixels && !kui_art_inflate(kui_art_pack,sizeof(kui_art_pack),pixels,KUI_ART_PACK_PIXELS*sizeof(*pixels))) {
             free(pixels);pixels=NULL;
         }
         if(pixels) memset(pixels+KUI_ART_PACK_PIXELS,ART_UNMEASURED,ART_ROWS*sizeof(struct art_span));
+        else art_failed=true;
     }
     return pixels;
+}
+/* After a failure, ask once more on each change of page while no job runs:
+ * not on every repaint, and never in the middle of a copy. */
+static void art_retry(const struct kui_shell *s,const struct kui_shell_view *v) {
+    static enum kui_shell_page last;
+    if(s->page==last) return;
+    last=s->page;
+    if(!v->busy && !v->saving) art_failed=false;
 }
 static void art_copy(struct paint *p,unsigned x,unsigned y,unsigned w,unsigned h,
         const uint16_t *pixels,struct art_span *span) {
@@ -4688,6 +4697,7 @@ void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *s,
     if(!frame || !s || !v) return;
     struct paint p={.fb=frame,.text=text,.ctx=ctx,.crisp=false};
     paint_palette(&p,v);
+    art_retry(s,v);
     if(s->page==KUI_SHELL_THEME_SPLASH_PREVIEW) {theme_splash_page(&p,s,v);return;}
     heading(&p,s,v);
     switch(s->page) {
