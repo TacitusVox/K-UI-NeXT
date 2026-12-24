@@ -5929,7 +5929,20 @@ static void files_rendering(void) {
     snprintf(live.message,sizeof(live.message),"Copying 2 of 3: track02.raw");
     v.app_status=&live;render(&v);
     assert(strstr(drawn,"Copying 2 of 3: track02.raw") && strstr(drawn,"50.0%") && strstr(drawn,"B stops safely"));
+    assert(strstr(drawn,"50.0%   0.4 of 0.9 KiB: each file is copied, then read back"));
     assert(!strstr(drawn,"readme.txt"));
+    /* A large copy is counted in MiB, an amount past the total is held to it,
+     * and a delete still counts items only. */
+    live.done=UINT64_C(1181616048);live.total=UINT64_C(2371534406);render(&v);
+    assert(strstr(drawn,"1126 of 2261 MiB:"));
+    live.done=live.total=1048576;render(&v);assert(strstr(drawn,"100.0%   1.0 of 1.0 MiB:"));
+    live.done=1048575;live.total=1048575;render(&v);assert(strstr(drawn,"1023 of 1023 KiB:"));
+    live.done=9000000;live.total=5000000;render(&v);assert(strstr(drawn,"4.7 of 4.7 MiB:"));
+    live.done=live.total=UINT64_C(999999)<<20;render(&v);
+    assert(strstr(drawn,"100.0%   999999 of 999999 MiB: each file is copied, then read back"));
+    s.files_job.op=KUI_FILES_OP_DELETE;live.done=3;live.total=41;render(&v);
+    assert(!strstr(drawn,"iB:") && strstr(drawn,"already deleted stay deleted"));
+    s.files_job.op=KUI_FILES_OP_COPY;
     v.busy=false;v.app_status=NULL;s.files_running=false;
     reset(KUI_SHELL_FILES);files_root();s.files_selected=1;s.page=KUI_SHELL_FILES_ACTIONS;s.files_action_selected=4;
     render(&v);

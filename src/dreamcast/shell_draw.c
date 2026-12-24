@@ -4235,8 +4235,14 @@ static void files_progress(struct paint *p,const struct kui_shell *s,const struc
     if(st && st->total) box(p,48,top+62,(unsigned)(544u*(st->done<st->total?st->done:st->total)/st->total),10,CYAN);
     if(st && st->total && op==KUI_FILES_OP_COPY) {
         unsigned tenths=kui_shell_progress_tenths(st->done,st->total);
-        char line[64];
-        snprintf(line,sizeof(line),"%u.%u%%: each file is copied, then read back",tenths/10u,tenths%10u);
+        /* Both passes over every file count, so the total is twice its size. */
+        unsigned shift=st->total>>20?20u:10u;
+        unsigned did=(unsigned)((st->done<st->total?st->done:st->total)*10u>>shift),all=(unsigned)(st->total*10u>>shift);
+        char amount[32],line[96];
+        if(all<1000u) snprintf(amount,sizeof(amount),"%u.%u of %u.%u",did/10u,did%10u,all/10u,all%10u);
+        else snprintf(amount,sizeof(amount),"%u of %u",did/10u,all/10u);
+        snprintf(line,sizeof(line),"%u.%u%%   %s %s: each file is copied, then read back",tenths/10u,tenths%10u,
+            amount,shift==20u?"MiB":"KiB");
         label(p,48,top+82,MUTED,line);
     }
     label(p,48,368,MUTED,op==KUI_FILES_OP_COPY?"B stops safely; the partial copy is removed.":
