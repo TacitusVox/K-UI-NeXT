@@ -5149,6 +5149,9 @@ static void *worker(void *unused) {
             if(action==KUI_GAMES_MEDIA_DOWNLOAD_JOB) {
                 struct kui_app_status result;
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
+                /* Give clip conversion the cover cache's heap too. Covers are
+                 * read again after the scan in any case. */
+                kui_games_covers_content_clear();
                 bool readable=kui_games_media_run(&games_media_pending,&result,kui_log,kui_cancelled,games_media_progress);
                 /* Media files live outside the game images. Keep the saved
                  * catalogue and favorites in RAM after a successful scan. */
