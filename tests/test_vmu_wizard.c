@@ -45,6 +45,7 @@ static struct kui_vmu_collection_card archived[32];
 static struct kui_vmu_image_summary published[64];
 static uint32_t published_crc[64];
 static unsigned library_reads,card_kind,assignment_mode;
+static bool lookup;static unsigned lookups;
 static bool target_changed,swap_storage_on_read,allocation_error,cancel_on_assignment,cancel_latched;
 static uint8_t opened_bytes[KUI_VMU_GAME_ASSIGN_WIRE_BYTES];
 static unsigned memory_lookups,memory_publications;
@@ -58,8 +59,12 @@ bool kui_games_storage_release(void) {
 #if KUI_SCI2_NATIVE_GUI
     guarded=false;
 #endif
-    CHECK(!visiting);mounted=false;return true;
+    CHECK(!visiting && !lookup);mounted=false;return true;
 }
+/* Only finding the images may use remembered sectors: not their inspection,
+ * a save card, an assignment or a write. */
+void kui_games_storage_lookup_begin(void) {CHECK(mounted && !lookup && !visiting);lookup=true;++lookups;}
+void kui_games_storage_lookup_end(void) {CHECK(mounted && lookup && !visiting);lookup=false;}
 void kui_games_storage_hold(bool hold) {(void)hold;}
 const struct kui_volume *kui_media_volume(void) {return &volume;}
 bool kui_sd_vmu_profile_identity(struct kui_vmu_sd_identity *out) {
@@ -108,7 +113,7 @@ int kui_vmu_library_check_allocation(kui_cancel_fn cancel) {
     (void)cancel;CHECK(mounted);return allocation_error?KUI_VMU_LIBRARY_INVALID:KUI_VMU_LIBRARY_OK;
 }
 FRESULT f_stat(const TCHAR *path,FILINFO *info) {
-    CHECK(mounted);memset(info,0,sizeof(*info));
+    CHECK(mounted && !lookup);memset(info,0,sizeof(*info));
     if(strstr(path,"/assign-")) {
         if(cancel_on_assignment) cancel_latched=true;
         if(!assignment_mode || (strstr(path,"assign-b") && assignment_mode!=2 && assignment_mode!=3 && assignment_mode!=4)) return FR_NO_FILE;
@@ -124,7 +129,7 @@ FRESULT f_stat(const TCHAR *path,FILINFO *info) {
     info->fsize=64;return FR_OK;
 }
 FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
-    CHECK(mounted && mode==FA_READ);memset(file,0,sizeof(*file));memset(opened_bytes,0,sizeof(opened_bytes));
+    CHECK(mounted && !lookup && mode==FA_READ);memset(file,0,sizeof(*file));memset(opened_bytes,0,sizeof(opened_bytes));
     if(strstr(path,"/identity.bin")) {
         if(card_kind==4) return FR_DISK_ERR;
         memset(opened_bytes,0x42,16);file->obj.objsize=16;return FR_OK;
@@ -167,7 +172,7 @@ bool kui_destination_join(char out[KUI_DEST_ROOT_CAP],const char *root,const cha
     int n=snprintf(out,KUI_DEST_ROOT_CAP,"%s/%s",root,name);return n>0 && n<(int)KUI_DEST_ROOT_CAP;
 }
 bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void *context,kui_cancel_fn cancel) {
-    (void)cancel;CHECK(mounted);++visiting;bool ok=true;
+    (void)cancel;CHECK(mounted && lookup);++visiting;bool ok=true;
     if(scan_mode==1) {
         for(unsigned i=0;i<2001 && ok;i++) ok=visit(context,"many.gdi",false);
     } else if(!strcmp(root,"/Games")) {
@@ -183,7 +188,7 @@ bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void
     --visiting;return ok;
 }
 bool kui_games_inspect(const char *path,struct kui_games_detail *detail,kui_log_fn log,kui_cancel_fn cancel) {
-    (void)log;(void)cancel;CHECK(!visiting);++inspects;memset(detail,0,sizeof(*detail));
+    (void)log;(void)cancel;CHECK(!visiting && !lookup);++inspects;memset(detail,0,sizeof(*detail));
     detail->valid=true;detail->native_gd=true;
     if(strstr(path,"alpha")) {strcpy(detail->product," alpha-1 ");strcpy(detail->title,automatic_fixture==2?"Shared Adventure":"Alpha");}
     else if(strstr(path,"beta")) {strcpy(detail->product,"BETA-1");strcpy(detail->title,"Beta");detail->windows_ce=true;}

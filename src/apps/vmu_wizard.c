@@ -431,7 +431,11 @@ static bool catalogue(struct operation *s,const char *root) {
     notice(s,"Finding games in %s",normalized);
     bool ok=kui_games_storage_open(s->log)==KUI_GAMES_STORAGE_OK;
     if(ok) {
+        /* Folders are opened by path from the same parents. Remember their
+         * sectors until every directory is closed, never while inspecting. */
+        kui_games_storage_lookup_begin();
         ok=discover(&scan,normalized,0);
+        kui_games_storage_lookup_end();
         /* An SD used for saves alone may have no Games directory. This is
          * an empty release catalogue, not a failure to identify save titles. */
         if(!ok && !scan.failed && !scan.count && !s->out->status.stopped) {
