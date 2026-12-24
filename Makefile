@@ -1786,6 +1786,7 @@ test-v3-medium: build/test-shell build/test-shell-font build/test-ui-rate build/
 	python3 tests/test_games_layout_dispatch.py
 	python3 tests/test_menu_lookup_dispatch.py
 	python3 tests/test_menu_frame_cache.py
+	python3 tests/test_menu_frame_dispatch.py
 	python3 tests/test_games_tiles_dispatch.py
 	python3 tests/test_games_letter_step.py
 	python3 tests/test_browser_images.py
@@ -2269,6 +2270,7 @@ test-vmu-menu: build/test-shell build/test-ui-rate build/test-vmu-app build/test
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_game_info.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_lookup_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_frame_cache.py
+	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_frame_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_games_tiles_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_games_letter_step.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_audio_dispatch.py

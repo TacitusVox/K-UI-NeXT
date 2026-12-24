@@ -5779,7 +5779,10 @@ static void *worker(void *unused) {
             if(!report_blocked) report_unavailable();
         } else
 #endif
-        if(action!=12 && action!=27 && action!=60) kui_log("Operation ended. Diagnostics page: Y saves the log to SD.");
+        /* A Games page turn ends without a line, as a File Manager listing
+         * does: browsing must not push startup and launch lines out. */
+        if(action!=12 && action!=27 && action!=60 && (action!=54 || games_refresh_pending))
+            kui_log("Operation ended. Diagnostics page: Y saves the log to SD.");
         if(kui_disc_idle_cleanup(action)) {
             enum kui_disc_idle_result cleanup=kui_disc_idle_complete(&disc_idle,action,
                 inspection_passed && !kui_cancelled(),inspection_read,timer_ms_gettime64(),
