@@ -112,8 +112,8 @@ launch preparation pass, and 24 of 24 shipped modules rebuild to their payloads.
 | GAPS | 0 | 0 |
 | ATTEMPT / PLAY / REFUSED / HR | 1 / 1 / 0 / 0 | 8 / 4 / 0 / 0 |
 
-No fault in either. The failed build had 4 gaps in 57 s and 8 in 44 s. Armada's run was short; the owner has not yet said
-whether anything was heard. Interrupt time and the lowest reserve were not measured.
+No fault in either. The failed build had 4 gaps in 57 s and 8 in 44 s. The owner: "the audio
+sounded a lot better in the two controls". Armada's run was short. Interrupt time and the lowest reserve were not measured.
 
 The report has one page in these builds: the history pages gave their room in the low reader to the slow refetch
 (`KUI_ARMADA_CE_HISTORY_PAGES` 0). Its last line, `5S PER PAGE`, is left over.
