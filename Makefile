@@ -1734,7 +1734,7 @@ build/test-games-query: tests/test_games_query.c src/core/games_query.c include/
 GAMES_METADATA_TEST = src/core/games_metadata.c src/core/games_activity.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/data.c
 build/test-games-metadata: tests/test_games_metadata.c $(GAMES_METADATA_TEST) include/kui/games_metadata.h include/kui/games_activity.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_games_metadata.c $(GAMES_METADATA_TEST) -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_games_metadata.c $(GAMES_METADATA_TEST) -Wl,--wrap=kui_games_activity_key -o $@
 
 .PHONY: test-v3-medium
 test-v3-medium: export ASAN_OPTIONS=detect_leaks=0
