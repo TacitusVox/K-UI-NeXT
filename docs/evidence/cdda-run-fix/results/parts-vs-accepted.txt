@@ -1,0 +1,12 @@
+standard worker 54496 -> 54496; low bytes differing 11 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+cart worker 54720 -> 54720; low bytes differing 10 (label); helper same; stack 1108 with the gate; 1776 usable of 1792 (1.60 x); gate PASS
+exp worker 54240 -> 54240; low bytes differing 12 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+f worker 54240 -> 54240; low bytes differing 11 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+g worker 54304 -> 54304; low bytes differing 10 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+h worker 54240 -> 54240; low bytes differing 10 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+i worker 54240 -> 54240; low bytes differing 9 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+c worker 55072 -> 55072; low bytes differing 12 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+l worker 54240 -> 54240; low bytes differing 12 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+v worker 54496 -> 54496; low bytes differing 12 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+s worker 54496 -> 54496; low bytes differing 9 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS
+j worker 56032 -> 56032; low bytes differing 12 (label); helper same; stack 1144 with the gate; 1776 usable of 1792 (1.55 x); gate PASS

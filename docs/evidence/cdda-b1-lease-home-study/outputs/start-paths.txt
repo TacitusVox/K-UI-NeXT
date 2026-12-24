@@ -1,0 +1,125 @@
+== 226: 1855868 bytes; the call at 8C13FF1C is in routine 8C13FF08
+  load at 8C13B15E, in routine 8C13AE88
+    bsr at 8C13BC04, in routine 8C13BAA4
+      bsr at 8C13B2A0, in routine 8C13AE88
+  MOV.W loads of the button mask 0606: 8C120084
+== 228: 1856700 bytes; the call at 8C14025C is in routine 8C140248
+  load at 8C13B49E, in routine 8C13B26C
+    bsr at 8C13B928, in routine 8C13B888
+      bsr at 8C13BF44, in routine 8C13BC80
+  MOV.W loads of the button mask 0606: 8C1203C4
+== 230: 1855868 bytes; the call at 8C13FF1C is in routine 8C13FF08
+  load at 8C13B15E, in routine 8C13AE88
+    bsr at 8C13BC04, in routine 8C13BAA4
+      bsr at 8C13B2A0, in routine 8C13AE88
+  MOV.W loads of the button mask 0606: 8C120084
+== 232: 1856380 bytes; the call at 8C13FA9C is in routine 8C13FA88
+  load at 8C15DA5E, in routine 8C15D720
+    bsr at 8C15D8C8, in routine 8C15D720
+  MOV.W loads of the button mask 0606: 8C1202A4
+== 239: 2346028 bytes; the call at 8C022788 is in routine 8C02275E
+  bsr at 8C02255A, in routine 8C02249C
+    bsr at 8C021F34, in routine 8C021F22; BRA onto it from 8C021F2C
+      bsr at 8C02231E, in routine 8C022244
+      bsr at 8C0223A4, in routine 8C022244
+    bsr at 8C02221E, in routine 8C022214
+      bsr at 8C0221A2, in routine 8C022194
+      bsr at 8C0221CE, in routine 8C022194
+      bsr at 8C0221EE, in routine 8C022194
+    bsr at 8C02229C, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C0222F0, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C022334, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C022372, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C022466, in routine 8C0223BE
+      bsr at 8C022100, in routine 8C022040
+      bsr at 8C02210E, in routine 8C022040
+  bsr at 8C022632, in routine 8C02249C
+    bsr at 8C021F34, in routine 8C021F22; BRA onto it from 8C021F2C
+      bsr at 8C02231E, in routine 8C022244
+      bsr at 8C0223A4, in routine 8C022244
+    bsr at 8C02221E, in routine 8C022214
+      bsr at 8C0221A2, in routine 8C022194
+      bsr at 8C0221CE, in routine 8C022194
+      bsr at 8C0221EE, in routine 8C022194
+    bsr at 8C02229C, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C0222F0, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C022334, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C022372, in routine 8C022244
+      bsr at 8C0220B0, in routine 8C022040
+      bsr at 8C0220B8, in routine 8C022040
+    bsr at 8C022466, in routine 8C0223BE
+      bsr at 8C022100, in routine 8C022040
+      bsr at 8C02210E, in routine 8C022040
+  MOV.W loads of the button mask 0606: none
+== 239-site2: 2346028 bytes; the call at 8C21E0CC is in routine 8C21E0C0
+  load at 8C21D48C, in routine 8C21D460
+    bsr at 8C21D5DA, in routine 8C21D460
+    bsr at 8C21D73E, in routine 8C21D732
+      load at 8C03C4FE, in routine 8C03C4E0
+  MOV.W loads of the button mask 0606: none
+== 449: 1653248 bytes; the call at 8C010DC0 is in routine 8C010DA0
+  load at 8C01022C, in routine 8C0101B0; BRA onto it from 8C010222
+    bsr at 8C0100A0, in routine 8C010080
+      load at 8C157EDE, in routine 8C157EC0
+  MOV.W loads of the button mask 0606: 8C010862 8C12FA1A
+== 1147: 1071264 bytes; the call at 8C0102E0 is in routine 8C0102C0
+  load at 8C010802, in routine 8C0107F0
+    bsr at 8C010CBE, in routine 8C010CA0
+      bsr at 8C0104F0, in routine 8C0104E0
+      bsr at 8C0107E0, in routine 8C0104E0; BRA onto it from 8C010752
+  MOV.W loads of the button mask 0606: 8C010542
+== 1314: 2401060 bytes; the call at 8C0B32A2 is in routine 8C0B3274
+  load at 8C0B1F18, in routine 8C0B1E88
+    load at 8C0B1D06, in routine 8C0B1CF6
+      load at 8C06627E, in routine 8C066264
+  MOV.W loads of the button mask 0606: none
+== 1322: 1066976 bytes; the call at 8C0102E0 is in routine 8C0102C0
+  load at 8C01080E, in routine 8C0107F0
+    bsr at 8C010D6A, in routine 8C010D4C
+      bsr at 8C0104F0, in routine 8C0104E0
+      bsr at 8C0107E0, in routine 8C0104E0; BRA onto it from 8C010752
+  MOV.W loads of the button mask 0606: 8C01053E
+== 1324: 1066880 bytes; the call at 8C0102E0 is in routine 8C0102C0
+  load at 8C01080E, in routine 8C0107F0
+    bsr at 8C010D6A, in routine 8C010D4C
+      bsr at 8C0104F0, in routine 8C0104E0
+      bsr at 8C0107E0, in routine 8C0104E0; BRA onto it from 8C010752
+  MOV.W loads of the button mask 0606: 8C01053E
+== 1358: 1100316 bytes; the call at 8C0BD39C is in routine 8C0BD388
+  load at 8C0DD35A, in routine 8C0DD076
+    bsr at 8C0DD3C2, in routine 8C0DD076
+  MOV.W loads of the button mask 0606: 8C0987F0 8C0F0DE4
+== 1359: 1096412 bytes; the call at 8C0BC914 is in routine 8C0BC908
+  bsr at 8C0BCDB4, in routine 8C0BCD60
+    bsr at 8C0BD0A2, in routine 8C0BD05A
+      bsr at 8C0BD156, in routine 8C0BD154
+    bsr at 8C0BDA3A, in routine 8C0BD9C0
+      load at 8C09F754, in routine 8C09F740
+  MOV.W loads of the button mask 0606: 8C097D90 8C0F02BC
+== 1393: 2399460 bytes; the call at 8C0B2C72 is in routine 8C0B2C44
+  load at 8C0B18F4, in routine 8C0B1880
+    load at 8C0B16FE, in routine 8C0B16EE
+      load at 8C0660AA, in routine 8C066090
+  MOV.W loads of the button mask 0606: none
+== RS-RELEASE: 3215524 bytes; the call at 8C212A98 is in routine 8C212A7C
+  load at 8C2123A4, in routine 8C212334
+    load at 8C2CFEEA, in routine 8C2CFECC
+      load at 8C01001A, in routine 8C010000
+  load at 8C2123B6, in routine 8C212334; BRA onto it from 8C2123A0
+    load at 8C2CFEEA, in routine 8C2CFECC
+      load at 8C01001A, in routine 8C010000
+  MOV.W loads of the button mask 0606: none

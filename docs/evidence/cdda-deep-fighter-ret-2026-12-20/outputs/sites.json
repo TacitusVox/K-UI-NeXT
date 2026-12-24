@@ -1,0 +1,486 @@
+{
+ "226": {
+  "check_model": {
+   "bios_writes_header": {
+    "1": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 1,
+     "valid": 1
+    },
+    "2": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 0,
+     "valid": 1
+    }
+   },
+   "kui_leaves_ip_toc": {
+    "1": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    },
+    "2": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    }
+   }
+  },
+  "identity_sites": [
+   {
+    "jsr": "0x8c07cf90",
+    "load": "0x8c07cf8c",
+    "product": "T17704D 05",
+    "product_at": "0x8c16b328",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c07d044",
+    "load": "0x8c07d040",
+    "product": "T17704D 05",
+    "product_at": "0x8c16b328",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c08577a",
+    "load": "0x8c085776",
+    "product": "T17704D 05",
+    "product_at": "0x8c16babc",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c0857e4",
+    "load": "0x8c0857e0",
+    "product": "T17704D 05",
+    "product_at": "0x8c16babc",
+    "r5": 2
+   },
+   {
+    "jsr": "0x8c0cce48",
+    "load": "0x8c0cce42",
+    "product": "T17704D 05",
+    "product_at": "0x8c16d5cc",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c0ccea4",
+    "load": "0x8c0ccea0",
+    "product": "T17704D 05",
+    "product_at": "0x8c16d5cc",
+    "r5": 1
+   }
+  ],
+  "ip": {
+   "area": "  E     ",
+   "at_100": "TOC1",
+   "at_12b_hex": "01021b04",
+   "device": "1358 GD-ROM1/2  ",
+   "disc_field": "1/2",
+   "product": "T17704D 05",
+   "sha256": "070e1e55704e13242d6aa330023210ee6267b4ad20d2f2c7e5263704c664e720"
+  },
+  "program": {
+   "bytes": 1855868,
+   "crc32": "A0CB8AAD",
+   "sha256": "6df88948f8a95e79c1d62be816bd68e7289588afd74309943f1d61731b5e6193"
+  },
+  "sites": {
+   "ctype_table": "0x8c17400c",
+   "disc_check_fn2": "0x8c183148",
+   "exit_fn1": "0x8c183140",
+   "exit_fn1_reached_from": "0x8c084eba 0x8c08526a 0x8c0854c6 0x8c08561c 0x8c085876 0x8c085a12 0x8c085b58 0x8c08631a 0x8c086564 0x8c08676c 0x8c086850 0x8c08691c 0x8c086bd4 0x8c086bfa 0x8c0cce26 0x8c0d0ebe 0x8c0d0f1a 0x8c11fb32 0x8c14020e",
+   "identity_check": "0x8c141d46",
+   "idle_helper": "0x8c183fe0",
+   "main": "0x8c11fafa",
+   "main_calls_outer_at": "0x8c11fb88",
+   "main_exit_jsr": "0x8c11fbb2",
+   "nm_reader": "0x8c1866bc",
+   "outer_calls_startup_at": "0x8c092db0",
+   "outer_routine": "0x8c092da0",
+   "parse_boot": "0x8c186640",
+   "parse_current": "0x8c186656",
+   "parse_current_literal": "0x8c186778",
+   "parse_current_literal_loaded_by": "0x8c18665e 0x8c18676a",
+   "parse_helper": "0x8c18666c",
+   "rw_engine_start": "0x8c130370",
+   "skeleton_term_call": "0x8c1208f6",
+   "startup_disc1_site": "0x8c08577a",
+   "startup_disc2_site": "0x8c0857e4",
+   "startup_fail_return": "0x8c0859ba",
+   "startup_init": "0x8c085700",
+   "startup_product": "T17704D 05",
+   "startup_product_at": "0x8c16babc"
+  }
+ },
+ "228": {
+  "check_model": {
+   "bios_writes_header": {
+    "1": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 1,
+     "valid": 1
+    },
+    "2": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 0,
+     "valid": 1
+    }
+   },
+   "kui_leaves_ip_toc": {
+    "1": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    },
+    "2": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    }
+   }
+  },
+  "identity_sites": [
+   {
+    "jsr": "0x8c07d070",
+    "load": "0x8c07d06c",
+    "product": "T17704D 09",
+    "product_at": "0x8c16b668",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c07d124",
+    "load": "0x8c07d120",
+    "product": "T17704D 09",
+    "product_at": "0x8c16b668",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c08585a",
+    "load": "0x8c085856",
+    "product": "T17704D 09",
+    "product_at": "0x8c16bdfc",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c0858c4",
+    "load": "0x8c0858c0",
+    "product": "T17704D 09",
+    "product_at": "0x8c16bdfc",
+    "r5": 2
+   },
+   {
+    "jsr": "0x8c0cce48",
+    "load": "0x8c0cce42",
+    "product": "T17704D 09",
+    "product_at": "0x8c16d90c",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c0ccea4",
+    "load": "0x8c0ccea0",
+    "product": "T17704D 09",
+    "product_at": "0x8c16d90c",
+    "r5": 1
+   }
+  ],
+  "ip": {
+   "area": "  E     ",
+   "at_100": "TOC1",
+   "at_12b_hex": "017a5804",
+   "device": "4133 GD-ROM1/2  ",
+   "disc_field": "1/2",
+   "product": "T17704D 09",
+   "sha256": "b60b4bcccc49323160af89c02f8fc06dd2ca6f2864d5bcf5f529acf28440c9e5"
+  },
+  "program": {
+   "bytes": 1856700,
+   "crc32": "6244609A",
+   "sha256": "36e8b89de0a01bbb27e24b333a4e2e23ff5cc3fdea43183d0e22d2f440529953"
+  },
+  "sites": {
+   "ctype_table": "0x8c17434c",
+   "disc_check_fn2": "0x8c183488",
+   "exit_fn1": "0x8c183480",
+   "exit_fn1_reached_from": "0x8c084f9a 0x8c08534a 0x8c0855a6 0x8c0856fc 0x8c085956 0x8c085af2 0x8c085c38 0x8c0863fa 0x8c086644 0x8c08684c 0x8c086930 0x8c0869fc 0x8c086cb4 0x8c086cda 0x8c0cce26 0x8c0d109e 0x8c0d10fa 0x8c11fe72 0x8c14054e",
+   "identity_check": "0x8c142086",
+   "idle_helper": "0x8c184320",
+   "main": "0x8c11fe3a",
+   "main_calls_outer_at": "0x8c11fec8",
+   "main_exit_jsr": "0x8c11fef2",
+   "nm_reader": "0x8c1869fc",
+   "outer_calls_startup_at": "0x8c092e90",
+   "outer_routine": "0x8c092e80",
+   "parse_boot": "0x8c186980",
+   "parse_current": "0x8c186996",
+   "parse_current_literal": "0x8c186ab8",
+   "parse_current_literal_loaded_by": "0x8c18699e 0x8c186aaa",
+   "parse_helper": "0x8c1869ac",
+   "rw_engine_start": "0x8c1306b0",
+   "skeleton_term_call": "0x8c120c36",
+   "startup_disc1_site": "0x8c08585a",
+   "startup_disc2_site": "0x8c0858c4",
+   "startup_fail_return": "0x8c085a9a",
+   "startup_init": "0x8c0857e0",
+   "startup_product": "T17704D 09",
+   "startup_product_at": "0x8c16bdfc"
+  }
+ },
+ "230": {
+  "check_model": {
+   "bios_writes_header": {
+    "1": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 1,
+     "valid": 1
+    },
+    "2": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 0,
+     "valid": 1
+    }
+   },
+   "kui_leaves_ip_toc": {
+    "1": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    },
+    "2": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    }
+   }
+  },
+  "identity_sites": [
+   {
+    "jsr": "0x8c07cf90",
+    "load": "0x8c07cf8c",
+    "product": "T17704D 18",
+    "product_at": "0x8c16b328",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c07d044",
+    "load": "0x8c07d040",
+    "product": "T17704D 18",
+    "product_at": "0x8c16b328",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c08577a",
+    "load": "0x8c085776",
+    "product": "T17704D 18",
+    "product_at": "0x8c16babc",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c0857e4",
+    "load": "0x8c0857e0",
+    "product": "T17704D 18",
+    "product_at": "0x8c16babc",
+    "r5": 2
+   },
+   {
+    "jsr": "0x8c0cce48",
+    "load": "0x8c0cce42",
+    "product": "T17704D 18",
+    "product_at": "0x8c16d5cc",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c0ccea4",
+    "load": "0x8c0ccea0",
+    "product": "T17704D 18",
+    "product_at": "0x8c16d5cc",
+    "r5": 1
+   }
+  ],
+  "ip": {
+   "area": "  E     ",
+   "at_100": "TOC1",
+   "at_12b_hex": "015d5404",
+   "device": "8EE2 GD-ROM1/2  ",
+   "disc_field": "1/2",
+   "product": "T17704D 18",
+   "sha256": "3581e47772e440c3af2bc9deaee517c476ed04ab6f689b64911c66b2e714a9f1"
+  },
+  "program": {
+   "bytes": 1855868,
+   "crc32": "2C76F727",
+   "sha256": "2081464dda70a3a1c28170bf82fdae9a0895e74bc528e7812dccce6ba6222641"
+  },
+  "sites": {
+   "ctype_table": "0x8c17400c",
+   "disc_check_fn2": "0x8c183148",
+   "exit_fn1": "0x8c183140",
+   "exit_fn1_reached_from": "0x8c084eba 0x8c08526a 0x8c0854c6 0x8c08561c 0x8c085876 0x8c085a12 0x8c085b58 0x8c08631a 0x8c086564 0x8c08676c 0x8c086850 0x8c08691c 0x8c086bd4 0x8c086bfa 0x8c0cce26 0x8c0d0ebe 0x8c0d0f1a 0x8c11fb32 0x8c14020e",
+   "identity_check": "0x8c141d46",
+   "idle_helper": "0x8c183fe0",
+   "main": "0x8c11fafa",
+   "main_calls_outer_at": "0x8c11fb88",
+   "main_exit_jsr": "0x8c11fbb2",
+   "nm_reader": "0x8c1866bc",
+   "outer_calls_startup_at": "0x8c092db0",
+   "outer_routine": "0x8c092da0",
+   "parse_boot": "0x8c186640",
+   "parse_current": "0x8c186656",
+   "parse_current_literal": "0x8c186778",
+   "parse_current_literal_loaded_by": "0x8c18665e 0x8c18676a",
+   "parse_helper": "0x8c18666c",
+   "rw_engine_start": "0x8c130370",
+   "skeleton_term_call": "0x8c1208f6",
+   "startup_disc1_site": "0x8c08577a",
+   "startup_disc2_site": "0x8c0857e4",
+   "startup_fail_return": "0x8c0859ba",
+   "startup_init": "0x8c085700",
+   "startup_product": "T17704D 18",
+   "startup_product_at": "0x8c16babc"
+  }
+ },
+ "232": {
+  "check_model": {
+   "bios_writes_header": {
+    "1": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 1,
+     "valid": 1
+    },
+    "2": {
+     "disc_read": 1,
+     "of": 2,
+     "product_matches": true,
+     "returns": 0,
+     "valid": 1
+    }
+   },
+   "kui_leaves_ip_toc": {
+    "1": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    },
+    "2": {
+     "disc_read": null,
+     "of": null,
+     "product_matches": false,
+     "returns": 0,
+     "valid": 0
+    }
+   }
+  },
+  "identity_sites": [
+   {
+    "jsr": "0x8c07d070",
+    "load": "0x8c07d06c",
+    "product": "T17705N   ",
+    "product_at": "0x8c16b528",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c07d124",
+    "load": "0x8c07d120",
+    "product": "T17705N   ",
+    "product_at": "0x8c16b528",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c08585a",
+    "load": "0x8c085856",
+    "product": "T17705N   ",
+    "product_at": "0x8c16bcbc",
+    "r5": 1
+   },
+   {
+    "jsr": "0x8c0858c4",
+    "load": "0x8c0858c0",
+    "product": "T17705N   ",
+    "product_at": "0x8c16bcbc",
+    "r5": 2
+   },
+   {
+    "jsr": "0x8c0ccde8",
+    "load": "0x8c0ccde2",
+    "product": "T17705N   ",
+    "product_at": "0x8c16d7cc",
+    "r5": null
+   },
+   {
+    "jsr": "0x8c0cce44",
+    "load": "0x8c0cce40",
+    "product": "T17705N   ",
+    "product_at": "0x8c16d7cc",
+    "r5": 1
+   }
+  ],
+  "ip": {
+   "area": " U      ",
+   "at_100": "TOC1",
+   "at_12b_hex": "01021b04",
+   "device": "2CB8 GD-ROM1/2  ",
+   "disc_field": "1/2",
+   "product": "T17705N   ",
+   "sha256": "659e1369f6a5e6322ba6c114f4b890e5c23b07243572fa49519f0e07b2f2026f"
+  },
+  "program": {
+   "bytes": 1856380,
+   "crc32": "B30FAF5A",
+   "sha256": "c97ac5a5b6d1c2eaff761cde9e7353b6e9f6d2853ec8660b6ea0f31c4dc647c3"
+  },
+  "sites": {
+   "ctype_table": "0x8c17420c",
+   "disc_check_fn2": "0x8c183348",
+   "exit_fn1": "0x8c183340",
+   "exit_fn1_reached_from": "0x8c084f9a 0x8c08534a 0x8c0855a6 0x8c0856fc 0x8c085956 0x8c085af2 0x8c085c38 0x8c0863fa 0x8c086644 0x8c08684c 0x8c086930 0x8c0869fc 0x8c086c36 0x8c086c9c 0x8c0ccdc6 0x8c0d103e 0x8c0d109a 0x8c11fd52 0x8c13fd8e",
+   "identity_check": "0x8c1418c6",
+   "idle_helper": "0x8c1841e0",
+   "main": "0x8c11fd1a",
+   "main_calls_outer_at": "0x8c11fda8",
+   "main_exit_jsr": "0x8c11fdd2",
+   "nm_reader": "0x8c1868bc",
+   "outer_calls_startup_at": "0x8c092e50",
+   "outer_routine": "0x8c092e40",
+   "parse_boot": "0x8c186840",
+   "parse_current": "0x8c186856",
+   "parse_current_literal": "0x8c186978",
+   "parse_current_literal_loaded_by": "0x8c18685e 0x8c18696a",
+   "parse_helper": "0x8c18686c",
+   "rw_engine_start": "0x8c130590",
+   "skeleton_term_call": "0x8c120b16",
+   "startup_disc1_site": "0x8c08585a",
+   "startup_disc2_site": "0x8c0858c4",
+   "startup_fail_return": "0x8c085a9a",
+   "startup_init": "0x8c0857e0",
+   "startup_product": "T17705N   ",
+   "startup_product_at": "0x8c16bcbc"
+  }
+ }
+}

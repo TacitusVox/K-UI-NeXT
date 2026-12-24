@@ -1,0 +1,3 @@
+blobs and relocation tables checked: native-worker.bin, native-worker.reloc, native-ra-aux.bin, native-ra-aux.reloc
+padding between blobs: 4 pieces, zeros on both sides
+words that differ outside the blobs: 1764 addresses moved with what they point at, 0 other

@@ -1,0 +1,68 @@
+record built yes; rules 7c0007ff layout rule 9 heap_v201 1
+wire bytes 24-27 (the record's named size): 2217196
+driver: family 1 image_bytes 2217196 load 8c010000 submit 8c1b2c60 resume 8c1b2c6c initializer 8c1b2724
+heap: family 5 layout 3 image_bytes 2217196 load 8c010000 initializer 8c09f100 slot 8c078d38 target 8c09f100 allocate 8c09f1e4 release 8c09f2b0
+call: load 8c078cce call 8c078cd0 return_pr 8c078cd4 entry_begin 8c23f180 entry_bytes 00dc0e80
+layout: initializer 8c1b2724 wrapper 8c1b1364 call 8c078be0 tx_base ac1d0f80 rx_base ac1c4f60 input_array 8c078bf0 index_array 8c078bec
+exits: family 19 count 3 image_bytes 2217196 bios_vector_literal 8c1b5c94 cleanup 8c1b7254
+windows against the edit 8C078954-8C078957 (file 0x68954-0x68957):
+  driver.submit                      8c1b2c60 +12    
+                                     1286920 bytes past the edit
+  heap.initializer (hashed module)   8c09f100 +624   
+                                     157608 bytes past the edit
+  heap.release                       8c09f2b0 +20    
+                                     158040 bytes past the edit
+  call.load .. call.return_pr        8c078cce +8     
+                                     886 bytes past the edit
+  layout.initializer_call            8c078be0 +4     
+                                     648 bytes past the edit
+  layout.input_array (slot)          8c078bf0 +4     
+                                     664 bytes past the edit
+  layout.index_array (slot)          8c078bec +4     
+                                     660 bytes past the edit
+  exit entry 0                       8c1b5c3c +12    
+                                     1299172 bytes past the edit
+  exit entry 1                       8c1b5c6c +12    
+                                     1299220 bytes past the edit
+  exit entry 2                       8c011d98 +12    
+                                     420784 bytes before the edit
+  exits.cleanup                      8c1b7254 +12    
+                                     1304828 bytes past the edit
+  exits.bios_vector_literal          8c1b5c94 +4     
+                                     1299260 bytes past the edit
+windows meeting the edit: 0
+
+record built yes; rules 7c0007ff layout rule 9 heap_v201 1
+wire bytes 24-27 (the record's named size): 2217196
+driver: family 1 image_bytes 2217196 load 8c010000 submit 8c1b2c60 resume 8c1b2c6c initializer 8c1b2724
+heap: family 5 layout 3 image_bytes 2217196 load 8c010000 initializer 8c09f100 slot 8c078d38 target 8c09f100 allocate 8c09f1e4 release 8c09f2b0
+call: load 8c078cce call 8c078cd0 return_pr 8c078cd4 entry_begin 8c23f180 entry_bytes 00dc0e80
+layout: initializer 8c1b2724 wrapper 8c1b1364 call 8c078be0 tx_base ac1d0f80 rx_base ac1c4f60 input_array 8c078bf0 index_array 8c078bec
+exits: family 19 count 3 image_bytes 2217196 bios_vector_literal 8c1b5c94 cleanup 8c1b7254
+windows against the edit 8C078954-8C078957 (file 0x68954-0x68957):
+  driver.submit                      8c1b2c60 +12    
+                                     1286920 bytes past the edit
+  heap.initializer (hashed module)   8c09f100 +624   
+                                     157608 bytes past the edit
+  heap.release                       8c09f2b0 +20    
+                                     158040 bytes past the edit
+  call.load .. call.return_pr        8c078cce +8     
+                                     886 bytes past the edit
+  layout.initializer_call            8c078be0 +4     
+                                     648 bytes past the edit
+  layout.input_array (slot)          8c078bf0 +4     
+                                     664 bytes past the edit
+  layout.index_array (slot)          8c078bec +4     
+                                     660 bytes past the edit
+  exit entry 0                       8c1b5c3c +12    
+                                     1299172 bytes past the edit
+  exit entry 1                       8c1b5c6c +12    
+                                     1299220 bytes past the edit
+  exit entry 2                       8c011d98 +12    
+                                     420784 bytes before the edit
+  exits.cleanup                      8c1b7254 +12    
+                                     1304828 bytes past the edit
+  exits.bios_vector_literal          8c1b5c94 +4     
+                                     1299260 bytes past the edit
+windows meeting the edit: 0
+

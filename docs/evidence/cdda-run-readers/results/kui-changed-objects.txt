@@ -1,0 +1,5 @@
+./main-runtime.o
+./src/apps/games_retail.o
+./src/apps/music.o
+./src/core/shell.o
+./src/dreamcast/shell_draw.o

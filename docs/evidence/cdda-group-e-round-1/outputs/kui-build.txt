@@ -1,0 +1,22 @@
+# the new K-UI: kui_build.sh WT=clean worktree at 2dd9a4d6d048 ID=2dd9a4d6d048
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "2dd9a4d6d048",
+  "payload_bytes": 4011496,
+  "memory_bytes": 8028772,
+  "crc32": "f6edacc3"
+}
+858a7a47ce78314599f2cc9a9e61655311b432f75e3ea6eb8e8bced2f42f0f69  $SCRATCH/kui/runtime.kui
+4011560 bytes
+rc=0
+boot.kui SHA-256 858a7a47ce78314599f2cc9a9e61655311b432f75e3ea6eb8e8bced2f42f0f69, 4011560 bytes
+{
+  "format": 1,
+  "build": "2dd9a4d6d048",
+  "payload_bytes": 4011496,
+  "memory_bytes": 8028772,
+  "crc32": "f6edacc3"
+}
+# test_sci2_gui_link.py
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes

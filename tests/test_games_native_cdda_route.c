@@ -62,7 +62,11 @@ int kui_vmu_history_allocation_mounted(kui_cancel_fn cancel) {
 
 static const char *answer="unresolved";
 static bool large;
-static unsigned builds,refused_allocations;
+static unsigned builds,refused_allocations,released;
+void kui_games_retail_set_memory_release(void (*release)(void));
+/* "freed": the first allocation is refused, the launch's memory release
+ * runs, and the program then fits. */
+static void route_release(void) {assert(test.active && large);large=false;++released;}
 /* The launcher is built with -DKUI_NATIVE_CACHE_BOOT_ALLOC=route_boot_alloc:
  * its one allocation for the whole program comes here. */
 void *route_boot_alloc(size_t bytes) {
@@ -302,11 +306,13 @@ static void cdda_check(uint32_t reader,const char *out) {
     if(timing_bytes)host_write(out,"launch-timing.txt",timing,timing_bytes);
     puts("TIMING linked");
 #endif
+    kui_games_retail_set_memory_release(NULL);
     printf("ROUTE prepared=%u writes=%u connects=%u family=%u builds=%u refused-allocations=%u source-passes=%u "
-        "piece-passes=%u crc-passes=%u ip-reads=%u exec-reads=%u standalone-opens=%u dual-opens=%u direct-candidates=%u\n",
+        "piece-passes=%u crc-passes=%u ip-reads=%u exec-reads=%u standalone-opens=%u dual-opens=%u direct-candidates=%u "
+        "released=%u\n",
         prepared,test.writes,test.connects,test.family_calls,builds,refused_allocations,test.native_source_passes,
         test.native_piece_passes,test.direct_crc_passes,test.hash_reads[0],test.hash_reads[1],
-        test.standalone_package_opens,test.dual_package_opens,direct_candidates);
+        test.standalone_package_opens,test.dual_package_opens,direct_candidates,released);
     cdda_print_reads();
     if(prepared) {
         /* A prepared launch leaves no reason behind. */
@@ -336,7 +342,9 @@ int main(int argc,char **argv) {
         assert(f_mount(NULL,"0:",0)==FR_OK);kui_media_set(NULL);
     } else {
         assert(!strcmp(argv[3],"check") && argc==9);
-        answer=argv[5];large=!strcmp(argv[6],"large");assert(large || !strcmp(argv[6],"whole"));
+        answer=argv[5];large=!strcmp(argv[6],"large") || !strcmp(argv[6],"freed");
+        assert(large || !strcmp(argv[6],"whole"));
+        if(!strcmp(argv[6],"freed"))kui_games_retail_set_memory_release(route_release);
         FILE *files=cdda_files(argv[2]);struct cdda_file entry;unsigned counted=0u;
         while(cdda_next_file(files,&entry)) if(entry.counted) {
             assert(snprintf(cdda_reader_counted,sizeof(cdda_reader_counted),"/%s",entry.name)<(int)sizeof(cdda_reader_counted));

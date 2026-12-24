@@ -262,6 +262,23 @@ static bool route_read(uint32_t a, uint32_t *value) {
     return false;
 }
 #endif
+#if KUI_TOY_CDDA_RUN
+/* docs/cdda-run-spec.md 6.1: a run's reception lands in an area of its own
+ * (the game's buffer on the console), not in the ring. */
+#define RUN_PHYS 0x0c600000u
+static _Alignas(32) uint8_t run_area[8192];
+/* The port does not take the latch a run's arm writes; the module reset
+ * the hand-back asks for does not happen. */
+static bool run_port_stuck, run_standby_stuck;
+#endif
+/* Where the channel's next byte goes. */
+static uint8_t *dma_at(uint32_t dar) {
+#if KUI_TOY_CDDA_RUN
+    if(dar >= RUN_PHYS && dar < RUN_PHYS + sizeof run_area) return &run_area[dar - RUN_PHYS];
+#endif
+    assert(dar >= PHYS && dar < PHYS + KUI_WIRE_RING_BYTES);
+    return &ring[dar - PHYS];
+}
 static void shift_one(void) {
     const uint32_t now_block = card_block, now_at = card_at;
     const uint8_t sent = card_byte();
@@ -272,17 +289,16 @@ static void shift_one(void) {
     if(stall_every) { if(!until_stall--) { stall = true; if(dense_left) { --dense_left; const uint32_t within = rnd() % 100u < 41u ? 15u : 63u; until_stall = 1u + rnd() % within; } else { until_stall = rnd() % 100u < stall_percent_dense ? (dense_left = 3u + rnd() % 30u, 1u + rnd() % 40u) : 64u + rnd() % (2u * stall_every); } } }
     bool dma = (hw.chcr & 3u) == 1u && hw.count && hw.sar == 0x1fe00014u && (hw.dmaor & 7u) == 1u;
     if(dma && !stall && !(hw.ssr & 0x40)) {
-        assert(hw.dar >= PHYS && hw.dar < PHYS + KUI_WIRE_RING_BYTES);
-        ring[hw.dar - PHYS] = wire; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
+        *dma_at(hw.dar) = wire; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
     } else if(!(hw.ssr & 0x40)) { hw.rdr = wire; hw.ssr |= 0x40; }
     else { hw.ssr |= 0x20; ++overruns;
         if(twice_now) {
             twice_now = false;
             assert(dma);
-            ring[hw.dar - PHYS] = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
+            *dma_at(hw.dar) = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u;
         } else
         /* the channel, back on the bus, may still take the held byte */
-        if(dma && (rnd() & 1u)) { ring[hw.dar - PHYS] = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u; hw.ssr &= (uint8_t)~0x40; } }
+        if(dma && (rnd() & 1u)) { *dma_at(hw.dar) = hw.rdr; ++hw.dar; if(!--hw.count) hw.chcr |= 2u; hw.ssr &= (uint8_t)~0x40; } }
 }
 static void pump(unsigned n) { while(n-- && receiving()) shift_one(); }
 uint32_t kui_wire_test_read(uint32_t a, unsigned width) {
@@ -312,8 +328,17 @@ uint32_t kui_wire_test_read(uint32_t a, unsigned width) {
     fprintf(stderr, "read %08x\n", a); abort();
 }
 static bool stale;
+#if KUI_TOY_CDDA_RUN
+/* Every write of a run's card step, in its order, while asked for. */
+static bool run_log_on;
+static struct { uint32_t a, v; } run_log[64];
+static unsigned run_log_n;
+#endif
 void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
     (void)width;
+#if KUI_TOY_CDDA_RUN
+    if(run_log_on) { assert(run_log_n < 64u); run_log[run_log_n].a = a; run_log[run_log_n++].v = v; }
+#endif
 #if KUI_TOY_WIRE_TIMER
     if(a == 0xffd00004u || a == 0xffd80004u || (a >= 0xffd80014u && a < 0xffd8002cu) || (a >= TABLE && a < TABLE + 0x100u)) {
         if(write_log) fprintf(write_log, "%c %08x %08x\n", log_phase, a, v);
@@ -337,13 +362,25 @@ void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
         /* Written only with the SCI stopped, and only zero or SDIR. */
         assert(!hw.scr && (v == 0 || v == 8) && (KUI_TOY_WIRE_MSB || !v));
         hw.scmr = (uint8_t)v; return;
+#if KUI_TOY_CDDA_RUN
+    case 0xffe0001cu:
+        if(run_port_stuck) v &= ~0x80u;
 #if KUI_TOY_WIRE_WHOSE
+        hw.sptr = (uint8_t)(port_stuck ? v & ~0x80u : v); return;
+#else
+        hw.sptr = (uint8_t)v; return;
+#endif
+#elif KUI_TOY_WIRE_WHOSE
     case 0xffe0001cu: hw.sptr = (uint8_t)(port_stuck ? v & ~0x80u : v); return;
 #else
     case 0xffe0001cu: hw.sptr = (uint8_t)v; return;
 #endif
     /* The module reset is not relied on to clear SDIR: it is zero already. */
-    case 0xffc00004u: if(!(hw.stbcr & 1u) && (v & 1u)) { assert(!hw.scmr); hw.scr = 0; hw.smr = 0; hw.brr = 0xff; hw.ssr = 0x84; hw.rdr = 0; stale = false; } hw.stbcr = (uint8_t)v; return;
+    case 0xffc00004u:
+#if KUI_TOY_CDDA_RUN
+        if(run_standby_stuck) return;
+#endif
+        if(!(hw.stbcr & 1u) && (v & 1u)) { assert(!hw.scmr); hw.scr = 0; hw.smr = 0; hw.brr = 0xff; hw.ssr = 0x84; hw.rdr = 0; stale = false; } hw.stbcr = (uint8_t)v; return;
     case 0xff800030u: hw.pdtr = (uint16_t)v; return;
     case 0xffa00010u: hw.sar = v; return; case 0xffa00014u: hw.dar = v; return; case 0xffa00018u: hw.count = v; return;
     /* The channel's end flag is cleared by writing it as zero, never set by writing it. */
@@ -1877,6 +1914,198 @@ static void late_rule(void) {
 #endif
 #endif
 #endif
+
+#if KUI_TOY_CDDA_RUN
+/* docs/cdda-run-spec.md 11.1: a run's three card steps on the model. The
+ * low reader's stream stands paused in front of a block (command framing,
+ * the card deselected inside its CMD18); the channel holds its owner's
+ * registers. */
+static const uint32_t run_saved_hw[4] = {0x11u, 0x22u, 0x33u, 0u};
+static void run_paused(uint32_t block) {
+    hw_new(); hw.dmaor = 0x8201u;
+    for(unsigned i = 0; i < 64; ++i) hw.slots[i] = 0x8c0be408u;
+    command_framing();
+    hw.sar = run_saved_hw[0]; hw.dar = run_saved_hw[1]; hw.count = run_saved_hw[2]; hw.chcr = run_saved_hw[3];
+    stall_every = 0; until_stall = 100u; dense_left = 0; lose_count = 0;
+    sdir_answer = 1u;
+    card_block = block; card_at = 0;
+    memset(&w, 0, sizeof w);
+    memset(run_area, 0xa5, sizeof run_area);
+    run_port_stuck = run_standby_stuck = false;
+}
+/* The card's bytes from (block, at) on, as sent, without clocking it. */
+static void run_expect(uint32_t block, uint32_t at, uint8_t *out, unsigned count) {
+    const uint32_t keep_block = card_block, keep_at = card_at;
+    const bool keep_token = card_token;
+    const uint64_t keep_clocked = clocked;
+    card_block = block; card_at = at;
+    for(unsigned i = 0; i < count; ++i) out[i] = card_byte();
+    card_block = keep_block; card_at = keep_at; card_token = keep_token; clocked = keep_clocked;
+}
+/* Command framing as the low reader left it, the card deselected, the
+ * channel its owner's (or as `channel` names). */
+static void run_framed(const uint32_t *channel) {
+    assert(hw.scr == 0x30u && hw.smr == 0x80u && hw.brr == 0u && hw.scmr == 0u && hw.sptr == 0x05u);
+    assert((hw.pdtr & 0x80u) && !(hw.stbcr & 1u) && !(hw.ssr & 0x78u));
+    assert(hw.sar == channel[0] && hw.dar == channel[1] && hw.count == channel[2] && hw.chcr == channel[3]);
+}
+static void run_steps(void) {
+    const unsigned long overruns_kept = overruns;
+    uint32_t saved[4];
+    const uint32_t to = RUN_PHYS, bytes = 4096u;
+    bool running;
+    unsigned refusals = 0;
+    /* 1. Every refusal of arm by a precondition: nothing written, nothing
+     * clocked, the saved array untouched. */
+    for(unsigned k = 0; k < 13u; ++k) {
+        run_paused(5u);
+        uint32_t sptr = 0x05u;
+        switch(k) {
+        case 0: sptr = 0x0du; break;                 /* the port's output enables */
+        case 1: sptr = 0x07u; break;
+        case 2: hw.scr = 0x00u; break;               /* not command framing */
+        case 3: hw.smr = 0x00u; break;
+        case 4: hw.brr = 1u; break;
+        case 5: hw.ssr |= 0x40u; break;              /* a byte held */
+        case 6: hw.ssr |= 0x20u; break;              /* an error flag */
+        case 7: hw.ssr |= 0x08u; break;
+        case 8: hw.pdtr &= (uint16_t)~0x80u; break;  /* the card selected */
+        case 9: hw.stbcr = 1u; break;                /* the module stopped */
+        case 10: hw.chcr = 1u; break;                /* the channel busy */
+        case 11: hw.chcr = 4u; break;
+        default: hw.dmaor = 0x8205u; break;          /* the DMAC not sound */
+        }
+        const __typeof__(hw) before = hw;
+        const uint64_t clocked_before = clocked;
+        for(unsigned i = 0; i < 4u; ++i) saved[i] = 0xdead0000u + i;
+        run_log_on = true; run_log_n = 0;
+        assert(!kui_wire_run_arm(to, bytes, sptr, saved));
+        run_log_on = false;
+        assert(!run_log_n && !memcmp(&before, &hw, sizeof hw) && clocked == clocked_before);
+        for(unsigned i = 0; i < 4u; ++i) assert(saved[i] == 0xdead0000u + i);
+        ++refusals;
+    }
+    /* 2. The refusal at the port's read-back: the card selected and let go
+     * again with nothing clocked, the port as it was, SCR, SCMR and the
+     * channel never written. */
+    run_paused(5u);
+    run_port_stuck = true;
+    {
+        const uint64_t clocked_before = clocked;
+        run_log_on = true; run_log_n = 0;
+        assert(!kui_wire_run_arm(to, bytes, 0x05u, saved));
+        run_log_on = false;
+        assert(clocked == clocked_before);
+        run_framed(run_saved_hw);
+        assert(run_log_n == 4u && run_log[0].a == 0xff800030u && !(run_log[0].v & 0x80u) &&
+            run_log[1].a == 0xffe0001cu && run_log[1].v == 0x83u &&
+            run_log[2].a == 0xff800030u && (run_log[2].v & 0x80u) &&
+            run_log[3].a == 0xffe0001cu && run_log[3].v == 0x05u);
+    }
+    /* 3. The write order of arm, and the channel's registers saved for
+     * their owner. */
+    run_paused(5u);
+    run_log_on = true; run_log_n = 0;
+    assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+    run_log_on = false;
+    {
+        static const uint32_t order[][2] = {
+            {0xffe0001cu, 0x83u}, {0xffe00008u, 0u}, {0xffe00018u, 8u}, {0xffa0001cu, 0u},
+            {0xffa00010u, 0x1fe00014u}, {0xffa00014u, RUN_PHYS}, {0xffa00018u, 4096u},
+            {0xffa0001cu, 0x4911u}, {0xffe00008u, 0x50u},
+        };
+        assert(run_log_n == 10u && run_log[0].a == 0xff800030u && !(run_log[0].v & 0x80u));
+        for(unsigned i = 0; i < 9u; ++i) assert(run_log[i + 1u].a == order[i][0] && run_log[i + 1u].v == order[i][1]);
+        for(unsigned i = 0; i < 4u; ++i) assert(saved[i] == run_saved_hw[i]);
+    }
+    /* 4. Stored and running in each state of the channel. */
+    assert(kui_wire_run_stored(to, bytes, &running) == 0u && running);
+    pump(700u);
+    assert(kui_wire_run_stored(to, bytes, &running) == 700u && running);
+    /* (A look at the status clocks a byte every fourth time: not this one,
+     * while the channel does not take it.) */
+    hw.dmaor = 0x8205u; looks = 0;
+    assert(kui_wire_run_stored(to, bytes, &running) == 700u && !running);
+    hw.dmaor = 0x8201u;
+    hw.dar = to + bytes + 1u;
+    assert(kui_wire_run_stored(to, bytes, &running) == UINT32_C(0xffffffff));
+    hw.dar = to + 700u; hw.sar = 0x0c001234u;
+    assert(kui_wire_run_stored(to, bytes, &running) == UINT32_C(0xffffffff));
+    hw.sar = 0x1fe00014u;
+    pump(100000u);  /* to the count's end: the next byte held, the one after it lost */
+    assert((hw.chcr & 2u) && (hw.ssr & 0x20u));
+    assert(kui_wire_run_stored(to, bytes, &running) == bytes && !running);
+    /* An overrun in the middle: the channel stops short, ORER stands. */
+    run_paused(9u);
+    lose_byte(10u, 37u);
+    assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+    pump(100000u);
+    {
+        const uint32_t at = kui_wire_run_stored(to, bytes, &running);
+        assert(!running && (hw.ssr & 0x20u) && !(hw.chcr & 2u) && at && at < bytes);
+    }
+    lose_count = 0;
+    /* 5. End on a live reception: stopped on a whole byte (the model
+     * asserts that SCR is never cleared while it receives), two bytes
+     * clocked at most, the bytes stored the card's as sent, the SCI in
+     * command framing and the channel its owner's again. */
+    for(unsigned n = 1u; n < 4000u; n += 397u) {
+        static uint8_t expect[8192];
+        run_paused(5u);
+        assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+        pump(n);
+        uint32_t left = 0xffffu;
+        const uint64_t clocked_before = clocked;
+        assert(kui_wire_run_end(&w, to, bytes, 0x05u, saved, &left) == 1);
+        assert(clocked - clocked_before <= 2u && left < bytes && bytes - left >= n - 1u);
+        run_framed(run_saved_hw);
+        run_expect(5u, 0u, expect, bytes - left);
+        assert(!memcmp(run_area, expect, bytes - left));
+        for(uint32_t i = bytes - left; i < bytes; ++i) assert(run_area[i] == 0xa5u);
+    }
+    /* 6. End on one that ended by itself: all of it stored. */
+    {
+        static uint8_t expect[8192];
+        run_paused(7u);
+        assert(kui_wire_run_arm(to, 2064u, 0x05u, saved));
+        pump(100000u);
+        uint32_t left = 0xffffu;
+        const uint64_t clocked_before = clocked;
+        assert(kui_wire_run_end(&w, to, 2064u, 0x05u, saved, &left) == 1 && !left && clocked == clocked_before);
+        run_framed(run_saved_hw);
+        run_expect(7u, 0u, expect, 2064u);
+        assert(!memcmp(run_area, expect, 2064u) && run_area[2064] == 0xa5u);
+    }
+    /* 7. End on a channel that became someone else's: left as they set it,
+     * the SCI handed back all the same. */
+    {
+        run_paused(5u);
+        assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+        pump(300u);
+        static const uint32_t theirs[4] = {0x0c100000u, 0x0c200000u, 0x40u, 0x1234u & ~1u};
+        hw.sar = theirs[0]; hw.dar = theirs[1]; hw.count = theirs[2]; hw.chcr = theirs[3];
+        uint32_t left = 0xffffu;
+        assert(kui_wire_run_end(&w, to, bytes, 0x05u, saved, &left) == 0 && left == 0xffffu);
+        run_framed(theirs);
+    }
+    /* 8. End with a hand-back that fails: -1, the channel's registers not
+     * written back. */
+    {
+        run_paused(5u);
+        assert(kui_wire_run_arm(to, bytes, 0x05u, saved));
+        pump(300u);
+        run_standby_stuck = true;
+        uint32_t left = 0xffffu;
+        assert(kui_wire_run_end(&w, to, bytes, 0x05u, saved, &left) == -1 && left == 0xffffu);
+        assert(hw.sar == 0x1fe00014u && hw.dar != run_saved_hw[1]);
+        run_standby_stuck = false;
+    }
+    printf("  runs' card steps (docs/cdda-run-spec.md 11.1): %u refusals of arm touch nothing; the read-back's refusal "
+           "clocks nothing; arm's writes in order; stored and running in every channel state; ends live, by itself, "
+           "on a foreign channel and on a failed hand-back as the spec has them\n", refusals);
+    overruns = overruns_kept;
+}
+#endif
 int main(int argc, char **argv) {
     /* What the statements below rest on besides the CRC16 is the card's:
      * no block of idle-looking bytes has a CRC16 byte that looks idle too.
@@ -1888,6 +2117,9 @@ int main(int argc, char **argv) {
         const uint16_t crc = crc16(data, 512u);
         assert(crc >> 8 != 0xffu && (crc & 0xffu) != 0xffu);
     }
+#if KUI_TOY_CDDA_RUN
+    run_steps();
+#endif
     unsigned long total = 0, restarts = 0, wrong[3] = {0}, wrong_same = 0, rewinds[4] = {0};
 #if KUI_TOY_WIRE_TITLES
     unsigned long waits_held = 0, waits_ended = 0;

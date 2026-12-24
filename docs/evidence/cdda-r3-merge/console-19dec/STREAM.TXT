@@ -1,0 +1,798 @@
+K-UI STREAM SURVEY FILE 1
+ID D12816641FD6C2192A3EDCEF3D5D715F
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT T2204M
+TITLE MARIONETTE HANDLER2
+BOOT 1ST_READ.BIN REGION J
+IPCRC 8AAAD151 GDICRC 79B3B644 BOOTCRC 0C19FAEA BOOTBYTES 00192ECE
+EXECCRC 0C19FAEA EXECBYTES 00192ECE
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 17 RAW 3 COOKED 0 AUDIO 14 HDAUDIO 13 MAPPED 14 OTHER 0 EXTENTS 18
+SESSION 0000AFC8 BOOTLBA 00085D62
+CLEAR 8C1A2ECE 8CE00000 VB 09
+                                                 
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 78b9fec622e6
+HEX / 781250 HZ
+CD W BL AH CU
+10000 950000 2DB502D8
+CD P P2 PA RE END LAP
+15 2 18 0 0 0
+CD ST RD KEEP REF LOST PJ
+10001902 2 0 0 0 30
+CD O ST V ID RT N
+100 70202 3F3EFCA8 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+16 0 0 0 0 0
+CD O HB KB SKIP
+7D00 16870 0
+CD O MX LOST
+A0F0A1F 0
+CD C BLK RB RR PIO WAIT YLD
+2D035 2EEA 96 AD AE 0
+CD C HD HO HX REF DCL ERR
+2 AC 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+18CAF 159408A 7CE8 8DD 15E 28861
+CD T ON OFF ST LS COR CNT
+1E2 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+1A 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                         
+END REPORT
+==== SLOT 001 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT MK-5109505
+TITLE UEFA DREAM SOCCER
+BOOT 1ST_READ.BIN REGION E
+IPCRC 9EE4FE16 GDICRC 57548838 BOOTCRC 8F9E3F5F BOOTBYTES 00197F44
+EXECCRC 8F9E3F5F EXECBYTES 00197F44
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 8 RAW 3 COOKED 0 AUDIO 5 HDAUDIO 4 MAPPED 5 OTHER 0 EXTENTS 14
+SESSION 0000AFC8 BOOTLBA 00085D58
+CLEAR 8C1A7F44 8CE00000 VB 0A
+                                                   
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 78b9fec622e6
+HEX / 781250 HZ
+CD W BL AH CU
+0 130000 3050061
+CD P P2 PA RE END LAP
+3 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+40F0400 1 0 0 0 5
+CD O ST V ID RT N
+100 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+857 1820 0
+CD O MX LOST
+E1F0E0F 0
+CD C BLK RB RR PIO WAIT YLD
+302C 325 13 16 16 0
+CD C HD HO HX REF DCL ERR
+2 14 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+1AA3 18A926 853 8C4 171 5244
+CD T ON OFF ST LS COR CNT
+1AD 0 24 200000 0 0
+CD TF A B
+98000005 210000
+CD RL ST
+1
+CD E OW ER WT BAD ST SRC
+61 0 0 4 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                            
+END REPORT
+==== SLOT 002 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT 9D-0800-50
+TITLE RUSH 2049
+BOOT 1ST_READ.BIN REGION E
+IPCRC 3DC01A5C GDICRC 371928B7 BOOTCRC 4567201C BOOTBYTES 00114324
+EXECCRC 4567201C EXECBYTES 00114324
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 5
+SESSION 0000AFC8 BOOTLBA 00085E5F
+CLEAR 8C124324 8CE00000 VB 0A
+                                                            
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 78b9fec622e6
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+22 0 24 0 0 0
+CD TF A B
+98000001 220000
+CD E OW ER WT BAD ST SRC
+14 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+END REPORT
+==== SLOT 003 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== LAUNCH ====
+SURVEY 83 BUILD 1ad3ccc4bb61
+PRODUCT T15104N
+TITLE EXPENDABLE
+BOOT 1ST_READ.BIN REGION U
+IPCRC 3096CD22 GDICRC 86CB719E BOOTCRC 593BB9E7 BOOTBYTES 004B5226
+EXECCRC 593BB9E7 EXECBYTES 004B5226
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 28 RAW 3 COOKED 0 AUDIO 25 HDAUDIO 24 MAPPED 25 OTHER 0 EXTENTS 28
+SESSION 0000AFC8 BOOTLBA 0008571D
+CLEAR 8C4C5226 8CE00000 VB 07
+                                                         
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 1ad3ccc4bb61
+HEX / 781250 HZ
+CD W BL AH CU
+0 30000 1380021
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+100F0301 0 0 0 0 3
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+34C 9A6 0
+CD O MX LOST
+F170F08 0
+CD C BLK RB RR PIO WAIT YLD
+1349 14C 3 5 5 0
+CD C HD HO HX REF DCL ERR
+1 3 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+A9A 96012 348 8F7 162 12AC
+CD T ON OFF ST LS COR CNT
+47 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+D 0 0 2 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+END REPORT
+==== SLOT 004 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT T-8109N
+TITLE RE-VOLT
+BOOT 1ST_READ.BIN REGION U
+IPCRC FD5C37E0 GDICRC ACA13DD5 BOOTCRC 070F7850 BOOTBYTES 002CD144
+EXECCRC 070F7850 EXECBYTES 002CD144
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 18 RAW 3 COOKED 0 AUDIO 15 HDAUDIO 14 MAPPED 15 OTHER 0 EXTENTS 18
+SESSION 0000AFC8 BOOTLBA 00085AED
+CLEAR 8C2DD144 8CE00000 VB 09
+                                                            
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 78b9fec622e6
+HEX / 781250 HZ
+CD W BL AH CU
+0 750000 5460410
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+C0F0201 0 0 0 0 3
+CD O ST V ID RT N
+502 675001 3F3EA546 0 3002F80
+CD O KEY RST UND CLK DRP TK
+3 1 1 0 0 0
+CD O HB KB SKIP
+D7D 26C7 0
+CD O MX LOST
+F1F0F0F 0
+CD C BLK RB RR PIO WAIT YLD
+4D17 617 75 78 78 0
+CD C HD HO HX REF DCL ERR
+0 77 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2C72 29A5E0 D75 8D9 173 1C0FE
+CD T ON OFF ST LS COR CNT
+C8 0 24 0 0 0
+CD TF A B
+98000005 220000
+CD E OW ER WT BAD ST SRC
+3F 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+END REPORT
+==== SLOT 005 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID D12816641FD6C2192A3EDCEF3D5D715F ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

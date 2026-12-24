@@ -1,0 +1,4 @@
+python3 tools/stage_distribution.py --print-reader-inputs
+  main checkout at 32cff4f0 (no prototype): bd7bc29414ad4ca617cb6f1bfdb016fdbf13f8b0aa54049d47dab7c30810bde2 (equals config/distribution.json)
+  worktree at 32cff4f0 with prototype.diff:   91812df72e96b51e1df8012ba27b60690f6fb8f17444a2c222da6d5c879cd4ee
+The prototype moves the reader-inputs digest. The distribution's readers (Windows CE 24 and the native ones) were not rebuilt in this step.

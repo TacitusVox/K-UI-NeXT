@@ -1,0 +1,123 @@
+# fix A resident: docs/evidence/cdda-deep-fighter-fix-a-build/h4/on/resident-sci.bin
+#   12308 bytes, SHA-256 9fd9844746bc024b1faffdacab0e5b1e6d54396895c3620dcb4a1e4361f3e8ac
+# delivered module: docs/evidence/cdda-deep-fighter-fix-a-build/retail-native-standalone-2397bf1951ca.kui
+#   SHA-256 194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b; the resident's bytes occur 1 time(s) in it, at offset 60576
+
+## link map symbols
+kui_retail_menu_return           8C0058A4
+kui_retail_gd_dispatch           8C005C84
+kui_native_standalone_bind       8C0065C4
+kui_retail_resident_dispatch     8C0067C8
+kui_retail_async_irq             8C006BA4
+__retail_resident_bss_begin      8C007020
+__retail_resident_bss_end        8C007EA0
+__retail_hook_stack_bottom       8C007EA0
+__retail_hook_stack              8C008000
+
+## strings
+BUILD 2397bf1951ca 8C006EB4
+GD STOP          8C006F04
+RET              8C006EE0
+FN CMD           8C006EC8
+LBA COUNT DEST   8C006ED0
+
+## the page routine (static; identified by its labels)
+native_reader_report = 8C004450; loads the row labels FN CMD, LBA COUNT DEST within its first 128 bytes
+callers (literal loads of 8C004450): 8C0058A4 8C00693C 8C006AFA 8C006B24
+  8C0058A4 in kui_retail_menu_return, label RET
+  8C00693C in kui_retail_resident_dispatch, label GD STOP
+  8C006AFA in kui_retail_resident_dispatch, label GD STOP
+  8C006B24 in kui_retail_resident_dispatch, label GD STOP
+
+## windows (K-UI code; R = the word at @r13, the async region)
+
+# before-work of every GD call: deliver(wait), report(), then the dispatch kui_retail_gd_dispatch(&service = R+0x320, r4, r5, 0, function)
+8C006818: mov.l 0x8c006990,r1 ! 8c005248
+8C00681A: mov.w 0x8c006978,r14 ! 320
+8C00681C: jsr @r1
+8C00681E: nop
+8C006820: mov.l 0x8c006994,r1 ! 8c0057e0
+8C006822: jsr @r1
+8C006824: nop
+8C006826: mov #0,r7
+8C006828: mov.l @r13,r4
+8C00682A: mov r12,r6
+8C00682C: mov.w 0x8c006978,r0 ! 320
+8C00682E: mov.l r8,@r15
+8C006830: add r0,r4
+8C006832: bsr 0x8c005c84
+8C006834: mov r11,r5
+8C006836: mov.l @r13,r1
+
+# after-work of an accepted REQUEST (start() inlined above): hook(), deliver(0), report()
+8C0068F8: mov.l 0x8c0069a8,r1 ! 8c005178
+8C0068FA: jsr @r1
+8C0068FC: nop
+8C0068FE: mov.l 0x8c006990,r1 ! 8c005248
+8C006900: jsr @r1
+8C006902: mov #0,r4
+8C006904: mov.l 0x8c006994,r1 ! 8c0057e0
+8C006906: jsr @r1
+8C006908: nop
+8C00690A: mov.l @r13,r1
+
+# site 1: service.error (R+0x33C+48 = service+76) == 1 (KUI_GD_ERROR_IO) -> GD STOP; otherwise branch to site 2 with T = (function == 0)
+8C00692E: mov.w 0x8c006984,r5 ! 33c
+8C006930: add r5,r1
+8C006932: mov.l @(48,r1),r0
+8C006934: cmp/eq #1,r0
+8C006936: bt 0x8c00693c
+8C006938: bra 0x8c006aee
+8C00693A: tst r8,r8
+8C00693C: mov.l 0x8c0069b0,r1 ! 8c004450
+8C00693E: mov.l 0x8c0069b4,r4 ! 8c006f04
+8C006940: jsr @r1
+8C006942: nop
+8C006944: nop
+8C006946: bra 0x8c006944
+
+# site 2: function == 0 and (service.command (R+0x33C+20 = service+48) | result) == 0 -> GD STOP
+8C006AEE: bf 0x8c006b08
+8C006AF0: mov.l @(20,r1),r1
+8C006AF2: or r9,r1
+8C006AF4: tst r1,r1
+8C006AF6: bf.s 0x8c006b34
+8C006AF8: mov r9,r0
+8C006AFA: mov.l 0x8c006b9c,r1 ! 8c004450
+8C006AFC: mov.l 0x8c006ba0,r4 ! 8c006f04
+8C006AFE: jsr @r1
+8C006B00: nop
+8C006B02: nop
+8C006B04: bra 0x8c006b02
+8C006B06: nop
+
+# site 3: result < 0 and (function > 10, == 5, or 6..7) -> GD STOP
+8C006B08: cmp/pz r9
+8C006B0A: bt.s 0x8c006b34
+8C006B0C: mov r9,r0
+8C006B0E: mov #10,r1
+8C006B10: cmp/hi r1,r8
+8C006B12: bt.s 0x8c006b24
+8C006B14: mov r8,r0
+8C006B16: cmp/eq #5,r0
+8C006B18: bt.s 0x8c006b24
+8C006B1A: add #-6,r8
+8C006B1C: mov #1,r1
+8C006B1E: cmp/hi r1,r8
+8C006B20: bt.s 0x8c006b34
+8C006B22: mov r9,r0
+8C006B24: mov.l 0x8c006b9c,r1 ! 8c004450
+8C006B26: mov.l 0x8c006ba0,r4 ! 8c006f04
+8C006B28: jsr @r1
+8C006B2A: nop
+8C006B2C: nop
+8C006B2E: bra 0x8c006b2c
+8C006B30: nop
+
+# the menu return page (RET), for comparison
+8C0058A4: mov.l 0x8c0058ec,r1 ! 8c004450
+8C0058A6: mov.l r8,@-r15
+8C0058A8: mov.l 0x8c0058f0,r4 ! 8c006ee0
+8C0058AA: sts.l pr,@-r15
+8C0058AC: jsr @r1
+8C0058AE: nop

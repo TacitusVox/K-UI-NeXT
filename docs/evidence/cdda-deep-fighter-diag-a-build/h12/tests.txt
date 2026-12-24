@@ -1,0 +1,8 @@
+base test_stage_distribution rc=0 OK
+base test_nightly rc=0 OK
+c1 test_stage_distribution rc=1 FAILED (errors=1)
+c1 test_nightly rc=0 OK
+c1b test_stage_distribution rc=0 OK
+c1b test_nightly rc=0 OK
+c2 test_stage_distribution rc=0 OK
+c2 test_nightly rc=0 OK

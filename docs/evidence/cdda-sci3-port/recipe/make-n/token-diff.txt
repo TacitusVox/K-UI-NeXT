@@ -1,0 +1,22 @@
+=== test0 against delivered
+=== test1 against delivered
+line 31, -o build/mk-std/resident/src/loader/sci_stream.o
+  removed: src/loader/sci_stream.c
+  added:   -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1 src/experimental/sci3/sci3.c
+line 47, -o build/mk-std/resident-sci.elf
+  removed: build/mk-std/resident/src/loader/sci_sd_bus.o
+  added:   -
+=== trapA0 against delivered
+line 31, -o build/mk-std/resident/src/loader/sci_stream.o
+  removed: src/loader/sci_stream.c
+  added:   -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1 src/experimental/sci3/sci3.c
+=== trapB0 against delivered
+line 31, -o build/mk-std/resident/src/loader/sci_stream.o
+  removed: src/loader/sci_stream.c
+  added:   -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1 src/experimental/sci3/sci3.c
+line 47, -o build/mk-std/resident-sci.elf
+  removed: build/mk-std/resident/src/loader/sci_sd_bus.o
+  added:   -
+line 198, -o build/mk-std/resident-legacy.elf
+  removed: build/mk-std/legacy/src/loader/sci_sd_bus.o
+  added:   -

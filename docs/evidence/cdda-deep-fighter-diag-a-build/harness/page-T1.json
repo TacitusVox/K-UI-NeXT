@@ -1,0 +1,74 @@
+{
+  "schema": "kui.native.stop-step-page.audit.v1",
+  "elf_sha256": "5030d866a9d11bcd64af40c3f5927a87a949b6b150f66f1842449ac955bef12b",
+  "label": "2397bf1951ca",
+  "cases": [
+    {
+      "values": {
+        "last_function": "B02FE9C1",
+        "last_command": "303B663F",
+        "last_lba": "587E01A9",
+        "last_count": "BE00D79D",
+        "last_destination": "979885A5",
+        "rejected": "2A209EB3",
+        "blocks": "CB65921F",
+        "polled": "9813272F",
+        "starts": "92E64BFA",
+        "kept": "DCBEAA7A",
+        "overruns": "5F2B46EF",
+        "crc_errors": "870BA6C4",
+        "token_errors": "C20C9598",
+        "foreign": "C6AD27C8",
+        "repaired": "FD3F8ADC",
+        "ahead": "3E621817",
+        "deferred": "6A5EE320"
+      },
+      "lines": 14,
+      "frame_sha256": "1674d46ad2e98518f92385e2c2937538be0e2bae679ceec720f2f10fe2b9fca6",
+      "stack_bytes_written": 136,
+      "instructions": 1108571,
+      "display_register_writes": 15,
+      "control": {
+        "label": "2397bf1951ca",
+        "elf_sha256": "09aaa7d19fc94bd1069ea5533d8f2c0fd29465f9a40d8e1a8c503bf30a64895b",
+        "shared_rows_equal": true,
+        "rows_compared": "0-217",
+        "control_frame_sha256": "2484646f23fa49817e5e7690c0ce3cb604373a5f052019b37e974c45a065e0f3"
+      }
+    },
+    {
+      "values": {
+        "last_function": "D2366FCB",
+        "last_command": "647BEF88",
+        "last_lba": "2FB81DB2",
+        "last_count": "3C98BADA",
+        "last_destination": "E9C92357",
+        "rejected": "00841137",
+        "blocks": "01DA6F37",
+        "polled": "CB4F9593",
+        "starts": "4C233EEA",
+        "kept": "D5CB231C",
+        "overruns": "63869D52",
+        "crc_errors": "6D242479",
+        "token_errors": "1A42A719",
+        "foreign": "9FBE9F43",
+        "repaired": "A0175A91",
+        "ahead": "75990020",
+        "deferred": "3AA4D26D"
+      },
+      "lines": 14,
+      "frame_sha256": "18b68824cb936bdd5f05a8c8d467be82dd2f4a66855bb651493367a0e80704f2",
+      "stack_bytes_written": 136,
+      "instructions": 1107715,
+      "display_register_writes": 15,
+      "control": {
+        "label": "2397bf1951ca",
+        "elf_sha256": "09aaa7d19fc94bd1069ea5533d8f2c0fd29465f9a40d8e1a8c503bf30a64895b",
+        "shared_rows_equal": true,
+        "rows_compared": "0-217",
+        "control_frame_sha256": "98dc6b7093960901bfc49d068c9c680daa6e24f252029ead1e7a87f7375f6f79"
+      }
+    }
+  ],
+  "dreamcast_executed": false
+}

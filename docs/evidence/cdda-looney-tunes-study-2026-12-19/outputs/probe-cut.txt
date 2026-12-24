@@ -1,0 +1,33 @@
+examined bytes 1772232
+driver 1 family 1 initializer 8c1b2724 submit 8c1b2c60 completion_call 8c1b1716 manager_cell 8c23301c lock_cell 8c1b4374
+layout refused rule 0
+== layout refusals (layout file lines)
+  line 72 words: 406809
+  line 81 literal: 1
+  line 253 variable_leaf_root: 886104
+  line 269 variable_after_call_root: 886107
+  line 391 variable_from_bound: 4
+  line 481 uniform_root_registers: 846417
+  line 486 uniform_root_registers: 61170
+  line 527 uniform_root_registers: 337364
+  line 529 uniform_root_registers: 38100
+  line 579 uniform_entry_root: 39694
+  line 614 uniform_tail_root: 886112
+  line 776 uniform_from_bound: 8
+  line 933 layout_from_bound: 1
+  line 1347 main_ram_object: 3
+  line 1423 kui_vmu_native_discover_layout_rules: 1
+exit_bare refused
+== exit refusals (exit file lines)
+  line 65 words: 9
+  line 335 exec_loader: 7
+  line 572 aliases_overlap: 1
+  line 890 exit_discover: 1
+exit_rules found family 19 count 3 entries 8c1b5c3c 8c1b5c6c 8c011d98 00000000 cleanup 8c1b7254
+== exit rules refusals (exit file lines)
+  line 65 words: 3998
+  line 152 exit_pd107_pair: 8
+  line 335 exec_loader: 3940
+  line 366 exec_compact: 48
+  line 462 crt_prologue: 443039
+  line 572 aliases_overlap: 1

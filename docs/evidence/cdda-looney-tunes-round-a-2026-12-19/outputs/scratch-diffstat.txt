@@ -1,0 +1,6 @@
+ include/kui/vmu_native_exit.h   |  4 +++
+ include/kui/vmu_native_layout.h |  3 +++
+ src/apps/games_native_cache.inc |  9 +++++++
+ src/core/vmu_native_exit.c      | 20 +++++++++++++++
+ src/core/vmu_native_layout.c    | 54 +++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 90 insertions(+)

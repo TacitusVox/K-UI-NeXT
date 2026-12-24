@@ -1,0 +1,22 @@
+== H4 switch-on resident against the new module
+resident image: 12308 bytes; embedded in the module file at offset 60576
+differences outside the label: []
+_kui_retail_menu_hook            8C006DA8
+__retail_resident_binary_end     8C007014
+__retail_resident_bss_begin      8C007020
+__retail_resident_bss_end        8C007EA0
+__retail_hook_stack_bottom       8C007EA0
+__retail_hook_stack              8C008000
+.bss size 0xe80; free bytes between .bss end and the stack bottom: 0
+largest growth of the loaded image (.text+.rodata+.data) that still links: 12 bytes
+== H4 switch-off resident against the installed module
+resident image: 12272 bytes; embedded in the module file at offset 60576
+differences outside the label: []
+_kui_retail_menu_hook            8C006DA8
+__retail_resident_binary_end     8C006FF0
+__retail_resident_bss_begin      8C007000
+__retail_resident_bss_end        8C007E80
+__retail_hook_stack_bottom       8C007EA0
+__retail_hook_stack              8C008000
+.bss size 0xe80; free bytes between .bss end and the stack bottom: 32
+largest growth of the loaded image (.text+.rodata+.data) that still links: 48 bytes

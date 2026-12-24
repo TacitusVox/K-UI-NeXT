@@ -1,0 +1,15 @@
+ok    main                                 187cea66d55a contained
+docs  claude/hopeful-franklin-iw92h9       50f36110cce1 Docs: Viva Rock Vegas stack at the top of RAM (spec, trial reader V')
+docs  claude/hopeful-franklin-iw92h9       ef4e4c1c66ec Viva stack spec: host probes and outputs
+docs  claude/hopeful-franklin-iw92h9       c2d3f29bc622 Docs: Plasma Sword (E) host read
+docs  claude/hopeful-franklin-iw92h9       f65e623c2144 Evidence: Plasma Sword (E) host read, 19 December 2026
+docs  claude/hopeful-franklin-iw92h9       cb3441bc6c49 Docs: Viva Rock Vegas stack study (move the stack to the top 64 KiB)
+docs  claude/hopeful-franklin-iw92h9       686d8c0da9d5 Evidence: Viva Rock Vegas stack study (depth, RAM map, corpus frames)
+docs  claude/hopeful-franklin-iw92h9       efabb32f870e Docs: Looney Tunes Space Race (EU) layout and exit study
+docs  claude/hopeful-franklin-iw92h9       671e87cbe380 Evidence: Looney Tunes Space Race (EU) layout and exit study
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+WARN  claude/hopeful-franklin-iw92h9: only 8 docs commit(s) missing
+PASS K-UI build 6e6ba115ca11 contains every active line of docs/gui-lines.json
+exit 0

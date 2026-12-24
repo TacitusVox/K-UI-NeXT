@@ -1,0 +1,17 @@
+stage.bin 372116 bytes at 8CE00000; VGA profiles 64, memory-fit profiles 6
+program 9513816 bytes:
+  VGA 6107181 V1.000 J: 0 edit(s) ; 9 span(s) 074a68+340 074bbc+36 074be0+55 074c17+7 074c1e+63 8a6db0+4 8b85e6+2 8cc960+16 8ccbf4+3
+  memory fit 6107181 V1.000 J CRC 780DCABA: 6 halfword(s) 7f68dc 7f68de 852dac 852dae 852dcc 852dce
+  memory-fit halfwords meeting a VGA edit or span: none
+program 9514072 bytes:
+  VGA T1204M V1.002 J: 0 edit(s) ; 9 span(s) 8a7300+4 8b86e6+2 8cca60+16 8cccf4+2 8fe7c0+340 8fe914+36 8fe938+55 8fe96f+7 8fe976+63
+  memory fit T1204M V1.002 J CRC 3235BBF6: 6 halfword(s) 7f68dc 7f68de 852d8c 852d8e 852dac 852dae
+  memory-fit halfwords meeting a VGA edit or span: none
+program 9514104 bytes:
+  VGA T1207N V1.001 U: 0 edit(s) ; 9 span(s) 8a7320+4 8b8706+2 8cca80+16 8ccd14+2 8fe7e0+340 8fe934+36 8fe958+55 8fe98f+7 8fe996+63
+  memory fit T1207N V1.001 U CRC 0B9BD71C: 6 halfword(s) 7f68bc 7f68be 852d6c 852d6e 852d8c 852d8e
+  memory-fit halfwords meeting a VGA edit or span: none
+program 9518936 bytes:
+  VGA T7005D  50 V1.001 E: 0 edit(s) ; 9 span(s) 8a5880+4 8b9926+2 8cdd60+16 8cdff4+2 8ffac0+340 8ffc14+36 8ffc38+55 8ffc6f+7 8ffc76+63
+  memory-fit halfwords meeting a VGA edit or span: none
+PASS

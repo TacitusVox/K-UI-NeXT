@@ -1,0 +1,432 @@
+{
+ "overview": "K-UI draws every menu in software on the UI thread. One call of draw_shell_frame (/home/user/K-UI-NeXT/src/dreamcast/main.c:6007-6261) rebuilds the whole 640x480 RGB565 picture in a RAM canvas (shell_frame, 614,400 bytes, main.c:165-177), copies it to video memory with store queues (sq_cpy, main.c:6228), waits for vblank and flips (main.c:6248). In this video mode KOS cycles 13 video pages (/home/user/K-UI-NeXT/.deps/kos/kernel/arch/dreamcast/hardware/video.c:282-284).\n\nDrawing order, all in /home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:\n1. kui_shell_draw_background (:4682-4703): one colour written as 32-bit pairs, or a 614,400-byte copy of a theme backdrop.\n2. kui_shell_draw_content (:4590-4680): paint_palette (:40-51); heading (:173-207), which is the banner band, rows 0-99: a 128,000-byte banner copy (:176) or the brand art, six strings and a rule; one page function from the switch (:4597-4669); footer (:247-430): a rule at row 416 and one hint line at row 430; then dialogs (:4672-4679).\n3. Optional Safe area squeeze, kui_viewport_inset (/home/user/K-UI-NeXT/src/core/viewport.c:10-23).\n\nBuilding blocks: box (:57-69) stores one 16-bit pixel per loop turn; panel (:129-140) is seven boxes; words (:82-118) copies the string into char[160], measures every glyph, adds an ellipsis and calls the font; art (:156-164) is a keyed copy from the art pack (30,095 bytes inflated once to 355,672 bytes of RAM, :144-155); cover_image (:3193-3197) and the theme previews (:1049-1050) copy rows of pictures that are already scaled. The font (/home/user/K-UI-NeXT/src/dreamcast/shell_font.c:74-139, a reader input, read for context only) holds 4-bit coverage masks (4,188 and 9,214 bytes, 95 glyphs each, 18 and 24 pixel line boxes) and blends every partly covered pixel with three divides by 15.\n\nNothing is kept between frames except theme images, covers and the art pack. Layout is fixed coordinates; string formatting is light (median 3 snprintf calls a frame).\n\nThemes: /home/user/K-UI-NeXT/src/core/theme.c holds the 11-colour palette and settings, /home/user/K-UI-NeXT/src/apps/theme_file.c parses packs, /home/user/K-UI-NeXT/src/apps/theme_runtime.c loads a 640x100 banner and optionally a 640x480 backdrop and splash into RAM. No bundled pack has a backdrop.\n\nWhere a frame goes (SH-4 instructions counted under an emulator, Moonlight Muramasa theme, ten main pages): 2.45 to 3.29 million per repaint. Text is 48-63%, the background fill 19-25%, boxes 4-17%, the banner copy 4%, Home icons 8%, string formatting about 0.1%. A typical frame (median of 291 pages): 307,200 background pixels, 64,000 banner pixels, 114,008 box pixels, 430 glyphs, 12,712 blended text pixels, 19 strings. The banner band took only 10 different appearances across 582 rendered pages, and one D-pad step changes 2-16% of the pixels.\n\nThree changes to shell_draw.c alone, built in a scratch copy and checked pixel for pixel, lower the count by 41-51%. Keeping an unchanged banner band lowers it by 67-72%. Rendering the pages also showed visible layout defects (see bugs).\n\nNo console time exists for menu drawing. Every time in this report is an estimate; the instruction counts are relative evidence from a host, not console timings. Nothing in the repository was edited; all work is under /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/.",
+ "prior_work": [
+  "/home/user/K-UI-NeXT/docs/runtime-kui-audit-2026-11-17.md:43, :60, :127 and /home/user/K-UI-NeXT/docs/optimization-fable-handoff.md:93: shell_draw.o must stay at -O2 because one verifier found menu redraws 55-66% slower at -Os, 'about 10-13 ms more per frame'. That implies a redraw of roughly 18-20 ms. It came from a host-side study, not a console run. My SH-4 count (about 3 million instructions a repaint) is consistent with it.",
+  "No console measurement of menu redraw or upload time was found under /home/user/K-UI-NeXT/docs or /home/user/K-UI-NeXT/docs/evidence. The only UI counters in the code time the idle change check, not the draw (/home/user/K-UI-NeXT/src/dreamcast/main.c:5924-5937, log line 'UI %s hash ... us').",
+  "/home/user/K-UI-NeXT/docs/games-flow.md: Flow eases over 60 ms on a 16 ms cadence; console acceptance of Flow is still pending.",
+  "/home/user/K-UI-NeXT/docs/themes.md: pack format and image sizes (banner 640x100, splash and backdrop 640x480 at 614,400 bytes each). It matches the code. No bundled pack under /home/user/K-UI-NeXT/resources/themes has a backdrop image.",
+  "/home/user/K-UI-NeXT/docs/games-covers.md is stale against the code: it says Y switches List, Compact and Gallery and lists three views. In the code Y cycles the three tabs (hint 'Y Tabs', /home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:377-378) and a fourth view, Flow, exists (shell_draw.c:3413-3421). /home/user/K-UI-NeXT/docs/screenshots-and-library.md agrees with the code.",
+  "The audit already noted two 128x128 icons that are never drawn. Still true: KUI_ART_ICON_GD_PLAY and KUI_ART_ICON_MEMORY_TEST are defined at /home/user/K-UI-NeXT/src/dreamcast/shell_art.inc:25-26 and used nowhere else; they are 67,840 bytes of the 355,672-byte RAM copy.",
+  "Partial upload already exists for one case: the ripper panel uploads only its own rows once every video page has received a full picture (/home/user/K-UI-NeXT/src/dreamcast/main.c:6205-6213, :6224, :6228). The same counter would serve a banner-band upload skip.",
+  "The background fill was already changed to 32-bit pairs (/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:4689-4699). Its comment cites '-fno-builtin compilation', which the GUI recipe does not use (/home/user/K-UI-NeXT/Makefile.dc:495-497): a stale comment."
+ ],
+ "hotspots": [
+  {
+   "id": "DRAW-H1",
+   "title": "Text blending is half of every frame",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:82-118 (words), calling /home/user/K-UI-NeXT/src/dreamcast/shell_font.c:74-139 (font_draw and blend; a reader input, not to be changed)",
+   "what_happens": "Every string is redrawn on every repaint through the shared font routine. For each mask pixel it extracts a 4-bit coverage value. For each partly covered pixel (about 43% of the mask pixels tested, four for every solid one) it reads the canvas pixel and blends three colour channels with a divide by 15 each. In the SH-4 code the compiler produces: 18 instructions per empty mask pixel, about 29 per solid one, about 89 per blended one, nine of them multiplies.",
+   "frequency": "Every repaint. 342-524 glyphs and 9,783-15,457 blended pixels on the ten main pages; median of 291 pages 430 glyphs and 12,712 blended pixels; worst 956 glyphs (vmu-restore-confirm). By caller: page body 51-70% of the glyphs, the banner's six strings 20-30% (103-105 glyphs on every page), the footer hint 4-18%.",
+   "cost_estimate": "Counted: 1.32-2.06 million SH-4 instructions per repaint, 48-63% of the frame (Home 1,450,310 of 2,996,064; Music 2,055,612 of 3,293,447). Estimate: 8-12 ms per repaint at 200 MHz, taking about 105 cycles per blended pixel and 18-29 per other mask pixel. Not a console timing.",
+   "evidence": "Host callgrind ranks font_draw first on all ten pages (45-69% of x86 instructions). The SH-4 count under qemu-sh4 ranks _font_draw first on all ten (48-63%). The prototype of this change alone: Home 2,996,064 to 2,466,085 (-18%), VMU 3,279,711 to 2,444,598 (-25%); Home gains less because its banner strings sit on artwork. Files: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/cg/, /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/sh4-dynamic.txt, /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/sh4-dynamic2.txt, /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4/font_draw.s.",
+   "proposal": "Give shell_draw.c its own text routine for printable ASCII and leave shell_font.c alone. It reads the same glyph masks (by including shell_font_data.inc unchanged, or by building a 13 KB atlas once through the public font call), takes two mask pixels per byte, and keeps a 16-entry result table per ink and background colour. Over a flat panel a blended pixel becomes one compare and one table load; over artwork it runs the font's exact formula. Japanese and other non-ASCII strings keep the shared font. Prototype: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/src/shell_draw_proto.c under PROTO_TEXT.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c",
+    "/home/user/K-UI-NeXT/tests/test_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium. A second text path must stay equal to the font's. My first version had a real fault (white ink on a white background matched the empty-table marker and drew black) that 582 identical pictures missed and the project's own test caught (/home/user/K-UI-NeXT/tests/test_shell.c:5547). The include route reads a reader-input file (src/dreamcast/shell_font_data.inc) without changing it and adds 16,362 bytes to shell_draw.o. A theme with a full backdrop image gains little: text over artwork takes the exact path (whole frame only 10-24% lower with all three changes).",
+   "tests": "Done in scratch: 582 pictures (291 pages and their pressed variants) identical under the default look, Moonlight Muramasa, Gravy Racer and Midnight Forge; 44 theme pages identical; tests/test_shell.c built with ASan and UBSan passes (88 PASS lines, same as the original); the SH-4 build gives the same frame checksum as the original on 13 pages. To add in the repo: a table test over every ink, background and coverage value against kui_shell_font_draw, including white on white.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "DRAW-H2",
+   "title": "The banner band (rows 0-99) is rebuilt and uploaded on every frame though it rarely changes",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:173-207 (heading), :4596, :4682-4703; /home/user/K-UI-NeXT/src/dreamcast/main.c:6217-6228",
+   "what_happens": "Each repaint fills rows 0-99, copies the 128,000-byte banner image over them (or draws the brand art), redraws six strings over the artwork and a rule, then uploads those rows with the rest. By reading heading(), the band depends only on: the banner image and its status, five palette colours, the build label, the busy, saving and cancel state, whether the page is Home, and the music state (title, volume, paused, enabled, playing, ADPCM, change queued).",
+   "frequency": "Every repaint. The band itself changes only on a song, volume, busy-state or theme change.",
+   "cost_estimate": "Counted on Home: about 690,000 of 2,996,064 instructions today (banner copy 128,016; the band's share of the fill about 128,000; six strings about 430,000, because text over artwork cannot use a table). With the three other changes in, keeping the band takes Home from 1,615,565 to 978,201 (-39%); across ten pages the total falls 67-72% below today. Upload: 128,000 of 614,400 bytes (21%).",
+   "evidence": "In 582 rendered pages the band has 10 distinct appearances in each of four theme configurations, and a key built from the inputs above maps one-to-one to the band's pixels (no key with two pictures; palette and images were constant within a run). No page body wrote above row 104 in 582 pages. One D-pad step never changed the band. Files: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/bandkey-default.txt (and -moonlit, -forge, -gravy), /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/phases.txt, /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/sh4-dynamic2.txt.",
+   "proposal": "Step 1: compute a small banner key next to heading() from those inputs. main.c keeps the last key with the RAM canvas; when key and canvas are unchanged, the renderer skips heading() and the fill of rows 0-99. Step 2: skip the upload of rows 0-99 once every video page has received the current band, reusing the ripper panel's page counter (main.c:6205-6213; 13 pages in this mode). Never reuse on the splash preview page, after a splash frame, when the canvas pointer changes (screenshot hand-over, low memory) or when drawing straight to video memory. With Safe area on, squeeze only the redrawn rows (the squeeze works row by row). The 1 s idle repaint stays as it is.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c",
+    "/home/user/K-UI-NeXT/include/kui/shell.h",
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c",
+    "/home/user/K-UI-NeXT/tests/test_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium. A missed input would leave a stale banner until the next change; a test that alters each input and compares against a full draw guards it. The upload skip must wait until all 13 video pages hold the band. The frame loop owns the canvas and the upload, so this is shared with FRAME.",
+   "tests": "Done in scratch (renderer side only): with the band kept on the second draw, 582 pictures identical under the default look, Moonlight Muramasa, Gravy Racer and Midnight Forge; SH-4 checksums identical on 13 pages. Not built: the main.c side. To add: a key test, a page-to-page sequence test, and a console check covering a song change, a volume change, busy start and stop, a theme change and a screenshot.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "DRAW-H3",
+   "title": "Background fill: a slow loop, and 64,000 pixels are filled and then overwritten by the banner",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:4693-4699 (fill), :175-176 (banner copy), :4686 (backdrop copy)",
+   "what_happens": "The whole canvas is filled at 4 SH-4 instructions per pixel pair. With a banner image (all ten bundled themes have one), rows 0-99 are then overwritten by the banner copy. On the splash preview page the entire fill is overwritten.",
+   "frequency": "Every repaint.",
+   "cost_estimate": "Counted: 614,442 instructions per repaint, 19-25% of the frame. Prototype: 167,290. This change alone takes Home from 2,996,064 to 2,548,898 (-15%). Estimate: 2-3 ms saved per repaint. The count does not show the memory traffic: 614 KB passes through a 16 KB data cache.",
+   "evidence": "SH-4 assembly: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4/shell_draw.s (original loop) and /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4/fill_test.s (four loop shapes tried; the descending one is 11 instructions per 16 pixels). Counts: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/sh4-dynamic2.txt.",
+   "proposal": "Fill with an unrolled 32-bit loop (8 pairs a turn, counting down) and start below the rows a 640x100 banner will overwrite; skip the fill on the splash preview page when its image is present. Optional later step, console only and to be timed there: allocate each cache line without reading it first (KOS arch_dcache_alloc_line), which an instruction count cannot value.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The skip must follow exactly the condition under which heading() copies a full banner (:175-176). Host tests use an odd-aligned canvas (:4701), so the unaligned path must stay. On x86 the skip defeats the compiler's vector fill and looked slower under callgrind (+208,000 instructions); the SH-4 count shows the gain.",
+   "tests": "Done in scratch: 582 pictures identical under four theme configurations, 44 theme pages identical (including the splash preview), tests/test_shell.c passes.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H4",
+   "title": "box() writes one 16-bit pixel per loop turn",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:57-69 (box), :129-140 (panel calls it seven times)",
+   "what_happens": "Every panel, rule, scrollbar and dialog background is filled by a nested loop that stores one pixel, counts and branches: 4 SH-4 instructions per pixel.",
+   "frequency": "Every repaint: median 114,008 box pixels over 291 pages, up to 438,950 (quick-resume dialog).",
+   "cost_estimate": "Counted: Home 505,320 instructions (17%), Detail 472,556, VMU 458,380, Settings 438,148; Games list views 106,742-243,656. With 32-bit row fills Home needs 110,434. This change alone: Home 2,996,064 to 2,592,684 (-13%), VMU -375,768 (-11%).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/sh4-dynamic.txt and sh4-dynamic2.txt in the same folder; inner loop in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4/shell_draw.s.",
+   "proposal": "A row-fill helper: one 16-bit store to reach 4-byte alignment, 32-bit pairs 8 a turn, one tail pixel. Clipping stays as it is. The object gets 7,213 bytes smaller because the simpler loop inlines smaller.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Odd starts, odd widths and the vertical clip must be covered by a test.",
+   "tests": "Done in scratch: 582 pictures identical under four theme configurations, 44 theme pages identical, tests/test_shell.c passes. To add: box at every alignment and width 0-17 against the plain loop.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H5",
+   "title": "Safe area: the squeeze costs more than drawing the whole menu",
+   "where": "/home/user/K-UI-NeXT/src/core/viewport.c:10-23; called at /home/user/K-UI-NeXT/src/dreamcast/main.c:6222",
+   "what_happens": "With Safe area on, every repaint copies each of the 480 rows to a stack buffer (614,400 bytes in all) and rebuilds it pixel by pixel through a column table: 10 SH-4 instructions per pixel.",
+   "frequency": "Every repaint, only when the Safe area setting is not zero (16-pixel steps, main.c:6168).",
+   "cost_estimate": "Counted: 3,596,240 instructions per frame at 16 pixels and 3,481,040 at 32 pixels, against 2.45-3.29 million for the menu itself. Estimate: the frame time more than doubles for an owner who uses Safe area; after the other changes it would be three to four times the rest of the frame.",
+   "evidence": "Standalone SH-4 build of viewport.c counted under qemu-sh4 (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4run/inset_main.c, assembly in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4/viewport.s).",
+   "proposal": "Work in place without the row copy. The left half of a row moves right, so walk it from the centre outwards; the right half moves left, so walk it from the centre to the right edge; write the borders last. Copy runs of neighbouring columns as blocks instead of one table lookup per pixel. Estimate: 1.0-1.3 million instructions. With DRAW-H2, squeeze only the redrawn rows.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/core/viewport.c",
+    "/home/user/K-UI-NeXT/tests/test_viewport.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium: the in-place order must be right. tests/test_viewport.c already runs several insets and can pin every inset against the current output.",
+   "tests": "Not prototyped. To add: every inset from 16 to 304 on a random picture, new output equal to the current function's.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H6",
+   "title": "One D-pad step changes 2-16% of the picture; all of it is redrawn and uploaded",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:4704-4709; /home/user/K-UI-NeXT/src/dreamcast/main.c:6217-6228",
+   "what_happens": "There is no region redraw. Any change, however small, refills the background, redraws every string and uploads 614,400 bytes.",
+   "frequency": "Every key press, every Flow motion frame, every pass while busy, and once a second when idle.",
+   "cost_estimate": "Measured change per D-pad step, of 307,200 pixels: keyboard 6,416; Music 22,254; Home 23,569 (rows 116-379); VMU 24,108; Settings 26,218; Games Compact 26,409; Games List with art 48,062; Flow 48,127 (rows 141-445). Estimate: a banded redraw would cut draw and upload for one step to roughly a fifth to a third of what remains after DRAW-H1 to H4.",
+   "evidence": "Frame differences from the harness option HARNESS_PRESS (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/src/hook.c).",
+   "proposal": "Only after console frame times exist (DRAW-U1) and DRAW-H1 to H4 are in. Split the canvas into horizontal bands; hash each band's draw commands (rectangle, colour, string) in a dry pass that formats and measures but writes no pixels (formatting and measuring are 1-2% of a frame); then redraw and upload only bands whose hash changed, using the existing vertical clip (shell_draw.c:20-21, :62-66, :85). art(), cover_image(), preview_image() and the banner copy need the same clip, and each of the 13 video pages needs a per-band version. Not prototyped.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c",
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c",
+    "/home/user/K-UI-NeXT/include/kui/shell.h",
+    "/home/user/K-UI-NeXT/tests/test_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "High for a drawing change: a stale band appears if any draw escapes the hash, and it reaches into the frame loop (FRAME's area).",
+   "tests": "Full-versus-banded comparison over every page and key sequence in tests/test_shell.c; console soak.",
+   "gain": "high",
+   "effort": "large"
+  },
+  {
+   "id": "DRAW-H7",
+   "title": "Home icons are copied pixel by pixel with a transparency test",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:156-164 (art), :144-155 (art_pack), :456-509 (home); /home/user/K-UI-NeXT/src/dreamcast/shell_art.inc:25-26",
+   "what_happens": "The icons are copied one pixel at a time, testing each against the transparent colour and reloading the canvas pointer each time: 11 SH-4 instructions per written pixel. Only the corners are transparent: 19,765 of 20,992 tested pixels are written.",
+   "frequency": "Every Home repaint.",
+   "cost_estimate": "Counted: 243,852 instructions on Home (8% today, 25% of the Home frame once the other changes are in).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/sh4-dynamic.txt (_home), /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/sh4/home.s, census in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/census-phases.txt.",
+   "proposal": "When the pack is inflated, record for each row the first and last opaque pixel and whether the inside is solid; copy solid rows as one block and keep the per-pixel test only for rows with holes. While regenerating the pack, drop the two icons that are never drawn (67,840 bytes of RAM and part of the one-time inflate).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c",
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_art.inc",
+    "/home/user/K-UI-NeXT/tools/generate_shell_art.py"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Dropping the unused icons changes the generated pack bytes and its checksum, nothing visible.",
+   "tests": "Not prototyped. Home and theme pages compared against current pictures.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H8",
+   "title": "A page under a dialog is drawn in full, then covered",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:4597-4678, :2437",
+   "what_happens": "When a confirmation is open the page under it is drawn completely first. app_confirmation then paints a 576x262 box over rows 154-415 and draws the dialog.",
+   "frequency": "Each repaint while a dialog is open: key presses, the 1 s idle repaint, every pass if a job is running.",
+   "cost_estimate": "The heaviest page in the census is vmu-restore-confirm: 956 glyphs and 394,358 box pixels, about 6 million instructions by my static model (an estimate, about twice a normal page).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/census-phases.txt; model in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/src/model.py.",
+   "proposal": "For the full-width dialogs, clip the page body to the rows above 154 with the existing clip fields, after giving art(), cover_image() and preview_image() the same clip.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium. The other dialogs (confirmation, GD boot, storage test, video trial) cover different rows and need their own extents or stay unclipped.",
+   "tests": "Not prototyped. Every dialog page compared against current pictures.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H9",
+   "title": "Four text helpers re-measure the whole string after every one-character step",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:759-763 (keyboard), :1665 (wizard_message), :2010 (recovery_outcome), :2973 (gd_message)",
+   "what_happens": "These helpers shorten or wrap a string by removing or adding one character and measuring the whole string again each time.",
+   "frequency": "Each repaint of the keyboard page, the VMU wizard messages, the recovery outcome and GD messages.",
+   "cost_estimate": "Small. The worst page measures 5,266 characters a frame (recovery-dashboard-error) against a median of 60. Estimate: under 150,000 instructions on that page, about 5% of its frame.",
+   "evidence": "Census column width_chars in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/census-phases.txt.",
+   "proposal": "Walk the string once with kui_shell_font_advance and keep a running width, as words() already does (:93-104).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Line breaks must land on the same characters.",
+   "tests": "Existing wrap cases in tests/test_shell.c plus the four pages compared against current pictures.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H10",
+   "title": "[FRAME] Busy pages repaint on every pass with no change check",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6183, :7737-7773",
+   "what_happens": "While a job runs the change check is skipped and the loop repaints the whole frame, then sleeps 33 ms.",
+   "frequency": "Every pass while busy: scans, copies, launch preparation.",
+   "cost_estimate": "Estimate: 25-45 ms of drawing and upload for each 33 ms of sleep, so the UI thread may take 40-55% of the CPU that the polled SD driver also needs. Not measured.",
+   "proposal": "FRAME's to design. Every drawing saving above is multiplied here about fifteen times a second.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "FRAME's area; noted only.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "DRAW-H11",
+   "title": "[START] Each splash frame copies the same 614 KB picture to RAM and again to video memory",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6015-6019; /home/user/K-UI-NeXT/src/dreamcast/theme_startup_draw.inc:2-12",
+   "what_happens": "While the splash is up, each frame copies the unchanged splash image into the canvas, uploads all of it and waits with vid_waitvbl.",
+   "frequency": "Every frame of the startup splash.",
+   "cost_estimate": "1,228,800 bytes moved per splash frame for an unchanged picture. Time not measured.",
+   "proposal": "START's to judge. The startup sequence and its splash and chime timing are sensitive: any change needs the owner's word.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Startup timing is a protected area; noted only.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "DRAW-H12",
+   "title": "[START] Boot reads the factory splash (614 KB) from the card although the same art is built in",
+   "where": "/home/user/K-UI-NeXT/src/apps/theme_runtime.c:81-85; /home/user/K-UI-NeXT/src/apps/theme_file.c:84-86; /home/user/K-UI-NeXT/src/apps/splash.c:8, :30; /home/user/K-UI-NeXT/Makefile:1418",
+   "what_happens": "Before the first frame the saved theme's definition and splash image are loaded from the card. Only the id 'default' is answered without the card; the factory theme 'moonlit-muramasa' is read from the card when its pack is installed, although the built-in factory art is generated from the same file.",
+   "frequency": "Once per boot when the factory theme is selected and its pack is on the card.",
+   "cost_estimate": "One 614,432-byte read on the polled SD driver before the first picture. Time not measured.",
+   "proposal": "START's to judge; needs the owner's word because it is the startup sequence. A pack on the card may also differ from the built-in art.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/theme_runtime.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Startup is a protected area; noted only.",
+   "gain": "medium",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "DRAW-B1",
+   "title": "The footer rule strikes through the last line of four pages",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:249 (rule at rows 416-417, drawn after the page at :4671) against :854-867, :1266, :3605 and :4072",
+   "detail": "Four pages draw text low enough to meet the footer rule. Disc Ripper Advanced: the value panel is rows 397-418 with text at y=401 (:859-867). Update details: 'Showing N of M changed paths' at y=412 (:1266). VMU save history: a hint line at y=402 (:3605). Developer tests for Smash Pack: a line at y=410 (:4072). The small font's line box is 18 rows, so text at y above 396 reaches row 416. Rendered proof: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/overlap.png. The row-extent measurement over 582 pages found the same pages (body reaching rows 416-418).",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Keep page content at or above row 414: move those lines up (small text at y of 396 or less; the Advanced detail block and its value panel up by 8 rows), or let those pages draw their last line in the footer."
+  },
+  {
+   "id": "DRAW-B2",
+   "title": "Appearance / colors: the footer hint is cut to 'B Ba...'",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:257 and :429",
+   "detail": "The hint 'A Done   X Reset color   Y Preview   START Apply   B Back' is 463 pixels wide. Line 429 gives the hint 568 pixels only on a list of 22 pages and 460 pixels on every other page. The colours page is not on the list, so the last word is cut. Nothing else is drawn on that row to the right of x=500. Rendered proof: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/theme-pages.png (top right). All other hints wider than 460 pixels are on listed pages (16 strings measured with the project's font widths).",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Use the full width (608) for every page and delete the page list, or add KUI_SHELL_THEME_COLORS to it. A test that measures every hint against its width would stop the next one."
+  },
+  {
+   "id": "DRAW-B3",
+   "title": "VMU save history shows two hint lines that disagree",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3605 and :313-314",
+   "detail": "The page body prints 'A Restore   X Export   Y Refresh   START Checkpoint' at y=402 and the footer prints 'A Restore   B Back   Y Refresh' at y=430. Neither is complete: the body omits B Back, the footer omits X Export and START Checkpoint. The body line is also the one struck by the rule (DRAW-B1).",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "One footer hint: 'A Restore   X Export   Y Refresh   START Checkpoint   B Back' is 493 pixels and fits the 568 available; remove the body line."
+  },
+  {
+   "id": "DRAW-B4",
+   "title": "Games status line is in the warning colour even for ordinary messages",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3462 against :3384",
+   "detail": "In List, Compact and Gallery the line at y=398 is drawn in the warning colour whenever the page is not busy, whatever it says ('Choose a game to inspect and launch.', 'A chooses Original or 2048-byte copy.'). Flow draws the same kind of line in the muted colour and keeps the warning colour for real notices (:3384). Rendered: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/t-games-gallery.png.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Use Flow's rule in all four views: accent while loading, warning only when activity_notice is set, muted otherwise. If the amber line is intended, leave it and make Flow match."
+  },
+  {
+   "id": "DRAW-B5",
+   "title": "On custom-colour themes the highlighted row loses its status colours",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:111-113 and :132-134; affected inks at :3425, :3360 and :2546",
+   "detail": "When a theme has its own palette, every string inside the selected panel is forced to the theme's selection text colour. That keeps text readable, and tests/test_shell.c:5547 checks it. The side effect: a disabled game (warning colour) looks like any other game while highlighted, and the 'Delete card' button loses its danger colour exactly when selected. On the Original and factory palettes the same rows keep those colours, so the two behave differently. This may be intended.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Apply the override only to the ordinary text inks (text, muted, accent) and leave warning, danger and success inks alone, or mark a disabled row with a word so its state does not depend on colour."
+  },
+  {
+   "id": "DRAW-B6",
+   "title": "Header: the Build label sits 4 pixels right of the two lines above it",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:202-204",
+   "detail": "In the standard header layout the music line and the song title start at x=412 and the Build label at x=416. Visible in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/theme-pages.png (bottom right).",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Use x=412 for the Build label, unless the indent is deliberate."
+  },
+  {
+   "id": "DRAW-B7",
+   "title": "If the art pack cannot be allocated once, icons and logo stay missing until restart",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:146-153",
+   "detail": "art_pack sets a static 'tried' flag before its first malloc of 355,672 bytes. If that allocation or the inflate fails, it never tries again, so the Home icons and the brand art stay absent for the whole session even after memory is free again.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Retry on a later frame, for example at most once a second or when the page changes, instead of never."
+  },
+  {
+   "id": "DRAW-B8",
+   "title": "panel() paints a wrong area for very small sizes (no current caller)",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:136-139",
+   "detail": "panel computes w-8 and h-10 in unsigned arithmetic. For a width under 8 or a height under 10 these wrap to a huge value, box() clamps them to the screen edge, and the panel paints to the right edge or the bottom of the screen. The smallest panel drawn today is 20 rows high (:1017), so nothing shows it yet.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Return early, or draw a plain box, when w is under 8 or h is under 10."
+  }
+ ],
+ "utility": [
+  {
+   "id": "DRAW-U1",
+   "title": "Record real draw and upload times on the console",
+   "detail": "No console number exists for menu drawing; every time in this review is an estimate. The code already keeps counters for the idle change check and writes them only into the support export. Add draw microseconds, upload microseconds and frame count for the same three pages plus one busy page, written in the same export. That gives the before and after figures each drawing change needs, one change per commit as AGENTS.md asks, and it would show whether Flow reaches its 16 ms cadence.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:5924-5937, :6217-6229; /home/user/K-UI-NeXT/include/kui/ui_rate.h"
+  },
+  {
+   "id": "DRAW-U2",
+   "title": "A permanent 'no pixel changed' check for the renderer",
+   "detail": "The repo can render pages (build/render-shell and build/render-theme) but nothing compares the pictures. Add a target that renders every page under the default look and two or three packs and compares one recorded digest, so a drawing optimisation proves itself in one command. My scratch harness did this for 582 pictures in four theme configurations plus 44 theme pages. Keep the existing unit tests as well: they caught a fault the pictures missed.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/Makefile:1208-1210, :2515-2518; /home/user/K-UI-NeXT/tests/render_shell.c; /home/user/K-UI-NeXT/tests/render_theme.c"
+  },
+  {
+   "id": "DRAW-U3",
+   "title": "Gallery and Compact: show the highlighted game's full title on the status line",
+   "detail": "A Gallery tile gives the title 120 pixels, about 12 characters: 'Dead or Alive 2' is 123 pixels wide and is already cut, 'Resident Evil Code: Veronica' is 233. A duplicate title with a region tag keeps only 43 pixels, about three letters. Meanwhile the line at y=398 shows a fixed sentence ('Choose a game to inspect and launch.'). Show the highlighted game's full title there, with region and disc count, whenever no notice is pending.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3439, :3431, :3281-3300, :3462"
+  },
+  {
+   "id": "DRAW-U4",
+   "title": "Compact and List: the second line often repeats the title",
+   "detail": "Compact's second line and the List caption show the on-card name whenever it differs from the title by a plain byte compare, so 'Sonic Adventure' and its folder name 'Sonic Adventure (USA)' both appear. Use that line for something the title does not say: region, 'Disc set of N', favourite, or the on-card name only when the title was edited by hand.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3432-3433, :3452"
+  },
+  {
+   "id": "DRAW-U5",
+   "title": "[SHELL] Show the letter while jumping with L and R",
+   "detail": "The Games hint offers 'L/R Letter', but nothing on the page shows which letter the list jumped to. A large letter beside the list for a second, or an A-Z strip with the current letter lit, would make the jump readable in a big library. The drawing is small; the state belongs to SHELL.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:377-378 (hint only; no indicator is drawn on the Games page)"
+  },
+  {
+   "id": "DRAW-U6",
+   "title": "Home icons keep the Original navy tile on every theme",
+   "detail": "The icons are stored as finished pictures in the Original colours, with only a transparent key. On a purple or maroon theme each icon sits on its navy tile. Either store the tile area as transparent and draw the tile with panel() in theme colours, or remap the few Original colours to the theme palette once when the pack is inflated. Neither costs anything per frame.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:156-164; /home/user/K-UI-NeXT/src/dreamcast/shell_art.inc; /home/user/K-UI-NeXT/tools/generate_shell_art.py. Picture: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/out/icon-fringe.png"
+  },
+  {
+   "id": "DRAW-U7",
+   "title": "Safe area drops whole pixel columns, so letters look uneven",
+   "detail": "The squeeze picks the nearest source column for each output column. At 16 pixels it drops one column in twenty, at 32 pixels one in ten, and a letter that loses a stem column looks thinner than its neighbour. Averaging the two neighbouring columns at each dropped position would smooth it. This changes pixels, so it is the owner's choice, and it fits with the rewrite in DRAW-H5.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/core/viewport.c:15, :21"
+  },
+  {
+   "id": "DRAW-U8",
+   "title": "Header text has no backing on custom banners",
+   "detail": "The six header strings are drawn straight onto the banner artwork at fixed positions. How readable they are depends on the picture under them. An optional dark strip behind the text, switched on in the pack's theme.ini, would let any artwork work. Once the banner band is reused (DRAW-H2) it costs nothing per frame.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:190-204"
+  },
+  {
+   "id": "DRAW-U9",
+   "title": "Two of the six header strings never change (owner's call: branding)",
+   "detail": "On every page the header spends two lines on the credit 'by TacitusVox / READY' and the project address. The same space could carry live facts: the clock, free space on the card, or the game count. This is branding, so it is only a suggestion for the owner to decide.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:179, :188, :192-201"
+  },
+  {
+   "id": "DRAW-U10",
+   "title": "Draw button hints as coloured button marks instead of plain letters",
+   "detail": "Hints are plain text such as 'A Open   B Back   X Favorite'. Small round marks in the pad's button colours with the label beside them read faster on a television and take about the same room. Hint strings would be drawn in pieces, so every hint needs a width check (see DRAW-B2).",
+   "user_value": "low",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:251-429"
+  }
+ ],
+ "measurements": [
+  "Where everything is: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/DRAW/ (src/ harness and prototype, cg/ callgrind, sh4/ assembly, sh4run/ emulator builds, out/ results and pictures). Nothing inside /home/user/K-UI-NeXT was edited, created or deleted by me, and make was not run there. git status there shows one untracked folder, /home/user/K-UI-NeXT/docs/evidence/gui-review-2026-12-24/, which I did not create or touch.",
+  "Host callgrind, x86-64 at -O2, one steady repaint, Moonlight Muramasa theme, instructions per repaint and top functions: Home 1,999,503 (font_draw 44.9%, box 31.4%, icons 10.5%, banner copy 6.4%, background 4.8%, words 0.8%); Games List with art 1,347,276 (font 69.2%, box 10.1%); Compact 1,602,827 (font 68.8%); Gallery 1,423,460 (font 57.3%, box 21.0%); Flow 1,326,844 (font 69.0%); Detail 1,763,826 (font 50.8%, box 33.4%); Settings 1,902,827 (font 57.1%); VMU 2,096,834 (font 58.8%); Files 1,956,279 (font 55.8%); Music 2,079,554 (font 61.2%). font_draw is first on every page. The host vectorises the background fill, so it understates that part.",
+  "SH-4 instruction counts. How: the real sources compiled with sh-elf-gcc 15.2.0 and the console flags (Makefile.dc:495-497), linked with a small harness and run under qemu-sh4-static 8.2.2 in user mode with one instruction per block and every executed block logged; one steady repaint between two marker calls; Moonlight Muramasa theme. qemu was unpacked into my scratch folder only. The SH-4 build of the unchanged code reproduces the host picture of Home byte for byte. Today, then the three changes (text table, box fill, background), then with the banner band kept: Home 2,996,064 / 1,615,565 / 978,201; Games List with art 2,473,009 / 1,377,062 / 737,726; Compact 2,815,312 / 1,524,765 / 885,429; Gallery 2,529,813 / 1,486,665 / 847,329; Flow 2,452,500 / 1,376,980 / 737,644; Detail 2,779,192 / 1,420,794 / 781,458; Settings 2,997,841 / 1,501,213 / 861,878; VMU 3,279,711 / 1,621,690 / 982,354; Files 3,051,338 / 1,525,580 / 886,244; Music 3,293,447 / 1,621,074 / 981,738. That is 41-51% lower, then 67-72% lower.",
+  "Share by function today (SH-4, same runs): text (_font_draw) Home 48.4%, Detail 52.0%, Gallery 52.0%, Files 57.7%, Settings 58.5%, Flow 60.3%, VMU 60.6%, List 60.8%, Music 62.4%, Compact 63.2%. Background fill 614,442 on every page (18.7-25.1%). Boxes 106,742 (Flow) to 505,320 (Home). Banner copy 128,016. Home icons 243,852. words() itself 20,693-32,153. printf formatting on Home 2,961 (0.1%). So per-frame snprintf, palette setup and layout are not worth changing.",
+  "Each change alone (SH-4): Home box 2,592,684 (-403,380), text 2,466,085 (-529,979), background 2,548,898 (-447,166). VMU box 2,903,943 (-375,768), text 2,444,598 (-835,113), background 2,832,545 (-447,166).",
+  "Theme with a full backdrop image (Moonlight Muramasa with its splash used as backdrop; no bundled pack has one): Home 2,996,060 to 2,283,319 (-24%); Games List with art 2,473,005 to 2,214,622 (-10%). Text over artwork takes the exact blend, so the text table helps little there.",
+  "Safe area squeeze alone (SH-4): 3,596,240 instructions per frame at 16 pixels, 3,481,040 at 32 pixels.",
+  "Per-pixel cost read from the SH-4 assembly: box 4 instructions per pixel; background 4 per 2 pixels; icon copy 11 per written pixel; font 18 per empty mask pixel, about 29 per solid, about 89 per blended (6 mulu.w and 3 dmulu.l); squeeze 10 per pixel. Prototype fill: 11 per 16 pixels.",
+  "Census of all 291 render modes, default look, counted by an instrumented copy of the drawing code. Per frame: background 307,200 pixels; banner 64,000; box pixels median 114,008, maximum 438,950; glyphs median 430, 90th percentile 595, maximum 956; mask pixels tested median 30,175; solid 3,262; blended 12,712 (maximum 27,529); words() calls median 19; snprintf median 3, maximum 22; characters measured median 60, maximum 5,266.",
+  "Text by caller (glyphs for banner / page body / footer): Home 105/216/44; Games List 103/212/66; Compact 103/294/66; Gallery 103/173/66; Flow 103/213/68; Detail 103/227/30; Settings 103/300/15; VMU 103/340/57; Files 103/306/34; Music 103/369/52; vmu-restore-confirm 103/569/25 plus 259 in the dialog.",
+  "Static parts: over 582 pictures the banner writes rows 0-99 only, page bodies rows 104-418, the footer rows 416-445, dialogs rows 132-415. The banner band has 10 distinct appearances in 582 pictures in each of four theme configurations, and a key from the inputs listed in DRAW-H2 maps one-to-one to it. One D-pad step changed, of 307,200 pixels: keyboard 6,416; Music 22,254; Home 23,569; VMU 24,108; Settings 26,218; Compact 26,409; List with art 48,062; Flow 48,127; never the banner.",
+  "Pixel-identity checks of the prototype, all passed: 582 pictures (291 modes and their pressed variants) equal to the unchanged code under the default look for each single change, all three together, and with the banner kept; the same under Moonlight Muramasa, Gravy Racer and Midnight Forge; Zombie Turkey and the backdrop case for the three changes on an earlier build; 44 theme pages (Home, Appearance, colours, splash preview for the default look and ten packs, with a stand-in splash picture); frame checksums equal on SH-4 for 13 pages. tests/test_shell.c built in scratch with ASan and UBSan: 88 PASS lines for the unchanged code and for the prototype. The first prototype failed that test at tests/test_shell.c:5547 until the table fault was fixed.",
+  "Object size on SH-4 (shell_draw.o, text section): today 232,035 bytes; box change 224,822; background change 232,491; text change 248,397; all three 241,520 (+9,485); with the banner skip 241,848.",
+  "Time estimate, not a measurement: about 3 million instructions at 1.2-1.5 cycles each on a 200 MHz SH-4 is 18-22 ms of execution per repaint. The canvas is 37 times the 16 KB data cache, so every fill and copy pass misses on each 32-byte line, and the 614 KB upload is extra; my guess for the whole repaint is 25-45 ms. The earlier doc figure implies 18-20 ms for the draw alone. Only DRAW-U1 can settle it.",
+  "The SH-4 toolchain under /home/user/K-UI-NeXT/.deps/sh-elf was being finished by another session while I worked (its libgcc was replaced at 06:02 UTC on 24 December 2026). I only read it. shell_draw.c and the prototype compile to identical code before and after (objdump digests equal), so the counts stand; my harness needed four empty lock stubs to link afterwards."
+ ],
+ "not_reviewed": [
+  "No console run: every time is an estimate. Instruction counts do not include cache misses, store-queue speed or video-memory write speed.",
+  "The prototype exists only in my scratch folder. It was not built into a console image, and the main.c side of the banner reuse (key, page counter, upload skip) is designed, not built. The region redraw (DRAW-H6), the Safe area rewrite (DRAW-H5), the icon copy (DRAW-H7) and the dialog clip (DRAW-H8) were not prototyped.",
+  "Appearance pages were checked only through 44 pictures from tests/render_theme.c with a stand-in splash picture. The theme picker list with loaded thumbnails (shell_draw.c:1034-1068, /home/user/K-UI-NeXT/src/dreamcast/theme_picker_runtime.inc) was read, not rendered. Theme catalogue scanning and theme load times from the card were not measured (START).",
+  "Japanese text: the cost of the Japanese glyph path (shell_font_ja_data.inc) was not measured; the prototype hands non-ASCII strings to the shared font unchanged.",
+  "The ripper panel's partial redraw (kui_shell_redraw_ripper_panel) and the SCI2 storage-halt overlay were not profiled.",
+  "Cover scaling and decoding at scan time and hover preview reading (/home/user/K-UI-NeXT/src/apps/hover_clip.c) were read for context only; they are ART's area. In the draw path covers and previews are row copies.",
+  "Pages that are not among the 291 render modes were read, not rendered or measured, for example the Smash Pack variant of Developer tests (shell_draw.c:4070-4072) and the splash preview with a real splash.",
+  "Startup splash and chime timing (START, sensitive) were read only; DRAW-H11 and DRAW-H12 are notes for START and need the owner's word.",
+  "The toast drawn straight into video memory (/home/user/K-UI-NeXT/src/dreamcast/main.c:6237-6242) was not measured.",
+  "The banner key check held palette and images constant within each run; those inputs are in the key by reading heading(), not by test."
+ ]
+}

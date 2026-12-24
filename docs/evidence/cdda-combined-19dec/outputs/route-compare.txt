@@ -1,0 +1,45 @@
+standard reader rows: 426 of 426
+standard reader, rows differing from 0bc8f83d42a4's in any field: 0 {}
+standard READY first/repeat: 203 203
+kit C 663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS READY/READY; vs 0bc8f83d42a4: same in every field record 18dc2d49
+kit D 1326-T45002D-05-ROGUE-SPEAR READY/READY; vs 0bc8f83d42a4: same in every field record 6845a79b
+kit D 473-HDR-0050-YAMAZAKI READY/READY; vs 0bc8f83d42a4: same in every field record c677a6f9
+kit F 1395-T-8110D-50-VANISHING-POINT READY/READY; vs 0bc8f83d42a4: same in every field record a423a9b2
+kit F 1396-T-8110N-VANISHING-POINT READY/READY; vs 0bc8f83d42a4: same in every field record ae1338c3
+kit G 170-T36901M-COOL-BOARDERS-BURRRN READY/READY; vs 0bc8f83d42a4: same in every field record 34284dbb
+kit H 1398-T36501M-VIGILANTE8-SECOND-BATTLE READY/READY; vs 0bc8f83d42a4: same in every field record 694cd76b
+kit I 131-T40602N-CENTIPEDE READY/READY; vs 0bc8f83d42a4: same in every field record b7593320
+kit I 1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR READY/READY; vs 0bc8f83d42a4: same in every field record 43ad8cf5
+kit I 1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR READY/READY; vs 0bc8f83d42a4: same in every field record c43046ad
+kit J 032-T9502M-AIRFORCE-DELTA READY/READY; vs 0bc8f83d42a4: same in every field record 87bb217e
+kit J 033-T9501N-AIRFORCE-DELTA READY/READY; vs 0bc8f83d42a4: same in every field record c7f5f0a7
+kit J 220-T9501N-50-DEADLY-SKIES READY/READY; vs 0bc8f83d42a4: same in every field record c91a724b
+kit L 987-T15002M-REDLINE-RACER READY/READY; vs 0bc8f83d42a4: {'first': ['asked_digest'], 'repeat': ['asked_digest']} record 33ee8b8e
+V 457-T-45003D50-VIVA-ROCK-VEGAS READY/READY record c0a5c9f0
+routed READY: 0bc8f83d42a4 215 -> 3b9385f0698b 216
+routed rows that move (answer, log or reader):
+   457-T-45003D50-VIVA-ROCK-VEGAS READER_TOO_OLD READY std kitV
+named rows:
+  987-T15002M-REDLINE-RACER                                  READY          kitL  Native reader: reviewed start-up pool; Native reader: late serial route; Native reader: co
+  457-T-45003D50-VIVA-ROCK-VEGAS                             READY          kitV  Native reader: exit rule family 12; Native reader: reviewed start-up pool; Native reader: 
+  1146-6107134-SHUTOKOU-BATTLE                               UNSUPPORTED    std   Native reader: SDK not recognized; the stage would stop
+  606-T40902M-JETCOASTER-DREAM                               READY          std   
+  698-T40208N-MAGFORCE-RACING                                READY          std   Native reader: exit rule family 20; Native reader: data-word proof
+  063-T38702M-BAKURETSUMUTEKI-BANGAIOH                       READY          std   
+  1078-HDR-0146-SEGA-EXTREME-SPORTS                          READY          std   Native reader: exit rule family 18; Native reader: allocator syMalloc 2.01
+  1080-MK-51053-SEGAGT                                       READY          std   
+  1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN         READY          std   
+  1196-T41401N-SOUL-FIGHTER                                  READY          std   Native reader: layout rule D3
+  1443-T40504D-50-WETRIXPLUS                                 READY          std   Native reader: controller pd 1.09
+  1467-T15126N-XTREME-SPORTS                                 READY          std   Native reader: exit rule family 18; Native reader: allocator syMalloc 2.01
+  152-6107384-CHUCHUTENTOU                                   READY          std   
+  153-HDR-0039-CHUCHUROCKET                                  READY          std   
+  154-MK-5104950-CHUCHU-ROCKET                               READY          std   
+  160-T44903D-50-COASTER-WORKS                               READY          std   
+  426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST     READY          std   
+  430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST            READY          std   
+  630-T22903N-KAO-THE-KANGAROO                               READY          std   Native reader: exit rule family 19; Native reader: allocator syMalloc 2.01
+  650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999           READY          std   
+  762-T7020D-MR-DRILLER                                      READY          std   
+  763-T1402M-MR-DRILLER                                      READY          std   
+copies: 17 all READY on std: True

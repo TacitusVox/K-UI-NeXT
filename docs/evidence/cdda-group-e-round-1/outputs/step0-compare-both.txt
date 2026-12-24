@@ -1,0 +1,59 @@
+base first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+base repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+tree first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 198 UNSUPPORTED 168
+tree repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 198 UNSUPPORTED 168
+rows whose answers differ: 3
+  962-T8107D-50-REVOLT
+    first.result "UNSUPPORTED" -> "READY"
+    first.record null -> "bf8611b16d5873dbca124ca1339251325cb12028a613d1e06cb1aaddba6b2114"
+    first.named null -> 2809024
+    first.sha_bytes 2941296 -> 3053092
+    first.stored_key null -> "37575b8cba7948a8"
+    first.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes", "Native reader: reviewed start-up pool", "Native reader: layout rule D9"]
+    first.log_digest "ece71baee73576b9" -> "6132fd11c7b20d61"
+    repeat.result "UNSUPPORTED" -> "READY"
+    repeat.record null -> "bf8611b16d5873dbca124ca1339251325cb12028a613d1e06cb1aaddba6b2114"
+    repeat.named null -> 2809024
+    repeat.hit false -> true
+    repeat.builds 1 -> 0
+    repeat.sha_bytes 2941296 -> 2996580
+    repeat.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes", "Native reader: reviewed start-up pool", "Native reader: layout rule D9"]
+    repeat.log_digest "ece71baee73576b9" -> "60f499b7502bd57e"
+    card files [('card_files', 0)] -> [('card_files', 1), ('file_1', '37575b8cba7948a8505beb81b83def1154badd007c40ae77df8c438d9e6f8546.nvr 1088 9940db350c350df2')]
+  963-T-8101M-RE-VOLT
+    first.result "UNSUPPORTED" -> "READY"
+    first.record null -> "76b2b84794e24fdf8a0ccd74ced7ef8e61418a88d7acad29f856c9bc0dbde57d"
+    first.named null -> 2809440
+    first.sha_bytes 2941712 -> 3054340
+    first.stored_key null -> "4fc0e4be941f2af5"
+    first.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes", "Native reader: reviewed start-up pool", "Native reader: layout rule D9"]
+    first.log_digest "a46b19d9f93dc3ee" -> "a1adeb601b0d2c47"
+    repeat.result "UNSUPPORTED" -> "READY"
+    repeat.record null -> "76b2b84794e24fdf8a0ccd74ced7ef8e61418a88d7acad29f856c9bc0dbde57d"
+    repeat.named null -> 2809440
+    repeat.hit false -> true
+    repeat.builds 1 -> 0
+    repeat.sha_bytes 2941712 -> 2997412
+    repeat.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes", "Native reader: reviewed start-up pool", "Native reader: layout rule D9"]
+    repeat.log_digest "a46b19d9f93dc3ee" -> "1b0480a467e2c65e"
+    card files [('card_files', 0)] -> [('card_files', 1), ('file_1', '4fc0e4be941f2af54c9881aa7c22efc63d934de74c503790bad107f6725d2f47.nvr 1088 49d2a313f5d9c931')]
+  964-T-8109N-RE-VOLT
+    first.result "UNSUPPORTED" -> "READY"
+    first.record null -> "02b4ee32f3f371a6f9e8fe8c3e46439f08ab293da593a908fc9a733a6dc70f31"
+    first.named null -> 2806112
+    first.sha_bytes 2938384 -> 3044356
+    first.stored_key null -> "2dd0c210cffc569e"
+    first.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes", "Native reader: reviewed start-up pool", "Native reader: layout rule D9"]
+    first.log_digest "bee82b015c5645c7" -> "5088717971b93d76"
+    repeat.result "UNSUPPORTED" -> "READY"
+    repeat.record null -> "02b4ee32f3f371a6f9e8fe8c3e46439f08ab293da593a908fc9a733a6dc70f31"
+    repeat.named null -> 2806112
+    repeat.hit false -> true
+    repeat.builds 1 -> 0
+    repeat.sha_bytes 2938384 -> 2990756
+    repeat.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes", "Native reader: reviewed start-up pool", "Native reader: layout rule D9"]
+    repeat.log_digest "bee82b015c5645c7" -> "567c7e4c22fe84cb"
+    card files [('card_files', 0)] -> [('card_files', 1), ('file_1', '2dd0c210cffc569e9ac09e02a5c75e4c5d0b5e03106be8d2f229bb6c4ffe0b20.nvr 1088 1b40ddf8c5ddba1f')]
+lookup-only fields differing (rows): first.asked 426, first.asked_digest 426, first.gmcache_skipped 426, repeat.asked 293, repeat.asked_digest 293, repeat.card_opens 3, repeat.card_read_bytes 3, repeat.card_stats 3, repeat.gmcache_skipped 293, repeat.scan_entries 3
+rows differing outside 962 963 964: 0
+READY first launch: base 195, tree 198

@@ -50,7 +50,12 @@ extern const uint8_t kui_native_session_descriptor[KUI_NATIVE_SESSION_WIRE_BYTES
 #endif
 #include "kui/vmu_native_startup_stack.h"
 #include "kui/vmu_native_toggle.h"
-#if KUI_TOY_CART_LEASE
+#if defined(KUI_TOY_EXP_LEASE) && KUI_TOY_EXP_LEASE
+#if !KUI_TOY_CART_LEASE || !KUI_NATIVE_DIRECT_TAIL
+#error "Expendable needs the small layout and direct tail proof"
+#endif
+#include "kui/native_exp_lease.h"
+#elif KUI_TOY_CART_LEASE
 #include "kui/native_cart_lease.h"
 #endif
 __asm__(".global __kui_native_owner_stack_ip_stage\n"
@@ -101,6 +106,9 @@ static bool toy_survey_wrote;
 #define kui_retail_stage_relay kui_native_heap_base_relay
 #include "retail_stage.c"
 #undef kui_retail_stage_relay
+#if KUI_STAGE_VIVA_STACK && !(KUI_VMU_NATIVE_CACHE_PROBE && defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START)
+#error "Viva's top stack needs the replayed record's check (docs/cdda-viva-stack-spec.md 4.1)"
+#endif
 #if KUI_NATIVE_TOY_MOVIE_CAPTURE
 #include "toy_movie_iso_stage.inc"
 #endif
@@ -152,7 +160,13 @@ __asm__(".global __kui_native_vmu_only_stage\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
 #elif KUI_NATIVE_BACKGROUND_COMPACT
-#if KUI_TOY_CDDA_PAGE
+#if KUI_NATIVE_LONG_MAP
+#include "kui/vmu_native_passive.h"
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==KUI_VMU_NATIVE_PASSIVE_SPAN &&
+    KUI_VMU_NATIVE_PASSIVE_SPAN==0x10d00u && KUI_VMU_NATIVE_PASSIVE_STACK_BYTES==0x7c0u &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==0x47000u,
+    "The 224-slot map preserves the full stack and complete E1b lease");
+#elif KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
     "Test 103's compact Background stage and its complete reader lease");
@@ -628,9 +642,18 @@ static uint32_t __attribute__((noipa)) native_game_stack_high(uint32_t clear_end
  * hook in R4/R5). None on the other low reader and for a launch bound to a
  * reviewed plan. */
 static struct kui_native_stack_window __attribute__((noipa)) native_game_window(void) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    struct kui_native_stack_window game=kui_native_game_stack_window(
+        native_game_stack_low(leftover_clear_begin,leftover_clear_end),
+        native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
+        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+    return kui_native_f3_window(game,&native_driver,&native_call,leftover_clear_begin,leftover_clear_end,
+        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+#else
     return kui_native_game_stack_window(native_game_stack_low(leftover_clear_begin,leftover_clear_end),
         native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
         kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+#endif
 }
 /* The put-back's C part, for a caller's stack in the game window, after the
  * put-back: the low area as armed (INTACT or RESTORED), the two words as
@@ -743,6 +766,9 @@ static void __attribute__((noipa)) native_allocate_bottom(
         native_report(6u,0x62u);
     control()->lease=payload;
 }
+#if KUI_NATIVE_EXIT_J
+#include "native_exit_j_memory.inc"
+#endif
 #endif
 #if KUI_NATIVE_DUAL_READERS
 /* An arena lease's installation. The low heap hook's call was the no-op, so
@@ -924,6 +950,9 @@ void kui_vmu_observe_stage_install(void) {
     native_budget_prepare(&lease,&budget);
     native_allocate_bottom(&lease);
     native_budget_publish(&lease,&budget);
+#if KUI_NATIVE_EXIT_J
+    native_uefa_prepare(&lease);
+#endif
 #else
     void *(*allocate)(uint32_t)=(void *(*)(uint32_t))(uintptr_t)native_heap.allocate;
     c->lease=(uint32_t)(uintptr_t)allocate(lease.lease_bytes);
@@ -1166,7 +1195,16 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
        (manifest.flags&(KUI_RETAIL_IMAGE_CD|KUI_RETAIL_IMAGE_SCRAMBLED)) ||
        !kui_retail_observe_native_ip((const uint8_t *)(uintptr_t)KUI_RETAIL_IP_ADDRESS))
         native_report(1u,manifest.storage_transport);
-#if KUI_TOY_CART_LEASE
+#if defined(KUI_TOY_EXP_LEASE) && KUI_TOY_EXP_LEASE
+    /* Check the entire verified file before shrinking its live extent.
+     * The direct tail path still verifies the suffix and prefix SHA-256. */
+    if(!kui_native_exp_lease_program(exec_bytes,boot_crc)) {
+        retail_display_restore(&display);
+        retail_display_line("CD MUSIC FOR EXPENDABLE US AND EUROPE");
+        retail_display_hex("PROGRAM CRC32",boot_crc);
+        stopped("EXPENDABLE READER REFUSED THE PROGRAM",exec_bytes);
+    }
+#elif KUI_TOY_CART_LEASE
     /* The CART lease reader (kui/native_cart_lease.h) runs two programs
      * only: the whole loaded file, as the base relay has just verified it,
      * by its size and CRC-32. Any other stops here, before a hook or a
@@ -1226,8 +1264,20 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     if(whole_bytes) native_zero_tail_select();
     bool mapping_cached=native_resolution_replay();
     if(!mapping_cached && native_zero_tail) {exec_bytes=whole_bytes;native_zero_tail=false;}
+#if KUI_NATIVE_DIRECT_TAIL
+    if(!mapping_cached && native_direct_tail) {exec_bytes=whole_bytes;native_direct_tail=NULL;}
+#endif
 #else
     bool mapping_cached=native_resolution_replay();
+#endif
+#if KUI_STAGE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 4.1: the IP write and the memory-fit
+     * row are for one program. The replayed record's SHA-256 is the last
+     * key: with any other record, or none, the launch stops here. */
+    if(viva_stack_ip_edited && (!mapping_cached || !kui_native_viva_start(&native_cached_resolution) ||
+       !kui_native_viva_stack_image(native_cached_resolution.driver.image_sha256,
+           native_cached_resolution.driver.image_bytes)))
+        relay_stopped("VIVA STACK WITHOUT ITS RECORD",exec_bytes);
 #endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {
@@ -1297,6 +1347,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #endif
 #if KUI_NATIVE_CURRENT_BOTTOM_HEAP && !KUI_NATIVE_PHYSICAL_DISC
     native_preclear_prepare();
+#endif
+#if KUI_NATIVE_EXIT_J && KUI_NATIVE_CURRENT_BOTTOM_HEAP
+    native_rush_prepare();
 #endif
     code_sha(native_heap_code_sha);
 #if KUI_SMASH_PHASE_DIAGNOSTIC

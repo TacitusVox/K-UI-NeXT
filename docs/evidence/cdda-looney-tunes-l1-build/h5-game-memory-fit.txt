@@ -1,0 +1,24 @@
+python3 -I tests/test_game_memory_fit.py --space-race (Speed Devils US, PAL, JP; Looney Tunes SPACERACE.BIN and IP.BIN; read in place):
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T15108D    V1.001: 2 edits, literal FFFF8800 -> FFFB17C0, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit --space-race: ok
+rc=0
+
+python3 -I tests/test_game_memory_fit.py (six Speed Devils files):
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit: ok
+rc=0
+python3 -I tests/test_game_memory_fit.py --viva (Speed Devils, Viva):
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T-45003D50 V1.002: 1 edit, RAM-end literal 0CFF0000, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit --viva: ok
+rc=0

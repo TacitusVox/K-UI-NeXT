@@ -1,0 +1,41 @@
+032-T9502M-AIRFORCE-DELTA	J T9502M V1.002	26 CD tracks (soundtrack)	READER_TOO_OLD/READER_TOO_OLD	
+033-T9501N-AIRFORCE-DELTA	U T9501N V1.000	26 CD tracks (soundtrack)	READER_TOO_OLD/READER_TOO_OLD	
+220-T9501N-50-DEADLY-SKIES	E T9501N-50 V1.003	26 CD tracks (soundtrack)	READER_TOO_OLD/READER_TOO_OLD	
+455-MK-51007-CART-RACING	U MK-51007 V1.000	20 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.09
+502-HDR-0004-GODZILLA-GENERATIONS	J HDR-0004 V1.001	20 CD tracks (soundtrack)	READY/READY	Native reader: start-up call through a wrapper | Native reader: SDK pool 8C3BE080+12853152 ends 32 bytes past main RAM (1.01's last unit)
+573-T-9702N-HYDRO-THUNDER	U T-9702N V1.002	33 CD tracks (soundtrack)	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+583-T15001M-INCOMING	J T15001M V2.000	10 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.07 | Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2	J T17701M V1.006	18 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.07 | Native reader: SDK pool 8C4A2880+11917216 ends 32 bytes past main RAM (1.01's last unit)
+868-T17001M-PENPEN-TRIICELON	J T17001M V2.000	44 CD tracks (soundtrack)	READY/READY	Native reader: exit rule family 21 | Native reader: controller pd 1.07
+869-6107102-PENPEN-TRIAL-VERSION	J 6107102 V1.000	44 CD tracks (soundtrack)	READY/READY	Native reader: exit rule family 21 | Native reader: controller pd 1.07
+870-T17001M-PENPEN-TRIICELON	J T17001M V0.033	44 CD tracks (soundtrack)	READY/READY	Native reader: exit rule family 21 | Native reader: controller pd 1.07
+890-T7005D-50-PLASMA-SWORD	E T7005D  50 V1.001	62 CD tracks (soundtrack)	POOL_OVERLAP/POOL_OVERLAP	Native reader: controller pd 1.09 | Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+891-T1207N-PLASMA-SWORD	U T1207N V1.001	62 CD tracks (soundtrack)	POOL_OVERLAP/POOL_OVERLAP	Native reader: controller pd 1.09 | Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+940-6107109-PUYO4	J 6107109 V1.001	4 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.07 | Native reader: SDK pool 8C3041C0+13614688 ends 32 bytes past main RAM (1.01's last unit)
+941-HDR-0014-PUYOPUYO4	J HDR-0014 V1.005	23 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.07 | Native reader: SDK pool 8C397EE0+13009216 ends 32 bytes past main RAM (1.01's last unit)
+987-T15002M-REDLINE-RACER	J T15002M V1.001	7 CD tracks (soundtrack)	READER_TOO_OLD/READER_TOO_OLD	
+1107-T38802M-SEVENTH-CROSS	J T38802M V1.000	13 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.07 | Native reader: SDK pool 8C7C77E0+8620096 ends 32 bytes past main RAM (1.01's last unit)
+1146-6107134-SHUTOKOU-BATTLE	J 6107134 V1.002	13 CD tracks (soundtrack)	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1230-6107181-STAR-GLADIATOR-2	J 6107181 V1.000	62 CD tracks (soundtrack)	POOL_OVERLAP/POOL_OVERLAP	Native reader: controller pd 1.09 | Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1231-T1204M-STAR-GLADIATOR-2	J T1204M V1.002	62 CD tracks (soundtrack)	POOL_OVERLAP/POOL_OVERLAP	Native reader: controller pd 1.09 | Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease
+1280-HDR-0013-SUPER-SPEED-RACING	J HDR-0013 V1.004	20 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.09
+1443-T40504D-50-WETRIXPLUS	E T40504D 50 V1.000	9 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.09
+1444-T8111N-WETRIXPLUS	U T8111N V1.001	9 CD tracks (soundtrack)	READY/READY	Native reader: controller pd 1.09
+235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO	U T15112N V0.800	1 CD tracks	READY/READY	Native reader: controller pd 1.09
+243-T37001M-MY-TRACKMAN	J T37001M V1.003	1 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN	J 6107385 V1.002	1 CD tracks	POOL_SMALL/POOL_SMALL	Native reader: controller pd 1.09 | Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease
+923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN	J 6107350 V1.000	1 CD tracks	READY/READY	Native reader: controller pd 1.09
+924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU	J HDR-0027 V1.005	1 CD tracks	POOL_SMALL/POOL_SMALL	Native reader: controller pd 1.09 | Native reader: SDK pool 512 KiB cannot spare the 284 KiB lease
+927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU	J HDR-0022 V1.007	1 CD tracks	READY/READY	Native reader: data-word proof | Native reader: controller pd 1.09
+928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU	J HDR-0022 V1.014	1 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	E T36808D 03 V1.001	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	E T36808D 05 V1.000	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	E T36808D 09 V1.000	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	E T36808D 18 V1.000	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	E T36808D 13 V1.000	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1294-T1237M-SYDNEY2000	J T1237M V1.002	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL	E T36808D 06 V1.001	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1296-T36808N-SYDNEY-2000	U T36808N V1.000	2 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1315-T20801M-TETRIS-4D	J T20801M V1.005	2 CD tracks	READY/READY	Native reader: controller pd 1.07 | Native reader: SDK pool 8C1E2DE0+14799424 ends 32 bytes past main RAM (1.01's last unit)
+1436-MK-51027A-SEGA-DREAMCAST-BROWSER	U MK-51027A V1.125	1 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop
+1437-MK-51027-SEGA-DREAMCAST-BROWSER	U MK-51027 V1.124	1 CD tracks	UNSUPPORTED/UNSUPPORTED	Native reader: SDK not recognized; the stage would stop

@@ -1,0 +1,45 @@
+PASS D1 identity 473-HDR-0050-YAMAZAKI HDR-0050 V1.005 J: 911140 bytes, CRC32 D6A1CBD6, SHA-256 54361edb7293...
+PASS D2 identity 1326-T45002D-05-ROGUE-SPEAR T45002D-05 V1.001 E: 169120 bytes, CRC32 6FD4BAEC, SHA-256 0854775733e5...
+PASS F1 identity 1396-T-8110N-VANISHING-POINT T-8110N V1.001 U: 1512224 bytes, CRC32 417459B1, SHA-256 a5100e072a74...
+PASS F2 identity 1395-T-8110D-50-VANISHING-POINT T-8110D-50 V1.002 E: 1514304 bytes, CRC32 B0499FC2, SHA-256 d530a34555d1...
+PASS G1 identity 170-T36901M-COOL-BOARDERS-BURRRN T36901M V1.002 J: 1360672 bytes, CRC32 9807B549, SHA-256 d6c9862b8d8c...
+PASS H1 identity 1398-T36501M-VIGILANTE8-SECOND-BATTLE T36501M V1.002 J: 3556324 bytes, CRC32 6F076661, SHA-256 3a255b477b78...
+PASS I1 identity 1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR T36804N V1.001 U: 2510340 bytes, CRC32 F3C7105E, SHA-256 ed5bc9d0a2a1...
+PASS I2 identity 1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR T36809D 50 V1.000 UE: 2510468 bytes, CRC32 35B5983A, SHA-256 90fa5cecff68...
+PASS I3 identity 131-T40602N-CENTIPEDE T40602N V1.004 U: 3332420 bytes, CRC32 711A898A, SHA-256 02c3a4d11ab7...
+PASS D D1: 99 tracks, floor 198 slots: over MAP160's 160, within the long map's 224 (26 spare)
+PASS D D2: 98 tracks, floor 196 slots: over MAP160's 160, within the long map's 224 (28 spare)
+PASS D D2: Rogue Spear's 1ST_READ.BIN is the 169,120-byte launcher; RELEASE.BIN is not in the corpus
+PASS D: every other disc has at most 80 tracks (largest 66, 891-T1207N-PLASMA-SWORD)
+PASS F F2: at 8C08B728 MOV.L R8,clear / MOV #0,R5 / MOV.L size,R6 / JSR / MOV R8,R4, then MOV.L init / JSR / MOV R8,R4
+PASS F F2: the helper at 8C133C48 is the 12-instruction byte-store clear loop (R4 base, R5 value, R6 count)
+PASS F F2: literals: R4 = 8C900000, clear 8C133C48, R6 = 006F0000 (ends 8CFF0000), then initializer 8C133320
+PASS F F2: no other MOV.L reads the clear's or the initializer's literal
+PASS F F2: rule D10's call at 8C08B792: JSR @R1 / MOV #0,R4 after the previous JSR's MOV #8,R8
+PASS F F1: at 8C08B728 MOV.L R8,clear / MOV #0,R5 / MOV.L size,R6 / JSR / MOV R8,R4, then MOV.L init / JSR / MOV R8,R4
+PASS F F1: the helper at 8C133488 is the 12-instruction byte-store clear loop (R4 base, R5 value, R6 count)
+PASS F F1: literals: R4 = 8C900000, clear 8C133488, R6 = 006F0000 (ends 8CFF0000), then initializer 8C132B60
+PASS F F1: no other MOV.L reads the clear's or the initializer's literal
+PASS F F1: rule D10's call at 8C08B792: JSR @R1 / MOV #0,R4 after the previous JSR's MOV #8,R8
+PASS G G1: 1,360,672 bytes, the size every Burrrn row names
+PASS G G1: the loader at file 0xCEA48 has a non-zero halfword at +114 (FFFF)
+PASS G G1: 8C07BC08 is MOV.L @(disp,PC),R3 reading the second slot 8C07BC64
+PASS G G1: the start-up slot 8C07BB58 and the second slot hold the same initializer 8C0C1008
+PASS G G1: JSR @R3 at 8C07BC12 with ADD #32,R4 (7420) in its delay slot; return 8C07BC16
+PASS H H1: a 131,044-byte zero tail ending in the DEADDEAD mark (prefix 3,425,280; the accepted zero-tail form)
+PASS H H1: the prefix's SHA-256 is V8J_DIGEST
+PASS H H1: the six words family 25 requires (8C008300 vector, JSR, two 8C08F4C0 restart literals, CRT jump)
+PASS H H1: the apparent BSR at 8C05B564 is the low half of the literal 8C05B11C after RTS/NOP
+PASS H H1: the start row's MOV.L/JSR pair at 8C05B788
+PASS I I3: zero tail of 131,044 bytes; prefix 3201376 bytes, SHA-256 db7188b852d0...
+PASS I I2: zero tail of 131,044 bytes; prefix 2379424 bytes, SHA-256 b2a6f8929e7d...
+PASS I I1: zero tail of 131,044 bytes; prefix 2379296 bytes, SHA-256 3eb84a4b43bb...
+PASS I I3: the lock cell, its literals, the in-place store, the allocator slot and the two JSRs (f3_roles)
+PASS I I2: the lock cell, its literals, the in-place store, the allocator slot and the two JSRs (f3_roles)
+PASS I I1: the lock cell, its literals, the in-place store, the allocator slot and the two JSRs (f3_roles)
+PASS I I3: 8C0D616C MOV.L @(disp,PC),R15 = 8C29D210, then RTS
+PASS I I3: the heap call's function pushes R8, PR and ADD #-108: SP 8C29D210 - 0x74 = 8C29D19C
+PASS I I3: that stack lies inside the image prefix, below the pool at 8C31D960
+INFO I I1: 83 MOV.L @(disp,PC),R15 sites (the Disney rows take no stack window)
+INFO I I2: 95 MOV.L @(disp,PC),R15 sites (the Disney rows take no stack window)
+FAILS 0

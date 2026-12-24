@@ -1,0 +1,9 @@
+stand-alone New flags:
+at2b6b9115               ef5e1d405af4d9dd 3092 bytes
+at814d9fb7               ef5e1d405af4d9dd 3092 bytes
+CD music New flags:
+at2b6b9115               39f05960ed0a1490 3284 bytes
+at814d9fb7               39f05960ed0a1490 3284 bytes
+CD music Legacy flags:
+at2b6b9115               3647f307af5885af 3312 bytes
+at814d9fb7               3647f307af5885af 3312 bytes

@@ -1,0 +1,102 @@
+== J page: SP 8C00F328, CMD 11, REJECT 0 -> bytes pushed below 8C00F400 at the hook: 216
+functions decoded 1472; reachable (function, depth) states 9334; main loop call-site depths [40]
+chains: 24 (cap 200)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C807120 > 8C85D6C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BE6 > 8C8C4ACC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C807120 > 8C85D6C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C807120 > 8C898614 > 8C85FE20 > 8C85E220 > 8C8B36C0 > 8C8C51F4(gdFsClose) > 8C8C57D2(stop) > 8C8C49D0(server)
+  [no  ] gdFsClose/stop after its abort (FN 8 cancels the pending read)
+      8C806BC0 > 8C807120 > 8C898614 > 8C85FE20 > 8C8B27C2 > 8C8B2E04 > 8C8B36C0 > 8C8C51F4(gdFsClose) > 8C8C57D2(stop) > 8C8C50FC(wait) > 8C8C5B8A > 8C8C49D0(server)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C860200(MODE2) > 8C85D782(sound init) > 8C85D3C0 > 8C85D3C0 > 8C8C7F64 > 8C8C7B00 > 8C8D4EE0 > 8C8C57D2(stop) > 8C8C49D0(server)
+  [no  ] gdFsClose/stop after its abort (FN 8 cancels the pending read)
+      8C806BC0 > 8C860200(MODE2) > 8C85D782(sound init) > 8C85D3C0 > 8C8C7F64 > 8C8C7B00 > 8C8D4E9A > 8C8D4EE0 > 8C8C57D2(stop) > 8C8C50FC(wait) > 8C8C5B8A > 8C8C49D0(server)
+  [no  ] gdFsClose/stop after its abort (FN 8 cancels the pending read)
+      8C806BC0 > 8C860200(MODE2) > 8C861A20(LOGO) > 8C85E5D8(logo loader) > 8C8C51F4(gdFsClose) > 8C8C57D2(stop) > 8C8C50FC(wait) > 8C8C5B8A > 8C8C49D0(server)
+  [no  ] the read request's own exec (PIO)
+      8C806BC0 > 8C860200(MODE2) > 8C861D76(MODE2.sub3) > 8C86D3E0 > 8C85FF98 > 8C8B36C0 > 8C8C531E(gdFsRead) > 8C8C53AC(PIO read request)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C860200(MODE2) > 8C861D76(MODE2.sub3) > 8C86D3E0 > 8C85FF98 > 8C8B36C0 > 8C8C51F4(gdFsClose) > 8C8C57D2(stop) > 8C8C49D0(server)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C860200(MODE2) > 8C862254(MODE2.sub7) > 8C85D37E > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BE6 > 8C8C4ACC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C860200(MODE2) > 8C862254(MODE2.sub7) > 8C85D37E > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [fits] gdFsRead's wait on its own read
+      8C806BC0 > 8C860200(MODE2) > 8C862254(MODE2.sub7) > 8C85FF20 > 8C85E440 > 8C85CF20 > 8C8C531E(gdFsRead) > 8C8C50FC(wait) > 8C8C5B8A > 8C8C49D0(server)
+  [fits] the read request's own exec (DMA)
+      8C806BC0 > 8C860200(MODE2) > 8C862254(MODE2.sub7) > 8C85FF20 > 8C85E440 > 8C85CF20 > 8C8C531E(gdFsRead) > 8C8C5484(DMA read request)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C866C00(BOOT) > 8C866280(per-frame) > 8C869F20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [no  ] the read request's own exec (PIO)
+      8C806BC0 > 8C8A04E0 > 8C85C9F2 > 8C85CF20 > 8C8C531E(gdFsRead) > 8C8C53AC(PIO read request)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C8A04E0 > 8C85C9F2 > 8C8C77D4 > 8C8C7988 > 8C8D4E9A > 8C8D4EE0 > 8C8C57D2(stop) > 8C8C49D0(server)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A05E0 > 8C85DE40 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BE6 > 8C8C4ACC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A05E0 > 8C85DE40 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A23E4 > 8C898C3C > 8C815FA0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BE6 > 8C8C4ACC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A23E4 > 8C898C3C > 8C815FA0 > 8C85D3C0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A23E4 > 8C8A2CA0 > 8C80DAE0 > 8C80D668 > 8C815FA0 > 8C85D33C > 8C869B20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A23E4 > 8C8A2CA0 > 8C80DAE0 > 8C80D668 > 8C815FA0 > 8C85D3C0 > 8C85D3C0 > 8C869B20 > 8C8C5BE6 > 8C8C4ACC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A23E4 > 8C8A2CA0 > 8C80DAE0 > 8C80D668 > 8C815FA0 > 8C85D3C0 > 8C869B20 > 8C8C5BFE > 8C8C4B9C(+92 play)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C8A23E4 > 8C8A34D8 > 8C8A3560 > 8C85FE8C > 8C8A21F8 > 8C85D6C0 > 8C85D3C0 > 8C85D3C0 > 8C8C7F64 > 8C8C7B00 > 8C8D4E9A > 8C8C51F4(gdFsClose) > 8C8C57D2(stop) > 8C8C49D0(server)
+fits the page: 7; does not: 17
+
+== T page: SP 8C00F340, CMD 10, REJECT 0 -> bytes pushed below 8C00F400 at the hook: 192
+functions decoded 1474; reachable (function, depth) states 7426; main loop call-site depths [40]
+chains: 22 (cap 200)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C807120 > 8C85D620 > 8C85D320 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869AC0 > 8C8C5B48 > 8C8C4CA0(+100)
+  [no  ] gdFsClose/stop after its abort (FN 8 cancels the pending read)
+      8C806BC0 > 8C807120 > 8C85D620 > 8C85D320 > 8C8C7E64 > 8C8C7A00 > 8C8D4D9A > 8C8C50F4(gdFsClose) > 8C8C56D2(stop) > 8C8C4FFC(wait) > 8C8C5A8A > 8C8C48D0(server)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C807120 > 8C898454 > 8C85FD80 > 8C8B24A2 > 8C8B2D00 > 8C8B35C0 > 8C8C50F4(gdFsClose) > 8C8C56D2(stop) > 8C8C48D0(server)
+  [fits] stop before its abort, waiting on a pending read
+      8C806BC0 > 8C860160(MODE2) > 8C85D6E2(sound init?) > 8C85D320 > 8C8C7E64 > 8C8C7A00 > 8C8D4D9A > 8C8D4DE0 > 8C8C56D2(stop) > 8C8C48D0(server)
+  [no  ] stop before its abort, waiting on the logo overlay's DMA read
+      8C806BC0 > 8C860160(MODE2) > 8C861940(LOGO) > 8C85E538(logo loader) > 8C8C50F4(gdFsClose) > 8C8C56D2(stop) > 8C8C48D0(server)
+  [fits] the read request's own exec (PIO)
+      8C806BC0 > 8C860160(MODE2) > 8C861D72(MODE2.sub3) > 8C85FF68 > 8C85CE80 > 8C8C521E(gdFsRead) > 8C8C52AC(PIO read request)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C860160(MODE2) > 8C861E80(MODE2.sub6) > 8C85D6E2(sound init?) > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AE6 > 8C8C49CC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C860160(MODE2) > 8C861E80(MODE2.sub6) > 8C85D6E2(sound init?) > 8C85D320 > 8C869A60 > 8C8C5AFE > 8C8C4A9C(+92 play)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C860160(MODE2) > 8C862274(MODE2.sub7) > 8C85D2DE > 8C85D320 > 8C85D320 > 8C85D320 > 8C869AC0 > 8C8C5B48 > 8C8C4CA0(+100)
+  [no  ] gdFsClose/stop after its abort (FN 8 cancels the pending read)
+      8C806BC0 > 8C860160(MODE2) > 8C862274(MODE2.sub7) > 8C85D2DE > 8C8C7E64 > 8C8C7A00 > 8C8D4D9A > 8C8C50F4(gdFsClose) > 8C8C56D2(stop) > 8C8C4FFC(wait) > 8C8C5A8A > 8C8C48D0(server)
+  [fits] the read request's own exec (PIO)
+      8C806BC0 > 8C860160(MODE2) > 8C862274(MODE2.sub7) > 8C85FE80 > 8C8B2E60 > 8C8B35C0 > 8C8C521E(gdFsRead) > 8C8C52AC(PIO read request)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A0420 > 8C85DDA0 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869AC0 > 8C8C5B48 > 8C8C4CA0(+100)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A0420 > 8C8AB156 > 8C85DDE6 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AE6 > 8C8C49CC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A0420 > 8C8AB156 > 8C85DDE6 > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AFE > 8C8C4A9C(+92 play)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A20C4 > 8C897AE0 > 8C815FA0 > 8C85D320 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AE6 > 8C8C49CC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A20C4 > 8C897AE0 > 8C815FA0 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AFE > 8C8C4A9C(+92 play)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A20C4 > 8C898A7C > 8C815FA0 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869AC0 > 8C8C5B48 > 8C8C4CA0(+100)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A20C4 > 8C8A2980 > 8C80DAE0 > 8C80D668 > 8C815FA0 > 8C85D320 > 8C869AC0 > 8C8C5B48 > 8C8C4CA0(+100)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A20C4 > 8C8A31B8 > 8C8A3240 > 8C85D264 > 8C85D320 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AE6 > 8C8C49CC(+88 status)
+  [no  ] issues its own GD request first
+      8C806BC0 > 8C8A20C4 > 8C8A31B8 > 8C8A3240 > 8C85D264 > 8C85D320 > 8C85D320 > 8C85D320 > 8C869A60 > 8C8C5AFE > 8C8C4A9C(+92 play)
+  [fits] gdFsRead's wait on its own read
+      8C806BC0 > 8C8A20C4 > 8C8A31B8 > 8C8A3240 > 8C85FDEC > 8C85F320 > 8C8B35C0 > 8C8C521E(gdFsRead) > 8C8C4FFC(wait) > 8C8C5A8A > 8C8C48D0(server)
+  [no  ] the read request's own exec (DMA)
+      8C806BC0 > 8C8A20C4 > 8C8A31B8 > 8C8A3240 > 8C85FDEC > 8C85F320 > 8C8B35C0 > 8C8C521E(gdFsRead) > 8C8C5384(DMA read request)
+fits the page: 5; does not: 17
+

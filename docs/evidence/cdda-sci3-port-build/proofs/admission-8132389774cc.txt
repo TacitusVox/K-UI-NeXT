@@ -1,0 +1,4 @@
+SCI3     retail-native-cdda.kui build 0c3dccf39d6a CRC32 c38d0bb1: dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=160 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+control  retail-toy-test-105.kui build 78b9fec622e6 CRC32 cba66e0a: dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=160 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+answers that differ: none
+PASS K-UI 8132389774cc admits the SCI3 file (build 0c3dccf39d6a, CRC32 c38d0bb1) on the standard CD music route (L1484-1488); control (build 78b9fec622e6, CRC32 cba66e0a) admitted too

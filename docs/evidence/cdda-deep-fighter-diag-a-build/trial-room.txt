@@ -1,0 +1,17 @@
+Trials, docs/cdda-deep-fighter-diag-a-spec.md 4.4 (scratch replay tree: bcbd183b + Main's VGA stage lines
+5032d31d + fix A b3321ec9, built with STANDALONE_DISC_HEADER=1 BUILD_ID=2397bf1951ca; draft diff applied with
+git apply, no fuzz; scripts/replay_tree.py, scripts/trial.py). Fix A: image end 8C007014, .bss 8C007020-8C007EA0.
+
+T0  fix A only (STANDALONE_STOP_STEP=0, no diff)
+    image end 8C007014  .bss 8C007020-8C007EA0 (0xe80)  stack bottom 8C007EA0  growth +0
+    module sha256 194f92e692fec899... (= fix A); room 12
+T1  everything: P1-P4, R1a-c, R2 (STANDALONE_STOP_STEP=1, trials/T1.diff)
+    image end 8C006FFC  .bss 8C007000-8C007E80 (0xe80)  stack bottom 8C007EA0  growth -24  FITS
+    (.bss moves down 32; 32 bytes between .bss end and the stack bottom; 36 more bytes of image would still link)
+    retail_display_line 0x104 bytes (fix A 0x1B8)
+T1' T1 without R1c (trials/T1p.diff)
+    image end 8C007008  .bss 8C007020-8C007EA0 (0xe80)  stack bottom 8C007EA0  growth -12  FITS
+    retail_display_line 0x110 bytes
+Result: R1c saves 12 bytes; T1 is the smaller and is kept. T1 fits, so no drop of 4.5 is used (T2... not run).
+Commit 1 carries every piece: P1 (stop_step, four sites, the clear), P2 (STEP row), P3 (three SD rows, long
+legends), P4 (SSR byte), R1a, R1b, R1c, R2.

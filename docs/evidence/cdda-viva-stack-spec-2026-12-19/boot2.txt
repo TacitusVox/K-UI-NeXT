@@ -1,0 +1,38 @@
+IP.BIN 32768 bytes sha256 9bece8e45247c89cebdf23a217b5ba74cb668efd27a9b9d03c8f80a886616c5f
+1ST_READ.BIN 1581356 bytes sha256 de2e2d76fb01b50df1b82b51576fcbad88b3266448a4801133317b54178b884c crc32 148A42B9
+IP product 'T-45003D50' version 'V1.002' area slots '  E'
+
+== the stack word 8c00e0bc
+  value 8c00f400; long loads in IP.BIN that read it: 1 (8c00e09e)
+  8c00e09e loads r0; the next instruction moves r0 to r15: True
+  VBR word 8c00e0c8 value 8c00f400 (unchanged by the edit)
+  aligned IP.BIN words that name 8c00e0bc (any alias): 0
+
+== bootstrap 2 after the r15 write
+  from 8c00e0a2: 8 instructions to the first transfer (with its delay slot)
+  instructions naming r15 there: 0
+  first transfer: jsr at 8c00e0ae
+  the entry word at 8c00e004: ac010000 (the program's entry, P2)
+  long loads of a pointer to that word between the r15 write and the transfer: 1
+
+== program words that name 8C00E000-8C00FFFF (aligned, any alias)
+  8c00f3fc named 1 times (at 8c0505e4)
+  8c00f400 named 1 times (at 8c010128)
+  8c00fc00 named 1 times (at 8c034068)
+  8c00ff0f named 1 times (at 8c030898)
+  8c00fff0 named 1 times (at 8c034064)
+  8c00fff4 named 1 times (at 8c03406c)
+  names of 8c00e0bc: 0
+
+== program loads into r15 from a literal naming 8C00C000-8C00FFFF
+  8c0505c0 sets r15 to 8c00f3fc; zero halfwords just before it: 14; words naming it: 0; branches to it: 0
+
+== the pool's RAM-end word 8c0b15fc
+  value 0d000000; its halfwords: low 0000 at 8c0b15fc, high 0d00 at 8c0b15fe (file offset 0a15fe)
+  after the edit: 0cff0000 (one halfword changes: 0d00 -> 0cff)
+  long loads that read it: 1 (8c0b14c4)
+  aligned program words naming 8c0b15fc: 0
+  replay's Viva word start row load at 8c0b1480: distinct from the pool word: True
+  replay's Viva word start row JSR at 8c0b14d0: distinct from the pool word: True
+  replay's Viva word slot at 8c0b15e0: distinct from the pool word: True
+  initializer code hashed by the stage (code_sha): 8c036b4c + 0x270, ends 8c036dbc; pool word inside: False

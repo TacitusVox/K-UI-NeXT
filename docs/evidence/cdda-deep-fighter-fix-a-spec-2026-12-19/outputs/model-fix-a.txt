@@ -1,0 +1,48 @@
+226 check disc 1 answer fixA -> r0 00000001 (the call returned, 3415 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+226 check disc 2 answer fixA -> r0 00000000 (the call returned, 3416 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+226 check disc 1 answer fixA(src4) -> r0 00000000 (the call returned, 3388 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+226 check disc 2 answer fixA(src4) -> r0 00000000 (the call returned, 3388 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+226 check disc 1 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+226 check disc 2 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+== 226 start, answer fixA, skipped as the diagnosis
+  step    5015276  outer_routine        8c092da0  r4 00000000 r5 00000000
+  step    5015287  startup_init         8c085700  r4 00000000 r5 00000000
+  step    5015483  identity_check       8c141d46  r4 8c16babc r5 00000001
+  step    5018637  parse_current        8c186656  r4 8c42b668 r5 f4000000
+  end: jsr to a marked address at step 7642765; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c141d5e')]
+228 check disc 1 answer fixA -> r0 00000001 (the call returned, 3415 steps); function 2 calls from ['8c14209e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+228 check disc 2 answer fixA -> r0 00000000 (the call returned, 3416 steps); function 2 calls from ['8c14209e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+228 check disc 1 answer fixA(src4) -> r0 00000000 (the call returned, 3388 steps); function 2 calls from ['8c14209e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+228 check disc 2 answer fixA(src4) -> r0 00000000 (the call returned, 3388 steps); function 2 calls from ['8c14209e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+228 check disc 1 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c14209e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+228 check disc 2 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c14209e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+== 228 start, answer fixA, skipped as the diagnosis
+  step    5015316  outer_routine        8c092e80  r4 00000000 r5 00000000
+  step    5015327  startup_init         8c0857e0  r4 00000000 r5 00000000
+  step    5015523  identity_check       8c142086  r4 8c16bdfc r5 00000001
+  step    5018677  parse_current        8c186996  r4 8c42b9c8 r5 f4000000
+  end: jsr to a marked address at step 7642805; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c14209e')]
+230 check disc 1 answer fixA -> r0 00000001 (the call returned, 3415 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+230 check disc 2 answer fixA -> r0 00000000 (the call returned, 3416 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+230 check disc 1 answer fixA(src4) -> r0 00000000 (the call returned, 3388 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+230 check disc 2 answer fixA(src4) -> r0 00000000 (the call returned, 3388 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+230 check disc 1 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+230 check disc 2 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c141d5e']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+== 230 start, answer fixA, skipped as the diagnosis
+  step    5015276  outer_routine        8c092da0  r4 00000000 r5 00000000
+  step    5015287  startup_init         8c085700  r4 00000000 r5 00000000
+  step    5015483  identity_check       8c141d46  r4 8c16babc r5 00000001
+  step    5018637  parse_current        8c186656  r4 8c42b668 r5 f4000000
+  end: jsr to a marked address at step 7642765; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c141d5e')]
+232 check disc 1 answer fixA -> r0 00000001 (the call returned, 3415 steps); function 2 calls from ['8c1418de']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+232 check disc 2 answer fixA -> r0 00000000 (the call returned, 3416 steps); function 2 calls from ['8c1418de']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+232 check disc 1 answer fixA(src4) -> r0 00000000 (the call returned, 3358 steps); function 2 calls from ['8c1418de']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+232 check disc 2 answer fixA(src4) -> r0 00000000 (the call returned, 3358 steps); function 2 calls from ['8c1418de']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+232 check disc 1 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c1418de']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+232 check disc 2 answer fixA(nosega) -> r0 00000000 (the call returned, 3414 steps); function 2 calls from ['8c1418de']; parse of 8C008100 entered 1 times; branches on a modelled value: 2
+== 232 start, answer fixA, skipped as the diagnosis
+  step    5015313  outer_routine        8c092e40  r4 00000000 r5 00000000
+  step    5015324  startup_init         8c0857e0  r4 00000000 r5 00000000
+  step    5015520  identity_check       8c1418c6  r4 8c16bcbc r5 00000001
+  step    5018674  parse_current        8c186856  r4 8c42b888 r5 f4000000
+  end: jsr to a marked address at step 7642802; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c1418de')]

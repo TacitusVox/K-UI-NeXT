@@ -339,6 +339,14 @@ running a thousand controls each round."
   baseline and one on the change. Where a change only acts on a repeat
   launch (S3's stored record), ask the owner first.
 
+## Owner's standing request: a test list with every ZIP
+
+From 18 December 2026: every time a ZIP is delivered, also write in the
+chat exactly what the owner needs to test for that round: the K-UI build
+to confirm on the Diagnostics line, the settings, each game to run (disc,
+region, executable CRC-32) and what to look for, the control and why, and
+the files to bring back. Keep it short; the README stays in the ZIP.
+
 ## A reader's lease can starve the game
 
 A reader that keeps running beside the game (Background New, CD music)
@@ -372,6 +380,23 @@ future work (WinCE) we will likely use SCI2."
   from either thread carries the other's work.
 - One behaviour change per source commit; docs and evidence in separate
   commits; tag each claim as host-checked or console-run.
+
+**Changed 21 December 2026 for the regular-games thread, CD music
+included.** The owner: "I'd like you to build the SCI3 from this point
+forward (we can test it on the settled titles later)", then, asked whether
+the CD music readers move too: "Include CD music readers".
+- New reader builds in this thread use SCI3 (`docs/sci3-spec.md`, merged
+  from `claude/project-thread-f3qmr9` as `088fd7bb`). This replaces the
+  first bullet above for this thread.
+- Accepted readers keep their delivered bytes until the owner tests the
+  settled titles on SCI3. Prove every accepted reader rebuilds to its
+  delivered bytes whenever the reader-inputs hash moves.
+- The CD music readers need their own port spec first
+  (`docs/cdda-sci3-port-spec.md`). Specs for this move are
+  written at max or extra-high effort, at the owner's request.
+- A run already delivered on the old driver (Deep Fighter diag A) keeps
+  it, so its result answers its own question.
+- Windows CE and K-UI keep the rules above.
 
 ## Shelved work
 

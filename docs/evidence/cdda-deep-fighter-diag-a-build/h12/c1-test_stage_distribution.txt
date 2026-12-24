@@ -1,0 +1,16 @@
+.........E
+======================================================================
+ERROR: setUpClass (__main__.DistributionMedia)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfdiag/h1/wt-c1/tests/test_stage_distribution.py", line 183, in setUpClass
+    owners = dist.checked_inventory()
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfdiag/h1/wt-c1/tools/stage_distribution.py", line 109, in checked_inventory
+    raise ValueError("Reader or build inputs changed. Rebuild or requalify the affected modules, "
+                     "then update config/distribution.json with their hashes and --print-reader-inputs.")
+ValueError: Reader or build inputs changed. Rebuild or requalify the affected modules, then update config/distribution.json with their hashes and --print-reader-inputs.
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.324s
+
+FAILED (errors=1)

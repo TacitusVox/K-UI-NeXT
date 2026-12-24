@@ -1,0 +1,6 @@
+programs 426; size or SHA-256 not as games.json: 0
+size 1581356 bytes: 1
+CRC-32 148A42B9: 1
+size and CRC-32 (the memory-fit row's file key): 1 (457-T-45003D50-VIVA-ROCK-VEGAS)
+SHA-256 de2e2d76...884c: 1
+product T-45003D50: 1

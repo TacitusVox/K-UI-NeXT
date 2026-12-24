@@ -1,0 +1,279 @@
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/tmpy5rf_gf8/origin
+ * [new branch]      7ac5ac382c709980c59be562d97f53c34eb5f84d -> nightly-channel
+From /tmp/tmpy5rf_gf8/origin
+ * branch            7ac5ac382c709980c59be562d97f53c34eb5f84d -> FETCH_HEAD
+To /tmp/tmpy5rf_gf8/origin
+   7ac5ac3..baac781  baac781fac967342ca9226a20f8a969913016f66 -> nightly-channel
+From /tmp/tmpy5rf_gf8/origin
+ * branch            baac781fac967342ca9226a20f8a969913016f66 -> FETCH_HEAD
+To /tmp/tmpy5rf_gf8/origin
+   baac781..71ab753  71ab75374064c23ac14a9591626c59d646bb0209 -> nightly-channel
+From /tmp/tmpy5rf_gf8/origin
+ * branch            71ab75374064c23ac14a9591626c59d646bb0209 -> FETCH_HEAD
+Indexing existing nightly releases.
+From /tmp/tmpy5rf_gf8/origin
+ * branch            71ab75374064c23ac14a9591626c59d646bb0209 -> FETCH_HEAD
+Indexing existing nightly releases.
+From /tmp/tmpy5rf_gf8/origin
+ * branch            71ab75374064c23ac14a9591626c59d646bb0209 -> FETCH_HEAD
+From /tmp/tmpy5rf_gf8/origin
+ * branch            71ab75374064c23ac14a9591626c59d646bb0209 -> FETCH_HEAD
+From /tmp/tmpy5rf_gf8/origin
+ * branch            71ab75374064c23ac14a9591626c59d646bb0209 -> FETCH_HEAD
+Omitting unavailable or changed historical release nightly-0aef1e1bf87a1d5abfbb4ba240efbe8e51fd1605
+From /tmp/tmpy5rf_gf8/origin
+ * branch            71ab75374064c23ac14a9591626c59d646bb0209 -> FETCH_HEAD
+To /tmp/tmpy5rf_gf8/origin
+   71ab753..a783725  a7837258b8007937a1a157c765a8fa07d2fc1e16 -> nightly-channel
+From /tmp/tmpy5rf_gf8/origin
+ * branch            a7837258b8007937a1a157c765a8fa07d2fc1e16 -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/tmpy5rf_gf8/origin
+ * branch            a7837258b8007937a1a157c765a8fa07d2fc1e16 -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/tmp14asrr5g/origin
+ * [new branch]      a864284027dbd5c16f29e565d302c669a5f7d62d -> nightly-channel
+From /tmp/tmp14asrr5g/origin
+ * branch            a864284027dbd5c16f29e565d302c669a5f7d62d -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/tmp14asrr5g/origin
+ * branch            a864284027dbd5c16f29e565d302c669a5f7d62d -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/tmp14asrr5g/origin
+ * branch            a864284027dbd5c16f29e565d302c669a5f7d62d -> FETCH_HEAD
+Software inputs changed; building nightly.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/tmprbl2qkte/origin
+ * [new branch]      bfe1033dec87ba539e12494f6f4166b016b806f9 -> nightly-channel
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+Software inputs changed; building nightly.
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+Software inputs changed; building nightly.
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+To /tmp/tmprbl2qkte/origin
+   bfe1033..9331cf4  9331cf41058b1e288b299db7a386c4751588cbf1 -> nightly-channel
+From /tmp/tmprbl2qkte/origin
+ * branch            9331cf41058b1e288b299db7a386c4751588cbf1 -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+From /tmp/tmprbl2qkte/origin
+ * branch            bfe1033dec87ba539e12494f6f4166b016b806f9 -> FETCH_HEAD
+To /tmp/tmprbl2qkte/origin
+ ! [rejected]        742a7f910ba1fdf9cc99322c369f80435eecc1f5 -> nightly-channel (stale info)
+error: failed to push some refs to '/tmp/tmprbl2qkte/origin'
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Skipping nightly-b71b97b4ccccbf52b90f089ab83208661683844f: Truncated update package
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+Main changed during the release upload; keeping the previous feed.
+Software inputs changed; building nightly.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/tmpugx9xwpk/origin
+ * [new branch]      fb3cc9ccd379713b02e5eb18b15c49bc17381332 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            fb3cc9ccd379713b02e5eb18b15c49bc17381332 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            fb3cc9ccd379713b02e5eb18b15c49bc17381332 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   fb3cc9c..2b70b9f  2b70b9f5d639f76405cb82c273601427fabd750f -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            2b70b9f5d639f76405cb82c273601427fabd750f -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            2b70b9f5d639f76405cb82c273601427fabd750f -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   2b70b9f..a662c1b  a662c1bced0be637c73141a06ae839577d3a42a1 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            a662c1bced0be637c73141a06ae839577d3a42a1 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            a662c1bced0be637c73141a06ae839577d3a42a1 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   a662c1b..7996d5b  7996d5b5d25e79ce3d2dc2280e60cfcd32117509 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            7996d5b5d25e79ce3d2dc2280e60cfcd32117509 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            7996d5b5d25e79ce3d2dc2280e60cfcd32117509 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   7996d5b..e6216d3  e6216d37244667541b8fb8e0263540904dab4904 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            e6216d37244667541b8fb8e0263540904dab4904 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            e6216d37244667541b8fb8e0263540904dab4904 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   e6216d3..363bbd3  363bbd38edd8e1b37c8296a2092c47b5ac65c273 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            363bbd38edd8e1b37c8296a2092c47b5ac65c273 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            363bbd38edd8e1b37c8296a2092c47b5ac65c273 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   363bbd3..c893db3  c893db37f0ef0d871e6b93a876efcbd64aeb27ca -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            c893db37f0ef0d871e6b93a876efcbd64aeb27ca -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            c893db37f0ef0d871e6b93a876efcbd64aeb27ca -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   c893db3..24d1d89  24d1d897900d052b6e0699858ffc827e646fde83 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            24d1d897900d052b6e0699858ffc827e646fde83 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            24d1d897900d052b6e0699858ffc827e646fde83 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   24d1d89..1e2df4e  1e2df4e6ef8bbdf787cf3e7fde1e4bfc713d3d13 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            1e2df4e6ef8bbdf787cf3e7fde1e4bfc713d3d13 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            1e2df4e6ef8bbdf787cf3e7fde1e4bfc713d3d13 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   1e2df4e..44b2b1c  44b2b1c33ffcf3e3466a70ff5190f5697b8b3f52 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            44b2b1c33ffcf3e3466a70ff5190f5697b8b3f52 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            44b2b1c33ffcf3e3466a70ff5190f5697b8b3f52 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   44b2b1c..74b4223  74b4223c44e8493500086f1e5bfcf90c51516ae1 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            74b4223c44e8493500086f1e5bfcf90c51516ae1 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            74b4223c44e8493500086f1e5bfcf90c51516ae1 -> FETCH_HEAD
+To /tmp/tmpugx9xwpk/origin
+   74b4223..57f4c1d  57f4c1dd28ba6636e9b0e855cd99c8fb697d4bf7 -> nightly-channel
+From /tmp/tmpugx9xwpk/origin
+ * branch            57f4c1dd28ba6636e9b0e855cd99c8fb697d4bf7 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            57f4c1dd28ba6636e9b0e855cd99c8fb697d4bf7 -> FETCH_HEAD
+From /tmp/tmpugx9xwpk/origin
+ * branch            57f4c1dd28ba6636e9b0e855cd99c8fb697d4bf7 -> FETCH_HEAD
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/tmp4r7300wl/origin
+ * [new branch]      2e2a9073a2113c9a9af11e48b32165b3341a0b9a -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            2e2a9073a2113c9a9af11e48b32165b3341a0b9a -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            2e2a9073a2113c9a9af11e48b32165b3341a0b9a -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   2e2a907..be87f16  be87f16b70cd7a0034c5192dd0fd5293efe00179 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            be87f16b70cd7a0034c5192dd0fd5293efe00179 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            be87f16b70cd7a0034c5192dd0fd5293efe00179 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   be87f16..3c60361  3c60361f6bc3fb3f60b2f0392deb05b03793d367 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            3c60361f6bc3fb3f60b2f0392deb05b03793d367 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            3c60361f6bc3fb3f60b2f0392deb05b03793d367 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   3c60361..a2a9f1e  a2a9f1e366b2519c5e65defad97c628316511978 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            a2a9f1e366b2519c5e65defad97c628316511978 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            a2a9f1e366b2519c5e65defad97c628316511978 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   a2a9f1e..47a3527  47a35279130183500422e3fab144dc75e8ac6677 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            47a35279130183500422e3fab144dc75e8ac6677 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            47a35279130183500422e3fab144dc75e8ac6677 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   47a3527..84428ea  84428ea55329069f68d2263021ced7ca7cd8f612 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            84428ea55329069f68d2263021ced7ca7cd8f612 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            84428ea55329069f68d2263021ced7ca7cd8f612 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   84428ea..72f1d89  72f1d8948b001b8a126ce7b114600bf45a786328 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            72f1d8948b001b8a126ce7b114600bf45a786328 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            72f1d8948b001b8a126ce7b114600bf45a786328 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   72f1d89..6932ed6  6932ed6079d277bf8ef9acdb4ccf82042718d2b9 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            6932ed6079d277bf8ef9acdb4ccf82042718d2b9 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            6932ed6079d277bf8ef9acdb4ccf82042718d2b9 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   6932ed6..481f50f  481f50fd88a185807f3dee527d0588d6c29f979b -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            481f50fd88a185807f3dee527d0588d6c29f979b -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            481f50fd88a185807f3dee527d0588d6c29f979b -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   481f50f..9f294d0  9f294d0e4667940f5ad68f2abf6c06ecb0855d3d -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            9f294d0e4667940f5ad68f2abf6c06ecb0855d3d -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            9f294d0e4667940f5ad68f2abf6c06ecb0855d3d -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   9f294d0..8433313  84333138add4949c3d6eb1e689790b37c04d3bc6 -> nightly-channel
+From /tmp/tmp4r7300wl/origin
+ * branch            84333138add4949c3d6eb1e689790b37c04d3bc6 -> FETCH_HEAD
+From /tmp/tmp4r7300wl/origin
+ * branch            84333138add4949c3d6eb1e689790b37c04d3bc6 -> FETCH_HEAD
+To /tmp/tmp4r7300wl/origin
+   8433313..9b21804  9b218047d9deb205e74ac5bc63dbb7031ab94139 -> nightly-channel
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Skipped: matching software inputs already published or a newer main commit exists.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.
+----------------------------------------------------------------------
+Ran 20 tests in 29.298s
+
+OK

@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "kui/vmu_native_live.h"
 #include <string.h>
 #define READY UINT32_C(0x4e4c5031)
@@ -38,6 +41,12 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_prepare(
     p.lease_begin=physical(bound.lease_address);p.lease_bytes=bound.lease_bytes;
     p.guard_begin=sample.lease_guard_physical;p.guard_bytes=sample.lease_guard_bytes;
     p.gun=bound.gun_flag;p.timer1=bound.timer1_callback;p.timer2=bound.timer2_callback;
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    if(l->version==KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION) {
+        p.input_count=4u;
+        kui_native_airforce_inputs(l,p.input_address,p.input_value);
+    } else
+#endif
     if(l->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48) {
         p.input_count=2u;p.input_address[0]=l->input_array;p.input_value[0]=l->input_values[0];
         p.input_address[1]=l->index_array;p.input_value[1]=l->indices[0];
@@ -68,11 +77,11 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_check(
         return KUI_VMU_NATIVE_RUNTIME_CONTEXT;
     unsigned bank;
     if(b->sdk_source_physical==physical(p->tx)) bank=0u;
-    else if(b->sdk_source_physical==physical(p->tx)+KUI_VMU_NATIVE_TX_BANK_BYTES) bank=1u;
+    else if(b->sdk_source_physical==physical(p->tx)+KUI_NATIVE_TX_STRIDE(p->input_count)) bank=1u;
     else return KUI_VMU_NATIVE_RUNTIME_POINTER;
     uint32_t dma=b->dma_source_physical;
     if(dma!=physical(dma) || (dma&31u) || b->dma_bytes<12u ||
-       b->dma_bytes>KUI_VMU_NATIVE_TX_BANK_BYTES || (b->dma_bytes&3u) ||
+       b->dma_bytes>KUI_NATIVE_TX_STRIDE(p->input_count) || (b->dma_bytes&3u) ||
        (dma!=b->sdk_source_physical && (b->phase!=KUI_VMU_NATIVE_BEFORE_CONSUMER ||
         dma<p->lease_begin || dma-p->lease_begin>=p->lease_bytes ||
         b->dma_bytes>p->lease_bytes-(dma-p->lease_begin))))
@@ -90,7 +99,7 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_check(
     /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
     const uint32_t shift=kui_vmu_native_manager_shift(d->family);
     EXPECT(p->lock_cell,p->lock);EXPECT(manager+0xfc4u-shift,p->tx);EXPECT(manager+0xfc8u-shift,p->rx);
-    EXPECT(manager+0x10a8u-shift,p->tx);EXPECT(manager+0x10acu-shift,p->tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    EXPECT(manager+0x10a8u-shift,p->tx);EXPECT(manager+0x10acu-shift,p->tx+KUI_NATIVE_TX_STRIDE(p->input_count));
     EXPECT(manager+0x10b0u-shift,b->sdk_source_physical|UINT32_C(0xa0000000));
     EXPECT(manager+0x10b4u-shift,bank^b->phase);EXPECT(manager+0x10b8u-shift,bank^b->phase);
     EXPECT(manager+0x10c4u-shift,0u);EXPECT(manager+0xfc0u-shift,b->phase?0u:1u);

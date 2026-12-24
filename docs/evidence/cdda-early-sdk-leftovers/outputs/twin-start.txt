@@ -1,0 +1,13 @@
+copies at 8c0101a0 and 8c010340, 0x146 bytes each: 2 halfwords differ
+  +0a6: b04f bf7f
+  +12e: b00b bf3b
+long loads whose literals hold the same word: 19; different: 0
+words naming copy A (8c0101a0): ['0x8c01072c']
+words naming copy B (8c010340): ['0x8c010730']
+words naming the selector 8c0106a0: []
+BSR or loads reaching the selector: ['0x8c0104a4']
+  8c0104a4: ed00 b0fc 64d3
+selector: R4 kept in R12 (6c43 at 8c0106a6); copy A loaded at 8c0106ca (dd18), copy B at 8c0106f2 (dd0f)
+selector: R12 tested at 8c0106c2 (2cc8 8f11); copy B only where R12 == 1 (8801 8b30 at 8c0106ec)
+heap slot 8c010278 holds 8c0a9784; JSR at 8c0101e8: 420b 7420
+heap slot 8c010418 holds 8c0a9784; JSR at 8c010388: 420b 7420

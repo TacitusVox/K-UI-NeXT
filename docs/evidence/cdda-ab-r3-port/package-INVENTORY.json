@@ -1,0 +1,110 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-AB-R3-port-18DEC2026-1547-CST-85eb1c0e71b1.zip",
+  "prepared": "2026-12-18 15:47 CST (America/Chicago)",
+  "round": "CD music: ChatGPT's A+B revision 3 ported as is: trial readers A, B and compact selected per pressing by the new K-UI (docs/cdda-ab-r3-port.md)",
+  "source_commit": "85eb1c0e71b152b7afe92c2b92b9016639a385c5",
+  "source_commits": "7c7b3055 (R3 AB-gui ported as is), 45d8fcdb (MH2 row gated so the E1b reader keeps its bytes), 85eb1c0e (reader-inputs record)",
+  "packaged_at": "4df26cbc10ce4fd782901c68b05d66128c161a10",
+  "decisions": "the owner, 18 December: port R3 as is",
+  "gui": {
+    "build": "85eb1c0e71b1",
+    "replaced": true,
+    "status": "changed: K-UI 85eb1c0e71b1 replaces K-UI fc488c22a2ff",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 85eb1c0e71b1: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4022468,
+      "sha256": "96ed41ea0cd3f0d2d5b12e609884103ef2d5fbc3b056e3f0303aaf0da93e379c",
+      "runtime": {
+        "format": 1,
+        "build": "85eb1c0e71b1",
+        "payload_bytes": 4022404,
+        "memory_bytes": 8039716,
+        "crc32": "7a026ecc"
+      },
+      "status": "changed: K-UI 85eb1c0e71b1; identical to KUI/runtime.kui",
+      "recipe": "build ID 85eb1c0e71b1 = the source commit 85eb1c0e71b152b7afe92c2b92b9016639a385c5 (R3's AB-gui work ported as is 7c7b3055, the MH2 port-split row gated to the direct-tail readers 45d8fcdb, the reader-inputs record 85eb1c0e), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it (R3's GUI switches on by Makefile.dc's defaults), tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4022468,
+      "sha256": "96ed41ea0cd3f0d2d5b12e609884103ef2d5fbc3b056e3f0303aaf0da93e379c",
+      "runtime": {
+        "format": 1,
+        "build": "85eb1c0e71b1",
+        "payload_bytes": 4022404,
+        "memory_bytes": 8039716,
+        "crc32": "7a026ecc"
+      },
+      "status": "changed: K-UI 85eb1c0e71b1; identical to KUI/boot.kui",
+      "recipe": "build ID 85eb1c0e71b1 = the source commit 85eb1c0e71b152b7afe92c2b92b9016639a385c5 (R3's AB-gui work ported as is 7c7b3055, the MH2 port-split row gated to the direct-tail readers 45d8fcdb, the reader-inputs record 85eb1c0e), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it (R3's GUI switches on by Makefile.dc's defaults), tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-a3.kui",
+      "bytes": 378948,
+      "sha256": "f4ea267273f5e7820dcbc896e1c8ddcbcbdee207241e748eacee5e6cd7490f7d",
+      "runtime": {
+        "format": 1,
+        "build": "1523735084fd",
+        "payload_bytes": 378884,
+        "memory_bytes": 378884,
+        "crc32": "faf01299"
+      },
+      "status": "added: R3 trial reader 1523735084fd at its private path",
+      "recipe": "build label 1523735084fd, rebuilt from R3's own source commit (cdda-r3/A-reader 1523735084fd) in a clean worktree with docs/evidence/cdda-stream-ports-round-1/build.sh, R3's base switches and TOY_VIVA_START=1 TOY_DIRECT_TAIL=1; byte for byte the file ChatGPT recorded"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-b3.kui",
+      "bytes": 379968,
+      "sha256": "e394ef4f4071fe3cecf136e1f4c6299153c05553d7ec18cfdce0f5b0cbd284bb",
+      "runtime": {
+        "format": 1,
+        "build": "65376f42d237",
+        "payload_bytes": 379904,
+        "memory_bytes": 379904,
+        "crc32": "7de5171c"
+      },
+      "status": "added: R3 trial reader 65376f42d237 at its private path",
+      "recipe": "build label 65376f42d237, rebuilt from R3's own source commit (cdda-r3/B-reader 65376f42d237) in a clean worktree with docs/evidence/cdda-stream-ports-round-1/build.sh, R3's base switches and TOY_EXIT_J=1; byte for byte the file ChatGPT recorded"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-exp3.kui",
+      "bytes": 378784,
+      "sha256": "4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36",
+      "runtime": {
+        "format": 1,
+        "build": "1ad3ccc4bb61",
+        "payload_bytes": 378720,
+        "memory_bytes": 378720,
+        "crc32": "87521bd2"
+      },
+      "status": "added: R3 trial reader 1ad3ccc4bb61 at its private path",
+      "recipe": "build label 1ad3ccc4bb61, rebuilt from R3's own source commit (cdda-r3/A-compact 1ad3ccc4bb61) in a clean worktree with docs/evidence/cdda-stream-ports-round-1/build.sh, R3's base switches and TOY_DIRECT_TAIL=1 TOY_CART_LEASE=1 TOY_EXP_LEASE=1; byte for byte the file ChatGPT recorded"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "ec7978d94ba3317c83e3023b8e42c120214bbd9d94dae2988efb549f3b0b69a2",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 8C67EC92E54156097146F2656511B6D5; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": "the CD music reader d485bb93f67b (377,960 bytes, SHA-256 a721a646df472e3daa0389ee377ec371e608a8f11cc00f635e667b8d252551a2), accepted on 18 December; not in this archive and not touched",
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI (the owner keeps a backup of the card's K-UI), updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 85eb1c0e71b1",
+  "report_file": {
+    "id": "8C67EC92E54156097146F2656511B6D5",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "runs": "Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off; one launch each: A1 Marionette Handler 2 (J, T2204M, 0C19FAEA); B1 UEFA Dream Soccer (EU, MK-5109505, 8F9E3F5F); A2 Expendable (US, T15104N, 593BB9E7); B2 Rush 2049 (EU beta, 9D-0800-50, 4567201C); A3 MagForce Racing (US, T40208N, FF1143D5); A4 Millennium Soldier (EU, T15101D-50, BE13080C, optional); C1 Re-Volt (US, T-8109N, 070F7850), the control; bring back KUI/SURVEY/STREAM.TXT and KUI/apps/games/launch-timing.txt",
+  "controls": "C1 Re-Volt US, the one control; its reason is in README.txt"
+}

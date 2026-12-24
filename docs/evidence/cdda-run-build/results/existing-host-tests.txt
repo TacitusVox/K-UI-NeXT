@@ -1,0 +1,13 @@
+Existing CD music host tests on C1's recipe (make -k -f Makefile.vmu-native-toy-suite-sci3-test KUI_SCI3=1 <C1 args> KUI_CDDA_RUN=0|1). The first three at 5feb45896865, the other three at d0adfd3 (no change between them reaches those three).
+toy-wire-host-tests              run=0    2 PASS lines  Assertion `!strncmp(out, "K-UI TOY COMMANDER REPORT\nTEST " TEST_NUMBER "\nBUILD DEADBEEF0
+toy-wire-host-tests              run=1    2 PASS lines  Assertion `!strncmp(out, "K-UI TOY COMMANDER REPORT\nTEST " TEST_NUMBER "\nBUILD DEADBEEF0
+toy-wire-integration-host-test   run=0    0 PASS lines  undefined reference to `kui_wire_test_late_offset'
+toy-wire-integration-host-test   run=1    0 PASS lines  undefined reference to `kui_wire_test_late_offset'
+toy-cdda-card-host-test          run=0    0 PASS lines  undefined reference to `kui_wire_test_late_offset'
+toy-cdda-card-host-test          run=1    0 PASS lines  undefined reference to `kui_wire_test_late_offset'
+toy-cdda-drive-host-test         run=0    1 PASS lines  
+toy-cdda-drive-host-test         run=1    1 PASS lines  
+toy-cdda-window-host-test        run=0    1 PASS lines  
+toy-cdda-window-host-test        run=1    1 PASS lines  
+toy-cdda-output-host-test        run=0  268 PASS lines  
+toy-cdda-output-host-test        run=1  268 PASS lines  

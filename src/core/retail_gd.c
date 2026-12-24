@@ -967,7 +967,9 @@ void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t 
     if(sectors > s->count) sectors = s->count;
     if(sectors > done) {
         s->completed_bytes = sectors * s->sector_bytes;
+#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
         DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);
+#endif
         s->position_lba = s->lba + sectors - 1u; s->drive_status = 1;
     }
     if(error) s->error = error;
@@ -1098,8 +1100,15 @@ static int32_t legacy_dma_check(struct kui_retail_gd *s,uint32_t token,uint32_t 
 int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
                               uint32_t r5, uint32_t r6, uint32_t r7) {
     if(!s || !s->initialized) return -1;
+#if KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC)
+    /* Diag A: the stop page shows none of the dropped counters, and
+     * diag.rejected holds the reader's STEP word. */
+    DIAG_OBSERVE(s->diag.last_function = r7;
+        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
+#else
     DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;
         if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
+#endif
     int32_t result = -1;
     if(r6) {
         if(r7 == KUI_GD_REQUEST) {
@@ -1201,6 +1210,8 @@ int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
     }
 done:
     s->diag.last_result = result;
+#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
     DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);
+#endif
     return result;
 }

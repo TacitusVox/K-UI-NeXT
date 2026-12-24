@@ -1,0 +1,139 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-CL-batch1-18DEC2026-2111-CST-91be66b004e8.zip",
+  "prepared": "2026-12-18 21:11 CST (America/Chicago)",
+  "round": "CD music: C-L batch 1, kits D, F, G, H, I as trial readers (docs/cdda-cl-batch1-port.md)",
+  "source_commit": "91be66b004e83d617a660fabf07ef9f4ba35ce00",
+  "source_commits": "D 005e413c, F efb0b6d8, G c7535963, H 438ff47b, I 7b0ed011, selector c574e564, reader-inputs record 91be66b0; test guard 036302cd (no built bytes change)",
+  "packaged_at": "036302cd97c2347e050e0a4d84edc83c3a63c206",
+  "decisions": "the owner, 19 December: port the first batch (D, F, G, H, I); widen the 2b guard for kit G",
+  "gui": {
+    "build": "91be66b004e8",
+    "replaced": true,
+    "status": "changed: K-UI 91be66b004e8 replaces K-UI 080868ab4032",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 91be66b004e8: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4033104,
+      "sha256": "c02d602485b354bf09492b7c3379e47d7930d4cd8c2fd04967725d4dea10723d",
+      "runtime": {
+        "format": 1,
+        "build": "91be66b004e8",
+        "payload_bytes": 4033040,
+        "memory_bytes": 8050852,
+        "crc32": "54c30849"
+      },
+      "status": "changed: K-UI 91be66b004e8; identical to KUI/runtime.kui",
+      "recipe": "build ID 91be66b004e8 = the source commit 91be66b004e83d617a660fabf07ef9f4ba35ce00 (K-UI 080868ab4032 plus the C-L batch 1 GUI ports D 005e413c, F efb0b6d8 with D10 renumbered to 8, G c7535963, H 438ff47b, I 7b0ed011, the trial selector c574e564 and the reader-inputs record 91be66b0), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4033104,
+      "sha256": "c02d602485b354bf09492b7c3379e47d7930d4cd8c2fd04967725d4dea10723d",
+      "runtime": {
+        "format": 1,
+        "build": "91be66b004e8",
+        "payload_bytes": 4033040,
+        "memory_bytes": 8050852,
+        "crc32": "54c30849"
+      },
+      "status": "changed: K-UI 91be66b004e8; identical to KUI/boot.kui",
+      "recipe": "build ID 91be66b004e8 = the source commit 91be66b004e83d617a660fabf07ef9f4ba35ce00 (K-UI 080868ab4032 plus the C-L batch 1 GUI ports D 005e413c, F efb0b6d8 with D10 renumbered to 8, G c7535963, H 438ff47b, I 7b0ed011, the trial selector c574e564 and the reader-inputs record 91be66b0), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-d.kui",
+      "bytes": 377960,
+      "sha256": "41932b1edba70d3e3d6fafa00d444b2ba046f054bc49e0064b5333642ad5b12e",
+      "runtime": {
+        "format": 1,
+        "build": "1926a68fb9b8",
+        "payload_bytes": 377896,
+        "memory_bytes": 377896,
+        "crc32": "6729e20c"
+      },
+      "status": "added: C-L kit D's trial reader for Yamazaki J HDR-0050 D6A1CBD6; Rogue Spear EU T45002D-05 6FD4BAEC (launch-only)",
+      "recipe": "build label 1926a68fb9b8 = the kit commit, rebuilt from that commit by the kit's own recipe; byte for byte KITS.tsv's reader_sha256; published word 0xFFA003FF"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-f.kui",
+      "bytes": 379892,
+      "sha256": "d77d97b3f4f44a52ef88af2092b9d74fa972f39ec2b04d92087a16ad27e187bc",
+      "runtime": {
+        "format": 1,
+        "build": "0ccfad3329b7",
+        "payload_bytes": 379828,
+        "memory_bytes": 379828,
+        "crc32": "e87b4ddf"
+      },
+      "status": "added: C-L kit F's trial reader for Vanishing Point US T-8110N 417459B1; EU T-8110D-50 B0499FC2",
+      "recipe": "build label 0ccfad3329b7 = the kit commit, rebuilt from that commit by the kit's own recipe; byte for byte KITS.tsv's reader_sha256; published word 0xFFA203FF"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-g.kui",
+      "bytes": 378736,
+      "sha256": "9214cc5007058238776d2036c49d97ed83fbccb6792dba054197d63a54b0e1b3",
+      "runtime": {
+        "format": 1,
+        "build": "b3ece7eaa825",
+        "payload_bytes": 378672,
+        "memory_bytes": 378672,
+        "crc32": "ac340624"
+      },
+      "status": "added: C-L kit G's trial reader for Cool Boarders Burrrn! J T36901M 9807B549",
+      "recipe": "build label b3ece7eaa825 = the kit commit, rebuilt from that commit by the kit's own recipe; byte for byte KITS.tsv's reader_sha256; published word 0xFFA093FF"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-h.kui",
+      "bytes": 378552,
+      "sha256": "9984385cbe223a88304b507b4c986ab8ab1294d89878929530f516fad7a48637",
+      "runtime": {
+        "format": 1,
+        "build": "b945d92b2d6a",
+        "payload_bytes": 378488,
+        "memory_bytes": 378488,
+        "crc32": "6485dba2"
+      },
+      "status": "added: C-L kit H's trial reader for Vigilante 8 Second Battle J T36501M 6F076661",
+      "recipe": "build label b945d92b2d6a = the kit commit, rebuilt from that commit by the kit's own recipe; byte for byte KITS.tsv's reader_sha256; published word 0xFFA023FF"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-i.kui",
+      "bytes": 378956,
+      "sha256": "02421a43a7bef085c5d16e76a35c457ef7ea03b12854227b84adfe5e0d72ffde",
+      "runtime": {
+        "format": 1,
+        "build": "3a739b73687d",
+        "payload_bytes": 378892,
+        "memory_bytes": 378892,
+        "crc32": "85293ad3"
+      },
+      "status": "added: C-L kit I's trial reader for Disney Magical Racing US T36804N F3C7105E; EU T36809D 50 35B5983A; Centipede US T40602N 711A898A",
+      "recipe": "build label 3a739b73687d = the kit commit, rebuilt from that commit by the kit's own recipe; byte for byte KITS.tsv's reader_sha256; published word 0xFFA103FF"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "a8819ce881709fdb8185f680fe7441aba6ca9b3f3b5a2d4decfa9b144ad6893e",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID CBC3810984281AA5ABEFC080D52B89EC; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": "the CD music reader 78b9fec622e6; not in this archive and not touched",
+    "KUI/apps/games/retail-native-cdda-exp.kui": "the Expendable reader 1ad3ccc4bb61; not touched",
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART reader be05b52800ec; not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI (the owner keeps a backup of the card's K-UI), updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 91be66b004e8",
+  "report_file": {
+    "id": "CBC3810984281AA5ABEFC080D52B89EC",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "runs": "Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off; one launch each: 1 Yamazaki (J, HDR-0050, D6A1CBD6); 2 Vanishing Point (US, T-8110N, 417459B1); 3 Vanishing Point (EU, T-8110D-50, B0499FC2); 4 Cool Boarders Burrrn! (J, T36901M, 9807B549); 5 Vigilante 8 Second Battle (J, T36501M, 6F076661); 6 Disney Magical Racing (US, T36804N, F3C7105E); 7 Disney Magical Racing (EU, T36809D 50, 35B5983A); 8 Centipede (US, T40602N, 711A898A); 9 Rogue Spear (EU, T45002D-05, 6FD4BAEC), optional; C Re-Volt (US, T-8109N, 070F7850), the control; bring back KUI/SURVEY/STREAM.TXT and KUI/apps/games/launch-timing.txt",
+  "controls": "C Re-Volt US, the one control; its reason is in README.txt"
+}

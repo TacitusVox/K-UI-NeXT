@@ -1,0 +1,28 @@
+--- tests/test_toy_wire_integration.c	2026-12-22 13:30:46.284852961 +0000
++++ /tmp/rev-data/fix/tests/test_toy_wire_integration.c	2026-12-24 20:48:42.439643290 +0000
+@@ -4950,6 +4950,10 @@
+     const struct kui_native_ra_low_ops *ops) {
+     CHECK(r == &R && ops == &kui_native_ra_reader_ops);
+     CHECK(kui_native_readahead_aux_context.initialized);
++#if KUI_TOY_CDDA_RUN
++    if(event == KUI_TOY_CDDA_RUN_HARVEST || event == KUI_TOY_CDDA_RUN_BEGIN)
++        return kui_toy_cdda_player_visit(event, arg, r, ops);
++#endif
+     if(event == KUI_TOY_CDDA_VISIT_END) {
+         /* Only at the end of a delivery visit of the game's, called first. */
+         CHECK(hook.open && !R.engine.in_irq);
+@@ -5135,7 +5139,7 @@
+            "wrote the callback into both entries, counted once, and began its stream with no decline\n", under);
+ }
+ #endif
+-int main(void) {
++static int fixture_main(void) {
+     setvbuf(stdout, NULL, _IOLBF, 0);
+ #if KUI_TOY_CDDA_HOOK
+     toy_cdda_test_player = hook_player;
+@@ -5400,3 +5404,5 @@
+     printf("PASS Test %u reader integration: %u checks\n", KUI_TOY_CDDA_CARD ? 85u : KUI_TOY_CDDA_ROOM ? 84u : KUI_TOY_WIRE_TICK ? 69u : KUI_TOY_WIRE_TIMER ? 81u : KUI_TOY_WIRE_QUERY ? 80u : KUI_TOY_WIRE_TITLES ? 79u : KUI_TOY_WIRE_ANY ? 78u : KUI_TOY_WIRE_SEQ ? 77u : KUI_TOY_WIRE_FLUID ? 76u : KUI_TOY_WIRE_STEADY ? 75u : KUI_TOY_WIRE_LEAN ? 74u : KUI_TOY_WIRE_IDLE ? 73u : KUI_TOY_WIRE_PACE ? 72u : KUI_TOY_WIRE_WORDS ? 71u : KUI_TOY_WIRE_CACHED ? 70u : 68u, checks);
+     return 0;
+ }
++
++#include "../rev_scenarios.inc"

@@ -1,0 +1,44 @@
+  A window in error under a read of 150 sectors after 54, wire 100000 bytes a look: runs armed 5, blocks from runs 573; the game's CHECK looked 9 times: 1 looks with WRONG data in sectors already reported complete, up to 19 sectors at once
+     first: told 110592 bytes (54 sectors) while the reader's cursor stood at sector 18; sector 18 wrong, its bytes from 512 on: 3d 48 53 5e 69 74 7f 8a 95 a0 ab b6 c1 cc d7 e2 
+     end: status 2, 307200 bytes; the finished read is exact
+  A window in error under a read of 150 sectors after 54, wire 6000 bytes a look: runs armed 6, blocks from runs 651; the game's CHECK looked 59 times: 19 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 110592 bytes (54 sectors) while the reader's cursor stood at sector 6; sector 6 wrong, its bytes from 512 on: c1 cc d7 e2 ed f8 03 0e 19 24 2f 3a 45 50 5b 66 
+     end: status 2, 307200 bytes; the finished read is exact
+  A window in error under a read of 150 sectors after 54, wire 1500 bytes a look: runs armed 6, blocks from runs 657; the game's CHECK looked 234 times: 78 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 110592 bytes (54 sectors) while the reader's cursor stood at sector 4; sector 4 wrong, its bytes from 512 on: 57 62 6d 78 83 8e 99 a4 af ba c5 d0 db e6 f1 fc 
+     end: status 2, 307200 bytes; the finished read is exact
+  A window in error under a read of 80 sectors after 54, wire 6000 bytes a look: runs armed 3, blocks from runs 324; the game's CHECK looked 33 times: 19 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 110592 bytes (54 sectors) while the reader's cursor stood at sector 6; sector 6 wrong, its bytes from 512 on: c1 cc d7 e2 ed f8 03 0e 19 24 2f 3a 45 50 5b 66 
+     end: status 2, 163840 bytes; the finished read is exact
+  B read of 150 sectors whose sector 90 has a stale EDC in the image, wire 6000 bytes a look: runs armed 0, blocks from runs 0; the game's CHECK looked 9 times: every sector it was told of was right each time
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, request returned 0 times
+  B read of 120 sectors whose sector 40 has a stale EDC in the image, wire 6000 bytes a look: runs armed 0, blocks from runs 0; the game's CHECK looked 6 times: every sector it was told of was right each time
+     end: status 2, 245760 bytes; the finished read is exact
+     window given up in error 0 times, request returned 0 times
+  B2 read of 150 sectors, image with a stale EDC at sector 70 of it (40 long), wire 6000 bytes a look: runs armed 6, blocks from runs 651; the game's CHECK looked 63 times: 28 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 153600 bytes (75 sectors) while the reader's cursor stood at sector 6; sector 6 wrong, its bytes from 512 on: c1 cc d7 e2 ed f8 03 0e 19 24 2f 3a 45 50 5b 66 
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  B2 read of 150 sectors, image with another header address at sector 70 of it (1 long), wire 6000 bytes a look: runs armed 6, blocks from runs 651; the game's CHECK looked 63 times: 26 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 143360 bytes (70 sectors) while the reader's cursor stood at sector 6; sector 6 wrong, its bytes from 512 on: c1 cc d7 e2 ed f8 03 0e 19 24 2f 3a 45 50 5b 66 
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  B2 read of 150 sectors, image with another header address at sector 110 of it (1 long), wire 1500 bytes a look: runs armed 6, blocks from runs 657; the game's CHECK looked 240 times: 167 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 225280 bytes (110 sectors) while the reader's cursor stood at sector 4; sector 4 wrong, its bytes from 512 on: 57 62 6d 78 83 8e 99 a4 af ba c5 d0 db e6 f1 fc 
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  B2 read of 250 sectors, image with another header address at sector 200 of it (1 long), wire 6000 bytes a look: runs armed 10, blocks from runs 1113; the game's CHECK looked 111 times: 77 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 409600 bytes (200 sectors) while the reader's cursor stood at sector 6; sector 6 wrong, its bytes from 512 on: c1 cc d7 e2 ed f8 03 0e 19 24 2f 3a 45 50 5b 66 
+     end: status 2, 512000 bytes; the finished read is exact
+     window given up in error 0 times, waiting 0, request returned 1 times
+  C a read of 150 sectors, told of 74, then a quarter second without a sector, wire 6000 bytes a look: runs armed 6, blocks from runs 666; the game's CHECK looked 63 times: 29 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 151552 bytes (74 sectors) while the reader's cursor stood at sector 2; sector 2 wrong, its bytes from 512 on: c6 d1 dc e7 f2 fd 08 13 1e 29 34 3f 4a 55 60 6b 
+     end: status 2, 307200 bytes; the finished read is exact
+     window given up waiting 1 times, request returned 1 times
+  C a read of 250 sectors, told of 74, then a quarter second without a sector, wire 1500 bytes a look: runs armed 10, blocks from runs 1131; the game's CHECK looked 397 times: 117 looks with WRONG data in sectors already reported complete, up to 6 sectors at once
+     first: told 151552 bytes (74 sectors) while the reader's cursor stood at sector 0; sector 0 wrong, its bytes from 512 on: 8c 97 a2 ad b8 c3 ce d9 e4 ef fa 05 10 1b 26 31 
+     end: status 2, 512000 bytes; the finished read is exact
+     window given up waiting 1 times, request returned 1 times
+run bytes stored in all: 3654144
+rc 0

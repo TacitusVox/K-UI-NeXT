@@ -25,26 +25,64 @@
     {
       "branch": "claude/project-thread-inrmqp",
       "thread": "SCI2 driver cleanup: test-only transmit code removed, shared helpers, bulk PIO receive, fewer DMA register reads"
+    },
+    {
+      "branch": "claude/project-thread-f3qmr9",
+      "thread": "SCI3 and SCI4: the read-only SD driver for the SD game readers (SCI3 stage 1 on the stand-alone, SCI4 in the distributed Standard reader 9209cc9e1e42), run probes; merged into claude/hopeful-franklin-iw92h9 as 088fd7bb (head 814d9fb7) on 21 December 2026"
     }
   ],
   "installed": {
-    "build": "90dc5a7618f5",
-    "source": "90dc5a7618f508e9cccc19f46df994ecd3434df1",
-    "line": "claude/sci4-test-kui",
-    "source_branch": "claude/sci4-test-kui",
-    "delivered": "20 December 2026 (CST). KUI-SCI4-Test-VMU-On-20DEC2026-1410CST-90dc5a7618f5-0f22e1181db5.zip: a test K-UI for the SCI4 console test, Virtual VMU On. Host verified. See docs/sci4-test-delivery.md. Console: not run yet.",
-    "recipe": "Power off, back up the physical GUI pair and KUI/apps/games/retail-boot.kui, copy boot.kui and runtime.kui together, then cold boot from CD. Built in a clean worktree at 90dc5a76 with build ID 90dc5a7618f5 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h. Afterwards put back the backed-up files (K-UI 8132389774cc).",
+    "build": "9697e21d4a05",
+    "source": "9697e21d4a05c6017b849f5ad352575fda62f31e",
+    "line": "claude/project-thread-wnfca3",
+    "source_branch": "claude/project-thread-wnfca3",
+    "delivered": "24 December 2026 (CST). KUI-CD-Music-Run-Fixes-24DEC2026-1644-CST-9697e21d4a05.zip: K-UI plus eleven CD music readers with the runs' three fixes (docs/cdda-run-fix.md). Each pinned reader path takes one more file; the earlier files stay valid. The refusals of games with a reader of their own are reworded. Host verified. Console: ran four games' launches on 24 December 2026 (docs/cdda-run-fix.md).",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 9697e21d with build ID 9697e21d4a05 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
-      "Installed K-UI 8132389774cc's line (claude/hopeful-franklin-iw92h9) at 2236bae7, whose 34 commits after 8132389774cc change reader sources only.",
-      "claude/project-thread-f3qmr9 at 9036536e: SCI3 and SCI4 behind their switches (reader recipes only) and two test entries in the Standard admission.",
-      "Every Standard binding of the tracked header, byte for byte, plus the SCI4 test module and its control (build 0f22e1181db5)."
+      "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
+      "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
+      "Group E round 1b (ChatGPT a4813ce3, the source of the owner-tested d485bb93f67b), ported unchanged as 60c364b3: KUI_NATIVE_EARLY_P2_FORM3, kui_native_split_start, stale family 2 records refused, reader bit 21 required; the reader-inputs record fc488c22.",
+      "A+B revision 3 (ChatGPT codex/cdda-ab-r3, AB-gui 07f863a119b8), ported as is as 7c7b3055: the per-pressing trial reader selector, layout rules D11 and R14, the island pair, the direct tail, Viva start and exit j; the MH2 port-split row gated to the direct-tail readers 45d8fcdb; the reader-inputs record 85eb1c0e.",
+      "SD menu release 2, 05328bcd (replacing 7a8042b1): an SD game launch frees the cached menu songs only when the program does not fit for the whole-program check.",
+      "The R3 merge: reader switches TOY_EXIT_J, TOY_R3_ROWS and TOY_EXP_LEASE 78b9fec6, the relay pin 0ac24002, CD music routed by reader d2f05a9b (the trial selector removed), the reader-inputs record a95d2975.",
+      "Splash music: a cancelled menu song read continues from its bytes 26589805; the first song before Games' background card work 080868ab.",
+      "C-L batch 1 (ChatGPT's 16 December kits): D 005e413c (224-slot map), F efb0b6d8 (rule D10, renumbered to 8 beside R14 = 7), G c7535963 (family 24), H 438ff47b (family 25), I 7b0ed011 (F3 tails); the trial selector games_cdda_trials.inc c574e564; the reader-inputs record 91be66b0.",
+      "C-L batch 2 (ChatGPT's 16 December kits, rebased onto batch 1): the review 59a5f340; C d8cce075 (13 inputs), J 197e3bd0 (computed layout), L 08462737 (the late table); the trial selector rows 6e3adf79; the reader-inputs record b83e285f; merged as 0bc8f83d.",
+      "Kit L fix L1: the stage's family finder gets the loop and unrolled switches c40c5bbe; the selector pin fa74c963; the reader-inputs record 63c4f716; merged as 9651d4ab.",
+      "Group E round 3: reader V's recipe eefb4ae9; Viva Rock Vegas (PAL) routed to trial reader V 477cbc88; merged as 24ef64e2.",
+      "Early SDK leftovers: the Shutokou Battle twin start-up row, merged as cea240a2 and switched off in f38348df.",
+      "Design M's K-UI N1 (pinned large rows, GUI_LARGE_ROWS) and the trial_m rows, merged as 7ad39aa8.",
+      "Looney Tunes round A: the direct-start row 24cd9e0d, layout rule D13 8666bc40, exit widening E2 bef95161.",
+      "Viva V': GUI_VIVA_STACK 9b8b6e62 (trial_v takes V'), the reader-inputs record 84dc63cc.",
+      "The SCI2 driver cleanup line claude/project-thread-inrmqp through 6df45621 (test-only transmit code removed, shared helpers, bulk PIO receive, fewer DMA register reads, about 5 s of card busy time for artwork saves), merged as cc6766dd. The owner console-tested this driver on 19 December 2026 and asked to keep the 5 s wait.",
+      "Looney Tunes fix L1: a no-change merge of Main fa292790 (379c1c31), the memory-fit row under TOY_SPACE_RACE_FIT c04a6a31, the reader-inputs record f70b3b77 (cee213c4), S's recipe 08d46058, K-UI's trial_s row 81323897; merged as 2c55d024.",
+      "Main d4db8232, merged as 53155e17 (the stand-alone reader with runs and the call rule).",
+      "claude/great-darwin-yjmgfi at 065ebbba, merged as bc1d4ffc: idle pages stop repainting, a stereo song no longer aborts K-UI, a card's save history keeps the launch card.",
+      "The CD music runs line (docs/cdda-run-build.md) and the second reader pins 55e8593d.",
+      "claude/great-darwin-yjmgfi at ffac8603 (docs only).",
+      "The runs' three fixes' reader pins and the reworded refusals (docs/cdda-run-fix.md)."
     ],
-    "check_gui_lines": "Fails on claude/great-darwin-yjmgfi and codex/gui-priority-fixes, which share no commit with the current history (root 7423a8b9); 8132389774cc fails the same way. The other four lines are contained.",
+    "check_gui_lines": "Fails on codex/gui-priority-fixes alone, which shares no commit with the current history (root 7423a8b9), as 8132389774cc did; the other lines are contained (claude/project-thread-f3qmr9 lacks two docs commits only).",
     "previous": {
-      "build": "8132389774cc",
-      "source": "8132389774cc54ea7c9a0285a83b33846543bee5",
-      "line": "claude/hopeful-franklin-iw92h9",
-      "history": "19 December 2026 (CST). KUI-CD-Music-Looney-Tunes-Fix-19DEC2026-2156-CST-8132389774cc-08d46058a9ed.zip: K-UI cc6766ddcea1 plus the T15108D trial row sending Looney Tunes Space Race (EU) to the new trial reader S (08d46058a9ed, retail-native-cdda-s.kui), the standard reader plus a memory-fit row that lowers SPACERACE.BIN's first pool request by one lease. Host verified: the 14 accepted readers rebuild byte for byte; against cc6766ddcea1 at the same ID only games_retail.o differs; every route over the 426 and kits C-L unchanged; B1 admission unchanged; independent read: ready. See docs/cdda-looney-tunes-l1-delivery.md. Console: not run yet."
+      "build": "55e8593d95a2",
+      "source": "55e8593d95a2c2db63099120e79931018d153483",
+      "line": "claude/project-thread-wnfca3",
+      "history": "24 December 2026 (CST). KUI-CD-Music-Other-Readers-Runs-24DEC2026-1204-CST-55e8593d95a2.zip: K-UI plus ten CD music readers with SCI3 and runs. The paths of kits F, G, H, I, C, L, V', S and J and of the Expendable reader each take a second pinned file, the same reader with runs; the accepted files stay valid. Host verified: see docs/cdda-run-readers.md. Before it the card ran 90dc5a7618f5 (test_builds). Console: ran ten games' launches on 24 December 2026; the runs readers accepted the same day (docs/accepted-progress.md)."
     }
-  }
+  },
+  "test_builds": [
+    {
+      "build": "90dc5a7618f5",
+      "source": "90dc5a7618f508e9cccc19f46df994ecd3434df1",
+      "line": "claude/sci4-test-kui",
+      "source_branch": "claude/sci4-test-kui",
+      "delivered": "20 December 2026 (CST). KUI-SCI4-Test-VMU-On-20DEC2026-1410CST-90dc5a7618f5-0f22e1181db5.zip: a test K-UI for the SCI4 console test, Virtual VMU On. Host verified. See docs/sci4-test-delivery.md. Console: not run yet.",
+      "recipe": "Power off, back up the physical GUI pair and KUI/apps/games/retail-boot.kui, copy boot.kui and runtime.kui together, then cold boot from CD. Built in a clean worktree at 90dc5a76 with build ID 90dc5a7618f5 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h. Afterwards put back the backed-up files (K-UI 8132389774cc).",
+      "contains": [
+        "Installed K-UI 8132389774cc's line (claude/hopeful-franklin-iw92h9) at 2236bae7, whose 34 commits after 8132389774cc change reader sources only.",
+        "claude/project-thread-f3qmr9 at 9036536e: SCI3 and SCI4 behind their switches (reader recipes only) and two test entries in the Standard admission.",
+        "Every Standard binding of the tracked header, byte for byte, plus the SCI4 test module and its control (build 0f22e1181db5)."
+      ]
+    }
+  ]
 }

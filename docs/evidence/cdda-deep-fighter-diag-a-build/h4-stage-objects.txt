@@ -1,0 +1,20 @@
+stage objects that differ, switch off vs on, same label:
+  stage/src/loader/retail_stage.o
+  stage_asm.o
+  entry_asm.o
+  stage.bin
+  resident-sci.bin
+generated standalone_symbols.h, off vs on:
+  2,6c2,6
+  < #define KUI_STANDALONE_REGION UINT32_C(0x8c007040)
+  < #define KUI_STANDALONE_REGION_POINTER UINT32_C(0x8c007010)
+  < #define KUI_STANDALONE_EXPORTS UINT32_C(0x8c006ffc)
+  < #define KUI_STANDALONE_CALLBACK UINT32_C(0x8c006e08)
+  < #define KUI_STANDALONE_BSS_END UINT32_C(0x8c007ea0)
+  ---
+  > #define KUI_STANDALONE_REGION UINT32_C(0x8c007020)
+  > #define KUI_STANDALONE_REGION_POINTER UINT32_C(0x8c006ff8)
+  > #define KUI_STANDALONE_EXPORTS UINT32_C(0x8c006fe4)
+  > #define KUI_STANDALONE_CALLBACK UINT32_C(0x8c006dac)
+  > #define KUI_STANDALONE_BSS_END UINT32_C(0x8c007e80)
+retail_stage.o, switch on, compiled with the off build's symbols header: equal to off's (the only difference is the resident's moved addresses)

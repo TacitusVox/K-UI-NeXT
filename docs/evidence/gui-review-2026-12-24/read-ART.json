@@ -1,0 +1,471 @@
+{
+ "overview": "Area ART: box art, titles, hover previews, the full-screen preview and manual viewer, and the box-art and internet scans. Source paths are relative to /home/user/K-UI-NeXT at d4db8232. Read-only review; nothing in the repository was changed.\n\nThreads: the UI thread draws and polls the pad; one storage worker ('kui-io') does all card work; an audio thread plays from RAM. When idle the worker runs one chain (src/dreamcast/main.c:4527-4535): hover clip, layout save, Flow, selected cover, selection save, then music preload, warm-up and page prefetch.\n\nCovers while browsing: the UI publishes an art key (main.c:7535-7544); games_art_idle_work (main.c:3819) calls kui_games_selected_cover (src/apps/games_covers.c:600). A RAM cache is tried first: 32 slots and 512 KiB of pixels, i.e. 10 LARGE (160 px, 51,200 B), 24 MEDIUM (104 px, 21,632 B) or 32 SMALL (56 px, 6,272 B) covers (games_covers.c:27-38, 543-555). On a miss it opens KUI/covers/<name>.kcv (512-byte checked header; 79,616 B with pixels) and, for downloaded art, KUI/covers/downloads/<hash>.kct (79,120 B, one CRC32 per size; record_pixels at :428). Pixels are stored already scaled as RGB565, so browsing decodes nothing (checking one LARGE plane is 0.29 M host instructions). games_prefetch_idle_work (main.c:4172) then loads the other rows of the page on screen only; Compact and Gallery tiles are malloc copies (main.c:4144). FatFs walks every path from the folder's first entry; kui_games_storage_lookup_begin/end (src/apps/games_storage.c:29-53) lends one ring of 400 single sectors (206,400 B) to src/core/diskio.c:16-52 (a reader input: first-in-first-out, 512-sector cap, discarded by any write).\n\nDecoding happens only in scans and downloads: disc art 0GDTEX.PVR (src/core/pvr_texture.c), owner PNG/JPEG whole-image (src/apps/cover_image.c), downloads through streamed PNG rows (src/apps/cover_png_rows.c) or TJpgDec (src/apps/cover_jpeg.c), then the exact area scaler three times (src/core/game_cover.c:243).\n\nHover preview: after 3 s on a row (include/kui/shell.h:126) games_hover_idle_work (main.c:3685) opens the clip (src/apps/hover_clip.c:20; probe order .kp2, .kul, .kpv, .kpl in src/apps/media_download.c:192-219), loads 320,000 B of sound (src/apps/media_container.c:85), then reads raw 160x120 frames of 38,400 B at 10 per second (:65). A 100-frame clip is 4,160,016 B. Each frame forces a whole-screen redraw (main.c:7550, 7737, 6217-6228). The full-screen viewer (src/dreamcast/media_view.c:231) runs on the UI thread; manual pages are whole JPEGs of up to 512 KiB.\n\nScans: kui_games_scan_reviewed (games_covers.c:1714) builds records (build at :1177); the internet scan runs src/apps/games_media.c -> kui_media_fetch_internet (media_download.c:1836) -> fetch_cover / fetch_mounted.\n\nFixed RAM: four 51,200-byte cover buffers (main.c:454, 486, 3224), a 147,968-byte picture buffer (main.c:502) and a 128-entry title cache of 84,480 B (games_covers.c:45-51): about 437 KB of BSS in an image that is within a few KB of its 8 MiB limit.\n\nResult in short: card time is dominated by directory walks, not by pixels or CPU. The internet scan re-walks whole folders for every game (H1). In large libraries one shared ring makes every cover page re-walk two folders (H2). The selection save 750 ms after each move throws the ring away (H3). The hover probe walks KUI/media up to four times with no memo and no cancel (H4). Scratch prototypes removed these walks in host counts. CPU items (scaler, PNG rows, manual pages) matter only in scans, downloads and the manual reader.\n\nLimits: every count is a host sector count from the real code on FAT32/exFAT images with synthetic libraries. Every time is an estimate (single-sector read assumed 0.6-1.3 ms; 1 M host instructions assumed 10-15 ms on the SH-4); no console timing exists for cover appearance, hover start or a single-sector read on this driver. The owner's library size on the console card is not recorded, and H2 in particular depends on it.",
+ "prior_work": [
+  "docs/gui-preview-write.md: console result. The owner's last-scan report on build 9539211e0fab: an all-games internet scan with artwork, manuals and previews enabled and everything already present completed in 256,080 ms; 21 entries were manuals with no listed source.",
+  "docs/gui-preview-ram.md: console result. The previous scan finished in 123.85 s and listed eight H.264 memory errors and 21 missing manual sources; the doc covers decoder memory.",
+  "docs/gui-media-read-recovery.md: console report on e38ccd5911b7 of an SCI2 read timeout with 70 games complete (1 installed, 186 present, 23 unavailable). The retry logic is host-checked only ('No physical console run is claimed'). GUI size given as 8,387,076 of 8,388,608 bytes.",
+  "docs/games-covers.md: formats and rules for box art; owner images 'at most 3 MB and 1.2 megapixels (for example 1000x1200)' (lines 56-57); up to 2000 games per scan (line 81); host test list. Console acceptance 'Box art works' on cb508b2a4fe4 per my earlier reading; scan time per game is not recorded.",
+  "docs/games-menu-performance.md: storage session held open, RAM catalogue, background work. Lines 60-63 still describe title prefetch and loading the pages either side; the code now prefetches only the page on screen (src/dreamcast/main.c:3211-3218) and kui_games_prefetch_titles is called only from src/apps/games_library.c:905.",
+  "docs/evidence/games-cmd18-comparison-2026-09-24.md: console numbers on the older transport: single-block reads 395 KiB/s (about 1.3 ms per block), multi-block 486-490 KiB/s at 8-10 blocks.",
+  "docs/hardware-evidence.md: SCI DMA soak 1,004.62 and 926.11 KiB/s.",
+  "docs/gui-avc-previews.md, docs/gui-avc-catalogue.md (70-clip H.264 catalogue), docs/gui-preview-pages.md (853 of 1,135 catalogue entries have preview sources), docs/gui-ten-previews.md, docs/gui-streamed-pages.md: preview and manual formats and conversion, host-qualified.",
+  "docs/screenshots-and-library.md: the four Games views and tabs. docs/sci2-shared-storage.md: the shared storage session used by scans.",
+  "docs/gui-backup-sort-scan.md: host resolver found 384 covers, 297 previews and 152 manuals across 426 disc records (catalogue matches, not a console run).",
+  "Not found in any doc I read: a console timing for a cover appearing, for the start of a hover clip, or for a single-sector read on the SCI2 driver; the size of the owner's library on the console card."
+ ],
+ "hotspots": [
+  {
+   "id": "ART-H1",
+   "title": "Internet scan walks whole folders by name for every game (cover check, disc identity, old-clip probe)",
+   "where": "src/apps/games_covers.c:1518-1554 (lookup scope closed at :1538, before migrate_download :1423-1472); :1590-1622 and :825-835 (disc identity: one f_stat per track, no scope); src/apps/media_download.c:359-395 (retire_preview), :1401-1441 (consolidate_hit); src/apps/artwork_cleanup.c:56-99",
+   "what_happens": "For a game whose downloaded cover is already current, the scan looks up the record and three owner-image names inside the lookup scope, then leaves the scope. migrate_download then probes <hash>.kcu and <hash>.png (two full miss walks of KUI/covers/downloads), opens <hash>.kct by name, and re-reads and CRC-checks its 79,120 bytes. For a present preview, consolidate_hit is meant to skip unless the file size repeats, but every full-length clip has the same size (4,160,016 B; media_container.c:31-32, 100 frames). So with any download history each such game gets a disc identity read: descriptor stat and open, one f_stat per track, one track open, each a walk of /Games from its first entry. retire_preview also opens the old .kpv name, a full miss walk of KUI/media.",
+   "frequency": "Every game in every 'Scan from internet' pass over all games, including passes where nothing is missing. The recorded all-present console scan took 256,080 ms (docs/gui-preview-write.md).",
+   "cost_estimate": "MEASURED on host (real code, exFAT, 85% downloaded covers): cover check 315-509 single-sector reads per game at 500 games and 1,121-1,544 at 1,000; identity read 254-950 (3-track GDI) and 1,004-3,696 (20 tracks) at 500 games, 488-1,898 and 1,901-7,306 at 1,000. ESTIMATE at 0.6-1.3 ms per single read (not measured on the console): about 0.35-1.9 s per game at 500 games and 1-4.5 s at 1,000 for 3-track games, plus about 0.08-0.16 s for the 79 KB verify. INFERENCE: under the same assumptions the recorded 256 s matches a library of very roughly 250-400 games; the real library size is not recorded.",
+   "evidence": "Scratch harnesses covers_io.c and identity_io.c (paths in measurements). Prototype A, scope kept across the read-only check with the one shipped ring: 8 games cost 43 single reads at 25% depth of 500 games (shipped 2,518) but still 1,185-3,485 deeper, and 5,709-6,958 at 1,000 games. Prototype B, A plus one ring per folder: 42-43 single reads per 8 games at every depth for 500 and 1,000 games (shipped 2,518-4,074 and 8,967-12,348). Identity read inside the existing scope: 41-83 single reads for the first game, 7-8 for a neighbour. The whole internet-scan path (manual and preview checks, network) was not run end to end.",
+   "proposal": "(1) In kui_games_prepare_media_cover_state keep the lookup scope open across migrate_download's probes and current_download, ending it exactly once on every return path; a write already ends it by itself (src/core/diskio.c:151). (2) Call kui_games_media_identity inside the scope; it only stats and reads. (3) Use the per-folder rings of ART-H2 so KUI/covers, KUI/covers/downloads and /Games do not evict each other. (4) Open the old .kpv name inside the scope in retire_preview. (5) Optional and for the owner to decide: let an ordinary scan skip the pixel re-check of a cover whose record and file stamps are unchanged (the comment at games_covers.c:1473-1476 keeps that check on purpose). Items 1-4 are the proposal; item 5 is not behaviour-preserving.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_covers.c",
+    "src/apps/media_download.c",
+    "src/apps/games_storage.c",
+    "include/kui/games_storage.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "The rule at games_covers.c:1530-1531 says to leave the scope before verification or image inspection; this relaxes it to 'before any write' and relies on the existing mutation-epoch check. A second lookup_end wipes the saved ring (games_storage.c:50-53), so pairing must be exact. Rings must still be discarded before transfers and decoding as today (media_download.c:1540, 1705). Host counts are not console timings.",
+   "tests": "make test-sci2-gui-scans; make test-bba-media; bash tests/run_sci2_covers.sh; make test-images (tests/test_games_covers_images.py); add a read-count assertion on FAT32 and exFAT images. Console: one all-present scan before and one after, comparing the elapsed ms in KUI/media/last-scan.txt.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "ART-H2",
+   "title": "One 400-sector lookup ring is shared by both cover folders; in large libraries every cover page re-walks them",
+   "where": "src/apps/games_storage.c:29-53; src/apps/games_covers.c:428-455, 628-651; src/core/diskio.c:16-52, 135-147 (reader input, must not change)",
+   "what_happens": "Each downloaded cover needs a by-name walk of KUI/covers (for <name>.kcv) and of KUI/covers/downloads (for <hash>.kct). Both walks, and the single-sector head and tail reads of the pixel data, feed one first-in-first-out ring of 400 sectors. Once the two folders no longer fit together, each walk evicts the other folder's sectors and both are read from the card again for every cover.",
+   "frequency": "Every page of covers that is not in the RAM cache, in every view, once the library passes roughly 500-750 games with downloaded covers. No effect at 500 games or fewer.",
+   "cost_estimate": "MEASURED on host, steady state, 8 covers per page, single-sector reads per page: 500 games 24 or fewer; 750 games 24-389 at 75% depth and 1,389-1,871 near the end; 1,000 games exFAT 2,428-3,914 at 75% and 3,052-4,995 at 96%; FAT32 1,063-1,738 and 2,694-4,410. Compact tiles at 1,000 games: 2,437-3,922 single reads to fetch about 80 sectors of pixels. ESTIMATE at 0.6-1.3 ms each: 1.5-5 s per page at 1,000 games, against about 0.4-0.9 s for the pixels of eight LARGE covers and under 0.1 s for eight SMALL ones.",
+   "evidence": "Scratch harness covers_io.c. Prototypes built from copies of games_storage.c and games_covers.c: ring raised to the 512 cap gave 174-510 at 75% and 1,514-2,519 at 96% (not enough); two rings of 512, one per folder, switched with the existing kui_media_read_cache_suspend/resume gave 0 single reads at every depth for LARGE and 17-76 (exFAT) or 15-131 (FAT32) for SMALL; rings of 400+320 sectors gave 0 except one page of 147.",
+   "proposal": "In games_storage.c keep one ring per folder class (KUI/covers, KUI/covers/downloads, and for ART-H1 and ART-H4 also /Games and KUI/media), each at most 512 sectors, allocated on first use and freed with the session. Add kui_games_storage_lookup_ring(n) and select the ring in games_covers.c before each by-name open. diskio.c is not touched. A later option that needs the owner's word: split KUI/covers/downloads into sub-folders by the first hex digit of the hash, which is a card-format change with a migration.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_storage.c",
+    "include/kui/games_storage.h",
+    "src/apps/games_covers.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "RAM: each 512-sector ring is 264,192 B (two are 528 KB against 206 KB today; 400+320 at 371 KB did almost as well). Free heap on the console was not measured. Any write still discards every ring (ART-H3). The gain is nil for libraries of about 500 games or fewer.",
+   "tests": "make test-images; make test-sci2-gui-scans; bash tests/run_sci2_covers.sh; a new host test counting reads at 1,000 games on FAT32 and exFAT. Console: one page-turn video near the end of a large library, before and after.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "ART-H3",
+   "title": "Selection save 750 ms after each move discards the lookup ring, so the next cover page starts cold (touches SHELL)",
+   "where": "src/dreamcast/main.c:7075-7079 (750 ms deadline), 3794-3809 (games_selection_store), 4531 (idle chain), 5301 (forced save before a launch); src/core/diskio.c:149-152; src/apps/games_storage.c:47",
+   "what_happens": "Whenever the selection rests on a new row for 750 ms the worker writes the selection file. Any write bumps the mutation epoch, so the saved directory ring is refused at the next lookup and rebuilt from the card.",
+   "frequency": "After every rest of 750 ms or more on a new row, which is before almost every page turn in normal browsing.",
+   "cost_estimate": "MEASURED on host with the real kui_games_selection_save: 24-28 single-sector reads plus 4 (exFAT) or 6-8 (FAT32) single-sector writes; the next page of eight covers then costs about 189 single reads at 500 games, 264 at 750 and 352 at 1,000, instead of 0-24 when the ring is warm. ESTIMATE: covers 0.1-0.45 s later on each page turn, plus the save itself, during which the worker cannot serve a cover (flash write time not measured).",
+   "evidence": "Scratch harness covers_io.c: 'one small file rewritten', the real selection save, then a page of covers.",
+   "proposal": "Save on leaving the Games page, before a launch (already forced at main.c:5301), before any other action, and after a longer rest (for example 5-10 s, or when the folder or page changed) instead of 750 ms after every row. The length of the window is the owner's choice.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A power cut inside the longer window loses the last position (today the window is 750 ms). Every exit path from Games must keep a forced save.",
+   "tests": "make test-games-library; make test-shell. Console: page-turn timing before and after.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H4",
+   "title": "Hover probe walks KUI/media up to four times, uncached and not cancellable, before a clip can start",
+   "where": "src/apps/hover_clip.c:20-50; src/apps/media_download.c:152-181, 192-219; src/dreamcast/main.c:3703",
+   "what_happens": "kui_media_open_preview tries <key>.kp2, then its link <key>.kul, then <key>.kpv, then <key>.kpl. Each miss is a full walk of KUI/media; nothing is remembered and no lookup scope is used. The cancel function is only checked before and after, and this is the only I/O worker, so a cover request made meanwhile waits.",
+   "frequency": "Each time the selection rests 3 s on a game (include/kui/shell.h:126), with or without a clip, and again on every return to the row.",
+   "cost_estimate": "MEASURED on host: clip found 693 single reads at 500 games (about 875 files in KUI/media), 1,032 at 750, 1,377 at 1,000 (FAT32 1,115); no clip 1,108, 1,656 and 2,204 (FAT32 1,784). One pass over the folder is 277, 414 and 551. ESTIMATE: 0.4-1.8 s before a clip and 0.7-2.9 s for a game without one, at 500-1,000 games.",
+   "evidence": "Scratch harness covers_io.c, which repeats the same f_open order on the same images. With the shipped single ring around the probe it still cost 1,929-2,204 at 1,000 games, because the folder alone is 551 sectors.",
+   "proposal": "Run the probe inside the lookup scope with a ring of its own (ART-H2; 512 sectors hold about 1,600 files). Pass the cancel function into kui_media_open_preview and check it between the opens. Optional extra that is not strictly behaviour-preserving: remember 'no clip' per row for as long as the cover cache lives, so a clip copied by FTP appears after the same events that refresh covers.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/hover_clip.c",
+    "src/apps/media_download.c",
+    "include/kui/media_download.h",
+    "src/apps/games_storage.c",
+    "include/kui/games_storage.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "kui_media_open_preview is shared with the full-screen viewer and the scan; the new argument must mean 'no cancel' there. A folder over about 1,600 files no longer fits one ring. The selection save (ART-H3) still empties the ring before each hover unless it is deferred.",
+   "tests": "make test-bba-media (build/test-hover-clip, build/test-media-download). Console: time from rest to first frame.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H5",
+   "title": "Only the page on screen is prefetched and the RAM cache holds 10 large covers, so every page turn reads its covers from the card",
+   "where": "src/apps/games_covers.c:27-28, 543-555; src/dreamcast/main.c:3211-3218, 4172-4211",
+   "what_happens": "games_prefetch_idle_work loads the eight rows of the current page and stops. The cache budget is 512 KiB of pixels: 10 LARGE, 24 MEDIUM or 32 SMALL covers. Turning a page reads the selected cover, then the other seven; turning back re-reads most of the previous page in List and Flow.",
+   "frequency": "Every page turn in every view.",
+   "cost_estimate": "MEASURED on host with warm lookups: one LARGE cover 105-113 sectors, MEDIUM 42-43, SMALL 12; 16 just-loaded LARGE covers requested again cost 1,592 sectors because only 10 are kept. ESTIMATE at 490-1,000 KiB/s: selected LARGE cover visible after about 55-115 ms, a full List page 0.42-0.9 s, a Gallery page 0.17-0.35 s, a Compact page 0.05-0.1 s.",
+   "evidence": "Scratch harness covers_io.c; code reading of the prefetch step (main.c:4193-4209 uses games_prefetch.page only).",
+   "proposal": "When the current page is complete, prefetch into the same cache without raising the budget: the next and previous page in Compact (32 SMALL is 4 pages) and Gallery (24 MEDIUM is 3 pages); in List and Flow the row the selection lands on after a page turn in each direction (8 + 2 LARGE). Rows come from the RAM catalogue and need no card reads. A larger budget (24 LARGE is 1.23 MB) should wait for a free-heap figure from the console.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "More background card activity after each page turn. One LARGE read (estimated 55-115 ms) cannot be interrupted, so a new request can wait that long, as it can today during the current-page prefetch. Neighbour covers must never evict the page on screen. Hover keeps priority (main.c:4126-4131).",
+   "tests": "make test-images; make test-shell. Console: page-turn video in each view.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H6",
+   "title": "Exact cover scaler does 64-bit arithmetic per source pixel and seven 64-bit divisions per output pixel",
+   "where": "src/core/game_cover.c:167-213, 215, 243; callers src/apps/games_covers.c:896-909, src/apps/compact_cover.c:66-69, src/apps/cover_jpeg.c:172-173, src/apps/cover_png_rows.c",
+   "what_happens": "Every new cover is scaled three times (160, 104, 56 px). add() multiplies each channel by a 64-bit weight for every source pixel; shrink() and finish() divide 64-bit values seven times per output pixel. The SH-4 has no 64-bit multiply or divide instruction, so these become library calls.",
+   "frequency": "Once per new or changed cover: every game in a first box-art scan and every downloaded cover.",
+   "cost_estimate": "MEASURED on host (callgrind, -O2): 600x600 RGB to three sizes 64.16 M instructions; 512x512 RGBA (disc art) 52.80 M; 256x256 RGBA 23.78 M. A 32-bit x86 build of the same source has 13 __udivdi3 call sites. ESTIMATE: 0.25-1 s per cover on the SH-4 at 10-15 ms per million host instructions, probably an underestimate because of the 64-bit library calls.",
+   "evidence": "Prototype fast_scale.c (per-column span table, 32-bit sums per source pixel, 64-bit only once per output pixel): 64.16 -> 29.82 M; 600x600 RGBA 65.59 -> 33.35 M; 52.80 -> 27.51 M; 23.78 -> 13.33 M; 320x320 RGB 25.78 -> 13.84 M. Differential test fast_scale_test.c: 4,924 scalings, 126,639,091 output pixels, all identical to the shipped scaler, including 8192-wide sources and alpha; 1,356 enlarging cases are left to the shipped code. tests/test_game_cover.c passes with the prototype under ASan and UBSan (built in scratch).",
+   "proposal": "Replace the shrink path of kui_cover_scale and kui_cover_shrink_row with the span-table form and add the differential test to tests/test_game_cover.c.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/core/game_cover.c",
+    "tests/test_game_cover.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Bit-identical output is shown only for the tested set. The row variant passed the differential and project tests but its instruction saving was not counted separately. Not run on an SH-4.",
+   "tests": "build/test-game-cover; build/cover-rows-host; make test-images; make test-bba-media.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H7",
+   "title": "Manual page turns decode a whole JPEG on the UI thread with no notice",
+   "where": "src/dreamcast/media_view.c:117-136, 183-190; src/apps/cover_jpeg.c:38-69; third_party/tjpgd/tjpgdcnf.h (JD_FASTDECODE 0)",
+   "what_happens": "load_page reads the page (up to 512 KiB) and decodes it completely before anything is drawn; the old page stays on screen and the pad is not read. Pages up to 1024 px wide use the whole-image decoder into 3 bytes per pixel; wider spreads use TJpgDec into RGB565.",
+   "frequency": "Every page turn in the manual reader.",
+   "cost_estimate": "MEASURED on host: 1024x1024 page 138 M instructions and a 5.23 MB heap peak (745x1024: 3.79 MB); 1344x720 spread through TJpgDec 218.5 M and 2.40 MB. ESTIMATE: 1.5-3.5 s per page turn plus 0.15-1 s of card reading. The 5.23 MB peak is a large part of the whole heap (about 8.3 MB before any allocation), so large pages can fail for memory.",
+   "evidence": "decode_bench.c modes manual and manual565. TJpgDec with JD_FASTDECODE 2 needed 161.8 M on the spread (26% fewer), but 3 of 5 test files decoded to different pixels (largest difference 17 of 255), so it is not a drop-in change.",
+   "proposal": "Draw 'Loading page n' before decoding. When the whole-image path fails for memory, retry through the RGB565 path (2.61 MB peak at 1024x1024, but 258 M instructions). Poll B during the decode so a page can be abandoned. JD_FASTDECODE 2 only with the owner's agreement, because pixels change slightly.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/media_view.c",
+    "src/apps/cover_jpeg.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "The memory fallback is slower than the path it replaces. A cancel check inside the decoder's input callback must not leave a half-drawn page.",
+   "tests": "make test-bba-media (build/test-media-container); a host comparison of both decode paths on the manual fixtures. Console: turn pages in one manual.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H8",
+   "title": "320,000 bytes of clip sound are read before the first hover frame is shown",
+   "where": "src/dreamcast/main.c:3703-3705, 3715-3726; src/apps/media_container.c:85-105",
+   "what_happens": "After opening a clip with sound the worker reads the whole PCM track, and only then frame 0.",
+   "frequency": "Every hover preview with preview sound enabled.",
+   "cost_estimate": "320,000 B is 625 sectors. ESTIMATE at 490-1,000 KiB/s: 0.31-0.64 s added before the first picture, after the 3 s dwell and the probe of ART-H4. Not measured on the console.",
+   "evidence": "Code reading; the byte count follows from include/kui/media_container.h:12-16 (16,000 samples per second, 2 bytes, 10 s).",
+   "proposal": "Read and publish frame 0 first, then load the sound, then start the clip clock; the loop already starts sound only once a frame is visible.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "The first frame is held as a still while the sound loads; the start time must be taken after the sound is ready so picture and sound stay aligned.",
+   "tests": "build/test-hover-clip. Console: watch one clip with sound.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H9",
+   "title": "Each hover frame repaints and uploads the whole 640x480 screen",
+   "where": "src/dreamcast/main.c:3650-3667, 7550, 7737, 6217-6228; src/dreamcast/shell_draw.c:3242-3273; precedent kui_shell_redraw_ripper_panel at shell_draw.c:638 and main.c:6209-6214",
+   "what_happens": "A new frame sets games_ui_changed, which forces a full background and content redraw, a 614,400-byte copy to video memory and a flip, ten times a second. The clip occupies at most a 160x160 square (104 or 56 px in Gallery and Compact).",
+   "frequency": "10 times per second while a hover clip plays.",
+   "cost_estimate": "Not measured by me. The coordinator's callgrind run of a Games list frame is about 1.3-1.5 M host instructions per redraw. With the 614 KB upload my ESTIMATE is 20-45 ms of UI-thread time per frame, a fifth to nearly half of the UI thread during a clip, for 4% of the screen in List view. The benchmark has no hover mode.",
+   "evidence": "Code reading only, plus the coordinator's existing callgrind totals (games-list-art 4,987,200 including a one-time 3.7 M inflate).",
+   "proposal": "Add a panel-only path like the ripper panel: when only the preview frame changed since the last full draw, redraw the art cell into the RAM frame and upload just those rows (first and rows at main.c:6208, 6228), keeping the rule that every video page gets one full image after a full redraw (main.c:6205-6206).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/dreamcast/shell_draw.c",
+    "include/kui/shell.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "Stale pixels if anything else changes in the same frame: fall back to the full draw on any fingerprint change (the fingerprint already leaves the preview frame out, main.c:5954). Multi-buffer page priming.",
+   "tests": "make test-shell and the frame-comparison renders, plus a new render mode with a preview frame. Console: a clip in List, Compact, Gallery and Flow.",
+   "gain": "low",
+   "effort": "medium"
+  },
+  {
+   "id": "ART-H10",
+   "title": "Cover cache stays allocated during an internet scan although the frame and tiles are released for the decoder",
+   "where": "src/dreamcast/main.c:180-188, 3596-3605 (job 127 is not in the list), 5085-5092; src/apps/games_covers.c:27-38",
+   "what_happens": "Before the media job the UI frees the 614,400-byte frame and the tiles so the decoder has room, but the worker's cover cache (up to 524,288 B of pixels plus a 1,084-byte header per entry) is cleared only after the scan.",
+   "frequency": "Each internet scan.",
+   "cost_estimate": "Up to about 0.55 MB of heap held while clips are converted. docs/gui-preview-ram.md records eight H.264 memory errors on an earlier build; whether this cache contributed is not known.",
+   "evidence": "Code reading; KUI_GAMES_MEDIA_DOWNLOAD_JOB is 127 (include/kui/media_theme_jobs.h:7); struct sizes from the scratch program sizes.c.",
+   "proposal": "Call kui_games_covers_content_clear() on the worker at the start of the media job; the cache is dropped at its end anyway (main.c:5091-5092).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "None seen: covers reload after the scan as they do today.",
+   "tests": "make test-bba-media. Console: an internet scan that converts at least one clip.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H11",
+   "title": "Image details reads the cover from the card again, outside the lookup scope",
+   "where": "src/apps/games_covers.c:700-727; src/dreamcast/main.c:5249-5250",
+   "what_happens": "detail_cover opens the record and the downloaded file by name and reads the LARGE plane, although the list has usually just shown the same cover from the RAM cache; no lookup scope is active.",
+   "frequency": "Each time Image details is opened.",
+   "cost_estimate": "MEASURED on host at 1,000 games: about 424 extra sectors (about 325 single-sector lookups plus 99 of pixels); 195 for a game without art. ESTIMATE 0.25-0.5 s.",
+   "evidence": "Scratch harness covers_io.c with FULL=1: inspection alone 319-331 single reads, with the cover 644-665.",
+   "proposal": "Take the LARGE cover from the RAM cache when it is there; otherwise read it inside the lookup scope.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_covers.c",
+    "include/kui/games_covers.h",
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Must apply the same disc-first preference as preferred_pixels. The detail job runs on the worker, which owns the cache, so no new locking.",
+   "tests": "make test-images (image details case in tests/test_games_covers_images.py).",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H12",
+   "title": "Streamed PNG rows test the filter type for every byte",
+   "where": "src/apps/cover_png_rows.c:145-163",
+   "what_happens": "finish_row switches on the row's filter type inside the per-byte loop.",
+   "frequency": "Every downloaded PNG cover of 160 px or more (cover_png_rows.c:296-311).",
+   "cost_estimate": "MEASURED on host: 2048x2048 PNG 694 M instructions in total, about 350 M of them unfiltering (about 28 per scanline byte) and 277 M inflate; 600x600 PNG 126 M in total, of which row shrinking is 63.6 M (see ART-H6) and inflate 24.8 M. ESTIMATE: 4-5 s of a large PNG's 7-10 s; well under 0.5 s of a 600x600 cover.",
+   "evidence": "decode_bench.c mode rows under callgrind.",
+   "proposal": "One loop per filter type with bytes-per-pixel fixed outside the loop.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/cover_png_rows.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Paeth and Average edge cases at the first pixel and first row; cover with a differential test against the whole-image decoder.",
+   "tests": "build/cover-rows-host; make test-bba-media.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "ART-H13",
+   "title": "Full-screen preview clears and uploads the whole canvas for each frame",
+   "where": "src/dreamcast/media_view.c:30-45, 73-95",
+   "what_happens": "For each frame the viewer reads 38,400 B on the UI thread, clears 614,400 B, scales to 480x360, redraws the caption and copies 614,400 B to video memory.",
+   "frequency": "10 times per second in the full-screen preview.",
+   "cost_estimate": "ESTIMATE, not measured: 37-77 ms for the read plus 15-30 ms of clearing, drawing and upload per frame against a 100 ms budget; the viewer then skips frames by time (media_view.c:73-74).",
+   "evidence": "Code reading only.",
+   "proposal": "Clear and draw the caption once; per frame write only the picture area and upload only rows 36-395.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/media_view.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "The caption changes at the last frame ('Preview finished') and needs one full draw; each video page needs the static parts once.",
+   "tests": "Console only: play one clip full screen. There is no host harness for this viewer.",
+   "gain": "low",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "ART-B1",
+   "title": "A damaged or missing cover file is handled as a card failure: session torn down and all Games caches dropped on every visit",
+   "where": "src/apps/games_covers.c:445-454 (bool result only), 645, 650-662; src/dreamcast/main.c:3832, 3236-3240, 4203",
+   "detail": "Checked with the real code on an exFAT image (scratch damage_test.c): one changed byte in a .kct plane makes kui_games_selected_cover return false, with 454-476 sectors read on each call, nothing cached, and the storage session released and remounted each time. A deleted .kct returns false (636 sectors per call). One changed byte in a .kcv header returns false (368 sectors per call). By reading, not run: main.c:3832 then calls games_cache_invalidate, which drops the catalogue, page cache, cover cache and tiles; the prefetch at main.c:4203 hits the same file again. A card copied without KUI/covers/downloads would do this for every game with downloaded art.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Give kui_compact_cover_pixels and record_pixels a three-way result (ok, content invalid or missing, I/O error). Treat invalid or missing content as 'no cover': cache it, log one line naming the game and suggesting a rescan, keep the session. Keep the teardown for real I/O errors only."
+  },
+  {
+   "id": "ART-B2",
+   "title": "The documented owner-image limit (3 MB, 1.2 megapixels, 'for example 1000x1200') cannot be decoded in the console's RAM",
+   "where": "docs/games-covers.md:56-57; include/kui/cover_image.h:11-12; src/apps/games_covers.c:910-927",
+   "detail": "user_art reads the whole file and decodes it whole. Host heap peaks of the same decoder: 1000x1200 PNG 8.52 MB (RGB) or 10.95 MB (RGBA); JPEG baseline 5.61 MB, progressive 9.22 MB; 600x600 PNG 2.59 MB. The whole heap is about 8.33 MB before any allocation (16 MiB minus 64 KiB minus an image of about 8.38 MB). So the documented example cannot succeed as PNG and is unlikely to as JPEG.",
+   "severity": "medium",
+   "confidence": "medium",
+   "fix": "Route owner images through the streamed decoders already used for downloads (90-105 KB peak for PNG at any size, 213 KB for a large JPEG), or lower the documented limit to what fits. Report a memory failure as such (see ART-B5)."
+  },
+  {
+   "id": "ART-B3",
+   "title": "Image details ignores a cover assigned in Edit",
+   "where": "src/apps/games_covers.c:700-727; src/dreamcast/main.c:5249-5250; src/dreamcast/shell_draw.c:3505-3507",
+   "detail": "The detail job passes only the game path. detail_cover looks up the folder and file-name keys, so a game with an assigned cover (cover_path) shows the automatic cover or none in Image details while the list shows the assigned one. By reading; not run.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Pass the entry's cover_path to the detail job and use assigned_cover or the RAM copy when it is set."
+  },
+  {
+   "id": "ART-B4",
+   "title": "Box-art scan summary counts downloaded covers as 'Your images'",
+   "where": "src/apps/games_covers.c:1333, 1632-1633",
+   "detail": "build() returns OUT_USER for both KUI_COVER_SOURCE_DOWNLOAD and KUI_COVER_SOURCE_USER, and the summary prints that count as 'Your images'.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Return a separate outcome for downloads and show it under its own label."
+  },
+  {
+   "id": "ART-B5",
+   "title": "Running out of memory while reading disc art is reported and counted as a read failure",
+   "where": "src/apps/games_covers.c:933-934, 962-963, 1329, 1636",
+   "detail": "A failed malloc in disc_art sets the I/O flag, so build() returns OUT_FAILED and the game is counted under 'Read or save failures', the same as a card error. By reading; not run.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Add a distinct memory outcome with its own log line and count; do not treat it as a storage error."
+  },
+  {
+   "id": "ART-B6",
+   "title": "The 'size repeats' shortcut never spares previews, so each present clip triggers a disc identity read",
+   "where": "src/apps/media_download.c:1398-1424; src/apps/artwork_cleanup.c:56-99; src/apps/media_container.c:31-32",
+   "detail": "The comment says existing downloads normally need no identity lookup and only a file whose size repeats is examined. Full-length clips all have the same size (4,160,016 B with sound, 3,840,016 B silent, 38,416 B for a still), so once two exist every present preview passes the size test and, with any download history, kui_games_media_identity runs for that game. Host count for one identity read: 254-7,306 single-sector reads depending on position and track count (see ART-H1). Whether the history is non-empty on the owner's card is assumed, not checked.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Run the identity read inside the lookup scope (ART-H1), and skip the size test's fixed clip sizes or first check whether any history entry could match before reading the disc."
+  }
+ ],
+ "utility": [
+  {
+   "id": "ART-U1",
+   "title": "Compressed preview clips to free card space",
+   "detail": "Clips are raw: 38,400 B per frame, 4,160,016 B per 10 s clip, so 100 clips take 416 MB. Synthetic 160x120 frames as JPEG quality 75 came to 2.7-4.3 KB (mean 3.6 KB), which would make a clip with sound about 0.68 MB and cut card reads per frame from 75 sectors to about 8. Decode is about 1 M host instructions per frame with the decoder already in the build (estimate 10-15 ms). Existing clips could be compacted on the console. This is a card-format change and needs the owner's word; measured on synthetic frames only.",
+   "user_value": "high",
+   "effort": "large",
+   "where": "src/apps/media_container.c:19-37, 65-83; src/apps/internet_preview.c; src/dreamcast/main.c:3685-3754"
+  },
+  {
+   "id": "ART-U2",
+   "title": "Scan report with time per phase and per game",
+   "detail": "last-scan.txt records only the total (256,080 ms in the recorded run). Adding time spent in lookups, cover verify, disc identity, network and conversion, plus the game count, would show where a scan goes and let one console run confirm or refute the estimates in ART-H1.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/apps/media_scan_report.c; src/apps/games_media.c"
+  },
+  {
+   "id": "ART-U3",
+   "title": "Hover preview options: Off, 1 s or 3 s, and sound on or off",
+   "detail": "The dwell is a fixed 3,000 ms and clips start on every rest. A setting for the delay and for sound (the sound switch already exists as kui_music_preview_enabled) lets the owner trade card activity against liveliness.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "include/kui/shell.h:126; src/dreamcast/main.c:3704"
+  },
+  {
+   "id": "ART-U4",
+   "title": "Markers in the Games list for games that have a preview or a manual",
+   "detail": "Today the only way to learn whether a game has a clip is to wait 3 s. A small mark per row, fed by the same presence memo proposed in ART-H4, would show it at once.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/dreamcast/shell_draw.c:3261-3273; src/apps/media_download.c:192-219"
+  },
+  {
+   "id": "ART-U5",
+   "title": "Media storage page: counts and bytes per kind, delete previews per game or all",
+   "detail": "The card is nearly full and clips are the largest media K-UI creates. A page listing covers, clips and manuals with their total size, and a delete action, would let the owner reclaim space without a PC. artwork_cleanup.c already walks these folders.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/apps/artwork_cleanup.c:56-99, 131-152; src/apps/games_media.c"
+  },
+  {
+   "id": "ART-U6",
+   "title": "Owner images through the streamed decoders, and a truthful size limit in the docs",
+   "detail": "Fixes ART-B2 for the user: a 1000x1200 scan dropped into KUI/covers would then work instead of failing for memory. The streamed PNG path peaks at 90-105 KB at any size.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/apps/games_covers.c:910-927; src/apps/compact_cover.c:44-69; docs/games-covers.md:56-57"
+  },
+  {
+   "id": "ART-U7",
+   "title": "Pick a cover from a list instead of typing its path",
+   "detail": "The Edit page shows the assigned cover as a typed path. A picker over KUI/covers and the downloaded covers, with a thumbnail, would make assigning another game's art practical with a pad.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/dreamcast/shell_draw.c:3582; src/apps/games_covers.c:566-599"
+  },
+  {
+   "id": "ART-U8",
+   "title": "Manual reader: remember the last page per game and decode the next page ahead",
+   "detail": "Each page turn costs an estimated 1.5-3.5 s (ART-H7). Decoding the next page while the current one is read, where memory allows, and reopening at the last page would make the reader feel much faster. Memory for two pages at once is not always available (one 1024x1024 page peaks at 5.23 MB on the whole-image path), so this needs the RGB565 path.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/dreamcast/media_view.c:176-223"
+  },
+  {
+   "id": "ART-U9",
+   "title": "Smoother preview conversion",
+   "detail": "sample_frame picks single source pixels when shrinking video to 160x120, which gives shimmer on detailed footage. An area average over the source block would look cleaner at a small CPU cost during conversion only.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/apps/internet_preview.c:142-171"
+  },
+  {
+   "id": "ART-U10",
+   "title": "Docs that no longer match the code",
+   "detail": "docs/games-menu-performance.md:60-63 describes title prefetch and loading the pages either side; the code prefetches only the page on screen (src/dreamcast/main.c:3211-3218). docs/games-covers.md speaks of three views (line 21) where there are four, and gives an owner-image limit that cannot be met (ART-B2).",
+   "user_value": "low",
+   "effort": "small",
+   "where": "docs/games-menu-performance.md:60-63; docs/games-covers.md:21, 56-57"
+  },
+  {
+   "id": "ART-U11",
+   "title": "SCAN/PREP: every image open stats each track by full path, re-walking /Games each time",
+   "detail": "One disc identity read measured 254-950 single-sector reads for a 3-track GDI and 1,004-3,696 for 20 tracks at 500 games (488-1,898 and 1,901-7,306 at 1,000); inside the existing lookup scope it was 41-83 for the first game and 7-8 for a neighbour. Only kui_games_media_identity was measured; whether the launch path opens images the same way belongs to those areas.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/apps/games_covers.c:825-835, 1590-1622; src/core/game_image.c:133-137"
+  },
+  {
+   "id": "ART-U12",
+   "title": "AUDIO, STORE, TOOLS, FRAME: one-line notes for other areas",
+   "detail": "AUDIO: music_preload_cancelled yields only to foreground actions, not to a pending cover request (src/dreamcast/main.c:1067-1072). STORE: the directory ring is first-in-first-out with a linear search and a 512-sector cap, and it also caches single-sector file data (src/core/diskio.c:22, 135-147; reader input). TOOLS: the Files picture view uses the same whole-image decoder and a 147,968-byte static buffer (main.c:502). FRAME: the tile fingerprint samples only the first 3,136 pixels of each tile, harmless today because tiles change whole (main.c:5970-5971).",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:1067-1072, 502, 5970-5971; src/core/diskio.c:22, 135-147"
+  }
+ ],
+ "measurements": [
+  "All measurements are host runs (x86-64) and relative evidence only. Scratch folder: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/ART (my worktree is its sub-folder tree, detached at d4db8232; no make was run in the shared repo).",
+  "Card-read counter: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/ART/covers_io.c links the real games_covers.c, games_storage.c, diskio.c and FatFs against FAT32 and exFAT images and counts read commands, sectors and single-sector reads. Libraries are synthetic: 500, 750 or 1,000 games, names of 30-55 characters, 85% downloaded covers, 10% disc art, 5% none, about 1.75 files per game in KUI/media.",
+  "Cover pages, earlier mix (1,000 games, one third downloaded): mount 3-4 sectors; cold page of 8 LARGE covers 831-852 sectors (234-255 single); warm page 513-615 sectors (15-18 single); RAM cache hit 0; near the end of the folder 1,194-1,305 single per page. One LARGE cover with warm lookups 105-113 sectors, MEDIUM 42-43, SMALL 12. Sixteen just-loaded LARGE covers requested again: 1,592 sectors.",
+  "Cover pages, steady state, 85% downloads, single-sector reads per page of 8: exFAT 1,000 games: 0 at 25% depth, 20-343 at 50%, 2,428-3,914 at 75%, 3,052-4,995 at 96%; SMALL tiles at 75%: 2,437-3,922. FAT32 1,000 games: 1,063-1,738 at 75%, 2,694-4,410 at 96%. exFAT 750 games: 24-389 at 75%, 1,389-1,871 at 94-97%, cold page 264. exFAT 500 games: 24 or fewer, SMALL 37-192, cold page 189.",
+  "Ring prototypes (copies games_storage_512.c, games_storage_rings.c, games_storage_rings2.c, games_covers_rings.c in the scratch folder): 512-sector ring: 174-510 at 75%, 1,514-2,519 at 96%. Two rings of 512: 0 single reads at all depths for LARGE, SMALL 17-76 (exFAT) and 15-131 (FAT32), cold page 341, after a write 355. Rings of 400+320: 0 except one page of 147, SMALL 31-226.",
+  "Selection save (real kui_games_selection_save): 24-28 single reads and 4 (exFAT) or 6-8 (FAT32) single-sector writes; the next page of covers at 1,000 games then costs about 352 single reads.",
+  "Hover probe (same f_open order as kui_media_open_preview): exFAT 1,000 games clip found 1,377, no clip 2,204; FAT32 1,115 and 1,784; 750 games 1,032 and 1,656; 500 games 693 and 1,108. One f_readdir pass over KUI/media: 551, 414, 277. With the shipped ring around the probe at 1,000 games: 1,929-2,204.",
+  "Internet-scan cover check (kui_games_prepare_media_cover_state, 8 already-current downloaded covers, exFAT): shipped 2,518 / 2,771 / 4,074 single reads at 25 / 50 / 75% depth of 500 games and 8,967 / 10,725 / 12,348 at 1,000 games, plus 1,232 sectors of pixel verify. Scope kept across the check, one ring (games_covers_scan_scope.c): 43 / 1,185 / 3,485 and 5,709 / 6,358 / 6,958. Three rings plus scope (games_storage_rings3.c, games_covers_rings3.c): 42-43 at every depth for both sizes. Two rings without the scope change: unchanged except one window (5,931).",
+  "Disc identity read (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/ART/identity_io.c, real kui_games_media_identity on valid small GDIs written into the image): 500 games: 3 tracks 254 / 488 / 722 / 950 single reads at 25 / 50 / 75 / 100% of the folder, 20 tracks 1,004 / 1,901 / 2,798 / 3,695; 1,000 games: 488 / 956 / 1,424 / 1,898 and 1,901 / 3,695 / 5,489 / 7,306. Inside the existing lookup scope: 41-83 for the first game, 7-8 for the next. The identity result was 'unknown' because my test header did not parse; the read path ran in full.",
+  "Download history walk (kui_artwork_visit_downloads): 996 single reads for 500 games, 1,493 for 750, 1,989 for 1,000 (linear, about 2 per record). Media size inventory: 277 / 414 / 551 reads and exactly one repeated size on each image.",
+  "Image details right after the list showed the cover (1,000 games): inspection alone 319-331 single reads; with the cover 743-764 sectors (644-665 single); a game with no art adds 195.",
+  "Damage test (damage_test.c, exFAT): intact cover 123 sectors then 0 from cache; one changed byte in a .kct plane: returns false, 454-476 sectors per call, never cached, session remounted each call; deleted .kct: false, 636 sectors per call; one changed byte in a .kcv header: false, 368 sectors per call.",
+  "Decoder instruction counts (callgrind, -O2, decode_bench.c): three scalings of 600x600 RGB 64.16 M, RGBA 65.59 M, 512x512 RGB 51.7 M, 512x512 RGBA 52.8 M, 320x320 25.8-26.2 M, 256x256 RGBA 23.8 M; kui_cover_reduce 640 to 320: 5.0 M. Whole-image PNG decode 600x600 RGB 48.5 M (inflate 32.5 M, unfilter 15.4 M), 512x512 37.5 M, 600x600 RGBA 58.1 M, 1000x1200 RGB 147.2 M (216 M with reduce and scale). Whole-image JPEG 600x600 38.8 M, 1000x1200 126.2 M. Streamed PNG rows 600x600 126.0 M, 1000x1200 257 M, 2048x2048 694 M. TJpgDec 2048x2048 228 M. PVR decode 256x256 5.6 M, 512x512 22.3 M. Check of one stored LARGE plane 0.29 M.",
+  "Manual pages: 1024x1024 through the whole-image path 138 M instructions, through TJpgDec to RGB565 258 M; 1344x720 spread 218.5 M with JD_FASTDECODE 0 and 161.8 M with 2, but mode 2 changed the output of 3 of 5 files (740 of 3,145,728 bytes on one page, largest difference 17).",
+  "Heap peaks (malloc wrapper in decode_bench.c): whole-image PNG 512x512 1.9 MB, 600x600 RGB 2.59 MB, RGBA 3.33 MB, 1000x1200 RGB 8.52 MB, RGBA 10.95 MB; JPEG 600x600 1.71 MB, 1000x1200 baseline 5.61 MB, progressive 9.22 MB; streamed PNG rows 90-105 KB at any size; TJpgDec large JPEG 213 KB; manual page 1024x1024 5.23 MB (whole image) or 2.61 MB (RGB565), 745x1024 3.79 or 1.87 MB, 1344x720 spread 2.40 MB.",
+  "Scaler prototype (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/ART/fast_scale.c and fast_scale_test.c): 4,924 scalings and 126,639,091 output pixels identical to the shipped scaler; instruction counts 64.16 -> 29.82 M, 65.59 -> 33.35 M, 52.80 -> 27.51 M, 23.78 -> 13.33 M, 25.78 -> 13.84 M. tests/test_game_cover.c built in scratch with ASan and UBSan passes with and without the prototype. A 32-bit x86 compile of the shipped scaler shows 13 __udivdi3 call sites.",
+  "Sizes (sizes.c): cached title entry 660 B (x128 = 84,480 B), cached cover header 1,084 B, kui_games_entry 1,496 B, kui_games_page 12,484 B, lookup scratch 206,400 B at 400 sectors and 264,192 B at 512.",
+  "Synthetic 160x120 frames: JPEG quality 75 is 2.7-4.3 KB (mean 3.6 KB), quality 60 is 2.3-3.5 KB, quality 85 is 3.4-5.5 KB; zlib level 1 of the RGB565 frame is 6.2-13.8 KB; raw is 38,400 B.",
+  "Assumptions behind every time estimate: single-sector read 0.6-1.3 ms (0.33 ms of wire time at 12.5 Mbit/s plus command and token overhead; the older transport measured about 1.3 ms per block in docs/evidence/games-cmd18-comparison-2026-09-24.md); multi-block reads 490-1,000 KiB/s (same doc and docs/hardware-evidence.md); 1 M host instructions taken as 10-15 ms on the SH-4. None of these was measured on the console for the current driver."
+ ],
+ "not_reviewed": [
+  "No console timings: cover appearance, hover start, page turns, scan phases and single-sector read time are all estimates. Free heap on the console was not measured, so every RAM-cost statement is a host figure.",
+  "The owner's library size on the console card is not recorded in the docs I read. ART-H2 only matters above roughly 500-750 games; the 250-400 figure in ART-H1 is an inference from one recorded scan time.",
+  "The internet scan was not run end to end. I measured the cover check, the disc identity read, the history walk and the size inventory separately; the manual and preview checks in fetch_mounted, the network side and the conversions were read but not measured, so the 256 s is not attributed phase by phase.",
+  "src/apps/media_download.c beyond the open and resolve paths and the scan call chain: download, sharing and consolidation, history bookkeeping and page fetching were read only where the cover and preview jobs pass through.",
+  "The H.264 module (config/media-avc, preview.kav) and its memory use; the Theora conversion cost in src/apps/internet_preview.c beyond the frame sampler.",
+  "Catalogue sources src/apps/internet_cover.c and internet_extra.c (belongs with NET).",
+  "src/apps/music.c preview stream (AUDIO) was only skimmed for the sound hand-off.",
+  "Flow view: only the art key and prefetch were checked, not its animation or how many covers it shows at once.",
+  "src/apps/artwork_cleanup.c sweep and link checks: read, and the history walk measured as linear, but the cleanup itself was not measured.",
+  "Owner-assigned covers (assigned_cover, games_covers.c:566-599): read, not measured. Theme thumbnail scaling: not reviewed.",
+  "Project suites were not run (make test-images, test-bba-media, test-sci2-gui-scans, test-shell); only tests/test_game_cover.c was built in scratch, plus my own harnesses. The prototypes are scratch copies, not patches reviewed for style or tested on SH-4.",
+  "Synthetic data only: no real covers, clips, manuals or the owner's card layout; FAT32 was not included in the FULL images used for the scan-check and identity counts (exFAT only).",
+  "The UI consequence in ART-B1 (cache invalidation at main.c:3832) and ART-B3, B5 and B6 are by code reading; only the library-level behaviour of B1 was executed.",
+  "An untracked folder docs/evidence/gui-review-2026-12-24/ appeared in the shared repo during my session; it is not mine and I did not open it."
+ ]
+}

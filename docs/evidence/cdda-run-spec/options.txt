@@ -1,0 +1,18 @@
+Options that did not fit, as counted during the study (22 December 2026, CST). Scratch links only.
+
+1. The stand-alone reader's runs copied into the low program (sci3.c and retail_async.c behind KUI_BG_RUN,
+   CD music form), New low resident, C1's recipe:
+     the linker: "retail resident overlaps its guarded service stack"
+     counted: 1,728 bytes more code than C1's 14,304, against 1,568 free: 160 over.
+   The sketch of this option is not kept here: it is not the design.
+
+2. All of the run code in the helper's front page:
+     the linker: "section .exports LMA [8c421000,8c42103f] overlaps section .front LMA [8c420000,8c421303]"
+     .front would be 0x1304 = 4,868 bytes of a 4,096-byte page: 772 over (2,632 more than C1's 2,236,
+     against 1,860 free).
+
+3. Split with the sorting in the worker (the receiver's next/stop in toy_cdda_run.inc):
+     links in the standard recipe: helper front +752 (1,108 left), helper main +64, worker +1,920.
+     Reader J's worker has 1,696 free: 224 over there.
+
+4. Split with the sorting in the helper (the spec): sizes/ in this folder. Fits all 15 recipes.

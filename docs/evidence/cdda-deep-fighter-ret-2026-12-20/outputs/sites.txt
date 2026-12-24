@@ -1,0 +1,88 @@
+== 226 226-T17704D-05-DEEP-FIGHTER  program A0CB8AAD 1855868 bytes  IP device '1358 GD-ROM1/2  ' product 'T17704D 05' area 'E'
+  8C008100 as K-UI leaves it: 'TOC1'..., bytes at +2B 01021b04
+  main                   0x8c11fafa
+  outer_routine          0x8c092da0
+  startup_init           0x8c085700
+  identity_check         0x8c141d46
+  idle_helper            0x8c183fe0
+  disc_check_fn2         0x8c183148
+  parse_current          0x8c186656
+  parse_boot             0x8c186640
+  exit_fn1               0x8c183140
+  main_exit_jsr          0x8c11fbb2
+  startup_fail_return    0x8c0859ba
+  skeleton_term_call     0x8c1208f6
+  rw_engine_start        0x8c130370
+  ctype_table            0x8c17400c
+  menu-exit routine 0x8c183140 is loaded or branched to from: 0x8c084eba 0x8c08526a 0x8c0854c6 0x8c08561c 0x8c085876 0x8c085a12 0x8c085b58 0x8c08631a 0x8c086564 0x8c08676c 0x8c086850 0x8c08691c 0x8c086bd4 0x8c086bfa 0x8c0cce26 0x8c0d0ebe 0x8c0d0f1a 0x8c11fb32 0x8c14020e
+  current-header parse loads 8C008100 from the word at 0x8c186778 (loaded by: 0x8c18665e 0x8c18676a)
+  start-up calls the check: disc 1 at 0x8c08577a, disc 2 at 0x8c0857e4, product 'T17704D 05'
+  all identity check call sites: [('0x8c07cf90', None), ('0x8c07d044', 1), ('0x8c08577a', 1), ('0x8c0857e4', 2), ('0x8c0cce48', None), ('0x8c0ccea4', 1)]
+  model kui_leaves_ip_toc    disc 1 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}  disc 2 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}
+  model bios_writes_header   disc 1 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 1}  disc 2 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 0}
+== 228 228-T17704D-09-DEEP-FIGHTER  program 6244609A 1856700 bytes  IP device '4133 GD-ROM1/2  ' product 'T17704D 09' area 'E'
+  8C008100 as K-UI leaves it: 'TOC1'..., bytes at +2B 017a5804
+  main                   0x8c11fe3a
+  outer_routine          0x8c092e80
+  startup_init           0x8c0857e0
+  identity_check         0x8c142086
+  idle_helper            0x8c184320
+  disc_check_fn2         0x8c183488
+  parse_current          0x8c186996
+  parse_boot             0x8c186980
+  exit_fn1               0x8c183480
+  main_exit_jsr          0x8c11fef2
+  startup_fail_return    0x8c085a9a
+  skeleton_term_call     0x8c120c36
+  rw_engine_start        0x8c1306b0
+  ctype_table            0x8c17434c
+  menu-exit routine 0x8c183480 is loaded or branched to from: 0x8c084f9a 0x8c08534a 0x8c0855a6 0x8c0856fc 0x8c085956 0x8c085af2 0x8c085c38 0x8c0863fa 0x8c086644 0x8c08684c 0x8c086930 0x8c0869fc 0x8c086cb4 0x8c086cda 0x8c0cce26 0x8c0d109e 0x8c0d10fa 0x8c11fe72 0x8c14054e
+  current-header parse loads 8C008100 from the word at 0x8c186ab8 (loaded by: 0x8c18699e 0x8c186aaa)
+  start-up calls the check: disc 1 at 0x8c08585a, disc 2 at 0x8c0858c4, product 'T17704D 09'
+  all identity check call sites: [('0x8c07d070', None), ('0x8c07d124', 1), ('0x8c08585a', 1), ('0x8c0858c4', 2), ('0x8c0cce48', None), ('0x8c0ccea4', 1)]
+  model kui_leaves_ip_toc    disc 1 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}  disc 2 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}
+  model bios_writes_header   disc 1 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 1}  disc 2 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 0}
+== 230 230-T17704D-18-DEEP-FIGHTER  program 2C76F727 1855868 bytes  IP device '8EE2 GD-ROM1/2  ' product 'T17704D 18' area 'E'
+  8C008100 as K-UI leaves it: 'TOC1'..., bytes at +2B 015d5404
+  main                   0x8c11fafa
+  outer_routine          0x8c092da0
+  startup_init           0x8c085700
+  identity_check         0x8c141d46
+  idle_helper            0x8c183fe0
+  disc_check_fn2         0x8c183148
+  parse_current          0x8c186656
+  parse_boot             0x8c186640
+  exit_fn1               0x8c183140
+  main_exit_jsr          0x8c11fbb2
+  startup_fail_return    0x8c0859ba
+  skeleton_term_call     0x8c1208f6
+  rw_engine_start        0x8c130370
+  ctype_table            0x8c17400c
+  menu-exit routine 0x8c183140 is loaded or branched to from: 0x8c084eba 0x8c08526a 0x8c0854c6 0x8c08561c 0x8c085876 0x8c085a12 0x8c085b58 0x8c08631a 0x8c086564 0x8c08676c 0x8c086850 0x8c08691c 0x8c086bd4 0x8c086bfa 0x8c0cce26 0x8c0d0ebe 0x8c0d0f1a 0x8c11fb32 0x8c14020e
+  current-header parse loads 8C008100 from the word at 0x8c186778 (loaded by: 0x8c18665e 0x8c18676a)
+  start-up calls the check: disc 1 at 0x8c08577a, disc 2 at 0x8c0857e4, product 'T17704D 18'
+  all identity check call sites: [('0x8c07cf90', None), ('0x8c07d044', 1), ('0x8c08577a', 1), ('0x8c0857e4', 2), ('0x8c0cce48', None), ('0x8c0ccea4', 1)]
+  model kui_leaves_ip_toc    disc 1 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}  disc 2 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}
+  model bios_writes_header   disc 1 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 1}  disc 2 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 0}
+== 232 232-T17705N-DEEP-FIGHTER  program B30FAF5A 1856380 bytes  IP device '2CB8 GD-ROM1/2  ' product 'T17705N   ' area 'U'
+  8C008100 as K-UI leaves it: 'TOC1'..., bytes at +2B 01021b04
+  main                   0x8c11fd1a
+  outer_routine          0x8c092e40
+  startup_init           0x8c0857e0
+  identity_check         0x8c1418c6
+  idle_helper            0x8c1841e0
+  disc_check_fn2         0x8c183348
+  parse_current          0x8c186856
+  parse_boot             0x8c186840
+  exit_fn1               0x8c183340
+  main_exit_jsr          0x8c11fdd2
+  startup_fail_return    0x8c085a9a
+  skeleton_term_call     0x8c120b16
+  rw_engine_start        0x8c130590
+  ctype_table            0x8c17420c
+  menu-exit routine 0x8c183340 is loaded or branched to from: 0x8c084f9a 0x8c08534a 0x8c0855a6 0x8c0856fc 0x8c085956 0x8c085af2 0x8c085c38 0x8c0863fa 0x8c086644 0x8c08684c 0x8c086930 0x8c0869fc 0x8c086c36 0x8c086c9c 0x8c0ccdc6 0x8c0d103e 0x8c0d109a 0x8c11fd52 0x8c13fd8e
+  current-header parse loads 8C008100 from the word at 0x8c186978 (loaded by: 0x8c18685e 0x8c18696a)
+  start-up calls the check: disc 1 at 0x8c08585a, disc 2 at 0x8c0858c4, product 'T17705N   '
+  all identity check call sites: [('0x8c07d070', None), ('0x8c07d124', 1), ('0x8c08585a', 1), ('0x8c0858c4', 2), ('0x8c0ccde8', None), ('0x8c0cce44', 1)]
+  model kui_leaves_ip_toc    disc 1 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}  disc 2 -> {'valid': 0, 'disc_read': None, 'of': None, 'product_matches': False, 'returns': 0}
+  model bios_writes_header   disc 1 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 1}  disc 2 -> {'valid': 1, 'disc_read': 1, 'of': 2, 'product_matches': True, 'returns': 0}

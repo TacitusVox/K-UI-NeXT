@@ -1,0 +1,4 @@
+module sha256 / slots read by capacity.c (KUI_GUI_LONG_MAP=1)
+09c1480c6c470166b3e584f54218d98679ef4a34a8765d47bde4d2187889481a 64 retail-native-dual.kui (f8807cb cohort)
+8b1c64c09a481e1b732e4d446661c0869d9607f86107b3e7ea8dae9db62eb559 64 retail-native-standalone.kui (f8807cb cohort)
+41932b1edba70d3e3d6fafa00d444b2ba046f054bc49e0064b5333642ad5b12e 224 kit D trial reader 1926a68fb9b8

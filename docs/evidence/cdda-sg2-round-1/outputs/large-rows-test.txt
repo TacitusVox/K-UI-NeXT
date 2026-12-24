@@ -1,0 +1,36 @@
+trial table: 3 pressings take reader M 914a28b493c2, the rows' programs; trial_m is this module
+row 0: 6107181 9513816 bytes, CRC 780DCABA, pool 8C922B60+7197856, digest 5e42e69a...
+row 1: T1204M 9514072 bytes, CRC 3235BBF6, pool 8C922C60+7197600, digest 82492be2...
+row 2: T1207N 9514104 bytes, CRC 0B9BD71C, pool 8C922C80+7197568, digest c8ca9c7e...
+N1 entry: bit 2 and the size only; a CRC or SHA-256 mismatch gives the witness answer
+$CORPUS/1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+$CORPUS/1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+$CORPUS/891-T1207N-PLASMA-SWORD/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+$CORPUS/890-T7005D-50-PLASMA-SWORD/1ST_READ.BIN: no row
+3 program(s) with a row
+test_games_native_large_rows: pass
+module $M/out/retail-native-cdda-m-914a28b493c2.kui: build 914a28b493c2, payload 380308 bytes, CRC 53B8770E, extension bits 00000004, rule bits 000037FF
+$CORPUS/1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN: 9513816 bytes, CRC 780DCABA, SHA-256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+  memory-fit row 6107181 V1.000 J: W 8C922B40, so the pool 8C922B60+7197856
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922B60+7197856
+  composed record: digest 5e42e69a9e564ecec928a157178afe4746bf3da2648c0a9937a31608b52e66ba; replay on the unedited program: pass; driver family 4, heap family 3, exit family 7, initializer slot 8C862DD8
+$CORPUS/1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN: 9514072 bytes, CRC 3235BBF6, SHA-256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+  memory-fit row T1204M V1.002 J: W 8C922C40, so the pool 8C922C60+7197600
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EC0+8368448, B 8C922C60+7197600
+  composed record: digest 82492be24b4598cc22bd754e81d8eed2de86e28829772c04f7953b2b780edad8; replay on the unedited program: pass; driver family 4, heap family 3, exit family 7, initializer slot 8C862DB8
+$CORPUS/891-T1207N-PLASMA-SWORD/1ST_READ.BIN: 9514104 bytes, CRC 0B9BD71C, SHA-256 925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d
+  memory-fit row T1207N V1.001 U: W 8C922C60, so the pool 8C922C80+7197568
+  A (unedited): POOL_OVERLAP, 1 capture(s)
+  B (edited copy): READY, 1 capture(s)
+  A and B differ only in the image hash and the pool: A 8C804EA0+8368480, B 8C922C80+7197568
+  composed record: digest c8ca9c7eb1e13f2abeae25c20fd903869a5596ef76c9d97da08b14c64ce8fc0d; replay on the unedited program: pass; driver family 4, heap family 3, exit family 7, initializer slot 8C862D98
+$CORPUS/890-T7005D-50-PLASMA-SWORD/1ST_READ.BIN: 9518936 bytes, CRC F28415D1, SHA-256 ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11
+  no row
+3 row(s)
+rows: same as src/apps/games_native_large_rows.inc
+test_games_native_large_rows: ok with the tool's check
+exit 0

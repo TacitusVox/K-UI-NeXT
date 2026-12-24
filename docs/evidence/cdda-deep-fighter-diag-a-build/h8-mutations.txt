@@ -1,0 +1,20 @@
+779c779
+<     retail_display_values("STEP",&service.diag.rejected,1u);
+---
+>     retail_display_values("STEP",&service.diag.last_error,1u);
+(a) page check FAILED as required (exit 2): Stop step page check refused: Linked page lines differ (row y=240, STEP value: 0005E504 drawn, 2A209EB3 expected; h8/a-check.txt)
+diff --git a/src/loader/retail_async.c b/src/loader/retail_async.c
+index 0e4db397..60d8c785 100644
+--- a/src/loader/retail_async.c
++++ b/src/loader/retail_async.c
+@@ -474,7 +474,7 @@ static void failure(enum kui_sci_stream_result result) {
+ #endif
+     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
+ #if KUI_NATIVE_STOP_STEP
+-    if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
++    if(e.failed) stop_step(KUI_STOP_STEP_FAILURE);
+ #endif
+ }
+ #ifdef KUI_RETAIL_CE
+(b) harness FAILED as required (exit 2): ubsan: tests/test_native_stop_step.c:95: step_ninth: Assertion `((*kui_retail_async_region_storage).shared.service.diag.rejected)==step' failed. 
+changes after: WT 0

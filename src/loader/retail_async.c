@@ -77,6 +77,7 @@ __asm__(".global __kui_native_timed_resident\n.set __kui_native_timed_resident,1
 #endif
 #endif
 #endif
+#include "kui/native_stop_step.h"
 #include "sci_sd_bus.h"
 #include "kui/retail_loader_layout.h"
 #include <string.h>
@@ -472,6 +473,17 @@ const struct kui_armada_ce_stream_bus kui_retail_ce_stream_bus={
     kui_sci_stream_token_budget
 };
 #endif
+#if KUI_NATIVE_STOP_STEP
+/* Stop page only: the step that ended this read (docs/cdda-deep-fighter-diag-a-spec.md).
+ * Runs only where a read ends with KUI_GD_ERROR_IO. */
+static void __attribute__((noinline)) stop_step(uint32_t code) {
+    code |= e.in_irq << 8 | (uint32_t)R.shared.port.fault << 12;
+#ifndef KUI_RETAIL_ASYNC_TEST
+    code |= (uint32_t)*(volatile uint8_t *)UINT32_C(0xffe00010) << 16;
+#endif
+    R.shared.service.diag.rejected = code;
+}
+#endif
 /* CRC errors, overruns, token waits and a busy channel are retried at the
  * same block. A latched bus fault or an SCI that did not come back (RESET)
  * ends the read, as it does for the ordinary reader. */
@@ -488,6 +500,9 @@ static void failure(enum kui_sci_stream_result result) {
       ) e.early_polled = 1;
 #endif
     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_STOP_STEP
+    if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
+#endif
 }
 #ifdef KUI_RETAIL_CE
 static bool retry_polled(void) { return e.early_polled || e.retries >= POLLED; }
@@ -1082,7 +1097,17 @@ deliver_work(uint32_t wait) {
 #ifdef KUI_RETAIL_CE
             e.early_polled = 0;
 #endif
+#if KUI_NATIVE_STOP_STEP
+            {
+                enum kui_game_result fed = kui_retail_cursor_feed(&e.cursor, block);
+                if(fed != KUI_GAME_OK) {
+                    e.failed = KUI_GD_ERROR_IO;
+                    stop_step(KUI_STOP_STEP_FEED | (uint32_t)fed);
+                }
+            }
+#else
             if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
+#endif
             ++delivered;
             ++e.since;
             /* The MMU profile's terminal page shows assembly/service state.
@@ -1276,6 +1301,9 @@ static void start(void) {
     e.stats.hooks=rd32(UINT32_C(0xffd8000c));
 #endif
     e.failed = 0; e.retries = 0; e.active = 0;
+#if KUI_NATIVE_STOP_STEP
+    R.shared.service.diag.rejected = 0;
+#endif
 #if KUI_TOY_SUITE_MODE == 34
     /* The old command's recovery cannot carry into a new request. */
     R.shared.stream.toy_suite_pio_retry=0u;
@@ -1337,6 +1365,9 @@ static void start(void) {
            s->sector_bytes == KUI_GAME_RAW_BYTES ? KUI_GAME_SECTOR_RAW : KUI_GAME_SECTOR_MODE1,
            write_out, context) != KUI_GAME_OK) {
         e.failed = KUI_GD_ERROR_IO;
+#if KUI_NATIVE_STOP_STEP
+        stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
+#endif
         return;
     }
     e.active = 1;

@@ -334,12 +334,24 @@ extern bool kui_vmu_native_cached_resolution_replay(const void *,size_t,uint32_t
 #endif
 #include "kui/vmu_native_program.h"
 /* docs/cdda-f1-later-round-1-spec.md 3.6: K-UI's record names the prefix it
- * proved. Fewer bytes than the whole file only for a zero tail. */
+ * proved. A zero tail or a reviewed six-byte suffix may name fewer bytes. */
+#if KUI_NATIVE_DIRECT_TAIL
+#include "kui/native_direct_tail.h"
+static const struct kui_native_direct_tail *native_direct_tail;
+#endif
 static bool native_zero_tail;
 static void __attribute__((noipa)) native_zero_tail_select(void) {
     const uint8_t *wire,*digest;
     if(!kui_vmu_native_cache_seed_read(native_resolution_seed,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&digest)) return;
     const uint32_t named=(uint32_t)wire[24]|(uint32_t)wire[25]<<8|(uint32_t)wire[26]<<16|(uint32_t)wire[27]<<24;
+#if KUI_NATIVE_DIRECT_TAIL
+    /* Provisional until the replay below has checked the prefix's SHA-256
+     * and all metadata. No zero-tail top-window stack reserve applies. */
+    const struct kui_native_direct_tail *row=kui_native_direct_tail_size(exec_bytes);
+    if(kui_native_direct_tail_suffix(row,(const uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,named)) {
+        exec_bytes=named;native_direct_tail=row;return;
+    }
+#endif
 #if KUI_NATIVE_CACHED_ZERO_TAIL
     /* docs/cdda-s1-zero-tail-cache-spec.md 3.3: the same pure proof in the
      * extent scope's operand-cache scope. */
@@ -372,6 +384,10 @@ static bool __attribute__((noipa)) native_resolution_replay(void) {
        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,wire,KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES,digest,&native_cached_resolution))
 #endif
         return false;
+#if KUI_NATIVE_DIRECT_TAIL
+    if(native_direct_tail && !kui_native_direct_tail_record(native_direct_tail,&native_cached_resolution))
+        return false;
+#endif
     native_driver=native_cached_resolution.driver;passive_layout=native_cached_resolution.layout;
     native_heap=native_cached_resolution.heap;native_call=native_cached_resolution.call;
     native_exits=native_cached_resolution.exits;

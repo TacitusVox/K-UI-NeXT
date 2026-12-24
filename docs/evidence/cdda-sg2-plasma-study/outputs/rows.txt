@@ -1,0 +1,134 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+== identity
+bytes 9513816  CRC-32 780DCABA  SHA-256 21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f
+IP: product "6107181"  version "V1.000"  area "J       "  IP.BIN SHA-256 22c1e557e8ac7f7b5177bc75410ad7d3640748c28eca668cdabd351fd69148ad
+load 8c010000..8c922b58
+== start-up (pool computation found at 8c862d3e)
+slot load 8c862d3c (mov.l @(...),r2), slot 8c862dd8 -> initializer 8c8c5bc4
+call 8c862d48 (jsr @r2), delay 7420, return 8c862d4c
+the five instructions between load and jsr: 20e9 3508 6403 1f03 75e0
+end word 8c0a0594 = 8c804ea0 (literal 8c862dcc, loaded at 8c862d26 8c862d32)
+end word read by code at: 8c804f12 8c862d26 8c862d32
+pool today: 8c804ec0 + 0x7fb140 (to 8d000000); program bytes at or above its start: 1170584
+start-up function 8c862d00; named (loaded) at 8c806784
+  call of the start-up: load 8c806784, jsr 8c80678a
+padding 8c862daa..8c862dc0 (11 halfwords 0x0900); loads or words naming it: 0; branches into it: 0
+raise: new word at 8c862dac = 8c922b40; literal 8c862dcc: 8c0a0594 -> 8c862dac
+raise: the start-up then computes 8c922b60 + 0x6dd4a0 (7197856 bytes; program ends 8c922b58)
+memory-fit edits (offset, expected, new):
+  {0x852dac, 0x0900, 0x2b40},
+  {0x852dae, 0x0900, 0x8c92},
+  {0x852dcc, 0x0594, 0x2dac},
+  {0x852dce, 0x8c0a, 0x8c86},
+== vertex buffer
+request at 8c8c8a52: allocator 8c8c5c6e (4 * sum + 0x160); set-up 8c8c8952
+  set-up called at 8c8067a6: r4 (opaque list) 0x2ee00 (literal 8c8068e0, loaded at 8c80679a); r6 (translucent list) 0x177000 (literal 8c8068dc, loaded at 8c80679e)
+  the other three sizes (r5, r7, the stacked fifth): 0 (mov #0,r2; mov r2,r7; push r2; mov r2,r5)
+  today: request 6912352 bytes, block 6912384, placed at 8c968680; room above the program: 285472 bytes
+  with the pool raised to 8c922b60 and the lease (0x47000 + 64) at its bottom: room -5408 bytes (short by 5408)
+  translucent list 0x177000 -> 0x165000: request 6617440, block 6617472, placed at 8c9b0680; room beside the lease 289504 bytes (+4032 against today)
+  memory-fit edits (offset, expected, new):
+    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68de, 0x0017, 0x0016},
+######## 1231-T1204M-STAR-GLADIATOR-2
+== identity
+bytes 9514072  CRC-32 3235BBF6  SHA-256 7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037
+IP: product "T1204M"  version "V1.002"  area "J       "  IP.BIN SHA-256 ababe395e09cd1ba0da057ad8296f58f532b69be4475917a99fbd0bf15f0bb06
+load 8c010000..8c922c58
+== start-up (pool computation found at 8c862d1e)
+slot load 8c862d1c (mov.l @(...),r2), slot 8c862db8 -> initializer 8c8c5cc4
+call 8c862d28 (jsr @r2), delay 7420, return 8c862d2c
+the five instructions between load and jsr: 20e9 3508 6403 1f03 75e0
+end word 8c0a05d4 = 8c804ea0 (literal 8c862dac, loaded at 8c862d06 8c862d12)
+end word read by code at: 8c804f12 8c862d06 8c862d12
+pool today: 8c804ec0 + 0x7fb140 (to 8d000000); program bytes at or above its start: 1170840
+start-up function 8c862ce0; named (loaded) at 8c806784
+  call of the start-up: load 8c806784, jsr 8c80678a
+padding 8c862d8a..8c862da0 (11 halfwords 0x0900); loads or words naming it: 0; branches into it: 0
+raise: new word at 8c862d8c = 8c922c40; literal 8c862dac: 8c0a05d4 -> 8c862d8c
+raise: the start-up then computes 8c922c60 + 0x6dd3a0 (7197600 bytes; program ends 8c922c58)
+memory-fit edits (offset, expected, new):
+  {0x852d8c, 0x0900, 0x2c40},
+  {0x852d8e, 0x0900, 0x8c92},
+  {0x852dac, 0x05d4, 0x2d8c},
+  {0x852dae, 0x8c0a, 0x8c86},
+== vertex buffer
+request at 8c8c8b52: allocator 8c8c5d6e (4 * sum + 0x160); set-up 8c8c8a52
+  set-up called at 8c8067a6: r4 (opaque list) 0x2ee00 (literal 8c8068e0, loaded at 8c80679a); r6 (translucent list) 0x177000 (literal 8c8068dc, loaded at 8c80679e)
+  the other three sizes (r5, r7, the stacked fifth): 0 (mov #0,r2; mov r2,r7; push r2; mov r2,r5)
+  today: request 6912352 bytes, block 6912384, placed at 8c968680; room above the program: 285216 bytes
+  with the pool raised to 8c922c60 and the lease (0x47000 + 64) at its bottom: room -5664 bytes (short by 5664)
+  translucent list 0x177000 -> 0x165000: request 6617440, block 6617472, placed at 8c9b0680; room beside the lease 289248 bytes (+4032 against today)
+  memory-fit edits (offset, expected, new):
+    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68de, 0x0017, 0x0016},
+######## 890-T7005D-50-PLASMA-SWORD
+== identity
+bytes 9518936  CRC-32 F28415D1  SHA-256 ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11
+IP: product "T7005D  50"  version "V1.001"  area "  E     "  IP.BIN SHA-256 9034f96a46d79c6aed746f00cd15e68a36e081f9b8b123b678af9b0794adf8ce
+load 8c010000..8c923f58
+== start-up (pool computation found at 8c86361e)
+slot load 8c86361c (mov.l @(...),r2), slot 8c8636b8 -> initializer 8c8c6f04
+call 8c863628 (jsr @r2), delay 7420, return 8c86362c
+the five instructions between load and jsr: 20e9 3508 6403 1f03 75e0
+end word 8c0a06b4 = 8c805560 (literal 8c8636ac, loaded at 8c863606 8c863612)
+end word read by code at: 8c8055d2 8c863606 8c863612
+pool today: 8c805580 + 0x7faa80 (to 8d000000); program bytes at or above its start: 1173976
+start-up function 8c8635e0; named (loaded) at 8c806e48 8c8b3fc6
+  call of the start-up: load 8c806e48, jsr 8c806e4c
+  call of the start-up: load 8c8b3fc6, jsr 8c8b3fca
+padding 8c86368a..8c8636a0 (11 halfwords 0x0900); loads or words naming it: 0; branches into it: 0
+raise: new word at 8c86368c = 8c923f40; literal 8c8636ac: 8c0a06b4 -> 8c86368c
+raise: the start-up then computes 8c923f60 + 0x6dc0a0 (7192736 bytes; program ends 8c923f58)
+memory-fit edits (offset, expected, new):
+  {0x85368c, 0x0900, 0x3f40},
+  {0x85368e, 0x0900, 0x8c92},
+  {0x8536ac, 0x06b4, 0x368c},
+  {0x8536ae, 0x8c0a, 0x8c86},
+== vertex buffer
+request at 8c8c9d92: allocator 8c8c6fae (4 * sum + 0x160); set-up 8c8c9c92
+  set-up called at 8c806e68: r4 (opaque list) 0x2ee00 (literal 8c806fa4, loaded at 8c806e5c); r6 (translucent list) 0x177000 (literal 8c806fa0, loaded at 8c806e60)
+  the other three sizes (r5, r7, the stacked fifth): 0 (mov #0,r2; mov r2,r7; push r2; mov r2,r5)
+  today: request 6912352 bytes, block 6912384, placed at 8c968680; room above the program: 280352 bytes
+  with the pool raised to 8c923f60 and the lease (0x47000 + 64) at its bottom: room -10528 bytes (short by 10528)
+  translucent list 0x177000 -> 0x165000: request 6617440, block 6617472, placed at 8c9b0680; room beside the lease 284384 bytes (+4032 against today)
+  memory-fit edits (offset, expected, new):
+    {0x7f6fa0, 0x7000, 0x5000},
+    {0x7f6fa2, 0x0017, 0x0016},
+  set-up called at 8c8b3fd8: r4 (opaque list) 0xfff85ee0 (literal 8c8b4048, loaded at 8c8b3fce); r6 (translucent list) 0x2710 (literal 8c8b4040, loaded at 8c8b3fd4)
+  set-up called at 8c8b4178: r4 (opaque list) 0xfff85ee0 (literal 8c8b4234, loaded at 8c8b416c); r6 (translucent list) 0x2710 (literal 8c8b4200, loaded at 8c8b4170)
+  set-up called at 8c8b4384: r4 (opaque list) 0xfff85ee0 (literal 8c8b4430, loaded at 8c8b4378 8c8b43e6); r6 (translucent list) 0x2710 (literal 8c8b4420, loaded at 8c8b437c 8c8b43ba)
+  set-up called at 8c8b43f0: r4 (opaque list) 0xfff85ee0 (literal 8c8b4430, loaded at 8c8b4378 8c8b43e6); r6 (translucent list) 0x1
+  set-up called at 8c8b44c8: r4 (opaque list) 0xfff85ee0 (literal 8c8b4500, loaded at 8c8b44bc); r6 (translucent list) 0x2710 (literal 8c8b44e4, loaded at 8c8b44c0)
+######## 891-T1207N-PLASMA-SWORD
+== identity
+bytes 9514104  CRC-32 0B9BD71C  SHA-256 925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d
+IP: product "T1207N"  version "V1.001"  area " U      "  IP.BIN SHA-256 1b6f2c0a690a681bd11086cc947f7b1cfdf5a0d3c0d68c1ec8201a57ae98461e
+load 8c010000..8c922c78
+== start-up (pool computation found at 8c862cfe)
+slot load 8c862cfc (mov.l @(...),r2), slot 8c862d98 -> initializer 8c8c5ce4
+call 8c862d08 (jsr @r2), delay 7420, return 8c862d0c
+the five instructions between load and jsr: 20e9 3508 6403 1f03 75e0
+end word 8c0a06b4 = 8c804e80 (literal 8c862d8c, loaded at 8c862ce6 8c862cf2)
+end word read by code at: 8c804ef2 8c862ce6 8c862cf2
+pool today: 8c804ea0 + 0x7fb160 (to 8d000000); program bytes at or above its start: 1170904
+start-up function 8c862cc0; named (loaded) at 8c806764
+  call of the start-up: load 8c806764, jsr 8c80676a
+padding 8c862d6a..8c862d80 (11 halfwords 0x0900); loads or words naming it: 0; branches into it: 0
+raise: new word at 8c862d6c = 8c922c60; literal 8c862d8c: 8c0a06b4 -> 8c862d6c
+raise: the start-up then computes 8c922c80 + 0x6dd380 (7197568 bytes; program ends 8c922c78)
+memory-fit edits (offset, expected, new):
+  {0x852d6c, 0x0900, 0x2c60},
+  {0x852d6e, 0x0900, 0x8c92},
+  {0x852d8c, 0x06b4, 0x2d6c},
+  {0x852d8e, 0x8c0a, 0x8c86},
+== vertex buffer
+request at 8c8c8b72: allocator 8c8c5d8e (4 * sum + 0x160); set-up 8c8c8a72
+  set-up called at 8c806786: r4 (opaque list) 0x2ee00 (literal 8c8068c0, loaded at 8c80677a); r6 (translucent list) 0x177000 (literal 8c8068bc, loaded at 8c80677e)
+  the other three sizes (r5, r7, the stacked fifth): 0 (mov #0,r2; mov r2,r7; push r2; mov r2,r5)
+  today: request 6912352 bytes, block 6912384, placed at 8c968680; room above the program: 285184 bytes
+  with the pool raised to 8c922c80 and the lease (0x47000 + 64) at its bottom: room -5696 bytes (short by 5696)
+  translucent list 0x177000 -> 0x165000: request 6617440, block 6617472, placed at 8c9b0680; room beside the lease 289216 bytes (+4032 against today)
+  memory-fit edits (offset, expected, new):
+    {0x7f68bc, 0x7000, 0x5000},
+    {0x7f68be, 0x0017, 0x0016},

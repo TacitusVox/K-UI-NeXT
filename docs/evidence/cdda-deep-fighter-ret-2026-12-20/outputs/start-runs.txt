@@ -1,0 +1,72 @@
+== 226 start, answer kui, skipped: RwEngineStart (returns 1) 0x8c130370, idle helper 0x8c183fe0, skeleton end 0x8c1208f6
+  step    5015276  outer_routine        8c092da0  r4 00000000 r5 00000000  return to 8c11fb8e  (branches on a modelled value so far: 9)
+  step    5015287  startup_init         8c085700  r4 00000000 r5 00000000  return to 8c092db6  (branches on a modelled value so far: 9)
+  step    5015483  identity_check       8c141d46  r4 8c16babc r5 00000001  return to 8c08577e  (branches on a modelled value so far: 9)
+  step    5018637  parse_current        8c186656  r4 8c42b668 r5 f4000000  return to 8c141d70  (branches on a modelled value so far: 11)
+  step    5018903  identity_check       8c141d46  r4 8c16babc r5 00000002  return to 8c0857e8  (branches on a modelled value so far: 11)
+  step    5022057  parse_current        8c186656  r4 8c42b668 r5 f4000000  return to 8c141d70  (branches on a modelled value so far: 13)
+  step    5022321  startup_fail_return  8c0859ba  r4 00000000 r5 8c008140  return to 8c0857e8  (branches on a modelled value so far: 13)
+  step    5022398  main_exit_jsr        8c11fbb2  r4 8c4236c0 r5 8c42b6e0  return to 8c11fbb2  (branches on a modelled value so far: 13)
+  end: function 1 (the BIOS menu) at step 5022404; function 1 caller 8c11fbb6; calls through 8C0000E0: [('2', '8c141d5e'), ('2', '8c141d5e'), ('1', '8c11fbb6')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000']]
+== 226 start, answer bios, skipped: RwEngineStart (returns 1) 0x8c130370, idle helper 0x8c183fe0, skeleton end 0x8c1208f6
+  step    5015276  outer_routine        8c092da0  r4 00000000 r5 00000000  return to 8c11fb8e  (branches on a modelled value so far: 9)
+  step    5015287  startup_init         8c085700  r4 00000000 r5 00000000  return to 8c092db6  (branches on a modelled value so far: 9)
+  step    5015483  identity_check       8c141d46  r4 8c16babc r5 00000001  return to 8c08577e  (branches on a modelled value so far: 9)
+  step    5018637  parse_current        8c186656  r4 8c42b668 r5 f4000000  return to 8c141d70  (branches on a modelled value so far: 11)
+  end: jsr to a marked address at step 7642765; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c141d5e')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000'], ['8c50a000', '8c58c000']]
+== 228 start, answer kui, skipped: RwEngineStart (returns 1) 0x8c1306b0, idle helper 0x8c184320, skeleton end 0x8c120c36
+  step    5015316  outer_routine        8c092e80  r4 00000000 r5 00000000  return to 8c11fece  (branches on a modelled value so far: 9)
+  step    5015327  startup_init         8c0857e0  r4 00000000 r5 00000000  return to 8c092e96  (branches on a modelled value so far: 9)
+  step    5015523  identity_check       8c142086  r4 8c16bdfc r5 00000001  return to 8c08585e  (branches on a modelled value so far: 9)
+  step    5018677  parse_current        8c186996  r4 8c42b9c8 r5 f4000000  return to 8c1420b0  (branches on a modelled value so far: 11)
+  step    5018943  identity_check       8c142086  r4 8c16bdfc r5 00000002  return to 8c0858c8  (branches on a modelled value so far: 11)
+  step    5022097  parse_current        8c186996  r4 8c42b9c8 r5 f4000000  return to 8c1420b0  (branches on a modelled value so far: 13)
+  step    5022361  startup_fail_return  8c085a9a  r4 00000000 r5 8c008140  return to 8c0858c8  (branches on a modelled value so far: 13)
+  step    5022438  main_exit_jsr        8c11fef2  r4 8c423a20 r5 8c42ba40  return to 8c11fef2  (branches on a modelled value so far: 13)
+  end: function 1 (the BIOS menu) at step 5022444; function 1 caller 8c11fef6; calls through 8C0000E0: [('2', '8c14209e'), ('2', '8c14209e'), ('1', '8c11fef6')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000']]
+== 228 start, answer bios, skipped: RwEngineStart (returns 1) 0x8c1306b0, idle helper 0x8c184320, skeleton end 0x8c120c36
+  step    5015316  outer_routine        8c092e80  r4 00000000 r5 00000000  return to 8c11fece  (branches on a modelled value so far: 9)
+  step    5015327  startup_init         8c0857e0  r4 00000000 r5 00000000  return to 8c092e96  (branches on a modelled value so far: 9)
+  step    5015523  identity_check       8c142086  r4 8c16bdfc r5 00000001  return to 8c08585e  (branches on a modelled value so far: 9)
+  step    5018677  parse_current        8c186996  r4 8c42b9c8 r5 f4000000  return to 8c1420b0  (branches on a modelled value so far: 11)
+  end: jsr to a marked address at step 7642805; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c14209e')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000'], ['8c50a000', '8c58c000']]
+== 230 start, answer kui, skipped: RwEngineStart (returns 1) 0x8c130370, idle helper 0x8c183fe0, skeleton end 0x8c1208f6
+  step    5015276  outer_routine        8c092da0  r4 00000000 r5 00000000  return to 8c11fb8e  (branches on a modelled value so far: 9)
+  step    5015287  startup_init         8c085700  r4 00000000 r5 00000000  return to 8c092db6  (branches on a modelled value so far: 9)
+  step    5015483  identity_check       8c141d46  r4 8c16babc r5 00000001  return to 8c08577e  (branches on a modelled value so far: 9)
+  step    5018637  parse_current        8c186656  r4 8c42b668 r5 f4000000  return to 8c141d70  (branches on a modelled value so far: 11)
+  step    5018903  identity_check       8c141d46  r4 8c16babc r5 00000002  return to 8c0857e8  (branches on a modelled value so far: 11)
+  step    5022057  parse_current        8c186656  r4 8c42b668 r5 f4000000  return to 8c141d70  (branches on a modelled value so far: 13)
+  step    5022321  startup_fail_return  8c0859ba  r4 00000000 r5 8c008140  return to 8c0857e8  (branches on a modelled value so far: 13)
+  step    5022398  main_exit_jsr        8c11fbb2  r4 8c4236c0 r5 8c42b6e0  return to 8c11fbb2  (branches on a modelled value so far: 13)
+  end: function 1 (the BIOS menu) at step 5022404; function 1 caller 8c11fbb6; calls through 8C0000E0: [('2', '8c141d5e'), ('2', '8c141d5e'), ('1', '8c11fbb6')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000']]
+== 230 start, answer bios, skipped: RwEngineStart (returns 1) 0x8c130370, idle helper 0x8c183fe0, skeleton end 0x8c1208f6
+  step    5015276  outer_routine        8c092da0  r4 00000000 r5 00000000  return to 8c11fb8e  (branches on a modelled value so far: 9)
+  step    5015287  startup_init         8c085700  r4 00000000 r5 00000000  return to 8c092db6  (branches on a modelled value so far: 9)
+  step    5015483  identity_check       8c141d46  r4 8c16babc r5 00000001  return to 8c08577e  (branches on a modelled value so far: 9)
+  step    5018637  parse_current        8c186656  r4 8c42b668 r5 f4000000  return to 8c141d70  (branches on a modelled value so far: 11)
+  end: jsr to a marked address at step 7642765; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c141d5e')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000'], ['8c50a000', '8c58c000']]
+== 232 start, answer kui, skipped: RwEngineStart (returns 1) 0x8c130590, idle helper 0x8c1841e0, skeleton end 0x8c120b16
+  step    5015313  outer_routine        8c092e40  r4 00000000 r5 00000000  return to 8c11fdae  (branches on a modelled value so far: 9)
+  step    5015324  startup_init         8c0857e0  r4 00000000 r5 00000000  return to 8c092e56  (branches on a modelled value so far: 9)
+  step    5015520  identity_check       8c1418c6  r4 8c16bcbc r5 00000001  return to 8c08585e  (branches on a modelled value so far: 9)
+  step    5018674  parse_current        8c186856  r4 8c42b888 r5 f4000000  return to 8c1418f0  (branches on a modelled value so far: 11)
+  step    5018940  identity_check       8c1418c6  r4 8c16bcbc r5 00000002  return to 8c0858c8  (branches on a modelled value so far: 11)
+  step    5022094  parse_current        8c186856  r4 8c42b888 r5 f4000000  return to 8c1418f0  (branches on a modelled value so far: 13)
+  step    5022358  startup_fail_return  8c085a9a  r4 00000000 r5 8c008140  return to 8c0858c8  (branches on a modelled value so far: 13)
+  step    5022435  main_exit_jsr        8c11fdd2  r4 8c4238e0 r5 8c42b900  return to 8c11fdd2  (branches on a modelled value so far: 13)
+  end: function 1 (the BIOS menu) at step 5022441; function 1 caller 8c11fdd6; calls through 8C0000E0: [('2', '8c1418de'), ('2', '8c1418de'), ('1', '8c11fdd6')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000']]
+== 232 start, answer bios, skipped: RwEngineStart (returns 1) 0x8c130590, idle helper 0x8c1841e0, skeleton end 0x8c120b16
+  step    5015313  outer_routine        8c092e40  r4 00000000 r5 00000000  return to 8c11fdae  (branches on a modelled value so far: 9)
+  step    5015324  startup_init         8c0857e0  r4 00000000 r5 00000000  return to 8c092e56  (branches on a modelled value so far: 9)
+  step    5015520  identity_check       8c1418c6  r4 8c16bcbc r5 00000001  return to 8c08585e  (branches on a modelled value so far: 9)
+  step    5018674  parse_current        8c186856  r4 8c42b888 r5 f4000000  return to 8c1418f0  (branches on a modelled value so far: 11)
+  end: jsr to a marked address at step 7642802; function 1 caller 00000000; calls through 8C0000E0: [('2', '8c1418de')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000'], ['8c50a000', '8c58c000']]

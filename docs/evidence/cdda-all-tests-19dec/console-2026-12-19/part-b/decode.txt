@@ -1,0 +1,316 @@
+# tools/decode_native_ram_map.py on each row of rows.txt
+== deep-fighter (RET)
+{
+  "unused": [
+    {
+      "begin": "0x8c440000",
+      "end": "0x8c480000",
+      "kib": 256
+    },
+    {
+      "begin": "0x8c4c0000",
+      "end": "0x8ce00000",
+      "kib": 9472
+    },
+    {
+      "begin": "0x8ce40000",
+      "end": "0x8cfe0000",
+      "kib": 1664
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c4c0000-0x8ce00000",
+    "0x8ce40000-0x8cfe0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c424000",
+      "end": "0x8c42a000",
+      "kib": 24
+    },
+    {
+      "begin": "0x8c42e000",
+      "end": "0x8c470000",
+      "kib": 264
+    }
+  ]
+}
+== 1147 Shutokou Battle
+{
+  "unused": [
+    {
+      "begin": "0x8cc00000",
+      "end": "0x8cda0000",
+      "kib": 1664
+    },
+    {
+      "begin": "0x8cde0000",
+      "end": "0x8ce00000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8cc00000-0x8cda0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there."
+}
+== 1314 Test Drive V-Rally
+{
+  "unused": [
+    {
+      "begin": "0x8c520000",
+      "end": "0x8c540000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c580000",
+      "end": "0x8c5a0000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c660000",
+      "end": "0x8c680000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c9c0000",
+      "end": "0x8c9e0000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c46a000",
+      "end": "0x8c470000",
+      "kib": 24
+    }
+  ]
+}
+== 449 Fire Pro Wrestling D
+{
+  "unused": [
+    {
+      "begin": "0x8c2e0000",
+      "end": "0x8c340000",
+      "kib": 384
+    },
+    {
+      "begin": "0x8c760000",
+      "end": "0x8c7a0000",
+      "kib": 256
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c2e0000-0x8c340000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there."
+}
+== 1322 Tokyo Highway Challenge
+{
+  "unused": [
+    {
+      "begin": "0x8cd40000",
+      "end": "0x8cda0000",
+      "kib": 384
+    },
+    {
+      "begin": "0x8cde0000",
+      "end": "0x8ce00000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8cd40000-0x8cda0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there."
+}
+== 1324 Tokyo Xtreme Racer
+{
+  "unused": [
+    {
+      "begin": "0x8cd20000",
+      "end": "0x8cda0000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8cde0000",
+      "end": "0x8ce00000",
+      "kib": 128
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8cd20000-0x8cda0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c378000",
+      "end": "0x8c37a000",
+      "kib": 8
+    },
+    {
+      "begin": "0x8c398000",
+      "end": "0x8c39c000",
+      "kib": 16
+    },
+    {
+      "begin": "0x8c3c0000",
+      "end": "0x8c3c6000",
+      "kib": 24
+    },
+    {
+      "begin": "0x8c3e2000",
+      "end": "0x8c3e8000",
+      "kib": 24
+    }
+  ]
+}
+== 1358 TrickStyle (E)
+{
+  "unused": [
+    {
+      "begin": "0x8c2a0000",
+      "end": "0x8c320000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c360000",
+      "end": "0x8c380000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c400000",
+      "end": "0x8c480000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c4c0000",
+      "end": "0x8c4e0000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8cae0000",
+      "end": "0x8ce00000",
+      "kib": 3200
+    },
+    {
+      "begin": "0x8ce40000",
+      "end": "0x8cfe0000",
+      "kib": 1664
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c2a0000-0x8c320000",
+    "0x8c400000-0x8c480000",
+    "0x8cae0000-0x8ce00000",
+    "0x8ce40000-0x8cfe0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c370000",
+      "end": "0x8c39e000",
+      "kib": 184
+    },
+    {
+      "begin": "0x8c3ec000",
+      "end": "0x8c470000",
+      "kib": 528
+    }
+  ]
+}
+== 1359 TrickStyle (U)
+{
+  "unused": [
+    {
+      "begin": "0x8c2a0000",
+      "end": "0x8c320000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c360000",
+      "end": "0x8c380000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8c400000",
+      "end": "0x8c480000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8c4c0000",
+      "end": "0x8c4e0000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8cac0000",
+      "end": "0x8ce00000",
+      "kib": 3328
+    },
+    {
+      "begin": "0x8ce40000",
+      "end": "0x8cfe0000",
+      "kib": 1664
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c2a0000-0x8c320000",
+    "0x8c400000-0x8c480000",
+    "0x8cac0000-0x8ce00000",
+    "0x8ce40000-0x8cfe0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": [
+    {
+      "begin": "0x8c370000",
+      "end": "0x8c39c000",
+      "kib": 176
+    },
+    {
+      "begin": "0x8c3f2000",
+      "end": "0x8c470000",
+      "kib": 504
+    }
+  ]
+}
+== T13004N Virtual-On (U)
+{
+  "unused": [
+    {
+      "begin": "0x8c1a0000",
+      "end": "0x8c260000",
+      "kib": 768
+    },
+    {
+      "begin": "0x8c720000",
+      "end": "0x8c8e0000",
+      "kib": 1792
+    },
+    {
+      "begin": "0x8cc40000",
+      "end": "0x8ccc0000",
+      "kib": 512
+    },
+    {
+      "begin": "0x8cee0000",
+      "end": "0x8cf00000",
+      "kib": 128
+    },
+    {
+      "begin": "0x8cf20000",
+      "end": "0x8cfc0000",
+      "kib": 640
+    }
+  ],
+  "holds_384k_lease": [
+    "0x8c1a0000-0x8c260000",
+    "0x8c720000-0x8c8e0000",
+    "0x8cc40000-0x8ccc0000",
+    "0x8cf20000-0x8cfc0000"
+  ],
+  "note": "One session only: a page this game writes in another mode reads used there.",
+  "low_unused": []
+}

@@ -112,7 +112,22 @@ LATER_CHANGES=((VRAM_STREAM_HELPER,''),(VRAM_CPU_GUARD,''),
     (SOUND_READ_AREA,
      '    if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u) return NULL;\n'),
     (SOUND_READ_REQUESTS,'    DIAG_OBSERVE(++s->diag.requests);\n'),
-    (SOUND_READ_EXEC,'    DIAG_OBSERVE(++s->diag.exec_calls);\n'))
+    (SOUND_READ_EXEC,'    DIAG_OBSERVE(++s->diag.exec_calls);\n'),
+    ('#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))\n'
+     '        DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);\n#endif\n',
+     '        DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);\n'),
+    ('#if KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC)\n'
+     "    /* Diag A: the stop page shows none of the dropped counters, and\n"
+     "     * diag.rejected holds the reader's STEP word. */\n"
+     '    DIAG_OBSERVE(s->diag.last_function = r7;\n'
+     '        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);\n#else\n'
+     '    DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;\n'
+     '        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);\n#endif\n',
+     '    DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;\n'
+     '        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);\n'),
+    ('#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))\n'
+     '    DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);\n#endif\n',
+     '    DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);\n'))
 NATIVE_PROFILES={
     'native-sync':(),
     'native-background':('KUI_RETAIL_GD_ASYNC=1',),

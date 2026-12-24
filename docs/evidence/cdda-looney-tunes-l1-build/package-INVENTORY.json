@@ -1,0 +1,89 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Looney-Tunes-Fix-19DEC2026-2156-CST-8132389774cc-08d46058a9ed.zip",
+  "prepared": "2026-12-19 21:56 CST (America/Chicago)",
+  "round": "CD music: Looney Tunes Space Race (EU) fix L1, trial reader S (docs/cdda-looney-tunes-l1-spec.md)",
+  "source_commit": "8132389774cc54ea7c9a0285a83b33846543bee5",
+  "packaged_at": "2c55d024683455c953971fe31a5c437dad94c6c2",
+  "gui": {
+    "build": "8132389774cc",
+    "replaced": true,
+    "status": "changed: K-UI 8132389774cc replaces cc6766ddcea1",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 81323897 and at the delivery merge: PASS"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4038952,
+      "sha256": "e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2",
+      "runtime": {
+        "format": 1,
+        "build": "8132389774cc",
+        "payload_bytes": 4038888,
+        "memory_bytes": 8056612,
+        "crc32": "798849ca"
+      },
+      "status": "changed: K-UI 8132389774cc; identical to KUI/runtime.kui",
+      "recipe": "build ID 8132389774cc = the source commit 8132389774cc54ea7c9a0285a83b33846543bee5 (K-UI cc6766ddcea1 plus Looney Tunes fix L1: branch lts-build, a no-change merge of Main fa292790, the memory-fit row, its reader-inputs pin, S's recipe and K-UI's trial row; merged into the delivery branch with docs), built in a clean worktree; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4038952,
+      "sha256": "e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2",
+      "runtime": {
+        "format": 1,
+        "build": "8132389774cc",
+        "payload_bytes": 4038888,
+        "memory_bytes": 8056612,
+        "crc32": "798849ca"
+      },
+      "status": "changed: K-UI 8132389774cc; identical to KUI/boot.kui",
+      "recipe": "build ID 8132389774cc = the source commit 8132389774cc54ea7c9a0285a83b33846543bee5 (K-UI cc6766ddcea1 plus Looney Tunes fix L1: branch lts-build, a no-change merge of Main fa292790, the memory-fit row, its reader-inputs pin, S's recipe and K-UI's trial row; merged into the delivery branch with docs), built in a clean worktree; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-s.kui",
+      "bytes": 380164,
+      "sha256": "f49392c2a7b0c14d2c33831bd1280cc0d46246a7255d3eff5377121e17f182e4",
+      "runtime": {
+        "format": 1,
+        "build": "08d46058a9ed",
+        "payload_bytes": 380100,
+        "memory_bytes": 380100,
+        "crc32": "8ea2f36e"
+      },
+      "status": "added: trial reader S, the standard CD music reader plus the memory-fit row for Looney Tunes Space Race (EU) T15108D V1.001 (SPACERACE.BIN BDDED551)",
+      "recipe": "docs/evidence/cdda-looney-tunes-l1-build/build_s.sh at 08d46058 (TOY_SPACE_RACE_FIT=1)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "d7387fa91babf591cc96e20d4f03a1f26c461a7f506bfe4a9045da5c46086f70",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 7A3CB3394F9C096D9893920F937CBE38; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-d.kui": "trial reader D 1926a68fb9b8 (SHA-256 41932b1edba70d3e3d6fafa00d444b2ba046f054bc49e0064b5333642ad5b12e, 377960 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-f.kui": "trial reader F 0ccfad3329b7 (SHA-256 d77d97b3f4f44a52ef88af2092b9d74fa972f39ec2b04d92087a16ad27e187bc, 379892 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-g.kui": "trial reader G b3ece7eaa825 (SHA-256 9214cc5007058238776d2036c49d97ed83fbccb6792dba054197d63a54b0e1b3, 378736 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-h.kui": "trial reader H b945d92b2d6a (SHA-256 9984385cbe223a88304b507b4c986ab8ab1294d89878929530f516fad7a48637, 378552 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-i.kui": "trial reader I 3a739b73687d (SHA-256 02421a43a7bef085c5d16e76a35c457ef7ea03b12854227b84adfe5e0d72ffde, 378956 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-c.kui": "trial reader C 03257f9f6577 (SHA-256 1eb44b166f6caf331f466e5e6523482b06887361399a94db26434ccc8ce6156f, 379220 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-j.kui": "trial reader J f9f17ea86b5e (SHA-256 54f8a8c70fc23b573a3ffe0a5eb7ae95e5cbb70125eb5b3d3e49545941d232b6, 380408 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-l.kui": "trial reader L c40c5bbee67a (SHA-256 bb2f39ebb173f079d8fa7ec1ad6380daec7d283093158b53084c7163e14e3470, 378856 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-m.kui": "trial reader M 914a28b493c2 (SHA-256 f64a4fc78d18b01b816bf45d306f151b3c114a5ee07bb926bb765e93cbcadcdb, 380372 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda-v.kui": "trial reader V 639839a7adba (SHA-256 ece1b1482a1c53408520535879179b4039bf7dad2bc71751f11d9724d1bf1da3, 380760 bytes); not in this archive and not touched; K-UI 8132389774cc binds the same build and CRC",
+    "KUI/apps/games/retail-native-cdda.kui": "the CD music reader 78b9fec622e6; not touched",
+    "KUI/apps/games/retail-native-standalone.kui": "whatever the card holds (the B1 map build 51494846b661 while Part B is still running); not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI (the owner keeps a backup), the other trial readers, updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8132389774cc",
+  "report_file": {
+    "id": "7A3CB3394F9C096D9893920F937CBE38",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "controls": "none: only Looney Tunes Space Race (EU) takes reader S; host checks show every other program's route, record and reader bytes unchanged"
+}

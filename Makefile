@@ -82,6 +82,15 @@ test-sci3-faults:
 	HOST_CC="$(CC)" sh tests/run_sci3_faults.sh build/sci3-faults 4
 test: test-sci3
 
+# SCI3's CD music form (docs/cdda-sci3-port-spec.md 6): the delivered mode 66
+# engine and SCI3 on one host model, the same calls through every scenario.
+.PHONY: test-sci3-cdda test-sci3-cdda-faults
+test-sci3-cdda:
+	HOST_CC="$(CC)" sh tests/run_sci3_cdda.sh build/sci3-cdda-host
+test-sci3-cdda-faults:
+	HOST_CC="$(CC)" sh tests/run_sci3_cdda_faults.sh build/sci3-cdda-faults 4
+test: test-sci3-cdda
+
 # SCI4 in the distributed Standard reader without the virtual VMU
 # (docs/sci4-off-delivered-spec.md 9.2): the rule by which
 # tools/build_sci4_physical.py accounts for the rebuilt module's entry and
@@ -103,7 +112,8 @@ test-ce-crc16-factoring:
 test-package-universal-loader:
 	python3 tests/test_package_universal_loader_test.py
 
-test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2 test-games-native-cache-s3
+test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2 test-games-native-cache-s3 test-games-native-cache-entry-root \
+    test-games-native-cache-hook-entry-root test-games-native-cache-crt-zero-bss
 	python3 tests/test_vmu_game_card_service.py
 	python3 tests/test_vmu_launch_history.py
 	python3 tests/test_frontend_job_fences.py
@@ -138,12 +148,79 @@ test-games-native-cache-k2:
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-rules
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-k2
 
+# Group E round 1 (docs/cdda-group-e-round-1-spec.md 4): the same fixture
+# with K-UI's KUI_NATIVE_ENTRY_ROOT (layout rule D9, the Re-Volt rows); the
+# K2 builds above are the K-UI without it.
+.PHONY: test-games-native-cache-entry-root
+test-games-native-cache-entry-root:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-entry-root
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-entry-root
+
+# Looney Tunes round A (docs/cdda-looney-tunes-round-a-spec.md 2.2): the same
+# fixture with K-UI's KUI_NATIVE_HOOK_ENTRY_ROOT (layout rule D13) as well.
+.PHONY: test-games-native-cache-hook-entry-root
+test-games-native-cache-hook-entry-root:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-hook-entry-root
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hook-entry-root
+
+# And with K-UI's KUI_NATIVE_CRT_ZERO_BSS (exit widening E2, spec 2.3) too.
+.PHONY: test-games-native-cache-crt-zero-bss
+test-games-native-cache-crt-zero-bss:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-crt-zero-bss
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-crt-zero-bss
+
+# Viva Rock Vegas's stack at the top of RAM (docs/cdda-viva-stack-spec.md
+# 4.1): the header, the relay's added frame and the memory-fit row, with and
+# without the switch; and the resolution cache in K-UI's exit-rule state with
+# Viva's start row, with and without the switch. With KUI_TEST_VIVA (the
+# owner's 1ST_READ.BIN, read in place) the record replays under each pin.
+# The same target runs trial reader S's memory-fit row
+# (docs/cdda-looney-tunes-l1-spec.md 3.4), synthetic cases only.
+VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
+    -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
+    -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 -DKUI_NATIVE_LATE_ROUTE=1 \
+    -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_ENTRY_ROOT=1 \
+    -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1 -DKUI_NATIVE_VIVA_START=1
+.PHONY: test-native-viva-stack
+test-native-viva-stack:
+	@mkdir -p build
+	python3 tests/test_native_viva_stack.py
+	python3 tests/test_game_memory_fit.py --viva
+	python3 tests/test_game_memory_fit.py --space-race
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+		tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c \
+		-o build/test-native-viva-stack-cache-off
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-viva-stack-cache-off
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+		-DKUI_NATIVE_VIVA_STACK=1 tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) \
+		src/core/hash.c src/core/data.c -o build/test-native-viva-stack-cache-on
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-viva-stack-cache-on
+
 # The enabled and rollback launchers use the same generated tail record.
 .PHONY: test-games-native-cache-s3
 test-games-native-cache-s3:
 	@mkdir -p build
 	@CACHE_SOURCES="$(NATIVE_CACHE_SOURCES)" sh tests/run_native_cache_s3.sh \
 		$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS)
+
+# The twin start-up row (docs/cdda-early-sdk-leftovers-spec.md 4): authored,
+# and with KUI_TEST_TWIN_1146 (the owner's 1ST_READ.BIN) on the original. The
+# file is built twice: once as the pd 1.09 layout's object, once as the test.
+TWIN_START_TEST_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 \
+    -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_TWIN_START=1
+.PHONY: test-native-twin-start
+test-native-twin-start:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $(TWIN_START_TEST_FLAGS) -DKUI_TWIN_TEST_LAYOUT=1 -c tests/test_vmu_native_twin_start.c -o build/test-native-twin-start-layout.o
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(TWIN_START_TEST_FLAGS) tests/test_vmu_native_twin_start.c build/test-native-twin-start-layout.o \
+		src/core/vmu_native_discovery.c src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+		src/core/vmu_native_runtime.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o build/test-native-twin-start
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-twin-start
 
 .PHONY: test-shared-game-launch
 test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start
@@ -1187,7 +1264,7 @@ build/test-options: tests/test_options.c src/core/options.c include/kui/options.
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/options.c tests/test_options.c -o $@
 
-build/test-ui-rate: tests/test_ui_rate.c include/kui/ui_rate.h include/kui/options.h .deps/fatfs/source/ff.h
+build/test-ui-rate: tests/test_ui_rate.c include/kui/ui_rate.h include/kui/ui_fingerprint.h include/kui/options.h .deps/fatfs/source/ff.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_ui_rate.c -o $@
 

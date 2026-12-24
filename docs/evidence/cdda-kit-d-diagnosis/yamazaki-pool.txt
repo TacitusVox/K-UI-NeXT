@@ -1,0 +1,94 @@
+1ST_READ.BIN 911140 bytes crc32 D6A1CBD6 sha256 54361edb729359e9d9440fc14dccd87514f5556b666d13b99a45f2e756b7943c
+program image 8C010000..8C0EE724
+
+== The pool (initializer call inside 8C013724, called once)
+literal 8C011D08 = 8C013724 (the system set-up routine)
+words naming 8C013724: 8C011D08
+literal 8C013838 = 8C0D7174; its word = 8C2F9740 (image end, with BSS)
+literal 8C013834 = E0000000
+literal 8C01383C = 0D000000
+literal 8C013840 = FF93D9A0
+literal 8C013830 = 006C2660
+literal 8C013844 = 8C06DA50
+pool 8C93D9A0..8D000000, 7087712 bytes, 221491 units; initializer returns to 8C013760
+gap between image end and pool 8C2F9740..8C93D9A0, 6570592 bytes
+words naming the image-end word 8C0D7174: 29
+load-area sizing at 8C010684: literal 8C0106DC = FF93D9A0, mov.w 8C0106AC = F000 (-4096)
+
+== The allocator
+literal 8C06DB90 = 8C0D77EC (default table); literal 8C06DB8C = 8C28A1F8 (table pointer)
+table 8C0D77EC = 8C06DB32 8C06DC00 8C06DDEA 8C06DCB8
+words naming 8C06DB1E (allocate stub): 8C012178 8C071404
+words naming 8C06DB28 (second allocate stub): none
+words naming 8C06DBEC (release stub): 8C0713FC 8C0718BC
+words naming 8C06DBF6 (second release stub): none
+words naming 8C06DDC6 (table[2] stubs): none
+words naming 8C06DDE0 (table[2] stub): none
+words naming 8C06DC9A (table[3] stubs): none
+words naming 8C06DCA4 (table[3] stub): none
+words naming 8C06DB32 (allocate body): 8C0D77EC
+words naming 8C06DC00 (release body): 8C0D77F0
+
+== Request 1: the vertex buffer (8C07128E, called once from 8C011C94)
+words naming 8C07128E: 8C011D20
+literal 8C011D1C = 00086040 (first), literal 8C011D18 = 00026040 (third), mov #64 at 8C011C8E (the other three)
+size = (sum of the five) * 4 + mov.w 8C0713D6 (0160) = 2819680 (002B0660); allocate stub named at 8C071404
+the block is kept with bit 20000000 set (literal 8C071408 = 20000000) at @(36, literal 8C071308 = 8C2B5638)
+
+== Requests 2 to 4 (8C012118, called once from 8C010AA6)
+words naming 8C012118: 8C010B0C ; words naming 8C010A8A: 8C01043C
+bsr at 8C01211C -> 8C011C40 (the routine above; the pool is set up inside it)
+mov.w 8C012172 = 2000; literal 8C012180 = 00400000; mov.w 8C012174 = 6000
+results kept at literal 8C01217C = 8C116C6C, 8C012184 = 8C116C70, 8C012194 = 8C116C74
+then: literal 8C012188 = 8C084F08 (with the first block), literal 8C012190 = 8C074774 with the second block and literal 8C01218C = 00010000
+
+== Where the second block goes (8C074774)
+literal 8C0747F0 = 8C2B4E8C (base kept), literal 8C0747F4 = 8C2B4E90 (count kept)
+words naming 8C2B4E8C: 78, 8C0747F0..8C08999C
+mov.l loads of those words: 150, 8C074776..8C0898F2
+count * 64 = 00400000 (the block asked for: 00400000)
+
+== Fixed addresses into the gap or the pool bottom
+words into the gap 8C2F9740..8C93D9A0: P1 7, P2 1, P0 39; 4-byte aligned 17; of those loaded by a mov.l: none
+words into the lease and its headers 8C93D9A0..8C9849E0: P1 0, P2 0, P0 0; 4-byte aligned 0; of those loaded by a mov.l: none
+(the image-end word itself is read through literal 8C0D7174 by 29 mov.l loads)
+
+== The four requests in order
+units: 2819680 -> 88116, 8192 -> 257, 4194304 -> 131073, 24576 -> 769; sum 220215 of 221491
+spare after the four without a lease: 1276 units (40832 bytes in the free block)
+largest lease that leaves room for all four: 40800 bytes
+no lease
+  ask 002B0660 -> 8CD4F9A0
+  ask 00002000 -> 8CD4D980
+  ask 00400000 -> 8C94D960
+  ask 00006000 -> 8C947940
+  free left 40832 bytes; short by 0 bytes
+lease 37000: 8C93D9C0..8C9749C0 (header at 8C93D9A0), 7041 units
+  ask 002B0660 -> 8CD4F9A0
+  ask 00002000 -> 8CD4D980
+  ask 00400000 -> 00000000
+  ask 00006000 -> 8CD47960
+  free left 4009856 bytes; short by 184480 bytes
+lease 47000: 8C93D9C0..8C9849C0 (header at 8C93D9A0), 9089 units
+  ask 002B0660 -> 8CD4F9A0
+  ask 00002000 -> 8CD4D980
+  ask 00400000 -> 00000000
+  ask 00006000 -> 8CD47960
+  free left 3944320 bytes; short by 250016 bytes
+
+== Kit D and the standard reader inside this lease (lease at 8C93D9C0)
+standard 78b9fec622e6 / E1b: worker 8C93D9C0..8C94E9C0 (stack 8C94E200..8C94E9C0), map 8C94E9C0..8C94F23C, shared 8C94F240..8C94F9A0
+kit D 1926a68fb9b8: worker 8C93D9C0..8C94E6C0 (stack 8C94DF00..8C94E6C0), map 8C94E6C0..8C94F23C, shared 8C94F240..8C94F9A0
+both: auxiliary front page 8C94F9C0, auxiliary 8C9509C0, its stack 8C9572C0..8C9579C0, data 8C9579C0..8C9849C0
+
+== Literals a memory-fit edit would touch (fix options Y2 and Y2b)
+literal 8C012180 = 00400000 (request 3): loaded at 8C01212C
+literal 8C01218C = 00010000 (the count passed to 8C074774): loaded at 8C01214A
+literal 8C013830 = 006C2660 (the pool size): loaded at 8C01375A
+literal 8C013840 = FF93D9A0 (minus the pool size): loaded at 8C013754
+literal 8C0106DC = FF93D9A0 (minus the pool size, for the load area): loaded at 8C01068E
+aligned words equal to 00400000: 12 (common constants; the edit touches only the slot above)
+aligned words equal to 00010000: 53 (common constants; the edit touches only the slot above)
+aligned words equal to 006C2660: 8C013830 loaded at 8C01375A
+aligned words equal to FF93D9A0: 8C0106DC loaded at 8C01068E; 8C010B00 loaded at 8C010A96; 8C013840 loaded at 8C013754
+the pool start kept by 8C010A8A: literal 8C010B04 = 8C116C68; words naming it: 8C010B04

@@ -1,0 +1,21 @@
+K-UI SDK check (route_paths.sh), first and repeat launch, each reader file as the package
+retail-native-cdda-78b9fec622e6      RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-78b9fec622e6      LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-c-03257f9f6577    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-c-03257f9f6577    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-d-1926a68fb9b8    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-d-1926a68fb9b8    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-f-0ccfad3329b7    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-f-0ccfad3329b7    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-g-b3ece7eaa825    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-g-b3ece7eaa825    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-h-b945d92b2d6a    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-h-b945d92b2d6a    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-i-3a739b73687d    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-i-3a739b73687d    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-j-f9f17ea86b5e    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-j-f9f17ea86b5e    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-l-c40c5bbee67a    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-l-c40c5bbee67a    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-v-eefb4ae97ab7    RS-RELEASE    first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop
+retail-native-cdda-v-eefb4ae97ab7    LT-SPACERACE  first UNSUPPORTED repeat UNSUPPORTED Native reader: SDK not recognized; the stage would stop

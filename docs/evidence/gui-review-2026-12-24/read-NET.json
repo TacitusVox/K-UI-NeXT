@@ -1,0 +1,400 @@
+{
+ "overview": "Everything in this area runs as a job on the one I/O worker \"kui-io\" (src/dreamcast/main.c:4412-4417): the media scan (:5085-5098), FTP (:5196-5198), browser sharing (:5208) and the update pages (:3426-3519). The UI thread only draws status and polls Stop. The scan is modal and frees the shell frame and tiles first, because decoding needs the heap (main.c:180-188).\n\nScan flow: walk() pages the saved catalogue 8 rows at a time, always from offset 0 (src/apps/games_media.c:464-509). fetch_game (:383-455) calls kui_media_fetch_internet per kind (src/apps/media_download.c:1836-1883), then fetch_mounted (:1572). Local checks come first (cover state, src/apps/games_covers.c:1518-1581; manual and preview files, media_download.c:249-272). The network is opened only when something is missing (:1705).\n\nDownloads: kui_internet_get (src/core/internet_http.c:640-700) uses BearSSL TLS 1.2 (src/core/media_tls.c:21-48; one calloc holding a 16.7 KiB record buffer :14,59; no session resumption :75). body() passes each TLS read of at most 4,096 bytes (IO_BYTES :10) straight to f_write (:365-386). Only manual pages keep a connection alive (:184-215, 625-626) and buffer 96 KiB before writing (media_download.c:482-520). A preview is saved as a source file (video.tmp), read back, converted and written again as a 3.84 or 4.16 MiB clip (media_download.c:920-948).\n\nCard lookups: FatFs searches a folder from its first entry for every path. The only help is a ring of 400 single-sector entries (206,400 bytes, src/apps/games_storage.c:31-53; the cap of 512 is in src/core/diskio.c:22, a reader input). It works only between lookup_begin and lookup_end and any write drops it (diskio.c:149-151).\n\nLimits: DNS cache of 4 names replaced in turn, life capped at 300 s (src/dreamcast/internet.c:30,142-145); connect 30 s, idle 90 s, manual pages at least 2,048 bytes per 20 s (internet_http.c:12-19); one retry for 408/502/503/504; three connection failures in a row end a scan (games_media.c:431-435); KUI_GAMES_SCAN_MAX 2000. FTP: 3 data and 4 control sockets, 32 KiB buffers (64 KiB with SCI2), 1,000 Hz scheduler only while FTP runs (src/apps/ftp_server.c:44-51, 932; main.c:5196). Browser sharing serves exports only: 2 sockets, 4 KiB file buffer, 1,024 bytes per pass (src/apps/browser_companion.c:14, 341). Update download: 4 KiB writes, f_sync every 128 KiB, resumable .part, SHA-256 checked twice (src/core/update_nightly.c:373-382, 420, 536, 588).\n\nWith the SD card on SCI the W5500 and Wi-Fi routes are refused (internet.c:181), so the owner's route is the Broadband Adapter (KOS TCP, 64 KiB window) or DreamPi.\n\nMain conclusions.\n1. For about 1,000 games the scan is limited by card folder searches, not by the network. In my host replay a rescan where nothing is missing costs 2,650-3,070 single-sector reads per game (about an hour in all; estimate), and an interrupted scan pays that again from game 1. Three steps cut it to 92-108 reads per game (host counts).\n2. Downloads are slowed by unaligned 4 KiB card writes (12 times more write commands than needed; host count) and by a new TLS handshake for every file (estimate).\n3. One failed file ends an all-games scan.\n4. FTP repeats folder searches for every command.\n\nConstraints on any change: the last recorded K-UI image was 8,387,076 of 8,388,608 bytes (docs/gui-media-read-recovery.md:61), so each proposal needs its code size checked; heap is tight during a scan; Makefile.dc and src/core/diskio.c are reader inputs, so no proposal adds a build switch or changes the cache. The ART, SCAN and STORE reviewers found the same lookup-ring root cause from the Games menu side; overlaps are marked in the titles.",
+ "prior_work": [
+  "docs/gui-preview-write.md: console result of 16 Dec 2026 on K-UI 9539211e0fab. The owner's last-scan(9).txt, All games with art, manuals and previews, completed in 256,080 ms with 21 entries, all manuals with no listed source; the eight H.264 memory errors of the earlier scan were gone. The library size and the number of downloads in that run are not recorded, so it cannot be turned into a per-game check time.",
+  "docs/gui-media-read-recovery.md (K-UI f4274bf02227): a console screen on e38ccd5911b7 showed an SCI2 read timeout with 70 games complete (1 installed, 186 present, 23 unavailable). The fix is one read-only retry after re-verifying the card. Records the K-UI image at 8,387,076 of 8,388,608 bytes. No console run of the fix is claimed.",
+  "docs/gui-manual-waits.md (K-UI 6eb84c64a1a0): console report that a manual page (11 of 17) advanced about 1 KiB in 39 s and then finished about 10 s later. Added the minimum-rate window for manual pages and the learned-server shortcut (18 HTTPS requests instead of 34 for a 17-page book). States that no physical Dreamcast timing was measured for the candidate.",
+  "docs/gui-sci2-scans.md (K-UI f4f73ae2bdff): keep-alive for manual pages, page checkpoints of at most 4 MiB, guarded SCI2 card handoff for scans on the Broadband Adapter, 101 HTTPS fixture cases. Says hardware testing is pending.",
+  "docs/internet-covers.md: 1,134 release-specific boxes; 333 have a small Archive JPEG (example 23,900 bytes against a 490,502-byte PNG); small first, PNG as fallback; compact cover 79,120 bytes plus a 512-byte record.",
+  "docs/internet-manuals-previews.md: 395 page sets, 54 PDF links, 327 primary clips (853 of 1,135 releases with a preview); example source prefix 1,754,567 bytes for a 3,840,016-byte clip. Says network throughput and conversion time await console measurement.",
+  "docs/ftp.md: console run of 15 Dec 2026 on a Broadband Adapter with SCI storage: about 1.1 MiB/s for single files both ways; two downloads at once 521.8 and 502.6 KiB/s. Limits recorded: 3 clients, no upload resume, IPv4 only, plain FTP. The W5500 history (304 to 803 KiB/s up) does not apply to the owner's route.",
+  "docs/kui-launch-prep-speed-spec.md:223 and docs/kui-launch-prep-speed-delivery.md: the one-pass folder listing (K2, src/apps/games_native_repeat.inc:187-251) was accepted on the console on 15 Dec 2026 (for example Vigilante 8 23.1 s to 11.2 s). A missing name cost about 63 ms on 9 December's card (757 ms for 12); the folder's size is not recorded. This is the accepted precedent for NET-H2.",
+  "docs/evidence/games-cmd18-comparison-2026-09-24.md: console CMD17 single-block reads at 395 KiB/s on the older reader transport, about 1.3 ms per 512-byte block. I use 1.3 ms per single-sector read (0.6 to 2.5 ms plausible) for every time estimate; the current K-UI driver has no recorded single-sector timing.",
+  "docs/storage-transports.md:73-76: 522 KiB/s writes and 529 KiB/s reads polled, later 1,005 and 926 KiB/s. Used for the multi-sector estimates.",
+  "docs/bba-network-review.md records no physical Broadband Adapter run; docs/games-menu-performance.md is a code reading with no console latency claimed; docs/gui-media-update.md and docs/gui-restore-media.md hold host evidence only (coverage 357 to 384 covers, 224 to 297 previews, 146 to 150 manuals on a 426-record sample).",
+  "Code and comment disagree in three places. src/apps/games_storage.c:29 says the ring holds about 1,500 covers' worth of entries; with 40-character names the cover folder outgrows it near 1,100-1,300 games (NET-H7). src/apps/media_download.c:1398 says existing downloads normally need no identity lookup; every preview gets one (NET-B4). media_download.c:1653 says an unlisted title must not force a new directory walk on each scan; it does (NET-B5).",
+  "Other reviewers' records for this review (docs/evidence/gui-review-2026-12-24/read-ART.json, read-SCAN.json, read-STORE.json, untracked, not written by me): ART-H1 measured the scan's cover check with the real code (1,121-1,544 single-sector reads per game at 1,000 games on exFAT), which agrees with my model's cover part (1,476). SCAN-B6 records that the lookup scope is not safe to nest."
+ ],
+ "hotspots": [
+  {
+   "id": "NET-H1",
+   "title": "[ART] Rescan with nothing missing: read-only lookups run outside the lookup ring (same root as ART-H1; whole per-game sequence counted here)",
+   "where": "src/apps/games_covers.c:1525-1526, 1530-1538, 1423-1440, 1548-1550, 1590-1622; src/apps/media_download.c:362, 1422, 1636; src/apps/games_storage.c:40-53",
+   "what_happens": "For a game that already has everything, the scan still does these card lookups. Cover: two folder stats with no ring (games_covers.c:1525-1526); the selector record and three owner-image names inside the ring (:1532-1538); then, outside it, an open of <key>.kcu, a stat of <key>.png and an open of <key>.kct (:1427-1436) followed by a read of all 79,120 bytes (:1438); then the .kct and the game image stat inside the ring (:1548-1550). Manual missing from the catalogue: two missed names, then a disc identity read with no ring (media_download.c:1636; four f_stat and two opens by full path through /Games, games_covers.c:1590-1622), then two more missed names. Preview present: the old .kpv name is opened with no ring (media_download.c:362, a search of the whole KUI/media folder), then a disc identity read (:1422) because every clip has one of two sizes. Each lookup with no ring searches its folder from the first entry.",
+   "frequency": "Every game on every All games scan: the first scan, each restart after an interrupted scan, and each rescan after adding a few games.",
+   "cost_estimate": "Host counts from my replay (a model of the sequence above, real FatFs and real diskio.c ring): 161 / 177 single-sector reads per game at 70 games (FAT32 / exFAT), 584 / 685 at 300, 2,648 / 3,067 at 1,000, plus 158 sectors of multi-sector reads for the cover check. ESTIMATE at 1.3 ms per single-sector read: 0.2 s per game at 70 games (about 15 s a scan), 0.8-0.9 s at 300 (about 4-4.5 min), 3.4-4.0 s at 1,000 (57-66 min; 26-128 min across 0.6-2.5 ms). Not a console timing.",
+   "evidence": "scanreplay (see measurements). With every read-only probe inside the ring: 11.7 / 11.2 reads per game at 70 games (-93%), 30.7 / 103.7 at 300 (-95% / -85%), 1,294 / 1,587 at 1,000 (-51% / -48%). ART measured the cover part alone with the real code at 1,121-1,544 per game at 1,000 games (exFAT); my model's cover part is 1,476.",
+   "proposal": "Put each read-only probe inside the ring, at leaf level: (a) keep the scope open across migrate_download's .kcu, .png and .kct opens; (b) wrap the stats and opens of kui_games_media_identity (callers at media_download.c:303, 963, 1422, 1503, 1630, 1636); (c) wrap the .kpv open in retire_preview (:362); (d) check the two folders once per scan, not per game. First give kui_games_storage_lookup_begin/end a depth count (SCAN-B6), because an inner end closes the outer scope today. Do this as one change with ART-H1.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_covers.c",
+    "src/apps/media_download.c",
+    "src/apps/games_storage.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "The comment at games_covers.c:1530-1531 says to leave the scope before image inspection; this relaxes it to 'before any write', relying on the existing rule that a write drops the ring. Scopes must stay at leaf level: kui_media_size_inventory refuses to run while a ring is active (src/apps/artwork_cleanup.c:60), so wrapping a whole function would turn hits into scan errors. The identity read puts 2-4 data sectors per game into the ring. Code size must fit the last recorded 1,532 bytes of headroom.",
+   "tests": "make test-bba-media and make test-sci2-gui-scans; add a read-count assertion on a FAT32 and an exFAT image (my harness shows the method). Console: one all-present scan before and one after, comparing the elapsed ms in KUI/media/last-scan.txt.",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "NET-H2",
+   "title": "Most scan lookups are for names that do not exist; a per-scan name list would answer them from RAM",
+   "where": "src/apps/media_download.c:152-181, 192-199, 249-272, 362, 1674-1678; src/apps/games_covers.c:1508-1516, 1427-1431; existing pass at src/apps/artwork_cleanup.c:56-99; precedent src/apps/games_native_repeat.inc:187-251",
+   "what_happens": "The scan probes many names that are normally absent: link files (.kml, .kfl, .kpl, .kul), the old .kpv, the .kcu overlay, the legacy .png, three owner-image names per game, and the manual of every game the catalogue has no manual for. FatFs can only say 'not found' after reading the whole folder.",
+   "frequency": "About 8-12 missed names per game on every scan.",
+   "cost_estimate": "Host counts: one missed name in KUI/media costs 22 / 26 single-sector reads at 70 games, 93 / 115 at 300, 293 / 366 at 1,000 (FAT32 / exFAT) with no ring. On top of NET-H1 the name list takes a rescan from 1,294 / 1,587 reads per game to 524 / 628 at 1,000 games, and from 30.7 / 103.7 to 20.0 / 30.5 at 300. ESTIMATE at 1.3 ms: 28-34 min down to 11-14 min per 1,000-game rescan. Building the list costs 869 / 1,041 reads once per scan for the three folders (about 1.1-1.4 s), and the KUI/media pass already exists (kui_media_size_inventory).",
+   "evidence": "scanreplay variants 17, 25 and 27; walkcost for the per-lookup numbers. The same idea was accepted on the console on 15 Dec 2026 for KUI/GMCACHE (docs/kui-launch-prep-speed-delivery.md): 'a clear bit is a name f_stat would not find'.",
+   "proposal": "At first use in a scan, make one f_readdir pass over KUI/media, KUI/covers/downloads and KUI/covers and set bits in a 4 KiB bitmap per folder, keyed by a hash of the case-folded name (long name and short alias). A clear bit answers 'not found' with no card access; a set bit does the real lookup. Set the bit whenever the scan creates a file. Drop the lists when the session is released. Share the KUI/media pass with kui_media_size_inventory.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/media_download.c",
+    "src/apps/games_covers.c",
+    "src/apps/artwork_cleanup.c",
+    "include/kui/artwork_cleanup.h",
+    "src/apps/games_storage.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A file created without setting its bit would be reported missing and downloaded again, so every creator in the two files must be covered. Name folding must match FatFs; treat any non-ASCII name as 'do the real lookup'. Heap +12 KiB during a scan. Code size is about 0.5 KiB against 1.5 KiB of recorded headroom. Compile it unconditionally: Makefile.dc is a reader input and must not gain a switch.",
+   "tests": "Host test over FAT32 and exFAT images: scan results identical with and without the list across create and delete sequences; read-count assertion; make test-bba-media; tests/internet_scan_heap.c for the heap.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "NET-H3",
+   "title": "[ART] [STORE] At about 1,000 games four folders outgrow the 400-sector ring; grouping a page's lookups by folder removes the reloads",
+   "where": "src/apps/games_media.c:464-509, 383-455; src/apps/games_covers.c:1518-1581; src/apps/media_download.c:1572-1640; src/apps/games_storage.c:31",
+   "what_happens": "Per game the scan goes to KUI/covers, then KUI/covers/downloads, then /Games, then KUI/media. At 1,000 games these folders hold about 1,200 directory sectors together; the ring holds 400 and replaces the oldest entry first. So each folder is read again from its first entry for nearly every game.",
+   "frequency": "Every game on every scan once the library passes roughly 400-500 games.",
+   "cost_estimate": "Host counts at 1,000 games, after NET-H1 and NET-H2: 524 / 628 single-sector reads per game. With the same lookups grouped by folder inside each page of 8 games: 92 / 108 (96.5% below today's 2,648 / 3,067). With pages of 16: 60 / 69; of 32: 45 / 50. ESTIMATE at 1.3 ms: a 1,000-game rescan needs about 2-2.3 min of lookups instead of 57-66 min, plus 1.3-2.6 min for the cover re-read of NET-H8.",
+   "evidence": "scanreplay2 variants 27, 539 and 1051 (see measurements). Alternatives measured: ring of 512 sectors gives only 524 to 478 for +56 KiB; covers first then manuals and previews gives 524 to 410. ART-H2 measured per-folder rings with the real code at 42-43 reads per 8 covers, at the price of about 413 KiB more heap for two extra rings.",
+   "proposal": "Split the per-game check in two passes over the page that walk() already holds. Pass 1 runs the read-only checks for all 8 entries folder by folder (selectors, cover masters, media files, then /Games) and keeps a small verdict per entry. Pass 2 runs today's fetch path only for entries with something missing. No extra heap. If the owner prefers less restructuring, ART-H2's rings reach a similar result with more heap.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_media.c",
+    "src/apps/media_download.c",
+    "src/apps/games_covers.c",
+    "include/kui/media_download.h",
+    "include/kui/games_covers.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "Largest change of the three. Results stay the same only if pass 2 runs the unchanged code for every entry not fully settled; the order of card reads changes. Disc sets and groups recurse inside walk() and share one preview per set (shared_done), which the verdicts must respect. Code size is likely above 1 KiB, more than the recorded headroom, so something else would have to shrink.",
+   "tests": "Fixture libraries scanned with and without grouping must give identical report rows and counts; make test-bba-media; make test-sci2-gui-scans. Console: one all-present scan before and after.",
+   "gain": "high",
+   "effort": "large"
+  },
+  {
+   "id": "NET-H4",
+   "title": "Downloads reach the card as unaligned writes of at most 4 KiB",
+   "where": "src/core/internet_http.c:10, 324-332, 365-386; src/apps/media_download.c:242-246, 464, 905-909; precedent media_download.c:482-520",
+   "what_happens": "body() hands each TLS read (at most 4,096 bytes) straight to f_write. The file position is never on a sector boundary, so each piece becomes one single-sector write plus one short multi-sector write. Manual pages already avoid this with a 96 KiB buffer; covers, stills, PDFs and preview sources do not.",
+   "frequency": "Every cover, still, PDF and preview source that is downloaded.",
+   "cost_estimate": "Host counts of card write commands: PNG cover of 490,502 bytes 259 today against 21 with a 32 KiB sector-aligned buffer; preview source of 1,754,567 bytes 916 against 60; 8 MiB PDF 4,369 against 273; small JPEG 17 against 7. About 2.1 commands per 4 KiB today, 12 times fewer when staged. ESTIMATE at 1.5-5 ms per avoided command: 0.4-1.2 s per PNG cover, 1.3-4.3 s per preview source, 6-20 s per 8 MiB PDF; about 1.0 million fewer commands over a first full scan of 1,000 games (about 700 PNG covers, 750 previews, 50 PDFs), 25-85 min. Not measured on the console.",
+   "evidence": "writecount (see measurements); FatFs behaviour for unaligned writes; FTP's console history in docs/ftp.md shows the same effect when it moved to 32 KiB card transfers.",
+   "proposal": "Collect 32 KiB in the sink before each f_write and flush the rest at close, as the manual page sink does. Keep it in media_download.c so the update download is not touched.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/media_download.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A path that closes or reads back the file without flushing would lose the tail: every close, verify and rename path needs the flush. +32 KiB heap while a file downloads. A write failure is reported up to 32 KiB later than today. If storage is on SCIF (KOS driver) the scan also runs at 100 Hz, where each write waits for a 10 ms tick; not the owner's route.",
+   "tests": "tests/test_bba_media_integration.py must produce byte-identical files; add a write-count check. Console: time one preview install and one PNG cover before and after from the scan log.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "NET-H5",
+   "title": "A new TLS connection, and often a new DNS lookup, for every file",
+   "where": "src/core/internet_http.c:184-215, 609-627, 655-689; src/core/media_tls.c:21-48, 59-77; src/dreamcast/internet.c:30, 129, 142-145; config/media-tls.mk:25",
+   "what_happens": "Only manual pages reuse a connection. Every cover, still, PDF and preview source opens TCP and a full TLS 1.2 handshake with certificate chain checks (resumption is off, media_tls.c:75). An archive.org item answers with a redirect to a data server, which is a second handshake. The DNS cache has four slots replaced in turn, so four data-server names push archive.org out.",
+   "frequency": "One or two per downloaded file: about 2,800 handshakes in a first full scan of 1,000 games (about 700 covers from one thumbnail host, about 300 archive covers and 750 previews at two each).",
+   "cost_estimate": "ESTIMATE, not measurable in this sandbox (its proxy re-signs TLS): 0.7-1.7 s per handshake on the 200 MHz SH-4 (key exchange, signature and chain checks in BearSSL built -Os, about 0.5-1.2 s of CPU, plus three round trips). That is 33-79 min over a first full scan; reuse per host would remove about 1,750 of them (20-50 min). For a 24 KB cover the two handshakes outweigh the transfer.",
+   "evidence": "Code reading only. The manual-page work already showed the value of reuse on host: 18 HTTPS requests instead of 34 for a 17-page book (docs/gui-manual-waits.md).",
+   "proposal": "In this order: (1) log handshake ms and the negotiated cipher once per host in the scan log, so the console gives the real number; (2) make the DNS cache least-recently-used with 8 slots; (3) extend take_link/park_link from manual pages to any next request to the same host in a scan, reusing the existing one-reconnect rule (:662-670); (4) only if (1) shows CPU dominates, consider -O2 for BearSSL's elliptic-curve files.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/internet_http.c",
+    "src/core/internet_internal.h",
+    "include/kui/internet.h",
+    "src/apps/media_download.c",
+    "src/dreamcast/internet.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Steps 1 and 2 preserve behaviour; step 3 changes what goes over the wire. A server may close an idle connection during a long decode; the existing reconnect rule covers that. A parked connection holds about 25 KiB of heap, so drop it before any H.264 preview decode. Step 4 grows the image, which has about 1.5 KiB of recorded headroom.",
+   "tests": "tests/test_internet_http.py and the 101 HTTPS fixture cases in tests/test_bba_media_integration.py, plus new reuse cases; tests/test_internet_dns.c. Console: scan ten new games with covers only, before and after.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "NET-H6",
+   "title": "FTP searches the same folders again for every command",
+   "where": "src/apps/ftp_server.c:1138-1166, 252-256, 1261-1275, 1291-1313, 731-764, 1470-1472, 1512-1514",
+   "what_happens": "resolved() runs f_stat on every component of the path for every command (:1150). The command then stats the same path again (:1266, :1302, :1472, :1514) and opens it by full path (:1275, :1313). FTP uses no lookup ring. Downloading one file in a game folder searches /Games four times; an upload about nine times (two more stats, the .part name, the create, then a stat and a rename at the end).",
+   "frequency": "Every FTP command that names a path; 2-4 commands per file.",
+   "cost_estimate": "Host counts of directory sector reads for CWD, SIZE, MDTM and RETR of one file in a game folder: 141 / 147 at 70 games, 524 / 554 at 300, 1,693 / 1,802 at 1,000 (FAT32 / exFAT; the code does one more stat than my model). With the session's folder trusted and no repeated stat: 52 / 54, 191 / 202, 616 / 656. ESTIMATE at 1.3 ms: about 2.2 s of searching per file at 1,000 games. For small files it dominates: fetching 1,000 covers from KUI/covers/downloads spends about 11-14 min searching against about 1.2 min moving data.",
+   "evidence": "walkcost (see measurements). Large single files are unaffected: docs/ftp.md records about 1.1 MiB/s on the console.",
+   "proposal": "(1) Let resolved() hand back the FILINFO of the last component so callers drop their second stat. (2) When the argument is relative and the session's folder came from resolved(), start the component loop after that folder. (3) Optional: run one command's lookups inside a lookup ring; uploads drop it on each write, as required.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/ftp_server.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Protected-path checks depend on expanded names, so keep the expansion for the components after the session's folder. If another client renames that folder between commands the later lookup fails as 'not found' instead of being expanded again. Leave the transfer loop alone: it is console-accepted.",
+   "tests": "./build/test-ftp, ./build/test-ftp-bba, python3 tests/test_ftp_images.py; add a sector-count check for a file deep in a large folder. Console: mget of 50 small files from a large folder, before and after.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "NET-H7",
+   "title": "The once-per-scan read of every cover record collapses when KUI/covers outgrows the ring",
+   "where": "src/apps/artwork_cleanup.c:156-161, 196-239; src/apps/media_download.c:1242-1248; src/apps/games_storage.c:29-31",
+   "what_happens": "load_history opens every .kcv by full path inside the ring and reads its 512-byte header. While the ring holds the whole folder this costs under two reads per record. Once the folder is larger than 400 sectors every open reads the folder again from the start.",
+   "frequency": "Once per scan, as soon as one present file reaches consolidate_hit. Only libraries above roughly 1,100-1,300 entries with names of about 40 characters; the owner is close to that.",
+   "cost_estimate": "Host counts: 1,638 / 1,710 single-sector reads at 1,000 games (about 2 s), but 64,087 (FAT32) / 123,784 (exFAT) at 1,400 games; with a 512-sector ring 2,292 / 2,390. ESTIMATE at 1.3 ms: 1.4-2.7 min of extra wait at the start of each scan at 1,400 games.",
+   "evidence": "scanreplay variant 64 on 1,000-game and 1,400-game images. The comment at games_storage.c:29 expects about 1,500 covers to fit; with long names they do not.",
+   "proposal": "Short term: use a 512-sector ring for this pass (+56 KiB while it runs; the scan has released the frame by then). Long term: one packed index of cover records, as STORE-U8 proposes, so no per-file open is needed.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_storage.c",
+    "src/apps/artwork_cleanup.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "LOOKUP_SECTORS is shared with the Games menu, where ART-H2 and STORE-H1 discuss the same constant; decide once. 512 only moves the limit to about 1,500 long names.",
+   "tests": "Host: the history pass on a 1,400-game image stays under about 2,500 single-sector reads; tests/internet_scan_heap.c.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "NET-H8",
+   "title": "[ART] Every scan opens each cover file and reads all 79,120 bytes again (needs the owner's decision)",
+   "where": "src/apps/games_covers.c:1436-1440, 1473-1476; src/apps/compact_cover.c:149-196",
+   "what_happens": "migrate_download opens <key>.kct and verifies its three pixel checksums for every game on every scan, in the default Missing mode too. The comment at :1475 keeps this on purpose.",
+   "frequency": "Every game with a downloaded cover, every scan.",
+   "cost_estimate": "Host count: 158 sectors of multi-sector reads per game, and one more folder search for the open. ESTIMATE at 0.5-1 MiB/s: 0.08-0.16 s per game, 1.3-2.6 min per 1,000 games. Small today; the largest remaining term once NET-H1 to H3 are in. Skipping the open when the name list shows the file (variant 155) takes 524 / 628 reads per game to 376 / 452 at 1,000 games.",
+   "evidence": "scanreplay variants 31 and 155; ART-H1 item 5 raises the same choice.",
+   "proposal": "Owner's choice: in Missing mode accept a cover whose record stamp is unchanged and whose file is listed; keep the full check in Check and Re-download modes.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/games_covers.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A cover damaged on the card would no longer be found by an ordinary scan, only by Check. That is a change of a deliberate safety rule.",
+   "tests": "Damage a .kct in a fixture image: Missing mode leaves it, Check mode repairs it.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "NET-H9",
+   "title": "Update download: small synced writes, two full verifies and two network sessions (updater: needs the owner's word)",
+   "where": "src/core/update_nightly.c:283-318, 373-382, 391-396, 420, 465, 524, 536, 585-588; src/dreamcast/main.c:3426, 3440, 3519",
+   "what_happens": "The package is written in pieces of at most 4 KiB with an f_sync every 128 KiB. It is then read and hashed in full as .part, renamed, and read and hashed in full again; inspection and installation read it further. Listing the builds and downloading one each open their own network session.",
+   "frequency": "Each online update; rare.",
+   "cost_estimate": "Host count for a 6 MiB package: 3,512 write commands today against 389 with 32 KiB staging and the same sync interval. ESTIMATE: 5-16 s saved on writes; each full verify of a 6-10 MiB package about 10-20 s; a second session start about 3-8 s.",
+   "evidence": "writecount; code reading. The comment at :585-587 explains why the second verify exists.",
+   "proposal": "With the owner's word only: stage writes in 32 KiB and keep the 128 KiB sync and both verifies. Reuse the list session when the owner goes straight on to a download.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/update_nightly.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Updater flow is a sensitive area. The staging part writes the same bytes; a missed flush before the verify would fail the hash and be caught. Do not remove either verify without the owner's decision.",
+   "tests": "tests/test_update_nightly_images.py, tests/test_nightly.py, the focused updater checks named in AGENTS.md.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "NET-H10",
+   "title": "Browser sharing sends at most 1 KiB per pass from a 4 KiB card buffer",
+   "where": "src/apps/browser_companion.c:14, 328-342; src/apps/ftp_server.c:2411-2433; src/dreamcast/main.c:5208",
+   "what_happens": "A download reads the card 4 KiB at a time and sends at most 1,024 bytes per pass of the service loop. When the socket has no room the loop sleeps one scheduler tick, which is 10 ms here because only FTP raises the rate to 1,000 Hz.",
+   "frequency": "Each file fetched through the browser share. It serves screenshots, reports and save exports only, so files are small.",
+   "cost_estimate": "ESTIMATE only, nothing recorded: a fraction of FTP's 1.1 MiB/s; a few seconds for a large screenshot.",
+   "evidence": "Code reading.",
+   "proposal": "Read 32 KiB at a time and send up to the socket's free room per pass.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/browser_companion.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. +28 KiB per active download.",
+   "tests": "./build/test-browser, tests/test_browser_images.py.",
+   "gain": "low",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "NET-B1",
+   "title": "One failed file ends an all-games scan, and Retry failed downloads skips it",
+   "where": "src/core/internet_http.c:221-224, 247-251, 370, 519-520, 660-661; src/apps/media_download.c:417-437, 939-942; src/apps/games_media.c:444-454, 511-520",
+   "detail": "Only idle timeouts, 500/502/503/504 and refused connections count as 'Connection failure', which the scan tolerates up to three in a row. Everything else becomes KUI_HTTP_ERROR, then KUI_MEDIA_ERROR, and the default branch records 'Failed' and returns false, which ends the scan: any other HTTP status (403, 400), a connection dropped in the middle of a file, a TLS error, a DNS failure, and also a preview whose converter runs out of memory (media_download.c:939-942). retry_kind() accepts only 'Connection failure' rows, so the failed file is never retried. Because the scan restarts from game 1 (NET-B2), one bad file late in a 1,000-game scan costs the whole pass again. Found by code reading; not reproduced on a console.",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "Separate network or provider failures from card failures. Record a network failure, count it against the existing three-in-a-row limit and go on to the next game; stop only for card errors and Stop. Report a converter out-of-memory as 'Unavailable', as the H.264 path does (games_media.c:402-409). Let retry_kind accept 'Failed' rows with a network cause. Files: src/core/internet_http.c, src/apps/media_download.c, src/apps/games_media.c."
+  },
+  {
+   "id": "NET-B2",
+   "title": "'Retry later to continue' but nothing continues: every scan starts at game 1",
+   "where": "src/apps/games_media.c:474, 431-435, 440-443",
+   "detail": "After a provider limit or three connection failures the message tells the owner to retry later to continue. walk() always starts at offset 0 and there is no saved position, so the next scan checks every earlier game again. With today's lookup cost that is about 3.4-4.0 s per game at 1,000 games (estimate, NET-H1) before any new download starts.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Save the last completed entry (index and name) with the report and offer 'Continue last scan' (NET-U1); NET-H1 to H3 make the re-check cheap in any case."
+  },
+  {
+   "id": "NET-B3",
+   "title": "No minimum speed for covers, previews, PDFs and update downloads: a trickling server can hold the scan",
+   "where": "src/core/internet_http.c:99-112, 12-19",
+   "detail": "Manual pages must deliver 2,048 bytes per 20 s (page_step). All other transfers only have the 90 s idle timer, which restarts on every byte. A server that sends a little data every minute keeps a 1.75 MB preview source open for hours; the only way out is Stop, which ends the scan. The console has shown such a trickle on a manual page (about 1 KiB in 39 s, docs/gui-manual-waits.md). Whether data servers do this on other files is not on record.",
+   "severity": "medium",
+   "confidence": "medium",
+   "fix": "Apply a minimum-rate window to every transfer (for example 16 KiB per 60 s) and treat a miss as a connection failure for that file."
+  },
+  {
+   "id": "NET-B4",
+   "title": "[ART] The size shortcut never spares previews, so every present clip triggers a disc identity read (same as ART-B6)",
+   "where": "src/apps/media_download.c:1398-1424; src/apps/artwork_cleanup.c:56-99",
+   "detail": "consolidate_hit means to skip files whose size is unique. Every full clip is 3,840,016 or 4,160,016 bytes, so the test passes for all of them and kui_games_media_identity runs. In my replay, removing it lowers identity reads from one per game to 0.7 per game. Once NET-H1 puts the read inside the ring the extra gain is small (1,294 to 1,257 reads per game at 1,000 games).",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Do NET-H1 first. Then, if wanted, skip the identity read when the download history already shows this file as the first one registered for its release."
+  },
+  {
+   "id": "NET-B5",
+   "title": "A title with no manual in the catalogue still costs a disc identity read and four folder searches on every scan",
+   "where": "src/apps/media_download.c:1636, 1653-1654, 1674-1678",
+   "detail": "The comment at :1653 says a permanently unlisted title must not force a new directory walk on each scan. The code reads the disc identity at :1636 before it can know the title is unlisted, and then probes the .pdf and .kfl names. About 60% of releases have no manual source (docs/internet-manuals-previews.md), so this is the common case.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "NET-H1 and NET-H2 remove nearly all of the cost without a new record. A saved 'no source in catalogue build X' note per game would remove the rest but adds a file format; not needed first."
+  },
+  {
+   "id": "NET-B6",
+   "title": "A full card is reported as a general failure and ends the scan; the scan never checks free space",
+   "where": "src/apps/media_download.c:242-246, 935-937; src/core/internet_http.c:381-384; src/apps/games_media.c:445-452",
+   "detail": "There is no f_getfree call anywhere in the scan path (the update download has one, src/core/update_nightly.c:391-396). When the card fills, write_data returns false and the owner sees 'Cannot save downloaded media to storage', or only a log line for the converter, and the scan ends. Each clip needs 3.84-4.16 MiB plus up to 32 MiB of temporary source. The owner's card is nearly full, so this is likely to be hit.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Check free space once at the start and before each preview and PDF; stop with a plain 'SD card full: N MiB free, this file needs M' message and keep what was installed. See NET-U4."
+  }
+ ],
+ "utility": [
+  {
+   "id": "NET-U1",
+   "title": "Continue an interrupted scan where it stopped",
+   "detail": "Save the last completed entry with the report and add 'Continue last scan' to the media page. Today a stop for a provider limit, three connection failures or one failed file means starting again at game 1.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "src/apps/games_media.c:464-509; src/apps/media_scan_report.c; src/core/shell.c:2883-2935"
+  },
+  {
+   "id": "NET-U2",
+   "title": "Scope 'New games only'",
+   "detail": "Skip, with no card access, every game that already has a cover record: one pass over KUI/covers gives the list of names. After adding ten games to a 1,000-game library the scan would touch ten games. Games scanned before but still missing something stay for the full scan.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "src/core/shell.c:2883-2935; src/apps/games_media.c:464-509"
+  },
+  {
+   "id": "NET-U3",
+   "title": "Keep going past a failed file and let Retry pick it up",
+   "detail": "The user-facing side of NET-B1: one row in the report, the scan goes on, and 'Retry failed downloads' includes it.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/apps/games_media.c:444-454, 511-520"
+  },
+  {
+   "id": "NET-U4",
+   "title": "Card space forecast before a scan and a clear 'card full' stop",
+   "detail": "Before starting, show free space and a rough need for the chosen kinds (about 79 KiB per cover, about 4 MiB per preview: roughly 3 GB for 750 previews). Stop cleanly when space runs out. On exFAT the free-space count scans the bitmap, so do it once per scan (STORE-U5 covers the cost).",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/apps/games_media.c; src/apps/media_download.c:920-948"
+  },
+  {
+   "id": "NET-U5",
+   "title": "Progress as 'game N of M' with elapsed time and time left",
+   "detail": "The status line shows 'Games checked: N' with no total and no time. Add the total from the saved catalogue, elapsed time and an estimate. Put seconds per phase (card checks, download, convert) in last-scan.txt; ART-U2 asks for the same report.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/apps/games_media.c:58-90; src/apps/media_scan_report.c"
+  },
+  {
+   "id": "NET-U6",
+   "title": "Scan order by kind: all covers first, then manuals, then previews",
+   "detail": "Covers are small and change the Games list at once; previews are most of the bytes and time. Doing covers for every game first gives a useful result early and lets the owner stop before the long part. As a side effect it lowers card searches a little (524 to 410 reads per game at 1,000 games in my replay).",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/apps/games_media.c:383-455, 464-509"
+  },
+  {
+   "id": "NET-U7",
+   "title": "Scan the current folder only",
+   "detail": "The scope is All games or the selected game. A 'this folder' scope lets the owner scan one shelf of about 100 games at a time, with bounded time and card space. walk() already takes a root.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/shell.c:2883-2935; src/apps/games_media.c:464"
+  },
+  {
+   "id": "NET-U8",
+   "title": "FTP: resume an interrupted upload",
+   "detail": "A restart point on STOR is refused ('send the whole file'). For 1 GB images over a home network a resume saves a 15-minute resend. Downloads already resume.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/apps/ftp_server.c:1299, 1291-1313"
+  },
+  {
+   "id": "NET-U9",
+   "title": "Measurement lines in the scan log so one console run settles the estimates",
+   "detail": "Per host: handshake ms and cipher. Per file: bytes per second to the card. Per scan: ms spent in card checks and the game count. One all-present scan and one ten-game download scan would replace every estimate in this review with console numbers.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/internet_http.c:640-700; src/apps/games_media.c; src/apps/media_scan_report.c"
+  },
+  {
+   "id": "NET-U10",
+   "title": "Scan report readable from a phone through the browser share",
+   "detail": "The share serves screenshots, reports and save exports only. Adding KUI/media/last-scan.txt lets the owner read a long report on a phone instead of paging through it on the TV.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/apps/browser_companion.c:104-150"
+  },
+  {
+   "id": "NET-U11",
+   "title": "[ART] Manual viewer: busy notice, next page read ahead, remember the last page (same as ART-H7 and ART-U8)",
+   "detail": "A page turn reads and decodes the whole page before anything changes on screen, with no notice (load_page). One line here because media_view.c is in this area; ART holds the detail.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/dreamcast/media_view.c:116-136, 176-223"
+  }
+ ],
+ "measurements": [
+  "All numbers are host counts (x86-64) of physical card commands, never console timings. Nothing in /home/user/K-UI-NeXT was edited, created or deleted and no make was run there. My files are in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/NET (about 908 MB of sparse images; safe to delete).",
+  "Method for the scan replay: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/NET/scanreplay.c and /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/NET/scanreplay2.c link the real FatFs and the project's real src/core/diskio.c ring and replay, by hand-copied sequence, the lookups of a scan in which nothing is missing. It is a model, not the scan binary. Library: flat /Games/<34-42 character name>/disc.gdi with three tracks; one .kcv and one 79,120-byte .kct per game; 40% of games with a manual, 75% with a preview; FAT32 (64-sector clusters) and exFAT (32 KiB clusters) images of 70, 300, 1,000 and 1,400 games. Not modelled: kui_games_library_rows, CDI images, disc sets, downloads.",
+  "Today's code, single-sector reads per game (FAT32 / exFAT): 70 games 161.4 / 176.8; 300 games 583.5 / 685.2; 1,000 games 2,647.7 / 3,067.0. Split at 1,000 games (FAT32): cover 1,238, manual 805, preview 604. Plus 158.7 sectors of multi-sector reads per game for the cover check. One disc identity read per game.",
+  "NET-H1 (all read-only probes inside the ring, variant 17): 70 games 11.7 / 11.2; 300 games 30.7 / 103.7; 1,000 games 1,294.2 / 1,587.4. With the preview size shortcut also fixed (variant 25): 11.4 / 10.9; 28.0 / 100.0; 1,256.8 / 1,541.3.",
+  "NET-H2 added (name list, variant 27): 70 games 10.4 / 9.8; 300 games 20.0 / 30.5; 1,000 games 524.2 / 627.8. Building the three lists costs 68 / 78 single-sector reads at 70 games, 271 / 321 at 300, 869 / 1,041 at 1,000, once per scan.",
+  "NET-H3 added at 1,000 games (lookups grouped by folder per page, variant 1051): page of 8 games 92.3 / 107.9; 16 games 60.4 / 69.2; 32 games 44.7 / 50.4. Also trusting the name list for the cover file (variant 1179): 73.0 / 85.7, 49.5 / 57.5, 38.2 / 43.9. At 70 games 10.7 / 10.1 and at 300 games 19.4 / 24.6 with pages of 8.",
+  "Other variants at 1,000 games on top of variant 27 (524.2 / 627.8): covers first, then manuals and previews 409.6 / 527.0; only the cover step grouped per page 176.2 / 222.5; no cover-file open in Missing mode 375.8 / 451.8; ring of 512 instead of 400 sectors 478.4 / 589.5. Ring of 512 on today's code: 2,626 / 3,048 (almost no change). Report flushes that drop the ring: 2, 11 and 38 per scan at 70, 300 and 1,000 games.",
+  "Cost of one lookup with no ring (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/NET/walkcost.c), directory sector reads, FAT32 / exFAT: f_stat of a game folder 12.3 / 12.8 at 70 games, 47.1 / 49.9 at 300, 153.3 / 163.2 at 1,000; a name missing from KUI/media 22 / 26, 93 / 115, 293 / 366; a present file in KUI/covers/downloads 12.5 / 14.6, 41.4 / 50.8, 130.2 / 161.8; in KUI/covers 13.8 / 15.0, 50.1 / 55.4, 161.1 / 178.6.",
+  "FTP (walkcost): CWD, SIZE, MDTM and RETR for one file in a game folder, modelled as 11 searches of /Games (the code does 12): 141.3 / 146.8 directory sector reads at 70 games, 523.7 / 554.4 at 300, 1,692.7 / 1,801.5 at 1,000. With the session's folder trusted and no repeated stat (4 searches): 52.2 / 54.2, 191.2 / 202.4, 616.3 / 655.9. The nine searches for an upload are from code reading, not run.",
+  "History pass (one open per .kcv inside the ring, scanreplay variant 64): 120 / 124 single-sector reads at 70 games, 495 / 515 at 300, 1,638 / 1,710 at 1,000; at 1,400 games 64,087 (FAT32) / 123,784 (exFAT) with the 400-sector ring and 2,292 / 2,390 with 512.",
+  "Write commands for a file delivered as body() delivers it against a 32 KiB sector-aligned buffer (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/NET/writecount.c, FAT32; exFAT within a few commands): cover JPEG 23,900 bytes 17 against 7; cover PNG 490,502 bytes 259 (139 of them single-sector) against 21, and 683 if delivered in 1,460-byte pieces; preview source 1,754,567 bytes 916 against 60; 8 MiB PDF 4,369 against 273; 6 MiB update package with f_sync every 128 KiB 3,512 against 389 staged, or 229 staged with a sync every 1 MiB.",
+  "Time conversion used everywhere: 1.3 ms per single-sector read, from the console CMD17 result of 395 KiB/s on the older reader transport (docs/evidence/games-cmd18-comparison-2026-09-24.md); 0.6-2.5 ms is plausible for the current K-UI driver, which has no recorded figure. Multi-sector data at 0.5-1 MiB/s (docs/storage-transports.md). 1.5-5 ms per avoided write command is my estimate from single-block programming delay, not a measurement.",
+  "Not measured: the TLS handshake time (the sandbox proxy re-signs TLS, and host CPU time says little about the SH-4), any network throughput, and every console timing. The 256,080 ms console scan in docs/gui-preview-write.md cannot calibrate the model because its game count and downloads are not recorded.",
+  "Reader-input check: every file named in files_touched was checked with grep -x against /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/reader-inputs.txt and is not on it. src/core/diskio.c and Makefile.dc are on it and no proposal changes them."
+ ],
+ "not_reviewed": [
+  "src/apps/network_w5500.c, src/apps/network_wifi.c and src/apps/wifi_update.c: function outline and constants only. With storage on SCI these adapters are refused (src/dreamcast/internet.c:181), so they are not the owner's route.",
+  "src/core/w5500.c, src/dreamcast/w5500_sci.c, src/dreamcast/wifi_sci.c, src/apps/network_probe.c, src/core/ftp_protocol.c, src/apps/network_ethernet.c, src/apps/network_status.c, src/apps/capture_network.c: read once for flow; no bug hunt and no measurements. The network rip protocol behind capture_network.c (kui_network_rip_*) was not opened.",
+  "The preview converter and its helpers: src/apps/internet_preview.c, preview_prefix.c, src/preview_avc/*, artwork_validators.c, manual_route.h. I did not check whether the converter reads video.tmp strictly in order, which decides whether the temporary copy could be avoided.",
+  "The update engine (src/core/update.c, update_zip.c, update_file.c) beyond the flow of the download page; src/core/update_browser.c was read but not analysed for speed.",
+  "The draw and input code of the network, FTP, update and scan pages in src/core/shell.c and src/dreamcast/shell_draw.c, apart from the media page options (shell.c:2883-2935).",
+  "kui_games_library_rows and the saved catalogue cost per page during a scan (SCAN area).",
+  "Real TLS handshake cost, cipher actually negotiated with each provider, and whether the providers honour keep-alive or session resumption: none could be tested from this sandbox.",
+  "DreamPi (src/dreamcast/dreampi.c) was read in the first pass but no throughput or dial-up timeout analysis was done.",
+  "Docs not read: wifi.md, wifi-performance-test.md, network-rip.md, wifi-console-update.md, wifi-flash-arch.md, gui-avc-previews.md, gui-preview-pages.md, gui-preview-ram.md, gui-ten-previews.md, gui-scan-recovery.md, game-media-reuse.md, game-media-sharing.md, sci2-special-paths.md and the updater docs.",
+  "The current size of the K-UI image at d4db8232 was not measured (no build was run); the 1,532-byte headroom is the last figure on record.",
+  "How responsive Stop is during a card write or a preview conversion; only the network wait loops were checked (they poll Stop on every step)."
+ ]
+}

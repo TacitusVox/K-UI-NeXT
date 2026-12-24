@@ -1,0 +1,429 @@
+{
+ "overview": "Threads and ownership. After start-up the UI thread (main loop, src/dreamcast/main.c:6776-7778) touches the card only in the media viewer (7556-7559, with the worker parked at 3050-3053); before the worker exists it does the first-frame settings read (6719, 923-958). All other storage runs on the 64 KiB-stack worker 'kui-io' (worker(), main.c:4412-5812; include/kui/worker_stack.h:5).\n\nJob hand-off. There is no queue: one slot `pending` plus `busy` (main.c:663, 7509). The UI posts only when not busy (7166) and then redraws at 2 Hz (7510). The worker polls the slot and sleeps 16 ms between idle passes (4535); the UI polls results every 33 ms while busy (include/kui/ui_rate.h:45-54, main.c:7773). A job that finds Stop already set publishes a 'stopped' reply (4599-4896); otherwise a chain of `if(action==N)` blocks runs it (4897-5759). An idle pass runs, in order: VMU hints, CD and disc polling, spindle stop, theme picker, Games-session time-out, hover clip, layout save, Flow rows, selected art, remembered selection, then song preload, catalogue warm-up and page art (4463-4536). Idle work is cancelled by polling `busy`/`pending` (3613-3623); it cannot be interrupted inside a session open or a FatFs directory walk.\n\nSessions. Every job opens a kui_storage_session (src/dreamcast/storage_session.c:38-101). On SCI microSD this is native SCI2: qualify() (sci2_native.c:77-158) opens the controller, starts the card, reads the CID, mounts read-only, samples 8 sectors (64 for a writer), closes, opens again in streaming mode, re-reads and compares, and only then attaches write callbacks. Measured on host: 2 card start-ups, 4-5 CMD10 and 24 sectors (reader) or 137 sectors (writer) before the first useful byte. Menu sessions read through 2-sector DMA windows with interrupts off (sci2_ftp_rx.h:25, 45-84); writable local sessions use 15-sector bursts and take a permit from the audio thread (sci2_session.c:268-281). Every transfer holds the one-permit `sci2_bus_window` (main.c:535-537; sci2_session.c:186-192), which the UI thread also takes around each frame and each idle check (main.c:6044-6244). A mismatch or unsafe release latches storage until power-off (sci2_gate.c:54-72).\n\nGames session. src/apps/games_storage.c keeps one writable session and FATFS mounted across Games browsing jobs (24-27, 236-320); the worker releases it before any other job (main.c:4454), on leaving Games, or after 15 s without storage work (4055-4066). It owns a 400-sector (206,400-byte) memo of single-sector reads for directory walks (games_storage.c:29-53), a first-in-first-out ring in src/core/diskio.c:16-52, 130-148 that any write empties.\n\nFatFs. R0.16 with upstream patches 1 and 2 (config/ffconf.h): exFAT on, FF_FS_TINY 0 (each FIL has its own sector buffer, 608 bytes on the host), long names on the stack (1,120 bytes per path call; FILINFO 800 bytes), fast seek on, no relative paths, no locking. FatFs keeps one sector window per volume, so directories, the FAT and the exFAT bitmap are read one sector per call; file data goes straight to the caller's buffer, at most one cluster per call.\n\nSizes. Log ring 1,500 x 77 bytes plus a 115,756-byte report buffer (main.c:527-528, 660-665). SCI2 DMA slots 15,616 bytes (sci2_session.c:44). Qualification sample 8 KiB or 64 KiB of heap per open (sci2_native.c:89-92). Read sizes: music 32 KiB (src/apps/music.c:741), catalogue 64 KiB (games_library.c:711); reports are written 4 KiB at a time (src/core/report.c:26).\n\nSmall writes. Settings, selection, launch settings and activity use two slots with CRC and sequence, written with FA_CREATE_ALWAYS, f_sync and a read-back (src/core/settings_file.c:54-90 and siblings). Reports go to a temporary file in a new folder, then a rename (report.c:8-47). These survive a torn write by design; the findings below are about what they cost.\n\nNo console timing exists for native SCI2 menu sessions; every time below is an estimate.",
+ "prior_work": [
+  "docs/games-menu-performance.md: stage 1 built the held Games session (host fixture: 8 card connects became 1), held page turns and idle page art. Its 'What happens today' section is stale: it describes the earlier kui_sd_connect path; the code now qualifies through SCI2 (two card start-ups and two mounts per session). No console measurement is claimed.",
+  "docs/sci2-closeout.md: menu build d213e874433e; host counts: start-up worker sessions 2 -> 1; 63 VMU backup rows 2,133 -> 281 device reads (exFAT), 2,161 -> 282 (FAT32); Files short backward seek 2 -> 1 directory passes. Owner confirmed both console checks on 17 Dec. 'Console timing remains unmeasured.'",
+  "docs/sci2-menu-review.md: owner reported much faster Virtual VMU browsing on 67db511b7a9d (17 Dec); no console launch timing for these builds.",
+  "docs/sci2-native-menu.md (batch 4C): shared menu sessions moved to native SCI2; worker checks listed; owner restored BANGAI-O and ran Quick storage test 20 on 4C.",
+  "docs/sci2-special-paths.md (batch 4D): FTP, browser export, scans, capture and the card check on SCI2; one guarded read retry in scans.",
+  "docs/sci2-discovery.md (4A/4B): two console checks agreed on 64 sectors of the owner's exFAT card; legacy counters introduced.",
+  "docs/sci2-shared-storage.md and docs/gui-sci2-scans.md: which menu features use shared sessions; both describe the original SCI hand-back, which 4C/4D replaced (the pages say so).",
+  "docs/sci2-music.md: menu music keeps playing during storage work; wide reads and the audio thread take turns through a semaphore; scans and FTP use 2-sector guarded windows.",
+  "docs/sci2-ripper.md: console, 15 Dec 2026: capture 1,285 KiB/s, readback 1,485 KiB/s (Frogger 2, exFAT, 15-sector bursts).",
+  "docs/storage-testing.md: Quick/Compare/Soak. Console (original SCI DMA driver, 64 KiB requests): 1,198 KiB/s write, 1,065 KiB/s read; 331 us transfer plus 68-78 us check per sector.",
+  "docs/games-sd-benchmark.md with docs/evidence/games-cmd18-comparison-2026-09-24.md: console, earlier polled game reader: CMD17 395 KiB/s (about 1.27 ms a sector), CMD18 486-490 KiB/s at 8-10 blocks. This is the only console figure for single-sector reads; I use it for the estimates.",
+  "docs/games-library.md: selection saved 'after a short idle interval and before a game handoff' (code: 750 ms, main.c:7078); two-slot records; 64 KiB worker stack; a stopped scan keeps the previous list.",
+  "docs/storage-filesystems.md, docs/storage-transports.md: apps use FatFs (FAT32/exFAT) only; device order SCIF, SCI, IDE/CF; no silent redirect to another card.",
+  "Console logs kept under docs/evidence (for example docs/evidence/cdda-background-test-97/console-2026-12-01/diagnostics.txt:520-553): the card in use is exFAT, 249,997,312 sectors, 131,072-byte clusters, partition at 2048 (1,434 log lines agree). 'Games list' took 2-3 ms from RAM, 57-106 ms for a saved folder, 6,351 ms to rebuild 52 entries and 3,525 ms for 32 entries. Those logs predate the native SCI2 menus."
+ ],
+ "hotspots": [
+  {
+   "id": "STORE-H1",
+   "title": "Cover lookups outgrow and pollute the 400-sector directory memo",
+   "where": "src/apps/games_storage.c:29-53; src/apps/games_covers.c:217-234, 428-464, 600-664, 666-698; src/core/diskio.c:16-52, 130-156 (reader input, context only)",
+   "what_happens": "Each cover needs a FatFs path walk of the flat folder 0:/KUI/covers (one <game name>.kcv per game) and, for a downloaded cover, a second walk of 0:/KUI/covers/downloads (<32 hex>.kct). FatFs reads a directory one sector per call, always from its first entry. To avoid re-reading, kui_games_storage_lookup_begin/end memoises single-sector reads in a 400-sector ring. Three things defeat it on a large library. (1) The scope spans the whole cover load (games_covers.c:628 to 651), so the 512-byte record header (221-223) and the partial first and last sectors of the pixel read are single-sector reads too and enter the ring. (2) The ring is first-in-first-out while walks are sequential from sector 0: once it wraps, each re-inserted head sector evicts the next sector the same walk needs. (3) Any disk_write empties it and blocks resume (diskio.c:149-152, 45-46), and the worker writes the remembered selection after every 750 ms rest (STORE-H2).",
+   "frequency": "per cover: 8 per Games page in the background plus the selected row; every row again during box-art and library scans",
+   "cost_estimate": "Estimate at about 1.3 ms per single-sector read (console figure for the earlier polled SCI reader; SCI2's single-sector path is also programmed I/O and has no console number). Host replay, exFAT, 128 KiB clusters, 50-character names, small tiles, alphabetical paging. 1,000 covers with pixels in the .kcv (folder 379 sectors): 27 reads a page while the memo holds; when a write empties it between pages 248 a page (0.3 s) halfway down the list and 380 (0.5 s) at 85%. 1,000 downloaded covers (379 + 317 sectors): 48 reads a page 5% into the list, 1,262 (1.6 s) at 50%, 5,227 (6.8 s) at 85%; with the memo emptied between pages 3,032 at 50%. 600 downloaded covers: 80 a page. The worker cannot take a foreground job during a walk, so page turns queue behind it. It only bites once the two folders approach 400 sectors (about 1,000 covers).",
+   "evidence": "Measured with gui-review/STORE/m3/lookup_cache.c, which links src/core/diskio.c, data.c and FatFs unchanged, on images from m3/populate.c. Variant with the scope narrowed to the f_open calls and 512 sectors: 27 reads a page for local records at every depth (1,000 and 1,400 covers); 38 a page for 1,000 downloaded covers at 50% (was 1,262); still 5,227 at 85%, where the two folders together need 592 sectors.",
+   "proposal": "(a) In games_covers.c end the memo scope right after each f_open/f_stat and before any f_read (one small open helper replaces the begin/end pairs at 573/592, 628/651, 680/696, 1532-1550), so only directory and FAT sectors enter the ring. (b) LOOKUP_SECTORS 400 -> 512 in games_storage.c:31 (diskio.c already caps at 512). (c) Stop routine writes during browsing (STORE-H2). (d) Past about 1,300 covers, or with downloaded covers in the second half of 1,000, the two flat folders fit no 512-sector memo; that needs a layout change (one indexed pack file, or hashed subfolders) and belongs to ART.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games_covers.c",
+    "src/apps/games_storage.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The memo's rules live in diskio.c and do not change: one owner, read-only walks, emptied by any write, error or device change. Narrowing the scope only reduces what is memoised. The memo grows by 57,792 bytes of heap while a Games session is open; if that allocation fails the code already runs without a memo.",
+   "tests": "bash tests/run_sci2_covers.sh; make test-sci2-gui-scans (build/games-covers-image); make test-games-library; the replay harness as a read counter",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H2",
+   "title": "Remembered Games selection is written to the card after every 750 ms rest",
+   "where": "src/dreamcast/main.c:7075-7080 (deadline), 3794-3809 (save), 4531 (idle order); src/apps/games_selection.c:45-67; src/core/shell.c:1183-1190",
+   "what_happens": "Whenever the highlight rests on a different row for 750 ms, the idle chain saves {folder, row name} into the older of two slot files with FA_CREATE_ALWAYS, f_sync and a read-back. Besides its own I/O the write empties the cover memo (STORE-H1) and moves FatFs's allocation hint back to the slot's cluster (STORE-H10). If the Games session has timed out, the save opens a writable session on its own (137 sample sectors, two card start-ups).",
+   "frequency": "per rest on a new row while browsing Games",
+   "cost_estimate": "Measured for the same two-slot pattern on the owner's card geometry: 26 single-sector reads, 4 single-sector writes, 1 sync (FAT32: 28 reads, 8 writes). Estimate: 26 x 1.3 ms plus four single-block writes (card dependent, a few ms each) = 45-70 ms of card time per rest, then a cold directory walk for the next covers: 50 to 350 extra reads a page for local records, thousands for downloaded covers (H1).",
+   "evidence": "gui-review/STORE/m2/fatfs_counts.c ('two-slot settings save'); diskio.c:149-152 (a write ends the memo and advances the epoch), 45-46 (resume refused after that); games_selection.c:48 (skips only when the row is unchanged).",
+   "proposal": "Keep the request latch but write only when it matters: before a launch (already forced at main.c:5301), when the owner leaves the Games pages, and just before the held session is released (15 s idle at 4065, or another job at 4454). Keep the request pending when an attempt could not open storage (STORE-B1).",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The saved row can lag by up to the session idle time; after a power cut in that window Games reopens on the previous row. docs/games-library.md promises a save 'after a short idle interval', so the wording changes.",
+   "tests": "build/test-games-selection; tests/test_frontend_job_fences.py and tests/test_games_tiles_dispatch.py (they compile idle functions taken from main.c)",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H3",
+   "title": "Every File Manager operation and every capture attempt invalidates the saved Games catalogue",
+   "where": "src/dreamcast/main.c:3606-3612, 4592-4597; src/apps/games_library.c:230-248, 956-998; FTP's narrower rule at main.c:5186-5187",
+   "what_happens": "Before job 62 (any File Manager copy, move, delete, rename or new folder, anywhere on the card) and before capture jobs 4, 5 and 22 start, the worker advances the catalogue generation on the card. Every saved catalogue becomes stale; the next Games entry, or the idle warm-up (main.c:4212-4222), rebuilds from the folders. A rebuild that input cancels keeps nothing (games_library.c:973-998) and the warm-up starts again from zero. This happens even when the file operation is refused by its own re-check or the capture finds no disc. FTP already limits invalidation to writes under the watched root.",
+   "frequency": "per File Manager operation; per capture or resume attempt",
+   "cost_estimate": "Console logs of 1 Dec 2026 (earlier SCI driver): 52 entries rebuilt in 6,351 ms, 32 entries in 3,525 ms, so 110-122 ms an entry. Extrapolated estimate: about 2 minutes per 1,000 games, more once every row also looks up its cover record (H1).",
+   "evidence": "docs/evidence/cdda-background-test-97/console-2026-12-01/diagnostics.txt:547-552 ('Games library: saved 52 entries (13282 bytes)', 'Games list: 6351 ms'); code reading of the two call sites.",
+   "proposal": "Open the Games session as today, ask kui_games_library_watch_root_mounted() ('/Games', or '/' when a root catalogue exists) and call kui_games_library_invalidate_mounted() only when files_job_pending.source or .target lies under that root. For captures, invalidate after the job, and only if it created or changed a job folder. Nothing changes for operations inside the watched root.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium. A missed invalidation leaves a stale list until Refresh, so the path test must cover source and target, compare names as FatFs does (case-insensitive) and treat a failed check as 'invalidate'. Moving the capture's invalidation after the job means a power cut during a rip leaves the list without the partial rip until the next scan.",
+   "tests": "build/files-image and build/test-files; make test-games-library; tests/test_frontend_job_fences.py",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H4",
+   "title": "Jobs are handed over by polling: 16 ms in the worker, 33 ms in the UI",
+   "where": "src/dreamcast/main.c:4535, 7166, 7509-7510, 7773; include/kui/ui_rate.h:45-54; src/core/shell.c:1972-1983; .deps/kos/kernel/thread/thread.c:669-750 (sleep time-outs are checked at scheduler entries; 100 Hz tick)",
+   "what_happens": "The UI stores the job number in `pending`. The worker finds it when its idle pass comes out of thd_sleep(16), up to 26 ms later with the 10 ms tick, longer if an idle step is running. When the job ends the worker clears `busy`; the UI, which sleeps 33 ms per loop while busy, sees that at its next poll, up to 43 ms later. A Games page turn is such a job even when the catalogue is in RAM, and the worker's own work for it is 2-3 ms.",
+   "frequency": "per foreground job: every Games page turn and folder change, every File Manager listing, every settings save",
+   "cost_estimate": "Estimate: 30-60 ms of sleeping per job. A cached page turn takes a frame on the busy edge (about 20-40 ms with the vertical-blank wait), a 33-43 ms sleep, then the frame with the new page: 75-125 ms, of which about 40 ms is waiting for a poll.",
+   "evidence": "Console lines 'Games list: 2 ms, 5/45 rows /Games' (docs/evidence/cdda-background-test-91/console-2026-11-29/reports/REPORT-000002/session-log.txt:183) and 'Games list: 3 ms, 8/45 rows /Games' (docs/evidence/cdda-background-test-97/console-2026-12-01/diagnostics.txt:641); the only wake-up in main.c today is the vertical-blank one (5820-5840).",
+   "proposal": "Wake instead of poll, with the pattern wait_vblank already uses: the worker's idle pass ends in genwait_wait(&pending, ..., 16) and the UI calls genwait_wake_all(&pending) after posting (sites 4238, 7040, 7509, 7531); while busy the UI waits in genwait_wait(&busy, ..., 33) and the worker wakes it after clearing busy (5797-5809). The time-outs keep today's cadence for idle work and for pad polling.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. If the flag is tested with interrupts masked before waiting, a missed wake-up costs at most today's time-out.",
+   "tests": "tests/test_frontend_job_fences.py and the other tests that compile pieces of main.c; build/test-ui-rate stays valid",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H5",
+   "title": "Each saved report tries p0001, p0002, ... with f_mkdir until one is free",
+   "where": "src/core/storage_probe.c:38-57 (reader input: leave it alone); caller src/core/report.c:16",
+   "what_happens": "kui_new_probe_dir calls f_mkdir for every number from 1. Each attempt that finds the name taken has walked the root, /KUI and /KUI/probes up to that entry, one sector per read. With N reports on the card a new report costs roughly N x N / 10 sector reads on exFAT before a byte of the report is written. At 9,999 folders it fails for good.",
+   "frequency": "per saved report: Diagnostics Y and the automatic reports after capture, resume, VMU restore, delete and copy, flash and BIOS backups, the network test and GD Play failures (main.c:4937, 5450, 5498, 5509, 5635, 5755)",
+   "cost_estimate": "Measured counts on the owner's card geometry (exFAT, 119.2 GiB, 128 KiB clusters, 97% full): 238 reads with no earlier report, 619 with 50, 1,468 with 100, 4,575 with 200; 17,107 with 400 on a 512 GB-class image. With one directory pass instead: 266, 296, 350 and 1,158. Estimate at 1.3 ms a read: 1.9 s at 100 reports, 5.9 s at 200, about 21 s at 400.",
+   "evidence": "gui-review/STORE/m2/fatfs_counts.c, which copies the loop verbatim. How many pNNNN folders the owner's card holds is unknown; he can count them in /KUI/probes.",
+   "proposal": "In report.c choose the folder with one f_opendir/f_readdir pass for the highest pNNNN, then f_mkdir the next number (step upward on FR_EXIST). Folder and file names stay as they are; storage_probe.c is not touched.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/report.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The only visible difference: a gap left by a deleted report is no longer reused; the new report takes highest + 1.",
+   "tests": "build/report-image with tests/test_report_images.py",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H6",
+   "title": "The UI thread takes the SCI2 bus window for every idle check, not only for frames it draws",
+   "where": "src/dreamcast/main.c:535-537, 6044, 6188-6203, 6244, 6777-6779; src/dreamcast/sci2_session.c:186-192, 263-319",
+   "what_happens": "draw_shell_frame() takes the one-permit semaphore before it snapshots state, keeps it through the fingerprint of the 149.5 KB shell, and releases it after the copy to video memory or, when nothing changed, right after the hash. Every card transfer holds the same semaphore for a whole disk_read or disk_write call. So about 30 times a second the UI thread first waits for the transfer in flight, then makes the next transfer wait for its hash. While it waits it does not run its loop, and the pad is sampled once per loop.",
+   "frequency": "per idle check (about every 33 ms) on every page while a card session is working",
+   "cost_estimate": "Estimates. Hash: 37,384 words with a cache miss every eight, about 1.3-3 ms on the SH-4, so up to 4-9% of card time waits for it. UI stall per check: up to one FatFs read at about 0.45 ms a sector in the guarded stream: a song chunk of 64 sectors is 29 ms (music.c:741), a large cover of 100 sectors 45 ms (games_covers.c:456-459), a catalogue chunk of 128 sectors 58 ms (games_library.c:711). A tap shorter than the stall plus the frame can go unseen.",
+   "evidence": "Code reading. The comment at main.c:6043 gives the reason for the order: the ripper's progress snapshot should follow the transfer. No console counter separates this wait; the driver only logs 'SCI2 render wait' for sessions that wrote (sci2_session.c:415-417).",
+   "proposal": "Snapshot and fingerprint first; take the window only when a frame will really be drawn, around the draw and the sq_cpy. Keep today's order while a capture is on screen. Optional second step: split reads longer than 32 sectors in read_blocks for the guarded menu sessions, so a real redraw waits about 15 ms at most.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low for main.c: drawing and the copy to video memory stay excluded from transfers exactly as now; only the hash moves out, and pixels for a given state are the same. The optional split touches the driver (sci2_session.c) and adds a command per piece.",
+   "tests": "tests/test_menu_frame_cache.py; make test-sci2-native; bash tests/run_sci2_ripper.sh for the capture screen",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H7",
+   "title": "Every storage job re-qualifies the card: two card start-ups before the first byte",
+   "where": "src/dreamcast/storage_session.c:38-85; src/dreamcast/sci2_native.c:52-65, 77-158; src/dreamcast/sci2_session.c:458-540; src/apps/music.c:689-698; src/dreamcast/main.c:1086-1099, 1100-1145, 4056-4066, 4454; src/apps/files.c:51-56",
+   "what_happens": "Outside the held Games session each job, and each idle step, opens its own session: controller open, card start-up, CID, read-only mount, sample, close; controller open, card start-up, CID, sample again, compare; then the caller mounts. After boot on Home with the default six songs this happens about nine times in a row: the first-frame read, the worker's settings read, one session per preloaded song (music_cache falls back to a private session when Games is not open) and one writable session for the catalogue warm-up, which games_storage_idle() releases on the very next pass. A File Manager copy uses four (preview, catalogue invalidation, commit, relist).",
+   "frequency": "per job outside Games browsing; per idle step off the Games pages; about 9 in the first seconds after boot",
+   "cost_estimate": "Measured operation counts: a read-only session costs 2 card start-ups, 4 CMD10 (5 with close) and 24 sectors in 10 read commands before the first useful byte; a writable one 2 start-ups, 5 CMD10 (7 and a sync with close) and 137 sectors in 11 commands. Estimated time: a start-up at 390 kHz is at least 2 ms plus the card's own ACMD41 wait (card dependent, typically tens of ms); samples about 12-20 ms (reader) or 75-110 ms (writer). So roughly 30-150 ms per read-only session and 100-250 ms per writable one. Not measured on console.",
+   "evidence": "gui-review/STORE/m1/session_counts.c: the real storage_session.c, sci2_native.c, sci2_gate.c, sci2_session.c, diskio.c and FatFs over simulated hardware, in the manner of tests/test_sci2_native.c.",
+   "proposal": "(a) main.c only: let music preloads open and use the Games session whether or not it is already open, count them as session jobs, and give games_storage_idle() a grace of about 2 s off the Games pages instead of releasing on the next pass. The boot chain drops from 7 sessions to 1. (b) Later: let storage_session.c park a read-only session and revalidate it with one live CMD10 for the next read-only job (File Manager paging, Music listing). (c) Once H2 removes routine writes, open the Games session read-only (24 sectors) and qualify for writing only when a job writes. Merging the two start-up sessions touches the splash sequence and would need the owner's word; not proposed.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "(a) Low: the card stays claimed about 2 s longer after idle work, and song preloads read through the write-enabled Games session as they already do on Games pages; the worker still releases it before any other job. (b) and (c) are medium: they change src/dreamcast/storage_session.c and sci2_native.c, where any mismatch latches 'power off'.",
+   "tests": "tests/test_music_dispatch.py pins music_cache's private-session path and must change with (a); make test-sci2-native; tests/test_frontend_job_fences.py",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "STORE-H8",
+   "title": "f_mkdir zeroes the new folder's cluster one sector at a time",
+   "where": ".deps/fatfs/source/ff.c:1678-1707 (dir_clear; the multi-sector path exists only for FF_USE_LFN == 3); config/ffconf.h (FF_USE_LFN 2)",
+   "what_happens": "With long names on the stack FatFs clears a new directory cluster through its one-sector window: csize separate single-sector writes. On 128 KiB clusters that is 256 writes, each with its own command, busy wait and status check in the SCI2 writer (src/experimental/sci2/card.c:506-539).",
+   "frequency": "per new folder: every saved report, VMU backup (src/apps/vmu.c:447-455), storage-test run, capture job, virtual VMU card and update bank",
+   "cost_estimate": "Measured: one f_mkdir = 258 single-sector writes on exFAT with 128 KiB clusters (69 on FAT32 with 32 KiB); the console logs show the owner's card has 131,072-byte clusters. Estimate: 256 x 3-10 ms = 0.8-2.5 s per folder; single-block program time is card dependent and not measured. card.c:354-355 records console stalls past 2.5 s after many small writes (19 Dec 2026).",
+   "evidence": "gui-review/STORE/m2/fatfs_counts.c ('f_mkdir of one new folder'); ff.c:1703 carries upstream's own remark 'many single-sector writes may take a time'.",
+   "proposal": "A small local FatFs patch applied by tools/fetch_deps.py after the two upstream ones: dir_clear writes from a static zeroed buffer of N sectors, N set in config/ffconf.h (16 gives 16 writes per 128 KiB cluster). Or avoid folders where they add nothing (STORE-U3).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "tools/fetch_deps.py",
+    "tools/patches/fatfs-dir-clear.patch (new)",
+    "config/ffconf.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium. FatFs is 'unmodified upstream + patches 1 and 2' by the project's own statement (config/ffconf.h:2); the boot CD and Card tools share the source when rebuilt. An 8 KiB static buffer comes out of a GUI image that had 39,932 bytes of link headroom (docs/gui-save-safety.md). dependencies.json and Makefile.dc are reader inputs and must stay untouched, which this route allows.",
+   "tests": "make test-images (every FatFs fixture); make test-sci2-native; the mkdir count in the harness",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "STORE-H9",
+   "title": "Sequential single-sector reads are never batched",
+   "where": ".deps/fatfs/source/ff.c (move_window users) -> src/core/diskio.c:130-148 -> src/dreamcast/sci2_session.c:263-319 -> src/experimental/sci2/reader.c:197-208 -> src/experimental/sci2/card.c:314-336",
+   "what_happens": "Directory walks, exFAT bitmap scans, FAT walks and f_getfree ask for one sector at a time. A one-sector request cannot use DMA in the SCI2 reader: it becomes CMD17 plus a byte-by-byte programmed receive and CRC.",
+   "frequency": "per metadata sector: hundreds per cover lookup, folder listing, allocation or free-space check (H1, H5, H10, H11)",
+   "cost_estimate": "Estimate: about 1.3 ms per single sector (console CMD17 figure for the earlier polled reader) against about 0.4-0.5 ms a sector in the guarded 2-sector DMA stream (0.67 ms per two sectors on the wire, sci2_ftp_rx.h:66-68). Batching sequential runs would make metadata walks about 2.5-3 times faster.",
+   "evidence": "Code reading; reader.c:204-207 sends any remainder below two sectors to sci2_read_pio. All counts in my measurements are single-sector reads (for example 315 for one pass of a 1,000-entry folder).",
+   "proposal": "In read_blocks: after two single-sector requests at consecutive addresses, fetch the next 8 sectors with one stream read into a static buffer and serve the following single-sector requests from it, each sector once. Drop the buffer on any write, sync, error, close or non-matching request; clamp it to the mounted volume and to one sector before the end of the card. Serving each sector once keeps the rule that repeated verification reads reach the device.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/sci2_session.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium to high: this is the driver whose faults halt storage until power-off, and its host tests assert exact call shapes. Returned data is identical; the card sees up to 7 sectors read ahead that may go unused.",
+   "tests": "tests/test_sci2_session.c; make test-sci2-native; make test-sci2-gui-scans",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "STORE-H10",
+   "title": "FatFs restarts its free-cluster search from the wrong place after a mount or a slot save",
+   "where": ".deps/fatfs/source/ff.c:3582 (exFAT mount forgets the hint), 1552-1567 and 1322-1352 (the search), 3873 (FA_CREATE_ALWAYS sets the hint to the truncated file's cluster); slot writers: src/core/settings_file.c:68, src/apps/system_settings_file.c:99, src/apps/games_selection.c:52, src/apps/games_activity_file.c:59, src/apps/game_launch_settings_file.c:157, src/apps/games_metadata_file.c:98",
+   "what_happens": "On exFAT the first new file or folder after every mount scans the allocation bitmap from cluster 2, one sector per read, up to the first free cluster. On a held mount the same happens again after each two-slot save, because truncating the slot moves the search start back to that early cluster. On FAT32 the hint survives in FSInfo, so a slot save sends the next new file through the FAT from the start.",
+   "frequency": "per new file or folder (reports, screenshots, new cover records, downloads, captures) after a mount or after a slot save",
+   "cost_estimate": "Measured counts, 97% full. Owner's geometry (exFAT, 119.2 GiB, 128 KiB): 237 reads for the first new file after a mount, 6 for the next one, 237 again after a slot save; f_getfree 239. A 512 GB-class exFAT image: 931. FAT32, 29 GiB, 32 KiB clusters: 7,235 reads for a new file after a slot save. Estimate: 0.3 s per new file on the owner's card, about 1.2 s on the larger one, about 9 s in the FAT32 case. The scan length depends on where the first free cluster lies.",
+   "evidence": "gui-review/STORE/m2/fatfs_counts.c ('held mount' rows). The same run shows an in-place overwrite of an existing slot needs 2 single-sector writes instead of 4 (exFAT) or 8 (FAT32) and leaves the next new file at 6-12 reads.",
+   "proposal": "(a) In the two-slot writers, when the target slot exists with the right size, open it with FA_WRITE and overwrite the record in place; keep FA_CREATE_ALWAYS for a missing or wrong-sized slot. (b) In games_storage.c remember fs.last_clst after a new allocation and put it back after the next mount of the same volume; the field is only a search start, FatFs still checks the bitmap.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/settings_file.c",
+    "src/apps/system_settings_file.c",
+    "src/apps/games_selection.c",
+    "src/apps/games_activity_file.c",
+    "src/apps/game_launch_settings_file.c",
+    "src/apps/games_metadata_file.c",
+    "src/apps/games_storage.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Record bytes and file sizes are unchanged; the write touches one data sector and one directory sector instead of also freeing and re-allocating a cluster, and the other slot still covers a torn write. (b) writes a private FatFs field.",
+   "tests": "build/settings-image; build/system-settings-image; build/test-games-selection; build/test-game-launch-settings-file",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H11",
+   "title": "[TOOLS] Each File Manager page turn opens a new session and reads the whole folder again",
+   "where": "src/apps/files.c:51-56, 131-192",
+   "what_happens": "kui_files_list opens its own read-only session for every listing and walks every entry of the folder to pick the eight rows after the anchor. Nothing is kept between pages.",
+   "frequency": "per folder open and per page turn in File Manager",
+   "cost_estimate": "Measured: one pass of a 1,000-entry folder is 315 single-sector reads on exFAT (255 on FAT32), on top of the session's two card start-ups and 24 sectors. Estimate: 0.45-0.6 s per page turn in such a folder.",
+   "evidence": "gui-review/STORE/m2/fatfs_counts.c ('f_opendir+f_readdir of all 1000 /Games entries') and m1/session_counts.c.",
+   "proposal": "Keep one read-only session across consecutive listings (H7 b) and wrap the directory pass in the existing single-sector memo, so later pages of the same folder read nothing while it fits (315 of 512 sectors).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/files.c",
+    "src/dreamcast/storage_session.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium: depends on the parked session of H7 (b). The memo must end before any file operation; diskio.c already empties it on a write.",
+   "tests": "build/files-image; build/test-files; make test-sci2-native",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "STORE-H12",
+   "title": "Settings saves, the volume key and log saves drop the Games catalogue and cover cache from RAM",
+   "where": "src/dreamcast/main.c:3596-3605 (the list), 4547, 3236-3240",
+   "what_happens": "games_action_invalidates() covers jobs that cannot change /Games: 3 (save log), 8 and 9 (load and save ripper settings), 14 (system settings), 21 (Home volume step), 100, 106 and 107 (VMU and GD options). For each, games_cache_invalidate() frees the RAM catalogue, the folder cache, the 32 cached covers and 128 titles, and re-arms the warm-up.",
+   "frequency": "per settings save, per Home Y volume press, per saved log",
+   "cost_estimate": "Estimate: the warm-up then reloads the saved catalogue: a writable session, two generation files, two headers and the file itself (255-308 bytes an entry in the console logs, so about 280 KB or five 64 KiB reads per 1,000 games), then the sort: about 0.5-1 s of background card work, plus every cached cover read again on the next visit to Games.",
+   "evidence": "Code reading; entry sizes from 'Games library: saved 52 entries (13282 bytes)' and 'saved 32 entries (9862 bytes)' in docs/evidence/cdda-background-test-97/console-2026-12-01/diagnostics.txt:547-550.",
+   "proposal": "Take 3, 8, 9, 14, 21, 100, 106 and 107 out of the list. Keep the session release at 4454, and keep every job that writes game files, changes the transport or needs the RAM (19, captures, launches, updates).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium: confirm that none of the removed jobs relies on the freed RAM. The reloaded catalogue is the same data, so nothing on screen changes.",
+   "tests": "tests/test_frontend_job_fences.py; make test-games-library",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "STORE-H13",
+   "title": "Report body goes out in 4 KiB writes and is formatted under the UI lock",
+   "where": "src/core/report.c:24-32; src/dreamcast/main.c:847-858",
+   "what_happens": "kui_report_save writes up to 115,756 bytes in 4,096-byte f_write calls, each a separate multi-block write command with its own busy wait and status check. Before that, save_report holds the UI lock while 1,500 snprintf calls copy the log into the report buffer.",
+   "frequency": "per saved report",
+   "cost_estimate": "Measured: 34 write commands for the body with 4 KiB pieces, 9 with 32 KiB pieces (231 sectors either way). Estimate: 25 extra commands at 3-8 ms each = 0.1-0.2 s per report; the lock is held for an estimated 10-30 ms, about one stalled frame.",
+   "evidence": "gui-review/STORE/m2/fatfs_counts.c ('report body' rows).",
+   "proposal": "Write 32 KiB pieces (the stop check per piece stays). Copy the rows with memcpy, or format outside the lock from a snapshot of line_head and line_count.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/core/report.c",
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low.",
+   "tests": "build/report-image with tests/test_report_images.py",
+   "gain": "low",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "STORE-B1",
+   "title": "A failed background selection save also cancels the forced save before a launch",
+   "where": "src/dreamcast/main.c:3794-3809, 5301",
+   "detail": "games_selection_store() sets games_selection_saved=generation after every attempt, including when kui_games_storage_open() was refused or the write failed (the comment at 3806 explains why: no retry on every idle pass). The forced call before a launch (5301) tests the same `generation!=games_selection_saved`, finds it false and writes nothing. After the game, or the next boot, Games reopens on the row saved earlier.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Record a failed idle attempt in a separate variable that only stops idle retries, and let the forced call ignore it."
+  },
+  {
+   "id": "STORE-B2",
+   "title": "The idle-path disc title read (job 12) runs with the Games card session still open",
+   "where": "src/dreamcast/main.c:4421-4427, 4454, 4487-4509, 4955-4963; src/dreamcast/sci2_session.c:204-214",
+   "detail": "The held Games session is released at the top of the worker loop, from `action`, which is 0 on an idle pass. When kui_disc_identity_poll() reports a new disc, the idle branch sets action=12 and falls through to the job code without that release, and worker_active_action stays 0. The GD-ROM read then runs while the SCI2 session is open and mounted, against the rule at main.c:4046-4048 ('every other job ... starts with the card released') and docs/sci2-native-menu.md. If the read ends in 'reset required', the next call on the still-open session quarantines storage until power-off (drive_usable) where a released card would only refuse new sessions.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "After the idle branch sets action=12, do what a posted job gets: kui_games_storage_release() and worker_active_action=12. Or post 12 through `pending`."
+  },
+  {
+   "id": "STORE-B3",
+   "title": "Report length is not clamped while the log is copied",
+   "where": "src/dreamcast/main.c:848-857, 665, 909-916",
+   "detail": "`used` grows by snprintf's return value. The buffer is 1,500 x 77 bytes plus 256. The header can reach about 313 bytes when the outcome is a 127-character GD Play message (disc_launch_failure_report). If the log then holds 1,500 rows of the full 76 characters, used passes sizeof(report), `sizeof(report)-used` wraps, and the next snprintf writes beyond the buffer. It needs an almost entirely full-width log, so it is remote, but nothing stops it.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Stop copying when used reaches sizeof(report), or size the buffer for the longest header."
+  }
+ ],
+ "utility": [
+  {
+   "id": "STORE-U1",
+   "title": "One timing line per storage session instead of a dozen",
+   "detail": "A session writes about 13-17 log lines (CID, matched sectors, two mount lines, read and write totals, bursts, arms) and each Games page turn two more (main.c:5066, 5781), so the 1,500-line ring holds roughly 100 sessions before 'Log truncated: YES'. No line says how long opening took. One line per session (kind, open ms, sectors and ms read and written, close ms), with the detail kept for faults, would give the owner the console numbers this review lacks and let a saved log cover a whole evening.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/sci2_session.c:372-435; src/dreamcast/sci2_native.c:153; src/core/storage_probe.c:30-34 (reader input, leave)"
+  },
+  {
+   "id": "STORE-U2",
+   "title": "Card housekeeping page for a nearly full card",
+   "detail": "Show count and size of /KUI/probes (one folder per report, never pruned, hard stop at 9,999), /KUI/tests ('All older reports remain on the card', docs/storage-testing.md), /KUI/screenshots and media checkpoints, with 'keep newest N' actions. On 128 KiB clusters every report costs two clusters, 256 KiB.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/core/report.c; src/core/storage_test_store.c; src/apps/screenshot_file.c"
+  },
+  {
+   "id": "STORE-U3",
+   "title": "Save reports as files, not one folder each",
+   "detail": "/KUI/probes/pNNNN/diagnostics.txt costs an f_mkdir (258 single-sector writes on the owner's card, STORE-H8) and a whole cluster for the folder. /KUI/probes/pNNNN.txt needs neither. It changes where the owner and his notes find logs, so it needs his word.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/report.c:16-18"
+  },
+  {
+   "id": "STORE-U4",
+   "title": "Say why the card was refused on Games pages",
+   "detail": "While an audio CD plays, or the drive needs a reset, every SCI2 session is refused with 'Drive busy. Stop disc activity first.' File Manager shows that text; Games shows 'Cannot read this folder. Check storage or scan again.' and only logs the reason. Pass the session's reason through to the page.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/sci2_native.c:88; src/apps/games_storage.c:267-270; src/dreamcast/main.c:4321-4326"
+  },
+  {
+   "id": "STORE-U5",
+   "title": "Free space shown without a bitmap scan each time",
+   "detail": "f_getfree after a mount reads the whole exFAT bitmap one sector at a time: 239 reads on the owner's card (about 0.3 s), 954 on a 512 GB-class card. File Manager copy checks, captures and updates each pay it. The worker could compute it once at idle, keep it per card, adjust it for its own writes and show it on Home and in Files.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/apps/files.c:628; src/core/capture.c:1272; src/core/update_file.c:429"
+  },
+  {
+   "id": "STORE-U6",
+   "title": "Card activity marker",
+   "detail": "The owner is told to wait for READY and never to cut power during a write, and a write-enabled Games session now stays open for up to 15 s after browsing. A small corner marker fed by kui_storage_session_owned() and the write path would show when the card is claimed and when it is free.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/storage_session.c:15-16; src/dreamcast/main.c:4055-4066"
+  },
+  {
+   "id": "STORE-U7",
+   "title": "Keep FatFs from rewriting the exFAT boot sector",
+   "detail": "After any f_getfree on exFAT, FatFs marks allocation data dirty and at the next sync re-reads the volume boot sector and rewrites it when the 'percent in use' byte differs. K-UI already ignores that byte (main.c:3258-3261). Jobs that check free space and then write (captures, File Manager copies, updates) therefore write sector 0 of the volume now and then, and FatFs never reads the backup boot region. Resetting fs->free_clst and fs->fsi_flag after K-UI's own free-space check avoids those writes. This is about a power cut, not speed, and it writes private FatFs fields.",
+   "user_value": "low",
+   "effort": "small",
+   "where": ".deps/fatfs/source/ff.c:1134-1144, 5023-5027"
+  },
+  {
+   "id": "STORE-U8",
+   "title": "[ART] One indexed pack, or hashed subfolders, for cover records",
+   "detail": "Flat KUI/covers and KUI/covers/downloads cost a linear directory walk per cover (STORE-H1). One file read with f_lseek, or 256 hashed subfolders, removes the walks for any library size.",
+   "user_value": "high",
+   "effort": "large",
+   "where": "src/apps/games_covers.c:21-23, 97-100, 285-287"
+  },
+  {
+   "id": "STORE-U9",
+   "title": "[SCAN] Update the saved catalogue in place after a delete or rename",
+   "detail": "Deleting games through File Manager rightly invalidates the catalogue, but the rebuild is a full scan each time (about 110-122 ms an entry in the 1 Dec console logs) and restarts from zero when input cancels it.",
+   "user_value": "high",
+   "effort": "large",
+   "where": "src/apps/games_library.c:956-998"
+  },
+  {
+   "id": "STORE-U10",
+   "title": "[PREP] The first Virtual VMU launch of a game creates a folder",
+   "detail": "That f_mkdir is 258 single-sector writes on 128 KiB clusters (STORE-H8) before the game starts.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/core/vmu_game_card_service.c"
+  },
+  {
+   "id": "STORE-U11",
+   "title": "[AUDIO] Song preload runs ahead of page art in the idle pass",
+   "detail": "main.c:4532 calls music_idle_work() before games_prefetch_idle_work() in the same pass, and each 32 KiB song read holds the bus window for an estimated 29 ms (STORE-H6).",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:4532; src/apps/music.c:741"
+  },
+  {
+   "id": "STORE-U12",
+   "title": "[FRAME] The busy edge repaints an unchanged page",
+   "detail": "main.c:7733-7737 forces a full redraw whenever `busy` flips, so every page turn paints the old page once more before the new one.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:7733-7737"
+  }
+ ],
+ "measurements": [
+  "All measurements are host counts of device operations, not timings. Harness sources are in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/STORE/ (m1, m2, m3). Times in the findings come from multiplying counts by about 1.3 ms per single-sector read, the console CMD17 figure of 24 Sep 2026 for the earlier polled reader.",
+  "Session cost (m1/session_counts.c: the real storage_session.c, sci2_native.c, sci2_gate.c, sci2_session.c, diskio.c, data.c, storage_probe.c and FatFs; hardware stubbed as in tests/test_sci2_native.c; exFAT image). Read-only session, open: 2 controller opens, 2 card initialisations, 4 CMD10, 12 sectors bounded + 9 streamed; with the caller's mount 24 sectors in 10 read commands (8 single-sector), 12 bus-window acquisitions; close adds 1 CMD10. Writable session, open: 2 initialisations, 5 CMD10, 68 sectors bounded + 66 streamed; with the mount 137 sectors in 11 commands; close adds 2 CMD10 and a sync. Media and local sessions gave the same counts.",
+  "FatFs device calls (m2/fatfs_counts.c: FatFs R0.16 with config/ffconf.h plus FF_USE_MKFS, sparse image, volume filled to 97% with f_expand, 1,000 game folders). Owner's geometry from the console logs, exFAT 249,997,312 sectors with 128 KiB clusters (bitmap 239 sectors): f_getfree after a mount 239 single-sector reads; two-slot settings save 26 reads, 4 single-sector writes, 1 sync; first new 64-byte file after a mount 237 reads, the next one on the same mount 6; new file after a FA_CREATE_ALWAYS slot save on a held mount 237; in-place slot overwrite 5 reads and 2 writes, new file after it 12 reads; f_mkdir 237 reads and 258 single-sector writes; cold f_stat of a file in the middle folder of /Games 159 reads, in the last 316; one f_readdir pass of 1,000 entries 315.",
+  "Same harness, report path, owner's geometry: kui_new_probe_dir (loop copied verbatim) with 0, 50, 100, 200 existing reports: 238, 619, 1,468, 4,575 reads; one-pass alternative 239, 266, 296, 350. Report body of 115,756 bytes: 34 write commands in 4 KiB pieces, 9 in 32 KiB pieces, 231 sectors either way.",
+  "Same harness, exFAT 1,000,000,000 sectors with 128 KiB clusters (512 GB class, bitmap 954 sectors): f_getfree 954 reads; first new file after a mount 931; kui_new_probe_dir with 400 existing reports 17,107 reads against 1,158 with one pass.",
+  "Same harness, FAT32 61,067,232 sectors with 32 KiB clusters (the other geometry in the console logs), 97% full: f_getfree 0 reads (FSInfo); two-slot save 28 reads and 8 writes; new file after a slot save 7,235 reads; f_mkdir 69 single-sector writes; in-place slot overwrite 2 writes.",
+  "Cover lookup replay (m3/populate.c builds exFAT images with N cover records under 0:/KUI/covers and 0:/KUI/covers/downloads; m3/lookup_cache.c links src/core/diskio.c and data.c unchanged, uses the begin/suspend/resume logic of games_storage.c and replays the opens and reads of games_covers.c for 8 covers a page). Single-sector device reads per page, 1,000 covers, 50-character names, small tiles, alphabetical paging. Pixels inside the .kcv (folder 379 sectors), as built: 27 at 5% of the list, 30 at 50%, 259 at 85%; memo emptied after each page: 80, 248, 380; scope narrowed to the opens with a 512-sector memo: 27 at every depth. Downloaded covers (379 + 317 sectors), as built: 48, 1,262, 5,227; memo emptied after each page: 132, 3,032, 5,227; narrowed with 512 sectors: 38, 38, 5,227.",
+  "Cover lookup replay, other sizes (pages starting one third into the list). 600 downloaded covers: 80 a page as built, 38 narrowed with 512. 1,400 local covers (530 sectors): 66 a page as built, 27 narrowed with 512; in random row order 1,153 as built, 124 narrowed with 512. 1,400 downloaded (530 + 442 sectors): 1,220 a page as built, 38 narrowed with 512; random rows 3,470 as built, 2,886 narrowed.",
+  "FatFs object sizes under the project's ffconf.h, 64-bit host build: FATFS 584, FIL 608, DIR 88, FILINFO 800 bytes; long-name working buffers on the stack 1,120 bytes per path call (512 + 608)."
+ ],
+ "not_reviewed": [
+  "src/dreamcast/sci_port.c: only skimmed. It is the SCI DMA transfer code of the W5500 and Wi-Fi adapters, not the card path; left to NET.",
+  "src/dreamcast/sd.c, sci_sd_storage.c and the SCIF and IDE/CF routes (kui_sd_connect): read for context only; my session counts cover the SCI2 route alone.",
+  "src/experimental/sci2/sh4.c and the write path of card.c: read only far enough to estimate rates. Single-sector write time is unmeasured, so the mkdir and slot-save times are wide estimates.",
+  "Storage tests (storage_test_operation, src/core/storage_test*.c), bench.c, capture.c session phases, FTP and browser sessions, theme storage, update_work(): skimmed for session use only. No updater proposal is made.",
+  "Launch preparation, which still uses the original SCI path: PREP's area.",
+  "src/dreamcast/sci2_check.c: read; no finding.",
+  "tools/patches holds only KOS network patches; there is no FatFs patch there today. I did not check whether any tool pins a hash of the generated ff.c.",
+  "Heap effects of allocating and freeing the 206 KB memo and the 8 or 64 KiB qualification sample on every session; not analysed.",
+  "Console timings: none exist for native SCI2 menu sessions, single-sector reads on SCI2, or single-sector writes. Every time in this report is an estimate from host counts.",
+  "The owner's real folder sizes (number of covers, of downloaded covers, of /KUI/probes folders) are unknown; the console logs kept in the repository show /Games with 45-52 entries in early December, not the roughly 1,000 the task describes. H1 and H5 scale with those numbers."
+ ]
+}

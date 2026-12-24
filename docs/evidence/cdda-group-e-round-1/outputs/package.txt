@@ -1,0 +1,27 @@
+/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/STREAM.TXT: 100 slots, 154112 bytes, ID 1FFCD76A2BF69E4A8C13C468F0C4749A
+KUI-CD-Music-groupE1-18DEC2026-0157-CST-2dd9a4d6d048-713ffc33dbcf.zip 6126805 a81e2d1ff54a70229b29b1b8c8a152671837e9a3952f9f71a14009303c2a6cab
+{
+ "kui": {
+  "bytes": 4011560,
+  "sha256": "858a7a47ce78314599f2cc9a9e61655311b432f75e3ea6eb8e8bced2f42f0f69",
+  "format": 1,
+  "build": "2dd9a4d6d048",
+  "payload_bytes": 4011496,
+  "memory_bytes": 8028772,
+  "crc32": "f6edacc3"
+ },
+ "cd_music_reader": {
+  "bytes": 377044,
+  "sha256": "74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369",
+  "format": 1,
+  "build": "713ffc33dbcf",
+  "payload_bytes": 376980,
+  "memory_bytes": 376980,
+  "crc32": "e9cbd75c"
+ },
+ "stream": {
+  "bytes": 154112,
+  "sha256": "dafa11e431405f321ffd9379d92930f472426cb5ac7bd8bc311c367c32444b72",
+  "id": "1FFCD76A2BF69E4A8C13C468F0C4749A"
+ }
+}

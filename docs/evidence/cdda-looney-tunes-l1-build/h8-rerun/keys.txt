@@ -1,0 +1,5 @@
+programs 426; size or SHA-256 not as games.json: 0
+memory-fit row: size 2217196: 0; CRC-32 BDDED551: 0; both: 0; SHA-256 9183b340...5c10: 0
+product T15108D: 1
+trial row's disc key (T15108D, V1.001, E): 1 (677-T15108D-LOONEY-TUNES-SPACE-RACE (boot 108344 bytes))
+boot files of 108344 bytes (the trial row's size): 1

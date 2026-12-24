@@ -1,0 +1,54 @@
+build r-V
+window: 0cff0000-0cffffff physical, in the 0C, 8C and AC aliases
+
+== entry.elf: allocated sections 8, span 0c010000-0c06cda0
+  WORD 0cff0000 in .stage_blob: 4
+  WORD 0cff0100 in .stage_blob: 10
+  WORD 0cffbfff in .stage_blob: 1
+  WORD 0cffef00 in .stage_blob: 1
+  WORD 0cfffe00 in .stage_blob: 1
+  WORD 0cfffffc in .stage_blob: 1
+  WORD 0cffffff in .stage_blob: 5
+  WORD 8cff0000 in .entry: 1
+  WORD 8cff0000 in .package_header: 1
+  WORD 8cff0000 in .stage_blob: 1
+  WORD 8cffff00 in .stage_blob: 1
+  sections meeting the window: 0; symbols: 0; words naming it: 27; words naming the RAM end: 78
+
+== native-ra-aux.elf: allocated sections 8, span 0c420000-0c428000
+  sections meeting the window: 0; symbols: 0; words naming it: 0; words naming the RAM end: 0
+
+== native-worker.elf: allocated sections 8, span 0c100000-0c111000
+  WORD 0cff0000 in .text: 3
+  WORD 0cff0100 in .text: 1
+  WORD 0cffffff in .text: 2
+  WORD 8cffff00 in .text: 1
+  sections meeting the window: 0; symbols: 0; words naming it: 7; words naming the RAM end: 10
+
+== resident-legacy.elf: allocated sections 5, span 0c004000-0c007ba0
+  sections meeting the window: 0; symbols: 0; words naming it: 0; words naming the RAM end: 3
+
+== resident-sci.elf: allocated sections 6, span 0c004000-0c007e80
+  WORD 0cff0100 in .text: 1
+  sections meeting the window: 0; symbols: 0; words naming it: 1; words naming the RAM end: 4
+
+== stage.elf: allocated sections 6, span 0ce00000-0ced91a8
+  WORD 0cff0000 in .rodata: 3
+  WORD 0cff0000 in .text: 1
+  WORD 0cff0100 in .resident_blob: 4
+  WORD 0cff0100 in .rodata: 1
+  WORD 0cff0100 in .text: 5
+  WORD 0cffbfff in .text: 1
+  WORD 0cffef00 in .text: 1
+  WORD 0cfffe00 in .text: 1
+  WORD 0cfffffc in .text: 1
+  WORD 0cffffff in .rodata: 2
+  WORD 0cffffff in .text: 3
+  WORD 8cff0000 in .text: 1
+  WORD 8cffff00 in .rodata: 1
+  sections meeting the window: 0; symbols: 0; words naming it: 25; words naming the RAM end: 78
+
+== worker.elf: allocated sections 5, span 0cfd0000-0cfd2980
+  sections meeting the window: 0; symbols: 0; words naming it: 0; words naming the RAM end: 0
+
+sections and symbols in the window over all ELF files: 0

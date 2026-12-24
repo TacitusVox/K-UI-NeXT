@@ -1,0 +1,14 @@
+Scenario 30, 256 seeds of 400 steps: events in SCI3's transcript (counts of lines; host model)
+    646  takes over
+   1723  byte will be lost
+    617  auxiliary's halt
+    730  music halt during a seek: state 5
+   1396  loan end
+   1027  -> OVERRUN
+    380  -> TOKEN
+   4540  -> BUSY
+  39726  -> PENDING
+   7205  stop -> 
+   6314  window seek: saves
+  12730  saves
+blocks of all scenarios that ended at the old engine's resume (compared up to it): 83

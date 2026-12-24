@@ -1,0 +1,161 @@
+# pattern: 226 8C18F566..8C18F5A9 (34 instructions), PC-relative displacements masked
+
+## 226: routine found at 8C18F566
+PC-relative constants used: 1FFFFFFF 8C162880 A0000000
+calls the stub at 8C162880: BIOS vector 8C0000BC, r7 (GD function) = 0
+referred to by: literal loads none; bsr none; aligned data words 8C1C92C4
+decoded (no bytes):
+  8c18f566: mov.l r14,@-r15
+  8c18f568: mov.l r13,@-r15
+  8c18f56a: sts.l pr,@-r15
+  8c18f56c: add #-20,r15
+  8c18f56e: mov r15,r14
+  8c18f570: add #4,r14
+  8c18f572: mov.l r5,@r15
+  8c18f574: mov r6,r13
+  8c18f576: mov #0,r2
+  8c18f578: mov.l 0x8c18f74c,r6 ! 1fffffff
+  8c18f57a: mov r14,r5
+  8c18f57c: mov r7,r0
+  8c18f57e: cmp/eq #1,r0
+  8c18f580: add #8,r5
+  8c18f582: mov.l r4,@r14
+  8c18f584: mov.l @r15,r3
+  8c18f586: mov.l r3,@(4,r14)
+  8c18f588: mov.l r2,@(12,r14)
+  8c18f58a: bf.s 0x8c18f592
+  8c18f58c: and r13,r6
+  8c18f58e: bra 0x8c18f59c
+  8c18f590: mov #17,r4
+  8c18f592: tst r7,r7
+  8c18f594: bf 0x8c18f5a0
+  8c18f596: mov.l 0x8c18f750,r2 ! a0000000
+  8c18f598: mov #16,r4
+  8c18f59a: or r2,r6
+  8c18f59c: bra 0x8c18f5a4
+  8c18f59e: mov.l r6,@r5
+  8c18f5a0: bra 0x8c18f5dc
+  8c18f5a2: mov #-18,r0
+  8c18f5a4: mov.l 0x8c18f754,r2 ! 8c162880
+  8c18f5a6: jsr @r2
+  8c18f5a8: mov r14,r5
+
+## 228: routine found at 8C18F8A6
+PC-relative constants used: 1FFFFFFF 8C162BC0 A0000000
+calls the stub at 8C162BC0: BIOS vector 8C0000BC, r7 (GD function) = 0
+referred to by: literal loads none; bsr none; aligned data words 8C1C9604
+decoded (no bytes):
+  8c18f8a6: mov.l r14,@-r15
+  8c18f8a8: mov.l r13,@-r15
+  8c18f8aa: sts.l pr,@-r15
+  8c18f8ac: add #-20,r15
+  8c18f8ae: mov r15,r14
+  8c18f8b0: add #4,r14
+  8c18f8b2: mov.l r5,@r15
+  8c18f8b4: mov r6,r13
+  8c18f8b6: mov #0,r2
+  8c18f8b8: mov.l 0x8c18fa8c,r6 ! 1fffffff
+  8c18f8ba: mov r14,r5
+  8c18f8bc: mov r7,r0
+  8c18f8be: cmp/eq #1,r0
+  8c18f8c0: add #8,r5
+  8c18f8c2: mov.l r4,@r14
+  8c18f8c4: mov.l @r15,r3
+  8c18f8c6: mov.l r3,@(4,r14)
+  8c18f8c8: mov.l r2,@(12,r14)
+  8c18f8ca: bf.s 0x8c18f8d2
+  8c18f8cc: and r13,r6
+  8c18f8ce: bra 0x8c18f8dc
+  8c18f8d0: mov #17,r4
+  8c18f8d2: tst r7,r7
+  8c18f8d4: bf 0x8c18f8e0
+  8c18f8d6: mov.l 0x8c18fa90,r2 ! a0000000
+  8c18f8d8: mov #16,r4
+  8c18f8da: or r2,r6
+  8c18f8dc: bra 0x8c18f8e4
+  8c18f8de: mov.l r6,@r5
+  8c18f8e0: bra 0x8c18f91c
+  8c18f8e2: mov #-18,r0
+  8c18f8e4: mov.l 0x8c18fa94,r2 ! 8c162bc0
+  8c18f8e6: jsr @r2
+  8c18f8e8: mov r14,r5
+
+## 230: routine found at 8C18F566
+PC-relative constants used: 1FFFFFFF 8C162880 A0000000
+calls the stub at 8C162880: BIOS vector 8C0000BC, r7 (GD function) = 0
+referred to by: literal loads none; bsr none; aligned data words 8C1C92C4
+decoded (no bytes):
+  8c18f566: mov.l r14,@-r15
+  8c18f568: mov.l r13,@-r15
+  8c18f56a: sts.l pr,@-r15
+  8c18f56c: add #-20,r15
+  8c18f56e: mov r15,r14
+  8c18f570: add #4,r14
+  8c18f572: mov.l r5,@r15
+  8c18f574: mov r6,r13
+  8c18f576: mov #0,r2
+  8c18f578: mov.l 0x8c18f74c,r6 ! 1fffffff
+  8c18f57a: mov r14,r5
+  8c18f57c: mov r7,r0
+  8c18f57e: cmp/eq #1,r0
+  8c18f580: add #8,r5
+  8c18f582: mov.l r4,@r14
+  8c18f584: mov.l @r15,r3
+  8c18f586: mov.l r3,@(4,r14)
+  8c18f588: mov.l r2,@(12,r14)
+  8c18f58a: bf.s 0x8c18f592
+  8c18f58c: and r13,r6
+  8c18f58e: bra 0x8c18f59c
+  8c18f590: mov #17,r4
+  8c18f592: tst r7,r7
+  8c18f594: bf 0x8c18f5a0
+  8c18f596: mov.l 0x8c18f750,r2 ! a0000000
+  8c18f598: mov #16,r4
+  8c18f59a: or r2,r6
+  8c18f59c: bra 0x8c18f5a4
+  8c18f59e: mov.l r6,@r5
+  8c18f5a0: bra 0x8c18f5dc
+  8c18f5a2: mov #-18,r0
+  8c18f5a4: mov.l 0x8c18f754,r2 ! 8c162880
+  8c18f5a6: jsr @r2
+  8c18f5a8: mov r14,r5
+
+## 232: routine found at 8C18DF46
+PC-relative constants used: 1FFFFFFF 8C15F640 A0000000
+calls the stub at 8C15F640: BIOS vector 8C0000BC, r7 (GD function) = 0
+referred to by: literal loads none; bsr none; aligned data words 8C1C94CC
+decoded (no bytes):
+  8c18df46: mov.l r14,@-r15
+  8c18df48: mov.l r13,@-r15
+  8c18df4a: sts.l pr,@-r15
+  8c18df4c: add #-20,r15
+  8c18df4e: mov r15,r14
+  8c18df50: add #4,r14
+  8c18df52: mov.l r5,@r15
+  8c18df54: mov r6,r13
+  8c18df56: mov #0,r2
+  8c18df58: mov.l 0x8c18e12c,r6 ! 1fffffff
+  8c18df5a: mov r14,r5
+  8c18df5c: mov r7,r0
+  8c18df5e: cmp/eq #1,r0
+  8c18df60: add #8,r5
+  8c18df62: mov.l r4,@r14
+  8c18df64: mov.l @r15,r3
+  8c18df66: mov.l r3,@(4,r14)
+  8c18df68: mov.l r2,@(12,r14)
+  8c18df6a: bf.s 0x8c18df72
+  8c18df6c: and r13,r6
+  8c18df6e: bra 0x8c18df7c
+  8c18df70: mov #17,r4
+  8c18df72: tst r7,r7
+  8c18df74: bf 0x8c18df80
+  8c18df76: mov.l 0x8c18e130,r2 ! a0000000
+  8c18df78: mov #16,r4
+  8c18df7a: or r2,r6
+  8c18df7c: bra 0x8c18df84
+  8c18df7e: mov.l r6,@r5
+  8c18df80: bra 0x8c18dfbc
+  8c18df82: mov #-18,r0
+  8c18df84: mov.l 0x8c18e134,r2 ! 8c15f640
+  8c18df86: jsr @r2
+  8c18df88: mov r14,r5

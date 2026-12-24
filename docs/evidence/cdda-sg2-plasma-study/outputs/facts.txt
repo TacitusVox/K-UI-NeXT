@@ -1,0 +1,40 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+initializer 8c8c5bc4 (slot 8c862dd8): DIRECT32 six roles: yes
+  copy cell 8c7cc5f4, begin cell 8c7cc5ec, bytes cell 8c7cc5f0
+  first branch: bra 8c8c5d24 at 8c8c5bf6
+end-word literal 8c862dcc loaded at 8c862d26: read through it at 8c862d2c into r5
+end-word literal 8c862dcc loaded at 8c862d32: read through it at 8c862d36 into r0
+  one read gives the top (r5), one the begin (r0): yes
+stacked begin at 8c862d44: reads of @(12,r15) before the return at 8c862e44: none
+  not read again: yes
+######## 1231-T1204M-STAR-GLADIATOR-2
+initializer 8c8c5cc4 (slot 8c862db8): DIRECT32 six roles: yes
+  copy cell 8c7cc5f4, begin cell 8c7cc5ec, bytes cell 8c7cc5f0
+  first branch: bra 8c8c5e24 at 8c8c5cf6
+end-word literal 8c862dac loaded at 8c862d06: read through it at 8c862d0c into r5
+end-word literal 8c862dac loaded at 8c862d12: read through it at 8c862d16 into r0
+  one read gives the top (r5), one the begin (r0): yes
+stacked begin at 8c862d24: reads of @(12,r15) before the return at 8c862e24: none
+  not read again: yes
+######## 890-T7005D-50-PLASMA-SWORD
+initializer 8c8c6f04 (slot 8c8636b8): DIRECT32 six roles: yes
+  copy cell 8c7cccb4, begin cell 8c7cccac, bytes cell 8c7cccb0
+  first branch: bra 8c8c7064 at 8c8c6f36
+end-word literal 8c8636ac loaded at 8c863606: read through it at 8c86360c into r5
+end-word literal 8c8636ac loaded at 8c863612: read through it at 8c863616 into r0
+  one read gives the top (r5), one the begin (r0): yes
+stacked begin at 8c863624: reads of @(12,r15) before the return at 8c863724: none
+  not read again: yes
+50/60 Hz screen 8c8b3f60: branches past the first start-up call at 8c8b3fca: none
+  every path reaches the first start: yes
+main 8c807280 calls, in order with no branch between: 8c8b3f60 8c863728 8c8a0d20
+heap finish 8c8c6f3a is an empty routine (rts first): yes
+######## 891-T1207N-PLASMA-SWORD
+initializer 8c8c5ce4 (slot 8c862d98): DIRECT32 six roles: yes
+  copy cell 8c7cc5d4, begin cell 8c7cc5cc, bytes cell 8c7cc5d0
+  first branch: bra 8c8c5e44 at 8c8c5d16
+end-word literal 8c862d8c loaded at 8c862ce6: read through it at 8c862cec into r5
+end-word literal 8c862d8c loaded at 8c862cf2: read through it at 8c862cf6 into r0
+  one read gives the top (r5), one the begin (r0): yes
+stacked begin at 8c862d04: reads of @(12,r15) before the return at 8c862e04: none
+  not read again: yes

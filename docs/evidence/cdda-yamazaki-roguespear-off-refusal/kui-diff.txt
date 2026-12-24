@@ -1,0 +1,26 @@
+git diff --stat 91be66b0 0bc8f83d over the files on this route (empty = identical):
+(end)
+
+files batch 2 changed under src/ and include/ (91be66b0..0bc8f83d):
+include/kui/native_airforce.h
+include/kui/native_exit_rule_capability.h
+include/kui/native_extension_capability.h
+include/kui/native_lake13.h
+include/kui/native_sdk_proof_capability.h
+include/kui/native_sdk_sci_late.h
+include/kui/vmu_native_layout.h
+include/kui/vmu_native_runtime.h
+src/apps/games_cdda_trials.inc
+src/apps/games_native_cache.inc
+src/apps/games_native_cache_hint.inc
+src/core/vmu_native_heap.c
+src/core/vmu_native_layout.c
+src/core/vmu_native_live.c
+src/core/vmu_native_resolution_cache.c
+src/core/vmu_native_runtime.c
+src/loader/retail_entry.S
+src/loader/vmu_native_controller_shutdown.inc
+src/loader/vmu_native_passive.c
+src/loader/vmu_native_sdk_coherence.c
+src/loader/vmu_native_sdk_coherence_stage.inc
+src/loader/vmu_native_split_controller.inc

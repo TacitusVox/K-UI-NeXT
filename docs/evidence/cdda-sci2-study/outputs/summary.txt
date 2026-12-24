@@ -1,0 +1,81 @@
+391 slots saved, 294 with music, 222 once each
+
+== A: no fixed wait (Tests 81 to 100)
+slots with music 58 (titles 8); music 182.9 min
+rings run dry 747: 4.085 a minute; slots with any 25 of 58
+blocks handed on 3729994; rebuilt from their CRC 7.01%; read again 48627, 4.43 a second
+overruns inside a run 310030 (1 slots at the count's top), 37.40 a second, in the 41 slots that count them (138.2 min); by slot, the least 0.45 a second, the median 3.54, the most 75.30
+the card's own faults (CRC16 failed, start token lost) 117 in 3729994 blocks: one in 31880
+a block by programmed transfers 1.221 ms (49597 blocks, 60.5 s)
+the audio's card work a heartbeat 1.081 ms on average; the longest heartbeat 2.999 ms
+the wire's time for the blocks handed on: 11.2% of the music's time (516 bytes a block at 0.64 us)
+streams ended for a read of the game's 214, 1.17 a minute
+re-reads a second against overruns a second, 38 slots of 30 s or more with the overrun count, weighted by music: 0.201 + 0.1362 per overrun (r = 0.99)
+slots with under 3 overruns a second: 19, 29.7 min; re-reads 0.226 a second, rebuilt 6.45%, overruns 1.09 a second; re-reads left after the fit's share of their overruns 0.078 a second
+  dry 192 in  1187.8 s ( 9.70 a min) TOY COMMANDER                            MK-5102050 build 07c486869f56; re-reads 7.76/s, overruns >=55.17/s, rebuilt 7.01%, game-read ends 0.00/min, PIO 9344, longest heartbeat 2.920 ms
+  dry 162 in    45.6 s (213.17 a min) THE KING OF FIGHTERS DREAM MATCH 1999    T3101N build 0af5d9ce889c; re-reads 9.91/s, overruns 0.00/s, rebuilt 5.88%, game-read ends 0.00/min, PIO 513, longest heartbeat 1.485 ms
+  dry  85 in  1126.0 s ( 4.53 a min) TOY COMMANDER                            MK-5102050 build a7625b8b30dc; re-reads 6.24/s, overruns 42.31/s, rebuilt 7.60%, game-read ends 0.00/min, PIO 7086, longest heartbeat 2.934 ms
+  dry  65 in   500.3 s ( 7.79 a min) TOY COMMANDER                            MK-5102050 build c20af4f53e52; re-reads 7.28/s, overruns 56.59/s, rebuilt 7.32%, game-read ends 0.00/min, PIO 3753, longest heartbeat 2.918 ms
+  dry  56 in   777.8 s ( 4.32 a min) TOY COMMANDER                            MK-5102050 build 794746c77700; re-reads 5.82/s, overruns 38.09/s, rebuilt 7.72%, game-read ends 0.00/min, PIO 4579, longest heartbeat 2.936 ms
+  dry  52 in   547.1 s ( 5.70 a min) TOY COMMANDER                            MK-5102050 build 8b886f19c13e; re-reads 7.15/s, overruns 50.32/s, rebuilt 7.05%, game-read ends 0.00/min, PIO 3960, longest heartbeat 2.957 ms
+  dry  20 in   180.1 s ( 6.66 a min) TOY COMMANDER                            MK-5102050 build c20af4f53e52; re-reads 6.18/s, overruns 37.35/s, rebuilt 7.74%, game-read ends 0.00/min, PIO 1123, longest heartbeat 2.936 ms
+  dry  20 in   191.6 s ( 6.26 a min) TOY COMMANDER                            MK-5102050 build a7625b8b30dc; re-reads 6.02/s, overruns 40.76/s, rebuilt 7.83%, game-read ends 0.00/min, PIO 1170, longest heartbeat 2.934 ms
+  dry  16 in   261.9 s ( 3.67 a min) TOY COMMANDER                            MK-5102050 build 3ad66f7f623a; re-reads 6.12/s, overruns 46.14/s, rebuilt 7.37%, game-read ends 0.00/min, PIO 1668, longest heartbeat 2.858 ms
+  dry  15 in   483.3 s ( 1.86 a min) TOY COMMANDER                            MK-5102050 build 77d257cadb52; re-reads 5.69/s, overruns 40.98/s, rebuilt 7.16%, game-read ends 0.00/min, PIO 2766, longest heartbeat 2.957 ms
+  dry  13 in   144.2 s ( 5.41 a min) TOY COMMANDER                            MK-5102050 build 07c486869f56; re-reads 7.42/s, overruns 53.23/s, rebuilt 6.83%, game-read ends 0.00/min, PIO 1079, longest heartbeat 2.970 ms
+  dry   9 in    63.2 s ( 8.55 a min) POD SPEEDZONE                            T-17713N build b9cff7086258; re-reads 1.09/s, overruns 0.00/s, rebuilt 6.51%, game-read ends 50.34/min, PIO 85, longest heartbeat 2.999 ms
+  dry   9 in   146.9 s ( 3.68 a min) TOY COMMANDER                            MK-5102050 build 3ad66f7f623a; re-reads 6.38/s, overruns 42.09/s, rebuilt 7.43%, game-read ends 0.00/min, PIO 942, longest heartbeat 2.927 ms
+  dry   8 in   184.4 s ( 2.60 a min) TOY COMMANDER                            MK-5102050 build b2748fb1cfe3; re-reads 5.15/s, overruns 37.49/s, rebuilt 7.00%, game-read ends 0.00/min, PIO 1024, longest heartbeat 2.912 ms
+  dry   6 in   101.6 s ( 3.54 a min) POD SPEEDZONE                            T-17713N build a54a75c8645b; re-reads 0.55/s, overruns 0.00/s, rebuilt 6.45%, game-read ends 43.11/min, PIO 73, longest heartbeat 2.994 ms
+  dry   6 in    97.0 s ( 3.71 a min) POD SPEEDZONE                            T-17713N build d4d5871818df; re-reads 0.64/s, overruns 2.76/s, rebuilt 6.44%, game-read ends 45.77/min, PIO 81, longest heartbeat 2.973 ms
+  dry   3 in  1556.1 s ( 0.12 a min) CHUCHU ROCKET                            MK-51049 build a54a75c8645b; re-reads 0.24/s, overruns 0.00/s, rebuilt 6.40%, game-read ends 0.15/min, PIO 426, longest heartbeat 2.787 ms
+  dry   3 in    67.0 s ( 2.69 a min) TOY COMMANDER                            MK-5102050 build b2748fb1cfe3; re-reads 6.60/s, overruns 53.81/s, rebuilt 6.82%, game-read ends 0.00/min, PIO 463, longest heartbeat 2.966 ms
+  dry   1 in    60.0 s ( 1.00 a min) CHUCHU ROCKET                            MK-51049 build 0af5d9ce889c; re-reads 0.28/s, overruns 0.00/s, rebuilt 6.75%, game-read ends 2.00/min, PIO 26, longest heartbeat 2.886 ms
+  dry   1 in   128.3 s ( 0.47 a min) CHUCHU ROCKET                            MK-51049 build a54a75c8645b; re-reads 0.28/s, overruns 0.00/s, rebuilt 6.62%, game-read ends 0.94/min, PIO 47, longest heartbeat 2.813 ms
+  dry   1 in    54.7 s ( 1.10 a min) CHUCHU ROCKET                            MK-51049 build d4d5871818df; re-reads 0.31/s, overruns 2.81/s, rebuilt 6.74%, game-read ends 2.19/min, PIO 24, longest heartbeat 2.794 ms
+  dry   1 in    64.7 s ( 0.93 a min) CHUCHU ROCKET                            MK-51049 build 43d9c8be4c02; re-reads 1.28/s, overruns 0.00/s, rebuilt 12.06%, game-read ends 1.86/min, PIO 91, longest heartbeat 2.819 ms
+  dry   1 in   177.5 s ( 0.34 a min) CHUCHU ROCKET                            MK-51049 build cca6e3320613; re-reads 0.32/s, overruns 2.71/s, rebuilt 6.74%, game-read ends 0.68/min, PIO 80, longest heartbeat 2.794 ms
+  dry   1 in    30.0 s ( 2.00 a min) TOY COMMANDER                            MK-5102050 build 8b886f19c13e; re-reads 4.67/s, overruns 35.29/s, rebuilt 7.61%, game-read ends 0.00/min, PIO 146, longest heartbeat 2.845 ms
+  dry   1 in    65.0 s ( 0.92 a min) TOY COMMANDER                            MK-5102050 build 794746c77700; re-reads 7.07/s, overruns 52.51/s, rebuilt 6.99%, game-read ends 0.00/min, PIO 470, longest heartbeat 2.932 ms
+
+== B: the fixed wait with a spare timer only (Test 101, 4 Dec, to 11 Dec)
+slots with music 98 (titles 36); music 183.6 min
+rings run dry 81: 0.441 a minute; slots with any 10 of 98
+blocks handed on 3777415; rebuilt from their CRC 7.47%; read again 17303, 1.57 a second
+overruns inside a run 123550, 11.21 a second, in the 98 slots that count them (183.6 min); by slot, the least 0.53 a second, the median 2.56, the most 56.70
+the card's own faults (CRC16 failed, start token lost) 107 in 3777415 blocks: one in 35303
+a block by programmed transfers 1.235 ms (17873 blocks, 22.1 s)
+the audio's card work a heartbeat 0.965 ms on average; the longest heartbeat 3.002 ms
+the wire's time for the blocks handed on: 11.3% of the music's time (516 bytes a block at 0.64 us)
+streams ended for a read of the game's 131, 0.71 a minute
+re-reads a second against overruns a second, 84 slots of 30 s or more with the overrun count, weighted by music: -0.104 + 0.1492 per overrun (r = 0.96)
+slots with under 3 overruns a second: 45, 72.6 min; re-reads 0.334 a second, rebuilt 6.49%, overruns 1.57 a second; re-reads left after the fit's share of their overruns 0.101 a second
+  dry  37 in    71.3 s (31.16 a min) HEISEI MAJANSOU                          T2202M build c542d3eebd59; re-reads 10.15/s, overruns 56.74/s, rebuilt 8.49%, game-read ends 0.00/min, PIO 752, longest heartbeat 2.941 ms
+  dry  14 in    88.2 s ( 9.52 a min) MONACO GRAND PRIX RACING SIMULATION 2 ON T-45006D50 build 2169b7ca8619; re-reads 4.41/s, overruns 22.74/s, rebuilt 6.50%, game-read ends 0.00/min, PIO 404, longest heartbeat 2.971 ms
+  dry   8 in   134.3 s ( 3.57 a min) POD SPEEDZONE                            T-17713N build 25e890cc3fde; re-reads 0.63/s, overruns 2.67/s, rebuilt 6.47%, game-read ends 29.93/min, PIO 104, longest heartbeat 2.957 ms
+  dry   8 in    69.6 s ( 6.90 a min) MONACO GRAND PRIX RACING SIMULATION 2 ON T-45006D50 build e6a7c70c3103; re-reads 4.81/s, overruns 26.24/s, rebuilt 6.65%, game-read ends 0.00/min, PIO 344, longest heartbeat 2.952 ms
+  dry   4 in    51.7 s ( 4.64 a min) MONACO GRAND PRIX RACING SIMULATION 2 ON T-45006D50 build 2169b7ca8619; re-reads 3.89/s, overruns 21.31/s, rebuilt 6.58%, game-read ends 0.00/min, PIO 205, longest heartbeat 2.922 ms
+  dry   4 in    71.4 s ( 3.36 a min) MONACO GRAND PRIX RACING SIMULATION 2    17701D build e6a7c70c3103; re-reads 1.19/s, overruns 5.01/s, rebuilt 6.42%, game-read ends 0.00/min, PIO 89, longest heartbeat 3.002 ms
+  dry   3 in    34.7 s ( 5.18 a min) MONACO GRAND PRIX RACING SIMULATION 2 ON T-45006D50 build a33a7ad36e7e; re-reads 2.27/s, overruns 11.68/s, rebuilt 6.59%, game-read ends 0.00/min, PIO 81, longest heartbeat 2.883 ms
+  dry   1 in   160.1 s ( 0.37 a min) TOY RACER                                MK-5114950 build f178e0bc09d5; re-reads 4.41/s, overruns 29.48/s, rebuilt 8.37%, game-read ends 0.00/min, PIO 708, longest heartbeat 2.892 ms
+  dry   1 in   100.6 s ( 0.60 a min) CHUCHU ROCKET                            MK-51049 build 25e890cc3fde; re-reads 0.47/s, overruns 3.15/s, rebuilt 6.80%, game-read ends 1.19/min, PIO 61, longest heartbeat 2.957 ms
+  dry   1 in    93.6 s ( 0.64 a min) MONACO GRAND PRIX                        17701N build e6a7c70c3103; re-reads 1.44/s, overruns 7.95/s, rebuilt 6.83%, game-read ends 0.00/min, PIO 139, longest heartbeat 2.975 ms
+
+== C: the fixed wait for every audio stream (11 Dec on; the S5 reader's rule)
+slots with music 66 (titles 37); music 72.6 min
+rings run dry 32: 0.441 a minute; slots with any 6 of 66
+blocks handed on 1494941; rebuilt from their CRC 7.21%; read again 4857, 1.12 a second
+overruns inside a run 38605, 8.87 a second, in the 66 slots that count them (72.6 min); by slot, the least 0.53 a second, the median 3.31, the most 148.86
+the card's own faults (CRC16 failed, start token lost) 22 in 1494941 blocks: one in 67952
+a block by programmed transfers 1.249 ms (5099 blocks, 6.4 s)
+the audio's card work a heartbeat 0.974 ms on average; the longest heartbeat 3.022 ms
+the wire's time for the blocks handed on: 11.3% of the music's time (516 bytes a block at 0.64 us)
+streams ended for a read of the game's 45, 0.62 a minute
+re-reads a second against overruns a second, 56 slots of 30 s or more with the overrun count, weighted by music: 0.012 + 0.1329 per overrun (r = 0.91)
+slots with under 3 overruns a second: 24, 31.8 min; re-reads 0.364 a second, rebuilt 6.47%, overruns 1.48 a second; re-reads left after the fit's share of their overruns 0.167 a second
+  dry  12 in    72.2 s ( 9.98 a min) STAR WARS:DEMOLITION                     T13010D 05 build 005d600b1889; re-reads 5.49/s, overruns 36.15/s, rebuilt 8.62%, game-read ends 0.83/min, PIO 405, longest heartbeat 2.991 ms
+  dry   9 in    93.5 s ( 5.77 a min) STAR WARS DEMOLITION                     T23003N build 005d600b1889; re-reads 6.00/s, overruns 34.96/s, rebuilt 8.35%, game-read ends 0.64/min, PIO 568, longest heartbeat 2.897 ms
+  dry   7 in    46.8 s ( 8.97 a min) STAR WARS:DEMOLITION                     T13010D 05 build ccc4bb8af0f3; re-reads 6.37/s, overruns 44.78/s, rebuilt 9.45%, game-read ends 1.28/min, PIO 305, longest heartbeat 3.000 ms
+  dry   2 in    54.6 s ( 2.20 a min) MONACO GRAND PRIX RACING SIMULATION 2 ON T-45006D50 build 40a75f064390; re-reads 1.91/s, overruns 10.61/s, rebuilt 6.97%, game-read ends 0.00/min, PIO 106, longest heartbeat 3.002 ms
+  dry   1 in   108.9 s ( 0.55 a min) SEGA EXTREME SPORTS                      MK-5108150 build 005d600b1889; re-reads 2.01/s, overruns 14.49/s, rebuilt 7.94%, game-read ends 0.00/min, PIO 228, longest heartbeat 2.909 ms
+  dry   1 in    57.3 s ( 1.05 a min) MONACO GRAND PRIX RACING SIMULATION 2    17701D build f44a296bc308; re-reads 0.54/s, overruns 3.04/s, rebuilt 6.49%, game-read ends 0.00/min, PIO 33, longest heartbeat 3.022 ms

@@ -1,0 +1,44 @@
+-- record 1
+  build: cc6766ddcea1
+  product: T15108D
+  state: prepared before handoff; game start unconfirmed
+  reader: CD music reader, New (X)
+  virtual_vmu: Off
+  source_module_path: 0:/KUI/apps/games/retail-native-cdda.kui
+  source_module_build: 78b9fec622e6
+  metric.module_crc32: 0xCBA66E0A
+  metric.mde_bytes: 2217196
+  total.action_to_ready ms: 11116; mde_read_hash ms: 3514; track_map ms: 395
+-- record 2
+  build: cc6766ddcea1
+  product: 6107181
+  state: prepared before handoff; game start unconfirmed
+  reader: CD music reader, New (X)
+  virtual_vmu: Off
+  source_module_path: 0:/KUI/apps/games/retail-native-cdda-m.kui
+  source_module_build: 914a28b493c2
+  metric.module_crc32: 0x53B8770E
+  metric.mde_bytes: 9513816
+  total.action_to_ready ms: 21725; mde_read_hash ms: 15714; track_map ms: 2106
+-- record 3
+  build: cc6766ddcea1
+  product: T1204M
+  state: prepared before handoff; game start unconfirmed
+  reader: CD music reader, New (X)
+  virtual_vmu: Off
+  source_module_path: 0:/KUI/apps/games/retail-native-cdda-m.kui
+  source_module_build: 914a28b493c2
+  metric.module_crc32: 0x53B8770E
+  metric.mde_bytes: 9514072
+  total.action_to_ready ms: 21404; mde_read_hash ms: 15701; track_map ms: 1969
+-- record 4
+  build: cc6766ddcea1
+  product: T15108D
+  state: prepared before handoff; game start unconfirmed
+  reader: CD music reader, New (X)
+  virtual_vmu: Off
+  source_module_path: 0:/KUI/apps/games/retail-native-cdda.kui
+  source_module_build: 78b9fec622e6
+  metric.module_crc32: 0xCBA66E0A
+  metric.mde_bytes: 2217196
+  total.action_to_ready ms: 10835; mde_read_hash ms: 3478; track_map ms: 387

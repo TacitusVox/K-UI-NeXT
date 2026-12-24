@@ -72,6 +72,11 @@ static struct {
     uint32_t started_ms;
     bool muted,queued;
     uint8_t *pcm_buffers;
+    /* A bundled ADPCM read that a foreground action cancelled. The bytes
+     * already read stay in RAM (counted in loading_bytes) so the next idle
+     * preload of the same song continues where it stopped instead of reading
+     * the whole song again. Only this one song is held. */
+    struct {uint8_t *file;size_t size,at;uint32_t crc;DWORD sclust;unsigned index;} partial;
 #if KUI_SCI2_STORAGE_GUI
     uint32_t last_poll_ms;
     bool poll_valid;
@@ -496,8 +501,15 @@ static void resume_locked(void) {
         music.feed_index=music.status.current_index;music.queued=false;
         snd_stream_start_adpcm(music.stream,music.status.sample_rate,0);
     } else snd_stream_start(music.stream,music.status.sample_rate,music.loop.frame_bytes==4);
-    set_song_gain_locked();
+    /* A queued start keeps KOS's command-queue lock until snd_stream_queue_go,
+     * and snd_stream_volume takes that lock again for a two-channel stream.
+     * The lock is not recursive: on one thread that is a failed assertion and
+     * abort. One channel: the gain rides in the same queue pass as the start.
+     * Two channels: release the queue first; the gain follows at once. */
+    bool two_channels=!music.status.adpcm && music.loop.frame_bytes==4;
+    if(!two_channels) set_song_gain_locked();
     snd_stream_queue_go(music.stream);snd_stream_queue_disable(music.stream);
+    if(two_channels) set_song_gain_locked();
     music.started_ms=(uint32_t)timer_ms_gettime64()-music.status.elapsed_ms;
     music.muted=false;
     music.status.playing=true;music.status.paused=false;notice_locked("Playing from RAM");
@@ -577,6 +589,7 @@ void kui_music_shutdown(void) {
     kui_music_release_audio();lock_audio();kui_ogg_close(&music.ogg);
     for(unsigned i=0;i<MUSIC_SLOTS;i++) {free(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));}
     free(music.arena);music.arena=NULL;
+    free(music.partial.file);memset(&music.partial,0,sizeof(music.partial));
     memset(&music.loop,0,sizeof(music.loop));music.playback_failed=false;
     memset(&music.status,0,sizeof(music.status));notice_locked("Music off");
 #ifdef KUI_ON_CONSOLE
@@ -654,6 +667,10 @@ static void evict_locked(unsigned i) {
     memset(&music.tracks[i],0,sizeof(music.tracks[i]));
     trim_arena_locked();cache_status_locked();
 }
+static void drop_partial_locked(void) {
+    release_file_locked(music.partial.file);
+    memset(&music.partial,0,sizeof(music.partial));music.status.loading_bytes=0;
+}
 static bool reserve_locked(size_t size,unsigned index) {
     cache_status_locked();
     /* Reject an impossible replacement before sacrificing any working
@@ -689,6 +706,8 @@ static bool is_ogg_path(const char *path) {
 static bool cache_path(unsigned index,const char *path,const char *title,
     size_t limit,bool mounted,kui_cancel_fn cancel) {
     if(stopped(cancel)) {report("Load cancelled; previous song retained");return false;}
+    /* A held partial read belongs to one song; any other load releases it. */
+    lock_audio();if(music.partial.file && music.partial.index!=index) drop_partial_locked();unlock_audio();
     struct kui_storage_session card={0};
     if(!mounted) {
         /* Keep the previous song and queued trigger requests live throughout
@@ -701,9 +720,10 @@ static bool cache_path(unsigned index,const char *path,const char *title,
     uint8_t *loaded=NULL,*staging=NULL;size_t file_size=0;struct kui_wav wav={0};
     enum music_format format=index<KUI_MUSIC_TRACKS?MUSIC_AICA:
         is_ogg_path(path)?MUSIC_VORBIS:MUSIC_PCM16;
-    bool missing=false,invalid=false;
+    bool missing=false,invalid=false,cancelled=false;
+    size_t at=0;uint32_t crc=0;
     if(!mounted && !kui_mount(&fs,music.log)) goto out;
-    if(stopped(cancel)) {problem="Load cancelled; previous song retained";goto out;}
+    if(stopped(cancel)) {cancelled=true;problem="Load cancelled; previous song retained";goto out;}
     FRESULT r=f_open(&file,path,FA_READ);
     if(r==FR_NO_FILE && index<KUI_MUSIC_CLASSIC) {
         char fallback[96];
@@ -725,26 +745,34 @@ static bool cache_path(unsigned index,const char *path,const char *title,
     /* An Ogg is fully validated in its own staging arena, so the song playing
      * from the shared arena continues. The budget includes both. */
     size_t staging_size=format==MUSIC_VORBIS?MUSIC_ARENA_BYTES:0;
-    lock_audio();bool room=reserve_locked(file_size+staging_size,index);
-    if(room && (loaded=malloc(file_size))) {
+    /* Continue a cancelled read of this same bundled file: same size and same
+     * first cluster on the card. The whole-file CRC below still checks it. */
+    lock_audio();
+    if(music.partial.file && format==MUSIC_AICA && music.partial.size==file_size &&
+       music.partial.sclust==file.obj.sclust) {
+        loaded=music.partial.file;at=music.partial.at;crc=music.partial.crc;
+        memset(&music.partial,0,sizeof(music.partial));
+    } else if(music.partial.file) drop_partial_locked();
+    bool room=reserve_locked(file_size+staging_size,index);
+    if(room && !loaded && (loaded=malloc(file_size))) {
         allocated_locked(file_size);
         if(staging_size && (staging=malloc(staging_size))) allocated_locked(staging_size);
     }
     unlock_audio();
     if(!room) {problem="Not enough cache space; choose a smaller song first";goto out;}
     if(!loaded || (staging_size && !staging)) {problem="Not enough RAM; previous song retained";goto out;}
+    if(at && f_lseek(&file,(FSIZE_t)at)!=FR_OK) {problem="Track read failed; previous song retained";goto out;}
     /* No audio mutex here: the independent service continues the previous PCM
      * throughout SD reads. The temporary allocation was included in reserve. */
-    uint32_t crc=0;
-    for(size_t at=0;at<file_size;) {
-        if(stopped(cancel)) {problem="Load cancelled; previous song retained";goto out;}
+    while(at<file_size) {
+        if(stopped(cancel)) {cancelled=true;problem="Load cancelled; previous song retained";goto out;}
         UINT requested=(UINT)(file_size-at);if(requested>32768u) requested=32768u;
         UINT got=0;r=f_read(&file,loaded+at,requested,&got);
         if(r!=FR_OK || got!=requested) {problem="Track read failed; previous song retained";goto out;}
         if(format==MUSIC_AICA) crc=kui_crc32(crc,loaded+at,got);
         at+=got;
     }
-    if(stopped(cancel)) {problem="Load cancelled; previous song retained";goto out;}
+    if(stopped(cancel)) {cancelled=true;problem="Load cancelled; previous song retained";goto out;}
     if(format==MUSIC_AICA) {
         if(!aica_track(index,file_size,crc,&wav)) {
             invalid=true;problem="Damaged ADPCM track; previous song retained";goto out;
@@ -768,9 +796,17 @@ out:
         const char *error=kui_storage_session_close(&card);
         if(error) {ok=false;missing=invalid=false;problem=error;}
     }
-    if(ok && stopped(cancel)) {ok=false;problem="Load cancelled; previous song retained";}
+    if(ok && stopped(cancel)) {ok=false;cancelled=true;problem="Load cancelled; previous song retained";}
     if(!ok) {
-        lock_audio();release_file_locked(loaded);release_file_locked(staging);music.status.loading_bytes=0;
+        lock_audio();
+        /* Only a cancelled bundled ADPCM read is kept for later; any other
+         * failure frees its bytes and any partial read of this song. */
+        if(cancelled && loaded && format==MUSIC_AICA && index<KUI_MUSIC_TRACKS && !staging) {
+            music.partial.file=loaded;music.partial.size=file_size;music.partial.at=at;music.partial.crc=crc;
+            music.partial.sclust=file.obj.sclust;music.partial.index=index;loaded=NULL;
+        } else if(!cancelled) drop_partial_locked();
+        release_file_locked(loaded);release_file_locked(staging);
+        music.status.loading_bytes=music.partial.file?(uint32_t)music.partial.size:0u;
         if(missing && index<KUI_MUSIC_TRACKS) music.status.missing_mask|=1u<<index;
         if(invalid && index<KUI_MUSIC_TRACKS) music.status.invalid_mask|=1u<<index;
         update_next_locked();
@@ -851,7 +887,7 @@ void kui_music_clear_cache(void) {
     for(unsigned i=0;i<MUSIC_SLOTS;i++) {
         release_file_locked(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));
     }
-    release_file_locked(music.arena);music.arena=NULL;
+    release_file_locked(music.arena);music.arena=NULL;drop_partial_locked();
     /* The card may have changed; look for missing songs again. */
     unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=0;update_next_locked();
     notice_locked("Music stopped; song cache released");

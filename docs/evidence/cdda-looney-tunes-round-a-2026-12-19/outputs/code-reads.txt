@@ -1,0 +1,19 @@
+# Q1: what the CD music reader compiles and replays (grep at efabb32f)
+9: -DKUI_NATIVE_CACHED_EXTENT=1 -DKUI_NATIVE_CACHED_RESOLUTION=1
+907:# Stage, worker and entry; never the rules' own code (KUI_NATIVE_EXIT_RULES
+src/core/vmu_native_resolution_cache.c:845:static bool replay_sdk_roles(const void *image,size_t n,const struct kui_vmu_native_resolution *r) {
+src/loader/vmu_native_passive_stage.inc:393:    native_exits=native_cached_resolution.exits;
+src/loader/native_proof_cache_scope.inc:359:.Lgeneric_resolution_proof: .long C(kui_vmu_native_resolution_cache_replay)
+src/loader/vmu_native_passive_stage.inc:311:       kui_vmu_native_resolution_cache_replay((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+src/loader/vmu_native_passive_stage.inc:381:       kui_vmu_native_resolution_cache_replay
+Makefile.vmu-native-toy-suite:907:# Stage, worker and entry; never the rules' own code (KUI_NATIVE_EXIT_RULES
+(the one KUI_NATIVE_EXIT_RULES hit in the reader makefiles is that comment: the rules compile into K-UI only)
+# Q2: the stage's IP read and check
+include/kui/retail_loader_layout.h:27:#define KUI_RETAIL_IP_ADDRESS 0x8c008000
+include/kui/vmu_native_startup_stack.h:11:#define KUI_VMU_NATIVE_OWNER_STACK_LOW ((KUI_RETAIL_IP_ADDRESS & 0x1fffffff) + 0x100)
+src/loader/vmu_native_heap_probe_stage.c:1193:       !kui_retail_observe_native_ip((const uint8_t *)(uintptr_t)KUI_RETAIL_IP_ADDRESS))
+src/loader/toy_suite_witness.inc:42:       dest<KUI_RETAIL_IP_ADDRESS || dest<s->guest_begin ||
+src/loader/retail_stage.c:1729:    if(crc!=manifest.ip_crc32) stopped("IP CHECKSUM CHANGED",crc);
+202:    mov.l .Lboot2,r14
+244:.Lboot2: .long KUI_RETAIL_BOOT2_ADDRESS+0x20000000
+369:    mov.l .Lboot2scratch,r0

@@ -21,7 +21,38 @@
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
 /* docs/cdda-early-sdk-pd107-spec.md 3.5: a pd 1.07 reader also takes
  * records of family 21 (bit 9). */
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+/* Bit 10 publishes family 22. Bit 18 pairs it with the R14 literal
+ * witness and the matching late route. Neither alone admits a record. */
+#define KUI_NATIVE_EXIT_J_ROOT_BIT 0x00040000
+#ifndef KUI_NATIVE_EXIT_J_ALLOWED
+#define KUI_NATIVE_EXIT_J_ALLOWED 0
+#endif
+#define KUI_NATIVE_EXIT_J_READER_BITS (0x400|KUI_NATIVE_EXIT_J_ROOT_BIT)
+#else
+#define KUI_NATIVE_EXIT_J_READER_BITS 0
+#endif
+/* T36901M: family 24 and its second-call handler are inseparable. */
+#define KUI_NATIVE_BURRRN_BIT 0x00008000
+#ifndef KUI_NATIVE_BURRRN_ALLOWED
+#define KUI_NATIVE_BURRRN_ALLOWED 0
+#endif
+#if KUI_NATIVE_BURRRN
+#define KUI_NATIVE_BURRRN_READER_BITS (0x1000|KUI_NATIVE_BURRRN_BIT)
+#else
+#define KUI_NATIVE_BURRRN_READER_BITS 0
+#endif
+/* Vigilante 8 Second Battle (J): family 25, bit 13. */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#define KUI_NATIVE_V8J_READER_BITS 0x2000
+#else
+#define KUI_NATIVE_V8J_READER_BITS 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_READER_BITS (0x3ff|KUI_NATIVE_EXIT_J_READER_BITS|KUI_NATIVE_BURRRN_READER_BITS|KUI_NATIVE_V8J_READER_BITS)
+#else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3ff
+#endif
 #else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x1ff
 #endif
@@ -32,7 +63,28 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.6: rule 21 (bit 9), offered only to a
  * module that publishes it; its records are admitted only where
  * kui_native_pd107_allowed() below. */
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+/* Family 22 (bit 10) with exit J; family 24 (bit 12) with Burrrn;
+ * family 25 (bit 13) with V8J. */
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+#define KUI_NATIVE_EXIT_J_KUI_BITS 0x400
+#else
+#define KUI_NATIVE_EXIT_J_KUI_BITS 0
+#endif
+#if KUI_NATIVE_BURRRN
+#define KUI_NATIVE_BURRRN_KUI_BITS 0x1000
+#else
+#define KUI_NATIVE_BURRRN_KUI_BITS 0
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#define KUI_NATIVE_V8J_KUI_BITS 0x2000
+#else
+#define KUI_NATIVE_V8J_KUI_BITS 0
+#endif
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS (0x3ff|KUI_NATIVE_EXIT_J_KUI_BITS|KUI_NATIVE_BURRRN_KUI_BITS|KUI_NATIVE_V8J_KUI_BITS)
+#else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3ff
+#endif
 #else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x1ff
 #endif
@@ -132,6 +184,40 @@
  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
 #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
+/* Bit 20 admits the reviewed Viva Rock Vegas startup record. */
+#define KUI_NATIVE_VIVA_START_BIT 0x00100000
+#ifndef KUI_NATIVE_VIVA_START_ALLOWED
+#define KUI_NATIVE_VIVA_START_ALLOWED 0
+#endif
+/* Bit 19 names the three reviewed DIRECT32 six-byte suffixes only. */
+#define KUI_NATIVE_DIRECT_TAIL_BIT 0x00080000
+#ifndef KUI_NATIVE_DIRECT_TAIL_ALLOWED
+#define KUI_NATIVE_DIRECT_TAIL_ALLOWED 0
+#endif
+/* Bit 17 admits the two reviewed syMalloc2.01 pre-clear continuations. */
+#define KUI_NATIVE_VPOINT_BIT 0x00020000
+#ifndef KUI_NATIVE_VPOINT_ALLOWED
+#define KUI_NATIVE_VPOINT_ALLOWED 0
+#endif
+/* Bit 11 adds Redline Racer to the late table. Bits 25 and 29 are still required. */
+#define KUI_NATIVE_REDLINE_BIT 0x00000800
+#ifndef KUI_NATIVE_REDLINE_ALLOWED
+#define KUI_NATIVE_REDLINE_ALLOWED 0
+#endif
+/* Bit 21 admits reviewed split heap and controller startup calls. */
+#define KUI_NATIVE_F3_BIT 0x00010000
+#ifndef KUI_NATIVE_F3_ALLOWED
+#define KUI_NATIVE_F3_ALLOWED 0
+#endif
+#define KUI_NATIVE_EARLY_P2_FORM3_BIT 0x00200000
+/* Bit 14 advertises the reviewed 13-pair controller layout. */
+#define KUI_NATIVE_LAKE13_BIT 0x00004000
+#ifndef KUI_NATIVE_LAKE13_ALLOWED
+#define KUI_NATIVE_LAKE13_ALLOWED 0
+#endif
+#ifndef KUI_NATIVE_EARLY_P2_FORM3_ALLOWED
+#define KUI_NATIVE_EARLY_P2_FORM3_ALLOWED 0
+#endif
 /* docs/cdda-f1-later-round-2b-spec.md 3.6: bit 22 of the same word says the
  * reader's restart handler replays a DIRECT32 initializer and follows its
  * listed rows (KUI_NATIVE_HEAP_RESTART_DIRECT). It is not an exit family. */
@@ -168,7 +254,20 @@ static inline uint32_t kui_native_exit_rules_published(const void *module,size_t
 /* The rule bits K-UI's second pass may use for this module: the module's
  * and K-UI's own, and none unless the module is the combined reader. */
 static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t bytes,bool dual) {
-    return dual?kui_native_exit_rules_published(module,bytes)&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS):0u;
+    uint32_t bits=dual?kui_native_exit_rules_published(module,bytes):0u;
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+    if(!KUI_NATIVE_EXIT_J_ALLOWED || !(bits&KUI_NATIVE_EXIT_J_ROOT_BIT))bits&=~UINT32_C(0x400);
+#endif
+#if KUI_NATIVE_BURRRN
+    if(!KUI_NATIVE_BURRRN_ALLOWED || !KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED ||
+       !(bits&KUI_NATIVE_BURRRN_BIT) || !(bits&KUI_NATIVE_HEAP_RESTART_CALL_BIT) ||
+       (bits&KUI_NATIVE_HEAP_RESTART_DIRECT_BIT))
+        bits&=~KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_BURRRN);
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && (!defined(KUI_NATIVE_V8J_ALLOWED) || !KUI_NATIVE_V8J_ALLOWED)
+    bits&=~UINT32_C(0x2000);
+#endif
+    return bits&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS);
 }
 /* Whether K-UI may build and admit syMalloc2.01 records for this module:
  * the combined reader only, where it publishes bit 31. */
@@ -202,6 +301,10 @@ static inline bool kui_native_pd107_allowed(const void *module,size_t bytes,bool
 static inline bool kui_native_pd107_ram_end_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_PD107_RAM_END_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_PD107_RAM_END_BIT)!=0u;
+}
+static inline bool kui_native_direct_tail_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_DIRECT_TAIL_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT)!=0u;
 }
 /* Whether K-UI may take a reviewed zero-tail row's prefix as the executable
  * (docs/cdda-f1-later-round-1-spec.md 3.5): the combined reader only, where

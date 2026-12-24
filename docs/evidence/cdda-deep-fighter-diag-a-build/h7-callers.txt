@@ -1,0 +1,99 @@
+== call graph (.ci) ==
+stop_step: 3 call edges
+    from failure at src/loader/retail_async.c:471:18
+    from deliver at src/loader/retail_async.c:859:21
+    from kui_retail_resident_dispatch at src/loader/retail_async.c:1107:9
+retail_display_line: 4 call edges
+    from retail_display_values at src/loader/retail_display.c:388:9
+    from retail_display_values at src/loader/retail_display.c:400:15
+    from native_reader_report at src/loader/retail_display.c:278:5
+    from native_reader_report at src/loader/retail_resident.c:837:5
+retail_display_values: 6 call edges
+    from native_stream_report at src/loader/retail_resident.c:779:5
+    from native_stream_report at src/loader/retail_resident.c:781:5
+    from native_stream_report at src/loader/retail_resident.c:782:5
+    from native_stream_report at src/loader/retail_resident.c:783:5
+    from native_reader_report at src/loader/retail_resident.c:838:5
+    from native_reader_report at src/loader/retail_resident.c:839:5
+native_stream_report: 1 call edges
+    from native_reader_report at src/loader/retail_resident.c:843:5
+native_reader_report: 4 call edges
+    from kui_retail_menu_return at src/loader/retail_resident.c:1078:5
+    from kui_retail_resident_dispatch at src/loader/retail_resident.c:859:5
+    from kui_retail_resident_dispatch at src/loader/retail_resident.c:859:5
+    from kui_retail_resident_dispatch at src/loader/retail_resident.c:859:5
+== disassembly: branches into _stop_step ==
+_stop_step at 8c0051c8; branch/call instructions naming it: 2; literal loads of its address (then jsr): 1
+    8c005226:	cf af       	bra	8c0051c8 <_stop_step>  <- failure / /tmp/sd-stop-step-mizbmgpj/source/src/loader/retail_async.c:473 / failure / /tmp/sd-stop-step-mizbmgpj/source/src/loader/retail_async.c:457
+    8c0057a0:	12 bd       	bsr	8c0051c8 <_stop_step>  <- kui_retail_cursor_feed / /tmp/sd-stop-step-mizbmgpj/source/src/loader/retail_async.c:907 / deliver / /tmp/sd-stop-step-mizbmgpj/source/src/loader/retail_async.c:856
+    literal load and call:
+      8c006882:	18 21       	tst	r1,r1
+      8c006884:	00 89       	bt	8c006888 <.LM3557+0x8>
+      8c006886:	29 e4       	mov	#41,r4
+      8c006888:	30 d1       	mov.l	8c00694c <.LM3604+0x3c>,r1	! 8c0051c8 <_stop_step>
+      8c00688a:	0b 41       	jsr	@r1
+      8c00688c:	09 00       	nop
+== the resident's C units: counter uses and KUI_GD_ERROR_IO stores ==
+sh-elf-objdump: Warning: Corrupt file name list
+src/loader/retail_resident.c: 3 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+    src/loader/retail_resident.c:779 rejected                 linked  | retail_display_values("STEP",&((*kui_retail_async_region_storage).shared.service).diag.rejected,1u);
+    src/loader/retail_resident.c:1750 other KUI_GD_ERROR_IO use linked  | if(((*kui_retail_async_region_storage).shared.service).error == KUI_GD_ERROR_IO)
+src/core/retail_gd.c: 4 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+    src/core/retail_gd.c:566 read_steps               NOT LINKED  | do { ++s->diag.read_steps; } while(0);
+    src/core/retail_gd.c:568 store KUI_GD_ERROR_IO    NOT LINKED  | s->error = KUI_GD_ERROR_IO;
+    src/core/retail_gd.c:570 sectors_read             NOT LINKED  | s->completed_bytes += bytes; do { s->diag.sectors_read += n; } while(0);
+src/loader/minic.c: 0 uses
+src/core/retail_image.c: 1 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+src/loader/retail_display.c: 0 uses
+src/loader/sci_sd_bus.c: 1 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+src/core/retail_cursor.c: 1 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+src/loader/sci_stream.c: 1 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+src/loader/retail_async.c: 6 uses
+    include/kui/gd_service.h:31 other KUI_GD_ERROR_IO use NOT LINKED  | KUI_GD_ERROR_NONE, KUI_GD_ERROR_IO, KUI_GD_ERROR_CANCELLED,
+    src/loader/retail_async.c:451 rejected                 linked  | (*kui_retail_async_region_storage).shared.service.diag.rejected = code;
+    src/loader/retail_async.c:469 store KUI_GD_ERROR_IO    linked  | if(++(*kui_retail_async_region_storage).engine.retries > 8u || result == KUI_SCI_STREAM_RESET) (*kui_retail_as
+    src/loader/retail_async.c:858 store KUI_GD_ERROR_IO    linked  | (*kui_retail_async_region_storage).engine.failed = KUI_GD_ERROR_IO;
+    src/loader/retail_async.c:1052 rejected                 linked  | (*kui_retail_async_region_storage).shared.service.diag.rejected = 0;
+    src/loader/retail_async.c:1105 store KUI_GD_ERROR_IO    linked  | (*kui_retail_async_region_storage).engine.failed = KUI_GD_ERROR_IO;
+== strings the page draws, in resident-sci.bin ==
+    GD STOP                in binary: True  letters/digits/spaces: True
+    RET                    in binary: True  letters/digits/spaces: True
+    BUILD a23c0014c59d     in binary: True  letters/digits/spaces: True
+    FN CMD                 in binary: True  letters/digits/spaces: True
+    LBA COUNT DEST         in binary: True  letters/digits/spaces: True
+    STEP                   in binary: True  letters/digits/spaces: True
+    SD DMA PIO CMD KEEP    in binary: True  letters/digits/spaces: True
+    SD OVR CRC TOK FOR     in binary: True  letters/digits/spaces: True
+    SD FIX AHEAD DEFER     in binary: True  letters/digits/spaces: True
+    0123456789ABCDEF       in binary: True  letters/digits/spaces: True
+== GUI source search (git grep at a23c0014c59d, outside src/loader) for the four counters ==
+$ git grep -n -E '\b(read_steps|sectors_read)\b|diag\s*(\.|->)\s*(calls|rejected)\b' -- 'src/*' 'include/*' ':!src/loader/*'
+include/kui/disc_boot.h:62:    uint32_t first_fad, end_fad, boot_fad, boot_sectors, sectors_read;
+include/kui/game_metadata.h:48:    uint32_t boot_lba, boot_bytes, sectors_read;
+include/kui/game_metadata.h:73: * it is larger than max_bytes. Reads count into metadata->sectors_read. */
+include/kui/retail_gd.h:198:    uint32_t calls, requests, exec_calls, read_steps, sectors_read, rejected;
+src/core/disc_boot.c:185:    plan.boot_fad=boot_fad;plan.boot_sectors=boot_sectors;plan.sectors_read=p.reads;
+src/core/game_metadata.c:109:        ++out->sectors_read;
+src/core/game_metadata.c:214:    out->session_lba=session_lba;out->sectors_read=1u;
+src/core/retail_gd.c:615:            DIAG_OBSERVE(++s->diag.read_steps);
+src/core/retail_gd.c:619:                s->completed_bytes += bytes; DIAG_OBSERVE(s->diag.sectors_read += n);
+src/core/retail_gd.c:826:    DIAG_OBSERVE(++s->diag.read_steps);
+src/core/retail_gd.c:833:        DIAG_OBSERVE(s->diag.sectors_read += after - before);
+src/core/retail_gd.c:918:    DIAG_OBSERVE(++s->diag.read_steps);
+src/core/retail_gd.c:924:        DIAG_OBSERVE(s->diag.sectors_read += after - before);
+src/core/retail_gd.c:945:        DIAG_OBSERVE(s->diag.sectors_read += after - before);
+src/core/retail_gd.c:947:        s->drive_status = 1; DIAG_OBSERVE(++s->diag.read_steps);
+src/core/retail_gd.c:971:        DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);
+src/core/retail_gd.c:1105:     * diag.rejected holds the reader's STEP word. */
+src/core/retail_gd.c:1109:    DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;
+src/core/retail_gd.c:1214:    DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);
+$ git grep -n -i -w -E '0x3c4|0x3b0|0x0*3c4u?|0x0*3b0u?' -- 'src/*' 'include/*' ':!src/loader/*' ':!*font*'
+src/core/japanese_text_data.inc:65:    0x03bf, 0x03c0, 0x03c1, 0x03c3, 0x03c4, 0x03c5, 0x03c6, 0x03c7, 0x03c8, 0x03c9, 0x0000, 0x0000,
+(the one hit is a table of Japanese text code points (U+03C4), not a region offset)
+Finding: outside the readers, only retail_gd.c (the reader's own GD service: the R2 sites and the not-linked synchronous path) and unrelated fields of other structs (disc_boot plan, game_metadata) name these; no K-UI code (src/apps, src/core outside retail_gd.c, src/dreamcast) reads the reader's diag.calls, read_steps, sectors_read or rejected, by name or by region offset.

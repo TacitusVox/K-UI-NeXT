@@ -41,6 +41,12 @@
 #error "pd 1.07 records are allowed only in K-UI's launch check with its discovery and pd 1.09's"
 #endif
 #endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+#if !(defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START)
+#error "Viva's top stack is Viva's start row's (docs/cdda-viva-stack-spec.md 3)"
+#endif
+#include "kui/native_viva_stack.h"
+#endif
 struct native_repeat_record {
     uint8_t key[32],seal[32],wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
 };
@@ -75,6 +81,15 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     struct kui_sha256 hash;kui_sha256_init(&hash);
     kui_sha256_update(&hash,domain,sizeof(domain));
 #if KUI_NATIVE_EXIT_RULES
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    /* Older and withdrawn GUIs must never find a shortened record under
+     * the ordinary whole-image key, even when the reader is unchanged. */
+    if(!native_cache_cart_route && kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,dual) &&
+       kui_native_direct_tail_image(map->boot_bytes,image_hash)) {
+        static const char direct_tail[]="DIRECT32 six-byte suffix 1";
+        kui_sha256_update(&hash,direct_tail,sizeof(direct_tail));
+    }
+#endif
     /* A record through the data-word proof has its own key: the domain with
      * this text added. Only a K-UI with the proof reads it. */
     static const char data_word[]="data-word proof 1";
@@ -85,10 +100,26 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): D3's and D4's own
      * texts. */
     static const char rule_d3[]="layout rule D3 1",rule_d4[]="layout rule D4 1";
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.4): D9's own
+     * text. */
+    static const char rule_d9[]="layout rule D9 1";
+#endif
     if(proof || layout_rule)kui_sha256_update(&hash,data_word,sizeof(data_word));
     if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2)kui_sha256_update(&hash,rule_d2,sizeof(rule_d2));
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3)kui_sha256_update(&hash,rule_d3,sizeof(rule_d3));
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4)kui_sha256_update(&hash,rule_d4,sizeof(rule_d4));
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9)kui_sha256_update(&hash,rule_d9,sizeof(rule_d9));
+#endif
+#if KUI_NATIVE_MH2_LAYOUT
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D11)
+        kui_sha256_update(&hash,"layout rule D11 1",sizeof("layout rule D11 1"));
+#endif
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_R14)
+        kui_sha256_update(&hash,"layout rule R14 1",sizeof("layout rule R14 1"));
+#endif
     else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
 #if NATIVE_REPEAT_HEAP_V201
     /* A syMalloc2.01 record: this text after the proof's. Never with a
@@ -102,6 +133,15 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
      * asks for those keys. */
     static const char early_sdk_text[]="controller pd 1.09 1";
     if(early_sdk)kui_sha256_update(&hash,early_sdk_text,sizeof(early_sdk_text));
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+    /* A twin start-up row's record (docs/cdda-early-sdk-leftovers-spec.md
+     * 3.5): its own key. The number is the table's version: a stored
+     * record is replayed without these checks, so a change to a listed
+     * row's values raises it. */
+    static const char twin_text[]="twin start-up row 1";
+    if(early_sdk && kui_vmu_native_twin_start_row(image_hash,map->boot_bytes))
+        kui_sha256_update(&hash,twin_text,sizeof(twin_text));
+#endif
 #endif
 #if NATIVE_REPEAT_PD107
     /* A pd 1.07 record (driver family 5, heap family 7 or exit family 21):
@@ -113,6 +153,10 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
 #else
     if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
 #endif
+#if KUI_NATIVE_ISLAND_PAIR
+    if(proof && kui_vmu_native_exit_pair_image(image_hash,map->boot_bytes))
+        kui_sha256_update(&hash,"literal pool pair 1",sizeof("literal pool pair 1"));
+#endif
     /* A record through a reviewed start-up pool row (docs/cdda-f1-pool-table.md,
      * 7.4): this text after every other. Always asked with proof set. The
      * number is the table's version: a stored record is replayed without
@@ -120,11 +164,20 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
      * it. Adding or removing a row needs no change. */
     static const char start_row_text[]="start-up pool row 1";
     if(start_row)kui_sha256_update(&hash,start_row_text,sizeof(start_row_text));
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 2: Viva's record with the top stack's
+     * pool size has a key of its own. Only Viva's image hash asks for it:
+     * no other program's key changes. */
+    static const char viva_stack_text[]="viva top stack 1";
+    if(kui_native_viva_stack_image(image_hash,map->boot_bytes))
+        kui_sha256_update(&hash,viva_stack_text,sizeof(viva_stack_text));
 #endif
-    /* A record made on the title route (the CART lease reader): this text
-     * last, so no other route's key is ever its key. */
+#endif
+    /* Give each title route its own key, keeping existing CART records. */
     static const char cart_route_text[]="CART lease route 1";
     if(native_cache_cart_route)kui_sha256_update(&hash,cart_route_text,sizeof(cart_route_text));
+    static const char exp_route_text[]="Expendable lease route 1";
+    if(native_cache_exp_route)kui_sha256_update(&hash,exp_route_text,sizeof(exp_route_text));
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));
     for(unsigned i=0u;i<sizeof(identity)/sizeof(identity[0]);++i) {
@@ -262,6 +315,17 @@ static bool native_repeat_read(struct native_repeat_record *record,const uint8_t
     if(memcmp(record->seal,seal,32u) ||
        !kui_vmu_native_resolution_cache_inspect_config(record->wire,sizeof(record->wire),&work->resolution) ||
        !kui_vmu_native_resolution_cache_record_digest(record->wire,sizeof(record->wire),work->digest))return false;
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+    /* The stage always rechecks the zero tail. Reject a V8J prefix record
+     * here as well if a changed tail is presented under a new sealed key.
+     * image_hash is already available from the mandatory full-file pass. */
+    if(work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J) {
+        static const uint8_t whole[32]={
+            0x3a,0x25,0x5b,0x47,0x7b,0x78,0xbb,0xd5,0xe3,0x29,0xbf,0x00,0xf2,0xf7,0xc8,0x48,
+            0x2e,0x69,0xe4,0x35,0x26,0x37,0xf6,0xe5,0x67,0x4b,0x5a,0xb8,0xef,0x33,0xe3,0x99};
+        if(map->boot_bytes!=3556324u || memcmp(image_hash,whole,32u))return false;
+    }
+#endif
     const size_t bytes=work->resolution.driver.image_bytes;
     const bool arena=work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_ARENA;
     if(!bytes || bytes>map->boot_bytes || work->resolution.driver.load_address!=KUI_RETAIL_EXEC_ADDRESS ||

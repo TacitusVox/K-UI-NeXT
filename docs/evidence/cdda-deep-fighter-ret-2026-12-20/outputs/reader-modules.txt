@@ -1,0 +1,17 @@
+menu hook (src/loader/retail_resident.S): identical at 5032d31d211d and 51494846b661 (69 lines)
+stage IP load (src/loader/retail_stage.c): identical at 5032d31d211d and 51494846b661 (6 lines)
+stage IP load text:
+    retail_display_line("LOADING OWNER IP AND EXECUTABLE");
+    #if !KUI_SMASH_CE_CHILD && !KUI_SMASH_NATIVE_GIN_ADOPT
+    uint8_t *ip=(uint8_t *)(uintptr_t)KUI_RETAIL_IP_ADDRESS;
+    read_sectors(manifest.session_lba,16,KUI_GAME_SECTOR_MODE1,ip);
+    uint32_t crc=kui_retail_crc32(0,ip,KUI_RETAIL_IP_BYTES);
+    if(crc!=manifest.ip_crc32) stopped("IP CHECKSUM CHANGED",crc);
+docs/evidence/cdda-speed-devils-ram-map/retail-native-standalone-51494846b661.kui: 74192 bytes, SHA-256 1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847, CRC-32 FC97092F
+    BUILD strings: ['BUILD 51494846b661']
+    NUL-delimited "RET" at: ['0x1209c']
+    menu hook opening (function 2 -> r0 = 0) at: ['0x11f98']
+resources/distribution/apps/games/retail-native-standalone.kui: 72848 bytes, SHA-256 0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb, CRC-32 1085AA36
+    BUILD strings: ['BUILD e5af01888606']
+    NUL-delimited "RET" at: ['0x11b5c']
+    menu hook opening (function 2 -> r0 = 0) at: ['0x11a48']

@@ -1,0 +1,343 @@
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/loader/retail_resident.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_resident.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/core/retail_gd.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/core/retail_gd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/core/retail_pace.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/core/retail_pace.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/loader/minic.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/core/retail_image.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/core/retail_image.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/loader/retail_display.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_display.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/loader/sd_reader.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/sd_reader.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/loader/retail_sd.c -o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_sd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=0 -MMD -MP -c src/loader/retail_resident.S -o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_resident_asm.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/retail_resident.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_resident.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/core/retail_gd.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/core/retail_gd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/core/retail_pace.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/core/retail_pace.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/minic.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/core/retail_image.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/core/retail_image.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/retail_display.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_display.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/sd_reader.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/sd_reader.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/retail_sd.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_sd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/sci_sd_bus.c -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/sci_sd_bus.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/retail_resident.S -o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_resident_asm.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/loader/retail_resident.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/retail_resident.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/core/retail_gd.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/core/retail_gd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/core/retail_pace.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/core/retail_pace.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/loader/minic.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/core/retail_image.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/core/retail_image.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/loader/retail_display.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/retail_display.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/core/ata.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/core/ata.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/dreamcast/ata_bus.c -o build/bam4-ce-stream-virtua-cop-2/ide/src/dreamcast/ata_bus.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_TRANSPORT=2 -MMD -MP -c src/loader/retail_resident.S -o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/retail_resident_asm.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/retail_resident.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_resident.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/core/retail_gd.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/core/retail_gd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/minic.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/core/retail_image.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/core/retail_image.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/retail_display.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_display.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/sci_sd_bus.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/sci_sd_bus.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/core/retail_cursor.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/core/retail_cursor.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/sci_stream.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/sci_stream.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/retail_async.c -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_async.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -flto -mrelax -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=64 -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_SMALL_STACK=1 -DKUI_RETAIL_CE_VRAM_DMA=1 -MMD -MP -c src/loader/retail_resident.S -o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_resident_asm.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_excerpt_entry.c -o build/bam4-ce-stream-virtua-cop-2/bind-probe.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_excerpt.c -o build/bam4-ce-stream-virtua-cop-2/excerpt.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_excerpt.S -o build/bam4-ce-stream-virtua-cop-2/excerpt-asm.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/minic.c -o build/bam4-ce-stream-virtua-cop-2/excerpt-minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_stream_model.c -o build/bam4-ce-stream-virtua-cop-2/stream-model.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_stream_native.c -o build/bam4-ce-stream-virtua-cop-2/stream-native.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_stream_transport.c -o build/bam4-ce-stream-virtua-cop-2/stream-transport.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_stream_player.c -o build/bam4-ce-stream-virtua-cop-2/stream-player.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/loader/armada_ce_stream_trace.c -o build/bam4-ce-stream-virtua-cop-2/stream-trace.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/core/retail_image.c -o build/bam4-ce-stream-virtua-cop-2/stream-image.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -fcallgraph-info=su -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1  -MMD -MP -c src/core/retail_cursor.c -o build/bam4-ce-stream-virtua-cop-2/stream-cursor.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_AUDIO_STAGE=1 -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_EXCERPT_STAGE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_CE_SCI_SLOW_AFTER_OVERRUN=1 -DKUI_CE_SCI_FAST_TAKE=1 -DKUI_SCI_STREAM_SLOW_BLOCKS=16u -DKUI_SCI_STREAM_SLOW_ADAPT=2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_BOOT2_SCRATCH=1 -MMD -MP -c src/loader/retail_stage.c -o build/bam4-ce-stream-virtua-cop-2/retail_stage.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -MMD -MP -c src/loader/retail_display.c -o build/bam4-ce-stream-virtua-cop-2/retail_display.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -MMD -MP -c src/core/ce_load_plan.c -o build/bam4-ce-stream-virtua-cop-2/ce_load_plan.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -MMD -MP -c src/core/hash.c -o build/bam4-ce-stream-virtua-cop-2/hash.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/loader/sd_reader.c -o build/bam4-ce-stream-virtua-cop-2/common/src/loader/sd_reader.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/loader/retail_sd.c -o build/bam4-ce-stream-virtua-cop-2/common/src/loader/retail_sd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/loader/retail_storage.c -o build/bam4-ce-stream-virtua-cop-2/common/src/loader/retail_storage.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/loader/sci_sd_bus.c -o build/bam4-ce-stream-virtua-cop-2/common/src/loader/sci_sd_bus.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/core/ata.c -o build/bam4-ce-stream-virtua-cop-2/common/src/core/ata.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/dreamcast/ata_bus.c -o build/bam4-ce-stream-virtua-cop-2/common/src/dreamcast/ata_bus.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"'  -MMD -MP -c src/loader/minic.c -o build/bam4-ce-stream-virtua-cop-2/common/src/loader/minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_EXTENDED_MAP=1 -MMD -MP -c src/core/retail_image.c -o build/bam4-ce-stream-virtua-cop-2/common/src/core/retail_image.o
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Tsrc/loader/retail_resident.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/resident-scif.map -o build/bam4-ce-stream-virtua-cop-2/resident-scif.elf build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_resident.o build/bam4-ce-stream-virtua-cop-2/scif/src/core/retail_gd.o build/bam4-ce-stream-virtua-cop-2/scif/src/core/retail_pace.o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/minic.o build/bam4-ce-stream-virtua-cop-2/scif/src/core/retail_image.o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_display.o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/sd_reader.o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_sd.o build/bam4-ce-stream-virtua-cop-2/scif/src/loader/retail_resident_asm.o -lgcc
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/bam4-ce-stream-virtua-cop-2/resident-scif.elf has a LOAD segment with RWX permissions
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -flto -mrelax -Os -fstack-usage -save-temps=obj -Wl,--relax -Wl,-u,_memcpy -Wl,-u,_memset -Wl,-u,_kui_retail_resident_init -Wl,-u,_kui_retail_resident_dispatch -Wl,-u,_kui_retail_gd_dispatch -Wl,-u,_kui_retail_image_read -Wl,-u,_kui_loader_sd_stream_next -Wl,-u,_kui_sci_sd_acquire -Wl,-u,_kui_sci_sd_release -Tsrc/loader/retail_resident_ce.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/resident-sci.map -o build/bam4-ce-stream-virtua-cop-2/resident-sci.elf build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_resident.o build/bam4-ce-stream-virtua-cop-2/sci/src/core/retail_gd.o build/bam4-ce-stream-virtua-cop-2/sci/src/core/retail_pace.o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/minic.o build/bam4-ce-stream-virtua-cop-2/sci/src/core/retail_image.o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_display.o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/sd_reader.o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_sd.o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/sci_sd_bus.o build/bam4-ce-stream-virtua-cop-2/sci/src/loader/retail_resident_asm.o -lgcc
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Tsrc/loader/retail_resident.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/resident-ide.map -o build/bam4-ce-stream-virtua-cop-2/resident-ide.elf build/bam4-ce-stream-virtua-cop-2/ide/src/loader/retail_resident.o build/bam4-ce-stream-virtua-cop-2/ide/src/core/retail_gd.o build/bam4-ce-stream-virtua-cop-2/ide/src/core/retail_pace.o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/minic.o build/bam4-ce-stream-virtua-cop-2/ide/src/core/retail_image.o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/retail_display.o build/bam4-ce-stream-virtua-cop-2/ide/src/core/ata.o build/bam4-ce-stream-virtua-cop-2/ide/src/dreamcast/ata_bus.o build/bam4-ce-stream-virtua-cop-2/ide/src/loader/retail_resident_asm.o -lgcc
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/bam4-ce-stream-virtua-cop-2/resident-ide.elf has a LOAD segment with RWX permissions
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Wl,--defsym,_kui_stream_code_base=0x8cfa7000 -Tsrc/loader/armada_ce_stream.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/bind-probe.map -o build/bam4-ce-stream-virtua-cop-2/bind-probe.elf build/bam4-ce-stream-virtua-cop-2/bind-probe.o build/bam4-ce-stream-virtua-cop-2/excerpt.o build/bam4-ce-stream-virtua-cop-2/excerpt-asm.o build/bam4-ce-stream-virtua-cop-2/excerpt-minic.o build/bam4-ce-stream-virtua-cop-2/stream-model.o build/bam4-ce-stream-virtua-cop-2/stream-native.o build/bam4-ce-stream-virtua-cop-2/stream-transport.o build/bam4-ce-stream-virtua-cop-2/stream-player.o build/bam4-ce-stream-virtua-cop-2/stream-trace.o build/bam4-ce-stream-virtua-cop-2/stream-image.o build/bam4-ce-stream-virtua-cop-2/stream-cursor.o -lgcc
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/bam4-ce-stream-virtua-cop-2/bind-probe.elf has a LOAD segment with RWX permissions
+sh-elf-objcopy -O binary build/bam4-ce-stream-virtua-cop-2/resident-scif.elf build/bam4-ce-stream-virtua-cop-2/resident-scif.bin
+sh-elf-objcopy -O binary build/bam4-ce-stream-virtua-cop-2/resident-ide.elf build/bam4-ce-stream-virtua-cop-2/resident-ide.bin
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -flto -mrelax -Os -fstack-usage -fcallgraph-info=su -save-temps=obj -Wl,--relax -Wl,-u,_memcpy -Wl,-u,_memset -Wl,-u,_kui_retail_resident_init -Wl,-u,_kui_retail_resident_dispatch -Wl,-u,_kui_retail_gd_dispatch -Wl,-u,_kui_retail_async_irq -Wl,--defsym,_kui_armada_ce_bind_probe=0x8cfa7000 -Wa,--renesas -Wl,-q -Wl,-u,_kui_retail_ce_irq -Tsrc/loader/retail_resident_ce_async_small_stack.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/resident-scia.map -o build/bam4-ce-stream-virtua-cop-2/resident-scia.elf build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_resident.o build/bam4-ce-stream-virtua-cop-2/scia/src/core/retail_gd.o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/minic.o build/bam4-ce-stream-virtua-cop-2/scia/src/core/retail_image.o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_display.o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/sci_sd_bus.o build/bam4-ce-stream-virtua-cop-2/scia/src/core/retail_cursor.o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/sci_stream.o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_async.o build/bam4-ce-stream-virtua-cop-2/scia/src/loader/retail_resident_asm.o -lgcc
+sh-elf-objcopy -O binary build/bam4-ce-stream-virtua-cop-2/bind-probe.elf build/bam4-ce-stream-virtua-cop-2/bind-probe.bin
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/bam4-ce-stream-virtua-cop-2/resident-sci.elf has a LOAD segment with RWX permissions
+cp build/bam4-ce-stream-virtua-cop-2/resident-sci.elf.ltrans*.su build/bam4-ce-stream-virtua-cop-2/sci/lto/
+sh-elf-objcopy -O binary build/bam4-ce-stream-virtua-cop-2/resident-sci.elf build/bam4-ce-stream-virtua-cop-2/resident-sci.bin
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/bam4-ce-stream-virtua-cop-2/resident-scia.elf has a LOAD segment with RWX permissions
+python3 tools/check_relaxed_calls.py build/bam4-ce-stream-virtua-cop-2/resident-scia.elf
+{"elf": "build/bam4-ce-stream-virtua-cop-2/resident-scia.elf", "branch_sites": 328, "entering_mid_function": []}
+cp build/bam4-ce-stream-virtua-cop-2/resident-scia.elf.ltrans*.su build/bam4-ce-stream-virtua-cop-2/resident-scia.elf.ltrans*.ci build/bam4-ce-stream-virtua-cop-2/scia/lto/
+sh-elf-objcopy -O binary build/bam4-ce-stream-virtua-cop-2/resident-scia.elf build/bam4-ce-stream-virtua-cop-2/resident-scia.bin
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_RETAIL_CE_SCIF_BIN='"build/bam4-ce-stream-virtua-cop-2/resident-scif.bin"' -DKUI_RETAIL_CE_SCI_BIN='"build/bam4-ce-stream-virtua-cop-2/resident-sci.bin"' -DKUI_RETAIL_CE_IDE_BIN='"build/bam4-ce-stream-virtua-cop-2/resident-ide.bin"' -DKUI_RETAIL_CE_SCIA_BIN='"build/bam4-ce-stream-virtua-cop-2/resident-scia.bin"' -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_RAM_BIND_BIN='"build/bam4-ce-stream-virtua-cop-2/bind-probe.bin"' -DKUI_ARMADA_CE_BOOT2_SCRATCH=1 -MMD -MP -c src/loader/retail_stage.S -o build/bam4-ce-stream-virtua-cop-2/retail_stage_asm.o
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Tsrc/loader/retail_stage_ce.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/stage.map -o build/bam4-ce-stream-virtua-cop-2/stage.elf build/bam4-ce-stream-virtua-cop-2/retail_stage_asm.o build/bam4-ce-stream-virtua-cop-2/retail_stage.o build/bam4-ce-stream-virtua-cop-2/retail_display.o build/bam4-ce-stream-virtua-cop-2/ce_load_plan.o build/bam4-ce-stream-virtua-cop-2/hash.o build/bam4-ce-stream-virtua-cop-2/common/src/loader/sd_reader.o build/bam4-ce-stream-virtua-cop-2/common/src/loader/retail_sd.o build/bam4-ce-stream-virtua-cop-2/common/src/loader/retail_storage.o build/bam4-ce-stream-virtua-cop-2/common/src/loader/sci_sd_bus.o build/bam4-ce-stream-virtua-cop-2/common/src/core/ata.o build/bam4-ce-stream-virtua-cop-2/common/src/dreamcast/ata_bus.o build/bam4-ce-stream-virtua-cop-2/common/src/loader/minic.o build/bam4-ce-stream-virtua-cop-2/common/src/core/retail_image.o -lgcc
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/bam4-ce-stream-virtua-cop-2/stage.elf has a LOAD segment with RWX permissions
+sh-elf-objcopy -O binary build/bam4-ce-stream-virtua-cop-2/stage.elf build/bam4-ce-stream-virtua-cop-2/stage.bin
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -DKUI_RETAIL_FAST_IO=1 -ffreestanding -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0 -DKUI_RETAIL_LOW_RESIDENT=0 -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -DKUI_ON_CONSOLE=1 -Iinclude -Isrc/loader -DKUI_BUILD_ID='"cecompare000"' -DKUI_RETAIL_CE=1 -DKUI_WINCE_CDDA_KERNEL_RECORD=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_RETAIL_STAGE_BIN='"build/bam4-ce-stream-virtua-cop-2/stage.bin"' -MMD -MP -c src/loader/retail_entry.S -o build/bam4-ce-stream-virtua-cop-2/retail_entry_asm.o
+sh-elf-gcc -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Tsrc/loader/retail_entry.ld -Wl,-Map,build/bam4-ce-stream-virtua-cop-2/entry.map -o build/bam4-ce-stream-virtua-cop-2/entry.elf build/bam4-ce-stream-virtua-cop-2/retail_entry_asm.o
+python3 tools/check_retail_instructions.py build/bam4-ce-stream-virtua-cop-2
+PASS retail linked instruction audit: 31127 instructions; one bootstrap FPSCR setup, no relay/resident FPU use
+python3 tools/check_retail_loader_layout.py --ce build/bam4-ce-stream-virtua-cop-2
+{"entry": {"memory_end": "0x8c031288", "payload_bytes": 135816, "unresolved_symbols": 0}, "resident-ide": {"memory_end": "0x8c00b820", "payload_bytes": 10456, "unresolved_symbols": 0}, "resident-sci": {"memory_end": "0x8c00c448", "payload_bytes": 13348, "unresolved_symbols": 0}, "resident-scia": {"memory_end": "0x8c00d880", "payload_bytes": 16802, "unresolved_symbols": 0}, "resident-scif": {"memory_end": "0x8c00b930", "payload_bytes": 10696, "unresolved_symbols": 0}, "resident_stacks": {"ide": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1072, "retained_c_frames": 50}, "sci": {"assembly_allowance": 256, "available_bytes": 2000, "conservative_bytes": 1312, "retained_c_frames": 51}, "scia": {"available_bytes": 976, "call_graph": true, "margin": 64, "worst_bytes": 512}, "scif": {"assembly_allowance": 256, "available_bytes": 1232, "conservative_bytes": 1068, "retained_c_frames": 49}}, "stage": {"memory_end": "0x8ce3be04", "payload_bytes": 127624, "unresolved_symbols": 0}}
+python3 tools/check_armada_ce_excerpt.py --stream --bam4 --bam4-kernel VIRTUA_COP_2 --reader-fixes build/bam4-ce-stream-virtua-cop-2 && python3 tools/check_ce_virtual_vram_width.py build/bam4-ce-stream-virtua-cop-2/resident-scia.elf
+{
+  "controller_entry": "0x8cfa7000",
+  "controller_memory_end": "0x8cfb38e8",
+  "title_profile": "bam4-group:virtua_cop_2",
+  "stream_profile": true,
+  "stream_controller_contract": {
+    "base": "0x8cfa7000",
+    "limit": "0x8cfbf000",
+    "footer_magic": "0x31444341",
+    "footer_bytes": 32,
+    "binary_end": "0x8cfb1020",
+    "bss_begin": "0x8cfb1020",
+    "bss_end": "0x8cfb38e8",
+    "reserved_budget_bytes": 98304,
+    "pcm_code_ranges_disjoint": true
+  },
+  "controller_payload_bytes": 40992,
+  "controller_unresolved_symbols": 0,
+  "controller_integer_instructions": 17054,
+  "exact_authored_deferred_bridge": true,
+  "outer_integer_bridge_bytes": 104,
+  "native_owner_fpu_bridge_bytes": 312,
+  "fpu_waiver_owner_bridge_only": true,
+  "native_bridge_callers": [
+    "call",
+    "kui_armada_ce_excerpt_dispatch",
+    "native_call",
+    "refill"
+  ],
+  "owner_fpu_bridge_sole_caller": null,
+  "owner_fpu_bridge_callers": [
+    "kui_armada_ce_excerpt_owner_callback",
+    "kui_armada_ce_stream_worker"
+  ],
+  "native_owner_functions_within_controller": true,
+  "ordinary_fpu_free_instructions": 31127,
+  "both_fpu_banks_restored": true,
+  "refuse_context_before_fpu_write": true,
+  "native_abi_home_bytes": 16,
+  "native_abi_stack_arguments": 4,
+  "controller_bss_bytes": 10440,
+  "embedded_controller_matches": true,
+  "resident_target_matches": true,
+  "gd_direct_ram_pool_exclusion_pinned": true,
+  "seed_address": "0x8ce2e244",
+  "boot2_scratch": {
+    "record": true,
+    "repair": "0x8ce11920",
+    "resume_calls": [
+      "0x8ce11920",
+      "0x8ce12230"
+    ],
+    "after_cache_switch_before_relay": true
+  },
+  "reader_video_memory_pieces": true,
+  "reader_stack": {
+    "small_stack_record": true,
+    "stack_bottom": "0x8c00dc00"
+  },
+  "distributed_pcm_bytes": 0,
+  "distributed_pcm_is_zero": true,
+  "distributed_audio_map_bytes": 4096,
+  "preboot_pool_begin": "0x8cf50000",
+  "preboot_pool_end": "0x8cfd0000",
+  "stage_bss_below_pool": true,
+  "masked_stack_includes_entry_binder_queue_snapshot": true,
+  "native_deferred_path_excluded_from_masked_stack": true,
+  "resident_stacks": {
+    "scif": {
+      "conservative_bytes": 1068,
+      "available_bytes": 1232,
+      "assembly_allowance": 256,
+      "retained_c_frames": 49
+    },
+    "sci": {
+      "conservative_bytes": 1312,
+      "available_bytes": 2000,
+      "assembly_allowance": 256,
+      "retained_c_frames": 51
+    },
+    "ide": {
+      "conservative_bytes": 1072,
+      "available_bytes": 1232,
+      "assembly_allowance": 256,
+      "retained_c_frames": 50
+    },
+    "scia": {
+      "worst_bytes": 512,
+      "available_bytes": 976,
+      "margin": 64,
+      "call_graph": true
+    }
+  },
+  "cache_reader": {
+    "array_read_p1": "0x8cfaa808",
+    "array_read_p2": "0xacfaa808",
+    "array_read_bytes": 32,
+    "array_read_stack_bytes": 0,
+    "array_read_only_mov_p2_pinned": true,
+    "array_read_post_mov_nops": 8,
+    "cache_reader_complete_body_pinned": true,
+    "cache_reader_entry_binder_only": true
+  },
+  "native_worker_code": {
+    "veneer_authored_bytes": 72,
+    "veneer_instruction_bytes": 64,
+    "veneer_native_home_bytes": 16,
+    "veneer_saved_bytes": 12,
+    "veneer_mode_test_before_p1": true,
+    "veneer_emitter_complete_body_pinned": true,
+    "native_owned_code_ocbp_body_pinned": true,
+    "native_code_publish_line_bytes": 96,
+    "native_code_main_ram_admission_pinned": true
+  },
+  "native_owner_reader": {
+    "complete_owner_reader_bodies_pinned": 10,
+    "kernel_profile": "bam4-group:virtua_cop_2",
+    "current_process_p1": "0x8c1a1890",
+    "process_base_p1": "0x8c1aa6e0",
+    "irq_mask_covers_both_walks_and_native_sample": true,
+    "entire_saved_sr_restored": true,
+    "ttb_and_sr_rechecked": true,
+    "sr_stability_mask": "0x700000f0",
+    "arithmetic_status_flags_do_not_refuse": true,
+    "owner_process_slot_handle_rechecked": true,
+    "mapping_pfn_rechecked": true,
+    "native_owner_va_sample_only": true,
+    "metadata_p1_reads_at_most": 18,
+    "native_va_reads_at_most": 1,
+    "worker_cache_array_observer_absent": true,
+    "worker_tlb_and_cache_maintenance_absent": true
+  },
+  "stream_bus": {
+    "descriptor_address": "0x8c00c210",
+    "descriptor_bytes": 60,
+    "region_address": "0x8c00c520",
+    "region_bytes": 3936,
+    "callback_targets": {
+      "open_bus": "0x8c009bb4",
+      "hook": "0x8c009b2e",
+      "unhook": "0x8c009b78",
+      "stream_wake": "0x8c009dc4",
+      "kui_sci_stream_busy": "0x8c00858c",
+      "kui_sci_stream_ready": "0x8c008d80",
+      "kui_sci_stream_poll": "0x8c009784",
+      "kui_sci_stream_wait": "0x8c0097c8",
+      "kui_sci_stream_fetch": "0x8c009048",
+      "kui_sci_stream_take": "0x8c0097f8",
+      "kui_sci_stream_discard": "0x8c008ddc",
+      "kui_sci_stream_token_budget": "0x8c008578"
+    },
+    "descriptor_immutable_exact_targets": true,
+    "descriptor_guard_before_dereference_pinned": true,
+    "low_bus_relay_complete_body_pinned": true
+  },
+  "stream_boot_arm": {
+    "entry_slot": 52,
+    "descriptor_address": "0x8c00c210",
+    "romhdr_p2": "0xac19d780",
+    "preserves_controller_zero_check": true,
+    "attach_only_after_relay": true,
+    "bootstrap_audio_and_bus_gated": true,
+    "complete_linked_body_pins": [
+      "controller:_kui_armada_ce_bind_probe",
+      "controller:_kui_armada_ce_stream_transport_attached",
+      "controller:_kui_armada_ce_stream_transport_event",
+      "resident:_kui_retail_resident_init",
+      "stage:_kui_retail_stage_relay",
+      "resident:_purge.lto_priv.0"
+    ],
+    "photo_hold_frames": 0,
+    "only_final_photo_hold_removed": true,
+    "reader_reservation_end": "0x8c00dc00"
+  },
+  "all_on_capability": null,
+  "cdda_kernel_capability": {
+    "payload_offset": "0x300",
+    "magic": "KUICDK01",
+    "version": 1,
+    "sound_profile": 2,
+    "kernel": "VIRTUA_COP_2",
+    "kernel_bytes": 1632256,
+    "kernel_sha256": "6c09543a5680d8255e64011ef44aff73816793674806ceb64cb0cd10e323e807",
+    "pool_begin": "0x8cf50000"
+  },
+  "terminal_snapshot": {
+    "snapshot_bytes": 600,
+    "preserved_prefix_bytes": 428,
+    "frozen_underrun_offset": 428,
+    "frozen_underrun_bytes": 140,
+    "frozen_labels_offset": 568,
+    "frozen_label_pointers": 8
+  },
+  "drive_status_projection": null,
+  "linked_direct_calls": null
+}
+{
+  "schema": "kui.generic-ce.virtual-vram-width.v1",
+  "status": "PASS",
+  "elf": "build/bam4-ce-stream-virtua-cop-2/resident-scia.elf",
+  "elf_sha256": "fe328a330886544be38960597d2a25b252b2cac4c706b2579e86c115b77d214d",
+  "sinks": [
+    {
+      "symbol": "_kui_retail_ce_vram_write",
+      "address": "0x8c009ab4",
+      "sha256": "3ee2020adfbc7701406a72234da8d334d690bb74ce69c2d5b5845b879ebaa7fd",
+      "status": "PASS",
+      "cases": 150,
+      "max_instructions": 3625,
+      "stack_bytes": 8,
+      "aligned_512_instructions": 3614,
+      "odd_513_instructions": 3625,
+      "payload_halfword_store_sites": [
+        "0x8c009ad6",
+        "0x8c009b0e",
+        "0x8c009b26"
+      ],
+      "rejected_store_mutations": [
+        {
+          "address": "0x8c009ad6",
+          "bytes": 1
+        },
+        {
+          "address": "0x8c009ad6",
+          "bytes": 4
+        },
+        {
+          "address": "0x8c009b0e",
+          "bytes": 1
+        },
+        {
+          "address": "0x8c009b0e",
+          "bytes": 4
+        },
+        {
+          "address": "0x8c009b26",
+          "bytes": 1
+        },
+        {
+          "address": "0x8c009b26",
+          "bytes": 4
+        }
+      ],
+      "calls": 0,
+      "hardware_executed": false
+    }
+  ],
+  "limits": [
+    "Bounded emitted integer instructions execute against authored memory; no MMU/cache/bus timing or CE kernel executes."
+  ]
+}
+python3 tools/record_build.py build/bam4-ce-stream-virtua-cop-2/entry.elf

@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SCI3 in the CD music readers' New low resident (docs/cdda-sci3-port-spec.md
+# 5.1), built as Makefile.vmu-native-toy-suite delivers it.
+#   KUI_SCI3=1 (the default here): the New low resident's sci_stream.o is
+#              compiled from src/experimental/sci3/sci3.c with -DKUI_SCI3=1
+#              -DKUI_SCI3_SLICE=1 added to the flags that object already has
+#              (Test 66's, frozen by Makefile.vmu-native-toy-suite L381), and
+#              the New resident's link leaves sci_sd_bus.o out.
+#   KUI_SCI3=0: the delivered recipe unchanged.
+# The Legacy resident, the auxiliary, the worker and the stage are the
+# delivered recipe's. A test recipe: the reader-inputs digest leaves it out,
+# and no delivered recipe changes. Build into a new, empty folder: the New
+# resident's sci_stream.o and its .d exist in both forms.
+KUI_SCI3 ?= 1
+include Makefile.vmu-native-toy-suite
+ifeq ($(KUI_SCI3),1)
+SCI3_NEW_OBJ := $(BUILD)/resident/src/loader/sci_stream.o
+ifneq ($(words $(filter $(SCI3_NEW_OBJ) $(BUILD)/resident/src/loader/sci_sd_bus.o,$(RESIDENT_OBJ))),2)
+$(error SCI3 replaces the New resident's sci_stream.o and sci_sd_bus.o, and its list lacks one)
+endif
+# Both residents take their object lists from RESIDENT_SRC when they link
+# (Makefile.vmu-toy L63, Makefile.vmu-native-dual-readers L15-16): the Legacy
+# list is fixed here as delivered.
+LEGACY_OBJ := $(LEGACY_OBJ)
+# Makefile.vmu-native-background L7 sets the list with override: a plain
+# assignment is ignored.
+override RESIDENT_SRC := $(filter-out src/loader/sci_sd_bus.c,$(RESIDENT_SRC))
+ifneq ($(filter $(BUILD)/resident/src/loader/sci_sd_bus.o,$(RESIDENT_OBJ)),)
+$(error the New resident's list still holds sci_sd_bus.o)
+endif
+ifeq ($(filter $(BUILD)/legacy/src/loader/sci_sd_bus.o,$(LEGACY_OBJ)),)
+$(error the Legacy resident's list lost sci_sd_bus.o)
+endif
+$(SCI3_NEW_OBJ): private RESIDENT_FLAGS += -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1
+$(SCI3_NEW_OBJ): src/experimental/sci3/sci3.c
+	@mkdir -p $(@D)
+	$(CC) $(RESIDENT_FLAGS) -MMD -MP -c src/experimental/sci3/sci3.c -o $@
+# Runs and the call rule (docs/cdda-run-spec.md 12.C), KUI_CDDA_RUN=1. The
+# switch reaches the auxiliary's two objects, the worker's player and the
+# worker's report and nothing else: both residents and the stage's own code
+# keep their bytes (11.7). Build into a new, empty folder: those objects
+# exist in both forms. 0 (the default): C1's bytes.
+KUI_CDDA_RUN ?= 0
+ifeq ($(KUI_CDDA_RUN),1)
+$(BUILD)/ra/src/loader/native_readahead_aux.o $(BUILD)/ra/src/loader/toy_wire_stream.o: private RA_FLAGS += -DKUI_TOY_CDDA_RUN=1
+$(BUILD)/native/src/loader/toy_cdda_player.o $(BUILD)/native/src/loader/vmu_native_passive.o: private NATIVE_FLAGS += -DKUI_TOY_CDDA_RUN=1
+# What the independent reads of 24 December found in the runs' rules
+# (docs/cdda-run-review.md), KUI_CDDA_RUN_FIX=1: the worker's player alone.
+# 0 (the default): the bytes of the readers accepted on 24 December.
+KUI_CDDA_RUN_FIX ?= 0
+ifeq ($(KUI_CDDA_RUN_FIX),1)
+$(BUILD)/native/src/loader/toy_cdda_player.o: private NATIVE_FLAGS += -DKUI_TOY_CDDA_RUN_FIX=1
+else ifneq ($(KUI_CDDA_RUN_FIX),0)
+$(error KUI_CDDA_RUN_FIX must be 0 or 1)
+endif
+# The card steps' scenarios (11.1) in the stream's own host test.
+TOY_WIRE_TICK_FLAG += -DKUI_TOY_CDDA_RUN=1
+# 11.1 to 11.3 by themselves: the card steps on the register model, the
+# auxiliary's receiver and the worker's rules, each compiled with the
+# definitions its object has here. Host models, not console results.
+.PHONY: toy-cdda-run-host-tests
+toy-cdda-run-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(TOY_WIRE_TICK_FLAG) tests/test_toy_wire_stream.c \
+	 src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream-run
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-wire-stream-run
+	$(HOST_CC) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -Iinclude -Isrc/loader \
+	 $(filter -D%,$(RA_FLAGS)) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_TOY_CDDA_RUN=1 tests/test_toy_cdda_run_aux.c \
+	 -o $(BUILD)/test-toy-cdda-run-aux
+	$(BUILD)/test-toy-cdda-run-aux
+	$(HOST_CC) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -Iinclude -Isrc/loader \
+	 $(filter -D%,$(NATIVE_FLAGS)) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_TOY_CDDA_RUN=1 tests/test_toy_cdda_run.c \
+	 -o $(BUILD)/test-toy-cdda-run
+	$(BUILD)/test-toy-cdda-run
+	$(HOST_CC) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -Iinclude -Isrc/loader \
+	 $(filter-out -DKUI_TOY_CDDA_RUN_FIX=1,$(filter -D%,$(NATIVE_FLAGS))) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_TOY_CDDA_RUN=1 \
+	 -DKUI_TOY_CDDA_RUN_FIX=1 tests/test_toy_cdda_run.c -o $(BUILD)/test-toy-cdda-run-fix
+	$(BUILD)/test-toy-cdda-run-fix
+	python3 tests/test_toy_cdda_run_order.py $(HOST_CC) src/loader/native_readahead_aux.c -std=c11 -Iinclude -Isrc/loader \
+	 $(filter -D%,$(RA_FLAGS))
+	$(HOST_CC) $(filter-out -Wpedantic,$(TOY_WIRE_HOST_FLAGS)) $(filter-out -DKUI_TOY_CDDA_RUN=1,$(TOY_WIRE_TICK_FLAG)) \
+	 $(TOY_CDDA_OUTPUT_FLAGS) -Itests tests/test_toy_cdda_run_report.c -o $(BUILD)/test-toy-cdda-run-report-without
+	$(HOST_CC) $(filter-out -Wpedantic,$(TOY_WIRE_HOST_FLAGS)) $(TOY_WIRE_TICK_FLAG) \
+	 $(TOY_CDDA_OUTPUT_FLAGS) -Itests tests/test_toy_cdda_run_report.c -o $(BUILD)/test-toy-cdda-run-report-with
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-run-report-without > $(BUILD)/toy-cdda-run-report-without.txt
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-run-report-with > $(BUILD)/toy-cdda-run-report-with.txt
+	python3 tests/test_toy_cdda_run_report.py $(BUILD)/toy-cdda-run-report-without.txt \
+	 $(BUILD)/toy-cdda-run-report-with.txt
+# 11.5 and the two linked checks the spec names, on the linked build: the
+# auxiliary's stack bound with the player and its receiver charged, the
+# cached gate's stack, the page scripts.
+.PHONY: toy-cdda-run-linked-check
+toy-cdda-run-linked-check: $(BUILD)/retail-toy-test-105.kui
+	python3 tests/test_toy_cdda_stack_bound.py $(BUILD) --player $(BUILD)/native-worker.elf $(BUILD)/native _kui_toy_cdda_player_visit
+	python3 tests/test_toy_wire_cached_stack.py $(BUILD)/native-ra-aux.elf cached 0x700
+	python3 tests/test_toy_cdda_page_layout.py
+else ifneq ($(KUI_CDDA_RUN),0)
+$(error KUI_CDDA_RUN must be 0 or 1)
+endif
+else ifneq ($(KUI_SCI3),0)
+$(error KUI_SCI3 must be 0 or 1)
+endif

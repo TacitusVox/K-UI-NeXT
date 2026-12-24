@@ -1,0 +1,92 @@
+== identities (the keys the change uses)
+SPACERACE.BIN bytes 2217196 CRC-32 BDDED551 SHA-256 9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10
+1ST_READ.BIN (launcher) bytes 108344 CRC-32 645925A3 SHA-256 b1948018c9df00e05816278f49a34480bb38e54c0da85354bf094bbe8090fbc7
+IP.BIN bytes 32768 CRC-32 E52F29A4; product 'T15108D   ' version 'V1.001' area field '  E     '
+  the memory-fit key reads area slot 2 (IP byte 0x32) = 'E'
+
+== the edit: before-bytes in the file
+  file 0x68954 (address 8c078954): 8800 (expected 8800) -> 17c0
+  file 0x68956 (address 8c078956): ffff (expected ffff) -> fffb
+  literal 8c078954: ffff8800 -> fffb17c0; the request moves by -290880 bytes
+
+== who reads the literal and the request's inputs [count]
+  PC-relative loads of 8c078954: mov.l 8c0788e6
+  words equal to ffff8800: 8c078954
+  words naming the request routine 8c0788e0: 8c078d48
+  words naming the pool size word 8c225538: 8c078950 8c078d3c
+  words naming the heap size word 8c21fdf8: 8c0cd114
+  words naming the heap base word 8c21fdf0: 8c0cd078 8c0cd0b4 8c0cd110 8c0cd208 8c0cd2c0
+  words naming the SDK allocate stub 8c09f1d0: 8c078958 (the request)
+  words naming the second allocate stub 8c09f1da: 8c0a079c
+  words naming the SDK initializer 8c09f100: 8c078d38
+  words naming allocate 8c09f1e4 / release 8c09f2b0: 8c15c9c4 / 8c15c9c8 (the SDK table)
+
+== the game's own heap: what depends on its size [program]
+  8C0CD0BC stores base and size, and writes its end marker at base + size - 8:
+  8c0cd0bc: mov.l r14,@-r15
+  8c0cd0be: mov.l @(8c0cd110),r1  ; 8c21fdf0
+  8c0cd0c0: mov #0,r6
+  8c0cd0c2: mov.l r4,@r1
+  8c0cd0c4: mov.l @(8c0cd114),r7  ; 8c21fdf8
+  8c0cd0c6: add r5,r4
+  8c0cd0c8: add #-8,r4
+  8c0cd0ca: mov.l r5,@r7
+  8c0cd0cc: mov.l r4,@r4
+  the self-test 8C078898: free word, allocate 1 byte, free word again, release; it passes when the two free words are equal (no size in it):
+    8c0788a4 jsr 8c0cd070
+    8c0788ac jsr 8c078808
+    8c0788b4 jsr 8c0cd070
+    8c0788bc jsr 8c078838
+  the largest-free query 8C0CD07C is named by: 8c015c60 8c015e74 8c078804
+  its user 8C015C40 asks for 0x25800 if more is free, else 0x12C00 if more is free, else nothing:
+  8c015c48: mov.l @(8c015c60),r0  ; 8c0cd07c
+  8c015c4a: sts.l pr,@-r15
+  8c015c4c: jsr @r0
+  8c015c4e: add #-48,r15
+  8c015c50: mov.l @(8c015c64),r4  ; 00025800
+  8c015c52: cmp/hi r4,r0
+  8c015c54: bf 8c015c6c
+  8c015c56: mov.l @(8c015c68),r0  ; 8c078844
+  8c015c58: jsr @r0
+  8c015c5a: nop
+  8c015c5c: bra 8c015c80
+  8c015c5e: mov r0,r13
+  8c015c6c: mov.l @(8c015e74),r0  ; 8c0cd07c
+  8c015c6e: jsr @r0
+  8c015c70: nop
+  8c015c72: mov.l @(8c015e78),r4  ; 00012c00
+  8c015c74: cmp/hi r4,r0
+  8c015c76: bf 8c015c80
+  8c015c78: mov.l @(8c015e7c),r0  ; 8c078844
+  8c015c7a: jsr @r0
+  8c015c7c: nop
+  8c015c7e: mov r0,r13
+  the allocate wrapper 8C078808 is named 598 times; on a 0 it calls 8C078790, which ends in a loop at 8C0787B8
+
+== the CRT's BSS clear and the edit
+  restart routine 8C011D98, begin literal 8c1c0ac8; image end 8c22d4ec; BSS end word 8c23f164
+  the edit lies below the clear
+
+== distance from the edit to every address the record names [count]
+  SDK initializer module (stage code hash, 0x270)  8c09f100+624   gap 157608 bytes
+  release window                                   8c09f2b0+20    gap 158040 bytes
+  exit entry 0                                     8c1b5c3c+12    gap 1299172 bytes
+  exit entry 1                                     8c1b5c6c+12    gap 1299220 bytes
+  exit entry 2 (restart, pre-armed)                8c011d98+12    gap 420784 bytes
+  exit firmware vector literal                     8c1b5c94+4     gap 1299260 bytes
+  exit cleanup                                     8c1b7254+12    gap 1304828 bytes
+  D13 call                                         8c078be0+4     gap 648 bytes
+  TX slot                                          8c078bec+4     gap 660 bytes
+  RX slot                                          8c078bf0+4     gap 664 bytes
+  heap call (load to return)                       8c078cce+6     gap 886 bytes
+  upper wrapper                                    8c1b1364+12    gap 1280524 bytes
+  layout initializer                               8c1b2724+12    gap 1285580 bytes
+  nearest: D13 call, 648 bytes. Not listed: the Maple submit window (12 bytes), which the record names and this read does not decode
+
+== arithmetic [count]
+pool 0xdc0e80 bytes = 450676 units
+lease 0x47000 bytes takes 9089 units (290848 bytes with its header)
+today request 0xdb9680 (14390912) needs 449717 units; free block left: no reader 959 units (30688 bytes), with the lease -8130 units (-260160 bytes)
+L1    request 0xd72640 (14100032) needs 440627 units; free block left: no reader 10049 units (321568 bytes), with the lease 960 units (30720 bytes)
+L1'   request 0xd69680 (14063232) needs 439477 units; free block left: no reader 11199 units (358368 bytes), with the lease 2110 units (67520 bytes)
+smallest cut that fits beside the lease: 260160 bytes

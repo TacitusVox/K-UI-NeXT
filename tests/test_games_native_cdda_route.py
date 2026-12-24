@@ -892,6 +892,16 @@ def audit(module_file=None, cart_file=None):
                 assert check.timing and check.timing["state"] == "preparation failed"
                 assert expected[FIRST_LINE] == " " and expected[FIRST_LINE - 1] == "."
                 row(name, check, executable_sector_reads=[1])
+            # A program that does not fit at first: the launch's memory release
+            # (K-UI's menu songs) runs once, and the whole-program check then
+            # runs as with room to spare (docs/cdda-ab-r3-port.md).
+            [freed] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host["module"]),
+                                     (STANDALONE_PATH, host["standalone"])], [("unresolved", "freed", CDDA | NEW_X)])
+            refused(freed, R7, admitted=True, module_line=module_line)
+            assert freed.route["released"] == 1 and freed.route["refused-allocations"] == 1, freed.route
+            assert freed.route["family"] == 1 and freed.route["builds"] == 1 and not freed.route["piece-passes"], freed.route
+            assert any("does not fit; freeing the menu music" in line for line in freed.log), freed.log
+            row("R7 program held after the memory release", freed, executable_sector_reads=[1])
             witness, _ = fixture("witness", witness=True)
             [unchecked] = cards.launches(witness, "cdda-reader", "off", [(CDDA_PATH, host["module"])],
                                          [("unresolved", "large", CDDA | NEW_X)])

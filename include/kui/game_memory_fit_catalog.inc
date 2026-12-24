@@ -22,6 +22,71 @@ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
     {0x00e17e, 0x0090, 0x008c},
 };
 
+#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+/* Star Gladiator 2 (J, trial and retail) and Plasma Sword (U) with CD music
+ * On: design M of docs/cdda-sg2-plasma-study.md (6.1 to 6.3), in trial
+ * reader M only. Per program, six halfwords:
+ * - the first two cut the translucent polygon list's size literal from
+ *   0x00177000 to 0x00165000 (the vertex buffer's set-up, 4.8% of that
+ *   list), so that the game keeps its room beside the reader's lease;
+ * - the next two write a new end word (the program's end, rounded) into
+ *   the 0x0900 padding after the SDK start-up's last branch, which no load
+ *   or branch reaches;
+ * - the last two point the start-up's end-word literal (only that one;
+ *   crt0 keeps its own) at the new word, so the SDK pool starts 8 bytes
+ *   past the program instead of 32 bytes into its code. */
+static const struct kui_game_vga_edit kui_memory_fit_sg2_trial_jp[] = {
+    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68de, 0x0017, 0x0016},
+    {0x852dac, 0x0900, 0x2b40},
+    {0x852dae, 0x0900, 0x8c92},
+    {0x852dcc, 0x0594, 0x2dac},
+    {0x852dce, 0x8c0a, 0x8c86},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_sg2_jp[] = {
+    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68de, 0x0017, 0x0016},
+    {0x852d8c, 0x0900, 0x2c40},
+    {0x852d8e, 0x0900, 0x8c92},
+    {0x852dac, 0x05d4, 0x2d8c},
+    {0x852dae, 0x8c0a, 0x8c86},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
+    {0x7f68bc, 0x7000, 0x5000},
+    {0x7f68be, 0x0017, 0x0016},
+    {0x852d6c, 0x0900, 0x2c60},
+    {0x852d6e, 0x0900, 0x8c92},
+    {0x852d8c, 0x06b4, 0x2d6c},
+    {0x852d8e, 0x8c0a, 0x8c86},
+};
+#endif
+
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+/* Viva Rock Vegas (Europe) with CD music On: docs/cdda-viva-stack-spec.md 2,
+ * in trial reader V′ only. One halfword: the pool's RAM-end literal (one
+ * load reads it) from 0D000000 to 0CFF0000, so that the pool ends below
+ * the game's stack at the top 64 KiB of RAM. The stage moves the stack
+ * there (kui/native_viva_stack.h) only when this row matched. */
+static const struct kui_game_vga_edit kui_memory_fit_viva_pal[] = {
+    {0x0a15fe, 0x0d00, 0x0cff},
+};
+#endif
+
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+/* Looney Tunes Space Race (Europe) with CD music On:
+ * docs/cdda-looney-tunes-l1-spec.md, in trial reader S only. Two halfwords:
+ * the start-up's literal at 8C078954 (one load reads it) from FFFF8800 to
+ * FFFB17C0, so that the game's first pool request (the pool less 0x7800)
+ * asks 290,880 bytes less, 0xD72640 bytes, and fits beside the reader's
+ * lease. */
+static const struct kui_game_vga_edit kui_memory_fit_space_race_eu[] = {
+    {0x068954, 0x8800, 0x17c0},
+    {0x068956, 0xffff, 0xfffb},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -35,4 +100,30 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         kui_memory_fit_speed_devils_jp,
         sizeof(kui_memory_fit_speed_devils_jp) / sizeof(kui_memory_fit_speed_devils_jp[0]),
         NULL, 0, NULL, 0},
+#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+    {"6107181", "V1.000", 'J', 9513816u, 0x780dcabau,
+        kui_memory_fit_sg2_trial_jp,
+        sizeof(kui_memory_fit_sg2_trial_jp) / sizeof(kui_memory_fit_sg2_trial_jp[0]),
+        NULL, 0, NULL, 0},
+    {"T1204M", "V1.002", 'J', 9514072u, 0x3235bbf6u,
+        kui_memory_fit_sg2_jp,
+        sizeof(kui_memory_fit_sg2_jp) / sizeof(kui_memory_fit_sg2_jp[0]),
+        NULL, 0, NULL, 0},
+    {"T1207N", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
+        kui_memory_fit_plasma_us,
+        sizeof(kui_memory_fit_plasma_us) / sizeof(kui_memory_fit_plasma_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
+        kui_memory_fit_viva_pal,
+        sizeof(kui_memory_fit_viva_pal) / sizeof(kui_memory_fit_viva_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+    {"T15108D", "V1.001", 'E', 2217196u, 0xbdded551u,
+        kui_memory_fit_space_race_eu,
+        sizeof(kui_memory_fit_space_race_eu) / sizeof(kui_memory_fit_space_race_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
 };

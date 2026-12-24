@@ -1,0 +1,7 @@
+program                              code   bss  free    bss end  stack bot
+New today                           15868   128     0   8c007e80   8c007e80
+New + SCI3 floor (stub)             13916   128  1952   8c0076e0   8c007e80
+New + SCI3 Toy-contract slices      14220   128  1632   8c007820   8c007e80
+Legacy today                        15124   128     0   8c007ba0   8c007ba0
+Legacy + SCI3                       13768   128  1344   8c007660   8c007ba0
+Legacy + SCI3 + slices              14092   128  1024   8c0077a0   8c007ba0

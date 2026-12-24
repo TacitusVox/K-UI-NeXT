@@ -1,0 +1,10 @@
+Report page 2/2, SD BLOCKS PIO OVR CRC, read from the owner's photos of 24 December 2026, about 17:00 CST
+(hex as shown; decimal; overruns as a share of BLOCKS). The photos themselves are not kept here. FALLBACK and FAIL
+are 0 and "REPORT SAVED TO SD" shows on all four. The build names the reader and so the game, in photo order:
+  UEFA Dream Soccer (EU)   1897440C59F4   00005CA0 00000154 0000024E 00000000   23712   340   590 0   2.5%
+  Airforce Delta (US)      C8CC4D6AA6C2   00006DFA 00000048 0000020E 00000000   28154    72   526 0   1.9%
+  Expendable (US)          8BCC660CE96E   0000853F 00000044 000002B9 00000000   34111    68   697 0   2.0%
+  CART (US)                39128C094353   0000F9B5 0000010D 00000548 00000000   63925   269  1352 0   2.1%
+
+Owner: "Soccer first. Air force second. Expendables 3rd, flag fourth. Seems alright"
+Then, sending the two files: "Okay yeah if these look good, merge the new run reader with main"
