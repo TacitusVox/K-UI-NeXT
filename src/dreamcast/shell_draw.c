@@ -412,7 +412,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
             "A Preview video   B Settings":"A Save   B Settings") :
         s->page==KUI_SHELL_GAMES_QUERY ? "D-pad Choose/change   A Edit/apply   B Library options" :
         s->page==KUI_SHELL_GAMES_EDIT ? "A Edit/Save   X Reload   B Library options" :
-        s->page==KUI_SHELL_VMU_HISTORY ? (s->vmu_history.known?"A Restore   B Back   Y Refresh":
+        s->page==KUI_SHELL_VMU_HISTORY ? (s->vmu_history.known?"A Restore   X Export   Y Refresh   START Checkpoint   B Back":
             "Y Refresh   B Back") :
         s->page==KUI_SHELL_REPORT ? "A Export   X Screenshot   Y SD browser   B Diagnostics" :
         s->page==KUI_SHELL_BROWSER ? (s->browser_from_report?"A Start server   B Report":"A Start server   B Network") :
@@ -3699,7 +3699,6 @@ static void history_page(struct paint *p,const struct kui_shell *s) {
         !s->vmu_history.known?"History unavailable. Refresh before writing.":"No checkpoints yet. START creates one.");
     words(p,40,354,608,s->vmu_history_loading?CYAN:s->vmu_history.known?MUTED:AMBER,s->vmu_history.notice,false);
     if(s->vmu_history.exported)words(p,40,375,608,CYAN,s->vmu_history.export_path,false);
-    if(s->vmu_history.known)label(p,40,396,WHITE,"A Restore   X Export   Y Refresh   START Checkpoint");
 }
 /* The exporter publishes one REPORT-nnnnnn directory only after readback.
  * Keep that receipt separate from the next export's screenshot choice. */

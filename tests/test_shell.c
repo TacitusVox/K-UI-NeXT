@@ -8220,6 +8220,11 @@ static void medium_foundations_controls(void) {
     generation=s.vmu_history_generation;
     kui_shell_set_vmu_history(&s,generation-1,&request,&history);assert(s.vmu_history_loading);
     kui_shell_set_vmu_history(&s,generation,&request,&history);assert(!s.vmu_history_loading && s.vmu_history.count==1u);
+    /* One line names every button that works here. */
+    render(&view);
+    const char *buttons=strstr(drawn,"A Restore");
+    assert(buttons && !strstr(buttons+1,"A Restore"));
+    assert(strstr(drawn,"A Restore   X Export   Y Refresh   START Checkpoint   B Back"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.confirm_vmu_history_restore);
     render(&view);assert(strstr(drawn,"RESTORE THIS CHECKPOINT") && strstr(drawn,"current card and checkpoint stay"));
     assert(press(KUI_SHELL_A|KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.confirm_vmu_history_restore);
