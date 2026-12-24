@@ -373,7 +373,7 @@ static bool games_seek_request;
 static unsigned games_result_selected;
 static bool games_result_restore;
 static struct kui_games_selection games_selection_loaded,games_selection_requested;
-static unsigned games_selection_generation,games_selection_request,games_selection_saved;
+static unsigned games_selection_generation,games_selection_request,games_selection_saved,games_selection_failed;
 static uint64_t games_selection_deadline;
 static unsigned games_epoch_pending,games_result_epoch,games_result_view;
 static char games_path_pending[KUI_GAMES_FILE_CAP];
@@ -3797,16 +3797,23 @@ static bool games_selection_store(bool force) {
     if(!force && (kui_cd_audio_owns_drive() || games_idle_cancelled()))return false;
     mutex_lock(&lock);
     unsigned generation=games_selection_request;
-    bool wanted=generation!=games_selection_saved && (force || timer_ms_gettime64()>=games_selection_deadline);
+    /* One failed save must not retry on every idle pass on read-only media.
+     * The save before a launch still gets its own attempt. */
+    bool wanted=generation!=games_selection_saved &&
+        (force || (generation!=games_selection_failed && timer_ms_gettime64()>=games_selection_deadline));
     struct kui_games_selection last=games_selection_requested;
     mutex_unlock(&lock);
     if(!wanted)return false;
     salvage_session_forget();
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK)
-        (void)kui_games_storage_done(kui_games_selection_save(&last,kui_log));
-    /* One failed background save must not retry every frame on read-only media. */
-    mutex_lock(&lock);games_selection_saved=generation;mutex_unlock(&lock);
+    bool ok=false;
+    if(kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK) {
+        ok=kui_games_selection_save(&last,kui_log);
+        (void)kui_games_storage_done(ok);
+    }
+    mutex_lock(&lock);
+    if(ok) games_selection_saved=generation;else games_selection_failed=generation;
+    mutex_unlock(&lock);
     return true;
 }
 static bool games_art_cancelled(void) {

@@ -1785,6 +1785,7 @@ test-v3-medium: build/test-shell build/test-shell-font build/test-ui-rate build/
 	python3 tests/test_games_flow_dispatch.py
 	python3 tests/test_games_layout_dispatch.py
 	python3 tests/test_games_cache_jobs.py
+	python3 tests/test_games_selection_store.py
 	python3 tests/test_menu_lookup_dispatch.py
 	python3 tests/test_menu_frame_cache.py
 	python3 tests/test_menu_frame_dispatch.py
