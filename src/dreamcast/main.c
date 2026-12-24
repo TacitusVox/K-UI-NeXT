@@ -1032,6 +1032,13 @@ static void publish_music_if_ready(void) {
     if(!kui_music_status_try_copy(&status)) return;
     mutex_lock(&lock);music_snapshot_store(&status);mutex_unlock(&lock);
 }
+/* Requires lock. The first words of the reason, for the place of the song's
+ * title; empty unless music is on and something keeps it from playing. */
+static void music_silent_reason(char *out,size_t size) {
+    const struct kui_music_status *s=&music_snapshot;
+    bool silent=s->problem && s->enabled && s->volume && !s->playing;
+    snprintf(out,size,"%.*s",silent?(int)strcspn(s->message,";"):0,s->message);
+}
 static void disc_launch_release_menu_memory(void) {
     struct kui_music_status status;
     kui_music_status_copy(&status);
@@ -6169,7 +6176,7 @@ static bool draw_shell_frame(bool force) {
     snprintf(inserted,sizeof(inserted),"%s",disc_snapshot.state==KUI_DISC_IDENTITY_READY?
         disc_snapshot.title:kui_disc_identity_text(disc_snapshot.state));
     snprintf(music_title,sizeof(music_title),"%s",music_snapshot.title);
-    snprintf(music_notice,sizeof(music_notice),"%s",music_snapshot.message);
+    music_silent_reason(music_notice,sizeof(music_notice));
     view.music_adpcm=!cd_drive_owned && music_snapshot.adpcm;
     view.music_enabled=music_snapshot.enabled;
     view.music_playing=music_snapshot.playing;
@@ -6188,7 +6195,7 @@ static bool draw_shell_frame(bool force) {
     }
     if(cd_drive_owned) {
         snprintf(music_title,sizeof(music_title),"Audio CD - Track %u",cd_audio_snapshot.current);
-        snprintf(music_notice,sizeof(music_notice),"%s",cd_audio_snapshot.message);
+        music_notice[0]=0;
         view.music_playing=cd_audio_snapshot.playing;view.music_paused=cd_audio_snapshot.paused;
         if(!view.music_enabled) view.music_volume=0;
         view.music_change_pending=false;

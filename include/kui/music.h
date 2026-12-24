@@ -12,6 +12,7 @@ enum kui_music_mode { KUI_MUSIC_SEQUENCE, KUI_MUSIC_SHUFFLE, KUI_MUSIC_REPEAT };
 #define KUI_MUSIC_CACHE_MAX (8u*1024u*1024u)
 struct kui_music_status {
     bool enabled,loaded,playing,paused,compressed,adpcm;
+    bool problem; /* message says what keeps the music from playing. */
     /* missing_mask: bundled songs whose files this card lacks. They leave the
      * L/R cycle until Clear cache or a successful load of that song. */
     unsigned volume,current_index,cached_mask,missing_mask,invalid_mask;

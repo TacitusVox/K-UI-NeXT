@@ -56,6 +56,19 @@ static int lock,locked;
 static void mutex_lock(int *m) {assert(m==&lock && !locked);locked=1;}
 static void mutex_unlock(int *m) {assert(m==&lock && locked);locked=0;}
 static struct kui_music_status music_snapshot,live;
+''' + function("music_silent_reason") + r'''
+/* The reason takes the title's place only while music that is on is silent. */
+static void silent_reason(void) {
+    char out[128];
+    music_snapshot=(struct kui_music_status){.enabled=true,.volume=30u,.problem=true,
+        .message="Not enough RAM; previous song retained"};
+    music_silent_reason(out,sizeof(out));assert(!strcmp(out,"Not enough RAM"));
+    music_snapshot.playing=true;music_silent_reason(out,sizeof(out));assert(!out[0]);
+    music_snapshot.playing=false;music_snapshot.volume=0;music_silent_reason(out,sizeof(out));assert(!out[0]);
+    music_snapshot.volume=30u;music_snapshot.enabled=false;music_silent_reason(out,sizeof(out));assert(!out[0]);
+    music_snapshot.enabled=true;music_snapshot.problem=false;music_silent_reason(out,sizeof(out));assert(!out[0]);
+    music_snapshot=(struct kui_music_status){0};
+}
 static int music_requested=-1;
 static unsigned music_request_generation,music_cache_attempted;
 static uint64_t music_retry_at,now_ms=1000;
@@ -227,6 +240,7 @@ static void preferences(void) {
     puts("PASS music preferences: open without a second load, session Play and Pause survive display edits, volume retry, explicit Home save and Off");
 }
 int main(void) {
+    silent_reason();
     /* Cached: one request to the audio service, nothing waits for audio. */
     music_step(1);assert(music_requested==-1 && !requests && !locked);
     music_snapshot.enabled=true;

@@ -1809,6 +1809,16 @@ static void music_and_boot_rendering(void) {
     v.music_change_pending=true;render(&v);
     assert(strstr(drawn,"Music change queued") && strstr(drawn,"Neon Circuit"));
     v.music_change_pending=false;
+    /* Music that is on but silent says why where the title would be, on the
+     * header of every page and on the Music page. An empty notice does not. */
+    v.music_notice="Not enough RAM";render(&v);
+    assert(strstr(drawn,"Music 75%") && strstr(drawn,"Not enough RAM") && !strstr(drawn,"Neon Circuit"));
+    v.music_title="";reset(KUI_SHELL_MUSIC);render(&v);
+    const char *reason=strstr(drawn,"Not enough RAM");
+    assert(reason && strstr(reason+1,"Not enough RAM") && strstr(drawn,"Stopped") && !strstr(drawn,"No song selected"));
+    v.music_notice="";render(&v);
+    assert(strstr(drawn,"No song selected") && !strstr(drawn,"Not enough RAM"));
+    v.music_title="Neon Circuit";v.music_notice=NULL;
     reset(KUI_SHELL_ADVANCED);s.advanced_selected=3;render(&v);
     assert(strstr(drawn,"Quick resume (sizes only)") && strstr(drawn,"Direct 2048 and repaired jobs retain full verification."));
     s.advanced_selected=4;render(&v);

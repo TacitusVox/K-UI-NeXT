@@ -281,6 +281,10 @@ static bool full_banner(const struct kui_shell_view *v) {
     const struct kui_theme_image *header=v->theme_images?&v->theme_images[KUI_THEME_HEADER]:NULL;
     return header && header->pixels && header->width==640u && header->height==KUI_THEME_HEADER_HEIGHT;
 }
+static const char *song_line(const struct kui_shell_view *v) {
+    if(v->music_notice && v->music_notice[0]) return v->music_notice;
+    return v->music_title && v->music_title[0]?v->music_title:"No song selected";
+}
 static void heading(struct paint *p, const struct kui_shell *s,const struct kui_shell_view *v) {
     const struct kui_theme_image *header=v->theme_images?&v->theme_images[KUI_THEME_HEADER]:NULL;
     if(full_banner(v))
@@ -295,7 +299,7 @@ static void heading(struct paint *p, const struct kui_shell *s,const struct kui_
     else if(!v->music_enabled) snprintf(music,sizeof(music),"%s off",prefix);
     else if(v->music_paused) snprintf(music,sizeof(music),"%s paused",prefix);
     else snprintf(music,sizeof(music),"%s %u%%",prefix,v->music_volume);
-    const char *song=v->music_title&&v->music_title[0]?v->music_title:"No song selected";
+    const char *song=song_line(v);
     const char *url="github.com/TacitusVox/K-UI-NeXT";
     char build[40]; snprintf(build,sizeof(build),"Build %.12s",v->build?v->build:"local");
     if(v->branded_banner && header && header->pixels) {
@@ -3259,7 +3263,7 @@ static void music_player(struct paint *p,const struct kui_shell *s,const struct 
     char line[160];
     snprintf(line,sizeof(line),"%s  /  %s",collection_name(v->music_collection),playback_name(v->music_mode));
     label(p,346,112,CYAN,line);
-    const char *song=v->music_title && v->music_title[0]?v->music_title:"No song selected";
+    const char *song=song_line(v);
     label(p,40,135,MUTED,v->music_playing?"Now playing":v->music_paused?"Paused":"Stopped");
     words(p,166,135,449,WHITE,song,false);
     label(p,40,155,MUTED,"Next");
