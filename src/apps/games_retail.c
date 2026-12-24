@@ -1309,7 +1309,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             cdda_reader=true;
             trial=cdda_trial_find(&metadata);
             if(trial && trial->bytes!=metadata.boot_bytes) {
-                problem="C-L trial game size mismatch. Check the region and disc revision.";goto done;
+                problem="This copy's program is not the size its CD music reader was made for."
+                    " Set CD music Off to play it";goto done;
             }
             /* The two small-lease readers each take listed programs only, by
              * size and then CRC-32: CART's, and Expendable US and PAL's
@@ -1390,9 +1391,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         " Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
     static const char cdda_exp_refused[]="Expendable reader does not match this K-UI."
         " Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
-    const char *const cdda_file_problem=trial?"C-L trial reader missing or unreadable. Copy the complete KUI folder.":
+    /* A game with a reader of its own: only a hand-copied file brings it. */
+    static const char cdda_trial_file[]="This game's own CD music reader is missing or unreadable on this card."
+        " Copy its file to KUI/apps/games, or set CD music Off";
+    static const char cdda_trial_refused[]="This game's own CD music reader does not match this K-UI."
+        " Recopy its file to KUI/apps/games, or set CD music Off";
+    const char *const cdda_file_problem=trial?cdda_trial_file:
         cdda_exp?cdda_exp_file:cdda_cart?cdda_cart_file:cdda_reader_file;
-    const char *const cdda_refused_problem=trial?"C-L trial reader mismatch. Copy the complete KUI folder.":
+    const char *const cdda_refused_problem=trial?cdda_trial_refused:
         cdda_exp?cdda_exp_refused:cdda_cart?cdda_cart_refused:cdda_reader_refused;
     if((!cdda || cdda_reader) && !ce_excerpt && !ce) {
         if(!close_reader(&files)) {problem="cannot close metadata reader";goto done;}
@@ -2120,10 +2126,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(trial && cache!=NATIVE_CACHE_CANCELLED) {
         if(source_proof.complete && (source_proof.crc32!=trial->crc ||
            memcmp(source_proof.sha256,trial->sha256,32u))) {
-            problem="C-L trial game checksum mismatch. Check the original disc revision.";goto done;
+            problem="This copy's program is not the one its CD music reader was made for."
+                " Set CD music Off to play it";goto done;
         }
         if(!source_proof.complete || cache!=NATIVE_CACHE_READY) {
-            problem="C-L trial SDK check incomplete. Check the source and free memory.";goto done;
+            problem="K-UI could not check this game's whole program for CD music."
+                " Try again, or set CD music Off";goto done;
         }
     }
     /* The Expendable reader runs only its two programs, checked whole: their
