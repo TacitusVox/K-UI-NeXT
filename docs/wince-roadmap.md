@@ -87,7 +87,7 @@ scope; it adds the order and the prerequisites.
 | S13 | NC2-PAL contract, then Sno-Cross (both WWP variants) | S4, F4 (NC2), B2 (NC2 PAL) | 7 + 2 | Spirit of Speed 1937 US, Urban Chaos US; NC2 PAL |
 | S14 | NC2-US contract | F4, D2 | 5 | GAH 2 US, NC2 US |
 | S15 | Giant Killers, QBC 2000, WebTV/CE2-B, KISS, Sega Rally 2 JPN contracts (one per change; KISS also needs F5) | D2 (DirectSound attachment) | 5 + 2 + 3 + 2 + 1 | one representative each |
-| S18c | Other RAM ends for the CD music pool | F5 | 8 | per kernel |
+| S18c | Other RAM ends for the CD music pool | F5 | 8 | per kernel. Q*bert and Tomb Raider Chronicles US: test build `1e8348ff85d5` of 24 Dec 2026, console not run ([record](wince-cdda-wwp-ram-end-test.md)) |
 
 ## Combined CD music and VMU (one pair per step)
 
