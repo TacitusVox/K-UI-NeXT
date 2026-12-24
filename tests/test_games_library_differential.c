@@ -5,6 +5,7 @@
  * equivalence check, not a console timing. Unused library functions are
  * discarded by the linker. */
 #define _POSIX_C_SOURCE 200809L
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -338,7 +339,10 @@ FRESULT f_write(FIL *file,const void *data,UINT count,UINT *put) {
 FRESULT f_sync(FIL *file) {require(file->flag==FA_WRITE);return FR_OK;}
 /* A scan's breadcrumbs stay off here, so its card calls are never made. */
 unsigned kui_storage_active(void) {abort();}
-enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {(void)log;abort();}
+static unsigned storage_opens,storage_fail_at;
+enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
+    (void)log;return ++storage_opens==storage_fail_at?KUI_GAMES_STORAGE_NO_MOUNT:KUI_GAMES_STORAGE_OK;
+}
 bool kui_games_scan_log_write(const char *text,size_t bytes,kui_log_fn log) {(void)text;(void)bytes;(void)log;abort();}
 FRESULT f_close(FIL *file) {
     require((file->obj.sclust==1u || file->obj.sclust==2u) && io.open_files);
@@ -1335,6 +1339,163 @@ static void growth_checks(void) {
         count,LIBRARY_MAX_BYTES,lib.count,grown.calls);
     library_free(&lib);library_free(&exact);memset(&grown,0,sizeof(grown));
 }
+/* The all-pairs family search of the disc header step, before the names were
+ * sorted once: frozen from the previous commit, only the names changed. */
+static bool old_family_equal(const char *a,const char *b) {
+    while(*a && *b) {
+        unsigned char x=(unsigned char)*a++,y=(unsigned char)*b++;
+        if(x=='_')x=' ';
+        if(y=='_')y=' ';
+        if(x>='A' && x<='Z')x+='a'-'A';
+        if(y>='A' && y<='Z')y+='a'-'A';
+        if(x!=y)return false;
+        if(x==' ') {
+            while(*a==' ' || *a=='_')++a;
+            while(*b==' ' || *b=='_')++b;
+        }
+    }
+    return !*a && !*b;
+}
+static bool old_build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_fn cancel,bool check_numbered) {
+    struct old_family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;};
+    struct old_family *families=calloc(lib->count?lib->count:1u,sizeof(*families));
+    lib->offsets=calloc(lib->count?lib->count:1u,sizeof(*lib->offsets));
+    if(!families || !lib->offsets) {free(families);return false;}
+    size_t at=LIBRARY_HEADER+strlen(lib->root);bool ok=true;
+    for(unsigned i=0;i<lib->count;i++) {
+        lib->offsets[i]=(uint32_t)at;at+=record_bytes(lib,lib->wire+at);
+        struct kui_games_entry entry;
+        if(!decode_record(lib,i,&entry)) {ok=false;break;}
+        if(!entry.directory && !entry.disabled)
+            (void)group_candidate_base(entry.name,families[i].name,&families[i].named_disc);
+    }
+    for(unsigned i=0;i<lib->count && ok;i++) {
+        if(stopped(cancel)) {ok=false;break;}
+        if(!families[i].name[0])continue;
+        unsigned matches=0;bool unnumbered=false;
+        for(unsigned j=0;j<lib->count;j++)if(families[j].name[0] && old_family_equal(families[i].name,families[j].name)) {
+            ++matches;if(!families[j].named_disc)unnumbered=true;
+        }
+        /* Numbered sets already have a chooser. Only an explicit rescan
+         * examines their headers for sharing media across a verified release. */
+        if(matches<2u || (!unnumbered && !check_numbered))continue;
+        struct kui_games_entry entry;if(!decode_record(lib,i,&entry)) {ok=false;break;}
+        if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) {ok=false;break;}
+        struct kui_games_group_evidence evidence={0};
+        scan_checkpoint("before-image-open",entry.path,i+1u,lib->count,0,false);
+        enum kui_games_group_read_result result=kui_games_identity_group(entry.path,&evidence,cancel);
+        scan_phase(result==KUI_GAMES_GROUP_READ_OK?"image-open-ok":result==KUI_GAMES_GROUP_READ_CANCELLED?
+            "image-open-cancelled":result==KUI_GAMES_GROUP_READ_IO?"image-open-io-error":"image-open-unsupported");
+        if(!unnumbered && result==KUI_GAMES_GROUP_READ_IO) {
+            if(log)log("Game media: cannot verify %.72s; keeping per-disc media",entry.name);
+            continue;
+        }
+        if(result==KUI_GAMES_GROUP_READ_IO || result==KUI_GAMES_GROUP_READ_CANCELLED) {
+            if(log)log("Disc grouping: %.72s: header read failed; previous catalogue retained",entry.name);
+            ok=false;break;
+        }
+        if(result!=KUI_GAMES_GROUP_READ_OK) {
+            if(log)log("Disc grouping: %.72s: no usable multi-disc IP header; kept separate",entry.name);
+            continue;
+        }
+        if(families[i].named_disc && families[i].named_disc!=evidence.disc) {
+            if(log)log("Disc grouping: %.72s: name says disc %u but IP says %u; kept separate",
+                entry.name,families[i].named_disc,evidence.disc);
+            continue;
+        }
+        uint8_t *header=lib->wire+lib->offsets[i],*fields=header+record_bytes(lib,header)-GROUP_EVIDENCE_BYTES;
+        header[11]=(uint8_t)evidence.disc;header[12]=(uint8_t)evidence.total;
+        memcpy(fields,evidence.product,11);memcpy(fields+11,evidence.version,7);memcpy(fields+18,evidence.title,129);memcpy(fields+147,evidence.region,9);
+        if(log)log("Disc grouping: %.72s: IP disc %u/%u product %s version %s region %s title %.72s",
+            entry.name,evidence.disc,evidence.total,evidence.product,evidence.version,evidence.region,evidence.title);
+        for(unsigned j=0;j<i;j++)if(families[j].name[0] && old_family_equal(families[i].name,families[j].name)) {
+            struct kui_games_group_evidence previous;if(!record_evidence(lib,j,&previous)) {ok=false;break;}
+            if(!previous.disc || !kui_games_group_evidence_equal(&previous,&evidence)) {
+                if(log)log("Disc grouping: %.72s: incomplete or differing release metadata; separate release bucket",families[i].name);
+            } else if(previous.disc==evidence.disc && log)
+                log("Disc grouping: %.72s: duplicate IP disc %u; kept separate",families[i].name,evidence.disc);
+        }
+    }
+    free(families);free(lib->offsets);lib->offsets=NULL;return ok;
+}
+/* What the header step did: every card read, stop check and log line. */
+static struct {uint32_t crc;unsigned reads,lines,checks,stop_at;uint32_t salt;} step;
+static void step_note(const char *text) {step.crc=kui_crc32(step.crc,text,strlen(text)+1u);}
+static void step_log(const char *format,...) {
+    char line[512];va_list args;va_start(args,format);vsnprintf(line,sizeof(line),format,args);va_end(args);
+    ++step.lines;step_note(line);
+}
+static bool step_cancel(void) {return ++step.checks==step.stop_at;}
+/* Most images answer with their record's IP fields; the salt makes a few
+ * unreadable, unsupported or stopped, the same ones for both versions. */
+enum kui_games_group_read_result kui_games_identity_group(const char *path,struct kui_games_group_evidence *out,kui_cancel_fn cancel) {
+    (void)cancel;++step.reads;step_note(path);
+    uint32_t draw=kui_crc32(step.salt,path,strlen(path));
+    if(step.salt && draw%97u==0)return KUI_GAMES_GROUP_READ_IO;
+    if(step.salt && draw%389u==1)return KUI_GAMES_GROUP_READ_CANCELLED;
+    for(unsigned i=0;i<LIBRARY_ROWS;i++)if(!strcmp(records[i].path,path)) {
+        if(!records[i].evidence.disc)break;
+        *out=records[i].evidence;return KUI_GAMES_GROUP_READ_OK;
+    }
+    return KUI_GAMES_GROUP_READ_UNSUPPORTED;
+}
+/* A row as a scan appends it: the disc fields are still empty. */
+static void family_library(struct library *lib,unsigned count) {
+    growth_start(lib);struct kui_games_entry entry;
+    for(unsigned i=0;i<count;i++) {growth_entry(&entry,&records[i]);require(append_record(lib,&entry));}
+}
+static unsigned family_case(unsigned count,bool check_numbered,uint32_t salt,unsigned stop_at,unsigned fail_at,unsigned *reads) {
+    struct library lib,old;family_library(&lib,count);family_library(&old,count);wire_trim(&old);
+    memset(&step,0,sizeof(step));step.salt=salt;step.stop_at=stop_at;storage_opens=0;storage_fail_at=fail_at;
+    bool expected=old_build_group_evidence(&old,step_log,step_cancel,check_numbered);
+    uint32_t crc=step.crc;unsigned lines=step.lines,checks=step.checks,opens=storage_opens;*reads=step.reads;
+    memset(&step,0,sizeof(step));step.salt=salt;step.stop_at=stop_at;storage_opens=0;
+    bool ok=build_group_evidence(&lib,step_log,step_cancel,check_numbered);
+    require(ok==expected && step.crc==crc && step.lines==lines && step.checks==checks && step.reads==*reads && storage_opens==opens);
+    require(lib.bytes==old.bytes && lib.count==old.count && !memcmp(lib.wire,old.wire,old.bytes) && !lib.offsets && !lib.reserved);
+    library_free(&lib);library_free(&old);storage_fail_at=0;
+    return ok;
+}
+/* The same words written another way: underscores and runs of spaces. */
+static void respace(char *name) {
+    char out[KUI_DEST_NAME_CAP];size_t used=0;
+    for(const char *p=name;*p && used+4u<sizeof(out);p++) {
+        if(*p!=' ' || roll(3)) {out[used++]=*p;continue;}
+        for(unsigned n=1u+roll(3);n;n--)out[used++]=roll(2)?' ':'_';
+    }
+    out[used]=0;
+    if(kui_destination_name_valid(out))strcpy(name,out);
+}
+static void family_checks(void) {
+    unsigned cases=0,finished=0,total_reads=0;
+    static const unsigned rows[]={0,1,2,3,40,300,1000,LIBRARY_ROWS};
+    for(unsigned mode=MIXED;mode<=SCATTERED;mode++)for(unsigned at=0;at<sizeof(rows)/sizeof(rows[0]);at++) {
+        unsigned count=generate((enum mode)mode,rows[at],900u+16u*mode+at);
+        /* Repeats, other case and other spacing of names already there. */
+        for(unsigned i=1;i<count;i++)if(!roll(4)) {
+            const struct record *from=&records[roll(i)];struct record *to=&records[i];
+            if(roll(2)) {snprintf(to->name,sizeof(to->name),"%s",from->name);recase(to->name,roll(4));}
+            respace(to->name);
+        }
+        unsigned reads;
+        for(unsigned numbered=0;numbered<2;numbered++) {
+            finished+=family_case(count,numbered!=0,0,0,0,&reads);total_reads+=reads;++cases;
+            for(unsigned salt=1;salt<=6;salt++) {finished+=family_case(count,numbered!=0,salt,0,0,&reads);++cases;}
+            finished+=family_case(count,numbered!=0,0,count/2u+1u,0,&reads);++cases;
+            finished+=family_case(count,numbered!=0,0,0,3,&reads);++cases;
+        }
+    }
+    /* Names around the edges of the folding, every pair both ways. */
+    static const char *const names[]={"a","A","a b","a_b","A  B","a _b","a__b","ab","a b c","a  b c","a-b","B","b a","`a","_a"," a","a[b","A{b","a\xc3\xa9","A\xc3\xa9","a\xc3\x89","[","_","a (2)"};
+    for(unsigned a=0;a<sizeof(names)/sizeof(names[0]);a++)for(unsigned b=0;b<sizeof(names)/sizeof(names[0]);b++) {
+        bool same=old_family_equal(names[a],names[b]);int order=group_family_order(names[a],names[b]);
+        require(same==group_family_equal(names[a],names[b]) && same==!order && (order<0)==(group_family_order(names[b],names[a])>0));
+        for(unsigned c=0;c<sizeof(names)/sizeof(names[0]);c++)
+            require(!(order<=0 && group_family_order(names[b],names[c])<=0) || group_family_order(names[a],names[c])<=0);
+    }
+    printf("PASS disc families: %u header steps (%u completed, %u header reads) with the same records, card reads, stop checks and log lines as comparing all pairs\n",
+        cases,finished,total_reads);
+}
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     edits=calloc(1,sizeof(*edits));require(edits);
@@ -1343,6 +1504,7 @@ int main(void) {
     test_media_family();
     readback_checks();
     growth_checks();
+    family_checks();
     activity=calloc(1,sizeof(*activity));require(activity);
     damage_checks();
     legacy_check(3,300,51);legacy_check(2,300,52);legacy_check(2,LIBRARY_ROWS,53);

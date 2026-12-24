@@ -591,21 +591,24 @@ static bool group_candidate_base(const char *name,char base[KUI_DEST_NAME_CAP],u
     *disc=0;
     return kui_games_group_parse(name,base,disc) || kui_games_group_capture_base(name,base);
 }
-static bool group_family_equal(const char *a,const char *b) {
+/* One order for family names: ASCII case is folded, and a run of spaces and
+ * underscores counts as one space. Zero means the same family. */
+static int group_family_order(const char *a,const char *b) {
     while(*a && *b) {
         unsigned char x=(unsigned char)*a++,y=(unsigned char)*b++;
         if(x=='_')x=' ';
         if(y=='_')y=' ';
         if(x>='A' && x<='Z')x+='a'-'A';
         if(y>='A' && y<='Z')y+='a'-'A';
-        if(x!=y)return false;
+        if(x!=y)return x<y?-1:1;
         if(x==' ') {
             while(*a==' ' || *a=='_')++a;
             while(*b==' ' || *b=='_')++b;
         }
     }
-    return !*a && !*b;
+    return *a?1:*b?-1:0;
 }
+static bool group_family_equal(const char *a,const char *b) {return !group_family_order(a,b);}
 static void evidence_key(const char *base,const struct kui_games_group_evidence *e,char key[33]) {
     struct kui_sha256 hash;uint8_t digest[32];static const char domain[]="K-UI capture disc group v1";
     const char *fields[]={base,e->title,e->product,e->version,e->region};
@@ -872,15 +875,39 @@ static bool append_record(struct library *lib,const struct kui_games_entry *entr
     memset(p,0,GROUP_EVIDENCE_BYTES);
     lib->bytes+=bytes;++lib->count;return true;
 }
+/* size rows from position first of the sorted order share this row's name. */
+struct family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;uint16_t first,size;bool unnumbered;};
+static const struct family *sorting_families;
+static int family_order(const void *left,const void *right) {
+    unsigned a=*(const uint16_t *)left,b=*(const uint16_t *)right;
+    int cmp=group_family_order(sorting_families[a].name,sorting_families[b].name);
+    return cmp?cmp:a<b?-1:a>b?1:0;
+}
+/* Sort the named rows once: a family is a run of neighbours in row order. */
+static void families_sort(struct family *families,uint16_t *order,unsigned count) {
+    unsigned used=0;
+    for(unsigned i=0;i<count;i++)if(families[i].name[0])order[used++]=(uint16_t)i;
+    sorting_families=families;qsort(order,used,sizeof(*order),family_order);sorting_families=NULL;
+    for(unsigned first=0,end;first<used;first=end) {
+        bool unnumbered=false;
+        for(end=first;end<used && group_family_equal(families[order[first]].name,families[order[end]].name);end++)
+            if(!families[order[end]].named_disc)unnumbered=true;
+        for(unsigned at=first;at<end;at++) {
+            struct family *family=&families[order[at]];
+            family->first=(uint16_t)first;family->size=(uint16_t)(end-first);family->unnumbered=unnumbered;
+        }
+    }
+}
 /* Capture's " (2)" suffix is only a collision counter. Read one real IP
  * header for each matching name family before considering it a disc set. */
 static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_fn cancel,bool check_numbered) {
-    struct family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;};
     lib->admitted=false; /* IP fields are written into the records below */
     wire_trim(lib);
-    struct family *families=calloc(lib->count?lib->count:1u,sizeof(*families));
+    /* The rows of the table, then their sorted order. */
+    struct family *families=calloc(lib->count?lib->count:1u,sizeof(*families)+sizeof(uint16_t));
     lib->offsets=calloc(lib->count?lib->count:1u,sizeof(*lib->offsets));
     if(!families || !lib->offsets) {free(families);return false;}
+    uint16_t *order=(uint16_t *)(families+lib->count);
     size_t at=LIBRARY_HEADER+strlen(lib->root);bool ok=true;
     for(unsigned i=0;i<lib->count;i++) {
         lib->offsets[i]=(uint32_t)at;at+=record_bytes(lib,lib->wire+at);
@@ -889,16 +916,14 @@ static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_f
         if(!entry.directory && !entry.disabled)
             (void)group_candidate_base(entry.name,families[i].name,&families[i].named_disc);
     }
+    if(ok)families_sort(families,order,lib->count);
     for(unsigned i=0;i<lib->count && ok;i++) {
         if(stopped(cancel)) {ok=false;break;}
         if(!families[i].name[0])continue;
-        unsigned matches=0;bool unnumbered=false;
-        for(unsigned j=0;j<lib->count;j++)if(families[j].name[0] && group_family_equal(families[i].name,families[j].name)) {
-            ++matches;if(!families[j].named_disc)unnumbered=true;
-        }
+        const uint16_t *members=order+families[i].first;bool unnumbered=families[i].unnumbered;
         /* Numbered sets already have a chooser. Only an explicit rescan
          * examines their headers for sharing media across a verified release. */
-        if(matches<2u || (!unnumbered && !check_numbered))continue;
+        if(families[i].size<2u || (!unnumbered && !check_numbered))continue;
         struct kui_games_entry entry;if(!decode_record(lib,i,&entry)) {ok=false;break;}
         if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) {ok=false;break;}
         struct kui_games_group_evidence evidence={0};
@@ -928,7 +953,8 @@ static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_f
         memcpy(fields,evidence.product,11);memcpy(fields+11,evidence.version,7);memcpy(fields+18,evidence.title,129);memcpy(fields+147,evidence.region,9);
         if(log)log("Disc grouping: %.72s: IP disc %u/%u product %s version %s region %s title %.72s",
             entry.name,evidence.disc,evidence.total,evidence.product,evidence.version,evidence.region,evidence.title);
-        for(unsigned j=0;j<i;j++)if(families[j].name[0] && group_family_equal(families[i].name,families[j].name)) {
+        for(;*members<i;members++) {
+            unsigned j=*members;
             struct kui_games_group_evidence previous;if(!record_evidence(lib,j,&previous)) {ok=false;break;}
             if(!previous.disc || !kui_games_group_evidence_equal(&previous,&evidence)) {
                 if(log)log("Disc grouping: %.72s: incomplete or differing release metadata; separate release bucket",families[i].name);
