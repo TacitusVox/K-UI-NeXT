@@ -4,7 +4,7 @@
 and make sure we're good." The standard reader with runs (`5feb45896865`, [cdda-run-build.md](cdda-run-build.md))
 passed its round the same day; four more games then passed on it as well
 (`cdda-run-build.md`), so this record's launches are cleared. This record is for the other
-readers. Four of them passed on the console the same day (last section); the rest are host checks only.
+readers. Ten of them passed on the console the same day; S has not been run.
 
 ## What was built [host]
 
@@ -94,9 +94,7 @@ still had a decent amount of lag, though probably not as much as before".
 Result: **the round passes.** No bad run, no CRC error, no underrun, no refused or failed music stream, no fault page.
 Expendable's staging, which the host checks could not show, is shown here.
 
-**The six readers Vanishing Point stands in for** (g, h, i, c, l, v) have not run on a console with runs. Their run
-code is the code that passed here, and their own switches passed on their current readers. What is left open is
-each game's own start.
+**The six readers Vanishing Point stands in for** (g, h, i, c, l, v) ran later the same day (next section).
 
 ### The lag left in Vanishing Point
 
@@ -111,15 +109,56 @@ each game's own start.
   owner on 24 December** ("Just shelve that issue for later. Game works."), so that launch is not asked for
   ([shelved.md](shelved.md)).
 
+## The last six games, 24 December 2026 [console]
+
+Files: `docs/evidence/cdda-run-readers/console-2026-12-24-last-six/`. K-UI `55e8593d95a2`; each game used the reader
+meant for it and saved its report (slots 11 to 16).
+
+| Game | Reader | `RUN ARM SHORT BLK BAD` | SD BLOCKS, PIO, OVR, CRC | From runs | OVR share | Music: blocks, underruns |
+|---|---|---|---|---|---|---|
+| Vigilante 8 Second Battle (J) | h `da3eaa4922b6` | 323, 18, 13,147, 0 | 16,002, 377, 409, 0 | 82% | 2.6% | 27,226, 0 |
+| Disney's Magical Racing Tour (US) | i `e9718a3d2e29` | 1,082, 9, 47,735, 0 | 50,363, 1,238, 1,061, 0 | 95% | 2.1% | 21,372, **156** |
+| Cool Boarders Burrrn (J) | g `7fafa36ce7f1` | 86, 13, 3,174, 0 | 38,343, 914, 1,879, 0 | 8% | **4.9%** | 5,045, 0 |
+| Viva Rock Vegas (PAL) | v `8a2a75445dff` | 267, 15, 6,346, 0 | 7,928, 195, 152, 0 | 80% | 1.9% | 21,518, 0 |
+| Lake Masters Pro (J) | c `41f8a3f1c956` | 678, 1, 29,722, 0 | 31,211, 6, 655, 0 | 95% | 2.1% | **0**, 0 |
+| Redline Racer (J) | l `b8f5f7ae4986` | 442, 13, 12,723, 0 | 16,135, 76, 277, 0 | 79% | 1.7% | 23,246, 0 |
+
+The owner: "Vigilante 8 may have felt slightly better. Still had lag. Disney game had zero lag but may have still had
+framerate slowness? The game never ran great. Cool boarders feels really smooth with zero lag. Flintstones didn't
+change much and still played like garbage (probably due to beta). Lake masters was the same. Finally redline racer
+feels quite smooth! I think that one gave me trouble last time".
+
+Result: **the round passes.** All six start and play on their runs readers; no bad run, no CRC error, no fault page.
+
+- **Disney's 156 underruns are not new with runs.** Its two launches of 19 December on `3a739b73687d` had them too:
+
+  | Launch | Music blocks | Underruns, per 10,000 | Read again | Streams with, without a timer | Timer word |
+  |---|---|---|---|---|---|
+  | 19 Dec, EU | 19,808 | 123, 62 | 999 (5.0%) | 7, 1,181 | `11226` |
+  | 19 Dec, US | 10,697 | 55, 51 | 412 (3.9%) | 7, 521 | `11226` |
+  | 24 Dec, US, runs | 21,372 | 156, 73 | 1,107 (5.2%) | 8, 1,263 | `11226` |
+
+  The pattern is the same: early on the reader lets go of the game's spare timers and nearly every later music stream
+  runs without one. No other game here does. That this causes the underruns is an inference. The rate is
+  somewhat higher than on either earlier launch; one launch each, played differently, cannot say whether that means
+  anything. Runs were hardly at work beside the music: one read command came while it played, as on 19 December.
+- **Lake Masters Pro's empty music rows are not new either.** On 19 December on `03257f9f6577` every music row was 0 as
+  well: the game sent no play command in either launch. So reader c's CD music has not been shown on a console, with
+  runs or without; the game's start and disc reads have.
+- **Cool Boarders' 4.9% overruns** are Marionette Handler 2's pattern. One run counts at most one overrun, so at
+  least 1,793 of the 1,879 came from single-block receptions, 5.1% of about 35,200. Only 8% of its blocks came by
+  runs. Lost receptions are read again. No earlier page 2/2 exists for this game.
+- No control launch is needed for the verdict: a Lake Masters control would show the same zeros, and Disney's two
+  earlier reports are its control. One launch of Disney on `2-CURRENT` is worth it only if the owner hears more gaps than before.
+
 ## Becoming the delivered CD music readers
 
 "Delivered" here means the readers the owner's card uses and later builds are compared with. CD music readers are
 manual-copy only (`AGENTS.md`), so no distribution file, updater catalog entry or K-UI build changes with this.
 
-**Needed:**
-1. The six games left (Vigilante 8 Second Battle, Disney, Cool Boarders Burrrn, Redline Racer, Lake Masters Pro, Viva
-   Rock Vegas) start and play with music on their runs reader.
-2. The owner's word that the runs readers are accepted.
+**Done:** all ten packaged readers and the standard one have passed on the console.
+
+**Needed:** the owner's word that the runs readers are accepted. Not given yet.
 
 **Ready:**
 - The baseline: [reader-builds-runs.txt](evidence/cdda-run-readers/reader-builds-runs.txt), twelve readers.
@@ -128,15 +167,17 @@ manual-copy only (`AGENTS.md`), so no distribution file, updater catalog entry o
   ([output](evidence/cdda-run-readers/results/check-runs-readers.txt)). It takes over from `reader-builds-c3.txt`, which stays the record
   of the fallback readers and of D and M.
 - K-UI `55e8593d95a2`: takes both files of every reader. No new K-UI is needed.
-- The entry for `accepted-progress.md`, to go in on the owner's word, with the six games' results filled in:
+- The entry for `accepted-progress.md`, to go in on the owner's word:
 
   > ## CD music readers with SCI3 and runs, 24 December 2026
   >
   > The standard CD music reader is `5feb45896865` and the readers of `docs/cdda-run-readers.md` are the runs builds,
-  > on K-UI `55e8593d95a2`. Console: seven games on the standard reader, CART, Expendable, Airforce Delta and
-  > Vanishing Point on theirs, and [the six games' results]. 219,043 blocks came by runs in the eleven launches; four
-  > runs ended on a failed check, all in UEFA Dream Soccer, and were read again. Bytes: `reader-builds-runs.txt`. The readers
-  > before them (`reader-builds-c3.txt`) stay valid on the card. Known and open: Vanishing Point's input lag ([shelved.md](shelved.md)).
+  > on K-UI `55e8593d95a2`. Console: seven games on the standard reader and ten on the other readers, all played with no
+  > fault page. 331,890 blocks came by runs in the seventeen launches; four runs ended on a failed check, all in UEFA
+  > Dream Soccer, and were read again. Bytes: `reader-builds-runs.txt`. The readers before them
+  > (`reader-builds-c3.txt`) stay valid on the card. Known and open: input lag in Vanishing Point and Vigilante 8 Second
+  > Battle ([shelved.md](shelved.md)); Disney's music underruns, as before runs; Lake Masters Pro asked for no CD music
+  > in the time played.
 
 **Not in the way, but open:**
 - D (Yamazaki, Rogue Spear) and M (Star Gladiator 2, Plasma Sword) have no runs build: their current readers are not
