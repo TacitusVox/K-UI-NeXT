@@ -1,0 +1,25 @@
+cart accepted rules e00001ff title 1 desc 1 session 0 cart_match 1 bg_match 0 words 3152444b 4c415544 1 20 1 2 37000 1 8ce3d6e0 8ce3d6f0 8ce3d6fc 0 8ce089b0 8ce09378 8ce08ba8 8ce08b10 KUIHAP01:1 KUIEXR01:0
+cart runs     rules e00001ff title 1 desc 1 session 0 cart_match 1 bg_match 0 words 3152444b 4c415544 1 20 1 2 37000 1 8ce3dd40 8ce3dd50 8ce3dd5c 0 8ce089a4 8ce0936c 8ce08b9c 8ce08b04 KUIHAP01:1 KUIEXR01:0
+exp accepted rules ffa803ff title 1 desc 1 session 0 cart_match 1 bg_match 0 words 3152444b 4c415544 1 20 1 2 37000 1 8ce3f898 8ce3f8a8 8ce3f8b4 0 8ce090e4 8ce09aac 8ce092dc 8ce09244 KUIHAP01:1 KUIEXR01:0
+exp runs     rules ffa803ff title 1 desc 1 session 0 cart_match 1 bg_match 0 words 3152444b 4c415544 1 20 1 2 37000 1 8ce3fed8 8ce3fee8 8ce3fef4 0 8ce090d8 8ce09aa0 8ce092d0 8ce09238 KUIHAP01:1 KUIEXR01:0
+f accepted rules ffa203ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fbb0 8ce3fbc0 8ce3fbcc 0 8ce08fac 8ce09974 8ce091a4 8ce0910c KUIHAP01:1 KUIEXR01:0
+f runs     rules ffa203ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce40210 8ce40220 8ce4022c 0 8ce08fa0 8ce09968 8ce09198 8ce09100 KUIHAP01:1 KUIEXR01:0
+g accepted rules ffa093ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3f850 8ce3f860 8ce3f86c 0 8ce08fd8 8ce099a0 8ce091d0 8ce09138 KUIHAP01:1 KUIEXR01:0
+g runs     rules ffa093ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fe70 8ce3fe80 8ce3fe8c 0 8ce08fcc 8ce09994 8ce091c4 8ce0912c KUIHAP01:1 KUIEXR01:0
+h accepted rules ffa023ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3f810 8ce3f820 8ce3f82c 0 8ce08ee4 8ce098ac 8ce090dc 8ce09044 KUIHAP01:1 KUIEXR01:0
+h runs     rules ffa023ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fe70 8ce3fe80 8ce3fe8c 0 8ce08ed8 8ce098a0 8ce090d0 8ce09038 KUIHAP01:1 KUIEXR01:0
+i accepted rules ffa103ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3f930 8ce3f940 8ce3f94c 0 8ce08f78 8ce09940 8ce09170 8ce090d8 KUIHAP01:1 KUIEXR01:0
+i runs     rules ffa103ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3ff90 8ce3ffa0 8ce3ffac 0 8ce08f6c 8ce09934 8ce09164 8ce090cc KUIHAP01:1 KUIEXR01:0
+c accepted rules ffa043ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fab0 8ce3fac0 8ce3facc 0 8ce08ef4 8ce098bc 8ce090ec 8ce09054 KUIHAP01:1 KUIEXR01:0
+c runs     rules ffa043ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce40110 8ce40120 8ce4012c 0 8ce08ee8 8ce098b0 8ce090e0 8ce09048 KUIHAP01:1 KUIEXR01:0
+l accepted rules ffa00bff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3f8b0 8ce3f8c0 8ce3f8cc 0 8ce08efc 8ce098c4 8ce090f4 8ce0905c KUIHAP01:1 KUIEXR01:0
+l runs     rules ffa00bff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3ff10 8ce3ff20 8ce3ff2c 0 8ce08ef0 8ce098b8 8ce090e8 8ce09050 KUIHAP01:1 KUIEXR01:0
+v accepted rules ffb407ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3ff24 8ce3ff34 8ce3ff40 0 8ce0950c 8ce09ed4 8ce09704 8ce0966c KUIHAP01:1 KUIEXR01:0
+v runs     rules ffb407ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce40564 8ce40574 8ce40580 0 8ce09500 8ce09ec8 8ce096f8 8ce09660 KUIHAP01:1 KUIEXR01:0
+s accepted rules ffa407ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fd28 8ce3fd38 8ce3fd44 0 8ce09414 8ce09ddc 8ce0960c 8ce09574 KUIHAP01:1 KUIEXR01:0
+s runs     rules ffa407ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce40348 8ce40358 8ce40364 0 8ce09408 8ce09dd0 8ce09600 8ce09568 KUIHAP01:1 KUIEXR01:0
+j accepted rules ffa003ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fed0 8ce3fee0 8ce3feec 0 8ce08ee0 8ce098a8 8ce090d8 8ce09040 KUIHAP01:1 KUIEXR01:0
+j runs     rules ffa003ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce40510 8ce40520 8ce4052c 0 8ce08ed4 8ce0989c 8ce090cc 8ce09034 KUIHAP01:1 KUIEXR01:0
+std
+rules ffa407ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce3fd20 8ce3fd30 8ce3fd3c 0 8ce09414 8ce09ddc 8ce0960c 8ce09574 KUIHAP01:1 KUIEXR01:0
+rules ffa407ff title -1 desc 1 session 0 cart_match 0 bg_match 1 words 3152444b 4c415544 1 20 1 2 47000 0 8ce40340 8ce40350 8ce4035c 0 8ce09408 8ce09dd0 8ce09600 8ce09568 KUIHAP01:1 KUIEXR01:0

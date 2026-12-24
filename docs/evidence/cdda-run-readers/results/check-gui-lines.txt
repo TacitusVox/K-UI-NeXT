@@ -1,0 +1,8 @@
+ok    main                                 d4db8232e8f1 contained
+ok    claude/hopeful-franklin-iw92h9       a6b0bf8f91d1 contained
+ok    claude/great-darwin-yjmgfi           065ebbba519a contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+FAIL  codex/gui-priority-fixes: 1240 commit(s) with code this build lacks; merge origin/codex/gui-priority-fixes first (Physical VMUs, File Manager deletion, repair review, Verify reporting and settings feedback)
+FAIL K-UI build 55e8593d95a2 lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI

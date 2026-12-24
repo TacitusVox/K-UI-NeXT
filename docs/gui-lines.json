@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "8132389774cc",
-    "source": "8132389774cc54ea7c9a0285a83b33846543bee5",
-    "line": "claude/hopeful-franklin-iw92h9",
-    "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "19 December 2026 (CST). KUI-CD-Music-Looney-Tunes-Fix-19DEC2026-2156-CST-8132389774cc-08d46058a9ed.zip: K-UI cc6766ddcea1 plus the T15108D trial row sending Looney Tunes Space Race (EU) to the new trial reader S (08d46058a9ed, retail-native-cdda-s.kui), the standard reader plus a memory-fit row that lowers SPACERACE.BIN's first pool request by one lease. Host verified: the 14 accepted readers rebuild byte for byte; against cc6766ddcea1 at the same ID only games_retail.o differs; every route over the 426 and kits C-L unchanged; B1 admission unchanged; independent read: ready. See docs/cdda-looney-tunes-l1-delivery.md. Console: not run yet.",
-    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together with retail-native-cdda-s.kui, then cold boot from CD. Built in a clean worktree at 81323897 with build ID 8132389774cc.",
+    "build": "55e8593d95a2",
+    "source": "55e8593d95a2c2db63099120e79931018d153483",
+    "line": "claude/project-thread-wnfca3",
+    "source_branch": "claude/project-thread-wnfca3",
+    "delivered": "24 December 2026 (CST). KUI-CD-Music-Other-Readers-Runs-24DEC2026-*-CST-55e8593d95a2.zip: K-UI plus ten CD music readers with SCI3 and runs. The paths of kits F, G, H, I, C, L, V', S and J and of the Expendable reader each take a second pinned file, the same reader with runs; the accepted files stay valid. Host verified: see docs/cdda-run-readers.md. Until the owner copies it the card runs 90dc5a7618f5 (test_builds). Console: not run yet.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 55e8593d with build ID 55e8593d95a2 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -55,14 +55,17 @@
       "Looney Tunes round A: the direct-start row 24cd9e0d, layout rule D13 8666bc40, exit widening E2 bef95161.",
       "Viva V': GUI_VIVA_STACK 9b8b6e62 (trial_v takes V'), the reader-inputs record 84dc63cc.",
       "The SCI2 driver cleanup line claude/project-thread-inrmqp through 6df45621 (test-only transmit code removed, shared helpers, bulk PIO receive, fewer DMA register reads, about 5 s of card busy time for artwork saves), merged as cc6766dd. The owner console-tested this driver on 19 December 2026 and asked to keep the 5 s wait.",
-      "Looney Tunes fix L1: a no-change merge of Main fa292790 (379c1c31), the memory-fit row under TOY_SPACE_RACE_FIT c04a6a31, the reader-inputs record f70b3b77 (cee213c4), S's recipe 08d46058, K-UI's trial_s row 81323897; merged as 2c55d024."
+      "Looney Tunes fix L1: a no-change merge of Main fa292790 (379c1c31), the memory-fit row under TOY_SPACE_RACE_FIT c04a6a31, the reader-inputs record f70b3b77 (cee213c4), S's recipe 08d46058, K-UI's trial_s row 81323897; merged as 2c55d024.",
+      "Main d4db8232, merged as 53155e17 (the stand-alone reader with runs and the call rule).",
+      "claude/great-darwin-yjmgfi at 065ebbba, merged as bc1d4ffc: idle pages stop repainting, a stereo song no longer aborts K-UI, a card's save history keeps the launch card.",
+      "The CD music runs line (docs/cdda-run-build.md) and the second reader pins 55e8593d."
     ],
-    "check_gui_lines": "Fails on claude/great-darwin-yjmgfi and codex/gui-priority-fixes, which share no commit with the current history (root 7423a8b9); 8132389774cc fails the same way. The other four lines are contained.",
+    "check_gui_lines": "Fails on codex/gui-priority-fixes alone, which shares no commit with the current history (root 7423a8b9), as 8132389774cc did; the other lines are contained (claude/project-thread-f3qmr9 lacks two docs commits only).",
     "previous": {
-      "build": "cc6766ddcea1",
-      "source": "cc6766ddcea1cad52f2ea7d369bdb28d5e09042f",
+      "build": "8132389774cc",
+      "source": "8132389774cc54ea7c9a0285a83b33846543bee5",
       "line": "claude/hopeful-franklin-iw92h9",
-      "history": "19 December 2026 (CST). KUI-CD-Music-All-Tests-19DEC2026-1842-CST-cc6766ddcea1.zip: every pending test in one archive at the owner's request. Reader M (914a28b493c2, new file retail-native-cdda-m.kui) for Star Gladiator 2 trial J, Star Gladiator 2 J and Plasma Sword U; reader V' (639839a7adba) replacing V at retail-native-cdda-v.kui for Viva Rock Vegas PAL; Looney Tunes round A on the standard reader; the B1 RAM-map build 51494846b661 at retail-native-standalone.kui (the B1 map round's bytes). Host verified: against K-UI 6cb08771e479 built with the same ID only the four SCI2 objects differ; verify-gui 1556 checks; the B1 admission answers equal those of 3b9385f0698b; every accepted reader rebuilds byte for byte (ltv-build checks). See docs/cdda-all-tests-19dec.md. Console, 19 December 2026 (Part A): Star Gladiator 2 trial runs on M; Star Gladiator 2 J froze; Plasma Sword U refused for card fragmentation; Looney Tunes froze after the bootstrap; Viva Rock Vegas races with music on V'. Accepted 19 December 2026 for reader V' (Viva Rock Vegas PAL); not for design M or Looney Tunes round A. Part B, 19 December 2026, partly run (Deep Fighter x4, Shutokou Battle J, Test Drive V-Rally U, Fire Pro Wrestling D); see docs/cdda-b1-map-round.md."
+      "history": "19 December 2026 (CST). KUI-CD-Music-Looney-Tunes-Fix-19DEC2026-2156-CST-8132389774cc-08d46058a9ed.zip: K-UI cc6766ddcea1 plus the T15108D trial row sending Looney Tunes Space Race (EU) to the new trial reader S (08d46058a9ed, retail-native-cdda-s.kui), the standard reader plus a memory-fit row that lowers SPACERACE.BIN's first pool request by one lease. Host verified: the 14 accepted readers rebuild byte for byte; against cc6766ddcea1 at the same ID only games_retail.o differs; every route over the 426 and kits C-L unchanged; B1 admission unchanged; independent read: ready. See docs/cdda-looney-tunes-l1-delivery.md. Console: not run yet. Console: the owner's reports of 23 and 24 December ran on the test K-UI 90dc5a7618f5, which contains it."
     }
   },
   "test_builds": [
