@@ -8846,6 +8846,20 @@ static void idle_fingerprint_controls(void) {
     s.games_folder_turn=false;assert(!kui_shell_games_folder_turn_shown(&s));
     assert(!kui_shell_games_folder_turn_shown(NULL));
 }
+/* Only the Diagnostics page draws the log. The console's idle check relies on
+ * it: a new log line does not repaint any other page. */
+static void log_rows_on_diagnostics_only(void) {
+    const char *before[]={"Startup finished"},*after[]={"Games list: 3 ms","Memory: L trigger"};
+    struct kui_shell_view v={.build="0123456789ab",.log_lines=before,.log_count=1,.total_log_lines=1};
+    struct kui_shell_view later=v;
+    later.log_lines=after;later.log_count=2;later.total_log_lines=1501;later.log_truncated=true;
+    for(unsigned page=0;page<=KUI_SHELL_SCI2_CHECK;page++)for(unsigned busy=0;busy<2;busy++) {
+        reset((enum kui_shell_page)page);v.busy=later.busy=busy;
+        kui_shell_draw(pixels+1,&s,&v,NULL,NULL);
+        kui_shell_draw(prepared+1,&s,&later,NULL,NULL);
+        assert((memcmp(pixels+1,prepared+1,640u*480u*sizeof(*pixels))!=0)==(page==KUI_SHELL_DIAGNOSTICS));
+    }
+}
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
         files_controls();files_rendering();return 0;
@@ -8870,6 +8884,7 @@ int main(int argc,char **argv) {
     games_notice_layouts();
     games_options_notice();
     idle_fingerprint_controls();
+    log_rows_on_diagnostics_only();
     if(argc==2 && !strcmp(argv[1],"--flow"))return 0;
     medium_foundations_controls();
     if(argc==2 && !strcmp(argv[1],"--medium"))return 0;

@@ -5955,6 +5955,9 @@ static uint64_t shell_view_fingerprint(const struct kui_shell_view *v,const char
     scalars.app_status=NULL;scalars.log_lines=NULL;scalars.game_covers=NULL;
     scalars.game_preview_frame=scalars.game_selected_cover=scalars.game_detail_cover=scalars.files_picture=NULL;
     scalars.ftp=NULL;scalars.storage_test_progress=NULL;
+    /* Only the Diagnostics page draws the log; a new line repaints no other. */
+    bool log_drawn=shell.page==KUI_SHELL_DIAGNOSTICS;
+    if(!log_drawn) {scalars.log_count=scalars.total_log_lines=0;scalars.log_truncated=false;}
     /* Elapsed-time fields advance every millisecond; only whole seconds can
      * change what is drawn. */
     scalars.phase_elapsed_ms/=1000u;scalars.progress_age_ms/=1000u;
@@ -5962,7 +5965,7 @@ static uint64_t shell_view_fingerprint(const struct kui_shell_view *v,const char
     const char *const texts[]={v->build,v->job_dir,v->message,v->settings_notice,v->disc_title,
         v->inserted_title,v->gdi_name,v->music_title,v->music_notice,v->storage_test_target,notice};
     for(unsigned i=0;i<sizeof(texts)/sizeof(texts[0]);i++) kui_ui_fingerprint_text(&f,texts[i]);
-    for(unsigned i=0;v->log_lines && i<v->log_count;i++) kui_ui_fingerprint_text(&f,v->log_lines[i]);
+    for(unsigned i=0;log_drawn && v->log_lines && i<v->log_count;i++) kui_ui_fingerprint_text(&f,v->log_lines[i]);
     if(v->app_status) kui_ui_fingerprint_bytes(&f,v->app_status,sizeof(*v->app_status));
     if(v->ftp) kui_ui_fingerprint_bytes(&f,v->ftp,sizeof(*v->ftp));
     if(v->storage_test_progress) kui_ui_fingerprint_bytes(&f,v->storage_test_progress,sizeof(*v->storage_test_progress));
