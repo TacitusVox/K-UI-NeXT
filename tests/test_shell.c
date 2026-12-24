@@ -7538,6 +7538,33 @@ static void game_vmu_card_info_controls(void) {
     generation=s.games_vmu_generation;strcpy(s.games_detail.product,"OTHER");
     kui_shell_set_game_vmu(&s,generation,"T-12345","Old selection","ignored");
     assert(s.games_vmu_loading && !s.games_vmu_label[0]);
+    /* The launch page says why A does nothing before A is pressed, and the
+     * reason leaves with the answer. */
+    install_launch_detail(&detail);s.page=KUI_SHELL_GAMES_DETAIL;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_GAME_INFO && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM && s.games_vmu_loading);
+    static const char *const hint="Y opens saved game options.",*const checking="Checking virtual VMU cards; please wait.";
+    render(&view);assert(strstr(drawn,checking) && !strstr(drawn,hint));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+    render(&view);assert(strstr(drawn,checking) && !strstr(drawn,hint));
+    s.games_launch_cdda=true;render(&view);assert(!strstr(drawn,checking) && strstr(drawn,hint));s.games_launch_cdda=false;
+    struct kui_vmu_game_info answer={.label="Unavailable",.notice="Cannot open the SD card; reopen game options to retry."};
+    strcpy(answer.product,"T-12345");
+    kui_shell_set_game_vmu_cards(&s,s.games_vmu_generation,&answer);
+    render(&view);assert(strstr(drawn,answer.notice) && !strstr(drawn,checking) && !strstr(drawn,hint));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
+    render(&view);assert(strstr(drawn,answer.notice));
+    answer.notice[0]=s.games_vmu_info.notice[0]=0;
+    render(&view);assert(strstr(drawn,"press Y for Options."));
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_VMU_GAME_INFO && press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
+    answer.known=true;strcpy(answer.notice,"Virtual VMU is Off.");
+    kui_shell_set_game_vmu_cards(&s,s.games_vmu_generation,&answer);
+    s.page=KUI_SHELL_GAMES_RETAIL_CONFIRM;render(&view);
+    assert(strstr(drawn,hint) && !strstr(drawn,answer.notice) && !strstr(drawn,checking));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL);
+    /* No usable product: nothing is looked up, nothing is held back. */
+    detail.product[0]=0;install_launch_detail(&detail);s.page=KUI_SHELL_GAMES_DETAIL;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+    render(&view);assert(strstr(drawn,hint));
     puts("PASS game saving-card information: canonical product, stale/duplicate result rejection, Off display and launch waits for the card-choice snapshot");
 }
 

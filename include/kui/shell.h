@@ -799,6 +799,9 @@ bool kui_shell_games_cdda_ready(const struct kui_shell *shell);
  * exact compatibility result. Unavailable audio is reported separately. */
 const char *kui_shell_games_cdda_status(const struct kui_shell *shell);
 bool kui_shell_games_launch_ready(const struct kui_shell *shell);
+/* Why A cannot launch this game yet: the virtual VMU card lookup is still
+ * running or failed. NULL when the lookup does not hold the launch back. */
+const char *kui_shell_games_launch_hold(const struct kui_shell *shell);
 bool kui_shell_games_patches_ready(const struct kui_shell *shell);
 /* The virtual card slot belongs to the native Background module, the only
  * route here with a per-game virtual card. */

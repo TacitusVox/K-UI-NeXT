@@ -3957,7 +3957,10 @@ static void games_retail_confirmation(struct paint *p,const struct kui_shell *s,
     label(p,48,342,AMBER,"Power cycle to return to the launcher.");
     if(v->busy && v->app_status && v->app_status->message[0])
         label(p,48,380,CYAN,v->app_status->message);
-    else label(p,48,380,MUTED,"Y opens saved game options.");
+    else {
+        const char *hold=kui_shell_games_launch_hold(s);
+        words(p,48,380,592,!hold?MUTED:s->games_vmu_loading?CYAN:AMBER,hold?hold:"Y opens saved game options.",false);
+    }
 }
 static void game_options_notice(struct paint *p,const struct kui_shell *s) {
     const char *notice=s->games_baseline?"Temporary baseline: these choices are not saved.":s->games_launch_notice;

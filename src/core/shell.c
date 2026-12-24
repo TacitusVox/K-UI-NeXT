@@ -1842,16 +1842,23 @@ const char *kui_shell_games_reader_label(const struct kui_shell *s) {
     default: return "Standard";
     }
 }
+/* A launch that may use a virtual card needs the card lookup's answer. */
+static bool games_launch_uses_cards(const struct kui_shell *s) {
+    return !s->games_detail.windows_ce && !s->games_launch_cdda &&
+        (s->games_detail.native_gd || s->games_detail.native_cd);
+}
+const char *kui_shell_games_launch_hold(const struct kui_shell *s) {
+    if(!s || !games_launch_uses_cards(s))return NULL;
+    if(s->games_vmu_loading)return "Checking virtual VMU cards; please wait.";
+    if(!s->games_vmu_info.product[0] || s->games_vmu_info.known)return NULL;
+    return s->games_vmu_info.notice[0]?s->games_vmu_info.notice:"Virtual VMU cards were not checked; press Y for Options.";
+}
 static enum kui_shell_action games_launch_choice(struct kui_shell *s) {
-    if(!s->games_detail.windows_ce && !s->games_launch_cdda &&
-       (s->games_detail.native_gd || s->games_detail.native_cd)) {
-        if(s->games_vmu_loading) {
-            snprintf(s->games_launch_notice,sizeof(s->games_launch_notice),"Checking virtual VMU cards; please wait.");return KUI_SHELL_NONE;
-        }
-        if(s->games_vmu_info.product[0] && !s->games_vmu_info.known) {
-            snprintf(s->games_launch_notice,sizeof(s->games_launch_notice),"%.112s",s->games_vmu_info.notice);
-            return KUI_SHELL_NONE;
-        }
+    const char *hold=kui_shell_games_launch_hold(s);
+    if(hold) {
+        snprintf(s->games_launch_notice,sizeof(s->games_launch_notice),"%.112s",hold);return KUI_SHELL_NONE;
+    }
+    if(games_launch_uses_cards(s)) {
         if(s->games_vmu_info.known && s->games_vmu_info.enabled && s->games_vmu_info.count>1u &&
            !s->games_vmu_selection.selected) {
             game_vmu_pick_page(s,true);return KUI_SHELL_NONE;
