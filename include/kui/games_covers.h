@@ -44,8 +44,8 @@ struct kui_games_cover_result {
     enum kui_cover_size size;
     bool cover, stopped;
 };
-/* A selected game's artwork only. Missing records/artwork are successful
- * negative results. I/O/cancel failures are not cached. The result echoes the
+/* A selected game's artwork only. Missing or damaged artwork is a successful
+ * negative result. I/O/cancel failures are not cached. The result echoes the
  * entry identity/size for publication checks; handles close before return.
  * A bounded RAM cache keeps positive and negative results per identity/size. */
 bool kui_games_selected_cover(const struct kui_games_entry *entry, enum kui_cover_size size,

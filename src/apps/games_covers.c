@@ -425,16 +425,19 @@ FRESULT kui_games_open_compact_target(FIL *file,const char *path,char *target,si
 FRESULT kui_games_open_compact(FIL *file,const char *path) {
     return kui_games_open_compact_target(file,path,NULL,0);
 }
-static bool record_pixels(FIL *file, const struct kui_cover_record *record,
-                          enum kui_cover_size size, uint16_t *out) {
+/* INVALID is a downloaded cover whose file is missing or fails its checks.
+ * ERROR is a card that could not be read; it always outranks INVALID. */
+static enum kui_compact_result record_pixels(FIL *file, const struct kui_cover_record *record,
+                                             enum kui_cover_size size, uint16_t *out) {
     if(record->source == KUI_COVER_SOURCE_DOWNLOAD) {
         char path[PATH_CAP];
         FIL compact;
-        if(!kui_games_media_path(record->gdi_path,KUI_DOWNLOADED_COVERS,"kct",path,sizeof(path))) return false;
+        enum kui_compact_result found = KUI_COMPACT_INVALID;
+        if(!kui_games_media_path(record->gdi_path,KUI_DOWNLOADED_COVERS,"kct",path,sizeof(path))) return KUI_COMPACT_ERROR;
         if(record->user.bytes & OVERLAY_STAMP) {
             char name[COMPACT_PATH_CAP];
             struct cover_overlay slots;
-            if(!overlay_path(path,name)) return false;
+            if(!overlay_path(path,name)) return KUI_COMPACT_ERROR;
             FRESULT r=read_overlay(name,&slots);
             if(r==FR_OK) {
                 unsigned n=slots.serial[1]>slots.serial[0] ? 1 : 0;
@@ -442,28 +445,32 @@ static bool record_pixels(FIL *file, const struct kui_cover_record *record,
                     if(slots.serial[n]>(record->user.bytes & ~OVERLAY_STAMP)) continue;
                     r=open_slot(&slots,n,&compact,NULL,0);
                     if(r==FR_OK) {
-                        bool ok=kui_compact_cover_pixels(&compact,size,out);
-                        if(f_close(&compact)!=FR_OK) return false;
-                        if(ok) return true;
-                    } else if(!unavailable(r)) return false;
+                        enum kui_compact_result result=kui_compact_cover_pixels(&compact,size,out);
+                        if(f_close(&compact)!=FR_OK) return KUI_COMPACT_ERROR;
+                        if(result==KUI_COMPACT_OK) return result;
+                        if(result==KUI_COMPACT_ERROR) found=result;
+                    } else if(!unavailable(r)) return KUI_COMPACT_ERROR;
                 }
-            } else if(!unavailable(r)) return false;
+            } else if(!unavailable(r)) return KUI_COMPACT_ERROR;
         }
-        if(kui_games_open_compact_direct(&compact,path)!=FR_OK) return false;
-        bool ok = kui_compact_cover_pixels(&compact,size,out);
-        return f_close(&compact) == FR_OK && ok;
+        FRESULT r = kui_games_open_compact_direct(&compact,path);
+        if(unavailable(r)) return found;
+        if(r != FR_OK) return KUI_COMPACT_ERROR;
+        enum kui_compact_result result = kui_compact_cover_pixels(&compact,size,out);
+        if(f_close(&compact) != FR_OK) return KUI_COMPACT_ERROR;
+        return result == KUI_COMPACT_INVALID ? found : result;
     }
     unsigned edge = kui_cover_edge(size);
     UINT bytes = edge * edge * 2u, got = 0;
     if(f_lseek(file, (FSIZE_t)kui_cover_offset(size)) != FR_OK ||
-       f_read(file, out, bytes, &got) != FR_OK || got != bytes) return false;
+       f_read(file, out, bytes, &got) != FR_OK || got != bytes) return KUI_COMPACT_ERROR;
     /* Stored little-endian; each value is read before it is replaced. */
     const uint8_t *b = (const uint8_t *)out;
     for(unsigned i = 0; i < edge * edge; ++i) out[i] = (uint16_t)(b[2u * i] | b[2u * i + 1u] << 8);
-    return true;
+    return KUI_COMPACT_OK;
 }
 
-static bool preferred_pixels(const char *key, FIL *file, const struct kui_cover_record *record,
+static enum kui_compact_result preferred_pixels(const char *key, FIL *file, const struct kui_cover_record *record,
     enum kui_cover_size size, uint16_t *pixels, kui_log_fn log, kui_cancel_fn cancel, bool *cacheable);
 
 static bool same_cover(const struct cached_cover *cover,const struct kui_games_entry *entry) {
@@ -578,7 +585,7 @@ static bool assigned_cover(const struct kui_games_entry *entry,enum kui_cover_si
     uint8_t *data=NULL,*decoded=NULL;
     unsigned width=0,height=0,channels=0;
     if(ok && managed) {
-        ok = kui_compact_cover_pixels(&file,size,pixels);
+        ok = kui_compact_cover_pixels(&file,size,pixels) == KUI_COMPACT_OK;
         if(f_close(&file) != FR_OK) ok = false;
     } else if(ok) {
         size_t bytes=(size_t)f_size(&file);data=bytes && bytes<=KUI_COVER_IMAGE_MAX_BYTES?malloc(bytes):NULL;UINT got=0;
@@ -636,14 +643,25 @@ bool kui_games_selected_cover(const struct kui_games_entry *entry,enum kui_cover
     bool backup;
     FRESULT r=selector_record(key,entry->path,&file,&record,&backup,false,log);
     if(r==FR_NO_FILE || r==FR_NO_PATH) {ok=true;goto done;}
+    /* A damaged record without a usable backup, or a damaged picture, is
+     * this game's own problem. Remember it as no cover; the card is fine. */
+    static const char damaged[]="Games cover %.72s: saved cover is damaged or missing; an internet scan can replace it";
+    if(r==FR_INVALID_OBJECT && backup) {
+        ok=true;
+        if(log && !stopped(cancel)) log(damaged,entry->name);
+        goto done;
+    }
     problem="Cannot read selected box art";
     if(r!=FR_OK) goto done;
     opened=true;
     if(stopped(cancel)) goto done;
     if(!entry->custom_title)kui_cover_display_title(record.title,entry->name,out->title);
     if(record.source!=KUI_COVER_SOURCE_NONE) {
-        if(stopped(cancel) || !preferred_pixels(key,&file,&record,size,pixels,log,cancel,&cacheable)) goto done;
-        out->cover=true;
+        if(stopped(cancel)) goto done;
+        enum kui_compact_result art=preferred_pixels(key,&file,&record,size,pixels,log,cancel,&cacheable);
+        if(art==KUI_COMPACT_ERROR) goto done;
+        out->cover=art==KUI_COMPACT_OK;
+        if(!out->cover && log && !stopped(cancel)) log(damaged,entry->name);
     }
     ok=true;
 done:
@@ -719,7 +737,7 @@ static void detail_cover(void *ctx, kui_log_fn log, kui_cancel_fn cancel) {
         if(record.source != KUI_COVER_SOURCE_NONE) {
             bool cacheable = true;
             job->detail->cover = preferred_pixels(key, &file, &record, KUI_COVER_SIZE_LARGE,
-                job->pixels, log, cancel, &cacheable);
+                job->pixels, log, cancel, &cacheable) == KUI_COMPACT_OK;
         }
         f_close(&file);
         return;
@@ -1354,7 +1372,7 @@ static enum outcome alternative_disc(const char *key, const struct kui_cover_rec
             (!zso || disc.user.bytes == 1u + (unsigned)choice.codec) &&
             (disc.source == KUI_COVER_SOURCE_DISC || disc.source == KUI_COVER_SOURCE_NONE);
         bool visible = match && disc.source == KUI_COVER_SOURCE_DISC;
-        bool ok = !visible || record_pixels(&file, &disc, size, pixels);
+        bool ok = !visible || record_pixels(&file, &disc, size, pixels) == KUI_COMPACT_OK;
         if(f_close(&file) != FR_OK || !ok) return OUT_FAILED;
         if(match) return visible ? OUT_DISC : OUT_NONE;
     } else if(!invalid && r != FR_NO_FILE && r != FR_NO_PATH) return OUT_FAILED;
@@ -1387,7 +1405,7 @@ static enum outcome alternative_disc(const char *key, const struct kui_cover_rec
     free(scan.record);
     return found;
 }
-static bool preferred_pixels(const char *key, FIL *file, const struct kui_cover_record *record,
+static enum kui_compact_result preferred_pixels(const char *key, FIL *file, const struct kui_cover_record *record,
         enum kui_cover_size size, uint16_t *pixels, kui_log_fn log, kui_cancel_fn cancel, bool *cacheable) {
     if(record->source == KUI_COVER_SOURCE_DISC) return record_pixels(file, record, size, pixels);
     if(!load_art_preference()) *cacheable = false;
@@ -1404,17 +1422,20 @@ static bool preferred_pixels(const char *key, FIL *file, const struct kui_cover_
         stamp_of(&info, &legacy);
         if(!same_stamp(&legacy, &record->user)) return record_pixels(file, record, size, pixels);
         for(unsigned i = 0; i < sizeof(user_images) / sizeof(user_images[0]); ++i) {
-            if(!record_path(key, user_images[i], path)) return false;
+            if(!record_path(key, user_images[i], path)) return KUI_COMPACT_ERROR;
             FRESULT r = f_stat(path, &info);
             if(r != FR_NO_FILE && r != FR_NO_PATH) return record_pixels(file, record, size, pixels);
         }
     }
-    if(!disc_first && record_pixels(file, record, size, pixels)) return true;
-    if(stopped(cancel)) return false;
+    enum kui_compact_result primary = disc_first ? KUI_COMPACT_ERROR : record_pixels(file, record, size, pixels);
+    if(primary == KUI_COMPACT_OK) return primary;
+    if(stopped(cancel)) return KUI_COMPACT_ERROR;
     enum outcome disc = alternative_disc(key, record, size, pixels, log, cancel);
-    if(disc == OUT_FAILED || !disc_first) *cacheable = false;
-    if(disc == OUT_DISC) return true;
-    return disc_first && !stopped(cancel) && record_pixels(file, record, size, pixels);
+    if(disc == OUT_FAILED || (!disc_first && disc == OUT_DISC)) *cacheable = false;
+    if(disc == OUT_DISC) return KUI_COMPACT_OK;
+    if(disc_first && !stopped(cancel)) primary = record_pixels(file, record, size, pixels);
+    /* Not a settled answer while the disc's own artwork could not be read. */
+    return primary == KUI_COMPACT_INVALID && disc == OUT_FAILED ? KUI_COMPACT_ERROR : primary;
 }
 
 /* Old network downloads use a dedicated, path-hashed PNG. Preserve this
