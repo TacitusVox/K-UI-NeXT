@@ -496,8 +496,15 @@ static void resume_locked(void) {
         music.feed_index=music.status.current_index;music.queued=false;
         snd_stream_start_adpcm(music.stream,music.status.sample_rate,0);
     } else snd_stream_start(music.stream,music.status.sample_rate,music.loop.frame_bytes==4);
-    set_song_gain_locked();
+    /* A queued start keeps KOS's command-queue lock until snd_stream_queue_go,
+     * and snd_stream_volume takes that lock again for a two-channel stream.
+     * The lock is not recursive: on one thread that is a failed assertion and
+     * abort. One channel: the gain rides in the same queue pass as the start.
+     * Two channels: release the queue first; the gain follows at once. */
+    bool two_channels=!music.status.adpcm && music.loop.frame_bytes==4;
+    if(!two_channels) set_song_gain_locked();
     snd_stream_queue_go(music.stream);snd_stream_queue_disable(music.stream);
+    if(two_channels) set_song_gain_locked();
     music.started_ms=(uint32_t)timer_ms_gettime64()-music.status.elapsed_ms;
     music.muted=false;
     music.status.playing=true;music.status.paused=false;notice_locked("Playing from RAM");
