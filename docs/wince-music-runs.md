@@ -62,6 +62,26 @@ World Party: 16,122 bytes, worst stack 520.
 One launch of each, after step 1's. **Pass:** boots, music without a gap, click or repeat, no new lag, and on the report no
 reserve below the 566 ms of 21 November and less interrupt time than that run's 6.7% of play.
 
+## Seven more US games, the same build
+
+`KUI-WinCE-Seven-US-Games-New-Reader-24DEC2026-1711-CST-f7383679069f.zip`
+(SHA-256 `d12198bfbbbcba7678ce1dd58fcf80a8240fd33c6662769983818e9d88d6b0d0`). It replaces the three ZIPs of
+these games on the old reader (`52210230fbb2`, `1e8348ff85d5`, `c8991ff114b6`), whose files are in `IF-NEEDED/`. The owner
+chose to test on the new reader once, without old-reader launches first.
+
+| Module | Game | Bytes | Payload CRC | SHA-256 |
+|---|---|---|---|---|
+| `ce-cdda-018e747e54e5.kui` | Sega Rally 2 (US, MK-51019) | 137,492 | `ADFE5311` | `fb35149a8a29c6f2...` |
+| `ce-cdda-46d1ef5e8559.kui` | Q*bert (US, T40403N) | 137,220 | `2EC191FE` | `73a38e8746629068...` |
+| `ce-cdda-e4a5f96869ad.kui` | Tomb Raider Chronicles (US, T36812N) | 137,252 | `B78E1C43` | `eb43219db2b20c15...` |
+| `ce-cdda-1e092410c41e.kui` | Midway's Greatest Arcade Hits 2 (US, T-9714N) | 137,204 | `D85ADD00` | `a97d23cdc244043d...` |
+| `ce-cdda-70202952058f.kui` | NFL Quarterback Club 2001 (US, T-8115N) | 137,204 | `42DE26F0` | `b3cd22ac0bf25182...` |
+| `ce-cdda-10a7d074a115.kui` | Urban Chaos (US, T36810N) | 137,204 | `D4348364` | `68d2efb6a333e1f0...` |
+| `ce-cdda-c625a8811ab2.kui` | Spirit of Speed 1937 (US, T-8118N) | 137,204 | `F6CF3478` | `eab3949f2158f360...` |
+
+Each passed the linked checks and K-UI's launch preparation with its real kernel (927,523 to 928,667 checks). A fault here
+can be the game's kernel or the new reader; Armada and World Party run first because their old readers are proven.
+
 ## Not known
 
 - Anything on a console. The model's timing is seeded, not measured.
