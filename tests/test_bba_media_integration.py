@@ -292,7 +292,7 @@ def main():
             run(ROOT / "build/games-covers-image", failed_card, preview_source, "seed", "network-media")
             run(ROOT / args.binary, failed_card, folder, "-", "failed-files")
             failed_card.unlink()
-            for case in ("changed-card", "old-list"):
+            for case in ("changed-card", "old-list", "retry-gone"):
                 changed_card = folder / f"{kind}-{case}.img"
                 run(formatter, kind, changed_card)
                 run(ROOT / "build/games-covers-image", changed_card, changed_source, "seed", "network-media")

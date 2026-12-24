@@ -865,6 +865,7 @@ static void move_game(const char *from,const char *to) {
 }
 
 static void change_card_byte(const char *path,unsigned offset);
+static void report_digest(uint8_t digest[32]);
 
 /* Reproduce full copies left by the previous scanner at a second selector. */
 static void seed_media_copy(const char *src,const char *dst) {
@@ -1737,6 +1738,62 @@ static void old_list(void) {
 #endif
     puts("PASS an old game list: missing games and folders are listed once, the last game is reached, a read error still ends the scan");
 }
+/* Retry with one deleted game, one replaced by another disc at the same
+ * path, one the saved list does not have, and one that is fine. */
+static void retry_gone(void) {
+    static const char *const names[]={"Alpha","Middle","New name","Zulu"};
+    enum { DELETED, REPLACED, UNLISTED, FINE, failures };
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_media_report_entry row[failures];
+    struct kui_media_report_writer *w=kui_media_report_begin(true,KUI_GAMES_MEDIA_PREVIEW,log_line);
+    assert(w);
+    for(unsigned i=0;i<failures;i++) {
+        row[i]=(struct kui_media_report_entry){.category="Connection failure",.asset="Preview",
+            .product="MK-51052",.reason="Website returned HTTP 403"};
+        snprintf(row[i].title,sizeof(row[i].title),"%s",names[i]);
+        snprintf(row[i].path,sizeof(row[i].path),"/Games/%s/disc.gdi",names[i]);
+        struct kui_media_report_entry other={.category="Unavailable",.asset="Manual",.path="/Games/Beta/disc.gdi",
+            .title="Kept",.reason="No source listed for this asset"};
+        kui_media_report_add(w,&row[i]);
+        kui_media_report_add(w,&other);
+    }
+    assert(kui_media_report_finish(w,"Completed with errors",true));
+    edit_card("0:/Games/Alpha");
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_rename("0:/Games/Beta","0:/Games/New name")==FR_OK);
+    change_card_byte("0:/Games/Middle/track03.bin",16+64);
+    new_session();
+    struct kui_games_media_job job={.all=true,.retry_failed=true,.kinds=7};
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    scan_media(&job,&s,report);
+    assert(s.passed && !s.errors && !strcmp(s.message,"Retry finished.") && clips==1 && connections==1);
+    assert(!strcmp(s.lines[2],"No longer on the card: 1"));
+    assert(!strcmp(s.lines[3],"Changed since the last scan: 2. Use Start scan for them."));
+    unsigned cursor=0,seen=0;
+    do {
+        assert(kui_media_report_read_page(cursor,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==7);
+        for(unsigned i=0;i<page.count;i++,seen++) {
+            const struct kui_media_report_entry *e=&page.entries[i];
+            /* The installed game has no row, only the kept one after it. */
+            if(seen&1 || seen==6) assert(!strcmp(e->title,"Kept") && !strcmp(e->category,"Unavailable"));
+            else if(seen) assert(!memcmp(e,&row[seen/2],sizeof(*e)));
+            else assert(!strcmp(e->category,"Not on card") && !strcmp(e->asset,"Game") && !strcmp(e->title,"Alpha") &&
+                !strcmp(e->path,row[0].path) && !strcmp(e->product,"MK-51052"));
+        }
+        cursor=page.next;
+    } while(cursor);
+    assert(seen==7);
+    uint8_t before[32],after[32];
+    report_digest(before);
+    kui_games_media_run(&job,&s,log_line,cancelled,report);
+    assert(!s.passed && !s.stopped && !strcmp(s.message,"Game changed or unavailable. Refresh library and scan again."));
+    assert(clips==1 && connections==1 && !kui_media_report_saved());
+    report_digest(after);
+    assert(!memcmp(before,after,sizeof(before)));
+    puts("PASS Retry: a missing game is listed, two changed ones are kept, the last is installed; a second Retry asks for nothing");
+}
 static void loose_progress(const struct kui_app_status *s) {
     assert(!strstr(s->message,"Checking Manual on SD:") && !strstr(s->message,"Checking Preview on SD:"));
     report(s);
@@ -2179,9 +2236,10 @@ int main(int argc,char **argv) {
         assert(!fclose(card));
         return 0;
     }
-    if(argc==5 && (!strcmp(argv[4],"changed-card") || !strcmp(argv[4],"old-list"))) {
+    if(argc==5 && (!strcmp(argv[4],"changed-card") || !strcmp(argv[4],"old-list") || !strcmp(argv[4],"retry-gone"))) {
         release_url="Skies%20of%20Arcadia";
         if(!strcmp(argv[4],"old-list")) old_list();
+        else if(!strcmp(argv[4],"retry-gone")) retry_gone();
         else changed_card();
         assert(!fclose(card));
         return 0;

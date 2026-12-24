@@ -38,7 +38,7 @@ struct batch {
     char connection_problem[128],failed_asset[KUI_APP_LINE_CAP],failed_site[KUI_APP_LINE_CAP];
     unsigned skipped_connections,consecutive_connections,retry_kind;
     char attempt[104];
-    unsigned unavailable[3],us_manuals,loose_bins,guides,gone;
+    unsigned unavailable[3],us_manuals,loose_bins,guides,gone,changed;
     enum kui_media_reason missing_reason[3];
     unsigned covers_removed,previews_removed;
     bool cover_cleanup_pending,preview_cleanup_pending,local_copy;
@@ -94,6 +94,8 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
             b->loose_bins,b->loose_bins==1?"":"s");
     if(s->complete && b->gone)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"No longer on the card: %u",b->gone);
+    if(s->complete && b->changed)
+        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Changed since the last scan: %u. Use Start scan for them.",b->changed);
     if(b->manual != MANUAL_UNCHECKED) {
         static const char *const labels[] = {
             [MANUAL_READABLE] = "Manual ready for offline reading.",
@@ -261,10 +263,12 @@ static void record_issue(struct batch *b,const struct kui_games_entry *entry,
     kui_media_report_add(b->report,&e);
 }
 /* Retry never takes these rows. */
+#define GONE_CATEGORY "Not on card"
+#define GONE_REASON "No longer on the card. Refresh library updates the list."
 static void record_gone(struct batch *b,const struct kui_games_entry *entry,
         const struct kui_games_disc_identity *id,const char *asset) {
     ++b->gone;
-    record_issue(b,entry,id,"Not on card",asset,"No longer on the card. Refresh library updates the list.");
+    record_issue(b,entry,id,GONE_CATEGORY,asset,GONE_REASON);
     if(b->log)b->log("Media: not on card: %.110s",entry->path);
 }
 /* Each attempt, including a fresh read-only lookup after remount, owns
@@ -570,10 +574,29 @@ static bool retry_one(struct batch *b,const struct kui_media_report_entry *row,
         kui_games_media_identity(path,&id,b->log,b->cancel)==KUI_GAMES_IDENTITY_FOUND &&
         !strcmp(id.product,row->product);
 }
+/* The game behind a failed row is gone, changed or cannot be read. List a
+ * gone game as such and keep the row of a changed one. False ends Retry. */
+static bool retry_skip(struct batch *b,struct kui_media_report_entry *row) {
+    if(stopped(b)) return false;
+#if KUI_SCI2_NETWORK_GUI
+    if(kui_games_scan_faulted()) return false;
+#endif
+    if(kui_games_storage_absent(row->path,b->log)) {
+        ++b->gone;
+        strcpy(row->category,GONE_CATEGORY);strcpy(row->asset,"Game");strcpy(row->reason,GONE_REASON);
+    } else {
+        /* A card that no longer opens says nothing about the game. */
+        if(kui_games_storage_open(b->log)!=KUI_GAMES_STORAGE_OK) return false;
+        ++b->changed;
+    }
+    kui_media_report_add(b->report,row);
+    return true;
+}
 static bool retry_failures(struct batch *b) {
     struct kui_media_report_page *p=malloc(sizeof(*p));
     struct kui_games_entry *entry=malloc(sizeof(*entry));
     const char *problem="Could not read last scan. Run a normal scan.";
+    static const char changed[]="Game changed or unavailable. Refresh library and scan again.";
     bool ok=false;
     if(!p || !entry || !b->report)goto done;
     /* Validate pagination before starting a transfer. Keep the original
@@ -591,7 +614,7 @@ static bool retry_failures(struct batch *b) {
             if(r!=KUI_MEDIA_REPORT_OK || p->total>4u*KUI_GAMES_SCAN_MAX ||
                p->first!=seen || (p->next && p->next<=cursor))goto done;
             for(unsigned i=0;i<p->count;i++) {
-                const struct kui_media_report_entry *row=&p->entries[i];
+                struct kui_media_report_entry *row=&p->entries[i];
                 b->retry_kind=retry_kind(row);
                 if(!pass) {
                     if(b->retry_kind && ++failures>KUI_GAMES_SCAN_MAX)goto done;
@@ -599,8 +622,8 @@ static bool retry_failures(struct batch *b) {
                     kui_media_report_add(b->report,row);
                 } else {
                     if(!retry_one(b,row,entry)) {
-                        problem="Game changed or unavailable. Refresh library and scan again.";
-                        goto done;
+                        if(!retry_skip(b,row)) {problem=changed;goto done;}
+                        continue;
                     }
                     if(!fetch_game(b,entry,NULL)) {problem=NULL;goto done;}
                 }
@@ -609,6 +632,7 @@ static bool retry_failures(struct batch *b) {
         } while(cursor);
         if(!failures)break;
     }
+    if(b->changed && !b->started_game) {problem=changed;goto done;}
     ok=true;problem=NULL;
 done:
     free(entry);free(p);
@@ -742,7 +766,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     out->passed=ok && !out->errors && !out->stopped;
     if(out->stopped)snprintf(out->message,sizeof(out->message),"Stopped. Completed downloads are on the card.");
     else if(out->passed && job->retry_failed)
-        snprintf(out->message,sizeof(out->message),"%s",!b.started_game?"No failed downloads to retry.":
+        snprintf(out->message,sizeof(out->message),"%s",!b.started_game && !b.gone?"No failed downloads to retry.":
                  b.missing || b.unknown?"Retry finished. Some media unavailable.":"Retry finished.");
     else if(out->passed && b.loose_bins)
         snprintf(out->message,sizeof(out->message),"Scan finished. Check possible extra BIN files.");
@@ -754,7 +778,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         b.skipped_connections,b.skipped_connections==1?"":"s");
     /* Retain findings from the first game if it failed before completion. */
     bool publish=released && (job && job->retry_failed ?
-        ok && !out->stopped && b.started_game : ok || b.started_game);
+        ok && !out->stopped && (b.started_game || b.gone) : ok || b.started_game);
     const char *state=out->stopped?"Stopped":ok?(b.skipped_connections?"Completed with errors":"Completed"):"Incomplete";
 #if KUI_SCI2_NETWORK_GUI
     if(b.late_write && out->passed) state=b.read_retry?"Completed (SD retry + wait)":"Completed (SD wait)";

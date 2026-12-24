@@ -43,6 +43,7 @@ static struct {
     enum {REFRESHED,REFRESH_FAILS,REFRESH_STOPS,REFRESH_FAULTS} refresh;
     char order[48];
     const char *absent; /* The only path the card says it does not have. */
+    const char *unlisted,*replaced; /* On the card, but a new path or another disc. */
     unsigned gone_checks;
     enum kui_media_kind gone_from; /* The first kind that needs the missing file. */
 } state;
@@ -146,8 +147,10 @@ enum kui_media_report_result kui_media_report_read_page(unsigned cursor,struct k
 }
 bool kui_games_library_retry_entry(const char *path,struct kui_games_entry *entry,kui_log_fn log,kui_cancel_fn cancel) {
     (void)log;(void)cancel;
-    memset(entry,0,sizeof(*entry));game(entry,12);
-    return !strcmp(path,entry->path);
+    unsigned id=12;
+    (void)sscanf(path,"/Games/Test %u/",&id);
+    memset(entry,0,sizeof(*entry));game(entry,id);
+    return !strcmp(path,entry->path) && !(state.unlisted && !strcmp(path,state.unlisted));
 }
 bool kui_games_library_media_disc1(const struct kui_games_entry *entry,char path[KUI_GAMES_FILE_CAP]) {
     (void)entry;(void)path;assert(0);return false;
@@ -155,8 +158,11 @@ bool kui_games_library_media_disc1(const struct kui_games_entry *entry,char path
 enum kui_games_identity_result kui_games_media_identity(const char *path,struct kui_games_disc_identity *out,
         kui_log_fn log,kui_cancel_fn cancel) {
     (void)log;(void)cancel;
-    assert(!strcmp(path,"/Games/Test 12/disc.gdi"));
-    strcpy(out->product,"T-12");return KUI_GAMES_IDENTITY_FOUND;
+    if(state.absent && !strcmp(path,state.absent)) return KUI_GAMES_IDENTITY_ERROR;
+    unsigned id;
+    assert(sscanf(path,"/Games/Test %u/disc.gdi",&id)==1);
+    snprintf(out->product,sizeof(out->product),"T-%u",state.replaced && !strcmp(path,state.replaced)?99u:id);
+    return KUI_GAMES_IDENTITY_FOUND;
 }
 bool kui_games_library_rows(const char *root,const char *group,unsigned offset,unsigned view,
         struct kui_games_page *page,kui_log_fn log,kui_cancel_fn cancel) {
@@ -467,6 +473,45 @@ static void gone_jobs(void) {
     assert(strstr(state.details[0].title,"(Disc 1)"));gone_row(&state.details[0],"Game",state.absent);
     puts("PASS a missing game, folder or disc is listed once and the scan goes on; one missing game says so");
 }
+static void failed_row(struct kui_media_report_entry *e,unsigned id) {
+    *e=(struct kui_media_report_entry){.category="Connection failure",.asset="Preview",.reason="Website returned HTTP 403"};
+    snprintf(e->title,sizeof(e->title),"Game %u",id);
+    snprintf(e->path,sizeof(e->path),"/Games/Test %u/disc.gdi",id);
+    snprintf(e->product,sizeof(e->product),"T-%u",id);
+}
+/* Retry leaves out what it cannot retry and still asks for the rest. */
+static void retry_past_jobs(void) {
+    static const char changed[]="Game changed or unavailable. Refresh library and scan again.";
+    const char *const two="/Games/Test 2/disc.gdi",*const three="/Games/Test 3/disc.gdi";
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.retry_failed=true,.kinds=7};
+    struct kui_media_report_page failed={.total=3,.count=3};
+    failed_row(&failed.entries[0],2);failed_row(&failed.entries[1],3);failed_row(&failed.entries[2],12);
+    for(unsigned i=0;i<2;i++) {
+        reset();source=failed;
+        state.absent=two;state.unlisted=i?NULL:three;state.replaced=i?three:NULL;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(status.passed && !strcmp(status.message,"Retry finished.") && !strcmp(state.report_state,"Completed"));
+        assert(state.requests==1 && state.checked==1 && state.seen[12][KUI_MEDIA_PREVIEW]==1);
+        assert(!strcmp(status.lines[2],"No longer on the card: 1") &&
+            !strcmp(status.lines[3],"Changed since the last scan: 1. Use Start scan for them."));
+        assert(state.detail_count==2);gone_row(&state.details[0],"Game",two);
+        assert(!strcmp(state.details[0].title,"Game 2") && !strcmp(state.details[0].product,"T-2"));
+        assert(!memcmp(&state.details[1],&failed.entries[1],sizeof(failed.entries[1])));
+        /* The next Retry has only the changed game left. Its report stays. */
+        struct kui_media_report_page next={.total=2,.count=2};
+        next.entries[0]=state.details[0];next.entries[1]=state.details[1];
+        reset();source=next;state.absent=two;state.replaced=three;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(!status.passed && !strcmp(status.message,changed) && !state.requests && !state.checked && !state.report_state[0]);
+    }
+    /* Nothing to retry, but the report must stop naming the missing game. */
+    reset();source=failed;source.total=source.count=1;state.absent=two;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !strcmp(status.message,"Retry finished.") && !state.checked && !state.opens);
+    assert(!strcmp(state.report_state,"Completed") && state.detail_count==1);gone_row(&state.details[0],"Game",two);
+    puts("PASS Retry lists a missing game, keeps a changed one, asks for the others and asks for nothing twice");
+}
 int main(void) {
 #if KUI_SCI2_SPECIAL_GUI
     kui_games_storage_hold(true); /* As the I/O worker does. */
@@ -475,6 +520,7 @@ int main(void) {
     retry_jobs();
     refresh_jobs();
     gone_jobs();
+    retry_past_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));
