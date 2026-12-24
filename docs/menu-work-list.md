@@ -27,7 +27,8 @@ on the boot disc to add as much functionality and to tighten the code as much as
 
 Change 5 was to load K-UI during the boot disc's three-second countdown (START-H1). It is
 not to be made on its own. The boot disc gets one deep study first, for features as well as
-speed. The study has not started and needs the owner's go-ahead.
+speed. The owner gave the go-ahead on 24 December: it starts once the menu work on this page
+is finished and pushed.
 
 What it can start from:
 
