@@ -157,32 +157,75 @@ static void panel(struct paint *p, unsigned x, unsigned y,
     box(p,x+1,y+h-5,w-2,2,color); box(p,x+2,y+h-3,w-4,2,color);
     box(p,x+4,y+h-1,w-8,1,color);
 }
+/* Per artwork row: its first pixel that is not transparent and how many follow
+ * without a gap; an empty row counts zero. ART_HOLES marks a row with a gap,
+ * which is copied pixel by pixel. A row is measured when it is first drawn,
+ * so the first menu frame pays only for the icons it shows. */
+struct art_span {uint8_t first,count;};
+#define ART_UNMEASURED 0xffu
+#define ART_HOLES 0xffu
+_Static_assert(KUI_ART_BRAND_WIDTH<ART_HOLES && KUI_ART_ICON_WIDTH<ART_HOLES,"an artwork row fits its span");
+#define ART_ROWS (KUI_ART_BRAND_HEIGHT+KUI_ART_ICON_COUNT*(KUI_ART_ICON_HEIGHT+KUI_ART_SMALL_ICON_HEIGHT))
+static void art_measure(struct art_span *span,const uint16_t *row,unsigned w) {
+    unsigned first=0,end=w;
+    while(first<w && row[first]==KUI_ART_TRANSPARENT) ++first;
+    while(end>first && row[end-1u]==KUI_ART_TRANSPARENT) --end;
+    unsigned solid=first;
+    while(solid<end && row[solid]!=KUI_ART_TRANSPARENT) ++solid;
+    span->first=first<w?(uint8_t)first:0u;
+    span->count=solid<end?ART_HOLES:(uint8_t)(end-first);
+}
 /* The launcher artwork ships deflate-compressed (tools/generate_shell_art.py)
  * and is inflated into RAM once, by the first frame that draws it, after the
- * startup splash. Without RAM for it the artwork is not drawn. */
-static const uint16_t *art_pack(size_t offset) {
+ * startup splash; its row spans follow the pixels in the same allocation, in
+ * pack order. Without RAM for it the artwork is not drawn. */
+static uint16_t *art_pack(void) {
     static uint16_t *pixels;
     static bool tried;
     if(!pixels && !tried) {
         tried=true;
-        pixels=malloc(KUI_ART_PACK_PIXELS*sizeof(*pixels));
+        pixels=malloc(KUI_ART_PACK_PIXELS*sizeof(*pixels)+ART_ROWS*sizeof(struct art_span));
         if(pixels && !kui_art_inflate(kui_art_pack,sizeof(kui_art_pack),pixels,KUI_ART_PACK_PIXELS*sizeof(*pixels))) {
             free(pixels);pixels=NULL;
         }
+        if(pixels) memset(pixels+KUI_ART_PACK_PIXELS,ART_UNMEASURED,ART_ROWS*sizeof(struct art_span));
     }
-    return pixels?pixels+offset:NULL;
+    return pixels;
 }
-static void art(struct paint *p, unsigned x, unsigned y,
-        unsigned w, unsigned h, const uint16_t *pixels) {
-    if(!pixels || x>=640 || y>=480) return;
+static void art_copy(struct paint *p,unsigned x,unsigned y,unsigned w,unsigned h,
+        const uint16_t *pixels,struct art_span *span) {
+    if(x>=640 || y>=480) return;
     unsigned rows=h<480-y?h:480-y, cols=w<640-x?w:640-x;
-    for(unsigned row=0;row<rows;row++) for(unsigned col=0;col<cols;col++) {
-        uint16_t color=pixels[row*w+col];
-        if(color!=KUI_ART_TRANSPARENT) p->fb[(y+row)*640+x+col]=color;
+    uint16_t *line=p->fb+y*640+x;
+    for(;rows;--rows,line+=640,pixels+=w,++span) {
+        if(span->first==ART_UNMEASURED) art_measure(span,pixels,w);
+        if(span->count==ART_HOLES) {
+            for(unsigned col=0;col<cols;col++) if(pixels[col]!=KUI_ART_TRANSPARENT) line[col]=pixels[col];
+        } else if(span->first<cols) {
+            unsigned count=span->count<cols-span->first?span->count:cols-span->first;
+            memcpy(line+span->first,pixels+span->first,count*sizeof(*line));
+        }
     }
+}
+/* Draw the image at that pixel offset of the pack; first counts the rows of
+ * all images before it. */
+static void art(struct paint *p, unsigned x, unsigned y,
+        unsigned w, unsigned h, size_t offset, unsigned first) {
+    uint16_t *pack=art_pack();
+    if(pack) art_copy(p,x,y,w,h,pack+offset,(struct art_span *)(void *)(pack+KUI_ART_PACK_PIXELS)+first);
+}
+static void art_icon(struct paint *p,unsigned x,unsigned y,unsigned icon) {
+    art(p,x,y,KUI_ART_ICON_WIDTH,KUI_ART_ICON_HEIGHT,
+        KUI_ART_ICONS_OFFSET+(size_t)icon*KUI_ART_ICON_WIDTH*KUI_ART_ICON_HEIGHT,
+        KUI_ART_BRAND_HEIGHT+icon*KUI_ART_ICON_HEIGHT);
+}
+static void art_small_icon(struct paint *p,unsigned x,unsigned y,unsigned icon) {
+    art(p,x,y,KUI_ART_SMALL_ICON_WIDTH,KUI_ART_SMALL_ICON_HEIGHT,
+        KUI_ART_SMALL_ICONS_OFFSET+(size_t)icon*KUI_ART_SMALL_ICON_WIDTH*KUI_ART_SMALL_ICON_HEIGHT,
+        KUI_ART_BRAND_HEIGHT+KUI_ART_ICON_COUNT*KUI_ART_ICON_HEIGHT+icon*KUI_ART_SMALL_ICON_HEIGHT);
 }
 static void original_brand(struct paint *p,unsigned x,unsigned y) {
-    art(p,x,y,KUI_ART_BRAND_WIDTH,KUI_ART_BRAND_HEIGHT,art_pack(KUI_ART_BRAND_OFFSET));
+    art(p,x,y,KUI_ART_BRAND_WIDTH,KUI_ART_BRAND_HEIGHT,KUI_ART_BRAND_OFFSET,0);
 }
 static const char *state(const struct kui_shell_view *v) {
     if(v->saving) return v->cancel_requested ? "CANCELLING SAVE" : "SAVING REPORT";
@@ -488,7 +531,7 @@ static void home(struct paint *p, const struct kui_shell *s,const struct kui_she
             panel(p,32,y,208,26,SELECTED);
             box(p,32,y+4,3,18,PINK);
         }
-        art(p,44,y+1,24,24,art_pack(KUI_ART_SMALL_ICONS_OFFSET+(size_t)app->art*24u*24u));
+        art_small_icon(p,44,y+1,app->art);
         words(p,80,y+4,230,selected==i?WHITE:MUTED,app->name,false);
     }
     if(s->system_saved.show_memory && v->memory_valid) {
@@ -508,7 +551,7 @@ static void home(struct paint *p, const struct kui_shell *s,const struct kui_she
         label(p,264,144,CYAN,inserted);
     } else label(p,264,144,CYAN,chosen->category);
     panel(p,264,172,344,140,PANEL);
-    art(p,372,178,128,128,art_pack(KUI_ART_ICONS_OFFSET+(size_t)chosen->art*128u*128u));
+    art_icon(p,372,178,chosen->art);
     const char *detail[3]={chosen->details[0],chosen->details[1],chosen->details[2]};
     char outcome[48];
     if(chosen->page==KUI_SHELL_GAMES && s->games_selected<s->games_listing.count &&

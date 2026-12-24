@@ -103,8 +103,52 @@ static void backgrounds(void) {
     }
     puts("PASS shell primitives: every row of the background is painted under any banner, backdrop or splash");
 }
+static void plain_art(struct paint *p,unsigned x,unsigned y,unsigned w,unsigned h,const uint16_t *pixels) {
+    for(unsigned row=0;row<h;row++) for(unsigned col=0;col<w;col++)
+        if(y+row<480 && x+col<640 && pixels[row*w+col]!=KUI_ART_TRANSPARENT) p->fb[(y+row)*640+x+col]=pixels[row*w+col];
+}
+/* Every image of the pack by its own drawing call, then made-up images with
+ * empty rows, single pixels and gaps, at places that also cross the edges. */
+static void artwork(void) {
+    static const unsigned places[][2]={{44,117},{45,118},{560,0},{639,479},{600,420},{640,10},{10,480}};
+    const uint16_t *pack=art_pack();
+    require(pack!=NULL,"artwork pack",0);
+    unsigned step=0;
+    for(unsigned offset=0;offset<2;offset++) {
+        struct paint fast={.fb=fast_store+GUARD+offset},plain={.fb=plain_store+GUARD+offset};
+        noise();
+        for(unsigned i=0;i<sizeof(places)/sizeof(places[0]);i++) {
+            unsigned x=places[i][0],y=places[i][1];
+            for(unsigned icon=0;icon<KUI_ART_ICON_COUNT;icon++,step++) {
+                art_icon(&fast,x,y,icon);plain_art(&plain,x,y,128,128,pack+KUI_ART_ICONS_OFFSET+icon*128u*128u);
+                art_small_icon(&fast,x+1,y,icon);plain_art(&plain,x+1,y,24,24,pack+KUI_ART_SMALL_ICONS_OFFSET+icon*24u*24u);
+                require(same(),"icon",step);
+            }
+            original_brand(&fast,x,y);plain_art(&plain,x,y,KUI_ART_BRAND_WIDTH,KUI_ART_BRAND_HEIGHT,pack);
+            require(same(),"brand",step);
+        }
+        for(unsigned k=0;k<2000;k++,step++) {
+            uint16_t pixels[21*8];struct art_span spans[8];
+            unsigned w=1+below(21),solid=below(5);
+            for(unsigned i=0;i<w*8;i++) pixels[i]=below(4)<solid?(uint16_t)(next()&0x7fffu):KUI_ART_TRANSPARENT;
+            for(unsigned row=0;row<8;row+=2) { /* Half the rows are one run, as in the real icons. */
+                unsigned from=below(w+1),to=from+below(w+1-from);
+                for(unsigned col=0;col<w;col++) pixels[row*w+col]=col>=from && col<to?(uint16_t)(next()&0x7fffu):KUI_ART_TRANSPARENT;
+            }
+            memset(spans,ART_UNMEASURED,sizeof(spans));
+            unsigned x=k%3u?below(620):600+below(45),y=k%5u?below(470):470+below(14);
+            art_copy(&fast,x,y,w,8,pixels,spans);plain_art(&plain,x,y,w,8,pixels);
+            require(same(),"artwork",step);
+            /* Measured rows, first drawn over an edge, are drawn whole later. */
+            art_copy(&fast,50,50,w,8,pixels,spans);plain_art(&plain,50,50,w,8,pixels);
+            require(same(),"measured artwork",step);
+        }
+    }
+    puts("PASS shell primitives: icons, brand and artwork with gaps are copied exactly");
+}
 int main(void) {
     boxes();
+    artwork();
     panels();
     backgrounds();
     return 0;
