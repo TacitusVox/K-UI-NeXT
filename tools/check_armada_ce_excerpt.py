@@ -24,7 +24,7 @@ from check_retail_loader_layout import (FORBIDDEN_PREFIXES, FORBIDDEN_SYMBOLS,
 from check_retail_instructions import IMAGES, audit
 from check_retail_calls import check_directory as check_direct_calls
 from check_retail_stack import (CE_INDIRECT, EXCERPT_NATIVE_PATH, STREAM_NATIVE_PATH,
-                                STREAM_BUS_CALLBACKS,
+                                STREAM_BUS_CALLBACKS, STREAM_BUS_RUN_CALLBACKS,
                                 base, load, worst)
 
 BASE, LIMIT, STAGE = 0x8c004000, 0x8c007c00, 0x8ce10000
@@ -610,6 +610,64 @@ for _key, _targets in STREAM_BOOT_RELOCS.items():
         _body[_offset:_offset + 4] = bytes(4)
     STREAM_BOOT_BODIES[_key] = bytes(_body)
 
+# The music by runs (Makefile.armada-stream KUI_CE_CDDA_RUNS,
+# docs/wince-music-runs.md): the bus has two more callbacks and version 2, its
+# guard admits both as low code, a game read's entry ends a live run first, and
+# the transport's own state lies two words further on. Complete bodies again,
+# reviewed against their source; relocations are zero placeholders.
+RUNS_BUS_VALID_BYTES = bytes.fromhex(
+    "862f4824962f4361a62fb62fc62fd62fe62f224f1d8de47f436003c8198b45d386924c332633148942600288118b41504488"
+    "0e8b425008200b89435448240889145228220589155ee82e0289165dd82d018b74a000e0175cc82c6f89185bb82b6c89195a"
+    "a82a69891a59982966891b533823638d311f1c5338235f8d321f1d5338235b8d331f1e533823578d341f1f533823538d351f"
+    "4071105118214e8d161f03c84b8b23d11c3043911630468922d80b48222f082041890b48f26408203d890b48e36408203989"
+    "0b48d364082035890b48c364082031890b48b36408202d890b48a364082029890b489364082025890b48f154082021890b48"
+    "f25408201d890b48f354082019890b48f454082015890b48f5540820118df65483621c7f264ff66ef66df66cf66bf66af669"
+    "2b42f668bc54a045007dff730000000000e01c7f264ff66ef66df66cf66bf66af6690b00f668")
+RUNS_BUS_VALID_TARGET_OFFSET = 0x138
+RUNS_RELAY_BOUND = 0x8c0082c4 # reader base - 60, the shorter descriptor
+RUNS_BOOT_BODIES = {
+    ("controller", "_kui_armada_ce_stream_transport_attached"): bytes.fromhex(
+        "02d11d5001880b002900090000000000"),
+    ("controller", "_kui_armada_ce_stream_transport_event"): bytes.fromhex(
+        "862f4824962f4360a62f536ab62fc62fd62f224f1f8ff87f39d00b40536408204d8d44e637d838d48d522822068da36536d0"
+        "0b400900082019a0290034d00b40090001e202512d1853922c311c5231d126110ca001e02cd993687c788d5118210e8f0188"
+        "29010688290213602b20087f264ff66df66cf66bf66af6690b00f66825d10b41422ff26003884b8b23d23191ac321632138d"
+        "00e1121a131a8e51182104898f52a26110320b8d00e21cd11152282204891252a2611032028d01e2d6af00e0189301e71790"
+        "37021a019c311e01721a1821078f111a3e220e971a017c319c31131a3702099000e21a019c31b0af2601800cf05c0c02bc00"
+        "c000b400090000000000000000000000000000000000000000000000000000000000007dff730000000001886c8b62dbbd51"
+        "1821198961d00b400900a82a028f036c082053899a500b400900036d97500b4009000820b58fc36559d10b41d364c82c0289"
+        "8b5101711b188c5dd36002883a8f01e154d0a82affe40b404a64011f97500b40090008209c8bb95cc82c248b83500188218f"
+        "f3659c504bda04750b40ae540820288d036549d0a364c71814740b40ca1b0820018d03e113188651ab520171161889510171"
+        "1918a9511032048b83500188018f02e113183dd10b4109008b5101711b1801e11c1835af090099500b4001e4abaf036df154"
+        "d634ed8b35d10b410900e9af090002881b8f0fe388512ad20171181827513631018d01711712925147933c31145118212f89"
+        "835001882c8f0fe127521632288b27d00b40090036a08c5006880a8b83500188028d01e010af090019d10fe21751f0ae1232"
+        "0488128b8c500288118b9e510b4101e41ad00b40090097500b4009000820b58b95510b410900e8ae0900058801891aaf0900"
+        "835001880b8b09d00b4009000820cc89925108977c31135206911632c5898c50c5ae0288bc0cfc0c00060000000000000000"
+        "00000000000000000000000000000000000000000000000000000000"),
+}
+RUNS_BOOT_RELOCS = {
+    ("controller", "_kui_armada_ce_stream_transport_attached"): (
+        (0xc, "_t", 124),),
+    ("controller", "_kui_armada_ce_stream_transport_event"): (
+        (0x100, "_bus_valid", 0),
+        (0x104, "_t", 124),
+        (0x108, "_t", 0),
+        (0x10c, "_memcmp", 0),
+        (0x110, "_memcpy", 0),
+        (0x114, "_t", 1212),
+        (0x118, "_refresh_holds", 0),
+        (0x120, "_t", 700),
+        (0x2b4, "_t", 1212),
+        (0x2b8, "_data_active", 0),
+        (0x2bc, "_run_over", 0),
+        (0x2c0, "_finish", 0),
+        (0x2c4, "_t", 64),
+        (0x2c8, "_kui_retail_cursor_feed", 0),
+        (0x2cc, "_release_audio", 0),
+        (0x2d0, "_audio_failure", 0),
+        (0x2d4, "_kui_armada_ce_stream_transport_pump", 0)),
+}
+
 # Adding WWP's scalar leaf moves the original first-text purge helper by
 # twelve bytes. Its complete body is unchanged from the booting b579 build;
 # admit only that exact named helper, never an arbitrary low-image address.
@@ -661,8 +719,10 @@ def stream_stage_linked_targets(*, photo_hold):
         if photo_hold or offset != 0x38c)
 
 
-def stream_boot_relocs(*, wwp=False, photo_hold=True, vram=False):
+def stream_boot_relocs(*, wwp=False, photo_hold=True, vram=False, runs=False):
     relocations = dict(STREAM_BOOT_RELOCS)
+    if runs:
+        relocations.update(RUNS_BOOT_RELOCS)
     if wwp or vram:
         key = ('resident', '_kui_retail_resident_init')
         relocations[key] += ((0x26e, '_purge.lto_priv.0', 0),)
@@ -744,11 +804,21 @@ BAM4_STAGE_LINKED_TARGETS = (
 
 
 def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, small_stack=False,
-                       vram=False):
+                       vram=False, runs=False):
     """Keep the complete startup proof, selecting the admitted ROM header."""
     if sum((bam4, worms, wwp)) > 1:
         raise ValueError('Select only one WinCE title profile')
     bodies = dict(STREAM_BOOT_BODIES)
+    if runs:
+        bodies.update(RUNS_BOOT_BODIES)
+        # The relay's bound on the bus address: the longer descriptor must
+        # still end inside the reader. One constant, no instruction.
+        key = ('stage', '_kui_retail_stage_relay')
+        body = bytearray(bodies[key])
+        if body[0x35c:0x360] != struct.pack('<I', RUNS_RELAY_BOUND):
+            raise ValueError('Stage relay pin lost its bus descriptor bound')
+        body[0x35c:0x360] = struct.pack('<I', RUNS_RELAY_BOUND - 8)
+        bodies[key] = bytes(body)
     if small_stack:
         key = ('resident', '_kui_retail_resident_init')
         body = bytearray(bodies[key])
@@ -1232,15 +1302,26 @@ def audit_stream_native_code(image, locals, *, worms=False):
             "native_code_main_ram_admission_pinned": True}
 
 
+def stream_bus_shape(runs=False):
+    """The bus descriptor's version, bytes and callbacks."""
+    callbacks = STREAM_BUS_CALLBACKS + (STREAM_BUS_RUN_CALLBACKS if runs else ())
+    return 2 if runs else 1, 12 + 4 * len(callbacks), callbacks
+
+
 def audit_stream_bus(controller, controller_locals, resident, resident_spans, *, worms=False,
-                     cdda_vmu=False):
+                     cdda_vmu=False, runs=False):
     """Admit the exact low descriptor, relay and high pre-dereference guard."""
     STREAM_BASE, _, _, _ = stream_layout(worms=worms)
     low_limit, low_region_bytes = low_layout(cdda_vmu)
+    version, bus_bytes, callbacks = stream_bus_shape(runs)
+    if runs and cdda_vmu:
+        raise ValueError("The music's runs do not belong to the combined music and VMU module")
+    guard = RUNS_BUS_VALID_BYTES if runs else stream_bus_valid_bytes(cdda_vmu)
+    guard_target = RUNS_BUS_VALID_TARGET_OFFSET if runs else len(guard) - 4
     unit = "armada_ce_stream_transport.c"
     high_payload, low_payload = controller["payload"], resident["payload"]
     for name, expected in (("_low_code", STREAM_LOW_CODE_BYTES),
-                           ("_bus_valid", stream_bus_valid_bytes(cdda_vmu))):
+                           ("_bus_valid", guard)):
         start, count = controller_locals.get((unit, name), (0, 0))
         if (start % 4 or count != len(expected) or
                 not STREAM_BASE <= start <= STREAM_BASE + len(high_payload) - count):
@@ -1248,31 +1329,31 @@ def audit_stream_bus(controller, controller_locals, resident, resident_spans, *,
         code = bytearray(region(high_payload, start - STREAM_BASE, count, name))
         if name == "_bus_valid":
             target, target_bytes = controller_locals.get((unit, "_low_code"), (0, 0))
-            if target_bytes != len(STREAM_LOW_CODE_BYTES) or code[-4:] != struct.pack("<I", target):
+            if target_bytes != len(STREAM_LOW_CODE_BYTES) or code[guard_target:guard_target + 4] != struct.pack("<I", target):
                 raise ValueError("Stream bus admission targets an unexpected low-code guard")
-            code[-4:] = bytes(4)
+            code[guard_target:guard_target + 4] = bytes(4)
         if code != expected:
             raise ValueError("Stream bus admission instruction/literal bytes changed: " + name)
     symbols = resident["symbols"]
     descriptor_name = "_kui_retail_ce_stream_bus"
     descriptor, descriptor_bytes = resident_spans.get(descriptor_name) or (0, 0)
     region_start, region_bytes = resident_spans.get("_kui_retail_async_region") or (0, 0)
-    if (descriptor_bytes != 60 or descriptor % 4 or symbols.get(descriptor_name) != descriptor or
-            not 0x8c008300 <= descriptor <= 0x8c008300 + len(low_payload) - 60 or
+    if (descriptor_bytes != bus_bytes or descriptor % 4 or symbols.get(descriptor_name) != descriptor or
+            not 0x8c008300 <= descriptor <= 0x8c008300 + len(low_payload) - bus_bytes or
             region_start % 32 or region_bytes != low_region_bytes or
             symbols.get("_kui_retail_async_region") != region_start or
             not 0x8c008300 <= region_start <= low_limit - region_bytes):
         raise ValueError("Missing exact immutable low bus descriptor/region")
     targets = []
-    for callback in STREAM_BUS_CALLBACKS:
+    for callback in callbacks:
         name = "_" + callback
         address, count = resident_spans.get(name) or (0, 0)
         if (symbols.get(name) != address or address % 2 or count < 2 or
                 not 0x8c008300 <= address <= 0x8c008300 + len(low_payload) - count):
             raise ValueError("Missing bounded low stream callback: " + name)
         targets.append(address)
-    expected = struct.pack("<15I", 1, 60, region_start, *targets)
-    if region(low_payload, descriptor - 0x8c008300, 60, "immutable stream bus") != expected:
+    expected = struct.pack("<%dI" % (3 + len(callbacks)), version, bus_bytes, region_start, *targets)
+    if region(low_payload, descriptor - 0x8c008300, bus_bytes, "immutable stream bus") != expected:
         raise ValueError("Low stream bus descriptor has an unexpected callback")
     relay, relay_bytes = resident_spans.get("_stream_event") or (0, 0)
     if (relay_bytes != len(STREAM_BUS_RELAY_BYTES) or relay % 4 or
@@ -1281,9 +1362,9 @@ def audit_stream_bus(controller, controller_locals, resident, resident_spans, *,
     code = region(low_payload, relay - 0x8c008300, relay_bytes, "stream event relay")
     if code[:-4] != STREAM_BUS_RELAY_BYTES[:-4] or code[-4:] != struct.pack("<I", STREAM_BASE):
         raise ValueError("Low stream event relay target/instructions changed")
-    return {"descriptor_address": hex(descriptor), "descriptor_bytes": 60,
+    return {"descriptor_address": hex(descriptor), "descriptor_bytes": bus_bytes,
             "region_address": hex(region_start), "region_bytes": region_bytes,
-            "callback_targets": dict(zip(STREAM_BUS_CALLBACKS, map(hex, targets))),
+            "callback_targets": dict(zip(callbacks, map(hex, targets))),
             "descriptor_immutable_exact_targets": True,
             "descriptor_guard_before_dereference_pinned": True,
             "low_bus_relay_complete_body_pinned": True}
@@ -1335,7 +1416,8 @@ def audit_stream_terminal_snapshot(image, locals_, *, worms=False):
 
 
 def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans, stage, stage_spans,
-                          *, bam4=False, worms=False, wwp=False, small_stack=False, vram=False):
+                          *, bam4=False, worms=False, wwp=False, small_stack=False, vram=False,
+                          runs=False):
     """Pin startup quiescence and the exact post-verification arming path.
 
     This intentionally checks complete compiled bodies, not a source-text
@@ -1350,7 +1432,7 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     descriptor, descriptor_bytes = resident_spans.get(descriptor_name) or (0, 0)
     slot = 52
     if (symbols.get("_kui_retail_ce_stream_bus_entry") != 0x8c008300 + slot or
-            descriptor % 4 or descriptor_bytes != 60 or symbols.get(descriptor_name) != descriptor or
+            descriptor % 4 or descriptor_bytes != stream_bus_shape(runs)[1] or symbols.get(descriptor_name) != descriptor or
             not 0x8c008300 + 56 <= descriptor <= 0x8c008300 + len(low) - descriptor_bytes or
             region(low, slot, 4, "stream bus entry") != struct.pack("<I", descriptor)):
         raise ValueError("Missing exact immutable stream descriptor entry at slot 52")
@@ -1364,8 +1446,8 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     if vram and not small_stack:
         raise ValueError('The video-memory reader needs the small-stack layout')
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
-                                small_stack=small_stack, vram=vram)
-    relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram)
+                                small_stack=small_stack, vram=vram, runs=runs)
+    relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     reservation_end = CE_CDDA_SMALL_STACK_BOTTOM if small_stack else LOW_LIMIT
     required = STREAM_BOOT_REQUIRED | ({('resident', '_purge.lto_priv.0')} if wwp or vram else set())
     if set(bodies) != required:
@@ -1448,6 +1530,17 @@ def recorded_sci3(directory):
     value = dict(token.split('=', 1) for token in path.read_text().split()).get('SCI3', '0')
     if value not in ('0', '1'):
         raise ValueError('Stream build has an invalid SCI3 record: ' + str(directory))
+    return value == '1'
+
+
+def recorded_runs(directory):
+    """Whether a stream build recorded the music's runs (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return False
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('RUNS', '0')
+    if value not in ('0', '1'):
+        raise ValueError('Stream build has an invalid RUNS record: ' + str(directory))
     return value == '1'
 
 
@@ -1655,12 +1748,15 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     if (exact_profile_marker(resident_elf, SCI3_MARKER) != sci3 or
             exact_profile_marker((directory / "resident-sci.elf").read_bytes(), SCI3_MARKER)):
         raise ValueError("The readers' SCI3 markers differ from the build's record")
+    runs = recorded_runs(directory)
+    if runs and not sci3:
+        raise ValueError("The music's runs belong to SCI3's reader only")
     resident_spans = function_sizes(resident_elf, kinds=(1, 2))
     if sci3:
         name_single_purge(resident["symbols"], resident_spans)
     stream_bus = audit_stream_bus(controller, controller_locals, resident,
                                    resident_spans, worms=worms,
-                                   cdda_vmu=cdda_vmu) if stream else None
+                                   cdda_vmu=cdda_vmu, runs=runs) if stream else None
     # The pinned boot bodies are the CD-music-only module's. The combined
     # build adds the loan claim/release to the event relay, the A2 relay to the
     # stage and the larger low limit to the resident; no independent pinned
@@ -1668,7 +1764,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     stream_boot_arm = audit_stream_boot_arm(controller, controller_sizes, resident,
                           resident_spans, stage,
                           function_sizes(stage_elf, kinds=(1, 2)), bam4=bam4, worms=worms,
-                          wwp=wwp, small_stack=small_stack, vram=vram) if stream and not cdda_vmu else (
+                          wwp=wwp, small_stack=small_stack, vram=vram, runs=runs) if stream and not cdda_vmu else (
                           "not established for the combined CD music and virtual A2 build" if cdda_vmu else None)
     if resident["symbols"].get("_kui_armada_ce_bind_probe") != controller_base:
         raise ValueError("Resident controller call target moved")
@@ -1733,6 +1829,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "seed_address": hex(seed_address), "boot2_scratch": boot2_scratch,
             "reader_video_memory_pieces": vram,
             "background_reader_driver": "sci3" if sci3 else "sci_stream",
+            "music_by_runs": runs,
             "reader_stack": {"small_stack_record": small_stack,
                              "stack_bottom": hex(CE_CDDA_SMALL_STACK_BOTTOM if small_stack else low_limit)},
             "distributed_pcm_bytes": 0 if stream else PCM_BYTES,
@@ -1753,12 +1850,12 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
 
 
 def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=False, small_stack=False,
-                          vram=False):
+                          vram=False, runs=False):
     """Reject entry-slot, gate, every compiled guard and ordering bit."""
     STREAM_BASE, _, _, _ = stream_layout(worms=worms)
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
-                                small_stack=small_stack, vram=vram)
-    relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram)
+                                small_stack=small_stack, vram=vram, runs=runs)
+    relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     fixtures = {}
     for image_name, image_base in (("controller", STREAM_BASE),
                                    ("resident", 0x8c008300), ("stage", STAGE)):
@@ -1775,10 +1872,10 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
         if image_name == "resident":
             descriptor = image_base + len(payload)
             symbols["_kui_retail_ce_stream_bus"] = descriptor
-            spans["_kui_retail_ce_stream_bus"] = (descriptor, 60)
+            spans["_kui_retail_ce_stream_bus"] = (descriptor, stream_bus_shape(runs)[1])
             symbols["_kui_retail_ce_stream_bus_entry"] = image_base + 52
             payload[52:56] = struct.pack("<I", descriptor)
-            payload.extend(bytes(60))
+            payload.extend(bytes(stream_bus_shape(runs)[1]))
         elif image_name == "controller":
             symbols["_kui_armada_ce_stream_fault"] = image_base + len(payload)
             payload.extend(bytes.fromhex("0b000900"))
@@ -1944,47 +2041,58 @@ def stream_code_self_test():
     else:
         raise AssertionError("Wrong native code translation unit admitted")
 
-    unit = "armada_ce_stream_transport.c"
-    high = bytearray(STREAM_LOW_CODE_BYTES + STREAM_BUS_VALID_BYTES)
-    high_locals = {(unit, "_low_code"): (STREAM_BASE, len(STREAM_LOW_CODE_BYTES)),
-                   (unit, "_bus_valid"): (STREAM_BASE + len(STREAM_LOW_CODE_BYTES), len(STREAM_BUS_VALID_BYTES))}
-    high[-4:] = struct.pack("<I", STREAM_BASE)
-    controller = {"payload": high}
-    low_base = 0x8c008300
-    descriptor, relay, target_begin, region_start = low_base, low_base + 64, low_base + 80, 0x8c00c400
-    addresses = [target_begin + n * 4 for n in range(len(STREAM_BUS_CALLBACKS))]
-    low = bytearray(struct.pack("<15I", 1, 60, region_start, *addresses) + bytes(4) +
-                    STREAM_BUS_RELAY_BYTES[:-4] + struct.pack("<I", STREAM_BASE) +
-                    bytes(len(STREAM_BUS_CALLBACKS) * 4))
-    symbols = {"_kui_retail_ce_stream_bus": descriptor, "_stream_event": relay,
-               "_kui_retail_async_region": region_start}
-    spans = {"_kui_retail_ce_stream_bus": (descriptor, 60), "_stream_event": (relay, 16),
-             "_kui_retail_async_region": (region_start, 0xf60)}
-    for name, address in zip(STREAM_BUS_CALLBACKS, addresses):
-        symbols["_" + name] = address; spans["_" + name] = (address, 2)
-    resident = {"payload": low, "symbols": symbols}
-    audit_stream_bus(controller, high_locals, resident, spans); checks += 1
-    for image_key, fixture, positions in (("high", high, range(len(high))),
-                                          ("low", low, list(range(60)) + list(range(64, 80)))):
-        for at in positions:
-            for bit in range(8):
-                broken = bytearray(fixture); broken[at] ^= 1 << bit
-                try:
-                    audit_stream_bus(dict(controller, payload=broken) if image_key == "high" else controller,
-                                     high_locals,
-                                     dict(resident, payload=broken) if image_key == "low" else resident, spans)
-                except ValueError:
-                    checks += 1
-                else:
-                    raise AssertionError("Stream descriptor/guard/relay corruption admitted")
-    for key in spans:
-        broken = dict(spans); broken[key] = (spans[key][0] + 2, spans[key][1])
+    for runs in (False, True):
+        version, bus_bytes, callbacks = stream_bus_shape(runs)
+        guard = RUNS_BUS_VALID_BYTES if runs else STREAM_BUS_VALID_BYTES
+        unit = "armada_ce_stream_transport.c"
+        high = bytearray(STREAM_LOW_CODE_BYTES + guard)
+        high_locals = {(unit, "_low_code"): (STREAM_BASE, len(STREAM_LOW_CODE_BYTES)),
+                       (unit, "_bus_valid"): (STREAM_BASE + len(STREAM_LOW_CODE_BYTES), len(guard))}
+        at = len(STREAM_LOW_CODE_BYTES) + (RUNS_BUS_VALID_TARGET_OFFSET if runs else len(guard) - 4)
+        high[at:at + 4] = struct.pack("<I", STREAM_BASE)
+        controller = {"payload": high}
+        low_base = 0x8c008300
+        descriptor, relay, target_begin, region_start = low_base, low_base + bus_bytes + 4, low_base + bus_bytes + 20, 0x8c00c400
+        addresses = [target_begin + n * 4 for n in range(len(callbacks))]
+        low = bytearray(struct.pack("<%dI" % (3 + len(callbacks)), version, bus_bytes, region_start, *addresses) + bytes(4) +
+                        STREAM_BUS_RELAY_BYTES[:-4] + struct.pack("<I", STREAM_BASE) +
+                        bytes(len(callbacks) * 4))
+        symbols = {"_kui_retail_ce_stream_bus": descriptor, "_stream_event": relay,
+                   "_kui_retail_async_region": region_start}
+        spans = {"_kui_retail_ce_stream_bus": (descriptor, bus_bytes), "_stream_event": (relay, 16),
+                 "_kui_retail_async_region": (region_start, 0xf60)}
+        for name, address in zip(callbacks, addresses):
+            symbols["_" + name] = address; spans["_" + name] = (address, 2)
+        resident = {"payload": low, "symbols": symbols}
+        audit_stream_bus(controller, high_locals, resident, spans, runs=runs); checks += 1
+        for image_key, fixture, positions in (("high", high, range(len(high))),
+                                              ("low", low, list(range(bus_bytes)) +
+                                               list(range(bus_bytes + 4, bus_bytes + 20)))):
+            for at in positions:
+                for bit in range(8):
+                    broken = bytearray(fixture); broken[at] ^= 1 << bit
+                    try:
+                        audit_stream_bus(dict(controller, payload=broken) if image_key == "high" else controller,
+                                         high_locals,
+                                         dict(resident, payload=broken) if image_key == "low" else resident, spans, runs=runs)
+                    except ValueError:
+                        checks += 1
+                    else:
+                        raise AssertionError("Stream descriptor/guard/relay corruption admitted")
+        for key in spans:
+            broken = dict(spans); broken[key] = (spans[key][0] + 2, spans[key][1])
+            try:
+                audit_stream_bus(controller, high_locals, resident, broken, runs=runs)
+            except ValueError:
+                checks += 1
+            else:
+                raise AssertionError("Stream descriptor callback/region span corruption admitted")
         try:
-            audit_stream_bus(controller, high_locals, resident, broken)
+            audit_stream_bus(controller, high_locals, resident, spans, runs=not runs)
         except ValueError:
             checks += 1
         else:
-            raise AssertionError("Stream descriptor callback/region span corruption admitted")
+            raise AssertionError("Stream bus of the other shape admitted")
     native_calls = {}
     for (caller, source), count in STREAM_NATIVE_CALLERS.items():
         native_calls[caller] = [(CALL[1:], source + ":1")] * count
@@ -2400,6 +2508,7 @@ def self_test():
         checks += stream_owner_self_test(**profile)
         checks += stream_boot_self_test(**profile)
         checks += stream_boot_self_test(**profile, photo_hold=True)
+        checks += stream_boot_self_test(**profile, runs=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True, vram=True)
     for profile in ({"bam4": True}, {"worms": True}, {"wwp": True}):

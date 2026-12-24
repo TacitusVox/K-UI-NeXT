@@ -371,6 +371,10 @@ static struct {
      * times it was made. */
 #ifdef MODEL_SLOW_RECEIVE
     uint8_t rx_brr;      /* the clock divisor of the last reception armed */
+    /* The music's runs (tests/test_wince_music_runs.c): rx_step, the most
+     * bytes one look at the port lets a reception take (0: all of it);
+     * rx_total, the length loss_at counts from (0: a block's 513). */
+    uint32_t rx_step, rx_total;
 #endif
     bool sdir_ignored;
     unsigned sdir_bytes, sdir_asks, order_wait;
@@ -399,14 +403,23 @@ static bool channel_on(void) {
  * overruns. */
 static void receive(void) {
     if(m.stall) return;
+#ifdef MODEL_SLOW_RECEIVE
+    uint32_t left = m.rx_step ? m.rx_step : ~0u;
+    const uint32_t whole = m.rx_total ? m.rx_total : 513u;
+#else
+    const uint32_t whole = 513u;
+#endif
     m.rx = false;
     if(m.foreign_during_rx) {m.sar = 0x0c300000u; m.foreign_during_rx = false;}
     for(;;) {
+#ifdef MODEL_SLOW_RECEIVE
+        if(!left--) {m.rx = true; return;}
+#endif
         const uint8_t sent = card_clock(0xff);
         const uint8_t byte = as_sent() ? sent : rev8(sent);
         if(m.scmr & 8u) ++m.sdir_bytes;
         wire_receive();
-        bool held = m.loss_armed && 513u - m.tcr == m.loss_at;
+        bool held = m.loss_armed && whole - m.tcr == m.loss_at;
         if(channel_on() && !held) {
             *memory(m.dar++) = byte;
             if(!--m.tcr) m.chcr |= 2u;

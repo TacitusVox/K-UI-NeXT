@@ -976,6 +976,11 @@ static bool source_run(bool cache_only) {
     }
     if(cache_only) return true;
     uint32_t sr;
+#if KUI_ARMADA_CE_STREAM_RUNS
+    /* The job's run: started, or its checked blocks copied into RAW, with
+     * interrupts enabled. The pumps below then only look at it. */
+    kui_armada_ce_stream_transport_run_visit();
+#endif
     enum kui_armada_ce_stream_transport_status status=KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING;
     /* Ready PIO and a yielded token search need no IRQ. Continue their
      * bounded work with a separate mask per pump; neither may sit idle

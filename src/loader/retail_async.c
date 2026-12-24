@@ -470,6 +470,9 @@ const struct kui_armada_ce_stream_bus kui_retail_ce_stream_bus={
     open_bus,hook,unhook,stream_wake,kui_sci_stream_busy,kui_sci_stream_ready,
     kui_sci_stream_poll,kui_sci_stream_wait,kui_sci_stream_fetch,kui_sci_stream_take,kui_sci_stream_discard,
     kui_sci_stream_token_budget
+#if KUI_ARMADA_CE_STREAM_RUNS
+    ,kui_sci_stream_run,kui_sci_stream_stored
+#endif
 };
 #endif
 /* CRC errors, overruns, token waits and a busy channel are retried at the

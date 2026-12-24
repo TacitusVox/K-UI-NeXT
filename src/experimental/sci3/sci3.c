@@ -128,6 +128,16 @@ __asm__(".global __kui_sci3_resident\n"
 #else
 #define CE_FORM 0
 #endif
+/* The Windows CE music's runs (docs/wince-music-runs.md): one reception of
+ * many blocks into the music controller's own buffer, which sorts them. */
+#if KUI_ARMADA_CE_STREAM_RUNS
+#if !CE_FORM
+#error "KUI_ARMADA_CE_STREAM_RUNS belongs to SCI3's Windows CE form"
+#endif
+#define CE_RUN 1
+#else
+#define CE_RUN 0
+#endif
 #if KUI_SCI4 && !defined(SCI3_HOST)
 /* The mark of the speed step (docs/sci4-spec.md 9.2): this reader's capture
  * is SCI4's. The paced capture's credit wait has the bound named here; the
@@ -1274,7 +1284,7 @@ static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t
 #if CE_FORM
     s->position = lba; /* the block a sliced token wait stands for */
 #endif
-#if KUI_BG_RUN
+#if KUI_BG_RUN || CE_RUN
     /* limit 0: a run takes the card's wait and its token itself. */
     return r1 ? KUI_SCI_STREAM_COMMAND : limit ? token(s, limit) : KUI_SCI_STREAM_OK;
 #else
@@ -1282,7 +1292,13 @@ static enum kui_sci_stream_result start(struct kui_sci_stream_state *s, uint32_t
 #endif
 }
 #endif
-#if KUI_BG_RUN
+#if CE_RUN
+/* The run in flight: its physical region (bytes 0: the reception in flight,
+ * if any, is a block's), and the bytes the last run stored once it ended. */
+static struct { uint32_t base, bytes, have; } music_run;
+#define ARM_SLOW 0x100u /* with the bit order: 6.25 MHz */
+#endif
+#if KUI_BG_RUN || CE_RUN
 /* Arm channel 1 for a reception of bytes into physical memory at base: TxD
  * latched high as a pin first, the channel's owner's registers saved in the
  * stream state, the receiver's bit order (0, or SDIR for a run), then the
@@ -1295,6 +1311,12 @@ static bool arm(struct kui_sci_stream_state *s, uint32_t base, uint32_t bytes, u
     for(unsigned j = 0; j < 4u; ++j) s->saved[j] = DMA_IR(dmac, j);
     SCI_W(sci, scr, 0);
     if(order) SCI_W(sci, scmr, order);
+#if CE_RUN
+    if(order & ARM_SLOW) {
+        BRR_W(sci, 1u);
+        settle(64); /* more than one bit time before the receiver starts */
+    }
+#endif
     DMA_W(dmac, chcr, 0);
     DMA_W(dmac, sar, RDR_PHYSICAL);
     DMA_W(dmac, dar, base);
@@ -1341,6 +1363,11 @@ static enum kui_sci_stream_result receive(struct kui_sci_stream_state *s, bool p
 #endif
 #if KUI_BG_RUN
     if(!arm(s, physical(p), DMA_BYTES, 0)) return KUI_SCI_STREAM_RESET;
+#elif CE_RUN
+    /* 6.25 MHz for this reception only: configure restores 12.5 MHz. */
+    s->slow &= SLOW_LEFT;
+    if(!arm(s, physical(p), DMA_BYTES, s->slow ? ARM_SLOW : 0)) return KUI_SCI_STREAM_RESET;
+    if(s->slow) s->slow |= SLOW_RX;
 #else
     struct sci_registers *sci = sci_base();
     /* TxD latched high as a pin before the transmitter is turned off. */
@@ -1516,19 +1543,28 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
     struct sci_registers *sci = sci_base();
     uint32_t area = s->fill, control = 0, count = 1;
     uint8_t *p = s->area[area];
+#if CE_RUN
+    /* A run ends as a block does, over its own region. */
+    const bool running = music_run.bytes != 0;
+    const uint32_t bytes = running ? music_run.bytes : DMA_BYTES;
+    uint32_t base = running ? music_run.base : physical(p);
+    music_run.bytes = music_run.have = 0;
+#else
+    enum { bytes = DMA_BYTES };
     uint32_t base = physical(p);
+#endif
     s->state = LOST;
     if(DMA_R(dmac, chcr) & 2u)
         for(unsigned n = 512u; n && !(SCI_R(sci, ssr) & ORER); --n) {}
     SCI_W(sci, scr, 0);
     fence(p);
-    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= DMA_BYTES;
+    bool ours = DMA_R(dmac, sar) == RDR_PHYSICAL && DMA_R(dmac, dar) - base <= bytes;
     if(ours) {
         DMA_W(dmac, chcr, DMA_R(dmac, chcr) & ~UINT32_C(5));
         (void)DMA_R(dmac, chcr);
         fence(p);
         control = DMA_R(dmac, chcr); count = DMA_R(dmac, tcr);
-        ours = DMA_R(dmac, dar) == base + DMA_BYTES - count;
+        ours = DMA_R(dmac, dar) == base + bytes - count;
         if(ours) {
             DMA_W(dmac, chcr, 0);
             for(unsigned j = 0; j < 4u; ++j) DMA_IW(dmac, j, s->saved[j]);
@@ -1545,6 +1581,16 @@ static enum kui_sci_stream_result finish(struct kui_sci_stream_state *s) {
         ++s->stats.foreign;
         return KUI_SCI_STREAM_BUSY;
     }
+#if CE_RUN
+    if(running) {
+        /* The card is somewhere past what was stored: the state stays LOST.
+         * Its overruns do not touch the blocks' slow window. */
+        music_run.have = bytes - count;
+        if(!count || !(status & ORER)) return KUI_SCI_STREAM_OK;
+        ++s->stats.overruns;
+        return KUI_SCI_STREAM_OVERRUN;
+    }
+#endif
     /* All 513 taken, and a 514th delivered behind them: no byte was lost. */
     if(count || !(control & 2u) || !(status & RDRF)) {
 #if CE_FORM
@@ -1578,6 +1624,10 @@ enum kui_sci_stream_result kui_sci_stream_poll(bool interrupt) {
     return finish(s);
 }
 enum kui_sci_stream_result kui_sci_stream_wait(void) {
+#if CE_RUN
+    /* No one waits for a run: it ends here and keeps what it stored. */
+    if(music_run.bytes && state_base()->state == DMA) return finish(state_base());
+#endif
     for(uint32_t n = 0; n < WAIT_POLLS; ++n) {
         enum kui_sci_stream_result result = kui_sci_stream_poll(false);
         if(result != KUI_SCI_STREAM_PENDING) return result;
@@ -1620,6 +1670,42 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
     *result = KUI_SCI_STREAM_PENDING;
     return NULL;
 }
+#if CE_RUN
+/* sci_stream.h. The region's lines are not in the cache: its owner purged
+ * them. The receiver takes the card's bytes MSB first (SCMR.SDIR), so the
+ * bytes lie as sent: gaps 0xff, token 0xfe, 512 bytes, CRC16. */
+enum kui_sci_stream_result kui_sci_stream_run(uint32_t lba, uint32_t base, uint32_t bytes, bool slow) {
+    struct kui_sci_stream_state *s = state_base();
+    if(s->state == DMA || !bytes || !channel_idle(dmac_base())) return KUI_SCI_STREAM_BUSY;
+    enum kui_sci_stream_result result = KUI_SCI_STREAM_OK;
+    s->arrived = 0;
+    if(s->state == PAUSED && s->position == lba) select(true); /* the open stream goes on */
+    else {
+        if(s->state != CLOSED) result = stop_card(s);
+        if(result == KUI_SCI_STREAM_OK) result = start(s, lba, 0);
+    }
+    if(result == KUI_SCI_STREAM_OK) {
+        s->state = LOST;
+        base &= UINT32_C(0x1fffffff);
+        settle(64); /* the last byte's edge */
+        if(arm(s, base, bytes, slow ? SDIR | ARM_SLOW : SDIR)) {
+            music_run.base = base; music_run.bytes = bytes; music_run.have = 0;
+            s->state = DMA;
+            return result;
+        }
+        result = KUI_SCI_STREAM_RESET;
+    }
+    select(false);
+    return result;
+}
+uint32_t kui_sci_stream_stored(void) {
+    if(state_base()->state != DMA || !music_run.bytes) return music_run.have;
+    struct dmac_registers *dmac = dmac_base();
+    fence((const void *)(uintptr_t)music_run.base);
+    uint32_t at = DMA_R(dmac, dar) - music_run.base;
+    return at >= 64u && at <= music_run.bytes ? (at & ~31u) - 32u : 0;
+}
+#endif
 void kui_sci_stream_discard(void) {
     struct kui_sci_stream_state *s = state_base();
     s->ready[0] = s->ready[1] = 0; s->kept = 0; s->arrived = 0;
@@ -1631,6 +1717,9 @@ enum kui_sci_stream_result kui_sci_stream_open(const struct kui_loader_sd *card,
     s->card = card;
     s->area[0] = area0; s->area[1] = area1;
     s->state = unknown ? LOST : CLOSED;
+#if CE_RUN
+    music_run.bytes = music_run.have = 0;
+#endif
     kui_sci_stream_discard();
 #if KUI_SCI3_SLICE && !TOY_SLICE
     FLAGS(s) = 0;

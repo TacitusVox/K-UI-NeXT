@@ -15,6 +15,52 @@
 #define VMU_LOW_DATA_END 0x8c00d800u
 #endif
 
+#if KUI_ARMADA_CE_STREAM_RUNS
+#if KUI_ARMADA_CE_CDDA_VMU
+#error "The combined music and VMU module keeps its spill in the runs' bank"
+#endif
+#include "sci_stream_check.h"
+/* docs/wince-music-runs.md. A run is one reception of a job's blocks into
+ * the pool's work bank: the token, the 512 bytes and the CRC16 of each, and
+ * the card's gaps between them. RUN_SPARE: the card's wait after CMD18 and
+ * its gaps; a run that they outlast is continued by the next one. */
+#define RUN_BANK KUI_ARMADA_CE_STREAM_WORK_BEGIN
+#define RUN_BANK_BYTES (KUI_ARMADA_CE_STREAM_WORK_END-KUI_ARMADA_CE_STREAM_WORK_BEGIN)
+#define RUN_SPARE 1024u
+#define RUN_WIRE_BLOCK 515u
+#define RUN_LEAST 4u /* fewer blocks: the blocks' own receptions; also a short run */
+#define RUN_SHORTS 2u /* short runs in a row before one at 6.25 MHz */
+#define RUN_VISIT 32u /* blocks one worker visit checks */
+#define RUN_STILL 64u /* worker looks at a reception that stores nothing */
+#ifndef KUI_ARMADA_CE_STREAM_TRANSPORT_TEST
+#define run_byte(at) (((const uint8_t *)RUN_BANK)[at])
+#define run_block(at) ((const uint8_t *)RUN_BANK+(at))
+static void run_purge(uint32_t bytes) {
+    for(uint32_t at=0;at<bytes;at+=32u)
+        __asm__ __volatile__("ocbp @%0" : : "r"(RUN_BANK+at) : "memory");
+}
+static uint32_t run_mask(void) {
+    uint32_t sr;
+    __asm__ __volatile__("stc sr,%0" : "=r"(sr));
+    __asm__ __volatile__("ldc %0,sr" : : "r"(sr|0xf0u) : "memory");
+    return sr;
+}
+static void run_unmask(uint32_t sr) { __asm__ __volatile__("ldc %0,sr" : : "r"(sr) : "memory"); }
+#else
+/* The host model owns the bank, its cache and the interrupts that arrive
+ * wherever the worker has them enabled. */
+extern uint8_t kui_armada_ce_run_test_byte(uint32_t at);
+extern const uint8_t *kui_armada_ce_run_test_block(uint32_t at);
+extern void kui_armada_ce_run_test_purge(uint32_t bytes);
+extern uint32_t kui_armada_ce_run_test_mask(void);
+extern void kui_armada_ce_run_test_unmask(uint32_t);
+#define run_byte kui_armada_ce_run_test_byte
+#define run_block kui_armada_ce_run_test_block
+#define run_purge kui_armada_ce_run_test_purge
+#define run_mask kui_armada_ce_run_test_mask
+#define run_unmask kui_armada_ce_run_test_unmask
+#endif
+#endif
 #define DATA_QUANTUM 16u
 #define AUDIO_QUANTUM 8u
 /* A16-sector2352-byte source job can touch one unaligned partial block at
@@ -67,6 +113,16 @@ static struct {
 #if KUI_ARMADA_CE_STREAM_EMERGENCY_PIO
     uint32_t pio; /* The source worker may receive by programmed transfers. */
 #endif
+#if KUI_ARMADA_CE_STREAM_RUNS
+    /* live: the run's reception holds the card. held: its bank is not sorted
+     * out yet; the cursor then belongs to the worker alone. single: the next
+     * block comes by its own reception. */
+    struct {
+        uint32_t live,held,single,shorts,slow;
+        uint32_t have,parsed,data,blocks,overrun,cut,still;
+        uint32_t runs,sorted,short_runs,cuts,bad; /* totals */
+    } run;
+#endif
 } t;
 #ifdef KUI_ARMADA_CE_STREAM_TRANSPORT_TEST
 void kui_armada_ce_stream_transport_test_reset(void) { memset(&t,0,sizeof(t)); }
@@ -111,6 +167,9 @@ static bool __attribute__((noinline)) bus_valid(const struct kui_armada_ce_strea
     if(!b || b->version!=KUI_ARMADA_CE_STREAM_BUS_VERSION || b->bytes!=sizeof(*b) ||
        !b->region || !b->open || !b->hook || !b->unhook || !b->wake || !b->busy || !b->ready ||
        !b->poll || !b->wait || !b->fetch || !b->take || !b->discard || !b->token_budget) return false;
+#if KUI_ARMADA_CE_STREAM_RUNS
+    if(!b->run || !b->stored) return false;
+#endif
 #ifndef KUI_ARMADA_CE_STREAM_TRANSPORT_TEST
     if(((uintptr_t)b->region&3u) ||
        !span((uintptr_t)b->region,0x8c008300u,VMU_LOW_DATA_END,sizeof(*b->region))) return false;
@@ -120,6 +179,9 @@ static bool __attribute__((noinline)) bus_valid(const struct kui_armada_ce_strea
        !low_code((uintptr_t)b->wait) || !low_code((uintptr_t)b->fetch) ||
        !low_code((uintptr_t)b->take) || !low_code((uintptr_t)b->discard) ||
        !low_code((uintptr_t)b->token_budget)) return false;
+#if KUI_ARMADA_CE_STREAM_RUNS
+    if(!low_code((uintptr_t)b->run) || !low_code((uintptr_t)b->stored)) return false;
+#endif
 #endif
     return true;
 }
@@ -220,6 +282,9 @@ enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_submit
         return KUI_ARMADA_CE_STREAM_TRANSPORT_ARGUMENT;
     t.destination=destination;t.generation=epoch;t.cancelled=t.early_polled=0;
     t.stats.epoch=epoch;t.stats.bytes=0;t.stats.total=sectors*2352u;
+#if KUI_ARMADA_CE_STREAM_RUNS
+    t.run.held=t.run.single=0; /* no reception is in flight: the owner is not AUDIO */
+#endif
     t.stats.retries=0;t.stats.status=KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING;
     return KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING;
 }
@@ -271,6 +336,22 @@ static void release_audio(void) {
     if(!t.bus.busy()) t.bus.unhook();
     if(data_active()) t.bus.wake();
 }
+#if KUI_ARMADA_CE_STREAM_RUNS
+/* Runs are for a card the game is not reading from: against a read of the
+ * game's the music keeps its block receptions and their quotas. */
+static bool run_wanted(void) {
+    return !t.run.single && t.cursor.run>=RUN_LEAST && !data_active();
+}
+/* Masked. The run's reception has ended: the card is free, the bank waits
+ * for the worker. */
+static void run_over(uint32_t result,bool cut) {
+    t.run.live=0;t.run.have=t.bus.stored();
+    t.run.overrun=result==KUI_SCI_STREAM_OVERRUN;t.run.cut=cut;
+    if(cut) ++t.run.cuts;
+    if(t.cancelled) t.run.held=0;
+    release_audio();
+}
+#endif
 static enum kui_armada_ce_stream_transport_status pump(bool worker) {
 #if KUI_ARMADA_CE_VMU_WRITE_RUNTIME
     /* A source worker bypasses the low GD entry guard. Its independent
@@ -279,6 +360,16 @@ static enum kui_armada_ce_stream_transport_status pump(bool worker) {
 #endif
     if(!t.stats.attached) return KUI_ARMADA_CE_STREAM_TRANSPORT_ARGUMENT;
     t.bus.token_budget(true);
+#if KUI_ARMADA_CE_STREAM_RUNS
+    if(t.run.live) {
+        bool stop=t.cancelled || t.stats.status!=KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING;
+        uint32_t ended=stop?t.bus.wait():t.bus.poll(true);
+        if(!t.bus.busy()) run_over(ended,false);
+        return (enum kui_armada_ce_stream_transport_status)t.stats.status;
+    }
+    if(t.run.held || (t.stats.owner!=OWNER_AUDIO && run_wanted()))
+        return (enum kui_armada_ce_stream_transport_status)t.stats.status; /* the worker's */
+#endif
     if(t.stats.owner==OWNER_AUDIO && (t.cancelled || t.stats.status!=KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING)) {
         (void)finish(false);
         if(t.bus.busy()) return KUI_ARMADA_CE_STREAM_TRANSPORT_BUSY;
@@ -299,9 +390,15 @@ static enum kui_armada_ce_stream_transport_status pump(bool worker) {
         if(kui_retail_cursor_feed(&t.cursor,block)!=KUI_GAME_OK) t.stats.status=KUI_ARMADA_CE_STREAM_TRANSPORT_IO;
         ++t.stats.blocks;++t.stats.audio_blocks;
         if(t.audio_credit) --t.audio_credit;
+#if KUI_ARMADA_CE_STREAM_RUNS
+        t.run.single=0;
+#endif
         if(t.cursor.done==t.cursor.count && t.stats.status==KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING)
             t.stats.status=KUI_ARMADA_CE_STREAM_TRANSPORT_DONE;
         if(t.stats.status!=KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING ||
+#if KUI_ARMADA_CE_STREAM_RUNS
+           run_wanted() ||
+#endif
            (!t.audio_credit && data_active())) {
             release_audio();return (enum kui_armada_ce_stream_transport_status)t.stats.status;
         }
@@ -337,6 +434,103 @@ enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_pump_w
      * require console measurement. */
     return pump(true);
 }
+#if KUI_ARMADA_CE_STREAM_RUNS
+static bool run_job(void) {
+    return t.stats.attached && !t.cancelled && t.stats.status==KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING;
+}
+static void run_start(void) {
+    uint32_t sr=run_mask();
+    bool wanted=run_job() && t.stats.owner!=OWNER_AUDIO && run_wanted();
+    uint32_t bytes=t.cursor.run*RUN_WIRE_BLOCK+RUN_SPARE;
+    run_unmask(sr);
+    if(!wanted) return;
+    if(bytes>RUN_BANK_BYTES) bytes=RUN_BANK_BYTES;
+    bytes&=~31u;
+    /* The bank is the worker's alone while no run is live. */
+    run_purge(bytes);
+    sr=run_mask();
+    if(run_job() && t.stats.owner!=OWNER_AUDIO && run_wanted() &&
+       (data()->opened || t.bus.open()) && audio_grant()) {
+        t.run.slow=t.run.shorts>=RUN_SHORTS;
+        (void)t.bus.run(t.cursor.block,(uint32_t)RUN_BANK,bytes,t.run.slow!=0u);
+        if(t.bus.busy()) {
+            t.run.live=t.run.held=1u;++t.run.runs;
+            t.run.have=t.run.parsed=t.run.data=t.run.blocks=t.run.still=0;
+            t.bus.hook();
+        } else {
+            /* The block's own reception finds out what is wrong. */
+            t.run.single=1u;release_audio();
+        }
+    }
+    run_unmask(sr);
+}
+/* Up to RUN_VISIT blocks out of the bank's first have bytes, each checked
+ * before it is copied, interrupts enabled. True: the bank holds nothing more
+ * for the job (its end, a bad block, or no whole block left). */
+enum run_sort { SORT_LEFT,SORT_DRY,SORT_BAD,SORT_DONE };
+static enum run_sort run_sort(uint32_t have) {
+    for(unsigned n=0;n<RUN_VISIT;n++) {
+        uint32_t at=t.run.parsed;
+        if(!t.run.data) {
+            while(at<have && run_byte(at)==0xffu) ++at;
+            t.run.parsed=at;
+            if(at>=have) return SORT_DRY;
+            if(run_byte(at)!=0xfeu) return SORT_BAD;
+            t.run.parsed=++at;t.run.data=1u;
+        }
+        if(have-at<514u) return SORT_DRY;
+        const uint8_t *block=run_block(at);
+        uint32_t crc=0;
+        for(unsigned i=0;i<512u;i++) crc=kui_sci_check_step(crc,block[i],kui_sci_check_table,0x1021u);
+        if((crc&0xffffu)!=((uint32_t)block[512]<<8|block[513])) return SORT_BAD;
+        t.run.parsed=at+514u;t.run.data=0;
+        uint32_t lba=t.cursor.block;
+        if(kui_retail_cursor_feed(&t.cursor,block)!=KUI_GAME_OK ||
+           t.stats.status!=KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING) {
+            t.stats.status=KUI_ARMADA_CE_STREAM_TRANSPORT_IO;return SORT_DONE;
+        }
+        ++t.run.blocks;++t.run.sorted;++t.stats.blocks;++t.stats.audio_blocks;
+        t.stats.retries=0;t.early_polled=0;
+        /* The job's end, or the end of what lies together on the card. */
+        if(t.cursor.done==t.cursor.count || t.cursor.block!=lba+1u) return SORT_DONE;
+    }
+    return SORT_LEFT;
+}
+void kui_armada_ce_stream_transport_run_visit(void) {
+    if(!t.run.held) {run_start();return;}
+    uint32_t sr=run_mask();
+    if(!run_job()) {run_unmask(sr);return;} /* a pump ends it */
+    (void)pump(true);
+    bool live=t.run.live!=0u;
+    if(live) {
+        uint32_t have=t.bus.stored();
+        t.run.still=have==t.run.have?t.run.still+1u:0u;t.run.have=have;
+        if(t.run.still>=RUN_STILL) {run_over(t.bus.wait(),false);live=false;}
+    }
+    uint32_t have=t.run.have;
+    run_unmask(sr);
+    enum run_sort sorted=run_sort(have);
+    if(sorted==SORT_LEFT || (sorted==SORT_DRY && live)) return;
+    sr=run_mask();
+    /* Over early: the job has its blocks, or the rest cannot be trusted. */
+    if(t.run.live) run_over(t.bus.wait(),false);
+    t.run.held=0;
+    if(sorted==SORT_BAD) ++t.run.bad;
+    /* A run without a block, or a block that failed its check: that block
+     * comes by its own reception, whose retries are counted and bounded. */
+    if(sorted!=SORT_DONE && (sorted==SORT_BAD || !t.run.blocks)) t.run.single=1u;
+    if(!t.run.cut) {
+        if(sorted==SORT_DRY && t.run.overrun && t.run.blocks<RUN_LEAST) {
+            ++t.run.shorts;++t.run.short_runs;
+        } else t.run.shorts=0;
+        if(t.run.slow) t.run.shorts=0;
+    }
+    if(t.stats.status==KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING && t.cursor.done==t.cursor.count)
+        t.stats.status=KUI_ARMADA_CE_STREAM_TRANSPORT_DONE;
+    run_unmask(sr);
+    if(run_job()) run_start(); /* the rest of the job at once */
+}
+#endif
 enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_snapshot(
     uint32_t epoch,struct kui_armada_ce_stream_transport_snapshot *out) {
     if(!out) return KUI_ARMADA_CE_STREAM_TRANSPORT_ARGUMENT;
@@ -414,6 +608,17 @@ uint32_t kui_armada_ce_stream_transport_event(uint32_t event,uintptr_t argument)
         return 0;
     }
     if(event==KUI_ARMADA_CE_STREAM_BUS_DATA_ENTER) {
+#if KUI_ARMADA_CE_STREAM_RUNS
+        if(t.run.live) {
+            /* A read of the game's ends the run at once; the blocks it
+             * brought stay in the bank for the worker. */
+            bool reading=data_active();
+            uint32_t ended=reading || argument?t.bus.wait():t.bus.poll(true);
+            if(t.bus.busy()) return 0;
+            run_over(ended,reading);
+            if(reading) ++t.stats.preemptions;
+        }
+#endif
         if(t.stats.owner==OWNER_AUDIO) {
             enum kui_sci_stream_result result=(enum kui_sci_stream_result)finish(argument!=0);
             if(t.bus.busy()) return 0;

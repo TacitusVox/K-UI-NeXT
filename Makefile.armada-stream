@@ -258,6 +258,20 @@ WINCE_CDDA_SCI3_FLAGS := -DKUI_SCI3=1
 else ifneq ($(KUI_CE_SCI3),0)
 $(error KUI_CE_SCI3 must be 0 or 1)
 endif
+# The music by runs (docs/wince-music-runs.md): while the game is not reading,
+# one reception brings a whole job's blocks into the pool's work bank, and the
+# worker checks and copies them with interrupts enabled. Reader and controller;
+# needs SCI3. A test switch, 0 by default; its builds have their own directory.
+KUI_CE_CDDA_RUNS ?= 0
+ifeq ($(KUI_CE_CDDA_RUNS),1)
+ifneq ($(KUI_CE_SCI3),1)
+$(error KUI_CE_CDDA_RUNS=1 needs KUI_CE_SCI3=1)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-runs
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_STREAM_RUNS=1
+else ifneq ($(KUI_CE_CDDA_RUNS),0)
+$(error KUI_CE_CDDA_RUNS must be 0 or 1)
+endif
 override ARMADA_AUDIO_EXTRA_FLAGS := -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 $(WINCE_CDDA_PROFILE_FLAGS) $(WINCE_CDDA_SCI3_FLAGS)
 override ARMADA_AUDIO_EXTRA_STAGE_FLAGS := -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_EXCERPT_STAGE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_CDDA_PROFILE_FLAGS)
 override ARMADA_AUDIO_EXTRA_STAGE_DEPS := $(ARMADA_AUDIO_DIR)/bind-probe.bin
@@ -383,6 +397,9 @@ ifeq ($(KUI_CE_CDDA_SMALL_STACK),1)
 endif
 ifeq ($(KUI_CE_SCI3),1)
 	@printf '%s\n' 'SCI3=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_RUNS),1)
+	@printf '%s\n' 'RUNS=1' >> $@.tmp
 endif
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 	@printf '%s\n' 'VRAM_DMA=1' >> $@.tmp

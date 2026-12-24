@@ -160,6 +160,24 @@ STREAM_BUS_INDIRECT = {
     ("kui_armada_ce_stream_transport_event", "armada_ce_stream_transport.c"):
         ("kui_sci_stream_busy", "kui_sci_stream_take", "kui_sci_stream_token_budget", "unhook"),
 }
+# The music by runs (docs/wince-music-runs.md): two more callbacks, in a build
+# whose controller has the worker's run visit; an older one admits neither.
+STREAM_BUS_RUN_CALLBACKS = ("kui_sci_stream_run", "kui_sci_stream_stored")
+STREAM_RUN_VISIT = "kui_armada_ce_stream_transport_run_visit"
+STREAM_BUS_RUN_INDIRECT = {
+    ("audio_grant", "armada_ce_stream_transport.c"):
+        ("kui_sci_stream_busy", "kui_sci_stream_take", "kui_sci_stream_discard"),
+    ("run_over", "armada_ce_stream_transport.c"): ("kui_sci_stream_stored",),
+    ("run_start", "armada_ce_stream_transport.c"):
+        ("open_bus", "hook", "kui_sci_stream_busy", "kui_sci_stream_run"),
+    (STREAM_RUN_VISIT, "armada_ce_stream_transport.c"):
+        ("kui_sci_stream_stored", "kui_sci_stream_wait"),
+    ("pump", "armada_ce_stream_transport.c"):
+        tuple(n for n in STREAM_BUS_CALLBACKS if n != "kui_sci_stream_ready"),
+    ("kui_armada_ce_stream_transport_event", "armada_ce_stream_transport.c"):
+        STREAM_BUS_INDIRECT[("kui_armada_ce_stream_transport_event", "armada_ce_stream_transport.c")] +
+        ("kui_sci_stream_wait", "kui_sci_stream_poll"),
+}
 
 
 def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
@@ -218,8 +236,11 @@ def worst(frames, calls, ce=False, armada_bind=False, armada_excerpt=False,
             }
             narrow_files = {source for _, source in by_function}
             if armada_stream:
+                bus = dict(STREAM_BUS_INDIRECT)
+                if any(base(f) == STREAM_RUN_VISIT for f in frames):
+                    bus.update(STREAM_BUS_RUN_INDIRECT)
                 by_function.update({key: tuple("resident:" + n for n in values)
-                                    for key, values in STREAM_BUS_INDIRECT.items()})
+                                    for key, values in bus.items()})
                 narrow_files.add("armada_ce_stream_transport.c")
     callbacks = {}
     required_callbacks = {c for targets in list(indirect.values()) + list(by_function.values())
@@ -376,7 +397,8 @@ def check(directory, available, ce=False):
         # CLI region on its native stack. Retain the real cross-image SCI
         # frames and apply the same native-call prohibition and 2KiB budget.
         worker = worst(frames, calls, ce, armada_bind, armada_excerpt, True,
-                       roots_override={"kui_armada_ce_stream_transport_pump": 0,
+                       roots_override=({STREAM_RUN_VISIT: 0} if any(
+                           base(f) == STREAM_RUN_VISIT for f in frames) else {}) | {"kui_armada_ce_stream_transport_pump": 0,
                                        "kui_armada_ce_stream_transport_pump_worker": 0,
                                        "kui_armada_ce_stream_transport_submit": 0,
                                        "kui_armada_ce_stream_transport_snapshot": 0,

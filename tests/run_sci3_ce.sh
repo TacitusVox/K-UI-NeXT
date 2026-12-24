@@ -12,6 +12,8 @@
 #    sci_stream.c: tests/test_retail_async_ce_cdda.c (without and with the
 #    PVR pieces) and tests/test_armada_ce_stream_boot.c, on their own model
 #    with SCI3's registers added (tests/sci3_demand_model.h).
+# 3. The music by runs (docs/wince-music-runs.md): the music transport and
+#    SCI3 on that model (tests/test_wince_music_runs.c).
 # Exits non-zero on any difference, failed check or model stop.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -79,4 +81,13 @@ for name in reader reader-pvr boot; do
     if [ "$(cat "$OUT/$name.status")" = ok ]; then echo "PASS  $name: $(tail -n 1 "$OUT/$name.txt")"
     else echo "FAIL  $name: $(tail -n 3 "$OUT/$name.txt" | cut -c1-300)"; status=1; fi
 done
+echo "-- the music by runs --"
+# shellcheck disable=SC2086
+if $CC $WARN $SAN $READER -DKUI_SCI3=1 -DSCI3_HOST=1 -DSCI3_HOST_REGION=1 -DKUI_ARMADA_CE_EXCERPT=1 \
+    -DKUI_ARMADA_CE_STREAM=1 -DKUI_ARMADA_CE_STREAM_RUNS=1 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 \
+    -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_ARMADA_CE_STREAM_TRANSPORT_TEST=1 $INC "$SCI3" \
+    src/loader/armada_ce_stream_transport.c src/core/retail_cursor.c src/core/retail_image.c \
+    tests/test_wince_music_runs.c -o "$OUT/runs" &&
+    "$OUT/runs" "${SCI3_CE_RUN_SEEDS:-600}" > "$OUT/runs.txt" 2>&1; then sed 's/^/PASS  /' "$OUT/runs.txt"
+else echo "FAIL  runs: $(tail -n 3 "$OUT/runs.txt" 2>/dev/null | cut -c1-300)"; status=1; fi
 exit $status
