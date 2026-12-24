@@ -3138,5 +3138,19 @@ Re-Volt "playable now, input lag is mostly gone" and Expendable "a LOT more play
   reader, so CD music in it is not shown.
 - Not accepted, not run: the runs build of S (`3064c5959abc`, Looney Tunes Space Race EU). D and M have none.
 - Not checked: long sessions, saves, the other regions of these games. The run code was read independently after acceptance,
-  the same day ([cdda-run-review.md](cdda-run-review.md)): three rare faults, none seen in the 17 games, fixed in readers
-  that wait for their console round ([cdda-run-fix.md](cdda-run-fix.md)).
+  the same day ([cdda-run-review.md](cdda-run-review.md)): three rare faults, none seen in the 17 games, fixed in the
+  readers of the next entry.
+
+## CD music readers with the runs' three fixes, 24 December 2026
+
+The eleven readers above, rebuilt with `KUI_CDDA_RUN_FIX=1` after the independent reads, take their place. K-UI `9697e21d4a05`. The owner, with
+the files of the round: "Okay yeah if these look good, merge the new run reader with main". Record: [cdda-run-fix.md](cdda-run-fix.md).
+
+- Readers: standard `1897440c59f4`, cart `39128c094353`, exp `8bcc660ce96e`, f `43846b92db87`, g `85afe0144d57`, h `74331c5ed4bb`,
+  i `e2ee7a3bd001`, c `0c291a75ec0c`, l `398ae0c8307d`, v `c957e13a1490`, j `c8cc4d6aa6c2`.
+- Console: UEFA Dream Soccer, Airforce Delta, Expendable and CART, one launch each; no bad run, no CRC error, no underrun, no fault page.
+  The other seven carry the same run code and were not launched.
+- **The baseline for later builds** is now [reader-builds-run-fix.txt](evidence/cdda-run-fix/reader-builds-run-fix.txt), with
+  `check-run-fix-readers.sh` beside it. The readers above stay valid as fallback.
+- Not accepted, not run: the fixed build of S (`5708ddc599b8`, Looney Tunes Space Race EU).
+- The whole line goes to Main with this entry (pull request 45). CD music readers stay manual-copy only.

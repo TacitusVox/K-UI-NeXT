@@ -36,7 +36,7 @@
     "source": "9697e21d4a05c6017b849f5ad352575fda62f31e",
     "line": "claude/project-thread-wnfca3",
     "source_branch": "claude/project-thread-wnfca3",
-    "delivered": "24 December 2026 (CST). KUI-CD-Music-Run-Fixes-24DEC2026-1644-CST-9697e21d4a05.zip: K-UI plus eleven CD music readers with the runs' three fixes (docs/cdda-run-fix.md). Each pinned reader path takes one more file; the earlier files stay valid. The refusals of games with a reader of their own are reworded. Host verified. Console: not run yet; until its first log the card runs 55e8593d95a2 (previous).",
+    "delivered": "24 December 2026 (CST). KUI-CD-Music-Run-Fixes-24DEC2026-1644-CST-9697e21d4a05.zip: K-UI plus eleven CD music readers with the runs' three fixes (docs/cdda-run-fix.md). Each pinned reader path takes one more file; the earlier files stay valid. The refusals of games with a reader of their own are reworded. Host verified. Console: ran four games' launches on 24 December 2026 (docs/cdda-run-fix.md).",
     "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 9697e21d with build ID 9697e21d4a05 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
