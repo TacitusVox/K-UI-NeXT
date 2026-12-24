@@ -37,6 +37,7 @@ struct query_row {uint16_t index;char letter;bool start;};
 _Static_assert(LIBRARY_ROWS<=UINT16_MAX && sizeof(struct query_row)==sizeof(uint32_t),"query index budget");
 struct library {
     uint8_t *wire;
+    size_t reserved; /* bytes held at wire while rows are appended; else 0 */
     uint32_t *offsets;
     struct library_group *groups;
     struct library_member *members;
@@ -839,13 +840,32 @@ static enum load_result library_load(struct library *out,const char *root,const 
     }
     return result;
 }
+/* Room for more bytes. The buffer grows by a quarter, so a long list is not
+ * moved once per row; short of memory it asks for exactly this row. */
+#define WIRE_GROW_MIN (16u*1024u)
+static bool wire_reserve(struct library *lib,size_t bytes) {
+    size_t need=lib->bytes+bytes,wanted=lib->bytes/4u;
+    if(need<=lib->reserved)return true;
+    wanted=need+(wanted>WIRE_GROW_MIN?wanted:WIRE_GROW_MIN);
+    if(wanted>LIBRARY_MAX_BYTES)wanted=LIBRARY_MAX_BYTES;
+    uint8_t *grown=realloc(lib->wire,wanted);
+    if(!grown) {wanted=need;grown=realloc(lib->wire,wanted);}
+    if(!grown)return false;
+    lib->wire=grown;lib->reserved=wanted;return true;
+}
+/* A finished list keeps only its own bytes. */
+static void wire_trim(struct library *lib) {
+    uint8_t *exact=lib->reserved>lib->bytes?realloc(lib->wire,lib->bytes):NULL;
+    if(exact)lib->wire=exact;
+    lib->reserved=0;
+}
 static bool append_record(struct library *lib,const struct kui_games_entry *entry) {
     const char *strings[]={entry->name,entry->path,entry->variant_2048_path,entry->title,entry->region};size_t lengths[5],bytes=RECORD_HEADER+GROUP_EVIDENCE_BYTES;
     for(unsigned i=0;i<5;i++) {lengths[i]=strlen(strings[i]);bytes+=lengths[i];}
     if(bytes>LIBRARY_MAX_BYTES-lib->bytes)return false;
     lib->admitted=false;
-    uint8_t *grown=realloc(lib->wire,lib->bytes+bytes);if(!grown)return false;lib->wire=grown;
-    uint8_t *p=grown+lib->bytes;memset(p,0,RECORD_HEADER);
+    if(!wire_reserve(lib,bytes))return false;
+    uint8_t *p=lib->wire+lib->bytes;memset(p,0,RECORD_HEADER);
     for(unsigned i=0;i<5;i++)put16(p+2*i,(unsigned)lengths[i]);
     p[10]=(uint8_t)((entry->directory?1u:0u)|(entry->disabled?2u:0u));p+=RECORD_HEADER;
     for(unsigned i=0;i<5;i++) {memcpy(p,strings[i],lengths[i]);p+=lengths[i];}
@@ -857,6 +877,7 @@ static bool append_record(struct library *lib,const struct kui_games_entry *entr
 static bool build_group_evidence(struct library *lib,kui_log_fn log,kui_cancel_fn cancel,bool check_numbered) {
     struct family {char name[KUI_DEST_NAME_CAP];unsigned named_disc;};
     lib->admitted=false; /* IP fields are written into the records below */
+    wire_trim(lib);
     struct family *families=calloc(lib->count?lib->count:1u,sizeof(*families));
     lib->offsets=calloc(lib->count?lib->count:1u,sizeof(*lib->offsets));
     if(!families || !lib->offsets) {free(families);return false;}

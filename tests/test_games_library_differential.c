@@ -29,8 +29,10 @@ static bool counted_name_valid(const char *name) {
 /* Every allocation of the library and of the frozen copy can be refused. */
 static void *test_malloc(size_t bytes);
 static void *test_calloc(size_t count,size_t bytes);
+static void *test_realloc(void *old,size_t bytes);
 #define malloc(bytes) test_malloc(bytes)
 #define calloc(count,bytes) test_calloc(count,bytes)
+#define realloc(old,bytes) test_realloc(old,bytes)
 #include "../src/apps/games_library.c"
 #undef kui_games_activity_find
 #undef kui_destination_name_valid
@@ -258,6 +260,7 @@ static enum load_result old_library_load(struct library *out,const char *root,co
 }
 #undef malloc
 #undef calloc
+#undef realloc
 
 #define require(condition) do {if(!(condition)) {fprintf(stderr,"%s:%d: check failed: %s\n",__FILE__,__LINE__,#condition);abort();}} while(0)
 
@@ -272,6 +275,14 @@ static bool refused(char kind,size_t count,size_t bytes) {
 }
 static void *test_malloc(size_t bytes) {return refused('m',1,bytes)?NULL:malloc(bytes);}
 static void *test_calloc(size_t count,size_t bytes) {return refused('c',count,bytes)?NULL:calloc(count,bytes);}
+/* Counts each request and its bytes; a request above limit is refused. */
+static struct {unsigned calls,refused;size_t moved,limit;} grown;
+static void *test_realloc(void *old,size_t bytes) {
+    ++grown.calls;
+    if(grown.limit && bytes>grown.limit) {++grown.refused;return NULL;}
+    void *next=realloc(old,bytes);if(next)grown.moved+=bytes;
+    return next;
+}
 
 #define ROOT "/Games"
 static const uint8_t volume_id[32]={0x4b,0x55,0x49,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29};
@@ -1262,6 +1273,68 @@ static void readback_checks(void) {
     printf("PASS publish readback: %u files read back in %u reads where one sector at a time takes %u; %u faulted readbacks refused\n",
         (unsigned)(sizeof(sizes)/sizeof(sizes[0])),reads,sector_reads,cases);
 }
+/* A scan appends one record per game. The list must be the same bytes as
+ * one exact reallocation per row gives, with far fewer reallocations. */
+static bool old_append_record(struct library *lib,const struct kui_games_entry *entry) {
+    const char *strings[]={entry->name,entry->path,entry->variant_2048_path,entry->title,entry->region};size_t lengths[5],bytes=RECORD_HEADER+GROUP_EVIDENCE_BYTES;
+    for(unsigned i=0;i<5;i++) {lengths[i]=strlen(strings[i]);bytes+=lengths[i];}
+    if(bytes>LIBRARY_MAX_BYTES-lib->bytes)return false;
+    uint8_t *next=realloc(lib->wire,lib->bytes+bytes);if(!next)return false;
+    lib->wire=next;
+    uint8_t *p=next+lib->bytes;memset(p,0,RECORD_HEADER);
+    for(unsigned i=0;i<5;i++)put16(p+2*i,(unsigned)lengths[i]);
+    p[10]=(uint8_t)((entry->directory?1u:0u)|(entry->disabled?2u:0u));p+=RECORD_HEADER;
+    for(unsigned i=0;i<5;i++) {memcpy(p,strings[i],lengths[i]);p+=lengths[i];}
+    memset(p,0,GROUP_EVIDENCE_BYTES);
+    lib->bytes+=bytes;++lib->count;return true;
+}
+static void growth_start(struct library *lib) {
+    memset(lib,0,sizeof(*lib));lib->version=4;strcpy(lib->root,ROOT);
+    lib->bytes=LIBRARY_HEADER+strlen(ROOT);lib->wire=calloc(1,lib->bytes);require(lib->wire);
+    memcpy(lib->wire+LIBRARY_HEADER,ROOT,strlen(ROOT));
+}
+static void growth_entry(struct kui_games_entry *entry,const struct record *r) {
+    memset(entry,0,sizeof(*entry));strcpy(entry->name,r->name);strcpy(entry->path,r->path);strcpy(entry->variant_2048_path,r->variant);
+    strcpy(entry->title,r->title);strcpy(entry->region,r->region);entry->directory=r->directory;entry->disabled=r->disabled;
+}
+static void growth_checks(void) {
+    static const unsigned rows[]={0,1,2,30,300,1000,LIBRARY_ROWS};
+    for(unsigned at=0;at<sizeof(rows)/sizeof(rows[0]);at++) {
+        unsigned count=generate(MIXED,rows[at],600u+at);struct library lib,exact;growth_start(&lib);growth_start(&exact);
+        memset(&grown,0,sizeof(grown));struct kui_games_entry entry;
+        for(unsigned i=0;i<count;i++) {
+            growth_entry(&entry,&records[i]);
+            require(append_record(&lib,&entry) && old_append_record(&exact,&entry));
+            require(lib.bytes==exact.bytes && lib.count==exact.count);
+        }
+        unsigned calls=grown.calls;
+        require(calls<=16u && calls<=count);
+        require(!memcmp(lib.wire,exact.wire,exact.bytes));
+        wire_trim(&lib);
+        require(!lib.reserved && lib.bytes==exact.bytes && !memcmp(lib.wire,exact.wire,exact.bytes));
+        printf("PASS growth: %u rows, %lu bytes in %u reallocations, %lu bytes requested\n",count,(unsigned long)lib.bytes,calls,(unsigned long)grown.moved);
+        library_free(&lib);library_free(&exact);
+    }
+    /* Short of memory for the spare room, exactly this row is still added;
+     * short of memory for the row, nothing changes. */
+    unsigned count=generate(MIXED,300,640);struct library lib,exact;growth_start(&lib);growth_start(&exact);struct kui_games_entry entry;
+    for(unsigned i=0;i<count;i++) {
+        growth_entry(&entry,&records[i]);size_t before=exact.bytes;require(old_append_record(&exact,&entry));
+        memset(&grown,0,sizeof(grown));grown.limit=exact.bytes-1u;
+        require(!append_record(&lib,&entry) && lib.count==i && lib.bytes==before && !memcmp(lib.wire,exact.wire,before));
+        grown.limit=exact.bytes;require(append_record(&lib,&entry) && lib.reserved==lib.bytes);
+    }
+    require(lib.bytes==exact.bytes && !memcmp(lib.wire,exact.wire,exact.bytes));
+    library_free(&lib);library_free(&exact);
+    /* The size limit is where it was, and the buffer never passes it. */
+    growth_start(&lib);growth_start(&exact);memset(&grown,0,sizeof(grown));
+    memset(&entry,0,sizeof(entry));memset(entry.path,'x',sizeof(entry.path)-1u);memcpy(entry.path,ROOT "/",sizeof(ROOT));strcpy(entry.name,"Long");
+    while(old_append_record(&exact,&entry))require(append_record(&lib,&entry) && lib.reserved<=LIBRARY_MAX_BYTES);
+    require(!append_record(&lib,&entry) && lib.bytes==exact.bytes && lib.count==exact.count && !memcmp(lib.wire,exact.wire,exact.bytes));
+    printf("PASS growth: %u refused spare rooms fall back to the exact size; the %u byte limit holds after %u rows and %u reallocations\n",
+        count,LIBRARY_MAX_BYTES,lib.count,grown.calls);
+    library_free(&lib);library_free(&exact);memset(&grown,0,sizeof(grown));
+}
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     edits=calloc(1,sizeof(*edits));require(edits);
@@ -1269,6 +1342,7 @@ int main(void) {
     test_recent_order();
     test_media_family();
     readback_checks();
+    growth_checks();
     activity=calloc(1,sizeof(*activity));require(activity);
     damage_checks();
     legacy_check(3,300,51);legacy_check(2,300,52);legacy_check(2,LIBRARY_ROWS,53);
