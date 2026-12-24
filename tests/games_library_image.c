@@ -29,10 +29,20 @@ static struct {
     struct {FIL *file;bool index,generation,source,ip,trace;} opened[16];
 } test;
 static FATFS fs;
+static unsigned edits_lost,history_lost;
 static void log_line(const char *format,...) {
-    char line[256];va_list args;va_start(args,format);vsnprintf(line,sizeof(line),format,args);va_end(args);puts(line);
+    char line[512];va_list args;va_start(args,format);vsnprintf(line,sizeof(line),format,args);va_end(args);puts(line);
     if(strstr(line,"/Games/Crowded") && strstr(line,"1025") && strstr(line,"1024"))test.logged_limit=true;
+    if(strstr(line,"custom titles and art are unavailable"))++edits_lost;
+    if(strstr(line,"favorites and recent history are unavailable"))++history_lost;
 }
+/* Refuse one allocation: the nth of exactly this many bytes. */
+static struct {size_t bytes;unsigned nth;} refuse;
+static bool refused(size_t bytes) {return refuse.nth && bytes==refuse.bytes && !--refuse.nth;}
+void *__real_malloc(size_t);
+void *__wrap_malloc(size_t bytes) {return refused(bytes)?NULL:__real_malloc(bytes);}
+void *__real_calloc(size_t,size_t);
+void *__wrap_calloc(size_t count,size_t bytes) {return refused(count*bytes)?NULL:__real_calloc(count,bytes);}
 static uint64_t blocks(void *ctx) {(void)ctx;return test.blocks;}
 static int read_image(void *ctx,uint32_t block,size_t count,uint8_t *data) {
     (void)ctx;if(test.active)++test.block_reads;
@@ -626,6 +636,33 @@ static void empty_tables(void) {
     }
     puts("EVIDENCE no table was held for a card without history or edits; each came with its first entry and went with its last");
 }
+/* Running out of memory for either table says so once and hides no game. */
+static void refused_tables(void) {
+    struct kui_games_page rows;struct kui_games_entry game;struct kui_games_library_edit edit={0},readback;
+    assert(find("Standalone",&game));strcpy(edit.alias,"Named Once");
+    assert(kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel));
+    assert(kui_games_library_favorite_toggle("/Games","",game.path,log_line));
+    const struct {size_t bytes;unsigned count;} edits[]={{sizeof(struct kui_games_metadata),4},{KUI_GAMES_METADATA_WIRE_MAX,1}},
+        history[]={{sizeof(struct kui_games_activity),4},{KUI_GAMES_ACTIVITY_WIRE_MAX,1}};
+    unsigned cases=0;
+    for(unsigned table=0;table<2;table++)for(unsigned at=0;at<2;at++) {
+        /* The table itself, the load's draft and candidate, the decoder's draft; then the file's bytes. */
+        unsigned count=table?history[at].count:edits[at].count;
+        for(unsigned nth=1;nth<=count;nth++,cases++) {
+            clear();edits_lost=history_lost=0;refuse.bytes=table?history[at].bytes:edits[at].bytes;refuse.nth=nth;
+            page(0,&rows);assert(!refuse.nth);page(0,&rows);
+            assert(edits_lost==(table?0u:1u) && history_lost==(table?1u:0u));
+            assert(find(table?"Named Once":"Standalone",&game) && game.favorite==!table && game.custom_title==(table!=0));
+            unsigned writes=test.writes;
+            if(table)assert(!kui_games_library_favorite_toggle("/Games","",game.path,log_line));
+            else assert(!kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel) &&
+                !kui_games_library_get_edit("/Games","",game.path,&readback,log_line));
+            assert(test.writes==writes && edits_lost+history_lost==1u);
+        }
+    }
+    clear();edits_lost=history_lost=0;assert(find("Named Once",&game) && game.favorite && !edits_lost && !history_lost);
+    printf("EVIDENCE %u refused allocations each left one log line, every game listed and both files unwritten; the next load had both tables\n",cases);
+}
 static void move_verified(bool change_content) {
     assert(kui_games_library_invalidate("/Games",log_line));
     assert(kui_games_storage_release());test.active=false;mounted(true);
@@ -1043,6 +1080,7 @@ static void check(const char *name) {
         else if(!strcmp(name,"query"))query_check();
         else if(!strncmp(name,"editor",6))editor_check(name);
         else if(!strcmp(name,"empty-tables"))empty_tables();
+        else if(!strcmp(name,"refused-tables"))refused_tables();
         else if(!strncmp(name,"identity-",9))identity_check(name);
         else if(!strcmp(name,"catalogue-v2") || !strcmp(name,"catalogue-v3"))catalogue_legacy_check(!strcmp(name,"catalogue-v3")?3u:2u);
         else if(!strncmp(name,"capture-activity",16))capture_activity_check(name);

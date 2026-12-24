@@ -172,7 +172,10 @@ static bool ensure_edits(kui_log_fn log) {
     bool was_mounted=kui_games_storage_active();
     bool ok=table && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_metadata_load(table,log);
     if(!was_mounted && !kui_games_storage_done(ok))ok=false;
-    if(!ok) {free(table);table=NULL;}
+    if(!ok) {
+        free(table);table=NULL;
+        if(log)log("Games library: custom titles and art are unavailable until the Games data is loaded again");
+    }
     keep_edits(table);edits_ready=ok;
     return ok;
 }
@@ -1216,7 +1219,10 @@ static bool ensure_activity(kui_log_fn log) {
     struct kui_games_activity *table=calloc(1,sizeof(*table));
     bool ok=table && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_load(table,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(!ok) {free(table);table=NULL;}
+    if(!ok) {
+        free(table);table=NULL;
+        if(log)log("Games library: favorites and recent history are unavailable until the Games data is loaded again");
+    }
     keep_activity(table);activity_ready=ok;
     return ok;
 }
