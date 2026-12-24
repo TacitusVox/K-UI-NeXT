@@ -36,6 +36,11 @@ override ARMADA_AUDIO_DIR := build/wwp-ce-stream-$(shell echo '$(KUI_WINCE_CDDA_
 WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_WWP_KERNEL_FLAGS)
 WINCE_CDDA_PROFILE_CHECK += --wwp-kernel $(KUI_WINCE_CDDA_WWP_KERNEL)
 ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 $(WINCE_CDDA_WWP_KERNEL_FLAGS)
+# The controller is 0x57000 into the stream pool, which ends at the kernel's RAM end.
+WINCE_CDDA_CONTROLLER_BEGIN := $(shell python3 tools/wince_cdda_wwp_kernels.py --controller $(KUI_WINCE_CDDA_WWP_KERNEL))
+ifeq ($(WINCE_CDDA_CONTROLLER_BEGIN),)
+$(error No stream controller address for $(KUI_WINCE_CDDA_WWP_KERNEL))
+endif
 endif
 # Another kernel of Bust-A-Move 4's group (include/kui/wince_cdda_bam4_kernels.h,
 # derived by tools/wince_cdda_bam4_kernels.py): KUI_WINCE_CDDA_BAM4_KERNEL=NAME,

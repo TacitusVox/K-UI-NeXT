@@ -26,10 +26,24 @@ struct kui_armada_ce_stream_seed {
     uint32_t words[KUI_ARMADA_CE_STREAM_SEED_WORDS];
     uint8_t wire[KUI_RETAIL_IMAGE_WIRE_BYTES];
 };
+/* The pool whose addresses the packaged blank seed carries. K-UI recognises
+ * the seed by its sound profile's (kui_wince_cdda_seed_pool). A kernel of World
+ * Party's group with another RAM end has its pool elsewhere: its stage moves
+ * the two addresses there before it checks and copies the seed. */
+#if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
+#define KUI_ARMADA_CE_STREAM_BLANK_POOL ((uint32_t)KUI_WINCE_CDDA_WWP_POOL_BEGIN)
+#if KUI_WINCE_CDDA_WWP_RAM_END-KUI_WINCE_CDDA_WWP_POOL_BYTES != KUI_WINCE_CDDA_WWP_POOL_BEGIN
+#define KUI_ARMADA_CE_STREAM_MOVED_POOL 1
+#endif
+#else
+#define KUI_ARMADA_CE_STREAM_BLANK_POOL KUI_ARMADA_CE_EXCERPT_POOL_BEGIN
+#endif
+#define KUI_ARMADA_CE_STREAM_BLANK_SOURCE (KUI_ARMADA_CE_STREAM_BLANK_POOL+64u)
+#define KUI_ARMADA_CE_STREAM_BLANK_MAP (KUI_ARMADA_CE_STREAM_BLANK_POOL+0x6f000u)
 #define KUI_ARMADA_CE_STREAM_BLANK_WORDS \
     {KUI_ARMADA_CE_STREAM_MAGIC,KUI_ARMADA_CE_STREAM_VERSION, \
-     KUI_ARMADA_CE_STREAM_SOURCE_BEGIN,KUI_ARMADA_CE_STREAM_SOURCE_BYTES, \
-     KUI_ARMADA_CE_STREAM_MAP_BEGIN,KUI_RETAIL_IMAGE_WIRE_BYTES,0, \
+     KUI_ARMADA_CE_STREAM_BLANK_SOURCE,KUI_ARMADA_CE_STREAM_SOURCE_BYTES, \
+     KUI_ARMADA_CE_STREAM_BLANK_MAP,KUI_RETAIL_IMAGE_WIRE_BYTES,0, \
      KUI_ARMADA_CE_STREAM_RING_BYTES,0,0,0,0,0,0,0,0}
 _Static_assert(sizeof(struct kui_armada_ce_stream_seed)==4160u,"stream seed ABI");
 _Static_assert(KUI_ARMADA_CE_STREAM_SOURCE_BEGIN+KUI_ARMADA_CE_STREAM_SOURCE_BYTES<=
@@ -46,9 +60,20 @@ static inline bool kui_armada_ce_stream_seed_header_valid(const uint32_t *words)
     for(unsigned i=8u;i<KUI_ARMADA_CE_STREAM_SEED_WORDS;i++) if(words[i]) return false;
     return true;
 }
-/* The stream pool's start in each sound profile's modules. */
+#if KUI_ARMADA_CE_STREAM_MOVED_POOL
+/* Only for the packaged seed, once: a second call finds the moved addresses
+ * and refuses, like any other header. */
+static inline bool kui_armada_ce_stream_seed_move(uint32_t *words) {
+    if(!words || words[2]!=KUI_ARMADA_CE_STREAM_BLANK_SOURCE ||
+       words[4]!=KUI_ARMADA_CE_STREAM_BLANK_MAP) return false;
+    words[2]=KUI_ARMADA_CE_STREAM_SOURCE_BEGIN;words[4]=KUI_ARMADA_CE_STREAM_MAP_BEGIN;
+    return true;
+}
+#endif
+/* The pool that K-UI finds in the blank seed and the KUICDK01 record of each
+ * sound profile's modules. */
 static inline uint32_t kui_wince_cdda_seed_pool(enum kui_wince_cdda_profile profile) {
-    return profile==KUI_WINCE_CDDA_WORMS_WORLD_PARTY?KUI_WWP_CE_POOL_BEGIN:
+    return profile==KUI_WINCE_CDDA_WORMS_WORLD_PARTY?(uint32_t)KUI_WINCE_CDDA_WWP_POOL_BEGIN:
         profile==KUI_WINCE_CDDA_WORMS_ARMAGEDDON?0x8ce70000u:0x8cf50000u;
 }
 /* The shared menu validates the selected module's placement rather than its

@@ -35,7 +35,7 @@ $(ARMADA_AUDIO_DIR)/bind-probe.bin: $(ARMADA_AUDIO_DIR)/bind-probe.elf
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/bind-probe.elf
 ifeq ($(KUI_WINCE_CDDA_PROFILE),wwp)
 $(ARMADA_AUDIO_DIR)/wwp-drive-status.ld: $(ARMADA_AUDIO_DIR)/bind-probe.elf tools/check_armada_ce_excerpt.py
-	python3 tools/check_armada_ce_excerpt.py --wwp-drive-link $< > $@.new
+	python3 tools/check_armada_ce_excerpt.py --wwp-drive-link $< $(filter-out --wwp,$(WINCE_CDDA_PROFILE_CHECK)) > $@.new
 	mv $@.new $@
 $(ARMADA_AUDIO_DIR)/resident-scia.elf: $(ARMADA_AUDIO_DIR)/wwp-drive-status.ld
 endif

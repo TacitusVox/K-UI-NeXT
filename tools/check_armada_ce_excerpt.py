@@ -36,8 +36,28 @@ PCM_BYTES, SEED_BYTES, SECTORS, START_LBA = 352800, 64, 150, 149992
 
 def stream_layout(*, worms=False):
     """Exact independently reserved code/source bank for each kernel."""
-    return ((0x8cec7000, 0x8cedf000, 0x8ce70000, 0x8cef0000) if worms else
-            (STREAM_BASE, STREAM_LIMIT, POOL_BEGIN, POOL_END))
+    if worms:
+        return 0x8cec7000, 0x8cedf000, 0x8ce70000, 0x8cef0000
+    move = wwp_pool_move()
+    return tuple(address + move for address in (STREAM_BASE, STREAM_LIMIT, POOL_BEGIN, POOL_END))
+
+
+def wwp_pool_move():
+    """How far the selected kernel's own RAM end moves World Party's pool (0 for most)."""
+    return WWP_KERNEL["ram_end"] - POOL_END if WWP_KERNEL and "ram_end" in WWP_KERNEL else 0
+
+
+def moved_startup_literals(pool):
+    """The relay's pool literals: (offset, World Party's or Armada's word, the word for this pool)."""
+    zero_check = (pool + 0x20000000 + 0x40) >> 2 | 0xc0000000
+    return ((0x230, 0x8cf50000, pool),
+            (0x248, 0xacfa7000, pool + 0x20057000),
+            (0x334, 0xacf50000, pool + 0x20000000),
+            (0x340, 0xacfbf000, pool + 0x2006f000),
+            # Source zero-check forms (base/4 + i) << 2. The
+            # compiler retains the signed high bits of base/4.
+            (0x348, 0xeb3d4010, zero_check),
+            (0x368, 0x8cfa7000, pool + 0x57000))
 
 
 CALL = "_kui_armada_ce_excerpt_ce_call"
@@ -390,7 +410,9 @@ def audit_cdda_kernel_capability(directory):
         raise ValueError("Select one sound group's kernel")
     kernel, profile = ((WWP_KERNEL, 4) if WWP_KERNEL else (WORMS_KERNEL, 3) if WORMS_KERNEL else
                        (BAM4_KERNEL, 2))
-    pool_begin = stream_layout(worms=bool(WORMS_KERNEL))[2]
+    # The record carries its sound profile's pool, by which K-UI admits it; a
+    # kernel with another RAM end has its own pool, checked in the linked stage.
+    pool_begin = 0x8ce70000 if WORMS_KERNEL else POOL_BEGIN
     if not kernel:
         if any(record):
             raise ValueError("A stream module for a reviewed kernel carries a group kernel record")
@@ -750,18 +772,11 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
             raise ValueError('Title startup pin no longer matches reviewed Armada ROMHDR literal')
         body[0x234:0x238] = struct.pack('<I', worms_romhdr_p2() if worms else
                                      wwp_romhdr_p2() if wwp else bam4_romhdr_p2())
-        if worms:
-            for offset, original, replacement in (
-                    (0x230, 0x8cf50000, 0x8ce70000),
-                    (0x248, 0xacfa7000, 0xacec7000),
-                    (0x334, 0xacf50000, 0xace70000),
-                    (0x340, 0xacfbf000, 0xacedf000),
-                    # Source zero-check forms (base/4 + i) << 2. The
-                    # compiler retains the signed high bits of base/4.
-                    (0x348, 0xeb3d4010, 0xeb39c010),
-                    (0x368, 0x8cfa7000, 0x8cec7000)):
+        pool = stream_layout(worms=worms)[2]
+        if pool != POOL_BEGIN:
+            for offset, original, replacement in moved_startup_literals(pool):
                 if body[offset:offset + 4] != struct.pack('<I', original):
-                    raise ValueError('Worms startup pin differs from reviewed bank literal')
+                    raise ValueError('Moved startup pin differs from reviewed bank literal')
                 body[offset:offset + 4] = struct.pack('<I', replacement)
         for offset, original, _, _ in BAM4_STAGE_LINKED_TARGETS:
             if body[offset:offset + 4] != struct.pack('<I', original):
@@ -891,9 +906,9 @@ WWP_DRIVE_READER_BYTES = bytes.fromhex('01d112600b00090000000000')
 
 def wwp_drive_status_symbol(data):
     """Resolve one public scalar object from the linked zero-initialized bank."""
-    image = inspect_elf(data, STREAM_BASE, STREAM_LIMIT,
-                        entry_symbol='_kui_armada_ce_bind_probe')
-    check_bss(image, STREAM_BASE, '__armada_bind')
+    begin, limit, _, _ = stream_layout()
+    image = inspect_elf(data, begin, limit, entry_symbol='_kui_armada_ce_bind_probe')
+    check_bss(image, begin, '__armada_bind')
     audit_stream_contract(image)
     header = EH.unpack_from(data)
     sections = [SH.unpack_from(data, header[6] + i * header[11]) for i in range(header[12])]
@@ -1049,14 +1064,16 @@ def audit_map_guard(image, sizes, *, worms=False, cdda_vmu=False, vram=False):
     if span[0] != start or not pinned or span[1] < pinned:
         raise ValueError("Missing direct-RAM destination admission")
     code = region(image["payload"], start - 0x8c008300, pinned, "pool destination guard")
-    if worms:
+    pool = stream_layout(worms=worms)[2]
+    if pool != POOL_BEGIN:
         # Keep the complete original body pinned after canonicalizing only
         # its reviewed physical pool endpoint/begin literals.
         code = bytearray(code)
-        for offset, expected, original in ((200, 0x0ceeffff, 0x0cfcffff),
-                                           (216, 0x0ce70000, 0x0cf50000)):
+        physical = pool & 0x1fffffff
+        for offset, expected, original in ((200, physical + 0x7ffff, 0x0cfcffff),
+                                           (216, physical, 0x0cf50000)):
             if code[offset:offset + 4] != struct.pack('<I', expected):
-                raise ValueError('Worms direct-RAM pool guard literal changed')
+                raise ValueError('Moved direct-RAM pool guard literal changed')
             code[offset:offset + 4] = struct.pack('<I', original)
     if hashlib.sha256(code).hexdigest() != (MAP_SHA256_VRAM if vram else
                                             MAP_SHA256_CDDA_VMU if cdda_vmu else MAP_SHA256):
@@ -1564,8 +1581,12 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     instructions = audit("bind-probe", "\n".join(outside))
 
     stage_elf = (directory / "stage.elf").read_bytes()
-    stage = inspect_elf(stage_elf, STAGE, POOL_BEGIN)
-    if stage["memory_end"] >= POOL_BEGIN:
+    # A pool below the stage leaves the stage the room World Party's has.
+    stage_limit = POOL_BEGIN if POOL_BEGIN > STAGE else 0x8cf50000
+    if POOL_BEGIN <= STAGE < POOL_END:
+        raise ValueError("The stream pool overlaps the stage's link address")
+    stage = inspect_elf(stage_elf, STAGE, stage_limit)
+    if stage["memory_end"] >= stage_limit:
         raise ValueError("Stage/BSS overlaps the pre-boot excerpt reservation")
     ss = stage["symbols"]
     for name, marker in (("_kui_armada_ce_bind_stage_contract", 0x43454231),
@@ -2518,7 +2539,7 @@ def main():
     parser.add_argument("--timing", action="store_true",
                         help="With --cdda-vmu: the Virtual VMU On timing diagnostic's reader region")
     parser.add_argument("--wwp-kernel", metavar="NAME",
-                        help="With --wwp: another kernel of World Party's group "
+                        help="With --wwp or --wwp-drive-link: another kernel of World Party's group "
                              "(include/kui/wince_cdda_wwp_kernels.h)")
     parser.add_argument("--worms-kernel", metavar="NAME",
                         help="With --worms: another kernel of Worms Armageddon's group "
@@ -2529,6 +2550,8 @@ def main():
     parser.add_argument('--wwp-drive-link', type=Path, metavar='ELF',
                         help='Emit one checked WWP scalar linker assignment from the controller ELF')
     args = parser.parse_args()
+    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL
+    WWP_KERNEL = wwp_kernel_record(args.wwp_kernel) if args.wwp_kernel else None
     if args.wwp_drive_link:
         if args.directory or args.self_test or args.stream or args.bam4 or args.worms or args.wwp:
             parser.error('--wwp-drive-link is a separate controller-symbol operation')
@@ -2548,10 +2571,8 @@ def main():
         parser.error('--worms-kernel applies only to --worms')
     if args.bam4_kernel and not args.bam4:
         parser.error('--bam4-kernel applies only to --bam4')
-    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL
     WORMS_KERNEL = worms_kernel_record(args.worms_kernel) if args.worms_kernel else None
     CDDA_VMU_TIMING = args.timing
-    WWP_KERNEL = wwp_kernel_record(args.wwp_kernel) if args.wwp_kernel else None
     BAM4_KERNEL = bam4_kernel_record(args.bam4_kernel) if args.bam4_kernel else None
     if args.self_test:
         print(f"PASS Armada excerpt linked-auditor self-test: {self_test()} checks")

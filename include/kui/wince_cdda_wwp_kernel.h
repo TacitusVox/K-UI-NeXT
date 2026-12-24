@@ -13,7 +13,8 @@
  * Another kernel of World Party's group (kui/wince_cdda_wwp_kernels.h,
  * selected by KUI_WINCE_CDDA_WWP_KERNEL) carries this nk.exe build: its NK
  * globals below move by its data block's shift; its ROM header, RAM start and
- * free and the sound DLLs' ROM table entries are its own. World Party's own
+ * free and the sound DLLs' ROM table entries are its own, and so is RAM end,
+ * which the stream pool lies below, where its record names one. World Party's own
  * record has shift 0 and exactly the values reviewed here.
  */
 #define KUI_WWP_CE_SHIFT ((uint32_t)(KUI_WINCE_CDDA_WWP_DATA_SHIFT))
@@ -21,9 +22,9 @@
 #define KUI_WWP_CE_ROMHDR_CRC ((uint32_t)KUI_WINCE_CDDA_WWP_ROMHDR_CRC)
 #define KUI_WWP_CE_RAM_START ((uint32_t)KUI_WINCE_CDDA_WWP_RAM_START)
 #define KUI_WWP_CE_RAM_FREE ((uint32_t)KUI_WINCE_CDDA_WWP_RAM_FREE)
-#define KUI_WWP_CE_RAM_END UINT32_C(0x8cfd0000)
-#define KUI_WWP_CE_OEM_BYTES UINT32_C(0x00030000)
-#define KUI_WWP_CE_POOL_BEGIN UINT32_C(0x8cf50000)
+#define KUI_WWP_CE_RAM_END ((uint32_t)KUI_WINCE_CDDA_WWP_RAM_END)
+#define KUI_WWP_CE_OEM_BYTES ((uint32_t)KUI_WINCE_CDDA_WWP_OEM_BYTES)
+#define KUI_WWP_CE_POOL_BEGIN (KUI_WWP_CE_RAM_END-KUI_WINCE_CDDA_WWP_POOL_BYTES)
 #define KUI_WWP_CE_POOL_END KUI_WWP_CE_RAM_END
 
 #define KUI_WWP_CE_KDATA (UINT32_C(0x8c1d1800)+KUI_WWP_CE_SHIFT)
@@ -70,13 +71,16 @@
 _Static_assert(KUI_WWP_CE_IRQ_TABLE==KUI_WWP_CE_IRQ_PENDING+0xc4u,
     "reviewed WWP interrupt table geometry");
 _Static_assert(KUI_WWP_CE_POOL_END-KUI_WWP_CE_POOL_BEGIN==0x80000u &&
-    KUI_WWP_CE_RAM_END+KUI_WWP_CE_OEM_BYTES==0x8d000000u,
-    "reviewed WWP RAM and OEM reservation");
+    !(KUI_WWP_CE_RAM_END&0xffffu) && KUI_WWP_CE_POOL_BEGIN>KUI_WWP_CE_RAM_FREE &&
+    KUI_WWP_CE_RAM_END+KUI_WWP_CE_OEM_BYTES<=0x8d000000u,
+    "WWP group RAM and OEM reservation");
 #if KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY
 _Static_assert(KUI_WWP_CE_ROMHDR==0x8c1cd614u && KUI_WWP_CE_ROMHDR_CRC==0x935ae972u &&
     KUI_WWP_CE_RAM_START==0x8c1ce000u && KUI_WWP_CE_RAM_FREE==0x8c1dc000u &&
     KUI_WWP_CE_SHIFT==0u && KUI_WWP_CE_COREDLL_TOC==0x8c1cd688u &&
-    KUI_WWP_CE_SNDCORE_TOC==0x8c1cd888u && KUI_WWP_CE_DSOUND_TOC==0x8c1cd8a8u,
+    KUI_WWP_CE_SNDCORE_TOC==0x8c1cd888u && KUI_WWP_CE_DSOUND_TOC==0x8c1cd8a8u &&
+    KUI_WWP_CE_RAM_END==0x8cfd0000u && KUI_WWP_CE_OEM_BYTES==0x30000u &&
+    KUI_WWP_CE_POOL_BEGIN==(uint32_t)KUI_WINCE_CDDA_WWP_POOL_BEGIN,
     "World Party's record is its reviewed kernel contract");
 #endif
 #endif

@@ -4,22 +4,27 @@
 /* The Windows CE kernels of World Party's CD music group: the reviewed Worms
  * World Party US kernel (docs/evidence/world-party-kernel-contracts-2026-10-15.md)
  * and the kernels that carry its nk.exe build and the same coredll.dll,
- * sndcore.dll, dsound.dll and wsegacd.dll with World Party's RAM end. They
+ * sndcore.dll, dsound.dll and wsegacd.dll. They
  * differ only in placement: where the kernel's data block lies, as a shift from
  * World Party's, where the ROM header and the three sound DLLs' ROM table
- * entries are, and RAM start and free. tools/wince_cdda_wwp_kernels.py derives
+ * entries are, RAM start and free and, for two kernels, RAM end. tools/wince_cdda_wwp_kernels.py derives
  * these from each kernel; docs/evidence/wince-cdda-wwp-kernels-2026-11-21.json
  * records them.
  *
  * Plain integers. World Party is the default, so every existing build keeps its
  * values; another kernel's module admits only that kernel's SHA-256. */
 /* Common to the group: World Party's sound profile (KUI_WINCE_CDDA_WORMS_WORLD_PARTY
- * in kui/wince_cdda_profiles.h) and its stream pool, which every kernel here
- * keeps (World Party's RAM end and OEM globals). A module built for a kernel
+ * in kui/wince_cdda_profiles.h) and its stream pool, 512 KiB below World Party's
+ * RAM end. That address is also what the KUICDK01 record and the blank stream
+ * map of every module here carry for K-UI, which only recognises them by it: a
+ * kernel with another RAM end (RAM_END and OEM_BYTES in its record) has its pool
+ * below that end, and its stage moves the map's addresses there
+ * (src/loader/retail_stage.c). A module built for a kernel
  * other than World Party's is ce-cdda-<first 12 hex digits of its SHA-256>.kui
  * and carries the KUICDK01 record at payload 0x300 (src/loader/retail_entry.S). */
 #define KUI_WINCE_CDDA_WWP_PROFILE 4
 #define KUI_WINCE_CDDA_WWP_POOL_BEGIN 0x8cf50000
+#define KUI_WINCE_CDDA_WWP_POOL_BYTES 0x80000
 
 #define KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY 0
 #define KUI_WINCE_CDDA_WWP_KERNEL_DUCATI_WORLD 1
@@ -33,6 +38,8 @@
 #define KUI_WINCE_CDDA_WWP_KERNEL_ATARI_ANNIVERSARY 9
 #define KUI_WINCE_CDDA_WWP_KERNEL_HOYLE_CASINO 10
 #define KUI_WINCE_CDDA_WWP_KERNEL_BEAT_UP_A_MILLIONAIRE 11
+#define KUI_WINCE_CDDA_WWP_KERNEL_QBERT 12
+#define KUI_WINCE_CDDA_WWP_KERNEL_TOMB_RAIDER_CHRONICLES 13
 #ifndef KUI_WINCE_CDDA_WWP_KERNEL
 #define KUI_WINCE_CDDA_WWP_KERNEL KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY
 #endif
@@ -229,7 +236,49 @@
 #define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
     0x24,0xb5,0x2a,0x59,0x53,0xd2,0x62,0x06,0xd6,0xfe,0xa8,0xdc,0x23,0xe4,0xd1,0x9b, \
     0x9f,0x4b,0x5b,0x5b,0x32,0x9f,0x1d,0x10,0x5f,0xb3,0x30,0x33,0xb0,0x07,0x7c,0xb4
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_QBERT
+/* Q*bert (US, T40403N): RAM end 0x8cad0000 */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0x84000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c149510
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x5d96fc52
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c14a000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c158000
+#define KUI_WINCE_CDDA_WWP_RAM_END 0x8cad0000
+#define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x40000
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c149584
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c149784
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c1497a4
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1288192
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0xaee383e8
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0x1714bd60
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0x46,0xd1,0xef,0x5e,0x85,0x59,0xa9,0x71,0x3f,0x51,0x09,0x09,0xe2,0xef,0x6c,0xd3, \
+    0x84,0x99,0xcd,0x69,0xc6,0x71,0x97,0xe9,0xa2,0xdf,0x1f,0xe7,0x69,0xee,0xa8,0xa2
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_TOMB_RAIDER_CHRONICLES
+/* Tomb Raider Chronicles (US, T36812N; the PAL discs carry the same kernel and
+ * no CD music): RAM end 0x8cdd0000 */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0xa8000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c12751c
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x974fa6fa
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c128000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c134000
+#define KUI_WINCE_CDDA_WWP_RAM_END 0x8cdd0000
+#define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x30000
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c127590
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c127790
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c1277b0
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1148928
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0xbfc2189a
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0x40912be1
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0xe4,0xa5,0xf9,0x68,0x69,0xad,0x89,0x0c,0x8f,0x59,0xf1,0xfe,0x19,0x89,0x70,0x98, \
+    0x2d,0x34,0x0d,0x63,0xc9,0x03,0xea,0x05,0xd7,0xf6,0x1f,0x39,0x37,0xa9,0x0c,0x40
 #else
 #error "Unknown World Party group kernel"
+#endif
+/* World Party's RAM end and OEM globals, unless the record above has its own. */
+#ifndef KUI_WINCE_CDDA_WWP_RAM_END
+#define KUI_WINCE_CDDA_WWP_RAM_END 0x8cfd0000
+#define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x30000
 #endif
 #endif

@@ -19,8 +19,9 @@ checks that, and derives what include/kui/wince_cdda_wwp_kernels.h records:
   reads of them at run time (its section records, the DirectSound object, the
   import entries by the code they reach);
 - the ROM header: its address, the CRC32 of its 84 bytes, RAM start and free,
-  and World Party's RAM end and OEM globals, so the pool and controller
-  placements below RAM end hold unchanged;
+  RAM end and the OEM globals. These are World Party's, so the pool and
+  controller placements below RAM end hold unchanged, except for the kernels in
+  OTHER_RAM_ENDS: their pool lies below their own RAM end, clear of K-UI's stage;
 - the Win32 record and the callback sentinel, unchanged;
 - the load prefix's and the body's CRC32 (the stage's admission), the size and
   the SHA-256.
@@ -46,10 +47,14 @@ HEADER = ROOT / 'include/kui/wince_cdda_wwp_kernels.h'
 REFERENCE_SHA256 = '189719d8d3763284f74c5e66704710b9f9968118cb58aeb0a0844bd121a629ab'
 NAMES = ('WORMS_WORLD_PARTY', 'DUCATI_WORLD', 'CHAMPIONSHIP_SURFER', 'NEXT_TETRIS_ONLINE',
          'RAILROAD_TYCOON_II', 'FOUR_BY_FOUR_EVOLUTION', 'STARLANCER', 'HIDDEN_AND_DANGEROUS',
-         'HIDDEN_AND_DANGEROUS_PAL', 'ATARI_ANNIVERSARY', 'HOYLE_CASINO', 'BEAT_UP_A_MILLIONAIRE')
+         'HIDDEN_AND_DANGEROUS_PAL', 'ATARI_ANNIVERSARY', 'HOYLE_CASINO', 'BEAT_UP_A_MILLIONAIRE',
+         'QBERT', 'TOMB_RAIDER_CHRONICLES')
 DLLS = ('coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
 RAM_END = 0x8cfd0000
 OEM = (0x8cfd0000, 0x30000)
+# RAM end and the OEM globals' bytes of the kernels that have their own.
+OTHER_RAM_ENDS = {'QBERT': (0x8cad0000, 0x40000), 'TOMB_RAIDER_CHRONICLES': (0x8cdd0000, 0x30000)}
+POOL_BYTES, CONTROLLER_OFFSET, STAGE_BEGIN = 0x80000, 0x57000, 0x8ce00000
 WIN32_RECORD, CALLBACK_SENTINEL = 0x8c011b20, 0x8c011aa4
 
 
@@ -180,21 +185,33 @@ def compare_dll(reference, rom, name, shift, label="World Party's", allow_stamps
                 straddled=straddled)
 
 
-def derive(reference, rom, raw):
+def ram_layout(name):
+    return OTHER_RAM_ENDS.get(name, (RAM_END, OEM[1]))
+
+
+def pool_begin(name):
+    return ram_layout(name)[0] - POOL_BYTES
+
+
+def derive(reference, rom, raw, name=NAMES[0]):
     nk = compare_nk(reference, rom)
     shift = nk['shift']
     for address, count in ((WIN32_RECORD, 3), (CALLBACK_SENTINEL, 1)):
         if rom.address_read(address, 4 * count) != reference.address_read(address, 4 * count):
             raise ValueError('The Win32 record or callback sentinel differs from World Party\'s')
     h = rom.header
-    if h['ram_end'] != RAM_END or (h['driver_globals_address'], h['driver_globals_bytes']) != OEM:
+    ram_end, oem_bytes = ram_layout(name)
+    if (h['ram_end'], h['driver_globals_address'], h['driver_globals_bytes']) != (ram_end, ram_end, oem_bytes):
         raise ValueError("RAM end or OEM globals differ from World Party's: other pool placement")
+    if ram_end != RAM_END and not h['ram_free'] < ram_end - POOL_BYTES < ram_end <= STAGE_BEGIN:
+        raise ValueError("The stream pool below this RAM end is not clear of the kernel and K-UI's stage")
     dlls = {name: compare_dll(reference, rom, name, shift) for name in DLLS}
     return dict(
         kernel_bytes=len(raw), prefix_crc=crc32(raw[:2048]), body_crc=crc32(raw[2048:]),
         data_shift=shift, nk_words_differing=nk['differing'], nk_words_moved=nk['moved'],
         romhdr=rom.header_address, romhdr_crc=crc32(rom.address_read(rom.header_address, 84)),
         ram_start=h['ram_start'], ram_free=h['ram_free'], ram_end=h['ram_end'],
+        **({'oem_bytes': oem_bytes} if ram_end != RAM_END else {}),
         coredll_toc=dlls['coredll.dll']['toc'], sndcore_toc=dlls['sndcore.dll']['toc'],
         dsound_toc=dlls['dsound.dll']['toc'],
         dll_bases={name: dlls[name]['base'] for name in DLLS},
@@ -203,6 +220,7 @@ def derive(reference, rom, raw):
 
 HEADER_KEYS = ('data_shift', 'romhdr', 'romhdr_crc', 'ram_start', 'ram_free', 'coredll_toc',
                'sndcore_toc', 'dsound_toc', 'kernel_bytes', 'prefix_crc', 'body_crc')
+RAM_END_KEYS = ('ram_end', 'oem_bytes')  # in the records of OTHER_RAM_ENDS only
 
 
 def header_values(text=None):
@@ -229,11 +247,19 @@ def header_values(text=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--reference', type=Path, required=True, help="World Party US 0WINCEOS.BIN")
+    parser.add_argument('--controller', metavar='NAME', help="print the stream controller's address for NAME's module")
+    parser.add_argument('--reference', type=Path, help="World Party US 0WINCEOS.BIN")
     parser.add_argument('kernels', nargs='*', help='NAME=PATH, NAME one of ' + ', '.join(NAMES[1:]))
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check-header', action='store_true')
     args = parser.parse_args()
+    if args.controller:
+        if args.controller not in header_values():
+            parser.error('Unknown World Party group kernel ' + args.controller)
+        print('%#010x' % (pool_begin(args.controller) + CONTROLLER_OFFSET))
+        return
+    if not args.reference:
+        parser.error('--reference is required')
     reference_raw = args.reference.read_bytes()
     if hashlib.sha256(reference_raw).hexdigest() != REFERENCE_SHA256:
         parser.error('--reference is not the reviewed World Party US kernel')
@@ -245,7 +271,7 @@ def main():
         if name not in NAMES:
             parser.error('Unknown World Party group kernel ' + name)
         raw = Path(path).read_bytes()
-        values = derive(reference, ROMInventory(Path(path)), raw)
+        values = derive(reference, ROMInventory(Path(path)), raw, name)
         values['kernel_sha256'] = hashlib.sha256(raw).hexdigest()
         report['kernels'][name] = values
         print('%-26s %s shift %+#8x  ROMHDR %08x crc %08x  TOCs %08x %08x %08x  nk.exe words moved %d of %d'
@@ -255,7 +281,7 @@ def main():
     if args.check_header:
         recorded = header_values()
         for name, values in report['kernels'].items():
-            want = {key: values[key] for key in HEADER_KEYS}
+            want = {key: values[key] for key in HEADER_KEYS + (RAM_END_KEYS if name in OTHER_RAM_ENDS else ())}
             want['kernel_sha256'] = values['kernel_sha256']
             if recorded[name] != want:
                 raise SystemExit('Header values for %s differ: %s against %s' % (name, recorded[name], want))

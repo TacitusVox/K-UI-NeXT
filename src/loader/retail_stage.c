@@ -1044,6 +1044,10 @@ static void armada_excerpt_reserve(void) {
     struct kui_armada_ce_excerpt_pool_limits limits={
         (uint32_t)(uintptr_t)__retail_stage_binary_end,
         (uint32_t)(uintptr_t)__retail_stage_bss_end,true};
+#if KUI_ARMADA_CE_STREAM_MOVED_POOL
+    if(!kui_armada_ce_stream_seed_move(armada_excerpt_seed.words))
+        stopped("ARMADA STREAM SOURCE CONTRACT FAILED",1);
+#endif
     if(kui_armada_ce_excerpt_pool_limits_valid(&limits)!=KUI_ARMADA_CE_EXCERPT_POOL_OK ||
        !kui_armada_ce_excerpt_pool_header_valid(header,sizeof(armada_original_romhdr)) ||
        !kui_armada_ce_stream_seed_header_valid(armada_excerpt_seed.words) ||

@@ -179,7 +179,11 @@ static inline bool kui_armada_ce_excerpt_pool_destination_safe(uint32_t address,
 static inline enum kui_armada_ce_excerpt_pool_status kui_armada_ce_excerpt_pool_limits_valid(
     const struct kui_armada_ce_excerpt_pool_limits *limits) {
     if(!limits) return KUI_ARMADA_CE_EXCERPT_POOL_ARGUMENT;
-    if(limits->stage_end<KUI_ARMADA_CE_EXCERPT_STAGE_BEGIN ||
+    if(KUI_ARMADA_CE_EXCERPT_POOL_END<=KUI_ARMADA_CE_EXCERPT_STAGE_BEGIN) {
+        /* The pool lies below the stage: only the stage's own order remains. */
+        if(limits->stage_end<KUI_ARMADA_CE_EXCERPT_STAGE_BEGIN || limits->bss_end<limits->stage_end)
+            return KUI_ARMADA_CE_EXCERPT_POOL_STAGE;
+    } else if(limits->stage_end<KUI_ARMADA_CE_EXCERPT_STAGE_BEGIN ||
        limits->stage_end>KUI_ARMADA_CE_EXCERPT_POOL_BEGIN ||
        limits->bss_end<limits->stage_end || limits->bss_end>=KUI_ARMADA_CE_EXCERPT_POOL_BEGIN)
         return KUI_ARMADA_CE_EXCERPT_POOL_STAGE;
