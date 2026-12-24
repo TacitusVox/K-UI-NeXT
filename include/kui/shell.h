@@ -583,6 +583,9 @@ struct kui_shell {
     /* A copy, move, delete, rename or new folder runs until its status is
      * installed; the browser shows its progress meanwhile. */
     bool files_running;
+    /* The second question before saves are moved, renamed or deleted. It is
+     * drawn on the FILES_CONFIRM page; X goes ahead, A and B keep them. */
+    bool files_saves_asked;
     /* System tools uses the same safe listing as File Manager, with files
      * visible. A regular copy/move picker still chooses folders only. */
     bool files_pick_compare, files_pick_import, system_compare_bios;
@@ -842,6 +845,9 @@ void kui_shell_set_storage_test_result(struct kui_shell *shell,
     const struct kui_storage_test_result *result);
 void kui_shell_set_storage_test_history(struct kui_shell *shell,
     const struct kui_storage_test_history *history);
+/* What the job's source holds, when moving, renaming or deleting it would
+ * take saves away. */
+enum kui_files_saves kui_shell_files_saves(const struct kui_shell *shell);
 /* The job may be confirmed: its check succeeded and still matches. */
 bool kui_shell_files_ready(const struct kui_shell *shell);
 /* DEST_LIST reads browse_path and browser_page (offset = page * PAGE_SIZE).

@@ -5770,6 +5770,88 @@ static void files_controls(void) {
     kui_shell_set_files_listing(&s,&broken);assert(!s.files_listing.count);
     puts("PASS File Manager: continuous scrolling and cached reversals, open-with, protected items, copy/move/delete/rename/new folder flows");
 }
+/* Saves are asked about twice, and the button that answered the first
+ * question never answers the second. */
+static void files_saves_open(const char *leaf,bool directory,unsigned action) {
+    reset(KUI_SHELL_FILES);snprintf(s.files_path,sizeof(s.files_path),"/KUI");
+    const char *names[]={leaf};bool directories[]={directory};
+    struct kui_files_page page=files_result("/KUI",false,1,0,1,names,directories);
+    kui_shell_set_files_listing(&s,&page);
+    press(KUI_SHELL_X,false);s.files_action_selected=action;
+}
+static void files_saves_checked(enum kui_files_saves saves) {
+    struct kui_files_preview preview={0};
+    preview.job=s.files_job;preview.ready=true;preview.status.complete=preview.status.passed=true;
+    preview.directory=true;preview.saves=saves;snprintf(preview.job.name,sizeof(preview.job.name),"vmu-test");
+    kui_shell_set_files_preview(&s,&preview);assert(kui_shell_files_ready(&s));
+}
+static void files_saves_controls(void) {
+    struct kui_shell_view v={0};
+    files_saves_open("vmu-test",true,4);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK);
+    files_saves_checked(KUI_FILES_SAVES_CARDS);
+    render(&v);assert(strstr(drawn,"DELETE THIS FOLDER?") && strstr(drawn,"A Delete") && !strstr(drawn,"SAVES"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && !s.files_saves_asked);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.files_saves_asked && !s.files_running && s.page==KUI_SHELL_FILES_CONFIRM);
+    render(&v);
+    assert(strstr(drawn,"THIS HOLDS SAVES. ARE YOU SURE?") && strstr(drawn,"every virtual memory card and its game saves."));
+    assert(strstr(drawn,"There is no way to get them back.") && strstr(drawn,"A Keep it") && strstr(drawn,"X Delete it anyway"));
+    assert(!strstr(drawn,"A Delete"));
+    /* A second A, B, or X with anything else keeps the saves. */
+    assert(press(KUI_SHELL_X|KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES && !s.files_job.saves_confirmed);
+    assert(!s.files_running && !s.files_saves_asked);
+    files_saves_open("vmu-test",true,4);press(KUI_SHELL_A,false);files_saves_checked(KUI_FILES_SAVES_CARDS);
+    press(KUI_SHELL_A,false);
+    assert(press(KUI_SHELL_X|KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && s.files_saves_asked);
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.files_saves_asked);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES && !s.files_saves_asked);
+    /* X alone goes ahead, and the job says so to the worker. */
+    files_saves_open("vmu-test",true,4);press(KUI_SHELL_A,false);files_saves_checked(KUI_FILES_SAVES_CARDS);
+    press(KUI_SHELL_A,false);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_FILES_RUN && s.files_job.saves_confirmed && s.files_running);
+    assert(s.page==KUI_SHELL_FILES && !strcmp(s.files_notice,"Deleting...") && !s.files_saves_asked);
+    /* The next job starts without it. */
+    s.files_running=false;s.files_listing.entries[0].directory=true;
+    files_saves_open("covers",true,4);press(KUI_SHELL_A,false);assert(!s.files_job.saves_confirmed);
+    /* An ordinary folder still takes one confirmation. */
+    files_saves_checked(KUI_FILES_SAVES_NONE);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed && s.files_running);
+    /* What the worker found on the card counts when the name says nothing. */
+    s.files_running=false;files_saves_open("vmu-testing",true,4);press(KUI_SHELL_A,false);
+    files_saves_checked(KUI_FILES_SAVES_CARDS);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.files_saves_asked);
+    /* Move: keeping returns to the folder choice, as B does today. */
+    files_saves_open("backups",true,2);press(KUI_SHELL_A,false);assert(s.page==KUI_SHELL_FILES_PICK);
+    snprintf(s.files_pick_path,sizeof(s.files_pick_path),"/Games");
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_FILES_CHECK);files_saves_checked(KUI_FILES_SAVES_BACKUPS);
+    press(KUI_SHELL_A,false);render(&v);
+    assert(strstr(drawn,"memory card and system backups.") && strstr(drawn,"After a move it no longer finds them."));
+    assert(strstr(drawn,"X Move it anyway"));
+    press(KUI_SHELL_A,false);assert(s.page==KUI_SHELL_FILES_PICK && !s.files_running);
+    s.page=KUI_SHELL_FILES_CONFIRM;press(KUI_SHELL_A,false);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_FILES_RUN && s.files_job.saves_confirmed && !strcmp(s.files_notice,"Moving..."));
+    /* Rename has no first page: finishing the name is the first answer. */
+    s.files_running=false;files_saves_open("vmu",true,3);press(KUI_SHELL_A,false);
+    snprintf(s.keyboard,sizeof(s.keyboard),"cards");
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_CONFIRM && s.files_saves_asked);
+    assert(!s.files_keyboard && !s.files_running);
+    render(&v);assert(strstr(drawn,"stored memory cards and their save history.") && strstr(drawn,"X Rename it anyway"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES && !s.files_running);
+    press(KUI_SHELL_X,false);s.files_action_selected=3;press(KUI_SHELL_A,false);
+    snprintf(s.keyboard,sizeof(s.keyboard),"cards");press(KUI_SHELL_START,false);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_FILES_RUN && s.files_job.saves_confirmed && s.page==KUI_SHELL_FILES);
+    assert(!strcmp(s.files_request.anchor,"cards") && s.files_request.anchor_directory && !strcmp(s.files_notice,"Renaming..."));
+    /* Inside a card folder the text says part of; copying asks nothing more. */
+    s.files_running=false;files_saves_open("vmu-test",true,4);
+    snprintf(s.files_path,sizeof(s.files_path),"/KUI/vmu-test");s.files_listing.entries[0].name[0]='p';
+    press(KUI_SHELL_A,false);files_saves_checked(KUI_FILES_SAVES_CARDS);press(KUI_SHELL_A,false);render(&v);
+    assert(strstr(drawn,"This is part of") && strstr(drawn,"the virtual memory cards games save to."));
+    files_saves_open("vmu-test",true,1);press(KUI_SHELL_A,false);
+    snprintf(s.files_pick_path,sizeof(s.files_pick_path),"/Games");press(KUI_SHELL_Y,false);
+    files_saves_checked(KUI_FILES_SAVES_NONE);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed);
+    puts("PASS File Manager saves: second question, safe default, different button");
+}
 static void files_rendering(void) {
     struct kui_shell_view v={.build="a1b2c3d4e5f6"};
     reset(KUI_SHELL_HOME);s.home_selected=home_index(KUI_SHELL_FILES);render(&v);
@@ -8872,7 +8954,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_rendering();return 0;
+        files_controls();files_saves_controls();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -8938,7 +9020,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_rendering();
+    files_controls(); files_saves_controls(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

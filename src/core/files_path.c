@@ -71,6 +71,20 @@ bool kui_files_protected(const char *path) {
         if(kui_files_within(needed[i], path)) return true;
     return false;
 }
+/* The rest of path after its first name, if that name is the one given. */
+static const char *after_name(const char *path, const char *name) {
+    while(*path == '/') ++path;
+    size_t whole = strcspn(path, "/"), n = whole;
+    while(n && (path[n - 1u] == ' ' || path[n - 1u] == '.')) --n;
+    return n == strlen(name) && same_letters(path, name, n) ? path + whole : NULL;
+}
+enum kui_files_saves kui_files_saves(const char *path) {
+    static const char *const names[] = {"vmu-test", "vmu", "backups"};
+    const char *inside = path && path[0] == '/' ? after_name(path, "KUI") : NULL;
+    for(unsigned i = 0; inside && i < sizeof(names) / sizeof(names[0]); ++i)
+        if(after_name(inside, names[i])) return (enum kui_files_saves)(KUI_FILES_SAVES_CARDS + i);
+    return KUI_FILES_SAVES_NONE;
+}
 bool kui_files_numbered(char out[KUI_FILES_NAME_CAP], const char *name, bool directory, unsigned number) {
     if(!out) return false;
     out[0] = 0;

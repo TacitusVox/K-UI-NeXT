@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """File Manager operations on real FAT32/exFAT images: listing and paging,
 copy with read-back, Stop, write and read-back failures, a full card, move,
-delete, rename, new folder, details and pictures. fsck checks every image."""
+delete, rename, new folder, save folders, details and pictures. fsck checks every image."""
 from pathlib import Path
 import shutil
 import tempfile
@@ -12,7 +12,7 @@ from test_games_library_images import private_formatter
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = str(ROOT / "build/files-image")
 CASES = ("list", "scroll", "copy", "cancel", "write-fail", "verify-fail", "full", "move", "stale", "delete", "rename",
-         "mkdir", "picture")
+         "mkdir", "picture", "saves")
 
 
 def main():

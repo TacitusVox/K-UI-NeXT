@@ -56,6 +56,24 @@ static void protection(void) {
         assert(!kui_files_protected(free_to_change[i]));
     puts("PASS files protection: the runtime, the Games loader and their folders");
 }
+static void saves(void) {
+    static const struct { const char *path; enum kui_files_saves saves; } rows[] = {
+        {"/KUI/vmu-test", KUI_FILES_SAVES_CARDS}, {"/KUI/vmu-test/p0001", KUI_FILES_SAVES_CARDS},
+        {"/KUI/vmu-test/p0001/card.vmd", KUI_FILES_SAVES_CARDS}, {"/kui/VMU-TEST/x", KUI_FILES_SAVES_CARDS},
+        {"/KUI/vmu", KUI_FILES_SAVES_RECORDS}, {"/KUI/Vmu/history/a", KUI_FILES_SAVES_RECORDS},
+        {"/KUI/backups", KUI_FILES_SAVES_BACKUPS}, {"/KUI/BACKUPS/vmu/one", KUI_FILES_SAVES_BACKUPS},
+        /* FatFs drops trailing dots and spaces and repeated slashes. */
+        {"/KUI/vmu-test.", KUI_FILES_SAVES_CARDS}, {"/KUI. /vmu ./cards", KUI_FILES_SAVES_RECORDS},
+        {"/KUI//backups .. ", KUI_FILES_SAVES_BACKUPS}, {"//KUI/vmu/", KUI_FILES_SAVES_RECORDS},
+        {"/", KUI_FILES_SAVES_NONE}, {"/KUI", KUI_FILES_SAVES_NONE}, {"/KUI/", KUI_FILES_SAVES_NONE},
+        {"/KUI/vmu-test2", KUI_FILES_SAVES_NONE}, {"/KUI/vmu-tes", KUI_FILES_SAVES_NONE},
+        {"/KUI/ vmu", KUI_FILES_SAVES_NONE}, {"/KUI/vm.u", KUI_FILES_SAVES_NONE}, {"/KUI/covers/vmu", KUI_FILES_SAVES_NONE},
+        {"/vmu-test", KUI_FILES_SAVES_NONE}, {"/Games/KUI/vmu", KUI_FILES_SAVES_NONE}, {"/KUI2/vmu", KUI_FILES_SAVES_NONE},
+        {"KUI/vmu", KUI_FILES_SAVES_NONE}, {"", KUI_FILES_SAVES_NONE}};
+    for(size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) assert(kui_files_saves(rows[i].path) == rows[i].saves);
+    assert(kui_files_saves(NULL) == KUI_FILES_SAVES_NONE);
+    puts("PASS files saves: card, history and backup folders, by any name FatFs accepts");
+}
 static void names(void) {
     char out[KUI_FILES_NAME_CAP];
     assert(kui_files_numbered(out, "track03.bin", false, 2) && !strcmp(out, "track03 (2).bin"));
@@ -117,6 +135,6 @@ static void texts(void) {
     puts("PASS files text: sizes and dates");
 }
 int main(void) {
-    paths(); protection(); names(); order(); texts();
+    paths(); protection(); saves(); names(); order(); texts();
     return 0;
 }

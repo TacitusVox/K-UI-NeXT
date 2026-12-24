@@ -556,13 +556,39 @@ static const char *op_verb(enum kui_files_op op) {
     return op == KUI_FILES_OP_COPY ? "copy" : op == KUI_FILES_OP_MOVE ? "move" : op == KUI_FILES_OP_DELETE ? "delete" :
         op == KUI_FILES_OP_RENAME ? "rename" : op == KUI_FILES_OP_MKDIR ? "new folder" : "details";
 }
+static bool takes_away(enum kui_files_op op) {
+    return op == KUI_FILES_OP_MOVE || op == KUI_FILES_OP_DELETE || op == KUI_FILES_OP_RENAME;
+}
 static const char *refused(const struct kui_files_job *job) {
-    if((job->op == KUI_FILES_OP_MOVE || job->op == KUI_FILES_OP_DELETE || job->op == KUI_FILES_OP_RENAME) &&
-       kui_files_protected(job->source))
+    if(takes_away(job->op) && kui_files_protected(job->source))
         return job->op == KUI_FILES_OP_MOVE ? "K-UI needs this to start; it cannot be moved." :
             job->op == KUI_FILES_OP_DELETE ? "K-UI needs this to start; it cannot be deleted." :
             "K-UI needs this to start; it cannot be renamed.";
     return NULL;
+}
+static enum kui_files_saves saves_named(const char *top, const char *name) {
+    char shown[40];
+    int n = snprintf(shown, sizeof(shown), "/%s/%s", top, name);
+    return n > 0 && n < (int)sizeof(shown) ? kui_files_saves(shown) : KUI_FILES_SAVES_NONE;
+}
+/* What path holds. FatFs also opens a folder by its 8.3 alias, so when the
+ * path's own names say nothing, ask the card for both names of its first two
+ * folders. Call with the card mounted. */
+static enum kui_files_saves saves_at(const char *path) {
+    enum kui_files_saves saves = kui_files_saves(path);
+    const char *top = strchr(path + 1, '/');
+    if(saves != KUI_FILES_SAVES_NONE || !top) return saves;
+    char prefix[KUI_FILES_PATH_CAP];
+    FILINFO info;
+    size_t n = (size_t)(top - path);
+    memcpy(prefix, path, n); prefix[n] = 0;
+    if(!kui_files_within("/KUI", prefix) && (stat_path(prefix, &info) != FR_OK ||
+       (!saves_named(info.fname, "vmu") && !saves_named(info.altname, "vmu")))) return saves;
+    n += 1u + strcspn(top + 1, "/");
+    memcpy(prefix, path, n); prefix[n] = 0;
+    if(stat_path(prefix, &info) != FR_OK) return saves;
+    saves = saves_named("KUI", info.fname);
+    return saves != KUI_FILES_SAVES_NONE ? saves : saves_named("KUI", info.altname);
 }
 /* The destination of a copy or move: an existing folder, not inside the
  * source when the source is a folder, and (for a move) somewhere new. */
@@ -617,6 +643,7 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
         out->files = 1;
         out->read_only = (info.fattrib & AM_RDO) != 0;
     }
+    if(takes_away(job->op)) out->saves = saves_at(job->source);
     bool movable = job->op == KUI_FILES_OP_COPY || job->op == KUI_FILES_OP_MOVE;
     if(movable && (problem = check_target(job, out->directory)) != NULL) goto done;
     uint64_t cluster = 0, allocated = 0;
@@ -775,6 +802,10 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     }
     r = stat_path(job->source, &info);
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
+    if(takes_away(job->op) && !job->saves_confirmed && saves_at(job->source) != KUI_FILES_SAVES_NONE) {
+        problem = "This holds saves and needs a second confirmation";
+        goto done;
+    }
     bool directory = (info.fattrib & AM_DIR) != 0;
     card(from, job->source);
     if(totals && job->op != KUI_FILES_OP_RENAME) {

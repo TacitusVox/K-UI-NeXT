@@ -19,7 +19,7 @@
  * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-scan, games-detail-art, home-files, home-ripper,
  * files, files-root, files-actions, files-actions-locked, files-pick,
- * files-copy, files-delete, files-refused, files-info, files-info-file,
+ * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
  * ftp-busy, ftp-stopped, ftp-failed, storage-tests, storage-test-confirm,
  * storage-test-busy, storage-test-result, storage-test-details,
@@ -419,6 +419,14 @@ int main(int argc,char **argv) {
         shell.files_pick_selected=1;
     } else if(!strcmp(argv[1],"files-copy")) files_preview(&shell,KUI_FILES_OP_COPY,true);
     else if(!strcmp(argv[1],"files-delete")) files_preview(&shell,KUI_FILES_OP_DELETE,true);
+    else if(!strcmp(argv[1],"files-saves") || !strcmp(argv[1],"files-saves-move") || !strcmp(argv[1],"files-saves-rename")) {
+        bool move=!strcmp(argv[1],"files-saves-move"),rename=!strcmp(argv[1],"files-saves-rename");
+        files_preview(&shell,KUI_FILES_OP_DELETE,true);
+        shell.files_job.op=move?KUI_FILES_OP_MOVE:rename?KUI_FILES_OP_RENAME:KUI_FILES_OP_DELETE;
+        snprintf(shell.files_job.source,sizeof(shell.files_job.source),"%s",move?"/KUI/vmu-test/p0003":
+            rename?"/KUI/vmu":"/KUI/vmu-test");
+        shell.files_saves_asked=true;
+    }
     else if(!strcmp(argv[1],"files-refused")) files_preview(&shell,KUI_FILES_OP_COPY,false);
     else if(!strcmp(argv[1],"files-info") || !strcmp(argv[1],"files-info-file")) {
         bool file=!strcmp(argv[1],"files-info-file");

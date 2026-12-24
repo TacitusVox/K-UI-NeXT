@@ -32,6 +32,11 @@ enum kui_files_kind { KUI_FILES_KIND_FOLDER, KUI_FILES_KIND_GDI, KUI_FILES_KIND_
  * anchor. AT: rows at or after the anchor, or the last page if none remain. */
 enum kui_files_seek { KUI_FILES_SEEK_FIRST, KUI_FILES_SEEK_NEXT, KUI_FILES_SEEK_PREVIOUS,
     KUI_FILES_SEEK_AT };
+/* What a path holds when it is one of the save folders or lies inside one:
+ * CARDS /KUI/vmu-test (every virtual memory card), RECORDS /KUI/vmu (stored
+ * cards and save history), BACKUPS /KUI/backups. */
+enum kui_files_saves { KUI_FILES_SAVES_NONE, KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_RECORDS,
+    KUI_FILES_SAVES_BACKUPS };
 enum kui_files_op { KUI_FILES_OP_NONE, KUI_FILES_OP_DETAILS, KUI_FILES_OP_COPY,
     KUI_FILES_OP_MOVE, KUI_FILES_OP_DELETE, KUI_FILES_OP_RENAME, KUI_FILES_OP_MKDIR };
 
@@ -65,6 +70,9 @@ struct kui_files_job {
     enum kui_files_op op;
     char source[KUI_FILES_PATH_CAP], target[KUI_FILES_PATH_CAP];
     char name[KUI_FILES_NAME_CAP];
+    /* The person answered the second question about a save folder. Without
+     * it a commit refuses to move, delete or rename anything holding saves. */
+    bool saves_confirmed;
 };
 struct kui_files_preview {
     struct kui_files_job job;
@@ -79,6 +87,8 @@ struct kui_files_preview {
     /* ready: the operation may be confirmed. renamed: a copy or move takes a
      * numbered name because its own is taken in the target folder. */
     bool directory, ready, renamed, free_known;
+    /* MOVE and DELETE: what source holds, checked on the card itself. */
+    enum kui_files_saves saves;
 };
 struct kui_files_picture {
     char path[KUI_FILES_PATH_CAP], message[128];
@@ -101,6 +111,9 @@ bool kui_files_within(const char *path, const char *folder);
 /* The files K-UI needs to start (the runtime and the Games loader) and the
  * folders holding them: never moved, renamed or deleted here. */
 bool kui_files_protected(const char *path);
+/* Compares names as FatFs does: ASCII letters without case, trailing dots
+ * and spaces ignored. An 8.3 alias needs the card; the worker checks that. */
+enum kui_files_saves kui_files_saves(const char *path);
 /* "Name (2).ext" for files and "Name (2)" for folders; false if the result
  * is not a valid name. */
 bool kui_files_numbered(char out[KUI_FILES_NAME_CAP], const char *name, bool directory, unsigned number);
@@ -125,7 +138,8 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
  * anything: each is written under a .kui-part name, read back and compared
  * with the source (size and CRC32), then renamed. Stop or a failure removes
  * the partial copy. Moves and renames only rename. Delete removes files one
- * by one; Stop keeps whatever is not yet deleted. Pass the successful preview
+ * by one; Stop keeps whatever is not yet deleted. Moving, renaming or
+ * deleting anything that holds saves needs job->saves_confirmed. Pass the successful preview
  * for COPY, MOVE and DELETE to check it against this mount. NULL is for
  * direct calls without a preceding preview. RENAME and MKDIR ignore it. */
 bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_preview *totals,

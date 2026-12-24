@@ -507,7 +507,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_FILES ? (s->files_screenshots?"B Back   START Home   UP/DOWN Scroll":"B Up   START Home   UP/DOWN Scroll") :
         s->page==KUI_SHELL_FILES_ACTIONS ? "D-pad Select   A Choose   B Files" :
         s->page==KUI_SHELL_FILES_PICK ? "B Up   START Cancel   UP/DOWN Scroll" :
-        s->page==KUI_SHELL_FILES_CONFIRM ? (kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
+        s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
             "A Copy   B Cancel":s->files_job.op==KUI_FILES_OP_MOVE?"A Move   B Cancel":"A Delete   B Cancel"):"B Back") :
         s->page==KUI_SHELL_FILES_INFO || s->page==KUI_SHELL_FILES_VIEW ? "B Files" :
         s->page==KUI_SHELL_FTP ? (v->ftp && v->ftp->power_off ? "B Network" : "A Start again   B Network") :
@@ -4357,7 +4357,34 @@ static void files_summary(char out[96],const struct kui_files_preview *pv) {
         pv->folders,pv->folders==1?"":"s",size);
     else snprintf(out,96,"%s (%llu bytes)",size,(unsigned long long)pv->bytes);
 }
+/* The second question before saves are deleted, moved or renamed. */
+static void files_saves_question(struct paint *p,const struct kui_shell *s) {
+    static const char *const holds[]={"saves","every virtual memory card and its game saves",
+        "stored memory cards and their save history","memory card and system backups"};
+    static const char *const part[]={"saves","the virtual memory cards games save to",
+        "the stored memory cards and save history","the memory card and system backups"};
+    enum kui_files_op op=s->files_job.op;
+    const char *path=s->files_job.source,*what=op==KUI_FILES_OP_MOVE?"Move":op==KUI_FILES_OP_RENAME?"Rename":"Delete";
+    unsigned kind=(unsigned)kui_shell_files_saves(s),depth=0;
+    if(kind>=sizeof(holds)/sizeof(holds[0])) kind=0;
+    for(const char *c=path;*c;c++) depth+=*c=='/';
+    char line[160];
+    title(p,40,108,what);
+    box(p,32,136,576,272,NAVY);panel(p,48,142,544,258,PANEL);box(p,52,146,536,4,AMBER);
+    label(p,72,166,AMBER,"THIS HOLDS SAVES. ARE YOU SURE?");
+    words(p,72,196,568,CYAN,kui_files_leaf(path),false);
+    label(p,72,224,WHITE,depth==2?"This folder holds":"This is part of");
+    snprintf(line,sizeof(line),"%s.",depth==2?holds[kind]:part[kind]);
+    label(p,72,244,WHITE,line);
+    label(p,72,274,AMBER,op==KUI_FILES_OP_DELETE?"Deleting it loses them for good.":"K-UI looks for them only here.");
+    label(p,72,294,AMBER,op==KUI_FILES_OP_DELETE?"There is no way to get them back.":
+        op==KUI_FILES_OP_MOVE?"After a move it no longer finds them.":"After a rename it no longer finds them.");
+    label(p,72,352,CYAN,"A Keep it");
+    snprintf(line,sizeof(line),"X %s it anyway",what);
+    label(p,384,352,AMBER,line);
+}
 static void files_confirm(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
+    if(s->files_saves_asked) {files_saves_question(p,s);return;}
     const struct kui_files_preview *pv=&s->files_preview;
     enum kui_files_op op=s->files_job.op;
     const char *verb=op==KUI_FILES_OP_COPY?"COPY":op==KUI_FILES_OP_MOVE?"MOVE":"DELETE";

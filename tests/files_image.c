@@ -863,6 +863,93 @@ static void case_picture(void) {
     assert(!kui_files_picture("bad", pixels, &pic, log_line, cancel) && !pic.ok);
 }
 
+/* Gives /KUI/vmu-testing the 8.3 name VMU-TEST, as Linux does with the
+ * nonumtail mount option, so that FatFs opens it as /KUI/vmu-test. */
+static void alias_card_folder(void) {
+    static uint8_t sector[512];
+    for(uint64_t at = 0; at < test.blocks; ++at) {
+        assert(!read_image(NULL, (uint32_t)at, 1, sector));
+        for(unsigned i = 32; i < 512; i += 32) {
+            if(memcmp(sector + i, "VMU-TE~1   ", 11) || sector[i - 32 + 11] != 0x0f) continue;
+            memcpy(sector + i, "VMU-TEST", 8);
+            uint8_t sum = 0;
+            for(unsigned b = 0; b < 11; ++b) sum = (uint8_t)((sum >> 1 | sum << 7) + sector[i + b]);
+            for(unsigned e = i; e >= 32 && sector[e - 32 + 11] == 0x0f; e -= 32) sector[e - 32 + 13] = sum;
+            assert(!write_image(NULL, (uint32_t)at, 1, sector));
+            return;
+        }
+    }
+    assert(!"alias not found");
+}
+/* Everything that takes saves away needs the second confirmation, whatever
+ * the path is called; everything else behaves as before. */
+static void case_saves(void) {
+    static const char *const held[] = {"/KUI/vmu-test", "/KUI/vmu-test/p0001", "/KUI/vmu-test/p0001/card.vmd",
+        "/kui/VMU-Test/P0001", "/KUI/vmu", "/KUI/vmu/history", "/KUI/backups", "/KUI/Backups/one.vmu"};
+    static const enum kui_files_saves kinds[] = {KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_CARDS,
+        KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_RECORDS, KUI_FILES_SAVES_RECORDS, KUI_FILES_SAVES_BACKUPS,
+        KUI_FILES_SAVES_BACKUPS};
+    static const enum kui_files_op ops[] = {KUI_FILES_OP_DELETE, KUI_FILES_OP_MOVE, KUI_FILES_OP_RENAME};
+    struct kui_files_preview pv; struct kui_app_status st;
+    mounted(true);
+    bool fat = fs.fs_type != FS_EXFAT;
+    folder("/Other"); folder("/KUI"); put("/KUI/runtime.kui", 100, 7);
+    folder("/KUI/vmu-test"); folder("/KUI/vmu-test/p0001"); put("/KUI/vmu-test/p0001/card.vmd", 5000, 1);
+    folder("/KUI/vmu"); folder("/KUI/vmu/history"); put("/KUI/vmu/history/a.bin", 10, 2);
+    folder("/KUI/backups"); put("/KUI/backups/one.vmu", 20, 3);
+    folder("/KUI/vmu-old"); folder("/KUI/covers");
+    mounted(false);
+    for(unsigned i = 0; i < sizeof(held) / sizeof(held[0]); ++i)
+        for(unsigned k = 0; k < 3; ++k) {
+            struct kui_files_job j = job(ops[k], held[i], ops[k] == KUI_FILES_OP_MOVE ? "/Other" : NULL,
+                                         ops[k] == KUI_FILES_OP_DELETE ? NULL : "taken");
+            const struct kui_files_preview *totals = NULL;
+            if(ops[k] != KUI_FILES_OP_RENAME) {
+                /* The check itself passes, so the first question is shown. */
+                assert(check(j, &pv) && pv.ready && pv.saves == kinds[i]);
+                snprintf(j.name, sizeof(j.name), "%s", pv.job.name);
+                totals = &pv;
+            }
+            assert(!run(j, totals, &st) && strstr(st.message, "second confirmation"));
+            assert(!run(j, NULL, &st) && strstr(st.message, "second confirmation"));
+        }
+    mounted(true);
+    assert(present("/KUI/vmu-test/p0001/card.vmd") && present("/KUI/vmu/history/a.bin") && present("/KUI/backups/one.vmu"));
+    assert(!entries("/Other") && entries("/KUI") == 6);
+    mounted(false);
+    /* Copying takes nothing away and stays as it was; so do near misses. */
+    assert(checked_run(KUI_FILES_OP_COPY, "/KUI/vmu-test/p0001", "/Other", &pv, &st) && pv.saves == KUI_FILES_SAVES_NONE);
+    assert(checked_run(KUI_FILES_OP_DELETE, "/Other/p0001", NULL, &pv, &st) && pv.saves == KUI_FILES_SAVES_NONE);
+    assert(checked_run(KUI_FILES_OP_MOVE, "/KUI/covers", "/Other", &pv, &st) && pv.saves == KUI_FILES_SAVES_NONE);
+    assert(run(job(KUI_FILES_OP_RENAME, "/KUI/vmu-old", NULL, "vmu-older"), NULL, &st));
+    /* With the confirmation each one runs as before. */
+    struct kui_files_job j = job(KUI_FILES_OP_RENAME, "/KUI/vmu-test/p0001", NULL, "p0002");
+    j.saves_confirmed = true;
+    assert(run(j, NULL, &st) && !strcmp(st.message, "Renamed to p0002"));
+    j = job(KUI_FILES_OP_MOVE, "/KUI/backups/one.vmu", "/Other", NULL);
+    assert(check(j, &pv)); snprintf(j.name, sizeof(j.name), "%s", pv.job.name); j.saves_confirmed = true;
+    assert(run(j, &pv, &st));
+    j = job(KUI_FILES_OP_DELETE, "/KUI/vmu-test", NULL, NULL);
+    assert(check(j, &pv)); j.saves_confirmed = true;
+    assert(run(j, &pv, &st) && !strcmp(st.message, "Deleted vmu-test"));
+    /* The confirmation opens no other door. */
+    j = job(KUI_FILES_OP_DELETE, "/KUI", NULL, NULL); j.saves_confirmed = true;
+    assert(!run(j, NULL, &st) && strstr(st.message, "cannot be deleted"));
+    mounted(true);
+    assert(!present("/KUI/vmu-test") && present("/Other/one.vmu") && present("/KUI/runtime.kui"));
+    mounted(false);
+    if(!fat) return; /* exFAT has no 8.3 names. */
+    mounted(true); folder("/KUI/vmu-testing"); put("/KUI/vmu-testing/card.vmd", 40, 4); mounted(false);
+    alias_card_folder();
+    mounted(true); assert(present("/KUI/vmu-test/card.vmd") && present("/KUI/vmu-testing/card.vmd")); mounted(false);
+    j = job(KUI_FILES_OP_DELETE, "/KUI/vmu-testing", NULL, NULL);
+    assert(check(j, &pv) && pv.saves == KUI_FILES_SAVES_CARDS);
+    assert(!run(j, &pv, &st) && strstr(st.message, "second confirmation"));
+    assert(!run(job(KUI_FILES_OP_RENAME, "/KUI/vmu-testing/card.vmd", NULL, "x"), NULL, &st));
+    j.saves_confirmed = true;
+    assert(run(j, &pv, &st));
+}
+
 int main(int argc, char **argv) {
     if(argc != 3) { fprintf(stderr, "usage: files-image IMAGE CASE\n"); return 2; }
     test.image = fopen(argv[1], "r+b");
@@ -885,6 +972,7 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "rename")) case_rename();
     else if(!strcmp(name, "mkdir")) case_mkdir();
     else if(!strcmp(name, "picture")) case_picture();
+    else if(!strcmp(name, "saves")) case_saves();
     else { fprintf(stderr, "unknown case %s\n", name); return 2; }
     assert(!test.connected && !fclose(test.image));
     printf("PASS File Manager image %s\n", name);

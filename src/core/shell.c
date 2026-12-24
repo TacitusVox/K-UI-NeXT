@@ -2358,7 +2358,7 @@ static enum kui_shell_action files_refresh(struct kui_shell *s) {
 }
 static void files_begin(struct kui_shell *s,enum kui_files_op op,const char *source) {
     memset(&s->files_job,0,sizeof(s->files_job));
-    s->files_job.op=op;
+    s->files_job.op=op;s->files_saves_asked=false;
     memcpy(s->files_job.source,source,strlen(source)+1);
 }
 /* Checks the job on its own page: details, or a confirmation that shows
@@ -2386,6 +2386,17 @@ static enum kui_shell_action files_keyboard(struct kui_shell *s,enum kui_files_o
     s->capture_label_keyboard=false;s->files_keyboard=true;s->page=KUI_SHELL_KEYBOARD;
     return KUI_SHELL_NONE;
 }
+static enum kui_shell_action files_name_run(struct kui_shell *s) {
+    const struct kui_files_entry *e=files_entry(s);
+    bool directory=s->files_job.op==KUI_FILES_OP_MKDIR || (e && e->directory);
+    bool rename=s->files_job.op==KUI_FILES_OP_RENAME;
+    s->page=KUI_SHELL_FILES;
+    /* The folder is listed again from the new name, which is selected. */
+    list_files(s,false,KUI_FILES_SEEK_AT,s->files_job.name,directory);
+    files_say(s,false,rename?"Renaming...":"Creating folder...");
+    s->files_running=true;
+    return KUI_SHELL_FILES_RUN;
+}
 static enum kui_shell_action files_name_done(struct kui_shell *s) {
     if(!s->keyboard[0]) {kui_shell_destination_error(s,"Type a name first.");return KUI_SHELL_NONE;}
     if(!kui_destination_name_valid(s->keyboard)) {
@@ -2393,15 +2404,12 @@ static enum kui_shell_action files_name_done(struct kui_shell *s) {
         return KUI_SHELL_NONE;
     }
     memcpy(s->files_job.name,s->keyboard,strlen(s->keyboard)+1);
-    const struct kui_files_entry *e=files_entry(s);
-    bool directory=s->files_job.op==KUI_FILES_OP_MKDIR || (e && e->directory);
-    bool rename=s->files_job.op==KUI_FILES_OP_RENAME;
-    s->files_keyboard=false;s->page=KUI_SHELL_FILES;
-    /* The folder is listed again from the new name, which is selected. */
-    list_files(s,false,KUI_FILES_SEEK_AT,s->files_job.name,directory);
-    files_say(s,false,rename?"Renaming...":"Creating folder...");
-    s->files_running=true;
-    return KUI_SHELL_FILES_RUN;
+    s->files_keyboard=false;
+    if(kui_shell_files_saves(s)!=KUI_FILES_SAVES_NONE) {
+        s->files_saves_asked=true;s->page=KUI_SHELL_FILES_CONFIRM;
+        return KUI_SHELL_NONE;
+    }
+    return files_name_run(s);
 }
 static enum kui_shell_action files_open(struct kui_shell *s) {
     const struct kui_files_entry *e=files_entry(s);
@@ -2489,6 +2497,36 @@ static enum kui_shell_action files_input(struct kui_shell *s,unsigned buttons) {
     if(buttons&KUI_SHELL_A) return files_open(s);
     return KUI_SHELL_NONE;
 }
+static enum kui_shell_action files_confirmed(struct kui_shell *s) {
+    enum kui_files_op op=s->files_job.op;
+    s->page=KUI_SHELL_FILES;
+    /* The browser's folder is listed again in place afterwards. */
+    files_refresh(s);
+    files_say(s,false,op==KUI_FILES_OP_COPY?"Copying...":op==KUI_FILES_OP_MOVE?"Moving...":"Deleting...");
+    s->files_running=true;
+    return KUI_SHELL_FILES_RUN;
+}
+static void files_confirm_leave(struct kui_shell *s) {
+    s->files_saves_asked=false;
+    s->page=s->files_job.op==KUI_FILES_OP_COPY || s->files_job.op==KUI_FILES_OP_MOVE?
+        KUI_SHELL_FILES_PICK:KUI_SHELL_FILES;
+}
+static enum kui_shell_action files_confirm_input(struct kui_shell *s,unsigned buttons) {
+    enum kui_files_op op=s->files_job.op;
+    if(s->files_saves_asked) {
+        /* The button that got here must not also pass: A keeps the saves. */
+        if(buttons&KUI_SHELL_A) files_confirm_leave(s);
+        else if(buttons==KUI_SHELL_X && (op==KUI_FILES_OP_RENAME || kui_shell_files_ready(s))) {
+            s->files_saves_asked=false;s->files_job.saves_confirmed=true;
+            return op==KUI_FILES_OP_RENAME?files_name_run(s):files_confirmed(s);
+        }
+        return KUI_SHELL_NONE;
+    }
+    if(!(buttons&KUI_SHELL_A) || !kui_shell_files_ready(s)) return KUI_SHELL_NONE;
+    if(kui_shell_files_saves(s)==KUI_FILES_SAVES_NONE) return files_confirmed(s);
+    s->files_saves_asked=true;
+    return KUI_SHELL_NONE;
+}
 static enum kui_shell_action files_pick_input(struct kui_shell *s,unsigned buttons) {
     if(buttons&KUI_SHELL_START) {
         s->page=s->files_pick_compare?KUI_SHELL_SYSTEM_TOOLS:
@@ -2542,6 +2580,13 @@ static enum kui_shell_action files_pick_input(struct kui_shell *s,unsigned butto
         return list_files(s,true,KUI_FILES_SEEK_FIRST,NULL,false);
     }
     return KUI_SHELL_NONE;
+}
+enum kui_files_saves kui_shell_files_saves(const struct kui_shell *s) {
+    enum kui_files_op op=s?s->files_job.op:KUI_FILES_OP_NONE;
+    if(op!=KUI_FILES_OP_MOVE && op!=KUI_FILES_OP_DELETE && op!=KUI_FILES_OP_RENAME) return KUI_FILES_SAVES_NONE;
+    enum kui_files_saves saves=kui_files_saves(s->files_job.source);
+    /* A rename has no check; its worker still refuses an alias. */
+    return saves!=KUI_FILES_SAVES_NONE || op==KUI_FILES_OP_RENAME?saves:s->files_preview.saves;
 }
 bool kui_shell_files_ready(const struct kui_shell *s) {
     if(!s) return false;
@@ -3711,11 +3756,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         if(s->page==KUI_SHELL_FILES_VIEW || s->page==KUI_SHELL_FILES_INFO || s->page==KUI_SHELL_FILES_ACTIONS) {
             s->page=KUI_SHELL_FILES;return KUI_SHELL_NONE;
         }
-        if(s->page==KUI_SHELL_FILES_CONFIRM) {
-            s->page=s->files_job.op==KUI_FILES_OP_COPY || s->files_job.op==KUI_FILES_OP_MOVE?
-                KUI_SHELL_FILES_PICK:KUI_SHELL_FILES;
-            return KUI_SHELL_NONE;
-        }
+        if(s->page==KUI_SHELL_FILES_CONFIRM) {files_confirm_leave(s);return KUI_SHELL_NONE;}
         if(s->page==KUI_SHELL_FILES_PICK) {
             char parent[KUI_FILES_PATH_CAP];
             if(kui_files_parent(parent,s->files_pick_path) && strcmp(parent,s->files_pick_path)) {
@@ -4555,16 +4596,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
     case KUI_SHELL_FILES_PICK:
         return files_pick_input(s,buttons);
     case KUI_SHELL_FILES_CONFIRM:
-        if((buttons&KUI_SHELL_A) && kui_shell_files_ready(s)) {
-            enum kui_files_op op=s->files_job.op;
-            s->page=KUI_SHELL_FILES;
-            /* The browser's folder is listed again in place afterwards. */
-            files_refresh(s);
-            files_say(s,false,op==KUI_FILES_OP_COPY?"Copying...":op==KUI_FILES_OP_MOVE?"Moving...":"Deleting...");
-            s->files_running=true;
-            return KUI_SHELL_FILES_RUN;
-        }
-        break;
+        return files_confirm_input(s,buttons);
     case KUI_SHELL_FILES_INFO: case KUI_SHELL_FILES_VIEW:
         break;
     case KUI_SHELL_RIPPER:
