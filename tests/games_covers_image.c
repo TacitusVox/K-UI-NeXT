@@ -362,6 +362,7 @@ static void art_cache_checks(struct kui_games_page *page) {
     assert(reads==test.block_reads && opens==test.record_opens && connects==test.connects);
     puts("PASS selected positive/negative artwork and warm rows: zero media/open/connect work");
 }
+static char covers_line[KUI_APP_LINE_CAP];
 static void scan(struct kui_games_scan_counts *counts, bool expect_ok) {
     struct kui_app_status status;
     assert(kui_games_scan(&status, counts, progress, log_line, cancel) == expect_ok);
@@ -370,6 +371,7 @@ static void scan(struct kui_games_scan_counts *counts, bool expect_ok) {
     if(expect_ok && counts->failed)assert(strstr(status.message,"incomplete:") && !strstr(status.message,"ready"));
     assert(strstr(status.lines[1],"New covers:") && strstr(status.lines[2],"Unchanged") &&
            strstr(status.lines[3],"No artwork") && strstr(status.lines[4],"failures"));
+    strcpy(covers_line,status.lines[1]);
     struct kui_app_status copy=status;
     kui_games_scan_catalogue_result(&copy,false,true,test.cancelled);
     assert(!copy.passed && strstr(copy.lines[copy.line_count-1],"Previous catalogue kept.") &&
@@ -780,7 +782,7 @@ static void check_damaged(void) {
     put_download(plain_game,0x1234);put_download(twiddled_game,0x1234);
     mounted(false);test.active=true;
     scan(&counts,true);
-    assert(!counts.failed);
+    assert(!counts.failed && !strcmp(covers_line,"New covers: 7   Downloaded: 2   Disc: 4   Yours: 1"));
     static const char *const kinds[]={"header","magic","plane","short","missing","record","disc-first"};
     for(unsigned kind=0;kind<sizeof(kinds)/sizeof(kinds[0]);kind++) {
         bool record=!strcmp(kinds[kind],"record");

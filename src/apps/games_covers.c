@@ -885,7 +885,7 @@ static bool metadata_range(void *ctx, uint32_t lba, uint32_t count) {
     return kui_game_image_check(ctx, lba, count, KUI_GAME_SECTOR_MODE1) == KUI_GAME_OK;
 }
 
-enum outcome { OUT_UNCHANGED, OUT_DISC, OUT_USER, OUT_NONE, OUT_FAILED };
+enum outcome { OUT_UNCHANGED, OUT_DISC, OUT_USER, OUT_DOWNLOAD, OUT_NONE, OUT_FAILED };
 static bool read_file(const char *path, uint64_t limit, uint8_t **data, size_t *size) {
     FIL file;
     *data = NULL;
@@ -1348,8 +1348,8 @@ static enum outcome build(struct scan *s, const char *name, const char *gdi_path
     if(s->disc_only) {
         if(!kui_cover_header_encode(s->record, &record)) return OUT_FAILED;
     } else if(!record_write(s, key, &record)) return OUT_FAILED;
-    if(record.source == KUI_COVER_SOURCE_DOWNLOAD || record.source == KUI_COVER_SOURCE_USER) return OUT_USER;
-    return record.source == KUI_COVER_SOURCE_DISC ? OUT_DISC : OUT_NONE;
+    return record.source == KUI_COVER_SOURCE_DOWNLOAD ? OUT_DOWNLOAD : record.source == KUI_COVER_SOURCE_USER ? OUT_USER :
+        record.source == KUI_COVER_SOURCE_DISC ? OUT_DISC : OUT_NONE;
 }
 /* The compact network master and its reference stay intact. Older cards
  * with only that reference generate a disc copy on first use. A header-only
@@ -1650,8 +1650,9 @@ static void summary(struct kui_app_status *status, const struct kui_games_scan_c
     else
 #endif
         snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Games found: %u", c->games);
-    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "New covers: %u   Disc: %u   Your images: %u",
-        c->disc+c->user,c->disc,c->user);
+    /* Four-digit counts still fit the page's 544 pixels. */
+    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "New covers: %u   Downloaded: %u   Disc: %u   Yours: %u",
+        c->downloaded+c->disc+c->user,c->downloaded,c->disc,c->user);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Unchanged since last scan: %u", c->unchanged);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "No artwork found: %u", c->none);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Read or save failures: %u", c->failed);
@@ -1798,6 +1799,7 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
         case OUT_UNCHANGED: ++counts->unchanged; break;
         case OUT_DISC: ++counts->disc; break;
         case OUT_USER: ++counts->user; break;
+        case OUT_DOWNLOAD: ++counts->downloaded; break;
         case OUT_NONE: ++counts->none; break;
         default:
             if(stopped(cancel)) problem = "Box art scan stopped";

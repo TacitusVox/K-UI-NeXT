@@ -75,7 +75,7 @@ bool kui_games_inspect_cover_codec(const char *path,enum kui_zso_codec codec,str
     uint16_t pixels[KUI_COVER_PIXELS],kui_log_fn log,kui_cancel_fn cancel);
 
 struct kui_games_scan_counts {
-    unsigned games, disc, user, none, unchanged, failed, duplicates;
+    unsigned games, disc, user, downloaded, none, unchanged, failed, duplicates;
 };
 /* Box art for every game below /Games. A record whose GDI and optional owner
  * image are unchanged is kept; others are rebuilt from KUI/covers/<name>.png,
