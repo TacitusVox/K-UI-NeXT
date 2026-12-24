@@ -3,9 +3,11 @@
 """Derive the placement of each kernel of World Party's CD music group from the kernel itself.
 
 World Party's group is the kernels that carry the reviewed Worms World Party US
-kernel's nk.exe build and its coredll.dll, sndcore.dll, dsound.dll and wsegacd.dll
+kernel's nk.exe and coredll.dll builds, with its sndcore.dll, dsound.dll and
+wsegacd.dll or another reviewed build of them (SOUND_BUILDS)
 (docs/evidence/world-party-kernel-contracts-2026-10-15.md,
-docs/evidence/world-party-sound-contracts-2026-10-15.md). For each kernel this
+docs/evidence/world-party-sound-contracts-2026-10-15.md,
+docs/evidence/wince-cdda-wwp-sound-builds-2026-12-24.md). For each kernel this
 checks that, and derives what include/kui/wince_cdda_wwp_kernels.h records:
 
 - nk.exe: World Party's section layout and one data copy record with the same
@@ -17,7 +19,11 @@ checks that, and derives what include/kui/wince_cdda_wwp_kernels.h records:
   addresses that move with a module's base or with the data block. Their
   compressed data sections are compared by layout: the module checks what it
   reads of them at run time (its section records, the DirectSound object, the
-  import entries by the code they reach);
+  import entries by the code they reach). A kernel with another sound build is
+  compared with that build's reviewed kernel for the three sound DLLs, which
+  must be among the kernels given;
+- the sound contract of include/kui/wince_cdda_wwp_sound.h: section sizes, the
+  method tables' entries and the CRCs of the witnessed code, read from the kernel;
 - the ROM header: its address, the CRC32 of its 84 bytes, RAM start and free,
   RAM end and the OEM globals. These are World Party's, so the pool and
   controller placements below RAM end hold unchanged, except for the kernels in
@@ -48,12 +54,20 @@ REFERENCE_SHA256 = '189719d8d3763284f74c5e66704710b9f9968118cb58aeb0a0844bd121a6
 NAMES = ('WORMS_WORLD_PARTY', 'DUCATI_WORLD', 'CHAMPIONSHIP_SURFER', 'NEXT_TETRIS_ONLINE',
          'RAILROAD_TYCOON_II', 'FOUR_BY_FOUR_EVOLUTION', 'STARLANCER', 'HIDDEN_AND_DANGEROUS',
          'HIDDEN_AND_DANGEROUS_PAL', 'ATARI_ANNIVERSARY', 'HOYLE_CASINO', 'BEAT_UP_A_MILLIONAIRE',
-         'QBERT', 'TOMB_RAIDER_CHRONICLES')
+         'QBERT', 'TOMB_RAIDER_CHRONICLES', 'ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001')
 DLLS = ('coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
 RAM_END = 0x8cfd0000
 OEM = (0x8cfd0000, 0x30000)
 # RAM end and the OEM globals' bytes of the kernels that have their own.
 OTHER_RAM_ENDS = {'QBERT': (0x8cad0000, 0x40000), 'TOMB_RAIDER_CHRONICLES': (0x8cdd0000, 0x30000)}
+# The sound builds other than World Party's: the reviewed kernel whose sound DLLs
+# define each, its SHA-256, and the kernels that carry them.
+SOUND_HEADER = ROOT / 'include/kui/wince_cdda_wwp_sound.h'
+SOUND_DLLS = ('sndcore.dll', 'dsound.dll', 'wsegacd.dll')
+SOUND_BUILDS = {
+    'ARCADE_HITS_2': ('1e092410c41e493e6248b164f201873c16f24c2017d8e1ef830d7b62790b59a8',
+                      ('ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001')),
+}
 POOL_BYTES, CONTROLLER_OFFSET, STAGE_BEGIN = 0x80000, 0x57000, 0x8ce00000
 WIN32_RECORD, CALLBACK_SENTINEL = 0x8c011b20, 0x8c011aa4
 
@@ -193,7 +207,63 @@ def pool_begin(name):
     return ram_layout(name)[0] - POOL_BYTES
 
 
-def derive(reference, rom, raw, name=NAMES[0]):
+def sound_build(name):
+    return next((build for build, (_, kernels) in SOUND_BUILDS.items() if name in kernels), 'WORLD_PARTY')
+
+
+def sound_contract(build, text=None):
+    """The values the sound header gives for one build, without their KUI_WWP_CE_ prefix."""
+    text = text if text is not None else SOUND_HEADER.read_text()
+    match = re.search(r'#(?:el)?if KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_' + build +
+                      r'\n(.*?)\n#(?:elif|else)', text, re.S)
+    if not match:
+        raise ValueError('Sound header has no build ' + build)
+    shared = re.sub(r'#if KUI_WINCE_CDDA_WWP_SOUND ==.*?#error[^\n]*\n#endif', '', text, flags=re.S)
+    return {key.lower(): int(value, 16) for key, value in
+            re.findall(r'#define KUI_WWP_CE_(\w+) (0x[0-9a-f]+)\n', shared + match.group(1) + '\n')}
+
+
+def check_sound(rom, contract):
+    """The kernel's sound DLLs have the header's section sizes, method tables and witnessed code."""
+    def text(name):
+        module = rom.modules[name]
+        section = module['sections'][0]
+        data = rom.address_read(section['data_address'], section['stored_bytes'])
+        return module, (lambda rva, count: data[rva - section['rva']:rva - section['rva'] + count])
+    c = contract
+    dsound, ds = text('dsound.dll')
+    sndcore, sn = text('sndcore.dll')
+    if ([(s['rva'], s['virtual_bytes']) for s in dsound['sections']] !=
+            [(0x1000, c['dsound_text_bytes']), (0x8000, 0x460), (0x9000, c['dsound_pdata_bytes'])] or
+            [(s['rva'], s['virtual_bytes']) for s in sndcore['sections']] !=
+            [(0x1000, c['sndcore_text_bytes']), (0x5000, 0x118c), (0x7000, c['sndcore_pdata_bytes'])]):
+        raise ValueError("The sound DLLs' sections are not the sound header's")
+    base = dsound['nominal_virtual_base']
+    # IDirectSound: AddRef, Release, CreateSoundBuffer, SetCooperativeLevel; the
+    # buffer's Release, GetCaps, GetCurrentPosition, GetStatus, Lock, Play,
+    # SetCurrentPosition, Stop and Unlock (kui/armada_ce_live_sound.h).
+    device = {4: 0x1a90, 8: 0x1a98, 12: c['dsound_create_buffer_rva'], 24: 0x1cc4}
+    buffer = {8: 'release', 12: 'get_caps', 16: 'get_position', 36: 'get_status', 44: 'lock',
+              48: 'play', 52: 'position', 72: 'stop', 76: 'unlock'}
+    for table, slots in ((c['dsound_device_vtable_rva'], device),
+                         (c['dsound_buffer_vtable_rva'],
+                          {at: c['dsound_%s_rva' % method] for at, method in buffer.items()})):
+        for at, rva in slots.items():
+            if struct.unpack('<I', ds(table + at, 4))[0] != base + rva:
+                raise ValueError('dsound.dll method table %#x slot %d is not %#x' % (table, at // 4, rva))
+    # DirectSoundCreate finds the sound object through the holder's address.
+    create = ds(c['dsound_create_rva'], 0x120)
+    if struct.pack('<I', base + c['dsound_singleton_rva']) not in create:
+        raise ValueError("dsound.dll's DirectSoundCreate does not use the header's object holder")
+    for read, prefix, methods in ((ds, 'dsound_', ('create', 'create_buffer', 'play', 'position')),
+                                  (sn, 'sndcore_', ('entry', 'init', 'release'))):
+        for method in methods:
+            rva = c['sndcore_release_rva'] if prefix == 'sndcore_' and method == 'release' else c[prefix + method + '_rva']
+            if crc32(read(rva, 32)) != c[prefix + method + '_crc']:
+                raise ValueError('%s%s code at %#x is not the reviewed code' % (prefix, method, rva))
+
+
+def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
     nk = compare_nk(reference, rom)
     shift = nk['shift']
     for address, count in ((WIN32_RECORD, 3), (CALLBACK_SENTINEL, 1)):
@@ -205,7 +275,17 @@ def derive(reference, rom, raw, name=NAMES[0]):
         raise ValueError("RAM end or OEM globals differ from World Party's: other pool placement")
     if ram_end != RAM_END and not h['ram_free'] < ram_end - POOL_BYTES < ram_end <= STAGE_BEGIN:
         raise ValueError("The stream pool below this RAM end is not clear of the kernel and K-UI's stage")
-    dlls = {name: compare_dll(reference, rom, name, shift) for name in DLLS}
+    build = sound_build(name)
+    if build == 'WORLD_PARTY':
+        dlls = {dll: compare_dll(reference, rom, dll, shift) for dll in DLLS}
+    else:
+        if sound_reference is None:
+            raise ValueError("%s's sound build needs the kernel of %s" % (name, build))
+        label = build + "'s"
+        dlls = {'coredll.dll': compare_dll(reference, rom, 'coredll.dll', shift)}
+        sound_shift = compare_nk(sound_reference, rom, label)['shift']
+        dlls.update({dll: compare_dll(sound_reference, rom, dll, sound_shift, label) for dll in SOUND_DLLS})
+    check_sound(rom, sound_contract(build))
     return dict(
         kernel_bytes=len(raw), prefix_crc=crc32(raw[:2048]), body_crc=crc32(raw[2048:]),
         data_shift=shift, nk_words_differing=nk['differing'], nk_words_moved=nk['moved'],
@@ -215,7 +295,8 @@ def derive(reference, rom, raw, name=NAMES[0]):
         coredll_toc=dlls['coredll.dll']['toc'], sndcore_toc=dlls['sndcore.dll']['toc'],
         dsound_toc=dlls['dsound.dll']['toc'],
         dll_bases={name: dlls[name]['base'] for name in DLLS},
-        dll_words_compared={name: dlls[name]['words_compared'] for name in DLLS})
+        dll_words_compared={name: dlls[name]['words_compared'] for name in DLLS},
+        **({'sound': build} if build != 'WORLD_PARTY' else {}))
 
 
 HEADER_KEYS = ('data_shift', 'romhdr', 'romhdr_crc', 'ram_start', 'ram_free', 'coredll_toc',
@@ -240,6 +321,9 @@ def header_values(text=None):
         sha = re.search(r'#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \\\n(.*?)(?:\n(?!\s)|\Z)', block, re.S)
         if not sha:
             raise ValueError('Header block for %s has no SHA-256' % name)
+        sound = re.search(r'#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_(\w+)\n', block + '\n')
+        if sound:
+            values['sound'] = sound.group(1)
         values['kernel_sha256'] = bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})', sha.group(1))).hex()
         out[name] = values
     return out
@@ -267,11 +351,18 @@ def main():
     inputs = [(NAMES[0], args.reference)] + [tuple(item.split('=', 1)) for item in args.kernels]
     report = {'schema': 'kui.wince.cdda-wwp-kernels.v1', 'reference': NAMES[0],
               'reference_sha256': REFERENCE_SHA256, 'kernels': {}}
+    sound_references = {}
+    for name, path in inputs:
+        if name in SOUND_BUILDS:
+            if hashlib.sha256(Path(path).read_bytes()).hexdigest() != SOUND_BUILDS[name][0]:
+                parser.error('%s is not the reviewed kernel of its sound build' % name)
+            sound_references[name] = ROMInventory(Path(path))
     for name, path in inputs:
         if name not in NAMES:
             parser.error('Unknown World Party group kernel ' + name)
         raw = Path(path).read_bytes()
-        values = derive(reference, ROMInventory(Path(path)), raw, name)
+        values = derive(reference, ROMInventory(Path(path)), raw, name,
+                        sound_references.get(sound_build(name)))
         values['kernel_sha256'] = hashlib.sha256(raw).hexdigest()
         report['kernels'][name] = values
         print('%-26s %s shift %+#8x  ROMHDR %08x crc %08x  TOCs %08x %08x %08x  nk.exe words moved %d of %d'
@@ -283,6 +374,8 @@ def main():
         for name, values in report['kernels'].items():
             want = {key: values[key] for key in HEADER_KEYS + (RAM_END_KEYS if name in OTHER_RAM_ENDS else ())}
             want['kernel_sha256'] = values['kernel_sha256']
+            if 'sound' in values:
+                want['sound'] = values['sound']
             if recorded[name] != want:
                 raise SystemExit('Header values for %s differ: %s against %s' % (name, recorded[name], want))
         print('Header agrees with the kernels')

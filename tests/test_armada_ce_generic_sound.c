@@ -24,8 +24,20 @@ static const uint32_t generic_api_rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877
 /* Authored absent application regions, never World Party executable bytes. */
 static const uint32_t generic_app_offset[5]={0x995d4u,0xce900u,0x996a0u,0xf7180u,0xf21a8u};
 static const uint32_t generic_app_bytes[5]={32u,12u,28u,4u,4u};
+/* Each sound build's values, spelled out apart from kui/wince_cdda_wwp_sound.h. */
+#if KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
+static const uint32_t generic_buffer_rva[8]={0x2b60u,0x2c4cu,0x2f0cu,0x3ae0u,
+    0x30a4u,0x39ccu,0x2e7cu,0x2c94u};
+static const uint32_t wwp_sizes[2][4]={{0x6b86u,0x460u,0x598u,0x800u},{0x3da0u,0x118cu,0x3e0u,0x4bcu}};
+static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30a4u},{0x10d8u,0x11c8u,0x12b8u}};
+#define WWP_INIT_CRC 0x69fe7f3fu
+#else
 static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3afcu,
     0x30c0u,0x39e8u,0x2e98u,0x2cb0u};
+static const uint32_t wwp_sizes[2][4]={{0x6bd6u,0x460u,0x5a8u,0x806u},{0x3db0u,0x118cu,0x3e0u,0x4beu}};
+static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12c4u}};
+#define WWP_INIT_CRC 0x8303faf9u
+#endif
 #elif defined(KUI_WINCE_CDDA_BAM4) && KUI_WINCE_CDDA_BAM4 == 1
 static const uint32_t generic_app_offset[5]={0x1b9b0u,0x5bf98u,0x1bb00u,0x13f14cu,0x5f0c4u};
 static const uint32_t generic_app_bytes[5]={32u,12u,40u,4u,4u};
@@ -53,12 +65,11 @@ static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) 
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
     static const uint32_t rva[3][4]={{0x1000u,0x8000u,0x9000u,0xa000u},
         {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x2e000u,0x2f000u,0x31000u}};
-    static const uint32_t sizes[3][4]={{0x6bd6u,0x460u,0x5a8u,0x806u},
-        {0x3db0u,0x118cu,0x3e0u,0x4beu},{0x2ccc4u,0x164u,0x1848u,0x218u}};
-    static const uint32_t identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},
-        {0x10d8u,0x11c8u,0x12c4u}};
+    uint32_t sizes[3][4]={{0},{0},{0x2ccc4u,0x164u,0x1848u,0x218u}};
     static const uint32_t identity_crc[2][3]={{0xa2f5e2c9u,0x34718dd9u,0xeee481b4u},
-        {0x5ba8b52bu,0x8303faf9u,0x53f228afu}};
+        {0x5ba8b52bu,WWP_INIT_CRC,0x53f228afu}};
+    const uint32_t (*identity_rva)[3]=wwp_identity_rva;
+    memcpy(sizes,wwp_sizes,sizeof(wwp_sizes));
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     static const uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},
         {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x1c000u,0x1d000u,0x1e000u}};
@@ -252,8 +263,7 @@ int main(void) {
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
     /* The final word of every external sound witness participates in its
      * 32-byte identity. A matching short prefix is insufficient. */
-    static const uint32_t witness_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},
-        {0x10d8u,0x11c8u,0x12c4u}};
+    const uint32_t (*witness_rva)[3]=wwp_identity_rva;
     const uint32_t witness_base[2]={TEST_DS_BASE,TEST_SN_BASE};
     for(unsigned module=0;module<2u;module++) for(unsigned range=0;range<3u;range++) {
         generic_fixture(&m,4u,1u);

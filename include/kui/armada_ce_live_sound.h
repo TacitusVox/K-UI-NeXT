@@ -4,6 +4,7 @@
 #include "kui/armada_ce_ram_bind.h"
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
 #include "kui/wince_cdda_wwp_kernel.h"
+#include "kui/wince_cdda_wwp_sound.h"
 #elif defined(KUI_WINCE_CDDA_BAM4) && KUI_WINCE_CDDA_BAM4 == 1
 #include "kui/wince_cdda_bam4_kernel.h"
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
@@ -35,7 +36,8 @@
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
 /* Exact supplied Worms World Party US CE3 runtime. NK globals match BAM4;
  * the sound DLL identities and callable methods are separately reviewed in
- * docs/evidence/world-party-sound-contracts-2026-10-15.md. */
+ * docs/evidence/world-party-sound-contracts-2026-10-15.md; another kernel of
+ * the group may carry another build of them (kui/wince_cdda_wwp_sound.h). */
 #define KUI_ARMADA_CE_LIVE_MODULE_HEAD KUI_WWP_CE_MODULE_HEAD
 #define KUI_ARMADA_CE_LIVE_PROCESS_BASE KUI_WWP_CE_PROCESS_BASE
 #define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS KUI_WWP_CE_CURRENT_PROCESS
@@ -45,10 +47,10 @@
 #define KUI_ARMADA_CE_LIVE_DSOUND_TOC KUI_WWP_CE_DSOUND_TOC
 #define KUI_ARMADA_CE_LIVE_SNDCORE_TOC KUI_WWP_CE_SNDCORE_TOC
 #define KUI_ARMADA_CE_LIVE_COREDLL_TOC KUI_WWP_CE_COREDLL_TOC
-#define KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA 0x112cu
-#define KUI_ARMADA_CE_LIVE_DSOUND_TEXT_BYTES 0x6bd6u
-#define KUI_ARMADA_CE_LIVE_BUFFER_PLAY_RVA 0x30c0u
-#define KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA 0x338cu
+#define KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA ((uint32_t)KUI_WWP_CE_DSOUND_DEVICE_VTABLE_RVA)
+#define KUI_ARMADA_CE_LIVE_DSOUND_TEXT_BYTES ((uint32_t)KUI_WWP_CE_DSOUND_TEXT_BYTES)
+#define KUI_ARMADA_CE_LIVE_BUFFER_PLAY_RVA ((uint32_t)KUI_WWP_CE_DSOUND_PLAY_RVA)
+#define KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA ((uint32_t)KUI_WWP_CE_DSOUND_POSITION_RVA)
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 /* Exact supplied Worms Armageddon US CE2 kernel, game and sound DLLs. The NK
  * globals and ROM table entries are the selected kernel of its group
@@ -114,20 +116,20 @@
 #define KUI_ARMADA_CE_LIVE_DSOUND_SPAN 0xb000u
 #define KUI_ARMADA_CE_LIVE_COREDLL_SPAN 0x34000u
 #define KUI_ARMADA_CE_LIVE_TABLE_RVAS {0x846cu,0x6198u,0x2e170u}
-#define KUI_ARMADA_CE_LIVE_SINGLETON_RVA 0x8110u
-#define KUI_ARMADA_CE_LIVE_CREATE_RVA 0x16e8u
+#define KUI_ARMADA_CE_LIVE_SINGLETON_RVA ((uint32_t)KUI_WWP_CE_DSOUND_SINGLETON_RVA)
+#define KUI_ARMADA_CE_LIVE_CREATE_RVA ((uint32_t)KUI_WWP_CE_DSOUND_CREATE_RVA)
 #define KUI_ARMADA_CE_LIVE_ADDREF_RVA 0x1a90u
 #define KUI_ARMADA_CE_LIVE_RELEASE_RVA 0x1a98u
-#define KUI_ARMADA_CE_LIVE_CREATE_BUFFER_RVA 0x1ad4u
+#define KUI_ARMADA_CE_LIVE_CREATE_BUFFER_RVA ((uint32_t)KUI_WWP_CE_DSOUND_CREATE_BUFFER_RVA)
 #define KUI_ARMADA_CE_LIVE_COOPERATIVE_RVA 0x1cc4u
-#define KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA 0x1240u
+#define KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA ((uint32_t)KUI_WWP_CE_DSOUND_BUFFER_VTABLE_RVA)
 #define KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA 0x801cu
 #define KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA 0x8020u
 #define KUI_ARMADA_CE_LIVE_ENTER_RVA 0x8ea0u
 #define KUI_ARMADA_CE_LIVE_LEAVE_RVA 0x8efcu
 #define KUI_ARMADA_CE_LIVE_ENTER_CRC 0xeea467ebu
 #define KUI_ARMADA_CE_LIVE_LEAVE_CRC 0x01916477u
-#define KUI_ARMADA_CE_LIVE_POSITION_CRC 0x4f8e5e6bu
+#define KUI_ARMADA_CE_LIVE_POSITION_CRC ((uint32_t)KUI_WWP_CE_DSOUND_POSITION_CRC)
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 #define KUI_ARMADA_CE_LIVE_WIN32_RECORD UINT32_C(0x8c011b7c)
 #define KUI_ARMADA_CE_LIVE_WIN32_METHODS UINT32_C(0x8c01193c)
@@ -395,15 +397,16 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sections(
     struct kui_armada_ce_live_workspace *w,struct kui_armada_ce_live_module *m,unsigned profile,bool verify) {
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
     static const uint32_t ds_rva[3]={0x1000u,0x8000u,0x9000u},sn_rva[3]={0x1000u,0x5000u,0x7000u};
-    static const uint32_t ds_size[3]={0x6bd6u,0x4c0u,0x5a8u},sn_size[3]={0x3db0u,0x11ecu,0x3e0u};
+    static const uint32_t ds_size[3]={KUI_WWP_CE_DSOUND_TEXT_BYTES,0x4c0u,KUI_WWP_CE_DSOUND_PDATA_BYTES},
+        sn_size[3]={KUI_WWP_CE_SNDCORE_TEXT_BYTES,0x11ecu,KUI_WWP_CE_SNDCORE_PDATA_BYTES};
     static const uint32_t flags[3]={0x60000020u,0xc0002040u,0x40002040u};
     static const uint32_t co_rva[4]={0x1000u,0x2e000u,0x2f000u,0x31000u};
     static const uint32_t co_size[4]={0x2ccc4u,0x1e0u,0x1848u,0x218u};
     static const uint32_t co_flags[4]={0x60000020u,0xc0300040u,0x40002040u,0x40000040u};
     static const uint32_t disk_ds_rva[4]={0x1000u,0x8000u,0x9000u,0xa000u};
     static const uint32_t disk_sn_rva[4]={0x1000u,0x5000u,0x7000u,0x8000u};
-    static const uint32_t disk_ds_size[4]={0x6bd6u,0x4dcu,0x5a8u,0x806u};
-    static const uint32_t disk_sn_size[4]={0x3db0u,0x1208u,0x3e0u,0x4beu};
+    static const uint32_t disk_ds_size[4]={KUI_WWP_CE_DSOUND_TEXT_BYTES,0x4dcu,KUI_WWP_CE_DSOUND_PDATA_BYTES,KUI_WWP_CE_DSOUND_RELOC_BYTES};
+    static const uint32_t disk_sn_size[4]={KUI_WWP_CE_SNDCORE_TEXT_BYTES,0x1208u,KUI_WWP_CE_SNDCORE_PDATA_BYTES,KUI_WWP_CE_SNDCORE_RELOC_BYTES};
     static const uint32_t disk_flags[4]={0x60000020u,0xc0000040u,0x40000040u,0x42000040u};
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     static const uint32_t ds_rva[3]={0x1000u,0x9000u,0xa000u},sn_rva[3]={0x1000u,0x5000u,0x7000u};
@@ -472,8 +475,10 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sections(
 static inline enum kui_armada_ce_live_status kui_armada_ce_live_disk_identity(
     struct kui_armada_ce_live_workspace *w,const struct kui_armada_ce_live_module *m,unsigned profile) {
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
-    static const uint32_t offsets[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12c4u}};
-    static const uint32_t crc[2][3]={{0xa2f5e2c9u,0x34718dd9u,0xeee481b4u},{0x5ba8b52bu,0x8303faf9u,0x53f228afu}};
+    static const uint32_t offsets[2][3]={{KUI_WWP_CE_DSOUND_CREATE_RVA,KUI_WWP_CE_DSOUND_CREATE_BUFFER_RVA,KUI_WWP_CE_DSOUND_PLAY_RVA},
+        {KUI_WWP_CE_SNDCORE_ENTRY_RVA,KUI_WWP_CE_SNDCORE_INIT_RVA,KUI_WWP_CE_SNDCORE_RELEASE_RVA}};
+    static const uint32_t crc[2][3]={{KUI_WWP_CE_DSOUND_CREATE_CRC,KUI_WWP_CE_DSOUND_CREATE_BUFFER_CRC,KUI_WWP_CE_DSOUND_PLAY_CRC},
+        {KUI_WWP_CE_SNDCORE_ENTRY_CRC,KUI_WWP_CE_SNDCORE_INIT_CRC,KUI_WWP_CE_SNDCORE_RELEASE_CRC}};
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     static const uint32_t offsets[2][3]={{0x1598u,0x1924u,0x2bacu},{0x1110u,0x1200u,0x12f4u}};
     static const uint32_t crc[2][3]={{0x3486e9e0u,0x06c05de7u,0x17ca5406u},{0x5e7cdea8u,0xa437a283u,0x05db23f8u}};
@@ -731,7 +736,8 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sound_bind_with_
     result.buffer_vtable=result.vtable-KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA+KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA;
     static const unsigned buffer_offset[8]={8u,12u,44u,76u,48u,72u,36u,16u};
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
-    static const uint32_t buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3afcu,0x30c0u,0x39e8u,0x2e98u,0x2cb0u};
+    static const uint32_t buffer_rva[8]={KUI_WWP_CE_DSOUND_RELEASE_RVA,KUI_WWP_CE_DSOUND_GET_CAPS_RVA,KUI_WWP_CE_DSOUND_LOCK_RVA,KUI_WWP_CE_DSOUND_UNLOCK_RVA,
+        KUI_WWP_CE_DSOUND_PLAY_RVA,KUI_WWP_CE_DSOUND_STOP_RVA,KUI_WWP_CE_DSOUND_GET_STATUS_RVA,KUI_WWP_CE_DSOUND_GET_POSITION_RVA};
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     static const uint32_t buffer_rva[8]={0x2744u,0x283cu,0x2a10u,0x3744u,0x2bacu,0x364cu,0x2980u,0x2884u};
 #elif defined(KUI_WINCE_CDDA_BAM4) && KUI_WINCE_CDDA_BAM4 == 1

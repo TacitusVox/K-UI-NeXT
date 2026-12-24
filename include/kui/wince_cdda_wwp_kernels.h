@@ -3,8 +3,9 @@
 #define KUI_WINCE_CDDA_WWP_KERNELS_H
 /* The Windows CE kernels of World Party's CD music group: the reviewed Worms
  * World Party US kernel (docs/evidence/world-party-kernel-contracts-2026-10-15.md)
- * and the kernels that carry its nk.exe build and the same coredll.dll,
- * sndcore.dll, dsound.dll and wsegacd.dll. They
+ * and the kernels that carry its nk.exe and coredll.dll builds. Most carry the
+ * same sndcore.dll, dsound.dll and wsegacd.dll too; the others name their sound
+ * build (SOUND in their record, kui/wince_cdda_wwp_sound.h). Otherwise they
  * differ only in placement: where the kernel's data block lies, as a shift from
  * World Party's, where the ROM header and the three sound DLLs' ROM table
  * entries are, RAM start and free and, for two kernels, RAM end. tools/wince_cdda_wwp_kernels.py derives
@@ -40,6 +41,8 @@
 #define KUI_WINCE_CDDA_WWP_KERNEL_BEAT_UP_A_MILLIONAIRE 11
 #define KUI_WINCE_CDDA_WWP_KERNEL_QBERT 12
 #define KUI_WINCE_CDDA_WWP_KERNEL_TOMB_RAIDER_CHRONICLES 13
+#define KUI_WINCE_CDDA_WWP_KERNEL_ARCADE_HITS_2 14
+#define KUI_WINCE_CDDA_WWP_KERNEL_QUARTERBACK_CLUB_2001 15
 #ifndef KUI_WINCE_CDDA_WWP_KERNEL
 #define KUI_WINCE_CDDA_WWP_KERNEL KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY
 #endif
@@ -273,12 +276,50 @@
 #define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
     0xe4,0xa5,0xf9,0x68,0x69,0xad,0x89,0x0c,0x8f,0x59,0xf1,0xfe,0x19,0x89,0x70,0x98, \
     0x2d,0x34,0x0d,0x63,0xc9,0x03,0xea,0x05,0xd7,0xf6,0x1f,0x39,0x37,0xa9,0x0c,0x40
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_ARCADE_HITS_2
+/* Midway's Greatest Arcade Hits 2 (US, T-9714N) */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0x74000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c158efc
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x42e40774
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c15a000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c168000
+#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c158f70
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c1591b0
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c1591d0
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1351680
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0xe8ad541b
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0x92905ccb
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0x1e,0x09,0x24,0x10,0xc4,0x1e,0x49,0x3e,0x62,0x48,0xb1,0x64,0xf2,0x01,0x87,0x3c, \
+    0x16,0xf2,0x4c,0x20,0x17,0xd8,0xe1,0xef,0x83,0x0d,0x7b,0x62,0x79,0x0b,0x59,0xa8
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_QUARTERBACK_CLUB_2001
+/* NFL Quarterback Club 2001 (US, T-8115N) */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0x78000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c154794
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x55506071
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c155000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c164000
+#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c154808
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c154a08
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c154a28
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1333248
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0x72998007
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0x7c73b213
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0x70,0x20,0x29,0x52,0x05,0x8f,0x5b,0x18,0x95,0x7d,0xe9,0x2d,0x80,0xef,0xd1,0xee, \
+    0x23,0x8e,0x69,0x36,0xe5,0x44,0xaf,0x01,0x4e,0x61,0xf3,0x90,0x28,0xfe,0x37,0x62
 #else
 #error "Unknown World Party group kernel"
 #endif
-/* World Party's RAM end and OEM globals, unless the record above has its own. */
+/* World Party's RAM end, OEM globals and sound build, unless the record above
+ * has its own. */
 #ifndef KUI_WINCE_CDDA_WWP_RAM_END
 #define KUI_WINCE_CDDA_WWP_RAM_END 0x8cfd0000
 #define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x30000
+#endif
+#ifndef KUI_WINCE_CDDA_WWP_SOUND
+#define KUI_WINCE_CDDA_WWP_SOUND 0
 #endif
 #endif
