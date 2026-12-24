@@ -17,6 +17,14 @@ ARMADA_AUDIO_SCIF := $(patsubst %.c,$(ARMADA_AUDIO_DIR)/scif/%.o,$(RETAIL_SCIF_S
 ARMADA_AUDIO_IDE := $(patsubst %.c,$(ARMADA_AUDIO_DIR)/ide/%.o,$(RETAIL_IDE_SRC)) $(ARMADA_AUDIO_DIR)/ide/src/loader/retail_resident_asm.o
 ARMADA_AUDIO_SCI := $(patsubst %.c,$(ARMADA_AUDIO_DIR)/sci/%.o,$(RETAIL_SCI_SRC)) $(ARMADA_AUDIO_DIR)/sci/src/loader/retail_resident_asm.o
 ARMADA_AUDIO_SCIA := $(patsubst %.c,$(ARMADA_AUDIO_DIR)/scia/%.o,$(RETAIL_SCIA_SRC)) $(ARMADA_AUDIO_DIR)/scia/src/loader/retail_resident_asm.o
+# KUI_CE_SCI3=1 (Makefile.armada-stream): SCI3 in place of the old driver.
+ifeq ($(KUI_CE_SCI3),1)
+ifneq ($(words $(filter src/loader/sci_stream.c src/loader/sci_sd_bus.c,$(RETAIL_SCIA_SRC))),2)
+$(error SCI3 replaces sci_stream.c and sci_sd_bus.c, and the background reader's list no longer has both)
+endif
+ARMADA_AUDIO_SCIA := $(filter-out %/src/loader/sci_stream.o %/src/loader/sci_sd_bus.o,$(ARMADA_AUDIO_SCIA)) \
+    $(ARMADA_AUDIO_DIR)/scia/src/experimental/sci3/sci3.o
+endif
 ARMADA_AUDIO_FLAGS := $(RETAIL_SCIA_DEFS) -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 $(ARMADA_AUDIO_EXTRA_FLAGS)
 ARMADA_AUDIO_BINS := $(addprefix $(ARMADA_AUDIO_DIR)/resident-,scif.bin sci.bin ide.bin scia.bin)
 ARMADA_AUDIO_BIN_FLAGS := -DKUI_RETAIL_CE_SCIF_BIN='"$(ARMADA_AUDIO_DIR)/resident-scif.bin"' \

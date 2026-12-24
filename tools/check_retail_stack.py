@@ -359,9 +359,10 @@ def check(directory, available, ce=False):
             if symbol in frames:
                 raise ValueError("Authored Maple assembly leaf has a compiler frame")
             frames[symbol] = size  # complete bytes are pinned by the Maple audit
+    sci3 = sci3_reader(reports)
     result = worst(frames, calls, ce, armada_bind, armada_excerpt, armada_stream,
                    armada_maple=armada_maple, armada_maple_proof=armada_maple_proof,
-                   sci3=sci3_reader(reports))
+                   sci3=sci3)
     deepest = max(entry["bytes"] for entry in result.values())
     if deepest + MARGIN > available:
         raise ValueError(f"Resident worst-case stack {deepest} + {MARGIN} exceeds {available}")
@@ -379,7 +380,8 @@ def check(directory, available, ce=False):
                                        "kui_armada_ce_stream_transport_pump_worker": 0,
                                        "kui_armada_ce_stream_transport_submit": 0,
                                        "kui_armada_ce_stream_transport_snapshot": 0,
-                                       "kui_armada_ce_stream_transport_cancel": 0})
+                                       "kui_armada_ce_stream_transport_cancel": 0},
+                       sci3=sci3)
         worker_worst = max(entry["bytes"] for entry in worker.values())
         if worker_worst + MARGIN > available:
             raise ValueError("Stream masked worker transport exceeds the admitted private-stack budget")

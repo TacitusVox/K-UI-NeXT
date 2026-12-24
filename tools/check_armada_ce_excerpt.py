@@ -1435,6 +1435,32 @@ RESUME_CACHE_SWITCH = (0x2012,) + (SH_NOP,) * 8
 RESUME_RELAY_ARGUMENTS = (0x6483, 0x6593)
 
 
+# SCI3 (src/experimental/sci3/sci3.c) in place of the old driver's two files,
+# in a stream module's background reader only (docs/wince-sci3.md).
+SCI3_MARKER = '__kui_sci3_resident'
+
+
+def recorded_sci3(directory):
+    """Whether a stream build recorded SCI3 in its background reader (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return False
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('SCI3', '0')
+    if value not in ('0', '1'):
+        raise ValueError('Stream build has an invalid SCI3 record: ' + str(directory))
+    return value == '1'
+
+
+def name_single_purge(symbols, spans):
+    """The old driver has a purge() of its own, so the linker names the
+    reader's _purge.lto_priv.0. With SCI3 the reader's is the only one and
+    keeps its name; the pinned bodies and calls are looked up under the first."""
+    if '_purge.lto_priv.0' in symbols or '_purge.lto_priv.0' in spans:
+        raise ValueError('An SCI3 reader carries a second purge()')
+    if '_purge' in symbols and '_purge' in spans:
+        symbols['_purge.lto_priv.0'], spans['_purge.lto_priv.0'] = symbols['_purge'], spans['_purge']
+
+
 def recorded_vram_dma(directory):
     """Whether a stream build recorded the reader's video-memory stream pieces (its reader-config)."""
     path = Path(directory) / 'reader-config'
@@ -1623,15 +1649,24 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("The readers' video-memory markers differ from the build's record")
     resident = inspect_elf(resident_elf, 0x8c008300,
                            CE_CDDA_SMALL_STACK_BOTTOM if small_stack else low_limit)
+    sci3 = recorded_sci3(directory)
+    if sci3 and not (stream and not cdda_vmu):
+        raise ValueError("SCI3 belongs to the CD music modules' background reader only")
+    if (exact_profile_marker(resident_elf, SCI3_MARKER) != sci3 or
+            exact_profile_marker((directory / "resident-sci.elf").read_bytes(), SCI3_MARKER)):
+        raise ValueError("The readers' SCI3 markers differ from the build's record")
+    resident_spans = function_sizes(resident_elf, kinds=(1, 2))
+    if sci3:
+        name_single_purge(resident["symbols"], resident_spans)
     stream_bus = audit_stream_bus(controller, controller_locals, resident,
-                                   function_sizes(resident_elf, kinds=(1, 2)), worms=worms,
+                                   resident_spans, worms=worms,
                                    cdda_vmu=cdda_vmu) if stream else None
     # The pinned boot bodies are the CD-music-only module's. The combined
     # build adds the loan claim/release to the event relay, the A2 relay to the
     # stage and the larger low limit to the resident; no independent pinned
     # reference exists for those bodies, so this proof is reported as absent.
     stream_boot_arm = audit_stream_boot_arm(controller, controller_sizes, resident,
-                          function_sizes(resident_elf, kinds=(1, 2)), stage,
+                          resident_spans, stage,
                           function_sizes(stage_elf, kinds=(1, 2)), bam4=bam4, worms=worms,
                           wwp=wwp, small_stack=small_stack, vram=vram) if stream and not cdda_vmu else (
                           "not established for the combined CD music and virtual A2 build" if cdda_vmu else None)
@@ -1697,6 +1732,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "gd_direct_ram_pool_exclusion_pinned": True,
             "seed_address": hex(seed_address), "boot2_scratch": boot2_scratch,
             "reader_video_memory_pieces": vram,
+            "background_reader_driver": "sci3" if sci3 else "sci_stream",
             "reader_stack": {"small_stack_record": small_stack,
                              "stack_bottom": hex(CE_CDDA_SMALL_STACK_BOTTOM if small_stack else low_limit)},
             "distributed_pcm_bytes": 0 if stream else PCM_BYTES,

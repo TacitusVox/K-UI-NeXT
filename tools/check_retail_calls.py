@@ -68,6 +68,8 @@ ASSEMBLY_GROUPS = (
     ('_kui_retail_startup_gd_return',),
 )
 
+STREAM_BUS_ENTRY = '_kui_retail_ce_stream_bus_entry'
+
 # libgcc's integer SH division deliberately BSRs into unexported DIV1
 # sequences before ___udivsi3, including the second instruction to perform
 # seven steps. Pin the complete helper prefix AND routine from the booting
@@ -187,6 +189,17 @@ def audit_elf(data, name='resident-scia'):
     # bits look like another MOV may not hide later instructions. This is
     # deliberately the same address-ordered rule as the FPU audit.
     literals = set()
+    # The stream bus entry word is data in the entry section: the bus
+    # descriptor's address (check_armada_ce_excerpt pins it exactly), whose
+    # low half can look like a BSR. Only that last aligned word is taken out.
+    for symbol in by_name.get(STREAM_BUS_ENTRY, ()):
+        section = sections[symbol.section]
+        offset = symbol.address - section.address
+        word = section.data[offset:offset + 4]
+        if (section.name != '.entry' or offset % 4 or offset + 4 != len(section.data) or
+                word[2:] != b'\x00\x8c' or word[0] & 3):
+            raise ValueError('The stream bus entry is not the entry section\'s last pointer')
+        literals.update((symbol.address, symbol.address + 2))
     decoded = []
     for section in sorted(sections.values(), key=lambda s: s.address):
         for offset in range(0, len(section.data), 2):
