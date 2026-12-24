@@ -2,7 +2,7 @@
 # SCI3 in the Windows CE CD music reader (step 1 of the new reader)
 
 24 December 2026 (CST). Step 1 of [the review's order](wince-reader-review.md#6-recommended-design-design), approved by
-the owner the same day. **Host checked. Not run on a console.**
+the owner the same day. **Passed on the console: Armada (US) and Worms World Party, 24 December 2026.**
 
 `KUI_CE_SCI3=1` ([Makefile.armada-stream](../Makefile.armada-stream), 0 by default) links
 [`sci3.c`](../src/experimental/sci3/sci3.c) in place of `sci_stream.c` and `sci_sd_bus.c` in the background reader of a
@@ -59,8 +59,23 @@ exactly that word out. The bootstrap proof looked up the reader's `purge()` by t
 One launch of each. **Pass:** boots, music without a gap or repeat, no new lag, and on the report no reserve below the 566 ms
 of 21 November and no CRC or port fault that ends a read.
 
+## Console result: passed (24 December 2026)
+
+The owner, one launch of each game on `a94f0d0e26c7`: "I heard no audio cuts and I played longer with this zip".
+
+| Report page 1 | Armada (US) | World Party |
+|---|---|---|
+| Music read (SOURCE) | `180F900`, 143 s | `1441C00`, 120 s |
+| GAPS | 0 | 0 |
+| ATTEMPT / PLAY / REFUSED / HR | 9 / 7 / 2 / 0 | 6 / 2 / 0 / 0 |
+
+Armada's 2 refusals did not stop the music: a refusal that is a fault ends the worker, and it was playing (STREAM 2). What
+is left is a sound command the player declined, no free voice for one step, or a dispatch it repeated; none of them reads
+the card. Page 1 does not say which. Armada's earlier recorded run had 0, with 7 commands. The timing rows were not measured.
+
 ## Not known
 
-- Anything on a console.
+- Interrupt time and the lowest reserve on the console (not measured in this run).
+- What Armada's 2 refusals were.
 - Whether refetching inside the interrupt, instead of at the next call, changes the interrupt's longest time. It adds a
   stop, a start and at most one token slice there, as an overrun at a block's CRC already does today.

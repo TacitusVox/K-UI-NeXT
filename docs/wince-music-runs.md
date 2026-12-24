@@ -90,6 +90,9 @@ Interrupts a job: 1.2 on a clean card, 2.1 to 2.2 with losses; the single-block 
 The suite now fails above 1.5 steps a job. The earlier host tests checked every byte but let the worker run as often as it
 liked, so they could not show this.
 
+The same evening step 1 (`a94f0d0e26c7`, the same driver without runs) played 143 s and 120 s of music in the two games with
+no gap, against 57 s and 44 s here with 4 and 8. That clears SCI3 and leaves the runs.
+
 **That the wait is the console's cause is an inference** from these numbers and the report pages; the fixed build's launch
 is the proof.
 
