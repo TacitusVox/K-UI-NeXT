@@ -41,6 +41,8 @@ static struct {
     bool compact_open_fail,compact_read_fail;
     const char *view_fault;
     bool view_read,fail_user,retry_only,unreadable;
+    const char *fail_save;
+    size_t fail_bytes;
 } test;
 static FATFS fs;
 static uint16_t pixels[KUI_GAMES_ROWS][KUI_COVER_PIXELS];
@@ -132,9 +134,15 @@ static void progress(const struct kui_app_status *status) {
     if(++test.progress == test.cancel_after) test.cancelled = true;
 }
 
+/* No memory for a block of exactly this size. */
+void *__real_malloc(size_t bytes);
+void *__wrap_malloc(size_t bytes) {
+    return bytes && bytes==test.fail_bytes ? NULL : __real_malloc(bytes);
+}
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
     if(test.retry_only && !strncmp(path,"0:/Games/",9))assert(!strncmp(path,"0:/Games/User Art/",18));
+    if(test.fail_save && (flags&FA_WRITE) && !strcmp(path,test.fail_save))return FR_DISK_ERR;
     if(test.fail_user && (flags&FA_WRITE) && !strcmp(path,KUI_GAMES_COVERS_FOLDER "/User Art.new"))
         return FR_DISK_ERR;
     if(test.unreadable && !strcmp(path,"0:/Games/User Art/track03.bin"))return FR_DISK_ERR;
@@ -768,6 +776,67 @@ static void damage(const char *path,FSIZE_t at) {
     b^=0x5a;
     assert(f_lseek(&file,at)==FR_OK && f_write(&file,&b,1,&n)==FR_OK && n==1 && f_close(&file)==FR_OK);
 }
+/* Too little memory for a disc's artwork is a failure of its own: counted and
+ * named apart from card errors, retried like them, and never cached. */
+static void check_memory(void) {
+    struct kui_games_scan_review review={0};
+    struct kui_games_scan_counts c;
+    struct kui_app_status status;
+    /* Only VQ Game holds a 256x256 texture: its decoded pixels, then its file. */
+    const size_t sizes[]={256u*256u*4u,20480u};
+    for(unsigned i=0;i<2;i++) {
+        test.active=false;mounted(true);
+        FRESULT r=f_unlink(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcv");
+        assert(r==FR_OK || r==FR_NO_FILE);
+        mounted(false);test.active=true;
+        test.fail_bytes=sizes[i];
+        assert(kui_games_scan_reviewed(&status,&c,&review,false,progress,log_line,cancel));
+        assert(c.failed==1 && c.memory==1 && !status.passed && status.errors==1 && strstr(status.message,"1 failed"));
+        assert(!strcmp(status.lines[4],"Read or save failures: 0   Out of memory: 1"));
+        assert(review.count==1 && review.retryable==1 && strstr(status.lines[KUI_GAMES_SCAN_DETAIL_START],"VQ Game"));
+    }
+    unsigned disc=c.disc;
+    /* Stopped, still short of memory, then a card error instead. */
+    test.cancel_after=test.progress+2;
+    assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(status.stopped && c.failed==1 && c.memory==1);
+    test.cancelled=false;
+    assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(c.failed==1 && c.memory==1 && review.retryable==1);
+    test.fail_bytes=0;test.fail_save=KUI_GAMES_COVERS_FOLDER "/VQ Game.new";
+    assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(c.failed==1 && !c.memory && review.retryable==1 && !strcmp(status.lines[4],"Read or save failures: 1"));
+    test.fail_save=NULL;
+    assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(status.passed && !c.failed && !c.memory && c.disc==disc+1u && !review.count);
+    kui_games_scan_forget(&review);
+    /* Outside the scan it stays an ordinary failure, tried again next time. */
+    struct kui_games_page page;struct kui_games_cover_result result;unsigned row;bool present;
+    char download[128];
+    assert(kui_games_media_path("/Games/VQ Game/disc.gdi",KUI_DOWNLOADED_COVERS,"kct",download,sizeof(download)));
+    assert(kui_games_list_rows("/Games",0,KUI_GAMES_VIEW_LIST,&page,log_line,cancel));
+    struct kui_games_entry game=*entry(&page,"VQ Game",&row);
+    test.active=false;mounted(true);
+    assert(f_unlink(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcv")==FR_OK && f_mkdir(KUI_DOWNLOADED_COVERS)==FR_OK);
+    mounted(false);test.active=true;
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    test.fail_bytes=sizes[0];
+    assert(!kui_games_prepare_media_cover(&game,&present,NULL,log_line,cancel) && !present);
+    test.fail_bytes=0;
+    assert(kui_games_prepare_media_cover(&game,&present,NULL,log_line,cancel) && !present && kui_games_storage_release());
+    /* A download whose file and saved disc copy have gone reads the disc. */
+    test.active=false;mounted(true);put_download("/Games/VQ Game/disc.gdi",0x1234);mounted(false);test.active=true;
+    scan(&c,true);assert(c.downloaded==1 && !c.failed);
+    test.active=false;mounted(true);
+    assert(f_unlink(download)==FR_OK && f_unlink(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcd")==FR_OK);
+    mounted(false);test.active=true;
+    test.fail_bytes=sizes[0];
+    for(unsigned i=0;i<2;i++)
+        assert(!kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel));
+    test.fail_bytes=0;
+    assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) &&
+        result.cover && pixels[0][0]==green);
+}
 /* A game whose cover file is damaged or missing shows no cover: one log line,
  * a cached answer and the same storage session. A card fault still reports a
  * failure, is not cached and releases the session. */
@@ -955,6 +1024,7 @@ static void check(const char *host) {
     if(!strncmp(test.fault,"local",5)) {check_local();return;}
 #endif
     if(!strncmp(test.fault,"review",6)) {check_review();return;}
+    if(!strcmp(test.fault,"memory")) {check_memory();return;}
     if(!strcmp(test.fault,"replace-fail")) {check_replacement(host);return;}
     if(!strcmp(test.fault,"layout-save")) {check_layout_save();return;}
     if(!strcmp(test.fault,"session")) {check_session();return;}

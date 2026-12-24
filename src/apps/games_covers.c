@@ -885,7 +885,7 @@ static bool metadata_range(void *ctx, uint32_t lba, uint32_t count) {
     return kui_game_image_check(ctx, lba, count, KUI_GAME_SECTOR_MODE1) == KUI_GAME_OK;
 }
 
-enum outcome { OUT_UNCHANGED, OUT_DISC, OUT_USER, OUT_DOWNLOAD, OUT_NONE, OUT_FAILED };
+enum outcome { OUT_UNCHANGED, OUT_DISC, OUT_USER, OUT_DOWNLOAD, OUT_NONE, OUT_FAILED, OUT_MEMORY };
 static bool read_file(const char *path, uint64_t limit, uint8_t **data, size_t *size) {
     FIL file;
     *data = NULL;
@@ -944,12 +944,13 @@ static bool user_art(struct scan *s, const char *key, const char *path) {
     return ok;
 }
 /* Read cooked user bytes through the image adapter, preserving address checks
- * for the original raw GDI path. False with *io set means a read problem. */
+ * for the original raw GDI path. False with *io set means a read problem,
+ * with *memory set that the picture did not fit in memory. */
 static bool disc_art(struct scan *s, const char *key, const struct kui_game_image *image,
-                     uint32_t lba, uint32_t bytes, bool *io) {
+                     uint32_t lba, uint32_t bytes, bool *io, bool *memory) {
     uint32_t sectors = (bytes + 2047u) / 2048u;
     uint8_t *file = malloc((size_t)sectors * 2048u);
-    if(!file) { *io = true; return false; }
+    if(!file) { *memory = true; return false; }
     for(uint32_t done = 0; done < sectors;) {
         uint32_t n = sectors - done > 16u ? 16u : sectors - done;
         bool raw=image->format==KUI_GAME_IMAGE_GDI &&
@@ -978,7 +979,7 @@ static bool disc_art(struct scan *s, const char *key, const struct kui_game_imag
     struct kui_pvr_info info;
     enum kui_pvr_status status = kui_pvr_parse(file, bytes, &info);
     uint8_t *rgba = status == KUI_PVR_OK ? malloc((size_t)info.width * info.height * 4u) : NULL;
-    if(status == KUI_PVR_OK && !rgba) { free(file); *io = true; return false; }
+    if(status == KUI_PVR_OK && !rgba) { free(file); *memory = true; return false; }
     if(status == KUI_PVR_OK) status = kui_pvr_decode(file, bytes, &info, rgba);
     free(file);
     bool ok = status == KUI_PVR_OK && fill_sizes(s, rgba, info.width, info.height, 4);
@@ -1282,17 +1283,15 @@ static enum outcome build(struct scan *s, const char *name, const char *gdi_path
     if(root >= sizeof(files.root)) return OUT_FAILED;
     if(root) { memcpy(files.root, gdi_path, root); files.root[root] = 0; } else strcpy(files.root, "/");
     struct kui_game_image *image = malloc(sizeof(*image));
-    bool io = false, have_image = false, art = false;
+    if(!image) return OUT_MEMORY;
+    bool io = false, memory = false, have_image = false, art = false;
     struct kui_game_metadata meta;
     memset(&meta, 0, sizeof(meta));
-    if(!image) io = true;
-    else {
-        struct kui_game_file_ops ops = {&files, image_stat, image_read};
-        enum kui_game_result r = kui_game_image_open_named_codec(slash+1,&ops,(enum kui_zso_codec)choice.codec,image);
-        io = r == KUI_GAME_IO || r == KUI_GAME_CANCELLED || r == KUI_GAME_NOT_FOUND;
-        have_image = r == KUI_GAME_OK;
-        if(!have_image && !io && s->log) s->log("Box art: %s: %s", key, kui_game_result_name(r));
-    }
+    struct kui_game_file_ops ops = {&files, image_stat, image_read};
+    enum kui_game_result r = kui_game_image_open_named_codec(slash+1,&ops,(enum kui_zso_codec)choice.codec,image);
+    io = r == KUI_GAME_IO || r == KUI_GAME_CANCELLED || r == KUI_GAME_NOT_FOUND;
+    have_image = r == KUI_GAME_OK;
+    if(!have_image && !io && s->log) s->log("Box art: %s: %s", key, kui_game_result_name(r));
     struct kui_game_metadata_ops meta_ops = {image, metadata_sector, metadata_range};
     if(have_image) {
         enum kui_game_metadata_status m = kui_game_metadata_read(&meta_ops,image->data_lba,&meta);
@@ -1334,7 +1333,7 @@ static enum outcome build(struct scan *s, const char *name, const char *gdi_path
         uint32_t lba = 0, bytes = 0;
         enum kui_game_metadata_status m = kui_game_metadata_find(&meta_ops, &meta, "0GDTEX.PVR",
             KUI_GAMES_ART_MAX_BYTES, &lba, &bytes);
-        if(m == KUI_GAME_METADATA_OK && disc_art(s, key, image, lba, bytes, &io)) {
+        if(m == KUI_GAME_METADATA_OK && disc_art(s, key, image, lba, bytes, &io, &memory)) {
             record.source = KUI_COVER_SOURCE_DISC;
             art = true;
         } else if(m == KUI_GAME_METADATA_IO || m == KUI_GAME_METADATA_CANCELLED) io = true;
@@ -1342,6 +1341,7 @@ static enum outcome build(struct scan *s, const char *name, const char *gdi_path
     }
     if(!image_close(&files)) io = true;
     free(image);
+    if(memory && !io && !stopped(s->cancel)) return OUT_MEMORY;
     /* Keep a successful disc fallback. If an owner image cannot be read
      * or decoded and there is no fallback, preserve any prior cover. */
     if(io || stopped(s->cancel) || (s->local_scan && user[0] && !art)) return OUT_FAILED;
@@ -1403,7 +1403,7 @@ static enum outcome alternative_disc(const char *key, const struct kui_cover_rec
     free(scan.scaled);
     free(scan.raw);
     free(scan.record);
-    return found;
+    return found == OUT_MEMORY ? OUT_FAILED : found;
 }
 static enum kui_compact_result preferred_pixels(const char *key, FIL *file, const struct kui_cover_record *record,
         enum kui_cover_size size, uint16_t *pixels, kui_log_fn log, kui_cancel_fn cancel, bool *cacheable) {
@@ -1584,7 +1584,7 @@ bool kui_games_prepare_media_cover_state(const struct kui_games_entry *entry,enu
     free(scan.record);
     free(scan.raw);
     free(scan.scaled);
-    if(result == OUT_FAILED || stopped(cancel)) return false;
+    if(result == OUT_FAILED || result == OUT_MEMORY || stopped(cancel)) return false;
     if(result != OUT_UNCHANGED) {
         kui_games_covers_content_clear();
         artwork_known = false;
@@ -1655,7 +1655,12 @@ static void summary(struct kui_app_status *status, const struct kui_games_scan_c
         c->downloaded+c->disc+c->user,c->downloaded,c->disc,c->user);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Unchanged since last scan: %u", c->unchanged);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "No artwork found: %u", c->none);
-    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Read or save failures: %u", c->failed);
+    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Read or save failures: %u", c->failed-c->memory);
+    if(c->memory) {
+        char *line=l[status->line_count-1u];
+        size_t n=strlen(line);
+        snprintf(line+n,KUI_APP_LINE_CAP-n,"   Out of memory: %u",c->memory);
+    }
     if(c->duplicates)
         snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Separate records for same-name games: %u", c->duplicates);
 }
@@ -1672,7 +1677,7 @@ struct kui_games_scan_failure {
     char key[KUI_COVER_PATH_CAP], path[KUI_GAMES_FILE_CAP];
     struct kui_cover_stamp stamp;
     struct kui_games_disc_identity disc;
-    bool retryable, resolved;
+    bool retryable, resolved, memory;
 };
 void kui_games_scan_forget(struct kui_games_scan_review *review) {
     if(!review)return;
@@ -1689,7 +1694,7 @@ static bool retry_identity(const struct scan *s,const char *path,
     return kui_games_media_identity(path,disc,s->log,s->cancel)==KUI_GAMES_IDENTITY_FOUND;
 }
 static void remember_failure(struct kui_games_scan_review *review,struct scan *s,
-        const char *key,const char *path) {
+        const char *key,const char *path,bool memory) {
     if(!review || review->count>=KUI_GAMES_SCAN_DETAIL_CAP)return;
     if(!review->items) {
         review->items=calloc(KUI_GAMES_SCAN_DETAIL_CAP,sizeof(*review->items));
@@ -1699,6 +1704,7 @@ static void remember_failure(struct kui_games_scan_review *review,struct scan *s
     struct kui_games_scan_failure *item=&review->items[review->count++];
     strcpy(item->key,key);
     strcpy(item->path,path);
+    item->memory=memory;
     item->retryable=review->volume_ok && retry_identity(s,path,&item->stamp,&item->disc);
 }
 /* Keep the original identity on repeated errors. Never promote an unknown
@@ -1791,7 +1797,14 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
         summary(status, counts);
         if(progress) progress(status);
         enum outcome result=(item && !retry_matches(&s,item))?OUT_FAILED:build(&s,key,path);
-        if(item && result!=OUT_FAILED) {
+        bool memory=result==OUT_MEMORY,failed=memory || result==OUT_FAILED;
+        if(item && (!failed || !stopped(cancel))) {
+            /* A retry can fail for the other reason, or not at all. */
+            counts->memory-=item->memory;
+            counts->memory+=memory;
+            item->memory=memory;
+        }
+        if(item && !failed) {
             item->resolved=true;
             --counts->failed;
         }
@@ -1806,9 +1819,10 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
             else {
                 if(!item) {
                     ++counts->failed;
-                    remember_failure(review,&s,key,path);
+                    counts->memory+=memory;
+                    remember_failure(review,&s,key,path,memory);
                 }
-                if(log)log("Box art: %s: skipped after a read or save problem",key);
+                if(log)log("Box art: %s: skipped %s",key,memory?"for lack of memory":"after a read or save problem");
             }
             break;
         }

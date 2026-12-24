@@ -76,6 +76,7 @@ bool kui_games_inspect_cover_codec(const char *path,enum kui_zso_codec codec,str
 
 struct kui_games_scan_counts {
     unsigned games, disc, user, downloaded, none, unchanged, failed, duplicates;
+    unsigned memory; /* Of failed: too little memory, not a card problem. */
 };
 /* Box art for every game below /Games. A record whose GDI and optional owner
  * image are unchanged is kept; others are rebuilt from KUI/covers/<name>.png,

@@ -14,7 +14,7 @@ from zso_fixture import lzo_block
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = str(ROOT / "build/games-covers-image")
-CASES = ("review", "review-changed", "review-unreadable", "scan", "selected-cache", "session", "titles", "damaged", "layout-save", "cancel", "write-fail", "replace-fail", "missing-root", "format-iso", "format-cue",
+CASES = ("review", "review-changed", "review-unreadable", "scan", "selected-cache", "session", "titles", "damaged", "memory", "layout-save", "cancel", "write-fail", "replace-fail", "missing-root", "format-iso", "format-cue",
          "format-cdi", "format-zso-lzo", "format-compressed", "format-legacy-empty", "format-japanese",
          "format-legacy-japanese", "format-question-mark", "format-payloads")
 
