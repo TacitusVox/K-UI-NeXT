@@ -527,6 +527,9 @@ struct kui_shell {
     bool games_vmu_default_clear,games_vmu_pick_pending_launch,games_vmu_default_saving,games_vmu_pick_check;
     enum kui_shell_page games_vmu_pick_return;
     bool games_launch_cdda, games_retail_scrambled;
+    /* The last press was X Manual on the launch page. games_media_notice is
+     * that page's to show only while this holds. */
+    bool games_launch_manual;
     struct kui_game_ram_patches games_launch_patches;
     unsigned games_patch_selected, games_patch_digit;
     bool games_patch_editing;
@@ -802,6 +805,11 @@ bool kui_shell_games_launch_ready(const struct kui_shell *shell);
 /* Why A cannot launch this game yet: the virtual VMU card lookup is still
  * running or failed. NULL when the lookup does not hold the launch back. */
 const char *kui_shell_games_launch_hold(const struct kui_shell *shell);
+/* Whether a manual or preview that is ready may open from this page: the
+ * media page, or the launch page whose X asked for it. */
+bool kui_shell_media_page(const struct kui_shell *shell);
+/* What the launch page says after its X Manual, or NULL for nothing. */
+const char *kui_shell_launch_manual_notice(const struct kui_shell *shell);
 bool kui_shell_games_patches_ready(const struct kui_shell *shell);
 /* The virtual card slot belongs to the native Background module, the only
  * route here with a per-game virtual card. */

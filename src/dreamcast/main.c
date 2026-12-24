@@ -7548,8 +7548,8 @@ int main(void) {
             !cd_drive_owned && !screenshot_frame_pending;
         if(games_hover_update_locked(hover_eligible?&art_key:NULL,input_at)) games_ui_changed=true;
         bool is_busy = busy, cd_owned=cd_drive_owned;
-        if(games_media_view_ready && shell.page!=KUI_SHELL_GAMES_MEDIA)cancel_requested=true;
-        bool open_media=games_media_view_ready && !cancel_requested && shell.page==KUI_SHELL_GAMES_MEDIA;
+        if(games_media_view_ready && !kui_shell_media_page(&shell))cancel_requested=true;
+        bool open_media=games_media_view_ready && !cancel_requested && kui_shell_media_page(&shell);
         if(open_media) {games_media_view_ready=false;games_media_view_active=true;}
         mutex_unlock(&lock);
         if(open_media) {

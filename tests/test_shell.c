@@ -7569,6 +7569,72 @@ static void game_vmu_card_info_controls(void) {
 }
 
 
+/* X on the launch page opens the manual of the game shown there, and every
+ * way out of the manual is the unchanged launch page. */
+static void launch_manual(void) {
+    static const char *const hint="Y opens saved game options.",*const missing="No manual on the card.";
+    struct kui_shell_view view={0};struct kui_app_status old={.complete=true,.message="Reading executable..."};
+    for(unsigned kind=0;kind<3u;kind++) {
+        struct kui_games_detail detail=launch_detail(kind==1u,kind==2u);
+        reset(KUI_SHELL_GAMES);s.games_loading=true;games_page(3,false,KUI_GAMES_VIEW_LIST);s.games_selected=1;
+        strcpy(detail.path,s.games_listing.entries[1].path);strcpy(s.games_selected_path,detail.path);
+        s.page=KUI_SHELL_GAMES_DETAIL;kui_shell_set_games_detail(&s,&detail);
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+        render(&view);assert(strstr(drawn,"A Launch   X Manual   Y Options   B Details") && strstr(drawn,hint));
+        /* A notice left by the media page is not this page's. */
+        strcpy(s.games_media_notice,"Preview closed");render(&view);assert(!strstr(drawn,"Preview closed"));
+        s.games_media_row=KUI_GAMES_MEDIA_ROW_RETRY;
+        assert(!kui_shell_media_page(&s));
+        assert(press(KUI_SHELL_X,true)==KUI_SHELL_NONE && !kui_shell_media_page(&s));
+        assert(press(KUI_SHELL_X|KUI_SHELL_A,false)==KUI_SHELL_NONE && press(KUI_SHELL_X|KUI_SHELL_Y,false)==KUI_SHELL_NONE);
+        s.games_vmu_loading=true;assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && !kui_shell_media_page(&s));
+        s.games_vmu_loading=false;
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+        assert(kui_shell_media_page(&s) && !s.games_media_notice[0] && !s.games_retail_reader);
+        struct kui_games_media_job job;kui_shell_media_job(&s,&job);
+        assert(!job.retry_failed && !strcmp(job.selected.path,s.games_selected_path));
+        /* Reading is not a launch, and an older launch status is not shown. */
+        view.busy=true;view.app_status=&old;render(&view);
+        assert(strstr(drawn,"Opening the manual...") && !strstr(drawn,"Preparing the launch") && !strstr(drawn,old.message));
+        assert(press(KUI_SHELL_X,true)==KUI_SHELL_NONE && press(KUI_SHELL_A,true)==KUI_SHELL_NONE && kui_shell_media_page(&s));
+        assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+        /* Closed with B: the worker may still be busy for a moment. */
+        strcpy(s.games_media_notice,"Manual closed");render(&view);
+        assert(!strstr(drawn,"Opening the manual") && !strstr(drawn,"Preparing the launch") && strstr(drawn,hint));
+        view.busy=false;view.app_status=NULL;render(&view);
+        assert(strstr(drawn,hint) && !strstr(drawn,"Manual closed") && strstr(drawn,detail.title));
+        assert(press(KUI_SHELL_NONE,false)==KUI_SHELL_NONE);
+        /* No manual: what to do, until the next press. */
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL && !s.games_media_notice[0]);
+        strcpy(s.games_media_notice,"Download this manual first");render(&view);
+        assert(strstr(drawn,missing) && strstr(drawn,"Scan from internet.") && !strstr(drawn,hint));
+        strcpy(s.games_media_notice,"Original PDF saved in KUI/media. Page images unavailable.");
+        render(&view);assert(strstr(drawn,s.games_media_notice) && !strstr(drawn,missing));
+        assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !kui_shell_media_page(&s));
+        render(&view);assert(strstr(drawn,hint) && !strstr(drawn,"Original PDF"));
+        /* A still launches after a manual, and shows the launch text. */
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL && press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL);
+        view.busy=true;view.app_status=&old;render(&view);
+        assert(strstr(drawn,"Preparing the launch...") && strstr(drawn,old.message) && !kui_shell_media_page(&s));
+        view.busy=false;view.app_status=NULL;
+        /* The 2048-byte copy belongs to the same library entry. */
+        strcpy(s.games_listing.entries[1].variant_2048_path,s.games_selected_path);
+        strcpy(s.games_listing.entries[1].path,"/Games/Game 1/original.gdi");
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL);
+        /* Opened from Files: the highlighted library entry is another game. */
+        s.games_listing.entries[1].variant_2048_path[0]=0;
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+        render(&view);assert(strstr(drawn,"Open this game from the Games list to read its manual."));
+        s.games_selected=s.games_listing.count;
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.games_media_notice[0]);
+        assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_DETAIL && !kui_shell_media_page(&s));
+        /* An image that cannot launch offers no manual key. */
+        s.page=KUI_SHELL_GAMES_RETAIL_CONFIRM;s.games_detail.valid=false;s.games_selected=1;
+        render(&view);assert(!strstr(drawn,"X Manual") && press(KUI_SHELL_X,false)==KUI_SHELL_NONE);
+    }
+    s.page=KUI_SHELL_GAMES_MEDIA;assert(kui_shell_media_page(&s));
+    puts("PASS launch page manual: X opens the shown game's manual, busy and unready guards, back to the launch page, missing-manual advice, 2048-byte copy and Files launches");
+}
 static struct kui_vmu_game_info chooser_snapshot(void) {
     struct kui_vmu_game_info info={.enabled=true,.known=true,.count=2,.choice_required=true,.candidates_sequence=9};
     strcpy(info.product,"T-12345");strcpy(info.label,"Choose one of 2 cards");
@@ -8811,7 +8877,7 @@ int main(int argc,char **argv) {
         round_five_controls();salvage_drive_controls();salvage_speed_probe_controls();salvage_read_probe_controls();round_five_rendering();
         puts("PASS salvage drive settings: default, navigation, wrap, busy guard, boot reset and rendering");return 0;
     }
-    vmu_menu_cleanup_controls();game_vmu_card_info_controls();virtual_vmu_delete_controls();game_vmu_delete_card_controls();
+    vmu_menu_cleanup_controls();game_vmu_card_info_controls();launch_manual();virtual_vmu_delete_controls();game_vmu_delete_card_controls();
     game_vmu_version_picker_controls();disc_vmu_picker_controls();disc_cards_controls();vmu_wizard_save_picker_controls();vmu_wizard_details_controls();vmu_automatic_import_controls();
     disc_virtual_slot_controls();vmu_tools_entry_without_storage();vmu_emulation_controls();
     vmu_wizard_controls();vmu_wizard_library_scrolling();vmu_wizard_publication_lock();vmu_wizard_rendering();

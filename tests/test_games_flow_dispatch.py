@@ -43,6 +43,12 @@ scheduler = block(source, source.index('if(idle && !games_layout_idle_work() && 
 refused_reply = block(source, source.index('if(action==54 || action==109 || action==114) {\n                memset(&games_listing'))
 refresh_at = source.index('if(action==54 && games_refresh_pending && ok)')
 refresh_reply = source[refresh_at:source.index('if(action==109 && ok) {', refresh_at)]
+viewer_at = source.index('if(games_media_view_ready && ')
+viewer_gate = source[viewer_at:source.index('mutex_unlock(&lock);', viewer_at)]
+# The launch page rewords or hides these two answers of the viewer.
+viewer_source = (ROOT / 'src/dreamcast/media_view.c').read_text()
+for message in ('"Download this manual first"', '"Manual closed"'):
+    assert message in viewer_source and message in shell_source, message
 assert 'kui_shell_set_games_flow_rows' not in function(source, 'games_flow_idle_work')
 assert source.index('kui_shell_games_flow_tick(&shell,input_at)') < source.index(
     'kui_shell_input(&shell', source.index('kui_shell_games_flow_tick(&shell,input_at)'))
@@ -178,9 +184,23 @@ static void worker_notices(void){
     page.activity_notice=false;refresh_message(54u,&page,true,false);
     assert(page.activity_notice && !strcmp(page.message,"Game library updated."));
 }
+/* A ready manual opens over the page that asked for it, and over no other. */
+static void manual_pages(void){
+    for(unsigned i=0;i<5u;i++){
+        shell.page=i<2u?KUI_SHELL_GAMES_MEDIA:i<4u?KUI_SHELL_GAMES_RETAIL_CONFIRM:KUI_SHELL_GAMES_LAUNCH_OPTIONS;
+        shell.games_launch_manual=i&1u || i==4u;
+        bool opens=i<4u && i!=2u;
+        games_media_view_ready=true;games_media_view_active=cancel_requested=false;
+        assert(viewer_opens()==opens && games_media_view_active==opens && games_media_view_ready==!opens && cancel_requested==!opens);
+        games_media_view_ready=cancel_requested=true;games_media_view_active=false;
+        assert(!viewer_opens() && !games_media_view_active);
+        games_media_view_ready=cancel_requested=false;
+        assert(!viewer_opens() && !games_media_view_active && !cancel_requested);
+    }
+}
 static void publish(void){mutex_lock(&lock);apply_flow_result();mutex_unlock(&lock);}
 int main(void){
-    worker_notices();
+    worker_notices();manual_pages();
     reset();capture_context();assert(games_flow_current() && !games_flow_cancelled());
     for(unsigned change=PAGE;change<=VIEW;change++){
         reset();capture_context();mutate((enum change)change);
@@ -223,7 +243,7 @@ int main(void){
     /* Title records are never consulted for catalogue rows. */
     reset();needed=false;idle_scheduler(true);assert(!reads && art_reads==1u && other_idle==4u);
     reset();idle_scheduler(false);assert(!reads && !art_reads && !other_idle);
-    puts("PASS Flow dispatch: actual worker context/cancel fences, row priority, immutable ready buffer, main-only publication, visible stop and refresh notices, bounded failure retry and page overflow");
+    puts("PASS Flow dispatch: actual worker context/cancel fences, row priority, immutable ready buffer, main-only publication, manual viewer page gate, visible stop and refresh notices, bounded failure retry and page overflow");
     return 0;
 }
 '''
@@ -238,6 +258,9 @@ static const char games_path_pending[]="/Games",games_group_pending[33];''',
     'static void refresh_message(unsigned action,struct kui_games_page *out,bool scanned,bool stopped_scan){'
     'const bool ok=true;struct kui_games_page page=*out;' + refresh_reply + '*out=page;}',
     function(shell_source, 'kui_shell_games_view'),
+    function(shell_source, 'kui_shell_media_page'),
+    'static bool games_media_view_ready,games_media_view_active;',
+    'static bool viewer_opens(void){' + viewer_gate + 'return open_media;}',
     function(source, 'games_query_same'),
     function(source, 'games_idle_blocked_locked'),
     function(source, 'games_idle_cancelled'),

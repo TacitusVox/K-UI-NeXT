@@ -524,7 +524,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_GAMES_IMAGE_PROBE_CONFIRM ? (kui_shell_games_image_ready(s)?
             "A Start test   B Tests":"B Tests") :
         s->page==KUI_SHELL_GAMES_RETAIL_CONFIRM ? (kui_shell_games_launch_ready(s)?
-            "A Launch   Y Options   B Details":"B Image details") :
+            "A Launch   X Manual   Y Options   B Details":"B Image details") :
         s->page==KUI_SHELL_GAMES_LAUNCH_OPTIONS ? (kui_shell_games_launch_ready(s)?
             "D-pad Select/change   A Toggle/open   START Launch   B Back":
             "D-pad Select/change   A Toggle/open   B Back") :
@@ -3943,7 +3943,9 @@ static void games_retail_confirmation(struct paint *p,const struct kui_shell *s,
         label(p,48,220,WHITE,"Press B, then X to inspect the image again.");
         return;
     }
-    label(p,48,186,CYAN,v->busy?"Preparing the launch...":
+    const char *manual=kui_shell_launch_manual_notice(s);
+    label(p,48,186,CYAN,v->busy && !s->games_launch_manual?"Preparing the launch...":
+        v->busy && !s->games_media_notice[0]?"Opening the manual...":
         s->games_detail.title[0]?s->games_detail.title:"Launch selected game?");
     char line[128];
     snprintf(line,sizeof(line),"Background loading: %s",game_background(s));
@@ -3955,7 +3957,8 @@ static void games_retail_confirmation(struct paint *p,const struct kui_shell *s,
         kui_game_ram_patches_enabled(&s->games_launch_patches)?"RAM patches: On (one-time boot writes)":"RAM patches: Off");
     label(p,48,316,s->games_baseline?CYAN:WHITE,s->games_baseline?"Temporary baseline: options are not saved.":"Keep the SD card inserted while playing.");
     label(p,48,342,AMBER,"Power cycle to return to the launcher.");
-    if(v->busy && v->app_status && v->app_status->message[0])
+    if(manual)words(p,48,380,592,AMBER,manual,false);
+    else if(v->busy && !s->games_launch_manual && v->app_status && v->app_status->message[0])
         label(p,48,380,CYAN,v->app_status->message);
     else {
         const char *hold=kui_shell_games_launch_hold(s);

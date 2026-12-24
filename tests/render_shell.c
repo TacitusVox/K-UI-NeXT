@@ -16,6 +16,7 @@
  * games-probe-loading, games-image-probe, games-image-probe-loading,
  * games-retail, games-retail-loading, games-retail-invalid, games-ce-probe, games-list-art,
  * games-retail-cd-plain, games-retail-cd-scrambled, games-retail-checking, games-retail-cards-failed,
+ * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-scan, games-detail-art, home-files, home-ripper,
  * files, files-root, files-actions, files-actions-locked, files-pick,
  * files-copy, files-delete, files-refused, files-info, files-info-file,
@@ -677,6 +678,7 @@ int main(int argc,char **argv) {
             !strcmp(argv[1],"games-retail-2048") || !strcmp(argv[1],"games-retail-cd-plain") ||
             !strcmp(argv[1],"games-retail-cd-scrambled") || !strcmp(argv[1],"games-options-advanced") ||
             !strcmp(argv[1],"games-retail-checking") || !strcmp(argv[1],"games-retail-cards-failed") ||
+            !strcmp(argv[1],"games-retail-manual-opening") || !strcmp(argv[1],"games-retail-manual-missing") ||
             !strcmp(argv[1],"games-patches") || !strcmp(argv[1],"games-patches-edit")) {
         shell.page=KUI_SHELL_GAMES_RETAIL_CONFIRM;
         strcpy(shell.games_selected_path,"/Games/Dead or Alive 2/Dead or Alive 2.gdi");
@@ -706,6 +708,12 @@ int main(int argc,char **argv) {
         if(!strcmp(argv[1],"games-retail-cards-failed")) {
             strcpy(shell.games_vmu_info.product,"T-12345");
             strcpy(shell.games_vmu_info.notice,"Virtual VMU preference is unavailable; reload it in VMU tools.");
+        }
+        if(!strncmp(argv[1],"games-retail-manual-",20)) {
+            shell.games_listing.count=1;strcpy(shell.games_listing.entries[0].path,shell.games_selected_path);
+            (void)kui_shell_input(&shell,KUI_SHELL_X,false);
+            view.busy=!strcmp(argv[1],"games-retail-manual-opening");
+            if(!view.busy) strcpy(shell.games_media_notice,"Download this manual first");
         }
         if(!strcmp(argv[1],"games-retail-loading")) {
             view.busy=true;view.app_status=&status;status.complete=false;

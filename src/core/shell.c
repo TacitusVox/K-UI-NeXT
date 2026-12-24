@@ -1853,6 +1853,29 @@ const char *kui_shell_games_launch_hold(const struct kui_shell *s) {
     if(!s->games_vmu_info.product[0] || s->games_vmu_info.known)return NULL;
     return s->games_vmu_info.notice[0]?s->games_vmu_info.notice:"Virtual VMU cards were not checked; press Y for Options.";
 }
+bool kui_shell_media_page(const struct kui_shell *s) {
+    return s && (s->page==KUI_SHELL_GAMES_MEDIA || (s->page==KUI_SHELL_GAMES_RETAIL_CONFIRM && s->games_launch_manual));
+}
+const char *kui_shell_launch_manual_notice(const struct kui_shell *s) {
+    if(!s || !s->games_launch_manual || !s->games_media_notice[0] || !strcmp(s->games_media_notice,"Manual closed"))return NULL;
+    /* The media page has the download beside this message; here it is elsewhere. */
+    return strcmp(s->games_media_notice,"Download this manual first")?s->games_media_notice:
+        "No manual on the card. Games > START > Scan from internet.";
+}
+static enum kui_shell_action games_launch_manual_open(struct kui_shell *s) {
+    if(!kui_shell_games_launch_ready(s) || s->games_vmu_loading)return KUI_SHELL_NONE;
+    s->games_launch_manual=true;s->games_media_notice[0]=0;
+    /* The worker takes the highlighted library entry, which names a manual shared
+     * by a disc set. A game opened from Files is not that entry. */
+    const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?
+        &s->games_listing.entries[s->games_selected]:NULL;
+    if(!entry || (strcmp(entry->path,s->games_selected_path) && strcmp(entry->variant_2048_path,s->games_selected_path))) {
+        snprintf(s->games_media_notice,sizeof(s->games_media_notice),"Open this game from the Games list to read its manual.");
+        return KUI_SHELL_NONE;
+    }
+    s->games_media_row=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL;
+    return KUI_SHELL_MEDIA_OPEN_MANUAL;
+}
 static enum kui_shell_action games_launch_choice(struct kui_shell *s) {
     const char *hold=kui_shell_games_launch_hold(s);
     if(hold) {
@@ -3323,6 +3346,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
     if(!busy && buttons && s->vmu_virtual_delete_status.passed && !s->confirm_vmu_virtual_delete)
         s->vmu_virtual_delete_status.message[0]=0;
     if(!busy)games_remember(s);
+    if(!busy && buttons)s->games_launch_manual=false;
     if(s->video_trial) {
         if(buttons&KUI_SHELL_B) return KUI_SHELL_CANCEL_VIDEO;
         if(buttons&KUI_SHELL_A) return KUI_SHELL_CONFIRM_VIDEO;
@@ -4331,6 +4355,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         break;
     case KUI_SHELL_GAMES_RETAIL_CONFIRM:
         if(buttons==KUI_SHELL_A) return games_launch_choice(s);
+        if(buttons==KUI_SHELL_X) return games_launch_manual_open(s);
         if(buttons==KUI_SHELL_Y && kui_shell_games_image_ready(s)) {
             s->page=KUI_SHELL_GAMES_LAUNCH_OPTIONS;
             return game_vmu_request(s);
