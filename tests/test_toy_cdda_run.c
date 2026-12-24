@@ -558,6 +558,35 @@ int main(void) {
     printf("  A read given back part way: %s\n", KUI_TOY_CDDA_RUN_FIX ?
         "no run below what the window delivered" : "runs from its first block (the accepted readers' rule)");
 
+    /* A single block that never arrives: calls look without a wait; with
+     * the fix every 256th in a row goes to the low reader with a wait for
+     * one block (which has a limit). An interrupt never waits nor counts,
+     * and a block that arrives starts the count again. */
+    fresh();
+    read_new(33u, 32u, 5000u);
+    low_busy = true; poll_result = KUI_SCI_STREAM_PENDING;
+    for(unsigned look = 1u; look <= 1024u; ++look) {
+        struct kui_toy_cdda_run_call c = call_of(20u);
+        E->in_irq = 1u;
+        assert(toy_run_begin(R, &ops, &c) && c.wait == 0u);
+        E->in_irq = 0u;
+        c = call_of(20u);
+        const bool handed = KUI_TOY_CDDA_RUN_FIX && look % 256u == 0u;
+        assert(toy_run_begin(R, &ops, &c) == !handed && c.wait == (handed ? 1u : 0u) && !rx.arms && !E->retries);
+    }
+#if KUI_TOY_CDDA_RUN_FIX
+    {
+        struct kui_toy_cdda_run_call c = call_of(20u);
+        for(unsigned look = 0; look < 200u; ++look) assert(toy_run_begin(R, &ops, &c));
+        assert(toy_run.looks == 200u);
+        poll_result = KUI_SCI_STREAM_OK;
+        c = call_of(20u);
+        assert(toy_run_begin(R, &ops, &c) && live && !toy_run.looks);
+    }
+#endif
+    printf("  A single block that never arrives: %s\n", KUI_TOY_CDDA_RUN_FIX ?
+        "every 256th call gives it to the low reader's bounded wait" : "looked at without a limit (the accepted readers' rule)");
+
     /* The report's four counts lie together, in their order. */
     assert(&toy_run.shorts == &toy_run.arms + 1 && &toy_run.blocks == &toy_run.arms + 2 &&
         &toy_run.returned == &toy_run.arms + 3);

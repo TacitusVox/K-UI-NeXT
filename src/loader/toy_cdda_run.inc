@@ -23,13 +23,17 @@ enum { RUN_MIN=4096u, RUN_MAX=65536u, RUN_LINE=32u, RUN_VISIT_BLOCKS=64u, RUN_SH
  * held); resume: no run before this card block (the rate rule); token: the
  * read the rate rule and the run belong to; taken: blocks this run has
  * brought, up to four; short_once: the run before this one, of the same
- * read, was short. */
+ * read, was short; looks: calls in a row that found the low reader's own
+ * block still coming. */
 static struct toy_run {
     uint32_t arms, shorts, blocks, returned;
     struct kui_toy_cdda_run_port port;
     struct kui_toy_cdda_run run;
     uint32_t resume, token;
     uint8_t taken, short_once;
+#if KUI_TOY_CDDA_RUN_FIX
+    uint8_t looks;
+#endif
 } toy_run;
 /* The run is over: its reception ended if it still went, and the rate
  * rule's count (two runs in a row that brought fewer than four blocks: no
@@ -169,7 +173,20 @@ static bool toy_run_begin(kui_retail_async_region_type *r,const struct kui_nativ
     call->wait=0u;
     if(ops->busy()) {
         result=ops->poll(e->in_irq!=0u);
+#if KUI_TOY_CDDA_RUN_FIX
+        /* A block whose reception has stopped would be looked at for ever.
+         * Every 256th call in a row that finds it still coming goes to the
+         * low reader with a wait for one block: that wait has a limit, and
+         * the block then counts as failed. No interrupt ever waits. */
+        if(result==KUI_SCI_STREAM_PENDING) {
+            if(e->in_irq || ++n->looks)return true;
+            call->wait=1u;
+            return false;
+        }
+        n->looks=0u;
+#else
         if(result==KUI_SCI_STREAM_PENDING)return true;
+#endif
         if(result!=KUI_SCI_STREAM_OK)goto failed;
     }
     if(r->shared.stream.arrived==e->cursor.block+1u) {
