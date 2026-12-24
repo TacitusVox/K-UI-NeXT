@@ -19,6 +19,7 @@
 static unsigned checks,writes,metadata_watch_reads;
 struct page_reads {unsigned calls,sectors,image;};
 static struct page_reads page_reads;
+static bool image_never_memoized;
 static uint8_t *image_sectors;
 static unsigned payload_single_reads,payload_multi_reads,payload_sectors;
 static unsigned fat_single_reads,fat_multi_reads,bitmap_reads;
@@ -45,6 +46,7 @@ static int read_media(void *context,uint32_t lba,size_t count,uint8_t *out) {
     if(image_sectors) {
         ++page_reads.calls;page_reads.sectors+=(unsigned)count;
         for(size_t i=0;i<count;i++)page_reads.image+=image_sectors[lba+i];
+        if(image_never_memoized && image_sectors[lba]) CHECK(!kui_media_read_cache_active());
     }
     if(lba<=failed_read_lba && failed_read_lba<(uint64_t)lba+count)return -1;
     if(lba<=metadata_watch_lba && metadata_watch_lba<(uint64_t)lba+count) ++metadata_watch_reads;
@@ -699,7 +701,72 @@ static int format_fixture(const char *kind,const char *cluster_text,const char *
     free(disk);return 0;
 }
 #endif
+#if KUI_TEST_TITLE_SCAN
+/* Built with --wrap=malloc: refuse only the allocation made for the scan. */
+static bool refuse_large;
+static unsigned refused;
+void *__real_malloc(size_t bytes);
+void *__wrap_malloc(size_t bytes);
+void *__wrap_malloc(size_t bytes) {
+    if(refuse_large && bytes>200u*1024u) {++refused;return NULL;}
+    return __real_malloc(bytes);
+}
+static unsigned title_page(bool browse,struct kui_vmu_backup_view *view) {
+    unmount();mount();page_reads=(struct page_reads){0};writes=0;
+    CHECK(!(browse?kui_vmu_library_browse:kui_vmu_library_list)(0u,view,log_line,cancelled));
+    CHECK(!writes && !kui_media_read_cache_active());return page_reads.calls;
+}
+/* A large box-art folder. The last record is the only one a card wants, so
+ * every other header is opened and passed over, as on a real card. */
+static int title_scan(const char *file) {
+    enum {COVERS=1000};
+    FILE *input=fopen(file,"rb");CHECK(input && !fseek(input,0,SEEK_END));
+    long size=ftell(input);CHECK(size>0 && !fseek(input,0,SEEK_SET));disk_bytes=(size_t)size;disk=malloc(disk_bytes);
+    CHECK(disk && fread(disk,1,disk_bytes,input)==disk_bytes && !fclose(input));mount();
+    uint8_t profile[4096];create_game("MK-51000",profile);create_game("T-00001",profile);
+    CHECK(f_mkdir("0:/Games")==FR_OK && f_mkdir("0:/KUI/covers")==FR_OK);file_write("0:/Games/one.gdi","a",1u);
+    for(unsigned i=0;i<COVERS;i++) {
+        char path[128],product[16];
+        snprintf(path,sizeof(path),"0:/KUI/covers/An Ordinary Dreamcast Game Name (USA) [%04u].kcv",i);
+        snprintf(product,sizeof(product),"T-%05u",10000u+i);
+        cover_record(path,i+1u==COVERS?"MK-51000":product,i+1u==COVERS?"The wanted title":"Other","/Games/one.gdi");
+    }
+    static struct kui_vmu_backup_view first,view;
+    CHECK(!kui_vmu_library_list(0u,&first,log_line,cancelled) && first.count==2u);
+    CHECK(strstr(first.entries[0].titles,"The wanted title") && !strstr(first.entries[1].titles,"title"));
+    image_sectors=calloc(disk_bytes/512u,1u);CHECK(image_sectors);
+    for(unsigned i=0;i<first.count;i++) (void)mark_image(first.entries[i].path,0u);
+    image_never_memoized=true;
+    /* Without the allocation the page is the same, only slower. */
+    refuse_large=true;
+    unsigned small[2]={title_page(false,&first),title_page(true,&view)};
+    same_page(&first,&view);refuse_large=false;
+    unsigned calls[2];
+    for(unsigned browse=0;browse<2u;browse++) {
+        calls[browse]=title_page(browse,&view);same_page(&first,&view);
+    }
+    printf("Virtual VMUs %s 2 cards %u covers: list calls=%u browse calls=%u; without the memo's memory %u and %u\n",
+        fs.fs_type==FS_EXFAT?"exFAT":"FAT32",(unsigned)COVERS,calls[0],calls[1],small[0],small[1]);
+    /* Two reads per record at most, and the cards. */
+    CHECK(calls[1]<=2u*COVERS && calls[0]<=2u*COVERS+1100u && refused==2u);
+    free(image_sectors);image_sectors=NULL;image_never_memoized=false;
+    FIL cover;CHECK(f_open(&cover,"0:/KUI/covers/An Ordinary Dreamcast Game Name (USA) [0400].kcv",FA_READ)==FR_OK);
+    metadata_watch_lba=(uint64_t)volume.start+fs.database+(uint64_t)(cover.obj.sclust-2u)*fs.csize;
+    CHECK(f_close(&cover)==FR_OK);
+    CHECK(kui_vmu_library_list(0u,&view,log_line,cancel_in_titles)==KUI_VMU_LIBRARY_CANCELLED);
+    CHECK(view.status.stopped && !kui_media_read_cache_active());
+    /* A failed header read ends the memo and the device view with it: the
+     * cards are still listed, without the titles that were not reached. */
+    failed_read_lba=metadata_watch_lba;metadata_watch_lba=UINT64_MAX;
+    CHECK(!kui_vmu_library_list(0u,&view,log_line,cancelled) && !kui_media_read_cache_active());
+    CHECK(view.count==2u && view.entries[0].readable && view.entries[1].readable);failed_read_lba=UINT64_MAX;
+    unmount();free(disk);puts("VMU title scan passed");return 0;
+}
+#endif
 int main(int argc,char **argv) {
+#if KUI_TEST_TITLE_SCAN
+    if(argc==3 && !strcmp(argv[1],"--titles"))return title_scan(argv[2]);
+#endif
 #if FF_USE_MKFS
     if(argc==5 && !strcmp(argv[1],"--format"))return format_fixture(argv[2],argv[3],argv[4]);
 #endif
