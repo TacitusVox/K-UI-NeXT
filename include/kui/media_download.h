@@ -58,8 +58,12 @@ bool kui_media_local_fallback(const struct kui_games_entry *entry, enum kui_medi
     char out[KUI_GAMES_FILE_CAP]);
 struct kui_media_index;
 /* Open and validate the upgrade or original on mounted storage. Only FR_OK
- * leaves the file open. FR_INVALID_OBJECT means malformed preview data. */
-FRESULT kui_media_open_preview(FIL *file, const char *canonical_path, struct kui_media_index *index);
+ * leaves the file open. FR_INVALID_OBJECT means malformed preview data.
+ * Each name searched can be a walk of the whole media folder, so the optional
+ * cancel is asked before each of them. FR_TIMEOUT means it stopped the search:
+ * the card is fine, and nothing is known about the clip. */
+FRESULT kui_media_open_preview(FIL *file, const char *canonical_path, struct kui_media_index *index,
+    kui_cancel_fn cancel);
 /* Original PDF when the provider does not offer page images. */
 bool kui_media_original_path(const struct kui_games_entry *entry, enum kui_media_kind kind,
     char out[KUI_GAMES_FILE_CAP]);

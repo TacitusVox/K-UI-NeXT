@@ -241,11 +241,11 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
         else {
             FIL file;
             struct kui_media_index index;
-            FRESULT r = manual ? open_manual(&file,path) : kui_media_open_preview(&file, path, &index);
+            FRESULT r = manual ? open_manual(&file,path) : kui_media_open_preview(&file, path, &index, NULL);
             if((r==FR_NO_FILE || r==FR_NO_PATH || (!manual && r==FR_INVALID_OBJECT)) &&
                local_fallback && *local_fallback) {
                 FRESULT local = manual ? open_manual(&file,local_fallback) :
-                                         kui_media_open_preview(&file,local_fallback,&index);
+                                         kui_media_open_preview(&file,local_fallback,&index,NULL);
                 if(local!=FR_NO_FILE && local!=FR_NO_PATH) r = local;
             }
             if(r==FR_NO_FILE || r==FR_NO_PATH) {
