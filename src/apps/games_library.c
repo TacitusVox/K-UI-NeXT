@@ -71,10 +71,12 @@ static struct library recent_folders[2];
 /* Set when a scan refuses a folder for holding more than LIBRARY_ROWS items. */
 static bool folder_crowded;
 static bool distrust_disk;
+/* Read from the card once. Ready without a table means an empty one: a card
+ * with no history or no edits keeps no memory for them. */
 static struct kui_games_activity *activity;
-static bool activity_attempted;
+static bool activity_attempted,activity_ready;
 static struct kui_games_metadata *edits;
-static bool edits_attempted;
+static bool edits_attempted,edits_ready;
 /* Only the sole worker's explicit scan enables these checkpoints. The small
  * persistent record is closed before descending through discovery/parsers. */
 static struct {
@@ -152,14 +154,26 @@ static void select_folder(struct library *folder) {
     } else library_free(&saved);
     saved=*folder;memset(folder,0,sizeof(*folder));kui_games_cache_clear();
 }
-void kui_games_library_clear(void) {forget_recent_folders();library_free(&saved);free(activity);activity=NULL;activity_attempted=false;free(edits);edits=NULL;edits_attempted=false;}
+/* Take over a complete table, or let go of the resident one with NULL. */
+static void keep_activity(struct kui_games_activity *table) {
+    free(activity);activity=table;
+    if(table && !table->count && !table->clock) {free(table);activity=NULL;}
+}
+static void keep_edits(struct kui_games_metadata *table) {
+    free(edits);edits=table;
+    if(table && !table->count) {free(table);edits=NULL;}
+}
+static void forget_activity(void) {keep_activity(NULL);activity_attempted=activity_ready=false;}
+void kui_games_library_clear(void) {forget_recent_folders();library_free(&saved);forget_activity();keep_edits(NULL);edits_attempted=edits_ready=false;}
 static bool ensure_edits(kui_log_fn log) {
-    if(edits_attempted)return edits!=NULL;
-    edits_attempted=true;edits=calloc(1,sizeof(*edits));
+    if(edits_attempted)return edits_ready;
+    edits_attempted=true;
+    struct kui_games_metadata *table=calloc(1,sizeof(*table));
     bool was_mounted=kui_games_storage_active();
-    bool ok=edits && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_metadata_load(edits,log);
+    bool ok=table && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_metadata_load(table,log);
     if(!was_mounted && !kui_games_storage_done(ok))ok=false;
-    if(!ok) {free(edits);edits=NULL;}
+    if(!ok) {free(table);table=NULL;}
+    keep_edits(table);edits_ready=ok;
     return ok;
 }
 bool kui_games_library_ready(const char *root) {return root && saved.wire && !strcmp(saved.root,root);}
@@ -1090,7 +1104,7 @@ bool kui_games_library_scan(const char *root,bool rebuild,kui_log_fn log,kui_can
     char normalized[KUI_DEST_ROOT_CAP];
     if(!root || !kui_destination_normalize(normalized,root) || strcmp(root,normalized) || stopped(cancel))return false;
     (void)ensure_edits(log);
-    free(activity);activity=NULL;activity_attempted=false;saved.filtered_ready=false;saved.query_ready=false;
+    forget_activity();saved.filtered_ready=false;saved.query_ready=false;
     /* Explicit scans must discard old FAT/directory windows after host edits. */
     if(kui_games_storage_refresh(log)!=KUI_GAMES_STORAGE_OK)return false;
     uint8_t identity[32];uint64_t epoch=0;unsigned slot=0;bool corrupt=false;
@@ -1197,12 +1211,13 @@ static unsigned active_group(const struct library *lib,unsigned index) {
     return group && lib->groups[group-1].valid?group:0;
 }
 static bool ensure_activity(kui_log_fn log) {
-    if(activity_attempted)return activity!=NULL;
+    if(activity_attempted)return activity_ready;
     activity_attempted=true;
-    activity=calloc(1,sizeof(*activity));
-    bool ok=activity && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_load(activity,log);
+    struct kui_games_activity *table=calloc(1,sizeof(*table));
+    bool ok=table && kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_load(table,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(!ok) {free(activity);activity=NULL;}
+    if(!ok) {free(table);table=NULL;}
+    keep_activity(table);activity_ready=ok;
     return ok;
 }
 static void merge_activity(struct kui_games_activity_entry *out,const struct kui_games_activity_entry *entry,bool favorite) {
@@ -1619,7 +1634,8 @@ bool kui_games_library_save_edit(const char *root,const char *group,const char *
     }
     if(!kui_games_library_edit_valid(&normalized))return false;
     if(!normalized.alias[0] && !normalized.cover_path[0] && !kui_games_metadata_find(edits,key.path,key.group))return true;
-    struct kui_games_metadata *draft=malloc(sizeof(*draft));if(!draft)return false;*draft=*edits;
+    struct kui_games_metadata *draft=calloc(1,sizeof(*draft));if(!draft)return false;
+    if(edits)*draft=*edits;
     const struct kui_games_metadata_entry *old=kui_games_metadata_find(draft,key.path,key.group);
     struct kui_games_metadata_entry record={0};if(old)record=*old;
     else {strcpy(record.path,key.path);strcpy(record.group,key.group);strcpy(record.anchor,key.path);}
@@ -1632,8 +1648,9 @@ bool kui_games_library_save_edit(const char *root,const char *group,const char *
     bool ok=kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && checked_cover(normalized.cover_path,cancel) &&
         !stopped(cancel) && kui_games_metadata_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok) {*edits=*draft;edits_changed();}
-    free(draft);return ok;
+    if(ok) {keep_edits(draft);edits_changed();}
+    else free(draft);
+    return ok;
 }
 bool kui_games_library_set_edit(const char *root,const char *group,const char *path,const struct kui_games_library_edit *edit,kui_log_fn log,kui_cancel_fn cancel) {
     return kui_games_library_save_edit(root,group,path,edit,log,cancel,NULL);
@@ -1643,7 +1660,7 @@ bool kui_games_library_settings_path(const char *path,char out[KUI_GAMES_FILE_CA
     if(!out || !kui_games_activity_key(&key,path,"") || !ensure_edits(log))return false;
     const struct kui_games_metadata_entry *e=kui_games_metadata_find(edits,key.path,"");
     if(e) {strcpy(out,e->anchor);return true;}
-    for(unsigned i=0;i<edits->count;i++)if(!edits->entries[i].group[0] &&
+    for(unsigned i=0;edits && i<edits->count;i++)if(!edits->entries[i].group[0] &&
         !strcmp(edits->entries[i].anchor,key.path) && strcmp(edits->entries[i].path,key.path))return false;
     strcpy(out,key.path);return true;
 }
@@ -1654,7 +1671,8 @@ bool kui_games_library_verify_identity(const char *root,const char *path,enum ku
     struct kui_games_identity identity;
     if(!kui_games_identity_verify(path,codec,&identity,log,cancel) || stopped(cancel))return false;
     if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK)return false;
-    struct kui_games_metadata *draft=malloc(sizeof(*draft));if(!draft) {(void)kui_games_storage_done(false);return false;}*draft=*edits;
+    struct kui_games_metadata *draft=calloc(1,sizeof(*draft));if(!draft) {(void)kui_games_storage_done(false);return false;}
+    if(edits)*draft=*edits;
     const struct kui_games_metadata_entry *present=kui_games_metadata_find(draft,key.path,"");
     bool ok=!(present && present->verified && (memcmp(present->identity,identity.digest,32) ||
         (present->representation && present->representation!=identity.representation)));
@@ -1688,9 +1706,12 @@ bool kui_games_library_verify_identity(const char *root,const char *path,enum ku
     else if(ok)ok=kui_games_metadata_upsert(draft,&record);
     ok=ok && !stopped(cancel) && kui_games_metadata_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok) {*edits=*draft;strcpy(anchor,record.anchor);edits_changed();if(log)log("Game identity %s; preferences anchor %s",migrated?"followed verified move":"verified",record.anchor);}
-    else if(log)log("Game identity not changed; previous library metadata retained");
-    free(draft);return ok;
+    if(ok) {keep_edits(draft);strcpy(anchor,record.anchor);edits_changed();if(log)log("Game identity %s; preferences anchor %s",migrated?"followed verified move":"verified",record.anchor);}
+    else {
+        free(draft);
+        if(log)log("Game identity not changed; previous library metadata retained");
+    }
+    return ok;
 }
 bool kui_games_library_activity_key(const char *root,const char *path,struct kui_games_activity_entry *out,kui_log_fn log) {
     if(!root || !path || !out || !ensure_library(root,log,NULL))return false;
@@ -1721,7 +1742,8 @@ bool kui_games_library_favorite_toggle(const char *root,const char *group,const 
         for(unsigned i=0;i<saved.group_count;i++)if(saved.groups[i].valid && !strcmp(saved.groups[i].key,group))found=true;
         if(!found || !kui_games_activity_key(&key,root,group))return false;
     } else if(!kui_games_library_activity_key(root,path,&key,log))return false;
-    struct kui_games_activity *draft=malloc(sizeof(*draft));if(!draft)return false;*draft=*activity;
+    struct kui_games_activity *draft=calloc(1,sizeof(*draft));if(!draft)return false;
+    if(activity)*draft=*activity;
     const struct kui_games_activity_entry *old=kui_games_activity_find(draft,key.path,key.group);
     unsigned inherited_group=0;
     for(unsigned i=0;i<saved.group_count;i++)if(saved.groups[i].valid && saved.groups[i].metadata && !strcmp(saved.groups[i].key,key.group))inherited_group=i+1u;
@@ -1745,8 +1767,9 @@ bool kui_games_library_favorite_toggle(const char *root,const char *group,const 
     ok=ok && kui_games_activity_favorite(draft,key.path,key.group,enabled) &&
         kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK && kui_games_activity_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok) {*activity=*draft;forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
-    free(draft);return ok;
+    if(ok) {keep_activity(draft);forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
+    else free(draft);
+    return ok;
 }
 bool kui_games_library_record_played(const struct kui_games_activity_entry *key,kui_log_fn log) {
     if(!key)return false;
@@ -1767,8 +1790,9 @@ bool kui_games_library_record_played(const struct kui_games_activity_entry *key,
     }
     ok=ok && kui_games_activity_played(draft,key->path,key->group) && kui_games_activity_save(draft,log);
     if(!kui_games_storage_done(ok))ok=false;
-    if(ok && activity) {*activity=*draft;forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
-    free(draft);return ok;
+    if(ok && activity_ready) {keep_activity(draft);forget_recent_folders();saved.filtered_ready=false;saved.query_ready=false;}
+    else free(draft);
+    return ok;
 }
 bool kui_games_library_session_request(const char *root,const char *path,
     struct kui_native_session_request *out,kui_log_fn log,kui_cancel_fn cancel) {

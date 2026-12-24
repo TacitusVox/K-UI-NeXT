@@ -18,7 +18,7 @@ BINARY = str(ROOT / "build/games-library-image")
 CASES = ("cold", "groups", "stale", "rescan-subfolders", "rebuild-subfolders", "refresh-folder", "scan-volume-root", "cancel", "cancel-before", "cancel-readback", "stopped-first-scan", "crowded-folder",
          "first-write-fail", "load-read-fail", "corrupt-newer", "pending-newer", "epoch", "corrupt-epoch",
          "volume-identity", "generation-read-fail", "source-read-fail", "failed-invalidation-readonly",
-         "activity", "activity-write-fail", "activity-corrupt")
+         "activity", "activity-write-fail", "activity-corrupt", "empty-tables")
 EDITOR_CASES = ("query", "editor", "editor-write-fail", "editor-corrupt",
                 "identity-move", "identity-duplicate", "identity-changed", "identity-conflict",
                 "identity-representation", "identity-legacy", "identity-pair")

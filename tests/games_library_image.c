@@ -587,6 +587,45 @@ static void editor_check(const char *name) {
     assert(kui_games_library_get_edit("/Games",group.group,group.path,&readback,log_line) && !strcmp(readback.alias,"Air Pirates"));
     puts("EVIDENCE aliases and valid assigned PNG pixels round-tripped without changing real paths; cached queries/art stayed in RAM; invalid art/cancel stayed unpublished; group aliases kept the disc chooser");
 }
+/* A card without history or edits holds no memory for either table; the
+ * first favorite or title brings its table in and removing it lets go. */
+size_t __sanitizer_get_current_allocated_bytes(void); /* from the ASan runtime */
+static size_t held(void) {return __sanitizer_get_current_allocated_bytes();}
+static bool about(size_t bytes,size_t expected) {return bytes+1024u>=expected && bytes<=expected+1024u;}
+static void empty_tables(void) {
+    struct kui_games_page rows;struct kui_games_entry game;char anchor[KUI_GAMES_FILE_CAP];
+    const size_t history=sizeof(struct kui_games_activity),titles=sizeof(struct kui_games_metadata);
+    clear();size_t before=held();
+    assert(kui_games_library_settings_path("/Games/Standalone/selected.iso",anchor,log_line) && !strcmp(anchor,"/games/standalone/selected.iso"));
+    assert(about(held(),before));
+    assert(find("Standalone",&game) && !game.favorite && !game.custom_title);page(0,&rows);
+    before=held();
+    for(unsigned round=0;round<2;round++) {
+        assert(kui_games_library_favorite_toggle("/Games","",game.path,log_line) && about(held(),before+history));
+        assert(kui_games_library_rows_filter("/Games","",0,KUI_GAMES_VIEW_LIST,KUI_GAMES_FILTER_FAVORITES,&rows,log_line,cancel));
+        assert(rows.total==1 && rows.entries[0].favorite && !strcmp(rows.entries[0].path,game.path));
+        assert(kui_games_library_favorite_toggle("/Games","",game.path,log_line) && about(held(),before));
+        assert(kui_games_library_rows_filter("/Games","",0,KUI_GAMES_VIEW_LIST,KUI_GAMES_FILTER_FAVORITES,&rows,log_line,cancel) && !rows.total);
+        struct kui_games_library_edit edit={0},readback;strcpy(edit.alias,"Named Once");
+        assert(kui_games_library_get_edit("/Games","",game.path,&readback,log_line) && !readback.alias[0] && !readback.cover_path[0]);
+        assert(kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel) && about(held(),before+titles));
+        assert(find("Named Once",NULL) && kui_games_library_get_edit("/Games","",game.path,&readback,log_line) && !strcmp(readback.alias,"Named Once"));
+        edit.alias[0]=0;
+        assert(kui_games_library_set_edit("/Games","",game.path,&edit,log_line,cancel) && about(held(),before));
+        assert(!find("Named Once",NULL));
+        /* The second round starts from saved files that hold no entry. */
+        clear();assert(find("Standalone",&game) && !game.favorite && !game.custom_title);page(0,&rows);assert(about(held(),before));
+    }
+    /* A recorded launch starts the history of a list already on screen. */
+    struct kui_games_activity_entry played;
+    assert(kui_games_library_activity_key("/Games",game.path,&played,log_line) && kui_games_library_record_played(&played,log_line));
+    assert(about(held(),before+history));
+    for(unsigned pass=0;pass<2;pass++) {
+        assert(kui_games_library_rows_filter("/Games","",0,KUI_GAMES_VIEW_LIST,KUI_GAMES_FILTER_RECENT,&rows,log_line,cancel));
+        assert(rows.total==1 && !strcmp(rows.entries[0].path,game.path));clear();
+    }
+    puts("EVIDENCE no table was held for a card without history or edits; each came with its first entry and went with its last");
+}
 static void move_verified(bool change_content) {
     assert(kui_games_library_invalidate("/Games",log_line));
     assert(kui_games_storage_release());test.active=false;mounted(true);
@@ -1003,6 +1042,7 @@ static void check(const char *name) {
         else if(!strcmp(name,"recent-folders"))recent_folders();
         else if(!strcmp(name,"query"))query_check();
         else if(!strncmp(name,"editor",6))editor_check(name);
+        else if(!strcmp(name,"empty-tables"))empty_tables();
         else if(!strncmp(name,"identity-",9))identity_check(name);
         else if(!strcmp(name,"catalogue-v2") || !strcmp(name,"catalogue-v3"))catalogue_legacy_check(!strcmp(name,"catalogue-v3")?3u:2u);
         else if(!strncmp(name,"capture-activity",16))capture_activity_check(name);
