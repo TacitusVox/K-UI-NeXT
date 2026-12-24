@@ -18,7 +18,7 @@
  * games-retail-cd-plain, games-retail-cd-scrambled, games-retail-checking, games-retail-cards-failed,
  * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-scan, games-detail-art, home-files, home-ripper,
- * files, files-root, files-actions, files-actions-locked, files-pick,
+ * files, files-free, files-root, files-actions, files-actions-locked, files-pick,
  * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
  * ftp-busy, ftp-stopped, ftp-failed, storage-tests, storage-test-confirm,
@@ -401,6 +401,9 @@ int main(int argc,char **argv) {
             snprintf(shell.files_notice,sizeof(shell.files_notice),"Copied to /Backup/Fighting");
             snprintf(shell.files_notice_detail,sizeof(shell.files_notice_detail),"7 files, 1.1 GB, read back and checked.");
         }
+    } else if(!strcmp(argv[1],"files-free")) {
+        files_folder(&shell,true);shell.files_free_known=true;
+        shell.files_free_bytes=UINT64_C(1071368863744);shell.files_total_bytes=UINT64_C(1098364878848);
     } else if(!strcmp(argv[1],"files-actions") || !strcmp(argv[1],"files-actions-locked")) {
         files_folder(&shell,true);shell.page=KUI_SHELL_FILES_ACTIONS;shell.files_action_selected=1;
         if(!strcmp(argv[1],"files-actions-locked")) {shell.files_selected=1;shell.files_action_selected=4;}

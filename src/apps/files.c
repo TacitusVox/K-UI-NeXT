@@ -126,6 +126,32 @@ static void keep(struct scan *s, const FILINFO *info, bool directory, bool large
     s->order[at] = index;
     ++s->count;
 }
+/* Free and total bytes. FAT32 keeps a count, read when the card is mounted;
+ * without one the whole FAT would have to be read, so it stays unknown.
+ * exFAT has a bitmap of one bit per cluster, read here in large pieces. */
+static bool free_space(const FATFS *fs, struct kui_files_page *out, kui_cancel_fn cancel) {
+    uint32_t clusters = fs->n_fatent - 2u, spare = 0;
+    if(fs->fs_type == FS_EXFAT) {
+        uint32_t *bits = malloc(CHUNK);
+        if(!bits) return false;
+        for(uint32_t at = 0, n; at < clusters; at += n) {
+            n = clusters - at < CHUNK * 8u ? clusters - at : CHUNK * 8u;
+            if(stopped(cancel) || disk_read(0, (BYTE *)bits, fs->bitbase + at / 4096u, (n + 4095u) / 4096u) != RES_OK) {
+                free(bits);
+                return false;
+            }
+            for(uint32_t i = 0; i < n; i += 32u) {
+                uint32_t used = bits[i / 32u];
+                if(n - i < 32u) used |= UINT32_MAX << (n - i);
+                spare += 32u - (uint32_t)__builtin_popcount(used);
+            }
+        }
+        free(bits);
+    } else if((spare = fs->free_clst) > clusters) return false;
+    out->free_bytes = (uint64_t)spare * fs->csize * 512u;
+    out->total_bytes = (uint64_t)clusters * fs->csize * 512u;
+    return true;
+}
 static bool request_valid(const struct kui_files_request *r) {
     return r && memchr(r->path, 0, sizeof(r->path)) && kui_files_path_valid(r->path) &&
         memchr(r->anchor, 0, sizeof(r->anchor)) && r->seek <= KUI_FILES_SEEK_AT &&
@@ -228,12 +254,14 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     ok = true;
 done:
     if(opened && f_closedir(&dir) != FR_OK && ok) { ok = false; problem = "Cannot close this folder"; }
+    if(ok && request->measure) out->free_known = free_space(&session.fs, out, cancel);
     if(!end(&session, &problem)) ok = false;
     free(scan);
     if(ok) snprintf(out->message, sizeof(out->message), "%s", out->total ? "" :
         out->folders_only ? "No folders here." : "This folder is empty.");
     else {
         out->count = out->before = out->total = 0;
+        out->free_known = false;
         out->first[0] = out->last[0] = 0;
         snprintf(out->message, sizeof(out->message), "%s", problem);
         if(log) log("Files list %s: %s", request->path, problem);

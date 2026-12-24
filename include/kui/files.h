@@ -52,7 +52,9 @@ struct kui_files_entry {
 struct kui_files_request {
     char path[KUI_FILES_PATH_CAP];
     char anchor[KUI_FILES_KEY_CAP];
-    bool anchor_directory, folders_only;
+    /* measure: also find the card's free space (exFAT reads its whole
+     * allocation bitmap for it, so ask once and not for every page). */
+    bool anchor_directory, folders_only, measure;
     enum kui_files_seek seek;
 };
 struct kui_files_page {
@@ -62,6 +64,9 @@ struct kui_files_page {
     unsigned count, before, total;
     char first[KUI_FILES_KEY_CAP], last[KUI_FILES_KEY_CAP];
     bool first_directory, last_directory, folders_only, ok;
+    /* Set only for a measured listing whose card knows the answer. */
+    bool free_known;
+    uint64_t free_bytes, total_bytes;
 };
 /* source: the entry acted on (MKDIR: the folder to create in). target: the
  * destination folder of a copy or move. name: the new name of a rename or

@@ -1013,6 +1013,48 @@ static void case_count(void) {
     mounted(true); assert(!present("/Tree")); mounted(false);
 }
 
+/* The free space beside a listing is FatFs's own figure, asked for once. */
+static void case_space(void) {
+    struct kui_files_request r; memset(&r, 0, sizeof(r));
+    struct kui_files_page p; struct kui_app_status st;
+    strcpy(r.path, "/");
+    mounted(true); put("/a.bin", 3000000, 1); folder("/Dir");
+    bool fat = fs.fs_type != FS_EXFAT;
+    mounted(false);
+    for(unsigned round = 0; round < 3; ++round) {
+        test.reads = 0;
+        r.measure = false; assert(kui_files_list(&r, &p, log_line, cancel) && !p.free_known);
+        unsigned long plain = test.reads;
+        test.reads = 0;
+        r.measure = true; assert(kui_files_list(&r, &p, log_line, cancel) && p.free_known);
+        unsigned long measured = test.reads;
+        mounted(true);
+        DWORD spare; FATFS *at;
+        assert(f_getfree("0:", &spare, &at) == FR_OK);
+        assert(p.free_bytes == (uint64_t)spare * at->csize * 512u);
+        assert(p.total_bytes == (uint64_t)(at->n_fatent - 2u) * at->csize * 512u && p.free_bytes < p.total_bytes);
+        printf("space: %lu card reads for a page, %lu with the free space\n", plain, measured);
+        assert(measured <= plain + (at->fs_type == FS_EXFAT ? 1u : 0u));
+        if(round == 0) put("/Dir/b.bin", 20000000, 2);
+        mounted(false);
+        if(round == 1) assert(run(job(KUI_FILES_OP_DELETE, "/Dir/b.bin", NULL, NULL), NULL, &st));
+    }
+    assert(p.free_bytes > 60u * 1024u * 1024u && p.total_bytes < 97u * 1024u * 1024u);
+    /* A listing that fails says nothing; without memory only the figure is missing. */
+    strcpy(r.path, "/gone"); assert(!kui_files_list(&r, &p, log_line, cancel) && !p.free_known);
+    strcpy(r.path, "/"); test.refuse = 30000;
+    assert(kui_files_list(&r, &p, log_line, cancel) && p.total && p.free_known == fat);
+    test.refuse = 0;
+    if(!fat) return;
+    /* A FAT32 card without a stored count stays unknown: the FAT is not read. */
+    uint8_t sector[512];
+    assert(!read_image(NULL, 1, 1, sector));
+    memset(sector + 488, 0xff, 4);
+    assert(!write_image(NULL, 1, 1, sector));
+    test.reads = 0;
+    assert(kui_files_list(&r, &p, log_line, cancel) && p.ok && !p.free_known && test.reads < 20);
+}
+
 int main(int argc, char **argv) {
     if(argc != 3) { fprintf(stderr, "usage: files-image IMAGE CASE\n"); return 2; }
     test.image = fopen(argv[1], "r+b");
@@ -1037,6 +1079,7 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "picture")) case_picture();
     else if(!strcmp(name, "saves")) case_saves();
     else if(!strcmp(name, "count")) case_count();
+    else if(!strcmp(name, "space")) case_space();
     else { fprintf(stderr, "unknown case %s\n", name); return 2; }
     assert(!test.connected && !fclose(test.image));
     printf("PASS File Manager image %s\n", name);

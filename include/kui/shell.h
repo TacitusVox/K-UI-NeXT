@@ -586,6 +586,10 @@ struct kui_shell {
     /* The second question before saves are moved, renamed or deleted. It is
      * drawn on the FILES_CONFIRM page; X goes ahead, A and B keep them. */
     bool files_saves_asked;
+    /* The card's free space, measured with the first listing of a visit, on
+     * Refresh and after every run. Not known, so not shown, during a run. */
+    bool files_free_known;
+    uint64_t files_free_bytes, files_total_bytes;
     /* System tools uses the same safe listing as File Manager, with files
      * visible. A regular copy/move picker still chooses folders only. */
     bool files_pick_compare, files_pick_import, system_compare_bios;

@@ -2296,6 +2296,7 @@ static void files_request(struct kui_shell *s,bool picker,enum kui_files_seek se
     memcpy(r->path,picker?s->files_pick_path:s->files_path,sizeof(r->path));
     r->path[sizeof(r->path)-1]=0;
     r->folders_only=picker && !s->files_pick_compare && !s->files_pick_import;
+    r->measure=!picker && !s->files_free_known;
     r->seek=KUI_FILES_SEEK_FIRST;
     if(seek!=KUI_FILES_SEEK_FIRST && anchor && memchr(anchor,0,KUI_FILES_KEY_CAP) && anchor[0]) {
         memcpy(r->anchor,anchor,strlen(anchor)+1);
@@ -2390,7 +2391,7 @@ static enum kui_shell_action files_name_run(struct kui_shell *s) {
     const struct kui_files_entry *e=files_entry(s);
     bool directory=s->files_job.op==KUI_FILES_OP_MKDIR || (e && e->directory);
     bool rename=s->files_job.op==KUI_FILES_OP_RENAME;
-    s->page=KUI_SHELL_FILES;
+    s->page=KUI_SHELL_FILES;s->files_free_known=false;
     /* The folder is listed again from the new name, which is selected. */
     list_files(s,false,KUI_FILES_SEEK_AT,s->files_job.name,directory);
     files_say(s,false,rename?"Renaming...":"Creating folder...");
@@ -2486,7 +2487,7 @@ static enum kui_shell_action files_action(struct kui_shell *s) {
 }
 static enum kui_shell_action files_input(struct kui_shell *s,unsigned buttons) {
     if(buttons&KUI_SHELL_START) {s->files_screenshots=false;s->page=KUI_SHELL_HOME;return KUI_SHELL_NONE;}
-    if(buttons&KUI_SHELL_R) {files_quiet(s);return files_refresh(s);}
+    if(buttons&KUI_SHELL_R) {files_quiet(s);s->files_free_known=false;return files_refresh(s);}
     if(buttons&KUI_SHELL_Y) return files_keyboard(s,KUI_FILES_OP_MKDIR);
     enum kui_shell_action scroll=files_scroll_input(s,false,buttons);
     if(scroll!=KUI_SHELL_NONE || s->files_scroll.pending_step)return scroll;
@@ -2499,7 +2500,7 @@ static enum kui_shell_action files_input(struct kui_shell *s,unsigned buttons) {
 }
 static enum kui_shell_action files_confirmed(struct kui_shell *s) {
     enum kui_files_op op=s->files_job.op;
-    s->page=KUI_SHELL_FILES;
+    s->page=KUI_SHELL_FILES;s->files_free_known=false;
     /* The browser's folder is listed again in place afterwards. */
     files_refresh(s);
     files_say(s,false,op==KUI_FILES_OP_COPY?"Copying...":op==KUI_FILES_OP_MOVE?"Moving...":"Deleting...");
@@ -2607,6 +2608,9 @@ void kui_shell_set_files_listing(struct kui_shell *s,const struct kui_files_page
     if(picker && page->folders_only != !file_picker) return;
     if(picker?(s->page!=KUI_SHELL_FILES_PICK || strcmp(page->path,s->files_pick_path)):
               strcmp(page->path,s->files_path)) return;
+    if(!picker && page->ok && page->free_known) {
+        s->files_free_known=true;s->files_free_bytes=page->free_bytes;s->files_total_bytes=page->total_bytes;
+    }
     struct kui_shell_files_scroll *scroll=picker?&s->files_pick_scroll:&s->files_scroll;
     struct kui_files_page *primary=picker?&s->files_pick:&s->files_listing;
     struct kui_files_page *current=scroll->using_neighbor?&scroll->neighbor:primary;
@@ -4098,7 +4102,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 return list_games(s,true);
             }
             if(s->page==KUI_SHELL_FILES) {
-                files_quiet(s);
+                files_quiet(s);s->files_free_known=false;
                 return list_files(s,false,KUI_FILES_SEEK_FIRST,NULL,false);
             }
         }

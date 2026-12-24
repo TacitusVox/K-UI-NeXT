@@ -5852,6 +5852,44 @@ static void files_saves_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed);
     puts("PASS File Manager saves: second question, safe default, different button");
 }
+/* Free space is asked for once a visit, on Refresh and after a run, and is
+ * not shown while it is unknown or about to change. */
+static void files_free_space(void) {
+    struct kui_shell_view v={0};
+    reset(KUI_SHELL_HOME);s.home_selected=home_index(KUI_SHELL_FILES);
+    s.files_free_known=true;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_LIST && s.files_request.measure);
+    struct kui_files_page page=files_result("/",false,8,0,12,root_names,root_directories);
+    kui_shell_set_files_listing(&s,&page);assert(!s.files_free_known);
+    render(&v);assert(!strstr(drawn,"free of"));
+    page.free_known=true;page.free_bytes=UINT64_C(21474836480);page.total_bytes=UINT64_C(63864569856);
+    kui_shell_set_files_listing(&s,&page);render(&v);
+    assert(strstr(drawn,"20.0 GB free of 59.5 GB") && strstr(drawn,"File Manager"));
+    /* Scrolling and opening folders keep the figure without asking again. */
+    s.files_selected=7;assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_FILES_LIST && !s.files_request.measure);
+    s.files_scroll.pending_step=0;s.files_selected=0;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_LIST && !s.files_request.measure);
+    render(&v);assert(strstr(drawn,"20.0 GB free of 59.5 GB"));
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_FILES_LIST && !s.files_request.measure);
+    kui_shell_set_files_listing(&s,&page);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_LIST && s.files_request.measure);
+    kui_shell_set_files_listing(&s,&page);assert(s.files_free_known);
+    /* The folder picker never asks. */
+    files_select("Games");press(KUI_SHELL_X,false);s.files_action_selected=1;
+    s.files_free_known=false;press(KUI_SHELL_A,false);
+    assert(s.page==KUI_SHELL_FILES_PICK && !s.files_request.measure);
+    /* A run hides it, asks again, and shows the new figure. */
+    reset(KUI_SHELL_FILES);files_root();kui_shell_set_files_listing(&s,&page);assert(s.files_free_known);
+    files_select("Pictures");press(KUI_SHELL_X,false);s.files_action_selected=4;press(KUI_SHELL_A,false);
+    files_saves_checked(KUI_FILES_SAVES_NONE);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.files_request.measure && !s.files_free_known);
+    v.busy=true;render(&v);assert(!strstr(drawn,"free of"));v.busy=false;
+    page.free_bytes=UINT64_C(22548578304);kui_shell_set_files_listing(&s,&page);render(&v);
+    assert(strstr(drawn,"21.0 GB free of 59.5 GB"));
+    press(KUI_SHELL_Y,false);snprintf(s.keyboard,sizeof(s.keyboard),"New");
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_FILES_RUN && s.files_request.measure);
+    puts("PASS File Manager free space: once a visit, on Refresh and after a run");
+}
 static void files_rendering(void) {
     struct kui_shell_view v={.build="a1b2c3d4e5f6"};
     reset(KUI_SHELL_HOME);s.home_selected=home_index(KUI_SHELL_FILES);render(&v);
@@ -8954,7 +8992,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_saves_controls();files_rendering();return 0;
+        files_controls();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9020,7 +9058,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_saves_controls(); files_rendering();
+    files_controls(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

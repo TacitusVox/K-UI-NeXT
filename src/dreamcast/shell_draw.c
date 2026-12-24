@@ -4246,6 +4246,12 @@ static void files(struct paint *p,const struct kui_shell *s,const struct kui_she
     const struct kui_files_page *l=kui_shell_files_page(s,false);
     unsigned first=s->files_scroll.first,count=0;
     title(p,40,108,s->files_screenshots?"Screenshot gallery":"File Manager");
+    if(s->files_free_known) {
+        char spare[16],all[16],line[48];
+        kui_files_size_text(spare,s->files_free_bytes);kui_files_size_text(all,s->files_total_bytes);
+        snprintf(line,sizeof(line),"%s free of %s",spare,all);
+        words(p,608-kui_shell_font_width(line,false),112,608,MUTED,line,false);
+    }
     path_words(p,40,136,608,CYAN,s->files_path);
     label(p,40,160,v->busy?MUTED:WHITE,"A Open   X Actions   Y New folder   R Refresh");
     if(v->busy && s->files_running) {files_progress(p,s,v,190);return;}
