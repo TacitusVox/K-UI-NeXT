@@ -5,14 +5,20 @@
 #include "kui/vmu_maple_observe_profile.h"
 #endif
 #if KUI_WINCE_CDDA_KERNEL_RECORD
-/* The selected sound group's kernel record: Bust-A-Move 4's group or World
- * Party's. */
+/* The selected sound group's kernel record: Bust-A-Move 4's group, Worms
+ * Armageddon's or World Party's. */
 #if KUI_WINCE_CDDA_BAM4
 #include "kui/wince_cdda_bam4_kernels.h"
 #define KUI_CDK_PROFILE KUI_WINCE_CDDA_BAM4_PROFILE
 #define KUI_CDK_KERNEL_BYTES KUI_WINCE_CDDA_BAM4_KERNEL_BYTES
 #define KUI_CDK_POOL_BEGIN KUI_WINCE_CDDA_BAM4_POOL_BEGIN
 #define KUI_CDK_SHA256_BYTES KUI_WINCE_CDDA_BAM4_SHA256_BYTES
+#elif KUI_WINCE_CDDA_WORMS
+#include "kui/wince_cdda_worms_kernels.h"
+#define KUI_CDK_PROFILE KUI_WINCE_CDDA_WORMS_PROFILE
+#define KUI_CDK_KERNEL_BYTES KUI_WINCE_CDDA_WORMS_KERNEL_BYTES
+#define KUI_CDK_POOL_BEGIN KUI_WINCE_CDDA_WORMS_POOL_BEGIN
+#define KUI_CDK_SHA256_BYTES KUI_WINCE_CDDA_WORMS_SHA256_BYTES
 #else
 #include "kui/wince_cdda_wwp_kernels.h"
 #define KUI_CDK_PROFILE KUI_WINCE_CDDA_WWP_PROFILE

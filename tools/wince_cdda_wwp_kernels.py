@@ -129,7 +129,8 @@ def debug_stamp_rvas(module):
 
 def compare_dll(reference, rom, name, shift, label="World Party's", allow_stamps=False):
     """allow_stamps admits a different debug-directory TimeDateStamp (and only that
-    word, located from the module's own debug directory), reported as 'stamps'."""
+    word, located from the module's own debug directory), reported as 'stamps'.
+    Words explained only by an address packed at an odd offset are counted as 'straddled'."""
     r_mod, k_mod = reference.modules[name], rom.modules.get(name)
     if k_mod is None:
         raise ValueError(name + ' is not in the kernel ROM')
@@ -143,7 +144,7 @@ def compare_dll(reference, rom, name, shift, label="World Party's", allow_stamps
     def relocated(wa, wb):
         return ((wb - wa) & 0xffffffff in (base_shift, shift & 0xffffffff) or
                 same_place(reference, rom, wa, wb))
-    compared = 0
+    compared = straddled = 0
     for r_sec, k_sec in zip(r_mod['sections'], k_mod['sections']):
         if r_sec['compressed'] != k_sec['compressed']:
             raise ValueError(name + ' compresses a different section')
@@ -164,6 +165,7 @@ def compare_dll(reference, rom, name, shift, label="World Party's", allow_stamps
                    relocated(struct.unpack_from('<I', raw_a, 4 * at + d)[0],
                              struct.unpack_from('<I', raw_b, 4 * at + d)[0])
                    for d in (-3, -2, -1, 1, 2, 3)):
+                straddled += 1
                 continue
             if r_sec['rva'] + 4 * at in stamps:
                 stamp_words.append(dict(rva=r_sec['rva'] + 4 * at, reference=wa, kernel=wb))
@@ -174,7 +176,8 @@ def compare_dll(reference, rom, name, shift, label="World Party's", allow_stamps
     if not compared:
         raise ValueError(name + ' has no uncompressed code to compare')
     return dict(toc=k_mod['toc_address'], base=k_mod['nominal_virtual_base'],
-                span=k_mod['virtual_bytes'], words_compared=compared, stamps=stamp_words)
+                span=k_mod['virtual_bytes'], words_compared=compared, stamps=stamp_words,
+                straddled=straddled)
 
 
 def derive(reference, rom, raw):

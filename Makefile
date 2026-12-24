@@ -2080,6 +2080,26 @@ build/bam4-group/native-%: tests/test_armada_ce_stream_native.c src/loader/armad
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
 
+# The kernels of Worms Armageddon's CD music group (include/kui/wince_cdda_worms_kernels.h):
+# the same three tests with each record, and the derivation tool on authored images.
+WORMS_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WORMS_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_worms_kernels.h)
+WORMS_GROUP_TESTS := $(foreach k,$(WORMS_GROUP_KERNELS),build/worms-group/runtime-$(k) build/worms-group/sound-$(k) build/worms-group/native-$(k))
+.PHONY: test-wince-cdda-worms-group
+test-wince-cdda-worms-group: $(WORMS_GROUP_TESTS)
+	@test $(words $(WORMS_GROUP_KERNELS)) -ge 1
+	@for t in $(WORMS_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
+	python3 tests/test_wince_cdda_worms_kernels.py
+	@echo "PASS Worms Armageddon CD music group: $(words $(WORMS_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"
+build/worms-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_worms_kernels.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+build/worms-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_worms_kernel.h include/kui/wince_cdda_worms_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* $< -o $@
+build/worms-group/native-%: tests/test_worms_ce_stream_native.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_worms_kernel.h include/kui/wince_cdda_worms_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+
 .PHONY: test-wince-runtime-families
 test-wince-runtime-families: build/test-wince-runtime-armada build/test-wince-runtime-bam4 build/test-wince-runtime-worms build/test-wince-runtime-wwp build/test-armada-ce-generic-sound build/test-bam4-ce-generic-sound build/test-worms-ce-generic-sound
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-runtime-armada

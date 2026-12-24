@@ -10,7 +10,8 @@
 /* The selected kernel of World Party's group (kui/wince_cdda_wwp_kernels.h). */
 #define KUI_ARMADA_CE_KERNEL_BYTES ((uint32_t)KUI_WINCE_CDDA_WWP_KERNEL_BYTES)
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
-#define KUI_ARMADA_CE_KERNEL_BYTES UINT32_C(1110016)
+/* The selected kernel of Worms Armageddon's group (kui/wince_cdda_worms_kernels.h). */
+#define KUI_ARMADA_CE_KERNEL_BYTES ((uint32_t)KUI_WINCE_CDDA_WORMS_KERNEL_BYTES)
 #elif defined(KUI_WINCE_CDDA_BAM4) && KUI_WINCE_CDDA_BAM4 == 1
 /* The selected kernel of Bust-A-Move 4's group (kui/wince_cdda_bam4_kernels.h). */
 #define KUI_ARMADA_CE_KERNEL_BYTES ((uint32_t)KUI_WINCE_CDDA_BAM4_KERNEL_BYTES)
@@ -24,9 +25,9 @@ static inline bool kui_armada_ce_audio_admit(const struct kui_retail_manifest *m
      * independently of the application identity or disc track geometry.
      * IP is still bound to the launcher map, and detached physical loading
      * rechecks the complete kernel SHA before any pool patch or native call. */
-    static const uint32_t prefix[4]={0x6200729cu,KUI_WINCE_CDDA_BAM4_PREFIX_CRC,0xeffd7677u,
+    static const uint32_t prefix[4]={0x6200729cu,KUI_WINCE_CDDA_BAM4_PREFIX_CRC,KUI_WINCE_CDDA_WORMS_PREFIX_CRC,
         KUI_WINCE_CDDA_WWP_PREFIX_CRC};
-    static const uint32_t body[4]={0xb9f755bcu,KUI_WINCE_CDDA_BAM4_BODY_CRC,0xcd686951u,
+    static const uint32_t body[4]={0xb9f755bcu,KUI_WINCE_CDDA_BAM4_BODY_CRC,KUI_WINCE_CDDA_WORMS_BODY_CRC,
         KUI_WINCE_CDDA_WWP_BODY_CRC};
     const enum kui_wince_cdda_profile profile=KUI_WINCE_CDDA_COMPILED_PROFILE;
     return kui_wince_cdda_runtime_data_manifest_valid(m,profile) &&

@@ -208,11 +208,11 @@ def stream_owner_bodies(*, bam4=False, worms=False, wwp=False):
         }
         if worms:
             changes = {
-                '_read_native': ((72, 0x8c145890, 0x8c121890),),
+                '_read_native': ((72, 0x8c145890, worms_current_process()),),
                 '_kui_armada_ce_stream_owner_word': (
-                    (348, 0x73eb1920, 0x73ed8940),
-                    (376, 0x8c145890, 0x8c121890),
-                    (496, 0x8c145890, 0x8c121890)),
+                    (348, 0x73eb1920, -worms_process_base() & 0xffffffff),
+                    (376, 0x8c145890, worms_current_process()),
+                    (496, 0x8c145890, worms_current_process())),
             }
         for name, words in changes.items():
             body = bytearray(bodies[name])
@@ -342,9 +342,42 @@ def bam4_romhdr_p2():
     return ((BAM4_KERNEL['romhdr'] if BAM4_KERNEL else BAM4_ROMHDR) & 0x1fffffff) | 0xa0000000
 
 
+# Another kernel of Worms Armageddon's group (--worms-kernel NAME): its record from
+# include/kui/wince_cdda_worms_kernels.h. None audits Worms Armageddon's own kernel.
+WORMS_KERNEL = None
+WORMS_CURRENT_PROCESS, WORMS_PROCESS_BASE, WORMS_ROMHDR = 0x8c121890, 0x8c1276c0, 0x8c11de70
+
+
+def worms_kernel_record(name):
+    """The selected group kernel's record, as tools/wince_cdda_worms_kernels.py checks it."""
+    import wince_cdda_worms_kernels
+    records = wince_cdda_worms_kernels.header_values()
+    if name not in records or name == wince_cdda_worms_kernels.REFERENCE_NAME:
+        raise ValueError('Unknown kernel of Worms Armageddon\'s group other than its own: ' + name)
+    return dict(records[name], name=name)
+
+
+def worms_profile_name():
+    return "worms-group:" + WORMS_KERNEL["name"].lower() if WORMS_KERNEL else "worms-us"
+
+
+def worms_current_process():
+    shift = WORMS_KERNEL['data_shift'] if WORMS_KERNEL else 0
+    return (WORMS_CURRENT_PROCESS + shift) & 0xffffffff
+
+
+def worms_process_base():
+    shift = WORMS_KERNEL['data_shift'] if WORMS_KERNEL else 0
+    return (WORMS_PROCESS_BASE + shift) & 0xffffffff
+
+
+def worms_romhdr_p2():
+    return ((WORMS_KERNEL['romhdr'] if WORMS_KERNEL else WORMS_ROMHDR) & 0x1fffffff) | 0xa0000000
+
+
 # A module for another kernel of a sound group carries, at payload 0x300,
 # "KUICDK01", version 1, 64 bytes, the group's sound profile (World Party 4,
-# Bust-A-Move 4 2), the kernel's size, the stream pool's start, zero and the
+# Worms Armageddon 3, Bust-A-Move 4 2), the kernel's size, the stream pool's start, zero and the
 # kernel's SHA-256 (src/loader/retail_entry.S). Every other stream module has
 # none there.
 CDDA_KERNEL_CAPABILITY_OFFSET = 0x300
@@ -353,20 +386,22 @@ CDDA_KERNEL_CAPABILITY_OFFSET = 0x300
 def audit_cdda_kernel_capability(directory):
     entry = inspect_elf((Path(directory) / "entry.elf").read_bytes(), 0x8c010000, 0x8c112000)
     record = region(entry["payload"], CDDA_KERNEL_CAPABILITY_OFFSET, 64, "CD music kernel capability")
-    if WWP_KERNEL and BAM4_KERNEL:
+    if sum(map(bool, (WWP_KERNEL, WORMS_KERNEL, BAM4_KERNEL))) > 1:
         raise ValueError("Select one sound group's kernel")
-    kernel, profile = (WWP_KERNEL, 4) if WWP_KERNEL else (BAM4_KERNEL, 2)
+    kernel, profile = ((WWP_KERNEL, 4) if WWP_KERNEL else (WORMS_KERNEL, 3) if WORMS_KERNEL else
+                       (BAM4_KERNEL, 2))
+    pool_begin = stream_layout(worms=bool(WORMS_KERNEL))[2]
     if not kernel:
         if any(record):
             raise ValueError("A stream module for a reviewed kernel carries a group kernel record")
         return None
-    expected = (b"KUICDK01" + struct.pack("<6I", 1, 64, profile, kernel["kernel_bytes"], 0x8cf50000, 0) +
+    expected = (b"KUICDK01" + struct.pack("<6I", 1, 64, profile, kernel["kernel_bytes"], pool_begin, 0) +
                 bytes.fromhex(kernel["kernel_sha256"]))
     if record != expected:
         raise ValueError("CD music kernel capability record is missing or differs from its kernel")
     return {"payload_offset": hex(CDDA_KERNEL_CAPABILITY_OFFSET), "magic": "KUICDK01", "version": 1,
             "sound_profile": profile, "kernel": kernel["name"], "kernel_bytes": kernel["kernel_bytes"],
-            "kernel_sha256": kernel["kernel_sha256"], "pool_begin": "0x8cf50000"}
+            "kernel_sha256": kernel["kernel_sha256"], "pool_begin": hex(pool_begin)}
 STREAM_BUS_VALID_SPAN_OFFSET = 0x126
 
 
@@ -713,7 +748,7 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
         body = bytearray(bodies[key])
         if body[0x234:0x238] != struct.pack('<I', 0xac141420):
             raise ValueError('Title startup pin no longer matches reviewed Armada ROMHDR literal')
-        body[0x234:0x238] = struct.pack('<I', 0xac11de70 if worms else
+        body[0x234:0x238] = struct.pack('<I', worms_romhdr_p2() if worms else
                                      wwp_romhdr_p2() if wwp else bam4_romhdr_p2())
         if worms:
             for offset, original, replacement in (
@@ -1111,11 +1146,11 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
     if any((unit, name) in locals for name in ("_read_cache", "_read_mapped")):
         raise ValueError("Native worker retains the entry binder's cache-array observer")
     return {"complete_owner_reader_bodies_pinned": len(bodies),
-            "kernel_profile": "worms-us" if worms else wwp_profile_name() if wwp else
+            "kernel_profile": worms_profile_name() if worms else wwp_profile_name() if wwp else
                               bam4_profile_name() if bam4 else "armada-us",
-            "current_process_p1": hex(0x8c121890 if worms else wwp_current_process() if wwp else
+            "current_process_p1": hex(worms_current_process() if worms else wwp_current_process() if wwp else
                                       bam4_current_process() if bam4 else 0x8c145890),
-            "process_base_p1": hex(0x8c1276c0 if worms else wwp_process_base() if wwp else
+            "process_base_p1": hex(worms_process_base() if worms else wwp_process_base() if wwp else
                                    bam4_process_base() if bam4 else 0x8c14e6e0),
             "irq_mask_covers_both_walks_and_native_sample": True,
             "entire_saved_sr_restored": True, "ttb_and_sr_rechecked": True,
@@ -1351,7 +1386,7 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     if not pinned:
         raise ValueError("Missing stream bootstrap reviewed body pins")
     return {"entry_slot": slot, "descriptor_address": hex(descriptor),
-            "romhdr_p2": hex(0xac11de70 if worms else wwp_romhdr_p2() if wwp else
+            "romhdr_p2": hex(worms_romhdr_p2() if worms else wwp_romhdr_p2() if wwp else
                               bam4_romhdr_p2() if bam4 else 0xac141420),
             "preserves_controller_zero_check": True, "attach_only_after_relay": True,
             "bootstrap_audio_and_bus_gated": True, "complete_linked_body_pins": pinned,
@@ -1619,7 +1654,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     if not stack["call_graph"] or stack["worst_bytes"] + stack["margin"] > stack["available_bytes"]:
         raise ValueError("Excerpt entry is not covered by bounded masked-stack audit")
     return {"controller_entry": hex(controller_base), "controller_memory_end": hex(controller["memory_end"]),
-            "title_profile": "worms-us" if worms else wwp_profile_name() if wwp else
+            "title_profile": worms_profile_name() if worms else wwp_profile_name() if wwp else
                              bam4_profile_name() if bam4 else "armada-us",
             "stream_profile": stream, "stream_controller_contract": stream_contract,
             "controller_payload_bytes": len(controller["payload"]), "controller_unresolved_symbols": 0,
@@ -2485,6 +2520,9 @@ def main():
     parser.add_argument("--wwp-kernel", metavar="NAME",
                         help="With --wwp: another kernel of World Party's group "
                              "(include/kui/wince_cdda_wwp_kernels.h)")
+    parser.add_argument("--worms-kernel", metavar="NAME",
+                        help="With --worms: another kernel of Worms Armageddon's group "
+                             "(include/kui/wince_cdda_worms_kernels.h)")
     parser.add_argument("--bam4-kernel", metavar="NAME",
                         help="With --bam4: another kernel of Bust-A-Move 4's group "
                              "(include/kui/wince_cdda_bam4_kernels.h)")
@@ -2506,9 +2544,12 @@ def main():
         parser.error('--reader-fixes applies only to --stream')
     if args.wwp_kernel and not args.wwp:
         parser.error('--wwp-kernel applies only to --wwp')
+    if args.worms_kernel and not args.worms:
+        parser.error('--worms-kernel applies only to --worms')
     if args.bam4_kernel and not args.bam4:
         parser.error('--bam4-kernel applies only to --bam4')
-    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL
+    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL
+    WORMS_KERNEL = worms_kernel_record(args.worms_kernel) if args.worms_kernel else None
     CDDA_VMU_TIMING = args.timing
     WWP_KERNEL = wwp_kernel_record(args.wwp_kernel) if args.wwp_kernel else None
     BAM4_KERNEL = bam4_kernel_record(args.bam4_kernel) if args.bam4_kernel else None

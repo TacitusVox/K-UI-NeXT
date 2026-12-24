@@ -6,6 +6,8 @@
 #include "kui/wince_cdda_wwp_kernel.h"
 #elif defined(KUI_WINCE_CDDA_BAM4) && KUI_WINCE_CDDA_BAM4 == 1
 #include "kui/wince_cdda_bam4_kernel.h"
+#elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
+#include "kui/wince_cdda_worms_kernel.h"
 #endif
 #include <stddef.h>
 #include <string.h>
@@ -48,16 +50,18 @@
 #define KUI_ARMADA_CE_LIVE_BUFFER_PLAY_RVA 0x30c0u
 #define KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA 0x338cu
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
-/* Exact supplied Worms Armageddon US CE2 kernel, game and sound DLLs. */
-#define KUI_ARMADA_CE_LIVE_MODULE_HEAD UINT32_C(0x8c121b24)
-#define KUI_ARMADA_CE_LIVE_PROCESS_BASE UINT32_C(0x8c1276c0)
-#define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS UINT32_C(0x8c121890)
-#define KUI_ARMADA_CE_LIVE_HEAP_LOW UINT32_C(0x8c126410)
-#define KUI_ARMADA_CE_LIVE_HEAP_HIGH UINT32_C(0x8c126414)
-#define KUI_ARMADA_CE_LIVE_APISETS UINT32_C(0x8c128a60)
-#define KUI_ARMADA_CE_LIVE_DSOUND_TOC UINT32_C(0x8c11e104)
-#define KUI_ARMADA_CE_LIVE_SNDCORE_TOC UINT32_C(0x8c11e0e4)
-#define KUI_ARMADA_CE_LIVE_COREDLL_TOC UINT32_C(0x8c11dee4)
+/* Exact supplied Worms Armageddon US CE2 kernel, game and sound DLLs. The NK
+ * globals and ROM table entries are the selected kernel of its group
+ * (kui/wince_cdda_worms_kernel.h): Worms Armageddon's own by default. */
+#define KUI_ARMADA_CE_LIVE_MODULE_HEAD KUI_WORMS_CE_MODULE_HEAD
+#define KUI_ARMADA_CE_LIVE_PROCESS_BASE KUI_WORMS_CE_PROCESS_BASE
+#define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS KUI_WORMS_CE_CURRENT_PROCESS
+#define KUI_ARMADA_CE_LIVE_HEAP_LOW KUI_WORMS_CE_HEAP_LOW
+#define KUI_ARMADA_CE_LIVE_HEAP_HIGH KUI_WORMS_CE_HEAP_HIGH
+#define KUI_ARMADA_CE_LIVE_APISETS KUI_WORMS_CE_APISETS
+#define KUI_ARMADA_CE_LIVE_DSOUND_TOC KUI_WORMS_CE_DSOUND_TOC
+#define KUI_ARMADA_CE_LIVE_SNDCORE_TOC KUI_WORMS_CE_SNDCORE_TOC
+#define KUI_ARMADA_CE_LIVE_COREDLL_TOC KUI_WORMS_CE_COREDLL_TOC
 #define KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA 0x1154u
 #define KUI_ARMADA_CE_LIVE_DSOUND_TEXT_BYTES 0x73a6u
 /* This global holds the game sound object; its first word holds DSOUND. */
