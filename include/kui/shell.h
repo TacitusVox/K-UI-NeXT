@@ -769,6 +769,15 @@ bool kui_shell_games_flow_needed(const struct kui_shell *,unsigned *page,unsigne
 bool kui_shell_set_games_flow_rows(struct kui_shell *,const struct kui_games_page *,unsigned epoch,unsigned page);
 bool kui_shell_games_flow_tick(struct kui_shell *,uint64_t now_ms);
 bool kui_shell_games_flow_animating(const struct kui_shell *);
+/* A folder turn names its destination once it has waited this long. */
+#define KUI_SHELL_GAMES_FOLDER_NOTICE_MS 160u
+bool kui_shell_games_folder_turn_shown(const struct kui_shell *);
+/* Adds everything the renderer can read from the shell to the idle repaint
+ * check. The clock that kui_shell_games_flow_tick stores on every pass is
+ * left out; kui_shell_games_folder_turn_shown, the one thing drawn from it,
+ * is hashed in its place. */
+struct kui_ui_fingerprint;
+void kui_shell_fingerprint(const struct kui_shell *,struct kui_ui_fingerprint *);
 const struct kui_games_entry *kui_shell_games_flow_entry(const struct kui_shell *,unsigned absolute_row);
 bool kui_shell_games_art_key(const struct kui_shell *,struct kui_shell_games_art_key *);
 bool kui_shell_games_art_same(const struct kui_shell_games_art_key *,const struct kui_shell_games_art_key *);

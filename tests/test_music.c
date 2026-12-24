@@ -77,6 +77,11 @@ static struct {
     bool cancel,missing,short_read,close_error,unmount_error,init_error,alloc_error,poll_error,queued,active;
     unsigned cancel_after_reads,volume,seeks;size_t advertised_size;
     bool adpcm,stereo;
+    /* KOS's one command-queue lock (snd_iface.c queue_proc_mutex). A queued
+     * start keeps it until snd_stream_queue_go; snd_stream_volume takes it for
+     * a two-channel stream. It is not recursive: taking it twice on one thread
+     * is an assertion in the KOS this project builds. */
+    bool queue_lock;
     unsigned init_channels;
     snd_stream_callback_t callback;
     struct {
@@ -250,7 +255,9 @@ void snd_stream_destroy(snd_stream_hnd_t hnd) {
     assert(hnd==0);++fake.destroy;fake.active=false;fake.previous=NULL;}
 void snd_stream_queue_enable(snd_stream_hnd_t hnd) {if(hnd==1){fake.preview.queued=true;return;}assert(hnd==0);fake.queued=true;}
 void snd_stream_queue_disable(snd_stream_hnd_t hnd) {if(hnd==1){fake.preview.queued=false;return;}assert(hnd==0);fake.queued=false;}
-void snd_stream_queue_go(snd_stream_hnd_t hnd) {if(hnd==1){assert(fake.preview.queued);fake.preview.active=true;return;}assert(hnd==0 && fake.queued);assert(fake.volume<=255);fake.active=true;}
+static void queue_lock(void) {assert(!fake.queue_lock);fake.queue_lock=true;}
+static void queue_unlock(void) {assert(fake.queue_lock);fake.queue_lock=false;}
+void snd_stream_queue_go(snd_stream_hnd_t hnd) {queue_unlock();if(hnd==1){assert(fake.preview.queued);fake.preview.active=true;return;}assert(hnd==0 && fake.queued);assert(fake.volume<=255);fake.active=true;}
 static void check_adpcm(const uint8_t *data,size_t count);
 static void fill(unsigned requested) {
     int got=0;void *data=fake.callback(0,(int)requested,&got);
@@ -272,9 +279,11 @@ static void preview_fill(void) {
 void snd_stream_start(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
     if(hnd==1) {
         assert(!stereo && rate==16000 && fake.preview.queued);
+        queue_lock();
         fake.preview.pos=0;preview_fill();preview_fill();return;
     }
     assert(hnd==0 && (rate==22050 || (rate==44100 && stereo)) && fake.queued);
+    queue_lock();
     ++fake.starts;fake.volume=255;
     fake.stereo=stereo!=0;
     assert(fake.init_channels==(fake.stereo?2u:1u));
@@ -286,6 +295,7 @@ void snd_stream_start(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
 void snd_stream_start_adpcm(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
     assert(fake.adpcm && !stereo && rate==22050 && hnd==0 && fake.queued);
     assert(fake.init_channels==1u && oracle.next<KUI_MUSIC_TRACKS);
+    queue_lock();
 #ifdef KUI_MUSIC_ALLOC_TEST
     assert(!heap.scratch);
 #endif
@@ -298,7 +308,12 @@ void snd_stream_start_adpcm(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
     oracle.step=127;oracle.sample=0;
     ++fake.starts;fake.volume=255;fill(14336);fill(14336);
 }
-void snd_stream_volume(snd_stream_hnd_t hnd,int volume) {if(hnd==1){assert(volume>=0 && volume<=255);fake.preview.volume=(unsigned)volume;return;}assert(hnd==0 && volume>=0 && volume<=255);fake.volume=(unsigned)volume;}
+void snd_stream_volume(snd_stream_hnd_t hnd,int volume) {
+    if(hnd==1){assert(volume>=0 && volume<=255);fake.preview.volume=(unsigned)volume;return;}
+    assert(hnd==0 && volume>=0 && volume<=255);
+    if(fake.stereo && !fake.adpcm) {queue_lock();queue_unlock();} /* two channels: stop, two commands, start */
+    fake.volume=(unsigned)volume;
+}
 int snd_stream_poll(snd_stream_hnd_t hnd) {
     if(hnd==1) {
         assert(fake.preview.active);
@@ -1110,12 +1125,16 @@ static void stereo_and_native(void) {
     assert(kui_music_load_path("/Music/test.ogg","Stereo song",cancel));
     assert(state().playing && state().compressed && state().sample_rate==44100u);
     assert(state().duration_ms==500u && fake.init_channels==2);
+    /* Two channels: the queue lock was released before the gain was sent, and
+     * the stream does not stay at the start command's full volume. */
+    assert(fake.stereo && !fake.queue_lock && fake.volume==kui_music_aica_volume(50));
     unsigned inits=fake.init,reads=fake.reads;
     assert(kui_music_preview_play(samples,5000,16000,cancel));
     assert(fake.init==inits && fake.preview.active);
     assert(kui_music_select_cached(0) && !fake.preview.active && fake.init_channels==1);
     assert(kui_music_select_cached(KUI_MUSIC_CUSTOM_INDEX) && fake.init_channels==2);
     assert(state().playing && fake.reads==reads);
+    assert(!fake.queue_lock && fake.volume==kui_music_aica_volume(50));
 #ifdef KUI_MUSIC_ALLOC_TEST
     /* An unavailable PCM DMA buffer must stop cleanly. Retrying a cached
      * selection after memory pressure subsides requires no card reads. */

@@ -10,6 +10,7 @@
 #include "kui/shell_font.h"
 #include <assert.h>
 #include <limits.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -8195,6 +8196,23 @@ static void medium_foundations_controls(void) {
     strcpy(s.games_vmu_info.product,"KUITEST");s.games_vmu_info.count=1;
     s.games_vmu_info.storage.card_sectors=4096;s.games_vmu_info.storage.partition_first=1;s.games_vmu_info.storage.partition_end=4000;
     s.games_vmu_info.cards[0].pair=1;s.games_vmu_info.cards[0].identity[0]=1;
+    /* Looking at a card's history must not choose it for the launch. Two cards,
+     * the first one chosen: history of the second, then Back, keeps the first. */
+    s.games_vmu_info.count=2;s.games_vmu_info.cards[1].pair=22;s.games_vmu_info.cards[1].identity[0]=2;
+    assert(kui_vmu_game_info_choose(&s.games_vmu_info,0,&s.games_vmu_selection));
+    struct kui_vmu_game_selection launch_card=s.games_vmu_selection;
+    s.games_vmu_card_selected=1;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_HISTORY_RUN && s.page==KUI_SHELL_VMU_HISTORY);
+    assert(s.vmu_history_request.card.pair==22u && s.vmu_history.card.pair==22u);
+    assert(!memcmp(&s.games_vmu_selection,&launch_card,sizeof(launch_card)));
+    s.vmu_history_loading=false;
+    (void)press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_VMU_CARD);
+    assert(!memcmp(&s.games_vmu_selection,&launch_card,sizeof(launch_card)));
+    /* A card that cannot be chosen (no identity) opens no history and clears nothing. */
+    s.games_vmu_loading=false;s.games_vmu_info.cards[1].identity[0]=0;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_VMU_CARD);
+    assert(!memcmp(&s.games_vmu_selection,&launch_card,sizeof(launch_card)));
+    s.games_vmu_info.count=1;s.games_vmu_card_selected=0;
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_HISTORY_RUN && s.page==KUI_SHELL_VMU_HISTORY);
     struct kui_vmu_history_request request=s.vmu_history_request;
     struct kui_vmu_history_view history={.known=true,.count=1,.card=request.card};
@@ -8504,6 +8522,86 @@ static void smash_native_tests_controls(void) {
     puts("PASS Smash child tests UI: exact inspected candidate, explicit PSII/SF actions, unchanged defaults, busy/stale guards and bounded rendering");
 }
 
+/* The idle repaint check compares fingerprints taken on separate loop passes.
+ * A pass with nothing to do runs the Flow clock and the reducer without
+ * buttons, as main.c does. If either moves the fingerprint, every idle check
+ * repaints the whole page: that was the case while the clock itself was
+ * hashed. */
+static uint64_t shell_fingerprint(void) {
+    struct kui_ui_fingerprint f;kui_ui_fingerprint_init(&f);
+    kui_shell_fingerprint(&s,&f);return kui_ui_fingerprint_value(&f);
+}
+static unsigned idle_paints(uint64_t *now,unsigned passes) {
+    uint64_t drawn=*now,shown=shell_fingerprint();unsigned paints=0;
+    for(unsigned pass=0;pass<passes;pass++) {
+        *now+=10u;(void)kui_shell_games_flow_tick(&s,*now);(void)press(0,false);
+        if(pass%4u!=3u)continue;                         /* One check every 40 ms. */
+        uint64_t state=shell_fingerprint();
+        if(kui_ui_frame_unchanged(false,true,true,shown,state,*now,drawn))continue;
+        ++paints;shown=state;drawn=*now;
+    }
+    return paints;
+}
+static void idle_fingerprint_controls(void) {
+    /* Ten idle seconds on every page: the one-second refresh and nothing else. */
+    for(unsigned page=0;page<=KUI_SHELL_SCI2_CHECK;page++) {
+        reset((enum kui_shell_page)page);
+        uint64_t now=5000u;
+        (void)kui_shell_games_flow_tick(&s,now);(void)press(0,false);
+        assert(idle_paints(&now,1000u)==10u);
+    }
+    for(unsigned layout=0;layout<KUI_GAMES_VIEW_COUNT;layout++) {
+        reset(KUI_SHELL_GAMES);s.games_view=layout;
+        struct kui_games_page rows={.root="/Games",.view=layout,.count=3,.total=3,
+            .entries={{.name="Alpha",.path="/Games/Alpha.gdi"},{.name="Bravo",.path="/Games/Bravo.gdi"},
+                      {.name="Arcade",.path="/Games/Arcade",.directory=true}}};
+        kui_shell_set_games_listing(&s,&rows);
+        uint64_t now=5000u;
+        (void)kui_shell_games_flow_tick(&s,now);(void)press(0,false);
+        assert(idle_paints(&now,1000u)==10u);
+        /* A press that changes the page is seen by the very next check. */
+        uint64_t before=shell_fingerprint();
+        assert(press(KUI_SHELL_Y,false)==KUI_SHELL_GAMES_LIST);
+        assert(shell_fingerprint()!=before);
+    }
+    reset(KUI_SHELL_HOME);
+    uint64_t home=shell_fingerprint();unsigned app=s.home_selected;
+    (void)press(KUI_SHELL_DOWN,false);
+    assert(s.home_selected!=app && shell_fingerprint()!=home);
+    /* Only the clock is left out: its neighbours and both ends still count. */
+    reset(KUI_SHELL_HOME);
+    (void)kui_shell_games_flow_tick(&s,5000u);
+    uint64_t still=shell_fingerprint();
+    unsigned char *bytes=(unsigned char *)&s;
+    const size_t clock=offsetof(struct kui_shell,games_flow_now);
+    const size_t probes[]={0,clock-1u,clock+sizeof(s.games_flow_now),sizeof(s)-1u};
+    for(unsigned i=0;i<sizeof(probes)/sizeof(probes[0]);i++) {
+        bytes[probes[i]]^=0x40u;assert(shell_fingerprint()!=still);
+        bytes[probes[i]]^=0x40u;assert(shell_fingerprint()==still);
+    }
+    for(size_t i=clock;i<clock+sizeof(s.games_flow_now);i++) {
+        bytes[i]^=0x40u;assert(shell_fingerprint()==still);bytes[i]^=0x40u;
+    }
+    /* What the renderer draws from the clock is hashed in its place: a folder
+     * turn names its destination once it is 160 ms old, and only then. */
+    reset(KUI_SHELL_GAMES);
+    struct kui_games_page parent={.root="/Games",.count=1,.total=1,
+        .entries={{.name="Arcade",.path="/Games/Arcade",.directory=true}}};
+    kui_shell_set_games_listing(&s,&parent);
+    (void)kui_shell_games_flow_tick(&s,1000u);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.games_folder_turn);
+    assert(!kui_shell_games_folder_turn_shown(&s));
+    uint64_t turning=shell_fingerprint();
+    (void)kui_shell_games_flow_tick(&s,1000u+KUI_SHELL_GAMES_FOLDER_NOTICE_MS-1u);
+    assert(!kui_shell_games_folder_turn_shown(&s) && shell_fingerprint()==turning);
+    (void)kui_shell_games_flow_tick(&s,1000u+KUI_SHELL_GAMES_FOLDER_NOTICE_MS);
+    assert(kui_shell_games_folder_turn_shown(&s) && shell_fingerprint()!=turning);
+    uint64_t named=shell_fingerprint();
+    (void)kui_shell_games_flow_tick(&s,9000u);
+    assert(shell_fingerprint()==named);
+    s.games_folder_turn=false;assert(!kui_shell_games_folder_turn_shown(&s));
+    assert(!kui_shell_games_folder_turn_shown(NULL));
+}
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
         files_controls();files_rendering();return 0;
@@ -8524,6 +8622,7 @@ int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--updates"))return 0;
     games_inline_layout_controls();
     games_flow_controls();
+    idle_fingerprint_controls();
     if(argc==2 && !strcmp(argv[1],"--flow"))return 0;
     medium_foundations_controls();
     if(argc==2 && !strcmp(argv[1],"--medium"))return 0;

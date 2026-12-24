@@ -1,0 +1,417 @@
+{
+ "overview": "Paths without a root are under /home/user/K-UI-NeXT. files_touched entries are repo-relative so each can be checked against the reader-inputs list; all were checked and none is on it.\n\nTwo programs are built from src/dreamcast/main.c (7,778 lines): the boot CD loader and the GUI (KUI_SD_RUNTIME). The GUI has three threads: the UI thread (main() loop), one I/O worker 'kui-io' (main.c:6732-6733) and the audio thread.\n\nCold boot timeline (times are estimates; see the hotspots):\n1. Boot CD: art, disc STOP, a 3,000 ms countdown (src/core/boot_ui.c:9, main.c:6730), then the whole 4,011,324-byte KUI/boot.kui is read in 32 KiB chunks with CRC-32 on the UI thread (src/core/runtime_file.c:77-82, src/dreamcast/bootstrap.c:17-118): 3.6 to 7.2 s.\n2. GUI main(): pending=27, busy, splash_active (main.c:6684). Before any frame, on the UI thread, settings_operation(false,true) (main.c:6719, 923-941) opens a storage session, mounts, reads the theme record, theme.ini and the 614,432-byte splash with CRC (theme_runtime.inc:33-38, src/apps/theme_file.c:254-335), draws the first frame, then reads capture settings and destination. Black screen about 0.75-0.9 s.\n3. Disc STOP, VMU LCD, splash_deadline=now+3000 (main.c:6723-6728); the worker starts.\n4. Worker action 27 (main.c:5404-5414): system_transfer (main.c:1193-1252) opens a second session and reads the scan report, system settings, theme.ini again, the 128,032-byte header picture, the Games cursor and the VMU preference; then the 2.65 s chime (src/apps/startup_sound.c), stopped at the deadline; then splash_active=false.\n5. Meanwhile the UI loop copies the unchanged splash to video memory on every pass (main.c:6015-6019).\n6. The menu appears at the deadline, on B, or when action 27 ends: about 3.0 s after the worker starts with the chime on, as soon as loading ends with it off.\n\nSettings: six two-slot records with CRC and a sequence number (capture, destination, system, theme, Games cursor, VMU preference). A save reads both slots, recreates the older one, writes, syncs, closes and reads back (for example src/apps/system_settings_file.c:59-110). The newest valid slot is never opened for writing, so a power cut leaves a valid record. Outside Games, each save opens its own writable session.\n\nSizes on Main d4db8232 (linked baseline): payload 4,011,260 bytes, 95.6% of the 4 MiB cap; text+data+BSS 8,028,452, 95.7% of the 8 MiB cap (include/kui/runtime.h:9-10). Delivered K-UIs reached 98.7% of the 8 MiB cap on 15 December. .text 2,245,920, .rodata 1,750,560, .bss 4,017,188. Largest static buffers: kui_worker_scratch 1,616,896 (src/core/bench.c:17), deflater 319,296 (src/core/capture_export.c:10), probe_raw 301,120 and capture_raw 150,656 (src/dreamcast/disc.c:974,41), capture job 203,008 (src/core/capture.c:62), shell 148,260 (main.c:159), log lines 115,500 and report 115,756 (main.c:660,665). Largest read-only data: embedded reader bundle 413,045 (protected), factory splash 266,168, Japanese font 263,916, original splash 141,843. Heap in this area: splash 614,400 bytes during the splash (freed at main.c:6021-6023), header picture 128,000, optional background 614,400, canvas 614,400 (main.c:174-176).\n\nRAM budget: the console log of 14 December (build fdec3387be2a) shows 9.14 MB used at 'runtime ready' and a sampled peak of 11.86 MB, so about 4.9 MB of the 16 MiB stays free. Total RAM is not the binding limit; the 8 MiB image cap is. Before memory-hungry actions the menu frees the canvas and cover tiles (main.c:180-188), the theme pictures (theme_runtime.inc:164-176) and the music cache (main.c:1025-1039).\n\nThe startup sequence, splash, chime and updater are sensitive: findings there are report-and-recommend only and are marked as needing the owner's word. Every time figure is a reasoned estimate; only the owner can time a console.",
+ "prior_work": [
+  "docs/boot-disc-v3.md: on 17 November 2026 the owner asked for a faster start of K-UI after the countdown or A. Done then: boot art stored compressed (1ST_READ.BIN smaller by 527,104 bytes), cheaper loading repaints (simulated 6.70M to 3.18M cycles each, no vertical-blank idle while busy), no fixed 250 ms pause before the handoff, and a smaller GUI (splash -472,172 bytes, launcher artwork -326,524 bytes). Console, 17 November: the 0e4ab5a disc boots ('It worked that time'). Earlier console figure: 2,771 ms for a 1,546,484-byte GUI over SCIF, 544.8 KiB/s including checks and drawing (also docs/HANDOFF.md:1347-1348, with 60 ms initialisation).",
+  "docs/optimization-fable-handoff.md:73-75 (10 December): 'every 100 KB costs about 0.18 s per boot' at the owner's measured 545 KiB/s; the owner had not yet sent the boot disc's 'Measure load time' lines, so no console timing exists for the current GUI size. Line 77 notes that A/B slot persistence is copied into each settings module.",
+  "docs/runtime-kui-audit-2026-11-17.md: host-only size audit of a 2,350,288-byte GUI built without the embedded bundle. About 77 KB of free wins, 125 KB of developer tools, 100 KB of working features and about 200 KB (estimate) from -Os on cold code; shell_draw.o at -Os made menu redraws 55-66% slower, so it must stay at -O2. Nothing from it has been applied on Main (the floating-point sscanf is still at src/core/capture_display.c:33,42). It did not weigh the 8 MiB image cap when it judged RAM-only savings.",
+  "docs/root-boot-restoration.md: the owner rejected the early-artwork change f7229eed7699 ('it painted over the added delay'); cold boot went back to the direct ROOT start with no updater preflight, pinned by tests/test_startup_first_frame.py. Line 35: 'console timing remains unmeasured until the owner tests the CD handoff, chime and menu arrival'. The page describes v2.0.0 as going 'from RAM/video setup directly to the existing shell splash'; current Main reads the theme and a 614 KB picture from the card before that first frame (src/dreamcast/main.c:6719), so this wording and the code disagree (see START-B3).",
+  "docs/themes.md: pack format (32-byte KUITEX01 header carrying the payload CRC-32, raw RGB565 pixels); personal packs under KUI/themes are tried before factory packs under KUI/assets/themes. No load timing is recorded.",
+  "docs/vmu-startup.md: the VMU LCD picture is sent once after the first video frame and the disc STOP. Host checks only: 'Physical display behavior still needs hardware verification'.",
+  "docs/boot-recovery.md:28,33 and docs/sd-bootstrap.md:21: any button during the three-second countdown opens the boot menu; with no input the CD tries KUI/boot.kui, then the runtime and recovery files.",
+  "docs/sci2-boot-candidates.md:90-93: the SCI2 boot candidates passed host matrices (274 boot cases on FAT32 and exFAT); the candidate GUI payload was 4,003,124 bytes, matching delivered GUI 6ff6c3cfcae9. I found no console result for the candidates in that page.",
+  "Console block costs: docs/sci4-spec.md:193-194 (1-2 October): K-UI's block reader takes about 418.5 microseconds per 512-byte block (transfer 330.79, check 68.42, setup 1.92). docs/HANDOFF.md:923-924 and 989-990: ordinary reader 1,089-1,095 KiB/s, single-block reader 587-634 KiB/s (about 0.8 ms per block). docs/sci4-spec.md:216: the fixed per-command part cannot be separated from the records.",
+  "Console UI census (comment at src/core/options.c:26-31; docs/evidence/t1-ui-census-2026-09-19.json): an unthrottled UI took 29-34% of the CPU and SD reads fell from 647.8 to 470.0 KiB/s. This is why busy jobs redraw twice a second.",
+  "Console RAM figures, 14 December, build fdec3387be2a (docs/evidence/cdda-f1-later-round-2b/console-2026-12-14/diagnostics.txt): image+BSS 8,274,276; 9,142,760 used at 'runtime ready'; sampled peak 11,863,632; at the log save, heap in use 2,398,092 with 886,544 free inside it and 5,087,232 unclaimed; music cache 1,111,209 bytes. The owner's card: exFAT, 128 KiB clusters.",
+  "docs/gui-lines.json: the installed K-UI is 90dc5a7618f5 (a SCI4 test K-UI delivered 20 December, 'Console: not run yet')."
+ ],
+ "hotspots": [
+  {
+   "id": "START-H1",
+   "title": "Boot CD: the 3-second countdown and the 4.0 MB GUI read run one after the other (needs the owner's word and a new boot disc)",
+   "where": "/home/user/K-UI-NeXT/src/core/boot_ui.c:9,26-29; /home/user/K-UI-NeXT/src/dreamcast/main.c:6730,7646-7673; /home/user/K-UI-NeXT/src/dreamcast/bootstrap.c:17-118",
+   "what_happens": "The boot CD draws its art, stops the disc, then starts a 3,000 ms countdown (boot_ui.c:9; restarted after the STOP at main.c:6730). Only when it ends does the main loop receive KUI_BOOT_AUTOBOOT and call kui_bootstrap_start on the UI thread (main.c:7646-7673), which initialises the card, reads all of KUI/boot.kui with CRC and calls arch_exec. Nothing in the read depends on the countdown having ended: the image is staged in RAM, and the cancel callback is honoured up to the last line before arch_exec (bootstrap.c:113-117).",
+   "frequency": "Every cold boot in which no button is pressed. Pressing A during the countdown already starts at once (docs/boot-disc-v3.md:5).",
+   "cost_estimate": "3.0 s of fixed wait, by code. Estimate of what overlap would save: up to 3.0 s, because the read that follows is longer than the countdown (4,011,324 bytes at the two console rates on record, 1,089 and 545 KiB/s, is 3.6 to 7.2 s). With a 0.5 s grace before the read starts, about 2.5 s. No console timing of the current boot disc with the current GUI size exists (docs/optimization-fable-handoff.md:75).",
+   "evidence": "Code reading only. Rates: docs/HANDOFF.md:989 (ordinary reader 1,089 KiB/s, console) and 1347-1348 (544.8 KiB/s for the boot loader over SCIF, console). The boot disc already has a 'Measure' action that loads and checks without starting and logs initialisation and load times (bootstrap.c:65,71; main.c:7672-7678).",
+   "proposal": "At the next boot disc revision, start the automatic read when the countdown starts (or after a short grace period), keep the countdown on screen through the existing cancel poll (main.c:6468-6481, repaint at most every 125 ms), and hand over once the image is validated and the countdown has ended. Any button still cancels: free the staged image and open the menu as now. This changes the startup sequence, so it is a recommendation only and needs the owner's word; it reaches the console only on a newly burned disc. Do not burn a disc for this alone; fold it into the next boot disc candidate.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/core/boot_ui.c",
+    "include/kui/boot_ui.h",
+    "src/dreamcast/bootstrap.c",
+    "tests/test_boot_ui.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Today the card is not touched until the countdown ends, so a card or driver fault cannot get in the way of opening the boot menu. With overlap a fault would show during the countdown; on the SCI2 boot build that is the 'Storage halted. Power off.' state (main.c:7638-7641). The read must stay cancellable at every 32 KiB chunk and must not start while a button is held. The handoff must still wait for the end of the countdown, or the time in which a button opens the menu would shrink.",
+   "tests": "Host: tests/test_boot_ui.c (./build/test-boot-ui), make test-boot-disc, and the boot candidates' host matrix (docs/sci2-boot-candidates.md). Console: one cold-boot video on the current disc and one on the new disc (boot art to K-UI splash), plus one start with a button pressed during the countdown.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "START-H2",
+   "title": "The GUI image sits 1.3% to 4.3% under its 8 MiB memory cap; 2.45 MB of it is static buffers for tools that rarely run",
+   "where": "/home/user/K-UI-NeXT/src/core/bench.c:17; /home/user/K-UI-NeXT/src/core/worker_scratch.h:28-39; /home/user/K-UI-NeXT/src/core/capture_export.c:10,12; /home/user/K-UI-NeXT/src/dreamcast/disc.c:41,974; the cap itself (facts only, both files are reader inputs): /home/user/K-UI-NeXT/include/kui/runtime.h:10 and /home/user/K-UI-NeXT/tools/runtime_package.py:14,36-38",
+   "what_happens": "Text, data and BSS together must fit in 8 MiB above 0x8c010000. The package step refuses a larger image, and the same limit is compiled into the burned boot loader. Main's baseline build uses 8,028,452 bytes (360,156 free). The delivered K-UIs kept as evidence used 8,215,332 bytes on 29 November and 8,282,564 on 15 December (build 58dc682931a2: 106,044 bytes free, 98.7%), growing 38 KB in the last two days of that series. BSS is 4,017,188 bytes. Five buffers that only a benchmark, storage test, preview transfer, capture export or disc tool uses take 2,453,504 of it: kui_worker_scratch 1,616,896, deflater 319,296, lzo_work 65,536, probe_raw 301,120, capture_raw 150,656.",
+   "frequency": "The cap is checked at every K-UI build. The buffers hold their RAM for the whole menu session, used or not.",
+   "cost_estimate": "No time cost. The cost is a stop: on the 15 December line about 106 KB of growth was left before a K-UI could no longer be packaged, and raising the cap means new boot discs. In RAM terms, the heap and stacks get what the image leaves: about 8.4 to 8.7 MB.",
+   "evidence": "Host: envelope headers of the 21 delivered GUI builds under docs/evidence (memory field), the linked baseline's symbol table, and the console line 'Image+BSS=8274276' in docs/evidence/cdda-f1-later-round-2b/console-2026-12-14/diagnostics.txt. Why Main's baseline is 254 KB below the 15 December delivered build was not traced.",
+   "proposal": "Take these buffers from the heap when their tool starts and free them when it ends, one buffer per commit, starting with kui_worker_scratch (three users: src/core/bench.c:17-19, src/core/storage_test.c:16, src/preview_avc/transfer.inc:92-232). Keep the alignment (64 bytes for the scratch, 32 for DMA targets). A failed allocation ends the tool with a plain message. The first step frees 1.62 MB of span; all five free 2.45 MB. Add the headroom line of START-U2 so the margin is visible at each build.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/worker_scratch.h",
+    "src/core/bench.c",
+    "src/core/storage_test.c",
+    "src/preview_avc/transfer.inc",
+    "src/core/capture_export.c",
+    "src/dreamcast/disc.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A tool can now be refused when the heap is short or fragmented. Console data: 4.9 MB of RAM free at the sampled peak; at the log save 5.09 MB was unclaimed and 0.89 MB was free inside the heap. Buffer addresses change, so benchmark figures may shift slightly. include/kui/options.h, which sizes the bench buffer, is a reader input and is not touched.",
+   "tests": "Host: tests/test_bench_adapter.c, tests/test_storage_test_images.py, tests/test_capture_export.c and tests/test_capture_export.py, make test. Build: link the GUI and read the envelope's memory field before and after. Console: one benchmark, one storage test and one capture export after the change.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "START-H3",
+   "title": "The GUI file is 4.0 MB, read in full at every cold boot, and has grown 1.66 MB since the 17 November size audit",
+   "where": "/home/user/K-UI-NeXT/src/core/runtime_file.c:58,77-82; /home/user/K-UI-NeXT/src/dreamcast/bootstrap.c:60-72; /home/user/K-UI-NeXT/src/apps/splash.c:7-8; the 4 MiB payload cap (fact only, reader input): /home/user/K-UI-NeXT/include/kui/runtime.h:9",
+   "what_happens": "The boot CD reads the whole of KUI/boot.kui (identical to runtime.kui) in 32 KiB chunks with CRC-32 before it can start K-UI. On Main the file is 4,011,324 bytes; its payload, 4,011,260 bytes, is 95.6% of the 4 MiB cap (183,044 bytes free). The delivered SCI2-line GUI 6ff6c3cfcae9 has a 4,003,124-byte payload (docs/sci2-boot-candidates.md:93). The audit of 17 November measured 2,350,288 bytes without the embedded reader bundle. Of the 1,661,036 bytes added since, 413,045 are the bundle; about 1.25 MB is other code and data.",
+   "frequency": "Every cold boot; also Restart K-UI when it reloads a GUI.",
+   "cost_estimate": "Estimate: 3.6 s at 1,089 KiB/s to 7.2 s at 545 KiB/s for the whole file. The growth since 17 November is 1.5 to 3.0 s of that. Each 100 KB is 0.09 to 0.18 s per boot. These use console rates measured on other builds, not a timing of this file.",
+   "evidence": "Host: file and section sizes of the linked baseline (.text 2,245,920, .rodata 1,750,560, .data 7,252). docs/optimization-fable-handoff.md:73 gives the same per-100-KB figure. Lossless re-encoding of the factory splash was tried on the host with five filter layouts: zlib level 9 on the raw pixels (266,168 bytes, as built) is the smallest; the others gave 267,838 to 308,326. The linked image has no large duplicated read-only object (only five copies of a 1,024-byte CRC table).",
+   "proposal": "Proposed as changes: (1) re-measure the 17 November audit's free wins on current Main and take them one commit at a time; none has been applied (the floating-point sscanf is still at src/core/capture_display.c:33,42); (2) record payload and memory headroom with every delivered K-UI (START-U2), so growth is seen when it happens and not at the cap. For the owner to decide, not proposed here: the audit's developer-tool tier (about 125 KB then). Facts: nothing in the START area can shrink without loss (the two embedded splash pictures are 408 KB and already at their best lossless size); size flags for cold code live in Makefile.dc, a reader input, so they are outside this review; the 413 KB embedded bundle is protected.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/core/capture_display.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Each cut must be measured on the linked image: the linker pads .text to an 8 KiB boundary, so file savings move in steps (docs/runtime-kui-audit-2026-11-17.md). The audit's numbers are five weeks and several hundred commits old. Further files named by the audit must each be checked against the reader-inputs list when chosen.",
+   "tests": "make test; link the GUI and compare the envelope's payload field; the production admission run against the packaged modules that AGENTS.md requires before a GUI release. Console: the boot disc's 'Measure' lines before and after, one run each.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "START-H4",
+   "title": "Black screen before the first K-UI frame: a card session and a 614 KB splash read on the UI thread (needs the owner's word)",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6719,923-941; /home/user/K-UI-NeXT/src/dreamcast/theme_runtime.inc:33-38; /home/user/K-UI-NeXT/src/apps/theme_runtime.c:81-85; /home/user/K-UI-NeXT/src/apps/theme_file.c:254-335; /home/user/K-UI-NeXT/src/dreamcast/theme_startup_draw.inc:6-12",
+   "what_happens": "Before K-UI draws anything, main() calls settings_operation(false,true) on the UI thread (main.c:6719). It opens a storage session (two SD initialisations and a sample read twice, by design: src/dreamcast/sci2_native.c:132-134), mounts, reads the theme record (both slots), theme.ini (a miss under KUI/themes, then a hit under KUI/assets/themes), opens splash.kuiimg and reads 614,432 bytes in 16 KiB chunks with CRC-32, and only then draws the first frame. The screen is black for all of it. In the default configuration (theme moonlit-muramasa) those pixels are identical to kui_factory_splash_art, which is already in RAM inside the GUI: the pack file's header CRC and its computed payload CRC both equal KUI_FACTORY_SPLASH_ART_PIXELS_CRC32 (0xbca4ee16).",
+   "frequency": "Every cold boot and every Restart K-UI.",
+   "cost_estimate": "Estimate: about 0.75 to 0.9 s of black screen after K-UI gains control. Session open 0.13-0.2 s (two initialisations at about 60 ms each, docs/HANDOFF.md:1347, plus the sample reads); 82-87 single-sector reads at about 0.8 ms, 0.07 s; the picture, 1,200 sectors at 0.42-0.47 ms, 0.50-0.56 s; CRC-32 over 614,400 bytes about 0.05 s at 15 cycles per byte. The picture read and its CRC are about 0.55-0.6 s of the total. No console timing of this phase exists.",
+   "evidence": "Host harness with the production sources on FAT32 and exFAT model cards: the theme step makes 103 device reads covering 1,227 sectors, 65 of them single-sector. Host CRC check of resources/themes/moonlit-muramasa/splash.kuiimg against the build constant. Callgrind on the host: inflating the embedded factory splash 14.05M instructions, CRC-32 over the picture 4.92M, a plain copy 0.61M.",
+   "proposal": "In the startup-only path (kui_theme_startup_splash_prepare, non-strict), after the 32-byte header: if the size is a full frame and the header's CRC equals the embedded factory picture's CRC, do not read the payload; leave the slot at its default status. theme_draw_startup_splash already draws the embedded factory picture for any theme other than 'default' whose splash has no pixels (theme_startup_draw.inc:8-12), so the same picture appears. Estimated saving 0.3 to 0.5 s of black screen per start: the skipped read and CRC, less 0.14-0.28 s to inflate the embedded copy (taking 2 to 4 SH-4 cycles per host instruction). The splash length, the chime and the order of every later step stay as they are. This is the startup sequence, so it is a recommendation only and needs the owner's word. It is not the rejected early-artwork idea: nothing is painted early and swapped; the first frame is the same picture, reached with less work. The alternative, dropping the embedded factory picture and always reading the card, saves about as much on the boot CD's read (266 KB) but changes the fallback picture; I do not recommend it.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/theme_file.c",
+    "src/apps/theme_runtime.c",
+    "include/kui/theme.h",
+    "src/apps/splash.c",
+    "include/kui/splash.h",
+    "tests/test_theme_runtime.c",
+    "tests/test_startup_first_frame.py"
+   ],
+   "reader_input_touched": false,
+   "risk": "A splash file whose header is intact but whose payload is damaged is no longer noticed at startup. Its fallback today is this same embedded picture, so the screen is the same and only the log line differs. Personal packs and every other theme keep the full read and check. The first draw now inflates the embedded copy: 614,400 bytes of heap, the same amount the card copy uses now.",
+   "tests": "Host: tests/test_startup_first_frame.py (order of the startup prefix), make test-themes, ./build/test-splash (pins the embedded picture's pixel CRC). Console: one cold-boot video before and one after, timing boot-CD handoff to splash; chime and menu arrival must be unchanged.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "START-H5",
+   "title": "Home Y volume step: one writable card session per press, presses lost while it runs, and the Games cache is thrown away",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:4965-4981,1193-1252,3596-3604,4547,7166; /home/user/K-UI-NeXT/src/apps/system_settings_file.c:59-110",
+   "what_happens": "Y on Home steps the music volume 15, 30, 50, 75, 100, off (main.c:4965-4981). The new volume is applied at once (line 4979), then system_transfer(true,...) opens a writable storage session, mounts and saves the system record. The job is busy for that time, and the main loop accepts a new job only when not busy (main.c:7166), so a second Y pressed meanwhile is dropped. Action 21 is also in games_action_invalidates (main.c:3596-3604), as are System settings save (14) and capture settings load and save (8, 9): each clears the Games list, library and cover cache (main.c:3236-3240, called at 4547), although these jobs write only preference records.",
+   "frequency": "Every Y press on Home (five presses to reach the next lower level) and every preference save in System or capture settings.",
+   "cost_estimate": "Estimate: 0.25 to 0.4 s busy per press. Writable session 0.17-0.25 s (two initialisations plus a 64-sector sample read twice), then the save: 26-28 single-sector reads and 4 (exFAT) or 8 (FAT32) single-sector writes plus a sync (measured counts; write time depends on the card). Afterwards the next visit to Games reopens its session, reloads the saved list and reads the covers again.",
+   "evidence": "Host harness: 'system settings save' is 26 reads, 4 writes, 1 sync on the exFAT model and 28 reads, 8 writes, 1 sync on FAT32, on top of the session. Code reading for the dropped press and the invalidation.",
+   "proposal": "(1) Save once, 750 ms after the last press, as the Games cursor already does (main.c:7078); the volume itself keeps changing at once. (2) Take the preference-only jobs (8, 9, 14, 21) out of games_action_invalidates, after the SCAN and STORE reviewers confirm that nothing in Games depends on those records. (3) In kui_system_settings_save, check the three parent folders only when the open fails. Each is its own commit.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/apps/system_settings_file.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Power off within 750 ms of the last press loses that volume step (today it is saved before the next press is taken). Keeping the Games cache across a preference save is safe only if no Games view reads those records; that needs the SCAN reviewer's confirmation.",
+   "tests": "Host: tests/test_system_settings.c, tests/test_system_settings_images.py, the shell tests (build/test-shell). Console: press Y five times quickly on Home, then open Games: every press should count and the covers should not reload.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "START-H6",
+   "title": "Appearance: Preview and then Apply each read every theme picture from the card again; pictures already in RAM are never reused",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/theme_runtime.inc:59-96; /home/user/K-UI-NeXT/src/apps/theme_runtime.c:23-79",
+   "what_happens": "theme_operation opens its own storage session for each request. Preview loads all pictures in strict mode: the splash (614,432 bytes), the header (128,032) and the background (614,432, when the theme has one), each with CRC-32 (theme_runtime.inc:71-73). Apply then loads all of them again before it saves the record (lines 71-73, 84-89), although the preview bundle on screen holds the same pictures, already checked. kui_theme_bundle_prepare always reads from the card (theme_runtime.c:43-71); it has no way to take a picture whose theme and file are unchanged from a bundle in RAM.",
+   "frequency": "Every Preview and every Apply in Appearance. The menu pictures are also read again after any action that released them (theme_restore_needed, main.c:7528).",
+   "cost_estimate": "Estimate: a theme with three pictures is 1,356,896 bytes, 1.2 to 2.4 s per Preview and the same again for Apply at 1,089 to 545 KiB/s, plus 0.13-0.25 s to open each session. The default theme (splash and header) is 742,464 bytes, 0.7 to 1.3 s each time.",
+   "evidence": "Code reading; file sizes from resources/themes and docs/themes.md. On the host only the read counts were measured: 77-79 device reads for one splash and 22-25 for one header, after the open.",
+   "proposal": "(1) Apply after a Preview of the same selection: save the record and promote the preview bundle on the main thread instead of loading the pictures a second time. (2) Preview: load only the pictures whose component changed; the main thread moves the unchanged ones from the visible bundle when it accepts the result (ownership already moves this way for the splash, theme_runtime.inc:123-129). An Apply without a preview keeps the full strict load.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/theme_runtime.inc",
+    "src/apps/theme_runtime.c",
+    "include/kui/theme_runtime.h",
+    "tests/test_theme_runtime.c",
+    "tests/test_theme_picker_worker.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "'Validate everything before committing' (theme_runtime.inc:85) would rest, for the reused pictures, on the check made at Preview seconds earlier. The worker must not touch a displayed bundle (file comment, lines 2-3), so the reuse has to be decided on the main thread when the result is accepted.",
+   "tests": "Host: make test-themes (build/test-theme-runtime, build/test-theme-picker-worker). Console: Preview then Apply one three-picture theme; the existing log line 'Theme operation N: complete, M ms' (theme_runtime.inc:104) gives before and after times without a new tool.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "START-H7",
+   "title": "Theme pictures and the GUI file are read in chunks that start mid-sector, which multiplies the card commands",
+   "where": "/home/user/K-UI-NeXT/src/apps/theme_file.c:304-322 (pictures), 209-235 (previews); /home/user/K-UI-NeXT/src/core/runtime_file.c:58,77-82 (GUI and module files)",
+   "what_happens": "A .kuiimg file is a 32-byte header followed by pixels. load_image reads the header, then 16 KiB chunks. Every chunk therefore starts 32 bytes into a sector, and FatFs serves each one as a 31-sector read plus a buffered single-sector read. kui_runtime_read does the same with a 64-byte header and 32 KiB chunks.",
+   "frequency": "Every theme picture load (startup, Preview, Apply, restore) and every GUI or reader-module load.",
+   "cost_estimate": "Estimate: 15 to 50 ms per full-screen picture and a few ms per header picture, at about 0.8 ms per avoided command; about 0.05 to 0.1 s on the boot CD's GUI read.",
+   "evidence": "Host harness, device calls after the open for one splash: now 79 (FAT32, 32 KiB clusters) and 77 (exFAT, 128 KiB clusters), of which 41 and 39 are single-sector. With the first 480 bytes read separately and the same 16 KiB chunks after that: 60 and 44 (22 and 6 single-sector). With 64 KiB chunks after the 480 bytes: 32 and 16. With one read of the rest: 23 and 7. GUI-sized file (4,011,324 bytes): now 248 and 247 reads (125 and 124 single-sector); with one aligned read 126 and 33.",
+   "proposal": "Step 1, strictly the same behaviour: after the header, read the 480 bytes that complete the first sector, then continue with the same 16 KiB chunks, cancel checks and CRC. Step 2, optional: raise the chunk to 64 KiB (the cancel check then comes every 64 KiB). Start with src/apps/theme_file.c. The same change in src/core/runtime_file.c helps module loads at launch at once (the PREP reviewer's area) but reaches the boot path only with a new boot disc, so that part needs the owner's word and is not in files_touched.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/theme_file.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Same bytes and same CRC. The preview reader uses a 16 KiB heap chunk, so it stays at step 1. src/core/runtime_file.c is not a reader input but is shared with the boot loader; if it is changed, that is its own commit.",
+   "tests": "Host: make test-themes, tests/test_theme_images.py; the read counts can be re-run with /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/START/bench/startup_io.c. Console: a normal start; nothing visible should change.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "START-H8",
+   "title": "The unchanged splash is copied to video memory on every loop pass for about 3 seconds (needs the owner's word)",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6015-6019,685,6684,7729-7777; /home/user/K-UI-NeXT/include/kui/ui_rate.h:19-23,45-47",
+   "what_happens": "Every other busy job sets ui_hz_busy=2 (for example main.c:7509-7510), so the screen is repainted twice a second while the worker reads the card. The startup job is set up directly (main.c:6684) and leaves ui_hz_busy at its initial KUI_OPT_UI_FULL (main.c:685), so the loop redraws on every pass. Each pass copies the 614,400-byte splash straight into video memory with memcpy (no canvas exists while busy, main.c:174-176), spins in vid_waitvbl, flips, then sleeps 33 ms. The picture does not change between passes.",
+   "frequency": "Every start, for the whole splash: about 3 s with the chime on.",
+   "cost_estimate": "Estimate: 15-30 ms per copy plus up to 16.7 ms of busy waiting for vertical blank, per 33 ms sleep: a third to a half of the CPU. The console census for an unthrottled UI found 29-34% of the CPU taken and SD reads down from 647.8 to 470.0 KiB/s (src/core/options.c:26-31). With the chime on the menu time does not move (it is fixed by the 3 s deadline); the worker's startup loads and the chime start come an estimated 0.1-0.2 s later than they need to. With the chime off, the menu arrives that much later.",
+   "evidence": "Code reading. The census is a console result for a different screen, so the share here is an estimate.",
+   "proposal": "Draw the splash when it first appears and when the visible bundle changes; on other passes skip the copy, the wait and the flip, and keep polling the pad every 33 ms so B still skips at once. The picture on screen, the deadline and the skip stay the same. Because the worker then gets more CPU, the chime can start slightly earlier; that touches chime timing, so this needs the owner's word.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "tests/test_startup_first_frame.py"
+   ],
+   "reader_input_touched": false,
+   "risk": "With 13 video pages and a flip per frame, a skipped draw must also skip the flip or an older page would show. The video-quiet handshake inside draw_shell_frame (main.c:6009,6012) must still be answered.",
+   "tests": "Host: tests/test_startup_first_frame.py, ./build/test-ui-rate. Console: one cold-boot video; splash, chime and menu arrival as before.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "START-H9",
+   "title": "Startup opens the card twice back to back and walks the same folders again: about 170 to 185 single-sector reads",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6719,923-941 (first session, UI thread), 1193-1223 (second session, worker); /home/user/K-UI-NeXT/src/dreamcast/theme_runtime.inc:39-47; /home/user/K-UI-NeXT/src/apps/theme_file.c:84-106; /home/user/K-UI-NeXT/src/apps/games_scan_log.c:17",
+   "what_happens": "The first session (UI thread) reads the theme record, theme.ini, the splash, capture settings and destination, then closes. Moments later the worker's startup job opens a second session and reads the scan report, system settings, theme.ini again, the header picture, the Games cursor and the VMU preference. A third session follows for the first song when music is on. FatFs keeps no directory cache, so every open walks its path one sector at a time; the Games cursor record lives in KUI/apps/games beside 44 or more module files and costs 26-30 single-sector reads to find and read.",
+   "frequency": "Every start.",
+   "cost_estimate": "Estimate: each session open 0.13-0.2 s; the single-sector reads about 0.07 s before the first frame and 0.07-0.08 s behind the splash, at 0.8 ms each. Behind the splash this is hidden by the fixed 3 s when the chime is on; it only delays the chime start.",
+   "evidence": "Host harness: production load functions on model cards holding the 47 distributed modules, 10 theme packs and 200 games. exFAT: first session 125 device reads (87 single-sector), second 106 (98). FAT32: 120 (82) and 94 (86). With the existing single-sector memo switched on for both sessions (the one Games lookups already use, src/apps/games_storage.c:41-49): 98 and 52 on exFAT, 97 and 48 on FAT32.",
+   "proposal": "Proposed, same results: (1) wrap the two read-only startup sessions in the existing memo (kui_media_read_cache_begin and kui_media_read_cache_end, called from main.c; the driver file is not changed): 73 to 81 fewer reads; (2) hand the theme definition parsed for the first frame to the worker's menu load instead of reading theme.ini again. A larger step, not proposed without the owner's word: keep one session from the first frame through the worker's startup reads, which removes one session open.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/dreamcast/theme_runtime.inc",
+    "src/apps/theme_runtime.c",
+    "include/kui/theme_runtime.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "The memo needs about 50 KB of heap and must end before the session closes; it must never span a write, and both startup sessions are read-only. Its implementation (src/core/diskio.c, include/kui/media.h) is a reader input and is only called, never edited. Items (1) and (2) keep the order of startup steps; any change of order is the startup sequence and needs the owner's word.",
+   "tests": "Host: tests/test_startup_first_frame.py, make test-themes, tests/test_games_selection.c; the harness shows the counts. Console: a normal start; nothing visible should change.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "START-H10",
+   "title": "Every preference save recreates its slot file: 4 to 8 sector writes and 16 to 66 single-sector reads where 2 writes would do",
+   "where": "/home/user/K-UI-NeXT/src/apps/system_settings_file.c:62-71,99-103; /home/user/K-UI-NeXT/src/apps/theme_file.c:43-52,66-70; /home/user/K-UI-NeXT/src/core/settings_file.c:63-72; /home/user/K-UI-NeXT/src/core/destination_file.c:141-146; /home/user/K-UI-NeXT/src/apps/games_selection.c:34-55; /home/user/K-UI-NeXT/src/core/vmu_emulation_settings.c:69-87",
+   "what_happens": "The six two-slot records are saved by six near-identical functions: check the parent folders (f_stat or f_mkdir), read both slots, open the older slot with FA_CREATE_ALWAYS (which frees and reallocates its cluster), write the record, sync, close, read back. The newest valid slot is never opened for writing, so a power cut at any point leaves a valid record: at record level the save is safe. At sector level each save rewrites allocation sectors (both FAT copies and FSInfo, or the exFAT bitmap) and a directory sector.",
+   "frequency": "Every preference change. The most frequent is the Games cursor, saved 750 ms after the cursor rests on another game (main.c:7078, 3797-3808).",
+   "cost_estimate": "Measured counts per save, session not included: system and theme 26-28 reads and 4 (exFAT) or 8 (FAT32) writes; capture settings and destination 16-18 reads; VMU preference 27-32; Games cursor 60-66 reads; one sync each. Estimate: 0.03 to 0.15 s per save, depending on the card's write time.",
+   "evidence": "Host harness with the production save functions on both model cards. FatFs experiment on the same cards: overwriting an existing slot of the same size in place (open existing, write, sync) takes 2 sector writes (data and directory entry) and touches no allocation sector. Raw parse of the FAT32 model card: the first sector of the KUI folder holds the entries of boot.kui, runtime.kui, settings-a.bin and destination-a.bin together, so on a card laid out like the model every second capture-settings or destination save rewrites the sector that locates the GUI itself. The owner's real folder order is not known.",
+   "proposal": "One shared slot-save helper for the six records: if the target slot exists with the expected size, open it without truncation and overwrite in place, otherwise create it as now; check parent folders only when the open reports a missing path. The read-back check and the older-slot rule stay. Record paths and formats stay.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/system_settings_file.c",
+    "src/apps/theme_file.c",
+    "src/core/settings_file.c",
+    "src/core/destination_file.c",
+    "src/apps/games_selection.c",
+    "src/core/vmu_emulation_settings.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "An in-place write that is cut short leaves a slot whose CRC fails; the load then takes the other slot, as it does today for a half-created file. The written bytes and file sizes are the same; only the allocation traffic goes away. include/kui/destination.h is a reader input and is not touched. One record per commit, or one helper commit followed by six small ones.",
+   "tests": "Host: tests/test_system_settings.c and tests/test_system_settings_images.py, tests/test_settings.c, tests/test_destination.c and tests/test_destination_images.py, tests/test_games_selection.c, tests/test_vmu_emulation_settings.c and tests/test_vmu_emulation_settings.py, tests/test_theme_images.py. Console: change one setting, power off, start again.",
+   "gain": "low",
+   "effort": "medium"
+  },
+  {
+   "id": "START-H11",
+   "title": "Support report copies and re-reads its files through a 1,024-byte buffer",
+   "where": "/home/user/K-UI-NeXT/src/apps/problem_report.c:83-95,98-133,194",
+   "what_happens": "item() copies each file of the report with f_read and f_write calls of 1,024 bytes, syncs, and verify() reads it back the same way. With a screenshot attached (up to 921,654 bytes) that is about 900 two-sector reads, 900 two-sector writes and 900 more reads.",
+   "frequency": "Only when the user builds a support report.",
+   "cost_estimate": "Estimate: 4 to 8 s for a report with a screenshot (each short write waits for the card's programming time), against about 3 s with 32 KiB batches.",
+   "evidence": "Code reading. The screenshot writer already batches 32 KiB (src/apps/screenshot_file.c:50, SCREENSHOT_BATCH_BYTES).",
+   "proposal": "Use one 32 KiB heap buffer for the copy and the verify, falling back to the 1,024-byte stack page if the allocation fails. Same bytes, same CRC, same checks.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/problem_report.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The stop check between pages becomes a check between 32 KiB batches.",
+   "tests": "Host: tests/test_problem_report_images.py. Console: none needed.",
+   "gain": "low",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "START-B1",
+   "title": "Support report checks a fixed list of 11 reader modules; 38 of the 47 distributed modules are never listed",
+   "where": "/home/user/K-UI-NeXT/src/apps/problem_report.c:134-146",
+   "detail": "module_headers() reads the headers of the GUI and of 11 named module files. Two of those names (ce-probe.kui, retail-native-cdda.kui) are not in config/distribution.json. Missing from the list are ce-boot.kui (the general Windows CE reader), ce-armada-all-on.kui, all 18 ce-cdda-<hash>.kui modules, the three apps/disc modules, the Smash modules, lzo-boot.kui, zso-boot.kui and tools.kui. For most Windows CE and disc launches a report therefore cannot show which reader build was installed, which is the fact AGENTS.md asks to be recorded with every console result.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Enumerate KUI/apps/games/*.kui and KUI/apps/disc/*.kui (plus tools.kui and boot.kui) and print each header's build and payload CRC, bounded by the text buffer; keep it to header checks only. See START-U1."
+  },
+  {
+   "id": "START-B2",
+   "title": "The startup chime starts only after all startup loading, so a slow load cuts its end (changing it needs the owner's word)",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:5404-5407,1341-1346,6728; /home/user/K-UI-NeXT/src/apps/startup_sound.c:12,46-49,70-71",
+   "detail": "Action 27 runs system_operation(false) (settings, theme.ini, header picture, optional 614 KB background, Games cursor, VMU preference) and only then starts the chime. The chime is 2.65 s long and is stopped at splash_deadline (worker start plus 3.0 s) or at its own 2,700 ms budget, so it plays in full only if loading takes under about 0.35 s. Estimate for the default configuration: loading takes 0.4-0.6 s, so the last 0.05-0.25 s is cut; a host decode shows that part is 46 dB or more below the peak, so it is not heard. With a full-screen background selected (about 0.6 s more) the cut falls near 1.8-2.0 s, where the chime is 34-39 dB below its peak, and may be faintly heard. If loading takes 3 s or more the chime is skipped. v2.0.0 had the same order, so this is long-standing behaviour and not a regression.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Report only. If the owner wants the full chime in every configuration: start the chime before the menu pictures are loaded, or measure the deadline from the chime's start. Both change chime timing and need the owner's word."
+  },
+  {
+   "id": "START-B3",
+   "title": "Comment and records say the first frame needs no card access; the code reads the theme and a 614 KB picture first",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6715-6719; /home/user/K-UI-NeXT/docs/root-boot-restoration.md:7-8",
+   "detail": "The comment above the first-frame call says 'Code, fonts and assets are already in RAM. Show the boot screen before the bounded STOP'. That holds for the boot loader branch (draw_boot) but not for the GUI branch, which calls settings_operation(false,true): a storage session, the theme record, theme.ini and the splash picture are read before the first frame. docs/root-boot-restoration.md describes v2.0.0 as going 'from RAM/video setup directly to the existing shell splash', and AGENTS.md asks to keep that direct sequence; Main's first frame is no longer direct in that sense. tests/test_startup_first_frame.py pins the current order, theme lookup included, so the order is deliberate; it is the wording that is out of date.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Correct the comment and add one sentence to docs/root-boot-restoration.md or docs/themes.md stating what is read before the first frame and why. The cost of that read is START-H4."
+  }
+ ],
+ "utility": [
+  {
+   "id": "START-U1",
+   "title": "Support report: list every installed reader module with its build and payload CRC",
+   "detail": "Replace the fixed list of 11 paths with a scan of KUI/apps/games and KUI/apps/disc (plus tools.kui and boot.kui). The owner's rule is to read a console result only against the actual final reader; today the report cannot show ce-boot.kui or any hashed CD-music module (START-B1).",
+   "user_value": "high",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/problem_report.c:134-167"
+  },
+  {
+   "id": "START-U2",
+   "title": "Show image headroom at every build and on the Diagnostics page",
+   "detail": "After packaging, print the payload headroom against 4 MiB and the memory headroom against 8 MiB, and stop a delivery below a chosen margin (for example 128 KiB). Put this in a new small script run by the delivery steps; tools/runtime_package.py is a reader input and stays as it is. On the console, kui_memory_log already prints 'Image+BSS=' (memory.c:53); add the cap and the bytes free. Delivered K-UIs were 106 KB under the memory cap on 15 December with nothing reporting it (START-H2).",
+   "user_value": "high",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/memory.c:46-53; a new script under /home/user/K-UI-NeXT/tools/"
+  },
+  {
+   "id": "START-U3",
+   "title": "Get the boot disc's two 'Measure' lines once",
+   "detail": "The boot disc's Diagnostics page has a Measure action that reads and checks the GUI without starting it and logs 'init N ms; load/check N ms' and 'N bytes; X KiB/s' (bootstrap.c:65,71), then 'Boot screen: N redraws, N ms' (main.c:7678). docs/optimization-fable-handoff.md:75 notes the owner had not yet sent them. One run gives the real read time of the current 4.0 MB GUI on the owner's card: the baseline for START-H1 and START-H3 with no new build.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/bootstrap.c:60-72; /home/user/K-UI-NeXT/src/dreamcast/main.c:7672-7678"
+  },
+  {
+   "id": "START-U4",
+   "title": "Startup timing lines in K-UI's own log (ask the owner first: startup path)",
+   "detail": "Add log lines, kept in RAM only with no card write: time from main() to the first frame, length of the first card session, length of the worker's startup loads, when the chime started, when the menu appeared. No console timing exists for any of these (docs/root-boot-restoration.md:35). The existing Save log would then turn START-H4, H8 and H9 from estimates into console numbers.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6719-6728,5404-5414"
+  },
+  {
+   "id": "START-U5",
+   "title": "Tell the user when a selected theme picture was missing or failed its check at startup",
+   "detail": "kui_theme_bundle_prepare counts fallbacks (theme_runtime.c:40,60,71) but only tests read the count (include/kui/theme_runtime.h:18). A damaged splash or header silently becomes the built-in one, with only a log line. Show one notice line in Appearance or Diagnostics.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/theme_runtime.c:40,60,71; /home/user/K-UI-NeXT/include/kui/theme_runtime.h:18"
+  },
+  {
+   "id": "START-U6",
+   "title": "Volume: a way down and a visible level",
+   "detail": "Y only steps up and wraps through off (main.c:4966-4975); going from 75 to 50 takes five presses and five saves. A second button or a hold for 'down', and the current level shown beside the music line, would pair well with the delayed save of START-H5.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:4965-4981; /home/user/K-UI-NeXT/src/core/shell.c:3962-3963"
+  },
+  {
+   "id": "START-U7",
+   "title": "Restart K-UI shows nothing while it selects a bank (updater: owner's word)",
+   "detail": "update_boot_start (main.c:6542-6613) opens a writable session, selects the bank, appends the startup report and writes updater-startup.txt before any frame, by design (comment at 6555-6557). One static 'Restarting' frame before the session would cover the wait. This is updater behaviour, so it is reported only.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6542-6613"
+  },
+  {
+   "id": "START-U8",
+   "title": "[STORE] Every storage session opens with two SD initialisations and a double sample read",
+   "detail": "By design ('A second SD initialization, live CID and streaming read must agree', sci2_native.c:132-134). Startup pays it two or three times and every preference save once. Any saving here belongs to the STORE reviewer.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/sci2_native.c:77-158"
+  },
+  {
+   "id": "START-U9",
+   "title": "[AUDIO] The music cache cap is as large as the whole heap",
+   "detail": "KUI_MUSIC_CACHE_MAX is 8 MiB (music.h:12) while heap and stacks together get about 8.4 to 8.7 MB. The console log of 14 December shows 1.1 MB cached against 'budget=8388608'. One line for the AUDIO reviewer.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/include/kui/music.h:12"
+  },
+  {
+   "id": "START-U10",
+   "title": "[PREP] Launch preparation phases are already timed on console",
+   "detail": "docs/evidence/kui-launch-prep-speed/console-2026-12-15/launch-timing.txt: total 7,650 ms, of which file_cleanup 854 ms, module_verify 438 ms and module_load 420 ms. The mid-sector chunk pattern of START-H7 applies to kui_runtime_read's module loads.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/core/runtime_file.c:77-82"
+  },
+  {
+   "id": "START-U11",
+   "title": "[FRAME] The splash path waits for vertical blank with a busy loop",
+   "detail": "main.c:6019 calls vid_waitvbl, which in KOS polls until the next vertical blank (up to 16.7 ms of CPU per frame). Whether the menu path does the same is the FRAME reviewer's question.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:6019"
+  },
+  {
+   "id": "START-U12",
+   "title": "[SCAN] One Games cursor save does 60 to 66 single-sector reads",
+   "detail": "Measured with the production save function. The record lives in KUI/apps/games beside 44 or more module files, so each save, 750 ms after the cursor rests, walks that folder several times (three parent checks, two slot reads, create, read-back). START-H10's helper would cut this; the trigger and its delay belong to the SCAN reviewer.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_selection.c:26-55; /home/user/K-UI-NeXT/src/dreamcast/main.c:3797-3808,7078"
+  }
+ ],
+ "measurements": [
+  "All figures here are host measurements. None is a console timing.",
+  "Linked baseline GUI (the coordinator's build of Main d4db8232, /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/baseline/runtime.kui), envelope header and symbol table: file 4,011,324 bytes; payload 4,011,260 (95.6% of 4 MiB, 183,044 free); memory span 8,028,452 (95.7% of 8 MiB, 360,156 free); .text 2,245,920, .rodata 1,750,560, .data 7,252, .bss 4,017,188.",
+  "Largest BSS symbols in that build: kui_worker_scratch 1,616,896; deflater 319,296; probe_raw 301,120; capture job 203,008; capture_raw 150,656; shell 148,260; files_picture_pixels 147,968; report 115,756; lines 115,500; titles 84,480; lzo_work 65,536. Largest read-only objects: reader bundle 413,045; factory splash 266,168; Japanese font rows 263,916; original splash 141,843.",
+  "Envelope headers of the 21 delivered GUI builds kept under docs/evidence (parsed with Python struct): memory span 8,215,332 on 29 November (8e1161da2808), 8,244,292 on 13 December (daa1ec0316e1), 8,274,276 on 15 December (fdec3387be2a) and 8,282,564 on 15 December (58dc682931a2, 106,044 bytes under the cap); payloads 3,847,580 to 3,914,740.",
+  "Startup card traffic. Harness: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/START/bench/startup_io.c, which runs the production theme, settings, destination, Games cursor, VMU preference and scan report code over FatFs on model cards holding the 47 distributed modules, 10 factory theme packs and 200 games. exFAT, 64 GiB, 128 KiB clusters (the owner's card geometry): 125 device reads before the first frame (87 single-sector; theme record, theme.ini and splash together 103 reads over 1,227 sectors) and 106 behind the splash (98 single-sector). FAT32, 16 GiB, 32 KiB clusters: 120 (82) and 94 (86). Outputs: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/START/bench/startup_io-exfat.txt and /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/START/bench/startup_io-fat32.txt.",
+  "Same harness with the existing single-sector memo (96 sectors) switched on for both startup sessions: 98 and 52 device reads on exFAT, 97 and 48 on FAT32.",
+  "Read patterns for one 614,432-byte splash, device calls after the open (FAT32 / exFAT): now 79 / 77 (41 / 39 single-sector); 480 bytes first, then 16 KiB chunks 60 / 44 (22 / 6); then 32 KiB chunks 41 / 25; then 64 KiB chunks 32 / 16; one read of the rest 23 / 7 (4 / 2).",
+  "Read patterns for a 4,011,324-byte GUI file (FAT32 / exFAT): now 248 / 247 (125 / 124 single-sector); 448 bytes first, then 32 KiB chunks 248 / 155; then 128 KiB chunks 156 / 63; one read of the rest 126 / 33.",
+  "Save traffic per record with the production save functions, session not included (reads / writes, one sync each). exFAT: system 26/4, theme 26/4, capture settings 18/4, Games cursor 66/4, destination 18/4, VMU preference 32/4. FAT32: 28/8, 28/8, 16/8, 60/8, 16/8, 27/8. FatFs experiment: overwriting an existing same-size slot in place takes 2 sector writes on both filesystems.",
+  "FAT32 model card, raw directory parse: the first sector of the KUI folder holds the entries of boot.kui, runtime.kui, settings-a.bin and destination-a.bin; the second holds settings-b.bin and destination-b.bin. This is a model with the software copied first; the owner's card may differ.",
+  "Factory splash identity: the header CRC and the computed payload CRC of resources/themes/moonlit-muramasa/splash.kuiimg are both 0xbca4ee16, equal to KUI_FACTORY_SPLASH_ART_PIXELS_CRC32.",
+  "Callgrind, host x86-64 instruction counts (relative only): inflate the factory splash 14.05M; inflate the original splash 10.05M; table CRC-32 over 614,400 bytes 4.92M; plain copy 0.61M.",
+  "Lossless re-encoding of the factory splash, zlib level 9: raw pixels 266,168 bytes (as built); byte-wise left difference 279,501; per-channel left difference, packed 273,534; the same, planar 308,326; Paeth per channel, planar 290,407; Paeth per channel, packed 267,838.",
+  "Chime level over time (ffmpeg decode of resources/branding/startup-chime.ogg, 116,865 samples, 2.65 s; 100 ms RMS against the peak): -8 dB at 0.5-0.7 s, -17 dB at 1.0 s, -28 dB at 1.5 s, -34.5 dB at 1.8-1.9 s, -39 dB at 2.0 s, -46 dB at 2.3 s, -59 dB at 2.5 s.",
+  "Support report module list against config/distribution.json: 2 of its 11 module paths are not distributed; 38 of the 47 distributed .kui names are not in the list.",
+  "Duplicated read-only objects in the linked GUI (same name and size, 1 KiB or more): one, a 1,024-byte CRC table present five times (4,096 bytes)."
+ ],
+ "not_reviewed": [
+  "No console timing exists for the boot CD's read of the current GUI, for the black screen before the first frame, for a storage session open, or for a preference save. Every time figure in this report is an estimate built from console records of other builds and readers.",
+  "KOS initialisation time between arch_exec and main(), and how long kui_disc_stop() takes in the GUI when the boot CD has already stopped the disc: unknown.",
+  "Why Main's baseline image span (8,028,452 bytes) is 254 KB below the 15 December delivered K-UI (8,282,564), and the sizes of the installed K-UI 90dc5a7618f5: not traced.",
+  "The boot disc's stage 1, the SCI2 boot read path (kui_boot_read_open) and src/core/boot_image.c, boot_volume.c and ext4_boot.c beyond the parts that choose and read boot.kui.",
+  "update_boot_start()'s bank selection (kui_update_boot_read_handoff and what follows) was only skimmed. The updater engine is sensitive and was not reviewed for defects.",
+  "src/dreamcast/theme_picker_runtime.inc and the theme catalog scan: how often Appearance rescans, and the cost of the .thumb previews.",
+  "src/core/options.c beyond its census comment (the bench.cfg parser, not read at startup); src/core/options_file.c beyond its 8,192-byte static buffer; src/core/theme.c and src/core/settings.c were read for structure only.",
+  "src/apps/boot_splash.c and src/dreamcast/boot_draw.c, boot_sd.c, boot_storage.c were read with no finding and not measured.",
+  "Whether any Games view depends on the preference records, which must be known before the second step of START-H5: for the SCAN and STORE reviewers.",
+  "The owner's real KUI folder entry order; the directory-sector point in START-H10 rests on a model card.",
+  "Heap users outside this area (cover tiles, hover clips, network buffers, music cache) were not sized beyond the console log lines quoted.",
+  "The chime's decode cost on the SH-4 and the audio path it uses were not measured.",
+  "The startup behaviour with no card or a failing card (how long the first session blocks the UI thread before the fallback splash) was not traced."
+ ]
+}

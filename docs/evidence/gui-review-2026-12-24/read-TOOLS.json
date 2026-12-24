@@ -1,0 +1,471 @@
+{
+ "overview": "Scope: Physical and Virtual VMU managers, the import wizard, Backups & restore, File Manager, Disc cards / GD Play pages, maintenance and memory test, at Main d4db8232. Host only; no console run.\n\nThreads and flow. The UI thread turns a page action into a job number (kui_shell_input, src/dreamcast/main.c:7067). One storage worker, worker() (main.c:4412, 64 KiB stack), runs it and publishes a result struct under a lock with a generation counter; the UI applies it on a later frame (main.c:6889-6899). One job at a time: while busy only B (Stop) acts and other requests are dropped (main.c:7166). Every tool job opens its own SCI2 storage session (two card initialisations, sample compare, mount: src/dreamcast/sci2_native.c:77-158); only Games browsing holds one. FatFs resolves each path from the root, so every f_open, f_stat, f_unlink and f_opendir re-walks each parent folder with single-sector reads. The opt-in sector memo (kui_media_read_cache_begin, src/core/diskio.c:16-58, a reader input) removes those re-reads, but it is a FIFO sized by the caller and any write ends it.\n\nFile Manager. kui_files_list (src/apps/files.c:131) reads the whole folder (limit 32,768 entries, :18) and keeps 8 rows; the shell holds two pages and asks again every 8 rows (src/core/shell.c:2260). One tree walker opens each child by full path (files.c:255-303) for count (:325), delete (:404) and copy (:459: 32 KiB chunks, CRC32, read-back). Preview then commit (:584, :738); commit re-counts before deleting (:838).\n\nVirtual VMUs. library_list (src/core/vmu_library.c:1032) lists the pNNNN cards, validates candidates (:1052) and finds game titles by opening every /KUI/covers/*.kcv (titles_load, :574, limit 2,000). The browse variant uses a 254-sector memo (:1045, :1117) and a six-page worker cache (main.c:4365-4410); the plain variant, used after a rename (src/apps/vmu_library_ui.c:25) and by Disc cards (src/apps/disc_cards.c:242), uses none. View saves reads the 128 KiB card four times per page (src/apps/vmu.c:1231, :1369). The wizard rebuilds a Games catalogue for each Import, Assign games and Games-using-this-card entry (src/apps/vmu_wizard.c:414; limits 2,000 entries, depth 3, 256 products at :22-23, :465). Game options call kui_vmu_game_info_run (src/apps/vmu_game_info.c:201), which can read every card's game.bin (:115).\n\nPhysical VMUs. Each block needs two matching Maple reads (vmu.c:152), each at least one video frame; a list reads root, FAT and 13 directory blocks (:240). The backups index is built once, sorted (vmu.c:940), paged from RAM and dropped by any other job (main.c:4453).\n\nMain findings (host read counts on real FatFs images; all seconds are estimates). (1) The card title scan costs 11-12 thousand reads after a rename at 250 cover files and 155-171 thousand at 1,000; the browse page collapses past about 800 covers. (2) The wizard needs about 20 thousand reads for 100 games; beyond 256 products it scans for minutes, then refuses. (3) File Manager pays a job, a session and a whole-folder read per 8 rows; deleting one 31-file game inside a 1,000-folder /Games costs about 10 thousand reads against 0.6-1.1 thousand in a small folder. (4) The game-options card lookup costs 1.5-9 thousand reads at 100-200 cards and holds up launch. (5) Per-file Back up all needs about 98 Maple reads per save.\n\nScratch prototypes returned byte-identical results for the title scan, the folder index and the counting walk with 10 to 100 times fewer reads.\n\nI found no data-loss defect in delete, copy, move, restore or backup: each verifies before publishing and removes sources only after verification. The repository was not modified.",
+ "prior_work": [
+  "docs/virtual-vmu-browser.md: GUI 67db511b7a9d (17 Dec 2026). Owner confirmed on the Dreamcast that the Virtual VMU menus were much quicker; no stopwatch time. Host fixture (8 cards, 128 cover files): 3,268 -> 474 read calls on exFAT 128 KiB, 8,296 -> 787 on FAT32 512 B. Preview reads only headers on two passes; six-page worker cache of 44,640 bytes; states that Disc Cards keeps the original listing path and that opening Saves, renaming and deleting use fresh full image checks. Also records that the owner confirmed the earlier Games, backup list and Files checks on d213e874433e.",
+  "docs/files.md: File Manager is new since 1.5.1; describes the one-pass page design, 8 rows per page, 32 KiB verified copy; its own text says it had not yet been tried on a console.",
+  "docs/gui-save-safety.md: owner test of 16 Dec 2026: deleting and restoring a Toy Commander save worked and Games browsing felt more responsive; no timings. Promises a fresh view of a physical VMU on each listing.",
+  "docs/gui-backup-sort-scan.md: backups index sorted once; 63-entry host test records that paging needed zero additional card reads; hardware test pending.",
+  "docs/gui-page-retry.md: 'Same title N of M' labelling of repeated backups; hardware test pending.",
+  "docs/vmu-menu-backup-recovery.md: owner confirmed build 63dc87c39829 fixed backups from the black VMU; read policy is two matching replies per block and three identical whole-save copies within six tries.",
+  "docs/vmu-manager-review.md: bounded block-read helper replaces the SDK call; at most eight reads with three consecutive identical samples; owner retested 08045e88736e and reported the black VMU import took a while but worked.",
+  "docs/gui-restore-media.md: 802 VMU cases pass on host; console check pending.",
+  "docs/vmu-menu-test.md: game titles are looked up once when a page loads, never on D-pad movement; game-options card information runs as cancellable background work.",
+  "docs/vmu-import-wizard-test.md:65: the wizard scans up to 256 game products (a documented limit).",
+  "docs/games-menu-performance.md and docs/evidence/games-menu-stage1-e54173-console-2026-10-27.json: held Games storage session tried on the console; owner's verdict was 'Seems marginally better I guess'.",
+  "docs/storage-testing.md:116-177: console SCI DMA figures: about 1,050 KiB/s sequential read; 331 microseconds transfer plus 68-78 microseconds CRC per sector.",
+  "docs/sci2-shared-storage.md and docs/sci2-native-menu.md: per-job storage session qualification design; I found no console timing of a session open.",
+  "docs/vmu-history.md: 64-sector memo in the allocation check; 32 KiB verification reads.",
+  "docs/gd-play-preflight-replay.md and docs/gd-play-large-executables.md: GD Play reads and verifies the boot executable by design and replays the preflight."
+ ],
+ "hotspots": [
+  {
+   "id": "TOOLS-H1",
+   "title": "Virtual VMUs list: the game-title scan opens every cover record by path; it has no memo after a rename or in Disc cards, and it collapses past about 800 cover files",
+   "where": "src/core/vmu_library.c:574-606 (titles_load), :1045 and :1117 (memo only when browse), :1167-1172; src/apps/vmu_library_ui.c:25; src/apps/disc_cards.c:242",
+   "what_happens": "To show which game a card belongs to, every listing calls titles_load. It walks 0:/KUI/covers and for each .kcv does f_open by full path and a 512-byte read. Each open re-walks the covers folder from its first sector. The Virtual VMUs page (browse variant) hides this behind a 254-sector FIFO memo borrowed from the 128 KiB image buffer; once the folder is bigger than the memo, the header reads push the directory sectors out and almost every walk misses. The plain variant kui_vmu_library_list has no memo at all and is what runs after 'Rename card' and for the Disc cards link list.",
+   "frequency": "Every uncached Virtual VMUs page (first visit, Y refresh, pages beyond the six cached, and after any other job); once after every card rename; once per page of the Disc cards link list.",
+   "cost_estimate": "Host read calls with 8 cards. Browse page: 689 with 250 covers, 1,223 with 500, 2,482 with 750, 15,934 with 1,000, 122,014 with 1,500 (FAT32); 706 / 1,302 / 3,366 / 30,484 / 222,974 (exFAT). Plain list: 2,557 with 100 covers, 10,947 with 250, 40,125 with 500, 155,362 with 1,000 (FAT32); 2,753 / 12,042 / 44,245 / 171,401 (exFAT). ESTIMATE at an assumed 1-2 ms per single-sector read (console floor is 0.41 ms): relist after a rename about 11-24 s with 250 covers, 40-90 s with 500, 2.6-5.7 min with 1,000; browse page 1-3 s up to 750 covers, then 16-60 s at 1,000.",
+   "evidence": "vmu_bench (collection and list modes) on FAT32 32 KiB and exFAT 128 KiB images. Prototype vmu_library_proto.c (memo sized to the folder at 640 sectors, suspended around the header read, applied to both variants with the plain variant's full card reads kept): browse 665 / 990 / 1,316 / 1,642 / 2,297 reads for 250 / 500 / 750 / 1,000 / 1,500 covers (FAT32); plain list 996 / 1,321 / 1,973 for 250 / 500 / 1,000. The whole 7,440-byte view was byte-identical (same CRC32) to Main for both variants on both filesystems, pages 0, 2 and 3. A first attempt that kept 254 sectors and only suspended header reads was worse (45,280 / 70,044), so the memo must cover the whole folder.",
+   "proposal": "1. In library_list run titles_load inside its own memo in both variants, ended before any card image is read, so the rule in docs/virtual-vmu-browser.md that no cached sector crosses an image verification pass still holds. 2. Size that memo for the folder (640 sectors, 330 KiB, allocated only for the scan); fall back to today's image buffer and then to no memo. 3. Suspend the memo around the 512-byte header read (kui_media_read_cache_suspend/resume) so headers do not evict directory sectors. 4. Optional: keep the product-to-title table in the worker beside collection_pages for the visit. Longer term, one product-title index file written by the box-art scan ([ART]/[SCAN]) would make this a single read.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/core/vmu_library.c",
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Titles are display only and card-data paths are unchanged. The 330 KiB transient allocation can fail on a fragmented heap, so the fallback must reproduce today's behaviour exactly. Only calls into diskio.c / media.h (reader inputs, unchanged).",
+   "tests": "make test-vmu-menu (Makefile:2237), tests/test_vmu_library.c and .py, tests/test_vmu_collection_pages.py, make test-disc-cards (Makefile:2437). New: fixture with 1,000 or more .kcv files on FAT32 and exFAT asserting the read count and equality of the whole view with the current code; allocation-failure fallback.",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H2",
+   "title": "Assign games, Games using this card and Import saves rescan all of /Games on every entry, with a full inspection of every image",
+   "where": "src/apps/vmu_wizard.c:414-496 (catalogue), :367-392 (discover_entry), :431-433 (discovery without memo), :456 (kui_games_inspect per image), :700-712 (use_card resets the session, then catalogue, then used_by); src/core/shell.c:603-615",
+   "what_happens": "Each time a card's 'Assign games' or 'Games using this card' is opened, and when Import saves reaches its game step, the wizard walks /Games (opening every folder by path with no sector memo) and then runs the full game inspector on every image to get product, title and route. use_card first resets or suspends the wizard session (:700-702), so the 'already catalogued' shortcut at :418 never applies between two card opens.",
+   "frequency": "Every 'Assign games' and 'Games using this card' open, and once per Import saves session.",
+   "cost_estimate": "Host read calls: 100 games 5,134 discovery + 14,120 inspection (FAT32), 5,798 + 15,665 (exFAT); 300 games 40,474 + 81,015 / 45,934 + 91,438 and then the 256-product refusal; 1,000 games 431,767 / 486,995 discovery reads (211 / 238 MiB read one sector at a time) and then the refusal. ESTIMATE at an assumed 1-2 ms per read: 20-45 s for 100 games, 2-4.5 min for 300, 8-19 min for 1,000 (the console floor of 0.41 ms per sector gives 8 s, 50 s and 3.5 min).",
+   "evidence": "wiz_bench.c drives the real kui_games_visit_images and kui_games_inspect with the wizard's limits copied, on images with 100, 300, 1,000 and 1,001 game folders (one .gdi and three tracks each, distinct product numbers). Prototype: discovery inside the existing 400-sector Games lookup memo needs 3,994 (FAT32) / 4,648 (exFAT) reads for 1,000 folders; reading only the descriptor and one IP.BIN sector per game inside the memo needs 6,464 / 7,339 for all 1,000.",
+   "proposal": "Step 1 (behaviour preserving): run discovery between kui_games_storage_lookup_begin and _end (src/apps/games_storage.c:31-52); the wizard already holds a Games storage session there. Step 2: read only what the catalogue stores (product, title and the GD / CD / Windows CE flags, all in the IP.BIN sector) through a small identity reader in src/apps/games.c, inside the memo; launch still validates the image. Step 3: keep the scanned product table for the visit, tagged with card identity and root, and drop it on any content-changing job. Step 4: for 'Games using this card' skip the Games scan (TOOLS-B2). Step 5: replace the fixed 256-product table (TOOLS-B1).",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/vmu_wizard.c",
+    "include/kui/vmu_wizard.h",
+    "src/apps/games.c",
+    "include/kui/games.h",
+    "src/core/shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Step 1 alone changes nothing visible. Step 2 would list a game whose IP.BIN is valid but whose image fails full inspection; the wizard only ties a card to a product key and launch re-validates. A retained table must be dropped on an SD change and after File Manager, FTP, rip or delete jobs. include/kui/game_metadata.h and game_image.h are reader inputs: call them, do not edit them.",
+   "tests": "make test-vmu-wizard (Makefile:2218), tests/test_vmu_wizard.c and .py, tests/test_vmu_import_match.c, tests/test_vmu_import_plan.c. New: 300- and 1,000-product fixtures with read-count assertions; cancel during discovery; card swap between steps.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "TOOLS-H3",
+   "title": "File Manager: every 8 rows scrolled is a new job, a new storage session and a read of the whole folder",
+   "where": "src/apps/files.c:131-240 (kui_files_list), :51-57 (session per call), :18 (SCAN_LIMIT 32,768); src/core/shell.c:2260-2279 (files_scroll_input), :2233-2246; src/dreamcast/main.c:5151-5156 (job 60)",
+   "what_happens": "kui_files_list opens a session, reads every entry of the folder, keeps the 8 rows that sort next to the anchor and closes. The shell holds two pages and asks again when the cursor leaves them. Nothing is kept between requests, so a folder of N entries is read in full for each 8 rows.",
+   "frequency": "Entering a folder, every 8 rows of scrolling in either direction, R refresh, and after every commit.",
+   "cost_estimate": "Host: /Games with 1,000 game folders costs 275 single-sector reads per request on FAT32 and 311 on exFAT; scrolling top to bottom is 125 jobs and 34,375 / 38,875 reads (16.8 / 19.0 MiB), each job also paying a full session qualification. ESTIMATE at an assumed 1-2 ms per read: 0.3-0.6 s of reads per 8 rows at 1,000 folders (about a third of that at 300), plus the session open, which no document times; a full scroll is 34-78 s of reads plus 125 session opens.",
+   "evidence": "fm_bench list and scroll modes. Prototype fm_index.c: one pass (275 / 311 reads) builds a sorted index (37,240 bytes of names and 20,000 bytes of rows for 1,000 entries) and returns struct kui_files_page byte-identical (memcmp) to kui_files_list for 2,636 requests on /Games (first, next, previous, at-anchor, missing anchors, folders-only), 1,628 on a 134-entry mixed folder with a 150-character name and 80 on the root, on FAT32 and exFAT.",
+   "proposal": "Keep a sorted folder index in the worker, modelled on the backups index (kui_vmu_backups_browse, src/apps/vmu.c:877-951): built on the first list request for a folder using kui_files_compare order, then page requests are answered from RAM with no session. Drop it on R, on any job other than list, preview and picture, on cancel and on storage errors. Cap it (for example 4,096 entries, about 235 KiB) and fall back to today's kui_files_list above the cap or when allocation fails. Commit keeps its own volume and entry checks (files.c:788), so a stale row cannot authorise a write.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/files.c",
+    "include/kui/files.h",
+    "src/dreamcast/main.c",
+    "tests/test_files.c",
+    "tests/files_image.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Pages are identical for an unchanged card, but the folder is no longer re-read on each page: a card swapped or edited elsewhere while the page is open shows old rows until R or the next action. Adds a few hundred bytes of code against a small GUI size headroom and up to about 235 KiB of heap while File Manager is open; console heap headroom was not measured.",
+   "tests": "tests/test_files.c, tests/files_image.c through tests/test_files_images.py (build/files-image in test-images, Makefile:1277), build/test-shell. New: equality of index pages with kui_files_list for all four seek kinds (fm_index.c does this), index dropped after each write job, allocation-failure and over-cap fallback.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "TOOLS-H4",
+   "title": "Game options: the 'Saving' card lookup opens every card's game.bin by path, and launch waits for it",
+   "where": "src/apps/vmu_game_info.c:115-146 (dedicated_card), :201-250 (order: candidates, assignments, then dedicated_card; session released at :247); src/core/shell.c:1796-1800; src/dreamcast/main.c:3867-3887",
+   "what_happens": "For a game with no candidates record and no explicit assignment, dedicated_card lists the pNNNN folders and then stats, opens and reads each card's game.bin by full path with no sector memo, continuing past the first match. Each open re-walks 0:/KUI/vmu-test. While it runs, A on Launch only shows 'Checking virtual VMU cards; please wait.' The function ends with kui_games_storage_release, which closes the session Games browsing was holding, so the next Games job must qualify the card again.",
+   "frequency": "Each time game options open for a native game with Virtual VMU On; the result is per product and is not kept when the cursor moves to another game. How often the dedicated-card branch is reached depends on whether launches write candidates records for automatic cards, which I did not establish.",
+   "cost_estimate": "Host reads for the same FatFs calls: 8 cards 75 (FAT32) / 82 (exFAT); 100 cards 1,461 / 2,709; 200 cards 4,167 / 9,166. ESTIMATE at an assumed 1-2 ms per read: negligible at 8 cards, 1.5-5 s at 100, 4-18 s at 200, during which launch is refused.",
+   "evidence": "vmu_bench bindings mode on images with 8, 100 and 200 cards. The same scan inside a 400-sector memo: 209 / 221 reads at 100 cards, 430 / 480 at 200.",
+   "proposal": "Wrap the read-only scan in kui_games_storage_lookup_begin and _end (src/apps/games_storage.c:31-52); the job already holds a Games storage session and writes nothing. Keep the full scan so duplicate bindings are still seen. Separate second step: end with kui_games_storage_done(true) instead of release so the held session survives (the 15 s idle timer still closes it), after checking why release was chosen.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/vmu_game_info.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low for the memo: it is discarded at _end and there are no writes inside. The second step changes when the card is released and belongs with the STORE reviewer's judgement.",
+   "tests": "tests/test_vmu_game_info.c and .py, make test-vmu-per-game (Makefile:2375). New: read-count assertion on a 100-card image; cancel mid-scan.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H5",
+   "title": "File Manager delete: each file removed re-walks the whole parent folder (about 35 walks of /Games for one 31-file game)",
+   "where": "src/apps/files.c:404-437 (delete_tree), :389-395 (f_unlink by full path, read-only retry), :291 (child folders opened by full path), :838-848 (commit re-counts, then deletes); config/ffconf.h:25 (FF_FS_RPATH 0)",
+   "what_happens": "FatFs resolves every path from the root, so each f_unlink of /Games/<game>/<file> scans /Games until it finds <game>. Deleting a game therefore reads the /Games directory once per file, plus once for each folder open, the count and the final rmdir. Writes end the sector memo, so the memo cannot help here.",
+   "frequency": "Every delete or cross-folder move of a folder that sits in a large folder: the clean-up the owner plans for a nearly full card.",
+   "cost_estimate": "Host: a 31-file game folder at the end of a 1,000-folder /Games costs 551 (FAT32) / 625 (exFAT) reads for the confirmation and 9,648 / 10,948 for the delete; a 5-file game 2,476 / 2,789. The same 31-file folder inside a 134-entry folder: 615 / 1,147. The test folder was last in the directory, the worst case; an average position is about half. ESTIMATE at an assumed 1-2 ms per read: 10-22 s per 31-file game against 1-2 s; fifty such games 8-18 min against 1-2 min. Freeing the data itself is small (my arithmetic, not measured: about 770 FAT sector reads and writes per GiB at 32 KiB clusters on FAT32).",
+   "evidence": "fm_bench delete-game mode on copies of the 1,000-folder images. The fix was not prototyped.",
+   "proposal": "Needs the owner's word, because it is a build-wide FatFs option that the updater's file access is also compiled with. Enable relative paths (FF_FS_RPATH 1) and let the delete walker f_chdir into each folder it empties, unlink children by bare name, and step out before removing the folder. Expected, not measured: about three parent walks per folder instead of one per file, close to the small-folder figure. The mount resets the current directory (.deps/fatfs/source/ff.c:3679) and every tool job mounts afresh, so a missed restore cannot leak into another job.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "config/ffconf.h",
+    "src/apps/files.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium. Adds f_chdir and a current-directory field to FATFS and changes path resolution for every caller. Any path written as '0:name' without a slash would become relative (none in files.c, vmu.c or vmu_library.c; the whole GUI must be searched). FatFs refuses to remove the current directory (ff.c:5134), so the walker must leave first. Confirm f_readdir still hides '.' and '..'. Code size must fit the small GUI headroom. If declined, the alternative of moving the folder to a short path before deleting changes what a power cut leaves behind.",
+   "tests": "tests/files_image.c (delete trees, read-only files, cancel mid-delete), tests/test_files.c, the updater suites (make test-updater) because the option is build-wide, and the SH-4 link size check. New: read-count assertion for a delete inside a 1,000-entry parent.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "TOOLS-H6",
+   "title": "View saves reads and checks the 128 KiB card image four times on every page turn",
+   "where": "src/apps/vmu.c:1231-1241 (image_read: library cards go through kui_vmu_library_read, itself a double read with compare), :1369 (image_read twice, then image_proof); src/core/shell.c:770-775; src/dreamcast/main.c:5527-5533",
+   "what_happens": "Browsing a virtual card's saves runs kui_vmu_image_run action 0 for each page of 8 saves. Each run reads the admitted image twice (each of those already reads and compares twice), re-proves it, parses it and shows 8 rows. Nothing is kept for the next page.",
+   "frequency": "Opening 'View saves' and every further page of 8 saves; again after each extract or delete.",
+   "cost_estimate": "Host per page turn: 147 read calls / 1,159 sectors (FAT32, 8 cards on the SD), 138 / 1,156 (exFAT); with 200 cards on the SD 399 / 1,412 and 922 / 1,940. ESTIMATE: 0.5-0.8 s of streamed sectors at the console's 0.41 ms per sector plus 0.1-1.8 s of single-sector lookups, so about 0.6-2.5 s per page turn, plus a session open.",
+   "evidence": "vmu_bench image mode; 1,159 sectors is four and a half card images.",
+   "proposal": "Keep the parsed row table of the open card (at most 200 saves) and its image CRC for the visit and answer page turns from RAM, as the six-page collection cache does (src/dreamcast/main.c:4365-4410); drop it on any other job through a forget hook declared in include/kui/vmu_library.h. Extract and delete keep their fresh full reads and already refuse when the CRC differs from the listed one (vmu.c:1370-1372). Smaller alternative: for library cards drop the outer second image_read, which repeats a read-and-compare that kui_vmu_library_read has already done.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/vmu.c",
+    "src/dreamcast/main.c",
+    "include/kui/vmu_library.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "Page turns would no longer re-verify the card; the open and every action still do. A card changed by another job must drop the table (the worker already forgets collection pages at main.c:4544); storage halt and cancel too. kui_vmu_image_run is declared in include/kui/apps.h, a reader input, so its signature must stay.",
+   "tests": "tests/test_vmu_app.c, make test-vmu-menu (Makefile:2237). New: a page turn performs zero SD reads; an action after the image changed still refuses.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H7",
+   "title": "Physical VMU 'Back up all' (Y) re-checks the whole card around every save: about 98 Maple reads per save",
+   "where": "src/apps/vmu.c:570-584 (per-file loop), :1447-1461 (capture_backup_save: three snapshot checks and two payload passes per save), :152-196 (two matching reads per block); src/core/shell.c:5420-5421 (Y key); src/dreamcast/main.c:6302 (job 18)",
+   "what_happens": "Each save is captured on its own: root, FAT and directory blocks are read and compared three times and the payload twice, then the files are written and read back. KOS sends Maple frames once per video frame, so each block read costs at least 16.7 ms at 60 Hz.",
+   "frequency": "Each press of Y on the Physical VMUs page and each 'Back up all'.",
+   "cost_estimate": "Host Maple block reads: 550 for 5 saves, 2,020 for 20, 3,980 for 40 (two-block saves), with 821 / 5,125 / 14,254 SD reads. 'Back up saves to one file' on the same cards: 220 / 340 / 500; exact raw image 1,114. ESTIMATE at one frame per read (a lower bound): 9 s / 34 s / 66 s against 3.7 s / 5.7 s / 8.3 s; raw image 18.6 s.",
+   "evidence": "vmu_bench physical-ops with a Maple shim counting block reads; the queue flush from the vblank interrupt is at .deps/kos/kernel/arch/dreamcast/hardware/maple/maple_irq.c:230-251.",
+   "proposal": "Capture the batch the way the Virtual VMU copy already does (collection_capture, src/apps/vmu_collection.inc:241-311): snapshot, two passes over all payloads, snapshot again, write and verify the files, then one final snapshot check. Same output files; Maple reads fall to roughly the 'saves to one file' figure. Needs up to 100 KiB for a full card's payloads, which collection_capture already allocates.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/vmu.c",
+    "src/apps/vmu_collection.inc"
+   ],
+   "reader_input_touched": false,
+   "risk": "Card consistency is then proven once around the batch instead of around each save, so a card that changes mid-batch fails the whole batch. This path was hardened for the owner's unstable black VMU (docs/vmu-menu-backup-recovery.md, docs/vmu-manager-review.md): the two-matching-replies rule and per-save whole-save recovery must stay, and that card needs a console retest. src/dreamcast/vmu_read_bounded.c is a reader input and is not touched.",
+   "tests": "tests/test_vmu_app.c, make test-vmu-menu-backup (Makefile:1381), make test-vmu-read-recovery (Makefile:1385). New: Maple read count per batch; card changed mid-batch publishes nothing.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "TOOLS-H8",
+   "title": "New backup folder: numbers are probed one mkdir at a time, so starting a backup slows with every backup kept",
+   "where": "src/apps/vmu.c:446-456 (new_folder_for: f_mkdir for 0001..9999 until one succeeds); same pattern at src/apps/maintenance.c:52",
+   "what_happens": "Each probe of an existing A1-NNNN name walks /KUI/backups/vmu until it finds that name, so N existing backups cost about N squared over two directory entries before any save is read.",
+   "frequency": "Every backup, extract or image written under /KUI/backups/vmu.",
+   "cost_estimate": "Host SD reads for one single-save backup with N existing folders: 0 -> 168 (FAT32) / 169 (exFAT); 100 -> 1,012 / 1,967; 400 -> 7,318 / 18,694; 1,000 -> 36,780 / 102,718. ESTIMATE at an assumed 1-2 ms per read: 1-4 s at 100 backups, 7-37 s at 400.",
+   "evidence": "vmu_bench backup-after-folders mode.",
+   "proposal": "Read the folder once with f_readdir, mark the used numbers for that prefix in a 1,250-byte bitmap, then f_mkdir the lowest free number, keeping the existing retry on FR_EXIST. The number chosen is the same as today.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/vmu.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Keep f_mkdir as the authority so a stale view cannot reuse a folder.",
+   "tests": "make test-vmu-menu-backup (Makefile:1381), tests/test_vmu_app.c. New: gap in numbering picks the same number as today; 9,999 full still reports the same error.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H9",
+   "title": "Details and the delete / copy confirmation count a tree by opening every child folder by path, with no sector memo",
+   "where": "src/apps/files.c:325-355 (count_tree), :255-303 (walker; child opened by full path at :291), :636-649 (preview), :838 (commit re-count)",
+   "what_happens": "The counting walk only reads, but each child folder is opened by full path, which re-reads the parent directory every time.",
+   "frequency": "Details on a folder; every delete, copy or move confirmation of a folder, and again at the start of the commit.",
+   "cost_estimate": "Host: counting /Games (1,000 folders, 4 files each) takes 135,261 (FAT32) / 152,328 (exFAT) single-sector reads; ESTIMATE 2.3-5 min at an assumed 1-2 ms per read. One game folder inside it costs 551 / 625.",
+   "evidence": "fm_bench preview mode. Prototype files_proto.c with a memo around the walk: 64 sectors 118,567 / 139,868; 254 sectors 5,784 / 13,923; 640 sectors 1,609 / 1,751; 1,024 no better. The preview struct was identical with and without the memo (same CRC32, tree_crc d34f8dc5).",
+   "proposal": "Begin a sector memo before the counting walk and end it before any write (640 sectors, 330 KiB; fall back to 254 sectors, then none). Apply it to the preview and to the commit's re-count. The delete and copy phases stay as they are because writes end the memo.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/files.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low: read-only phase and the memo ends before the first write. Allocation failure must fall back to today's path. Only calls into diskio.c / media.h (reader inputs, unchanged).",
+   "tests": "tests/files_image.c and tests/test_files.c: compare preview totals and tree_crc with and without the memo; allocation-failure fallback.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H10",
+   "title": "Any File Manager change, anywhere on the card, discards the saved Games catalogue before the job runs",
+   "where": "src/dreamcast/main.c:3606-3612 (games_action_changes_content includes job 62), :4592-4597 (invalidate, then release); src/apps/games_library.c:238-248; contrast src/apps/ftp_server.c:431 and main.c:5186, where FTP only counts writes under the watched Games root",
+   "what_happens": "Before every File Manager commit (new folder, rename, delete, copy, move) the worker opens a Games storage session, invalidates the saved library and releases the card; the commit then opens its own session. The next visit to Games has to rediscover the library. FTP already limits this to writes under the Games root.",
+   "frequency": "Every File Manager commit, including ones outside /Games and ones that are then refused.",
+   "cost_estimate": "One extra session open and one catalogue write per commit, and one complete Games discovery on the next Games visit. The discovery cost belongs to the SCAN reviewer and was not measured here.",
+   "evidence": "Code reading only; not measured.",
+   "proposal": "Invalidate only when the job's source or target lies under kui_games_library_watch_root_mounted() (games_library.c:252-262; it returns '/' when a whole-card catalogue exists, so that case still always invalidates). Keep it before the first write, as today.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A wrong path test would leave a stale Games list: compare without regard to case and treat any doubt as inside.",
+   "tests": "build/test-shell and the Games library host tests. New: a commit outside /Games leaves the catalogue valid; a commit with source or target inside invalidates; the whole-card catalogue case always invalidates.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H11",
+   "title": "Backups & restore: the sorted index is thrown away by read-only jobs such as a restore preview",
+   "where": "src/dreamcast/main.c:4453 (index cleared for every job except 31), :5434-5440; src/apps/vmu.c:877-951",
+   "what_happens": "The index is built once and paged from RAM, but opening a backup to preview it or browsing a backup image is a different job, so returning to the list rebuilds the index.",
+   "frequency": "Each return to the list after a preview, an image browse or any other job.",
+   "cost_estimate": "Host rebuild: 496 reads for 100 backups; 1,997 (FAT32) / 2,124 (exFAT) for 400. ESTIMATE 0.5-1 s and 2-4 s at an assumed 1-2 ms per read, plus a session open.",
+   "evidence": "vmu_bench backups mode; page turns cost zero reads while the index is kept.",
+   "proposal": "Keep the index across jobs that cannot change /KUI/backups (restore preview 32, backup image browse 84); keep clearing it for everything else.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Restore commit (33), extract (85, 86) and every backup job must still clear it.",
+   "tests": "make test-vmu-menu-backup (Makefile:1381). New worker test: preview then return serves the list without calling the browse function; extract then return rebuilds.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H12",
+   "title": "Physical VMUs: every page turn and every return from the actions menu re-reads root, FAT and directory (46 Maple reads)",
+   "where": "src/apps/vmu.c:240-247 (read_snapshot: root, FAT and 13 directory blocks, each read twice), :484-515 (action 0); src/core/shell.c:3541 (B from actions relists), :5413-5418 (START page / refresh)",
+   "what_happens": "The list keeps nothing between pages; each page of 8 saves and each return to the list repeats the full snapshot.",
+   "frequency": "Each page turn, each B from the actions menu and after each operation.",
+   "cost_estimate": "Host: 46 Maple block reads per list (36 with 3 saves). ESTIMATE at one frame per read (lower bound, 60 Hz): at least 0.77 s each time.",
+   "evidence": "vmu_bench physical mode with the Maple shim.",
+   "proposal": "Needs the owner's word, because docs/gui-save-safety.md promises a fresh view of a physical VMU. On a page turn or return, re-read only root and FAT (4 reads, about 70 ms) and reuse the retained directory when they match; do the full read on START, after any write and on any mismatch.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/apps/vmu.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "A directory block that changed without a FAT or root change would be shown stale until START; operations re-verify before writing. Hot-swap behaviour needs a console check.",
+   "tests": "tests/test_vmu_app.c. New: swapped-card and changed-directory cases; console check with a hot swap.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "TOOLS-H13",
+   "title": "[STORE] Every tool job re-qualifies the SD card; the tools do not share the session Games holds",
+   "where": "src/dreamcast/sci2_native.c:77-158 (two card initialisations, sample compare, identity, mount); src/apps/files.c:51-57; src/dreamcast/main.c:4454 (held Games session released before any non-Games job), :4049-4052",
+   "what_happens": "Each File Manager page, VMU list, wizard step and backup job opens and closes its own storage session.",
+   "frequency": "Every tool job.",
+   "cost_estimate": "Not timed in any document I read (docs/sci2-native-menu.md, docs/sci2-shared-storage.md) and not measurable on host. It is a fixed cost added to every figure above.",
+   "evidence": "Code reading; fm_bench counted 125 session opens for one scroll of a 1,000-entry folder.",
+   "proposal": "For the STORE reviewer: time one session open on the console first; if it is material, let read-only tool jobs reuse a held session under the Games idle timeout.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/apps/games_storage.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Holding a session longer changes when a card swap is noticed; the per-job qualification is a deliberate safety design.",
+   "tests": "SCI2 native host suite; console timing of a session open.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "TOOLS-H14",
+   "title": "[SCAN] kui_games_visit_images costs about 430 single-sector reads per game folder at 1,000 folders unless the caller starts the lookup memo",
+   "where": "src/apps/games.c:232-250 (two passes per folder, opened by path); a caller without the memo: src/apps/vmu_wizard.c:431-433",
+   "what_happens": "The visitor opens each game folder by full path, so the parent directory is re-read for every folder.",
+   "frequency": "Every discovery pass by a caller that has not started the memo.",
+   "cost_estimate": "Host: 431,767 (FAT32) / 486,995 (exFAT) reads for 1,000 folders against 3,994 / 4,648 inside kui_games_storage_lookup_begin and _end.",
+   "evidence": "wiz_bench.c with and without the memo.",
+   "proposal": "For the SCAN reviewer: start the memo inside the visitor, or make it a checked precondition, so no caller can forget it.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/apps/games.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low; read-only walk.",
+   "tests": "Games discovery host tests with a read-count assertion.",
+   "gain": "medium",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "TOOLS-B1",
+   "title": "The wizard stops at 256 products or 2,000 scanned entries: Import saves, Assign games and Games using this card fail on a large library, after the long scan",
+   "where": "src/apps/vmu_wizard.c:22-23, :370-372, :465-467; include/kui/vmu_wizard.h (KUI_VMU_WIZARD_GAMES 256); the limit is documented at docs/vmu-import-wizard-test.md:65",
+   "detail": "catalogue() gives up with 'More than 256 game releases found; reorganize Games and start a new import' when the 257th distinct product appears, and discovery gives up with 'Game scan limit reached' after 2,000 visited entries (two per game folder, so about 1,000 folders). Measured on host with the real scan and inspector: 300 games cost 121,489 (FAT32) / 137,372 (exFAT) reads and then the refusal; 1,000 games cost 512,782 / 578,433 reads and then the refusal; 1,001 folders hit the scan limit. Because use_card always runs the catalogue first (:710), a card's 'Games using this card' and 'Assign games' stop working too. The message does not say how many were found. The harness copies the wizard's limits rather than calling kui_vmu_wizard_run, so the refusal text is from reading the code.",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "Store a slim record per product (12-byte key, title and one flag, about 80 bytes, so 1,000 products fit in 80 KiB against about 141 KiB for today's 256 entries) and size the matcher's tables to match, or limit the catalogue to the game group being browsed. Raise the scan-entry limit with it. Make the message give the count and the limit."
+  },
+  {
+   "id": "TOOLS-B2",
+   "title": "'Games using this card' needs the complete Games scan although it only lists a handful of keys",
+   "where": "src/apps/vmu_wizard.c:700-712 (use_card, then catalogue, then used_by), :578-642",
+   "detail": "The read-only list of games that use a card first rebuilds the whole Games catalogue only to borrow titles; games absent from the scan are already shown as 'Unknown title: <key>' (:629-632). The view therefore costs the full scan (TOOLS-H2) and fails with the catalogue's limits (TOOLS-B1) even when one game uses the card.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "For view_only skip catalogue(). Take titles for the listed keys from the cover records the Virtual VMUs list already reads (titles_load, src/core/vmu_library.c:574) through a small helper declared in include/kui/vmu_library.h, and keep the 'Unknown title' fallback."
+  },
+  {
+   "id": "TOOLS-B3",
+   "title": "The wizard only looks in /Games, three folders deep, while Games can browse the whole card",
+   "where": "src/core/shell.c:611 (root fixed to \"/Games\"), :4217 (Games can use \"/\"); src/apps/vmu_wizard.c:23, :378 (depth 3)",
+   "detail": "Games kept outside /Games, or deeper than three folders, can be launched from the Games menu but never appear in Import saves or Assign games, so their saves cannot be matched or assigned there; deeper folders are only counted as omitted. I found no other place that sets the wizard root, but I did not run this on a fixture.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Pass the Games root in use (the whole-card root when that catalogue exists) and align the depth with Games discovery; the SCAN reviewer should confirm that limit."
+  },
+  {
+   "id": "TOOLS-B4",
+   "title": "Card titles silently stop after 2,000 cover files",
+   "where": "src/core/vmu_library.c:29, :579",
+   "detail": "titles_load ends its loop once 2,000 directory entries have been visited and reports success. Cards whose game record sorts later in /KUI/covers would show no game title in Virtual VMUs and Disc cards, with no message. From reading the code; not reproduced.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "Report the truncation in the page status, or remove the limit once the scan is memoised or replaced by an index (TOOLS-H1)."
+  }
+ ],
+ "utility": [
+  {
+   "id": "TOOLS-U1",
+   "title": "Show free space where the owner decides what to delete",
+   "detail": "Free space appears today only in the Copy confirmation. Show 'free of total' in the File Manager header and on the root page, and refresh it after each commit. f_getfree is cheap on FAT32 when the FSInfo sector is valid; on exFAT it scans the allocation bitmap (16 sectors on an 8 GiB card at 128 KiB clusters, about 1,000 on a 512 GB card), so compute it once per visit and after writes, not per page.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/dreamcast/shell_draw.c:4130-4169 (header), :4295-4298 (only current use); src/apps/files.c:628"
+  },
+  {
+   "id": "TOOLS-U2",
+   "title": "Folder sizes and a 'largest first' view for /Games",
+   "detail": "Details already totals a folder by walking it. A storage view that lists each game folder with its size, sortable by size, would show which games free the most space. With the folder index (TOOLS-H3) and a memoised count (TOOLS-H9) the whole of a 1,000-game /Games cost about 1,600-1,750 reads in the prototype.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "src/apps/files.c:325-355; src/dreamcast/shell_draw.c:4308-4351"
+  },
+  {
+   "id": "TOOLS-U3",
+   "title": "Mark several items and delete, move or copy them in one job",
+   "detail": "File Manager acts on one item at a time: eight actions on the selected row, one confirmation each. A mark key with one confirmation showing the count and total size, one job and one progress bar would turn a clean-up of dozens of games into a single step.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "src/core/shell.c:2374-2418"
+  },
+  {
+   "id": "TOOLS-U4",
+   "title": "Delete a game from its game options",
+   "detail": "The game options list has no delete entry, so removing a game means finding its folder again in File Manager. A 'Delete game' option with the same confirmation, showing size and file count, could reuse the File Manager job and then offer to keep or remove the game's card and cover record. Shared with the SHELL and SCAN areas.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "include/kui/shell.h:48 (option list)"
+  },
+  {
+   "id": "TOOLS-U5",
+   "title": "Page and letter jumps, and other sort orders, in File Manager",
+   "detail": "Only UP and DOWN move the cursor; there is no page up or down and no jump to a letter, and the only order is folders first, then name. L and R for a page and LEFT and RIGHT for the next initial letter cost nothing once the folder index exists; sort by size or date needs only a second comparator.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/shell.c:2406-2418; src/core/files_path.c:98-107"
+  },
+  {
+   "id": "TOOLS-U6",
+   "title": "Progress with amount done, speed and time left",
+   "detail": "Copy, move and delete show a bar and a percentage only, although the status already carries done and total. Add 'x of y MiB, speed, about n minutes left' from a moving average. The same line would help the raw VMU image (at least 19 s by my estimate) and Back up all.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/shell_draw.c:4111-4129"
+  },
+  {
+   "id": "TOOLS-U7",
+   "title": "Guard the save-data folders in File Manager",
+   "detail": "Only the two K-UI program files and their parent folders are protected. /KUI/vmu-test (every virtual memory card), /KUI/vmu and /KUI/backups can be deleted, moved or renamed with the same single confirmation as any folder; copying a pNNNN folder clones a card identity and renaming one breaks its recorded path. A second, explicit confirmation naming what the folder holds, or routing those actions to the VMU pages, would protect irreplaceable saves.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/core/files_path.c:66-72"
+  },
+  {
+   "id": "TOOLS-U8",
+   "title": "Say what each physical VMU backup does and how long it takes",
+   "detail": "Y runs the per-file 'Back up all' (at least 34 s for 20 saves by my estimate) while 'Back up saves to one file' holds the same saves in under 6 s and the exact image takes about 19 s. The names are close and nothing explains the difference: per-file backups can be restored one save at a time. Show a one-line purpose and an expected duration, or make Y the faster path after TOOLS-H7.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/core/shell.c:5420-5421; src/dreamcast/shell_draw.c:1962"
+  },
+  {
+   "id": "TOOLS-U9",
+   "title": "Housekeeping for backups",
+   "detail": "Every backup creates a new numbered folder and the Backups & restore page has no delete. Add 'Delete this backup' and 'Delete older copies of the same save' with confirmation, and show each backup's date and size. This also keeps the list and the folder numbering (TOOLS-H8) fast.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/apps/vmu.c:877-951; src/core/shell.c:3535-3562"
+  },
+  {
+   "id": "TOOLS-U10",
+   "title": "Letter jump or filter in the wizard's game picker, and local page turns",
+   "detail": "Picking games for a card means paging 8 at a time through up to 256 titles, and each page turn is a worker job with a storage session. Page from the catalogue already in RAM and add a jump to the next initial letter.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/apps/vmu_wizard.c:1296-1315"
+  },
+  {
+   "id": "TOOLS-U11",
+   "title": "Restore a whole-card image to a physical VMU",
+   "detail": "K-UI can write an exact card.vmd but its own note says no whole-card restore is implemented; only single saves can go back. A guarded whole-card restore (identity check, confirmation, verify after write) would complete the backup story.",
+   "user_value": "medium",
+   "effort": "large",
+   "where": "src/apps/vmu.c:553, :561"
+  },
+  {
+   "id": "TOOLS-U12",
+   "title": "Messages that say what was found and what to do",
+   "detail": "'More than 256 game releases found; reorganize Games and start a new import' and 'Game scan limit reached' give no count and no folder. State the number found, the limit and the folder being scanned. 'Checking virtual VMU cards; please wait.' could show progress or let A queue the launch.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/apps/vmu_wizard.c:370-372, :465-467; src/core/shell.c:1800"
+  }
+ ],
+ "measurements": [
+  "Method: scratch harnesses compiled on an x86-64 host against the repository's own sources (src/apps/files.c, src/apps/vmu.c, src/core/vmu_library.c, src/apps/games.c, FatFs R0.16 with config/ffconf.h) over sparse 8 GiB images made with mkfs.fat -F 32 -s 64 (32 KiB clusters) and mkfs.exfat -c 128K. A block-device shim counts read calls, sectors and single-sector calls; a Maple shim counts VMU block reads. Sources are fm_bench.c, fm_index.c, files_proto.c, vmu_bench.c, vmu_library_proto.c and wiz_bench.c under /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/TOOLS/. Host counts are relative evidence, never console timings.",
+  "Timing model behind every estimate: docs/storage-testing.md:116-177 records 331 microseconds transfer plus 68-78 microseconds CRC per sector on the console (0.41 ms floor in a streamed read). A single-sector command also pays command, response and token wait, which no document times; I assumed 1-2 ms. KOS flushes Maple frames from the vblank interrupt (.deps/kos/kernel/arch/dreamcast/hardware/maple/maple_irq.c:230-251), so one VMU block read costs at least one frame (16.7 ms at 60 Hz).",
+  "File Manager listing, /Games with 1,000 game folders: one 8-row request 275 single-sector reads (FAT32) / 311 (exFAT); root page 4 / 5; scrolling top to bottom 125 list jobs and session opens, 34,375 reads (16.8 MiB) / 38,875 (19.0 MiB).",
+  "Folder index prototype (fm_index.c): built in one pass (275 / 311 reads); 37,240 bytes of names plus 20,000 bytes of rows for 1,000 entries; struct kui_files_page byte-identical (memcmp) to kui_files_list for 2,636 requests on /Games, 1,628 on a 134-entry mixed folder and 80 on the root, on both filesystems.",
+  "Counting walk (Details or delete confirmation of /Games, 1,000 folders with 4 files each): 135,261 (FAT32) / 152,328 (exFAT) single-sector reads. With a memo around the walk: 64 sectors 118,567 / 139,868; 254 sectors 5,784 / 13,923; 640 sectors 1,609 / 1,751; 1,024 sectors the same as 640. Preview struct CRC32 identical with and without the memo (tree_crc d34f8dc5).",
+  "Deleting one game folder appended to that /Games: 31 files, confirmation 551 / 625 reads and delete 9,648 / 10,948 reads with 128 / 68 write calls; 5 files, 549 / 620 and 2,476 / 2,789. The same 31-file folder inside a 134-entry folder: 35 / 65 and 615 / 1,147.",
+  "Virtual VMUs page (kui_vmu_collection_run, 8 cards) by number of .kcv files. Main, FAT32: 128 -> 505, 250 -> 689, 500 -> 1,223, 750 -> 2,482, 1,000 -> 15,934, 1,500 -> 122,014 read calls; exFAT: 514, 706, 1,302, 3,366, 30,484, 222,974. Prototype (640-sector memo, header sectors kept out): 505, 665, 990, 1,316, 1,642, 2,297 and 514, 677, 1,010, 1,343, 1,678, 2,348. View CRC32 identical on pages 0 and 3.",
+  "Plain kui_vmu_library_list (after a rename; Disc cards link list), 8 cards. Main, FAT32: 0 covers 660, 100 -> 2,557, 250 -> 10,947, 500 -> 40,125, 1,000 -> 155,362; exFAT: 100 -> 2,753, 250 -> 12,042, 500 -> 44,245, 1,000 -> 171,401. Prototype: 800 / 996 / 1,321 / 1,973 and 817 / 1,017 / 1,350 / 2,018. View CRC32 identical on pages 0 and 2.",
+  "Card-count effects: page with 100 or 200 cards and 1,000 covers 15,940-15,946 (FAT32) / 30,501-30,520 (exFAT); with a populated candidates catalogue and no covers 651-759 calls at 100 cards and 975-1,394 at 200, against 335-369 with bindings only. kui_vmu_library_check_allocation: 12-14 calls (8 cards), 115-139 (100), 243-351 (200). kui_vmu_library_rename alone: 109-112, 215-234 and 343-446 reads.",
+  "View saves (kui_vmu_image_run action 0) per page turn: 147 read calls / 1,159 sectors (FAT32, 8 cards), 138 / 1,156 (exFAT); with 200 cards on the SD 399 / 1,412 and 922 / 1,940. Extracting all 3 saves of a virtual card: 1,098 read calls / 4,177 sectors and 147 write calls.",
+  "Game-options card lookup (same FatFs calls as dedicated_card): 8 cards 75 / 82 reads; 100 cards 1,461 / 2,709; 200 cards 4,167 / 9,166. Inside a 400-sector memo: 209 / 221 and 430 / 480.",
+  "Wizard catalogue (real kui_games_visit_images and kui_games_inspect, wizard limits copied): 100 games, discovery 5,134 / 5,798 plus inspection 14,120 / 15,665; 300 games, 40,474 / 45,934 plus 81,015 / 91,438 for 257 images, then the refusal; 1,000 games, discovery 431,767 (210.8 MiB) / 486,995 (237.8 MiB), then the same refusal; 1,001 folders, scan-limit failure at visit 2,001. Prototype: discovery inside the 400-sector lookup memo 3,994 / 4,648; descriptor plus one IP.BIN sector per game inside the memo 6,464 / 7,339 for 1,000 games; full inspection of all 1,000 without a memo 1,155,700 / 1,300,781.",
+  "Physical VMU, Maple block reads: list page 46 (20 saves) / 36 (3 saves); back up selected save 158; per-file Back up all 550 (5 saves), 2,020 (20), 3,980 (40) with 821 / 5,125 / 14,254 SD reads and 353 / 629 / 995 SD writes; saves to one file 220 / 340 / 500; exact raw image 1,114.",
+  "Backups: index build 496 reads for 100 backups, 1,997 (FAT32) / 2,124 (exFAT) for 400; page turns 0 reads while the index is kept. Folder numbering, SD reads for a one-save backup with N existing folders: 0 -> 168 / 169; 100 -> 1,012 / 1,967; 400 -> 7,318 / 18,694; 1,000 -> 36,780 / 102,718.",
+  "Repository untouched: git status --porcelain printed 0 lines after the work; no make was run in the repository and all outputs went to the scratch folder."
+ ],
+ "not_reviewed": [
+  "No console run: every time in this result is an estimate from host read counts. The assumed 1-2 ms per single-sector read is my assumption, not a measurement.",
+  "The cost of one storage session open on the console (src/dreamcast/sci2_native.c:77-158) is unknown; I found no timing in the docs, and it is a fixed cost on every tool job.",
+  "Console heap headroom for the proposed scratch (330 KiB memo; about 57 KiB per 1,000 folder-index entries) was not measured. docs/memory-stats.md describes the mstats action but I found no recorded free-heap figure for the menus.",
+  "How many cards and cover files the owner's card holds is unknown; the gains for TOOLS-H1 and TOOLS-H4 depend on those counts.",
+  "TOOLS-H5 (FatFs relative paths) and TOOLS-H10 (catalogue invalidation) were not prototyped; TOOLS-H10 rests on code reading only.",
+  "The ripper pages and the capture and salvage engines were out of scope and were not reviewed.",
+  "Internals not read: src/core/vmu_history*.c and vmu_history_session.c, src/core/vmu_import_plan.c, src/core/vmu_import_match.c, the match-memory code, src/apps/vmu_wizard_memory.inc, and the publish and verify internals of src/core/vmu_collection.c. The wizard's matching quality (which save belongs to which game) was not reviewed.",
+  "[PREP] Launch-time card service (src/core/vmu_game_card_service.c, card_list_pairs at :340-355) was only skimmed: it lists the pNNNN folders at launch. Whether automatically created cards get a candidates record, which decides how often dedicated_card() runs, was not established.",
+  "[PREP] Disc cards and GD Play: kui_disc_cards_run calls kui_disc_launcher_metadata (two optical passes, src/apps/disc_launcher.c:376) on every request (src/apps/disc_cards.c:390), and GD Play hashes and then re-reads the boot executable by documented design. Optical cost was not measured; there is no drive model on host.",
+  "[START] vmu_history_resume_needed starts true (src/dreamcast/main.c:397) and schedules history job 117 as a busy foreground job after start when Virtual VMU is On (main.c:4435-4441, :5215). Its duration and its effect on the first seconds of the menu were not measured; startup is a sensitive area and any change needs the owner's word.",
+  "worker() after about line 5720 and the result-application code at main.c:7180-7700 were only skimmed; VMU page drawing in src/dreamcast/shell_draw.c was read only for File Manager and the Physical VMUs page.",
+  "Maintenance (BIOS and flash backup, compare) and the memory test were read in full with no defect found, but not run on host. Their 4 KiB chunks (src/apps/maintenance.c:42, :58-59) are slow per byte but the totals are small.",
+  "IDE / CF and SCIF serial transports, FAT12 and FAT16, and cards with 512-byte clusters were not measured.",
+  "The music player and screenshot gallery reached from File Manager were not reviewed."
+ ]
+}

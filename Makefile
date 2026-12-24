@@ -1264,7 +1264,7 @@ build/test-options: tests/test_options.c src/core/options.c include/kui/options.
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/options.c tests/test_options.c -o $@
 
-build/test-ui-rate: tests/test_ui_rate.c include/kui/ui_rate.h include/kui/options.h .deps/fatfs/source/ff.h
+build/test-ui-rate: tests/test_ui_rate.c include/kui/ui_rate.h include/kui/ui_fingerprint.h include/kui/options.h .deps/fatfs/source/ff.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_ui_rate.c -o $@
 

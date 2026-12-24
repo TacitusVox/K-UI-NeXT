@@ -5950,11 +5950,11 @@ static void draw_boot(void) {
 
 #ifdef KUI_SD_RUNTIME
 /* Idle frames repaint only when what they show changes (see ui_rate.h). The
- * fingerprint covers the reducer state, every value copied into the view and
- * a sparse sample of the published pixel buffers, whose contents change
- * together with the reducer state that selects them. */
-typedef uint32_t __attribute__((may_alias)) shell_word;
-static uint32_t shell_frame_fingerprint;
+ * fingerprint covers the reducer state (kui_shell_fingerprint: all of it but
+ * the per-pass clock), every value copied into the view and a sparse sample
+ * of the published pixel buffers, whose contents change together with the
+ * reducer state that selects them. */
+static uint64_t shell_frame_fingerprint;
 /* Draw-thread counters. Read only on explicit support export, under lock.
  * No on-frame logging or changes to busy capture cadence. */
 static struct kui_ui_idle_cost idle_cost[3];
@@ -5975,11 +5975,9 @@ static void fingerprint_pixels(struct kui_ui_fingerprint *f,const uint16_t *pixe
     if(!pixels) {kui_ui_fingerprint_text(f,NULL);return;}
     for(size_t i=0;i<count;i+=97u) {uint32_t value=pixels[i];kui_ui_fingerprint_words(f,&value,1);}
 }
-static uint32_t shell_view_fingerprint(const struct kui_shell_view *v,const char *notice,unsigned inset) {
+static uint64_t shell_view_fingerprint(const struct kui_shell_view *v,const char *notice,unsigned inset) {
     struct kui_ui_fingerprint f;kui_ui_fingerprint_init(&f);
-    kui_ui_fingerprint_words(&f,(const shell_word *)(const void *)&shell,sizeof(shell)/sizeof(shell_word));
-    kui_ui_fingerprint_bytes(&f,(const unsigned char *)&shell+sizeof(shell)/sizeof(shell_word)*sizeof(shell_word),
-        sizeof(shell)%sizeof(shell_word));
+    kui_shell_fingerprint(&shell,&f);
     struct kui_shell_view scalars=*v;
     scalars.build=scalars.job_dir=scalars.message=scalars.settings_notice=NULL;
     scalars.disc_title=scalars.inserted_title=scalars.gdi_name=NULL;
@@ -6213,7 +6211,7 @@ static bool draw_shell_frame(bool force) {
     mutex_unlock(&lock);
     view.memory_valid = memory_valid; view.memory_used = memory_status.used;
     view.memory_physical = memory_status.physical; view.memory_peak = memory_status.sampled_peak;
-    uint32_t fingerprint=0;
+    uint64_t fingerprint=0;
     if(!working && frame) {
         struct kui_ui_idle_cost *cost=shell.page==KUI_SHELL_HOME?&idle_cost[0]:
             shell.page==KUI_SHELL_FILES?&idle_cost[1]:
