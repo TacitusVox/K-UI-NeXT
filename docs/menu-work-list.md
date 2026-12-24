@@ -38,12 +38,14 @@ What it can start from:
   program as `KUI/tools.kui`. Press B during the countdown and choose Card tools. V4's
   program was accepted this way first. That route does not exercise the disc's first
   stage, the first card read after a cold start, or the automatic start.
-- START-H1: the countdown and the 4.0 MB read run one after the other. Overlapping them
-  could save up to about 2.5 s (an estimate, not measured).
+- START-H1: the countdown and the 4.0 MB read run one after the other. The owner measured
+  the card part on 24 December: [about 3.6 s](sci2-boot-candidates.md#load-time-on-the-console-24-december-2026)
+  after the 3.0 s countdown. Overlapping them could save up to 3 s on a start without a
+  button press (worked out, not tried). Pressing A during the countdown already skips it.
 - START-H7: the image is read in chunks that start in the middle of a sector. The part in
   `src/core/runtime_file.c` reaches the boot disc only with a new CD.
-- START-U3: no load time is on record for V4. Its Diagnostics page has **Measure load
-  time**, which starts nothing and writes nothing.
+- From the owner's photos of the log page: the key hints at the bottom are drawn over the
+  backdrop's credit lines and are hard to read.
 
 ## Not approved
 
