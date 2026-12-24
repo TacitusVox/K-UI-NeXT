@@ -149,7 +149,9 @@ Result: **the round passes.** All six start and play on their runs readers; no b
   least 1,793 of the 1,879 came from single-block receptions, 5.1% of about 35,200. Only 8% of its blocks came by
   runs. Lost receptions are read again. No earlier page 2/2 exists for this game.
 - No control launch is needed for the verdict: a Lake Masters control would show the same zeros, and Disney's two
-  earlier reports are its control. One launch of Disney on `2-CURRENT` is worth it only if the owner hears more gaps than before.
+  earlier reports are its control. The owner, asked about Disney: "I didn't notice Disney's music cutting but it felt
+  like the framerate was a little choppy. [...] it was just as bad last time. Still, not a focus right now." So no Disney
+  launch on `2-CURRENT` is asked for.
 
 ## Becoming the delivered CD music readers
 
