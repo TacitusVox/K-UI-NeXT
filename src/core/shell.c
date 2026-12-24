@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/shell.h"
+#include "kui/ui_fingerprint.h"
 #include "kui/update_retention.h"
 #include "kui/retail_image.h"
 #include "kui/games_retail.h"
@@ -1247,8 +1248,22 @@ const struct kui_games_entry *kui_shell_games_flow_entry(const struct kui_shell 
 bool kui_shell_games_flow_animating(const struct kui_shell *s) {
     return s && s->page==KUI_SHELL_GAMES && kui_shell_games_view(s)==KUI_GAMES_VIEW_FLOW && s->games_flow_motion;
 }
+bool kui_shell_games_folder_turn_shown(const struct kui_shell *s) {
+    return s && s->games_folder_turn && s->games_flow_now>=s->games_folder_started &&
+        s->games_flow_now-s->games_folder_started>=KUI_SHELL_GAMES_FOLDER_NOTICE_MS;
+}
+void kui_shell_fingerprint(const struct kui_shell *s,struct kui_ui_fingerprint *f) {
+    if(!s || !f)return;
+    const unsigned char *bytes=(const unsigned char *)s;
+    const size_t clock=offsetof(struct kui_shell,games_flow_now),after=clock+sizeof(s->games_flow_now);
+    kui_ui_fingerprint_word turn_shown=kui_shell_games_folder_turn_shown(s);
+    kui_ui_fingerprint_block(f,bytes,clock);
+    kui_ui_fingerprint_words(f,&turn_shown,1);
+    kui_ui_fingerprint_block(f,bytes+after,sizeof(*s)-after);
+}
 bool kui_shell_games_flow_tick(struct kui_shell *s,uint64_t now) {
     if(!s)return false;
+    /* Stored on every pass: kui_shell_fingerprint must not hash it. */
     s->games_flow_now=now;
     if(!s->games_flow_motion)return false;
     if(s->page!=KUI_SHELL_GAMES || kui_shell_games_view(s)!=KUI_GAMES_VIEW_FLOW) {

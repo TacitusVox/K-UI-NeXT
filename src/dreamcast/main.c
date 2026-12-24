@@ -5916,9 +5916,10 @@ static void draw_boot(void) {
 
 #ifdef KUI_SD_RUNTIME
 /* Idle frames repaint only when what they show changes (see ui_rate.h). The
- * fingerprint covers the reducer state, every value copied into the view and
- * a sparse sample of the published pixel buffers, whose contents change
- * together with the reducer state that selects them. */
+ * fingerprint covers the reducer state (kui_shell_fingerprint: all of it but
+ * the per-pass clock), every value copied into the view and a sparse sample
+ * of the published pixel buffers, whose contents change together with the
+ * reducer state that selects them. */
 static uint64_t shell_frame_fingerprint;
 /* Draw-thread counters. Read only on explicit support export, under lock.
  * No on-frame logging or changes to busy capture cadence. */
@@ -5942,7 +5943,7 @@ static void fingerprint_pixels(struct kui_ui_fingerprint *f,const uint16_t *pixe
 }
 static uint64_t shell_view_fingerprint(const struct kui_shell_view *v,const char *notice,unsigned inset) {
     struct kui_ui_fingerprint f;kui_ui_fingerprint_init(&f);
-    kui_ui_fingerprint_block(&f,&shell,sizeof(shell));
+    kui_shell_fingerprint(&shell,&f);
     struct kui_shell_view scalars=*v;
     scalars.build=scalars.job_dir=scalars.message=scalars.settings_notice=NULL;
     scalars.disc_title=scalars.inserted_title=scalars.gdi_name=NULL;
