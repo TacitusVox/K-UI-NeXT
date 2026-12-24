@@ -23,8 +23,8 @@ enum { RUN_MIN=4096u, RUN_MAX=65536u, RUN_LINE=32u, RUN_VISIT_BLOCKS=64u, RUN_SH
  * held); resume: no run before this card block (the rate rule); token: the
  * read the rate rule and the run belong to; taken: blocks this run has
  * brought, up to four; short_once: the run before this one, of the same
- * read, was short; looks: calls in a row that found the low reader's own
- * block still coming. */
+ * read, was short; looks: calls since a run was last armed that found
+ * the low reader's own block still coming. */
 static struct toy_run {
     uint32_t arms, shorts, blocks, returned;
     struct kui_toy_cdda_run_port port;
@@ -132,8 +132,14 @@ static uint32_t toy_run_region(const kui_retail_async_region_type *r,uint32_t *b
     const struct kui_retail_async *e=&r->engine;
     const struct kui_retail_cursor *c=&e->cursor;
     const uint32_t sector=c->raw?KUI_GAME_RAW_BYTES:KUI_GAME_DATA_BYTES;
+#if KUI_TOY_CDDA_RUN_FIX
+    /* The sector's header counts as output: at most 24 bytes further up
+     * than the output goes, and nothing else of the rule moves. */
+    const uint32_t from=e->destination+c->done*sector+c->offset;
+#else
     const uint32_t header=c->raw?0u:kui_retail_track_header_bytes(&c->manifest->slots[c->track].track);
     const uint32_t from=e->destination+c->done*sector+(c->offset>header?c->offset-header:0u);
+#endif
 #if KUI_TOY_CDDA_RUN_FIX
     /* The window had delivered further into this read before it gave the
      * read back (toy_ahead_restart): what it delivered is the game's
@@ -143,10 +149,20 @@ static uint32_t toy_run_region(const kui_retail_async_region_type *r,uint32_t *b
 #endif
     uint32_t end=e->destination+c->count*sector;
     const uint32_t room=c->run*RUN_WIRE_BLOCK+RUN_SLACK;
+#if KUI_TOY_CDDA_RUN_FIX
+    /* First whether anything is left at all: with a header counted, the
+     * last sector's end can lie above the destination's. */
+    const uint32_t base=(from+512u+RUN_LINE-1u)&~(uint32_t)(RUN_LINE-1u);
+    if(base>=end)return 0u;
+    if(end-from>room)end=from+room;
+    end&=~(uint32_t)(RUN_LINE-1u);
+    if(end-base<RUN_MIN)return 0u;
+#else
     if(end-from>room)end=from+room;
     const uint32_t base=(from+512u+RUN_LINE-1u)&~(uint32_t)(RUN_LINE-1u);
     end&=~(uint32_t)(RUN_LINE-1u);
     if(end<=base || end-base<RUN_MIN)return 0u;
+#endif
     *base_out=base;
     return end-base>RUN_MAX?RUN_MAX:end-base;
 }
@@ -181,15 +197,14 @@ static bool toy_run_begin(kui_retail_async_region_type *r,const struct kui_nativ
         result=ops->poll(e->in_irq!=0u);
 #if KUI_TOY_CDDA_RUN_FIX
         /* A block whose reception has stopped would be looked at for ever.
-         * Every 256th call in a row that finds it still coming goes to the
-         * low reader with a wait for one block: that wait has a limit, and
+         * Every 256th call that finds one still coming, with no run armed
+         * in between, goes to the low reader with a wait for one block: that wait has a limit, and
          * the block then counts as failed. No interrupt ever waits. */
         if(result==KUI_SCI_STREAM_PENDING) {
             if(e->in_irq || ++n->looks)return true;
             call->wait=1u;
             return false;
         }
-        n->looks=0u;
 #else
         if(result==KUI_SCI_STREAM_PENDING)return true;
 #endif
@@ -210,6 +225,9 @@ static bool toy_run_begin(kui_retail_async_region_type *r,const struct kui_nativ
     const int armed=n->port.arm(&n->run,r,base,bytes,e->cursor.block);
     if(armed>0) {
         n->taken=0u;
+#if KUI_TOY_CDDA_RUN_FIX
+        n->looks=0u;
+#endif
         ++n->arms;
         return true;
     }

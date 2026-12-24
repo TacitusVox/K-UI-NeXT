@@ -239,6 +239,61 @@ static void region_property(void) {
            "above the output by a block, and no output line meets a raw byte still to be read\n", checked, none);
 }
 
+/* ---- 7.5 on tracks whose sectors carry a header, and on raw reads: a card
+ * block and a sector do not begin together. Output is what
+ * kui_retail_cursor_feed writes for each block; the region must keep the
+ * same promises against it. ---- */
+static void region_tracks(void) {
+    static const struct {uint8_t control, raw; uint32_t stride, header, sector;} kinds[] = {
+        {KUI_RETAIL_TRACK_COOKED, 0u, 2048u, 0u, 2048u}, {0u, 0u, 2352u, 16u, 2048u},
+        {KUI_RETAIL_TRACK_MODE2, 0u, 2352u, 24u, 2048u}, {KUI_RETAIL_TRACK_2336, 0u, 2336u, 8u, 2048u},
+        {0u, 1u, 2352u, 0u, 2352u}};
+    uint32_t seed = 777u, checked = 0;
+    for(unsigned trial = 0; trial < 200000u; ++trial) {
+        seed = seed * 1664525u + 1013904223u;
+        const unsigned kind = (seed >> 9) % 5u;
+        const uint32_t stride = kinds[kind].stride, header = kinds[kind].header, sector = kinds[kind].sector;
+        seed = seed * 1664525u + 1013904223u;
+        const uint32_t sectors = 1u + (seed >> 8) % 64u;
+        seed = seed * 1664525u + 1013904223u;
+        /* The read's first byte lies `start` into the file's block 0. */
+        const uint32_t start = ((seed >> 8) % 64u) * stride % 512u;
+        const uint32_t needed = kinds[kind].raw ? sector : header + sector;
+        const uint32_t last = start + (sectors - 1u) * stride + needed;   /* one past the read's last byte */
+        const uint32_t blocks = (last + 511u) / 512u;
+        seed = seed * 1664525u + 1013904223u;
+        const uint32_t at = (seed >> 8) % blocks;
+        read_new(1u, sectors, 100u);
+        manifest.slots[0].track.control = kinds[kind].control;
+        struct kui_retail_cursor *c = &E->cursor;
+        c->raw = kinds[kind].raw;
+        E->destination = UINT32_C(0x8c600000) + 4u * (seed % 1024u);
+        /* Where the cursor stands with `at` blocks fed. */
+        const uint32_t fed = at ? at * 512u - start : 0u;
+        c->done = fed / stride; c->offset = fed % stride;
+        if(c->offset >= needed) { ++c->done; c->offset = 0u; }
+        c->run = blocks - at;
+        if((seed >> 20) & 1u) c->run = 1u + (seed >> 21) % c->run;
+        uint32_t base = 0xdeadbeefu;
+        const uint32_t bytes = toy_run_region(R, &base), end = E->destination + sectors * sector;
+        if(!bytes) continue;
+        ++checked;
+        assert(bytes >= RUN_MIN && bytes <= RUN_MAX && !(bytes & 31u) && !(base & 31u));
+        assert(base >= E->destination && base + bytes <= end);
+        /* Block k's output ends below the line its raw bytes begin in. */
+        for(uint32_t k = 0; base + 515u * k + 515u <= base + bytes; ++k) {
+            const uint32_t to = (at + k + 1u) * 512u - start;
+            uint32_t whole = to / stride, part = to % stride;
+            part = part < header ? 0u : part - header;
+            if(part > sector) part = sector;
+            assert(E->destination + whole * sector + part <= ((base + 515u * k) & ~31u));
+            assert(at + k + 1u < blocks);   /* never the read's last block */
+        }
+    }
+    assert(checked > 100000u);
+    printf("  7.5 on tracks with headers and raw reads: %u regions, the same promises\n", checked);
+}
+
 int main(void) {
     void *mapped = mmap((void *)(uintptr_t)UINT32_C(0x8c600000), 0x40000u, PROT_READ | PROT_WRITE,
         MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
@@ -537,6 +592,7 @@ int main(void) {
     printf("  7.6 the rate rule: two short runs in a row hold runs off for 64 card blocks; four blocks clear the count\n");
 
     region_property();
+    region_tracks();
 
     /* A read the window gave back part way (toy_ahead_restart): the cursor
      * begins again below what the game already has. With the fix no run
@@ -559,9 +615,9 @@ int main(void) {
         "no run below what the window delivered" : "runs from its first block (the accepted readers' rule)");
 
     /* A single block that never arrives: calls look without a wait; with
-     * the fix every 256th in a row goes to the low reader with a wait for
+     * the fix every 256th goes to the low reader with a wait for
      * one block (which has a limit). An interrupt never waits nor counts,
-     * and a block that arrives starts the count again. */
+     * and an armed run starts the count again. */
     fresh();
     read_new(33u, 32u, 5000u);
     low_busy = true; poll_result = KUI_SCI_STREAM_PENDING;
