@@ -168,8 +168,10 @@ STREAM_BUS_RUN_INDIRECT = {
     ("audio_grant", "armada_ce_stream_transport.c"):
         ("kui_sci_stream_busy", "kui_sci_stream_take", "kui_sci_stream_discard"),
     ("run_over", "armada_ce_stream_transport.c"): ("kui_sci_stream_stored",),
-    ("run_start", "armada_ce_stream_transport.c"):
-        ("open_bus", "hook", "kui_sci_stream_busy", "kui_sci_stream_run"),
+    # The run's next part, from the pumps and the worker's visit alike.
+    ("run_pump", "armada_ce_stream_transport.c"):
+        ("open_bus", "hook", "kui_sci_stream_busy", "kui_sci_stream_poll", "kui_sci_stream_wait",
+         "kui_sci_stream_run"),
     (STREAM_RUN_VISIT, "armada_ce_stream_transport.c"):
         ("kui_sci_stream_stored", "kui_sci_stream_wait"),
     ("pump", "armada_ce_stream_transport.c"):

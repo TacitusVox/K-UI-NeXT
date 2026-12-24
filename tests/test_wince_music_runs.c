@@ -50,11 +50,12 @@ static uint8_t expected[JOB_BYTES];
 /* The bank: memory the channel writes, and the lines the CPU has read. */
 static uint8_t bank[BANK_BYTES] __attribute__((aligned(32))), cache[BANK_BYTES];
 static bool cached[BANK_BYTES / 32u];
-static uint32_t purged;
+static uint32_t purged_at, purged;
 static struct {
     bool hooked, masked, worker, game;
     uint32_t irqs, reads, game_blocks, runs, blocks_receptions, slow_runs, max_masked;
     uint32_t loss_odds, corrupt_odds, token_odds, game_odds;
+    uint32_t block_loss; /* pace(): one block in this many loses a byte at 12.5 MHz */
 } w;
 
 static int card_block(void *context, uint32_t lba, uint8_t out[512]) {
@@ -76,12 +77,15 @@ static enum kui_sci_stream_result fetch(uint32_t lba, uint32_t limit, bool polle
     m.rx_total = 0;
     m.loss_armed = w.loss_odds && !rnd(w.loss_odds * 16u);
     m.loss_at = rnd(513);
+    if(w.block_loss) m.loss_armed = !rnd(w.block_loss);
     enum kui_sci_stream_result r = kui_sci_stream_fetch(lba, limit, polled);
+    if(w.block_loss && m.rx_brr) m.loss_armed = false;
     if(!w.game) ++w.blocks_receptions;
     return r;
 }
 static enum kui_sci_stream_result run(uint32_t lba, uint32_t base, uint32_t bytes, bool slow) {
-    CHECK(base == BANK && bytes <= BANK_BYTES && !(bytes & 31u) && purged >= bytes);
+    CHECK(base >= BANK && base - BANK <= BANK_BYTES && bytes <= BANK_BYTES - (base - BANK) && !(bytes & 31u));
+    CHECK(purged_at == base - BANK && purged >= bytes);
     CHECK(!E.active);
     purged = 0;
     if(w.corrupt_odds && !rnd(w.corrupt_odds)) { card.corrupt_lba = lba + rnd(80); card.corrupt_count = 1; }
@@ -89,6 +93,11 @@ static enum kui_sci_stream_result run(uint32_t lba, uint32_t base, uint32_t byte
     m.rx_total = bytes;
     m.loss_armed = w.loss_odds && !rnd(w.loss_odds);
     m.loss_at = rnd(2) ? rnd(bytes) : rnd(3000);
+    if(w.block_loss) {
+        uint32_t good = 0;
+        while(rnd(w.block_loss)) ++good;
+        m.loss_at = good * 515u + rnd(515); m.loss_armed = !slow && m.loss_at < bytes;
+    }
     enum kui_sci_stream_result r = kui_sci_stream_run(lba, base, bytes, slow);
     if(kui_sci_stream_busy()) {
         ++w.runs; w.slow_runs += slow;
@@ -165,15 +174,15 @@ static void interrupts(void) {
 }
 uint32_t kui_armada_ce_run_test_mask(void) { CHECK(!w.masked); w.masked = true; return 1; }
 void kui_armada_ce_run_test_unmask(uint32_t sr) { CHECK(w.masked && sr == 1); w.masked = false; interrupts(); }
-void kui_armada_ce_run_test_purge(uint32_t bytes) {
-    CHECK(!w.masked && !(m.rx && (m.scmr & 8u)) && bytes <= BANK_BYTES);
-    memset(cached, 0, sizeof(cached));
-    purged = bytes;
+void kui_armada_ce_run_test_purge(uint32_t at, uint32_t bytes) {
+    CHECK(!(m.rx && (m.scmr & 8u)) && !((at | bytes) & 31u) && bytes <= BANK_BYTES - at);
+    memset(cached + at / 32u, 0, bytes / 32u);
+    purged_at = at; purged = bytes;
 }
 uint8_t kui_armada_ce_run_test_byte(uint32_t at) {
-    CHECK(!w.masked && at < BANK_BYTES);
+    CHECK(at < BANK_BYTES);
     if(!cached[at / 32u]) { memcpy(cache + (at & ~31u), bank + (at & ~31u), 32); cached[at / 32u] = true; }
-    if(!rnd(64)) interrupts();
+    if(!w.masked && !rnd(64)) interrupts();
     return cache[at];
 }
 const uint8_t *kui_armada_ce_run_test_block(uint32_t at) {
@@ -350,16 +359,81 @@ static void clean(void) {
     CHECK(card.clocks - clocks <= m.rx_step);
     E.active = 0; R.shared.service.pending = 0;
     (void)event(KUI_ARMADA_CE_STREAM_BUS_IDLE, 0);
-    CHECK(!kui_sci_stream_busy()); /* the worker's to restart */
+    CHECK(kui_sci_stream_busy()); /* the run goes on without the worker */
     kui_armada_ce_stream_transport_run_visit();
-    kui_armada_ce_stream_transport_run_visit();
-    CHECK(snap(100u).bytes + 1024u >= (stored / 515u - 2u) * 512u && kui_sci_stream_busy());
+    CHECK(snap(100u).bytes + 1024u >= (stored / 515u - 2u) * 512u);
+    CHECK(kui_sci_stream_busy() || snap(100u).status == KUI_ARMADA_CE_STREAM_TRANSPORT_DONE);
     CHECK(card.cmd18 == before + 2u);
     printf("ok  a game read ends a run at once; its %u bytes are kept\n", (unsigned)snap(100u).bytes);
+}
+/* The player's steps a job needs when the worker wakes only every so often
+ * (56 ms on average in Armada's play of 21 November 2026, four steps in the
+ * 213 ms a job plays): between two steps every reception and interrupt has
+ * had its time. One block in block_loss loses a byte at 12.5 MHz; reads,
+ * the game's reads between two steps. */
+static bool source(uint32_t *epoch, uint32_t *next, uint32_t *bytes) {
+    struct kui_armada_ce_stream_transport_snapshot p;
+    if(!*epoch || snap(*epoch).status == KUI_ARMADA_CE_STREAM_TRANSPORT_DONE) {
+        w.masked = true;
+        (void)kui_armada_ce_stream_transport_pump();
+        CHECK(kui_armada_ce_stream_transport_submit(*epoch + 1u, *next, JOB, (uintptr_t)raw.bytes, JOB_BYTES) ==
+            KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING);
+        w.masked = false;
+        CHECK(kui_retail_image_read(&image, *next, JOB, KUI_GAME_SECTOR_RAW, expected, sizeof(expected)) == KUI_GAME_OK);
+        ++*epoch; *next += JOB; *bytes = 0;
+    }
+    kui_armada_ce_stream_transport_run_visit();
+    for(unsigned n = 0; n < 32u; ++n) {
+        w.masked = true;
+        (void)kui_armada_ce_stream_transport_pump_worker();
+        bool more = kui_armada_ce_stream_transport_worker_can_pump();
+        w.masked = false;
+        if(!more) break;
+    }
+    p = snap(*epoch);
+    CHECK(p.status != KUI_ARMADA_CE_STREAM_TRANSPORT_IO);
+    bool moved = p.bytes != *bytes;
+    CHECK(!memcmp(raw.bytes, expected, p.bytes));
+    *bytes = p.bytes;
+    return moved;
+}
+static uint32_t pace(uint32_t block_loss, uint32_t reads) {
+    seed_now = 1000000u + block_loss * 10u + reads; rng = seed_now;
+    start();
+    m.rx_step = 97; card.nac = 1; card.nac_first = 330;
+    w.block_loss = block_loss;
+    uint32_t epoch = 0, next = TRACK_LBA, bytes = 0, steps = 0;
+    while(epoch < 201u) {
+        ++steps;
+        if(source(&epoch, &next, &bytes)) (void)source(&epoch, &next, &bytes);
+        w.masked = true;
+        for(uint32_t n = 0; n <= reads; ++n) {
+            unsigned guard = 0;
+            /* A reception's end raises the reader's interrupt. */
+            while(kui_sci_stream_busy() && ++guard < 100000u) {
+                (void)kui_sci_stream_stored();
+                if(!(m.ssr & F_ORER)) continue;
+                CHECK(w.hooked); ++w.irqs;
+                CHECK(event(KUI_ARMADA_CE_STREAM_BUS_IRQ, 0));
+                /* Part of the way into a run, or its end. */
+                if(n < reads && !rnd(8)) break;
+            }
+            if(n < reads) game_read();
+        }
+        w.masked = false;
+    }
+    printf("ok  pace: one block in %u lost, %u game reads a step: %u.%02u steps a job, %u.%02u interrupts\n",
+        (unsigned)block_loss, (unsigned)reads, (unsigned)(steps / 200u), (unsigned)(steps % 200u / 2u),
+        (unsigned)(w.irqs / 200u), (unsigned)(w.irqs % 200u / 2u));
+    return steps;
 }
 int main(int argc, char **argv) {
     const unsigned seeds = argc > 1 ? (unsigned)strtoul(argv[1], NULL, 0) : 1500u;
     clean();
+    /* No drop and no read of the game's waits for the worker's next step:
+     * 14 is Armada's play of 21 November, 5 its intro movie. */
+    static const uint32_t loss[] = {1000000u, 14, 5};
+    for(unsigned i = 0; i < 3u; ++i) for(unsigned reads = 0; reads < 3u; ++reads) CHECK(pace(loss[i], reads) <= 300u);
     for(unsigned seed = 1; seed <= seeds; ++seed) life(seed);
     printf("ok  %u lives: %u jobs (%u cancelled), %u runs (%u at 6.25 MHz), %u single receptions, "
         "%u interrupts, %u game reads\n", seeds, (unsigned)total_jobs, (unsigned)total_cancelled, (unsigned)total_runs,
