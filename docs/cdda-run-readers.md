@@ -3,7 +3,8 @@
 24 December 2026. The owner: "Okay, give me a list of what to do. I want to knock this new run reader out today
 and make sure we're good." The standard reader with runs (`5feb45896865`, [cdda-run-build.md](cdda-run-build.md))
 passed its round the same day; four more games then passed on it as well
-(`cdda-run-build.md`), so this record's launches are cleared. This record is for the other readers. Nothing here has run on a console.
+(`cdda-run-build.md`), so this record's launches are cleared. This record is for the other
+readers. Four of them passed on the console the same day (last section); the rest are host checks only.
 
 ## What was built [host]
 
@@ -73,3 +74,37 @@ current readers and K-UI `90dc5a7618f5`.
 
 ZIP: `KUI-CD-Music-Other-Readers-Runs-24DEC2026-1204-CST-55e8593d95a2.zip`, 16,402,973 bytes, SHA-256
 `1014210b438acf851aa5b1ba6d42fb1c74961dea3f4500fdf63d3a846a84b9dd`.
+
+## The console result, 24 December 2026 [console]
+
+Files: `docs/evidence/cdda-run-readers/console-2026-12-24/`. K-UI `55e8593d95a2` on all four; each game used the
+reader meant for it and saved its report (slots 7 to 10).
+
+| Game | Reader | `RUN ARM SHORT BLK BAD` | SD BLOCKS, PIO, OVR, CRC | From runs | OVR share | Music: blocks, underruns |
+|---|---|---|---|---|---|---|
+| Airforce Delta (US) | j `4c43369e3437` | 618, 3, 26,094, 0 | 28,155, 54, 522, 0 | 93% | 1.9% | 29,491, 0 |
+| Expendable (US) | exp `64aaf27f67c3` | 727, 0, 32,450, 0 | 34,111, 88, 699, 0 | 95% | 2.0% | 52,254, 0 |
+| CART (US) | cart `3f236a39e576` | 1,382, 2, 62,567, 0 | 64,353, 335, 1,362, 0 | 97% | 2.1% | 25,226, 0 |
+| Vanishing Point (US) | f `5f4ca741dcf0` | 784, 3, 31,263, 0 | 34,729, 93, 632, 0 | 90% | 1.8% | 26,669, 0 |
+
+The owner: "Air force delta seemed okay, not sure if it was different. Expendable was a LOT more playable but maybe
+a tiny bit of input lag remained. CART seemed very responsive (not sure if it was a problem before). Vanishing point
+still had a decent amount of lag, though probably not as much as before".
+
+Result: **the round passes.** No bad run, no CRC error, no underrun, no refused or failed music stream, no fault page.
+Expendable's staging, which the host checks could not show, is shown here.
+
+**The six readers Vanishing Point stands in for** (g, h, i, c, l, v) have not run on a console with runs. Their run
+code is the code that passed here, and their own switches passed on their current readers. What is left open is
+each game's own start.
+
+### The lag left in Vanishing Point
+
+- The game sent no read while its music played: `CD ST RD` is 0 [code: `toy_cdda_player.c` counts every read command
+  that arrives in a playing state]. So its disc reads, and runs with them, are not at work during play with
+  music. The same row is 0 on Re-Volt and Expendable. **So these files do not explain why those two feel better.**
+- The music's own card work: 3.98 s of visits for 77.4 s of music (5.1%), longest visit 2.96 ms. On 19 December,
+  without runs: 4.03 s for 73.6 s (5.5%), longest 2.88 ms. Expendable today: 5.6%, 2.95 ms. Vanishing Point's cost is
+  not higher than that of a game the owner calls far more playable.
+- What is left [inference]: that steady music cost weighing more on this game, or the game or K-UI's route
+  without the music. One launch with CD music Off separates the two; asked for on 24 December.
