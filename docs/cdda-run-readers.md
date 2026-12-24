@@ -160,26 +160,15 @@ manual-copy only (`AGENTS.md`), so no distribution file, updater catalog entry o
 
 **Done:** all ten packaged readers and the standard one have passed on the console.
 
-**Needed:** the owner's word that the runs readers are accepted. Not given yet.
+**Accepted by the owner on 24 December 2026** ("Accept them"). Entry: [accepted-progress.md](accepted-progress.md).
 
-**Ready:**
+**The baseline and K-UI:**
 - The baseline: [reader-builds-runs.txt](evidence/cdda-run-readers/reader-builds-runs.txt), twelve readers.
   [check-runs-readers.sh](evidence/cdda-run-readers/check-runs-readers.sh) rebuilds and compares them, about two minutes.
   From a clean worktree at `576ed63b` all twelve are the delivered bytes
   ([output](evidence/cdda-run-readers/results/check-runs-readers.txt)). It takes over from `reader-builds-c3.txt`, which stays the record
   of the fallback readers and of D and M.
 - K-UI `55e8593d95a2`: takes both files of every reader. No new K-UI is needed.
-- The entry for `accepted-progress.md`, to go in on the owner's word:
-
-  > ## CD music readers with SCI3 and runs, 24 December 2026
-  >
-  > The standard CD music reader is `5feb45896865` and the readers of `docs/cdda-run-readers.md` are the runs builds,
-  > on K-UI `55e8593d95a2`. Console: seven games on the standard reader and ten on the other readers, all played with no
-  > fault page. 331,890 blocks came by runs in the seventeen launches; four runs ended on a failed check, all in UEFA
-  > Dream Soccer, and were read again. Bytes: `reader-builds-runs.txt`. The readers before them
-  > (`reader-builds-c3.txt`) stay valid on the card. Known and open: input lag in Vanishing Point and Vigilante 8 Second
-  > Battle ([shelved.md](shelved.md)); Disney's music underruns, as before runs; Lake Masters Pro asked for no CD music
-  > in the time played.
 
 **Not in the way, but open:**
 - D (Yamazaki, Rogue Spear) and M (Star Gladiator 2, Plasma Sword) have no runs build: their current readers are not

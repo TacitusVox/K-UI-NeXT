@@ -3105,3 +3105,36 @@ sessions.
   CD music reader with SCI3 in its New low resident: build `0c3dccf39d6a`, SHA-256 `37159ab1…3b50d`, payload
   CRC-32 `C38D0BB1`. Control: the delivered `78b9fec622e6`. Host checks only; accepted readers keep their
   delivered bytes. Record: [cdda-sci3-c1-delivery.md](cdda-sci3-c1-delivery.md).
+
+## CD music readers with SCI3 and runs, 24 December 2026
+
+**Accepted by the owner on 24 December 2026** (chose "Accept them" on the question "Accept the run readers as your CD
+music readers?"). They are manual-copy only, as the CD music readers before them. On K-UI `55e8593d95a2`:
+
+| Reader | Games | Build |
+|---|---|---|
+| standard | every CD music game without a reader of its own | `5feb45896865` |
+| cart | CART, Super Speed Racing | `3f236a39e576` |
+| exp | Expendable, Millennium Soldier | `64aaf27f67c3` |
+| f | Vanishing Point | `5f4ca741dcf0` |
+| g | Cool Boarders Burrrn | `7fafa36ce7f1` |
+| h | Vigilante 8 Second Battle | `da3eaa4922b6` |
+| i | Disney's Magical Racing Tour | `e9718a3d2e29` |
+| c | Lake Masters Pro | `41f8a3f1c956` |
+| l | Redline Racer | `b8f5f7ae4986` |
+| v | Viva Rock Vegas (PAL) | `8a2a75445dff` |
+| j | Airforce Delta, Deadly Skies | `4c43369e3437` |
+
+Console: seven games on the standard reader and ten on the others, one launch each, no fault page. 331,890 card blocks
+came by runs; four runs ended on a failed check, all in UEFA Dream Soccer, and those blocks were read again. The owner found
+Re-Volt "playable now, input lag is mostly gone" and Expendable "a LOT more playable". Records:
+[cdda-run-build.md](cdda-run-build.md), [cdda-run-readers.md](cdda-run-readers.md).
+
+- **The baseline for later builds** is [reader-builds-runs.txt](evidence/cdda-run-readers/reader-builds-runs.txt): when the
+  reader-inputs hash moves, run `check-runs-readers.sh` beside it. The readers before them (`reader-builds-c3.txt`) stay
+  valid as fallback; K-UI takes both files at each path. Kit I stays not accepted for Centipede (US).
+- Known and open: input lag in Vanishing Point and Vigilante 8 Second Battle ([shelved.md](shelved.md)); Disney's music
+  underruns, there before runs and not heard by the owner; Lake Masters Pro asked for no CD music in the time played, on either
+  reader, so CD music in it is not shown.
+- Not accepted, not run: the runs build of S (`3064c5959abc`, Looney Tunes Space Race EU). D and M have none.
+- Not checked: long sessions, saves, the other regions of these games, an independent read of the run code.
