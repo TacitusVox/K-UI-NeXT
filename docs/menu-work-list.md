@@ -11,6 +11,11 @@ recommended changes to the list except from #5. I have a limited number of CDs, 
 going to burn yet another one, I want [the strongest model at max effort] doing a deep dive
 on the boot disc to add as much functionality and to tighten the code as much as possible."
 
+Later that day the owner added two changes to the scan: "when scanning for internet media
+there should be a refresh of the library first, because it errors if it looks for a folder
+that is no longer there", and "Perhaps it can all be boiled into one function? Without an
+internet connection it will just scan the discs."
+
 ## Approved
 
 | # | What the owner approved | Findings |
@@ -18,10 +23,27 @@ on the boot disc to add as much functionality and to tighten the code as much as
 | 1 | File Manager gives a second, clearer warning before it deletes, moves or renames the folders that hold saves | TOOLS-U7 |
 | 2a | One failed download no longer ends a box-art scan, and Retry includes it | NET-B1, NET-U3 |
 | 2b | A scan continues where the last one stopped, and can look at new games only | NET-U1, NET-U2, NET-B2 |
+| 2c | A scan reads the card's folders first, and a folder or game that is gone is skipped instead of ending the scan, in Retry too | found by the owner |
+| 2d | One scan instead of two: Scan box art and Scan from internet become one | the owner's idea |
 | 3 | Free card space: the largest games first, mark several items and delete them together, delete a game from its own options page | TOOLS-U2, TOOLS-U3, TOOLS-U4 |
 | 4a | X opens a game's manual from its launch page | SHELL-U3 (the manual only) |
 | 4b | Continue the last game from Home | SHELL-U10 |
 | 6 | Play a whole folder of the owner's own songs | AUDIO-U2 |
+
+### One scan instead of two (2d)
+
+The two overlap already: with Box art on, Scan from internet does what Scan box art does
+before it goes online for a game. It only leaves out finding games that are new on the card.
+The intended behaviour, before the plan is written:
+
+- Library options has one entry in their place. For all games it reads the folders, then
+  each disc's own art and title, then downloads what is still missing.
+- Without a connection it scans the discs and says so. That is not an error.
+- Connection gets an Off choice, for a scan of the discs only.
+- "Selected game" stays, and Refresh library stays as the quick one that only reads folders.
+
+Until this is installed, START, then Refresh library before Scan from internet avoids the
+error.
 
 ## The boot disc: a study of its own, before the next CD is burned
 
