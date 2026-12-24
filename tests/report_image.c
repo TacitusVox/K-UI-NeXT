@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 static struct {
-    FILE *image;uint64_t blocks;unsigned writes,checks;
+    FILE *image;uint64_t blocks;unsigned writes,checks,reads;
     const char *fault;bool payload_seen,injected;
 } test;
 static char payload[60000];
@@ -28,7 +28,7 @@ static bool cancelled(void) {
 }
 static uint64_t blocks(void *p) {(void)p;return test.blocks;}
 static int read_image(void *p,uint32_t block,size_t count,uint8_t *data) {
-    (void)p;
+    (void)p;++test.reads;
     return fseeko(test.image,(off_t)block*512,SEEK_SET) || fread(data,512,count,test.image)!=count?-1:0;
 }
 static int write_image(void *p,uint32_t block,size_t count,const uint8_t *data) {
@@ -67,12 +67,50 @@ static void fill_card(void) {
     }
     assert(f_close(&file)==FR_OK && f_mount(NULL,"0:",0)==FR_OK);
 }
+#define MANY 300u
+/* A card with many saved reports. The number stays the lowest free one, and
+ * finding it takes one listing of the folder, not one search per report. */
+static void number_reports(void) {
+    static const char text[]="numbered report\n";
+    char path[96];FATFS fs;FIL file;
+    assert(kui_mount(&fs,log_line));
+    for(unsigned i=2;i<=MANY;i++) {
+        if(i==120u) continue;
+        /* FAT names ignore case, and a file holds a number as a folder does. */
+        snprintf(path,sizeof(path),"0:/KUI/probes/%c%04u",i==7u?'P':'p',i);
+        if(i==50u) assert(f_open(&file,path,FA_WRITE|FA_CREATE_NEW)==FR_OK && f_close(&file)==FR_OK);
+        else assert(f_mkdir(path)==FR_OK);
+    }
+    static const char *const others[]={"p0000","p12345","p012","q0120","p012x","saved-read-0120.bin"};
+    for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) {
+        snprintf(path,sizeof(path),"0:/KUI/probes/%s",others[i]);assert(f_mkdir(path)==FR_OK);
+    }
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+    static const unsigned expected[]={120u,MANY+1u};
+    for(unsigned i=0;i<2;i++) {
+        char want[96];snprintf(want,sizeof(want),"0:/KUI/probes/p%04u/diagnostics.txt",expected[i]);
+        test.reads=0;
+        assert(kui_report_save(text,sizeof(text)-1u,path,log_line,cancelled)==KUI_REPORT_SAVED);
+        printf("report %u with %u saved: %u reads\n",expected[i],MANY,test.reads);
+        assert(!strcmp(path,want));
+        assert(test.reads<600u); /* A search per number took 1,368 to 10,464. */
+    }
+    assert(kui_mount(&fs,log_line));
+    for(unsigned i=0;i<2;i++) check_file(kept[i],sentinel,sizeof(sentinel));
+    check_file("0:/KUI/probes/p0001/diagnostics.txt",payload,sizeof(payload));
+    check_file("0:/KUI/probes/p0120/diagnostics.txt",text,sizeof(text)-1u);
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+}
 int main(int argc,char **argv) {
     if(argc!=3) return 2;
     struct stat st;if(lstat(argv[1],&st) || !S_ISREG(st.st_mode) || st.st_size%512) return 2;
     test.image=fopen(argv[1],"r+b");if(!test.image) return 2;test.blocks=(uint64_t)st.st_size/512;
     memset(payload,'R',sizeof(payload));memcpy(payload,"K-UI automatic report test fixture\n",35);
     struct kui_media_ops media={NULL,blocks,read_image,write_image,sync_image};kui_media_set(&media);
+    if(!strcmp(argv[2],"many")) {
+        number_reports();assert(fclose(test.image)==0);
+        puts("PASS report numbering: one folder listing, lowest free number, other names ignored");return 0;
+    }
     bool seed=!strcmp(argv[2],"seed");
     if(seed) {
         FATFS fs;assert(kui_mount(&fs,log_line));

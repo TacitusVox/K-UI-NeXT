@@ -25,7 +25,7 @@ def main():
                 stream.truncate(96 * 1024 * 1024)
             run("mkfs.fat", "-F", "32", str(seed)) if kind == "fat32" else run("mkfs.exfat", str(seed))
             run(BINARY, str(seed), "seed")
-            for case in ("save", "cancel-before", "cancel-during", "cancel-publish", "write-fail", "sync-fail", "full"):
+            for case in ("save", "cancel-before", "cancel-during", "cancel-publish", "write-fail", "sync-fail", "full", "many"):
                 image = base / f"{kind}-{case}.img"
                 shutil.copyfile(seed, image)
                 before = digest(image) if case == "cancel-before" else None

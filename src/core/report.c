@@ -1,7 +1,43 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/report.h"
 #include <stdio.h>
+#include <string.h>
 
+/* Take the lowest free number, as kui_new_probe_dir does, but learn which are
+ * taken from one listing. Trying each number in turn searches the folder once
+ * per report already saved. Any entry with a number's name holds that number. */
+#define REPORT_DIRS 9999u
+static bool new_report_dir(char path[64],kui_log_fn log) {
+    static const char *const parents[]={"0:/KUI","0:/KUI/probes"};
+    for(unsigned i=0;i<2;i++) {
+        FRESULT made=f_mkdir(parents[i]);
+        if(made!=FR_OK && made!=FR_EXIST) {log("Create directory failed: FatFs=%u",(unsigned)made);return false;}
+    }
+    uint8_t taken[REPORT_DIRS/8u+1u];memset(taken,0,sizeof(taken));
+    DIR directory;FILINFO info;
+    FRESULT r=f_opendir(&directory,parents[1]);
+    if(r==FR_OK) {
+        while((r=f_readdir(&directory,&info))==FR_OK && info.fname[0]) {
+            const char *name=info.fname;unsigned number=0,digits=0;
+            if(name[0]!='p' && name[0]!='P') continue;
+            while(digits<4u && name[digits+1u]>='0' && name[digits+1u]<='9')
+                number=number*10u+(unsigned)(name[++digits]-'0');
+            if(digits==4u && !name[5]) taken[number/8u]|=(uint8_t)(1u<<(number%8u));
+        }
+        FRESULT closed=f_closedir(&directory);
+        if(r==FR_OK) r=closed;
+    }
+    if(r!=FR_OK) {log("Cannot list saved reports: FatFs=%u",(unsigned)r);return false;}
+    for(unsigned i=1;i<=REPORT_DIRS;i++) {
+        if(taken[i/8u]>>(i%8u)&1u) continue;
+        snprintf(path,64,"%s/p%04u",parents[1],i);
+        r=f_mkdir(path);
+        if(r==FR_OK) return true;
+        if(r!=FR_EXIST) {log("Create probe directory failed: FatFs=%u",(unsigned)r);return false;}
+    }
+    log("All 9999 probe directories already exist");
+    return false;
+}
 enum kui_report_result kui_report_save(const void *data,size_t bytes,char path[96],
     kui_log_fn log,kui_cancel_fn cancelled) {
     if(!path) return KUI_REPORT_FAILED;
@@ -13,7 +49,7 @@ enum kui_report_result kui_report_save(const void *data,size_t bytes,char path[9
     if(!kui_mount(&fs,log)) goto out;
     if(cancelled()) {result=KUI_REPORT_STOPPED;goto out;}
     char dir[64],temp[96];
-    if(!kui_new_probe_dir(dir,log)) goto out;
+    if(!new_report_dir(dir,log)) goto out;
     snprintf(path,96,"%s/diagnostics.txt",dir);
     snprintf(temp,sizeof(temp),"%s/diagnostics.tmp",dir);
     if(cancelled()) {result=KUI_REPORT_STOPPED;goto out;}
