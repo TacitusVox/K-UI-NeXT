@@ -4118,6 +4118,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             if(entry->disabled || !games_path_in_root(s,entry->path,sizeof(entry->path))) {
                 snprintf(s->games_listing.message,sizeof(s->games_listing.message),
                     "This entry cannot be opened; check its name and path.");
+                s->games_listing.activity_notice=true;
                 break;
             }
             if(entry->group[0]) {
@@ -4158,6 +4159,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         if(!games_pair_ready(s)) {
             clear_game_choice(s);s->page=KUI_SHELL_GAMES;
             snprintf(s->games_listing.message,sizeof(s->games_listing.message),"Game versions changed; refresh the list.");
+            s->games_listing.activity_notice=true;
             break;
         }
         s->games_variant_selected=move_count(s->games_variant_selected,buttons,2);

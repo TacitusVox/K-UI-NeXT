@@ -8521,7 +8521,7 @@ static void games_flow_controls(void) {
 /* The two replies the worker sends for a stopped list job: refused before it
  * started (main.c), or stopped inside the rows query (games_failed_rows). */
 static struct kui_games_page stopped_rows(bool started) {
-    struct kui_games_page page={.view=s.games_view,.filter=s.games_filter,.query=s.games_query,.activity_notice=started};
+    struct kui_games_page page={.view=s.games_view,.filter=s.games_filter,.query=s.games_query,.activity_notice=true};
     strcpy(page.root,s.games_path);strcpy(page.group,s.games_group);
     strcpy(page.message,started?"Games library stopped.":"Games browse stopped before starting");
     return page;
@@ -8570,7 +8570,7 @@ static void games_stopped_lists(void) {
         assert(s.games_page==4u && s.games_selected==selected && !s.games_filter && !s.games_query.text[0]);
         view.busy=false;render(&view);
         assert(!memcmp(previous,pixels+1+640*104,sizeof(previous)));
-        assert(strstr(drawn,started?"Games library stopped.":"Stopped; the list has not changed."));
+        assert(strstr(drawn,started?"Games library stopped.":"Games browse stopped before starting"));
         assert(!strstr(drawn,"No selectable") && !strstr(drawn,"No games match"));
         /* The kept rows act at once, on the page the header names. */
         if(layout==KUI_GAMES_VIEW_FLOW)assert(s.games_flow_ready && s.games_flow_selected==32u+selected);
@@ -8595,6 +8595,12 @@ static void games_stopped_lists(void) {
     assert(!s.games_flow_edge_pending && !s.games_page && s.games_selected==7u && s.games_flow_selected==7u && !s.games_flow_scroll);
     unsigned page,epoch;assert(kui_shell_games_flow_needed(&s,&page,&epoch) && page==1u);
     assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_GAMES_LIST);
+    /* An empty tab that answered just before the stop. */
+    stopped_rows_fixture(KUI_GAMES_VIEW_LIST);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_GAMES_LIST && press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    reply=stopped_rows(true);reply.activity_notice=false;strcpy(reply.message,"No favorites here. START opens library options.");
+    assert(kui_shell_set_games_rows(&s,&reply,s.games_generation,0,KUI_GAMES_VIEW_LIST) && !s.games_filter);
+    assert(!strcmp(s.games_listing.message,"Stopped; the list has not changed."));
     /* Rows that arrive anyway are shown. Without a Stop, an empty reply is the
      * answer. After a favorite, the old star cannot be trusted. */
     stopped_rows_fixture(KUI_GAMES_VIEW_LIST);
@@ -8611,6 +8617,26 @@ static void games_stopped_lists(void) {
     reply=stopped_rows(true);
     assert(kui_shell_set_games_found_rows(&s,&reply,s.games_generation,32u,KUI_GAMES_VIEW_LIST,0) && !s.games_listing.count);
     puts("PASS Games stopped lists: page turn, letter jump, tab, refresh and filter keep the rows, page and selection in all four layouts");
+}
+/* A press the list refuses says why in every layout, also over the box art hint. */
+static void games_notice_layouts(void) {
+    static const char refused[]="This entry cannot be opened; check its name and path.";
+    static const char changed[]="Game versions changed; refresh the list.";
+    struct kui_shell_view view={0};
+    for(unsigned layout=0;layout<KUI_GAMES_VIEW_COUNT;layout++)for(unsigned art=0;art<2;art++) {
+        stopped_rows_fixture(layout);s.games_listing.artwork=art!=0;s.games_listing.entries[5].disabled=true;
+        render(&view);assert(!strstr(drawn,refused));
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+        render(&view);assert(strstr(drawn,refused));
+        /* The chooser finds that its two versions are no longer a pair. */
+        stopped_rows_fixture(layout);s.games_listing.artwork=art!=0;
+        strcpy(s.games_listing.entries[5].variant_2048_path,"/Games/Game 37/2048.gdi");
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_VARIANTS);
+        s.games_2048_path[0]=0;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+        render(&view);assert(strstr(drawn,changed));
+    }
+    puts("PASS Games notices: a refused entry and a changed pair say why in all four layouts, with and without box art");
 }
 static void smash_native_tests_controls(void) {
     reset(KUI_SHELL_GAMES_TESTS);s.games_tests_from_options=true;
@@ -8749,6 +8775,7 @@ int main(int argc,char **argv) {
     games_inline_layout_controls();
     games_flow_controls();
     games_stopped_lists();
+    games_notice_layouts();
     idle_fingerprint_controls();
     if(argc==2 && !strcmp(argv[1],"--flow"))return 0;
     medium_foundations_controls();

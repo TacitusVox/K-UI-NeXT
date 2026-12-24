@@ -4694,6 +4694,7 @@ static void *worker(void *unused) {
                     (int)sizeof(games_listing.root)-1,games_path_pending);
                 snprintf(games_listing.group,sizeof(games_listing.group),"%s",games_group_pending);
                 snprintf(games_listing.message,sizeof(games_listing.message),"Games browse stopped before starting");
+                games_listing.activity_notice=true;
                 games_result_offset=games_offset_pending;
                 games_result_restore=(action==54 || action==109 || action==114) && games_seek_request;games_result_selected=0;
                 games_result_epoch=games_epoch_pending;games_result_view=games_view_pending;++games_listing_generation;
@@ -5043,9 +5044,9 @@ static void *worker(void *unused) {
                     ok=kui_games_library_rows_query("/Games","",0,games_view_pending,
                         &games_query_pending,&page,kui_log,kui_cancelled);
                 }
-                if(action==54 && games_refresh_pending && ok) snprintf(page.message,sizeof(page.message),"%s",
+                if(action==54 && games_refresh_pending && ok) {page.activity_notice=true;snprintf(page.message,sizeof(page.message),"%s",
                     scanned?"Game library updated.":stopped_scan?"Library refresh stopped.":
-                    "Library refresh incomplete. Check storage.");
+                    "Library refresh incomplete. Check storage.");}
                 if(action==109 && ok) {
                     page.activity_notice=true;
                     snprintf(page.message,sizeof(page.message),"%s",favorite_saved?

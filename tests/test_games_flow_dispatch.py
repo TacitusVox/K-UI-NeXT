@@ -40,6 +40,9 @@ start = source.index('static struct kui_games_page games_flow_rows;')
 globals_source = source[start:source.index('static struct kui_games_entry games_art_entry', start)]
 publication = block(source, source.index('if(games_flow_ready) {'))
 scheduler = block(source, source.index('if(idle && !games_layout_idle_work() && !games_flow_idle_work() && !games_art_idle_work()'))
+refused_reply = block(source, source.index('if(action==54 || action==109 || action==114) {\n                memset(&games_listing'))
+refresh_at = source.index('if(action==54 && games_refresh_pending && ok)')
+refresh_reply = source[refresh_at:source.index('if(action==109 && ok) {', refresh_at)]
 assert 'kui_shell_set_games_flow_rows' not in function(source, 'games_flow_idle_work')
 assert source.index('kui_shell_games_flow_tick(&shell,input_at)') < source.index(
     'kui_shell_input(&shell', source.index('kui_shell_games_flow_tick(&shell,input_at)'))
@@ -157,8 +160,27 @@ static void capture_context(void){
     games_flow_request.query=shell.games_query;games_flow_request.origin=shell.games_page;
     games_flow_request.page=needed_page;games_flow_request.epoch=shell.games_flow_epoch;games_flow_request.valid=true;
 }
+/* Flow and the hinted layouts draw only messages marked as a notice. */
+static void worker_notices(void){
+    const unsigned actions[]={54u,109u,114u};
+    for(unsigned i=0;i<3u;i++){
+        games_listing.activity_notice=false;stop_before_start(actions[i]);
+        assert(games_listing.activity_notice && !games_listing.count && !strcmp(games_listing.root,"/Games"));
+        assert(!strcmp(games_listing.message,"Games browse stopped before starting"));
+    }
+    struct kui_games_page page={.count=8u};
+    strcpy(page.message,"Select a game. START opens library options.");
+    refresh_message(54u,&page,true,false);assert(!page.activity_notice);
+    games_refresh_pending=true;refresh_message(54u,&page,false,false);
+    assert(page.activity_notice && !strcmp(page.message,"Library refresh incomplete. Check storage."));
+    page.activity_notice=false;refresh_message(54u,&page,false,true);
+    assert(page.activity_notice && !strcmp(page.message,"Library refresh stopped."));
+    page.activity_notice=false;refresh_message(54u,&page,true,false);
+    assert(page.activity_notice && !strcmp(page.message,"Game library updated."));
+}
 static void publish(void){mutex_lock(&lock);apply_flow_result();mutex_unlock(&lock);}
 int main(void){
+    worker_notices();
     reset();capture_context();assert(games_flow_current() && !games_flow_cancelled());
     for(unsigned change=PAGE;change<=VIEW;change++){
         reset();capture_context();mutate((enum change)change);
@@ -201,12 +223,20 @@ int main(void){
     /* Title records are never consulted for catalogue rows. */
     reset();needed=false;idle_scheduler(true);assert(!reads && art_reads==1u && other_idle==4u);
     reset();idle_scheduler(false);assert(!reads && !art_reads && !other_idle);
-    puts("PASS Flow dispatch: actual worker context/cancel fences, row priority, immutable ready buffer, main-only publication, bounded failure retry and page overflow");
+    puts("PASS Flow dispatch: actual worker context/cancel fences, row priority, immutable ready buffer, main-only publication, visible stop and refresh notices, bounded failure retry and page overflow");
     return 0;
 }
 '''
 
 helpers = '\n\n'.join((
+    '''static struct kui_games_page games_listing;static struct kui_games_query games_query_pending;
+static unsigned games_view_pending=KUI_GAMES_VIEW_FLOW,games_filter_pending,games_offset_pending,games_epoch_pending;
+static unsigned games_result_offset,games_result_selected,games_result_epoch,games_result_view,games_listing_generation;
+static bool games_refresh_pending,games_seek_request,games_result_restore;
+static const char games_path_pending[]="/Games",games_group_pending[33];''',
+    'static void stop_before_start(unsigned action){' + refused_reply + '(void)games_result_restore;}',
+    'static void refresh_message(unsigned action,struct kui_games_page *out,bool scanned,bool stopped_scan){'
+    'const bool ok=true;struct kui_games_page page=*out;' + refresh_reply + '*out=page;}',
     function(shell_source, 'kui_shell_games_view'),
     function(source, 'games_query_same'),
     function(source, 'games_idle_blocked_locked'),
