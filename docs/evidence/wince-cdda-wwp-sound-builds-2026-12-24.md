@@ -81,3 +81,23 @@ what the hardware reports.
 reviewed kernel of its build, then reads the section sizes, method tables,
 object holder and code CRCs of `include/kui/wince_cdda_wwp_sound.h` from the
 kernel itself. World Party's own values pass the same check.
+
+## Build `URBAN_CHAOS`
+
+Kernels: Urban Chaos US (`10a7d074a115`, the reviewed one) and Spirit of Speed
+1937 US (`c625a8811ab2`); their three sound DLLs are equal apart from
+relocation. Both discs carry the same copies, whose `.text` equals the ROM's
+after relocation:
+
+| Input | Bytes | SHA256 |
+|---|---:|---|
+| DSOUND.DLL | 33,363 | `cd10b909958f5c1532b59a1370525ec5f295638e2c8e1f5b1898ac9c21f32d1c` |
+| SNDCORE.DLL | 20,052 | `d9be26b2258794c92425d4016b0693dce2e4507793cfb5f05b4558bd18a9e219` |
+
+- **DSOUND** is World Party's, instruction for instruction at the same
+  addresses. Only the device method tables come in another order: the device's
+  own is at `0x117c` (World Party `0x112c`). The rest is the link date.
+- **SNDCORE** has the sizes, FInit window and Release address of
+  `ARCADE_HITS_2`'s; one short routine near `0x17b0` is scheduled as in World
+  Party's.
+- **WSEGACD** is World Party's except for its link date.
