@@ -42,7 +42,7 @@ struct batch {
     enum kui_media_reason missing_reason[3];
     unsigned covers_removed,previews_removed;
     bool cover_cleanup_pending,preview_cleanup_pending,local_copy;
-    bool requested_connection,refresh_artwork,started_game,cover_changed;
+    bool requested_connection,refresh_artwork,started_game,cover_changed,saved_list;
     const char *last_asset;
     unsigned last_ms;
 #if KUI_SCI2_NETWORK_GUI
@@ -87,6 +87,8 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Reclaimed %llu%s KiB from %u duplicate%s",
             (unsigned long long)(b->reclaimed_bytes/1024u),b->reclaimed_bytes%1024u?".5":"",
             b->consolidated,b->consolidated==1?"":"s");
+    if(s->complete && b->saved_list)
+        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Could not update the game list. Used the saved one.");
     if(s->complete && b->loose_bins)
         snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Review %u possible extra BIN file%s. Files kept.",
             b->loose_bins,b->loose_bins==1?"":"s");
@@ -508,6 +510,25 @@ static bool walk(struct batch *b,const char *root,const char *group,unsigned dep
     return ok;
 }
 
+/* The saved list can name games and folders that were deleted or renamed on
+ * a computer. Read the folders again before a scan of every game. */
+static bool refresh_library(struct batch *b) {
+    if(stopped(b)) return false;
+    snprintf(b->out->message,sizeof(b->out->message),"Updating the game list...");
+    if(b->progress)b->progress(b->out);
+    if(kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,b->log,b->cancel)) return true;
+    if(stopped(b)) return false;
+#if KUI_SCI2_NETWORK_GUI
+    if(kui_games_scan_faulted()) return false;
+#endif
+    if(kui_games_storage_absent(KUI_GAMES_SCAN_ROOT,b->log)) {
+        snprintf(b->out->message,sizeof(b->out->message),"No /Games folder on this card.");
+        return false;
+    }
+    b->saved_list=true;
+    return true;
+}
+
 static unsigned retry_kind(const struct kui_media_report_entry *row) {
     if(strcmp(row->category,"Connection failure"))return 0;
     if(!strcmp(row->asset,"Artwork"))return KUI_GAMES_MEDIA_ART;
@@ -649,7 +670,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         b.report=kui_media_report_begin(job->all,job->kinds,log);
         cleanup_artwork(&b);
         if(job->retry_failed)ok=retry_failures(&b);
-        else if(job->all) ok=walk(&b,KUI_GAMES_SCAN_ROOT,"",0,NULL);
+        else if(job->all) ok=refresh_library(&b) && walk(&b,KUI_GAMES_SCAN_ROOT,"",0,NULL);
         else if(job->selected.group[0]) {
             const char *root=job->selected_root[0]?job->selected_root:KUI_GAMES_SCAN_ROOT;
             ok=walk(&b,root,job->selected.group,0,&job->selected);

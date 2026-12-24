@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/games_storage.h"
+#include "kui/destination.h"
 #include "platform.h"
 #include "storage_session.h"
 #include "kui/media.h"
 #include "kui/hash.h"
 #include "kui/storage.h"
 #include "diskio.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "games_scan_storage.h"
@@ -17,7 +19,6 @@
 #if KUI_SCI2_SPECIAL_GUI
 #include "sci2_check.h"
 #endif
-#include <stdio.h>
 #endif
 
 /* The mounted work area must outlive each job while the session is open. */
@@ -321,6 +322,15 @@ bool kui_games_storage_done(bool keep) {
     if(!open_session) return true;
     ++jobs;
     return held && keep?true:kui_games_storage_release();
+}
+bool kui_games_storage_absent(const char *path,kui_log_fn log) {
+    char card[KUI_DEST_PATH_CAP+2u];
+    int n=path?snprintf(card,sizeof(card),"0:%s",path):-1;
+    if(n<0 || (size_t)n>=sizeof(card) || kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) return false;
+    FILINFO info;
+    FRESULT r=f_stat(card,&info);
+    bool gone=r==FR_NO_FILE || r==FR_NO_PATH;
+    return kui_games_storage_done(gone || r==FR_OK) && gone;
 }
 void kui_games_storage_hold(bool hold) {held=hold;}
 bool kui_games_storage_active(void) {return open_session;}

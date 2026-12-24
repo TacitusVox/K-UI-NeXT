@@ -39,6 +39,8 @@ static FILE *card;
 static uint64_t sectors;
 static bool count_cleanup_reads;
 static unsigned read_calls,read_sectors;
+/* Reads from "Updating the game list..." to the next progress message. */
+static unsigned refresh_from,refresh_reads;
 static unsigned cleanup_sectors_read;
 static const char *fixtures;
 static bool card_open;
@@ -458,6 +460,8 @@ static void report(const struct kui_app_status *s) {
         observed_stall=true;
     }
     if(strcmp(previous,s->message)) {
+        if(!strcmp(previous,"Updating the game list...")) refresh_reads=read_calls-refresh_from;
+        refresh_from=read_calls;
         if((revolt && strstr(s->message,"Retrying page 2 of 12")) ||
            (bmx && strstr(s->message,"Retrying page 11 of 17"))) {
             assert(observed_stall && !s->done && !s->total);
@@ -1573,6 +1577,68 @@ static void failed_files(void) {
     assert(f_unlink(fill)==FR_OK && kui_games_storage_release());
     puts("PASS a refused and a dropped file are skipped and retried alone; a full card ends the scan");
 }
+/* What a computer does to the card between two scans. */
+static void delete_tree(const char *path) {
+    DIR dir;
+    FILINFO info;
+    char child[KUI_GAMES_FILE_CAP];
+    assert(f_opendir(&dir,path)==FR_OK);
+    while(f_readdir(&dir,&info)==FR_OK && info.fname[0]) {
+        assert(snprintf(child,sizeof(child),"%s/%s",path,info.fname)<(int)sizeof(child));
+        if(info.fattrib & AM_DIR) delete_tree(child);
+        else assert(f_unlink(child)==FR_OK);
+    }
+    assert(f_closedir(&dir)==FR_OK && f_unlink(path)==FR_OK);
+}
+static void new_session(void) {
+    assert(kui_games_storage_release());
+    kui_games_library_clear();
+    kui_games_covers_cache_clear();
+}
+static bool cover_on_card(const char *path) {
+    struct kui_games_entry entry={0};
+    char cover[KUI_GAMES_FILE_CAP];
+    FILINFO info;
+    assert(strlen(path)<sizeof(entry.path));
+    strcpy(entry.path,path);
+    assert(kui_media_file_path(&entry,KUI_MEDIA_COVER,cover));
+    return f_stat(cover,&info)==FR_OK;
+}
+/* The saved list still names a deleted game, a renamed game and a deleted
+ * folder. A scan of all games reads the folders first and does not end there. */
+static void changed_card(void) {
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_ART};
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    for(unsigned i=0;i<2;i++) {
+        new_session();
+        unsigned calls=read_calls,count=read_sectors;
+        scan_media(&job,&s,report);
+        assert(s.passed && !s.stopped && strstr(s.lines[0],"Games checked: 6 ") &&
+            strstr(s.lines[0],i?"Already present: 6":"Installed: 1 "));
+        printf("EVIDENCE %s scan of 6 games, one folder: %u reads, %u sectors\n",i?"repeat":"first",
+            read_calls-calls,read_sectors-count);
+    }
+    new_session();
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    delete_tree("0:/Games/Alpha");
+    delete_tree("0:/Games/Shelf");
+    assert(f_rename("0:/Games/Beta","0:/Games/New name")==FR_OK);
+    assert(!cover_on_card("/Games/New name/disc.gdi") && cover_on_card("/Games/Beta/disc.gdi"));
+    new_session();
+    scan_media(&job,&s,report);
+    assert(s.passed && !s.stopped && !s.errors && !strcmp(s.message,"Missing-media scan finished."));
+    assert(strstr(s.lines[0],"Games checked: 3 ") && strstr(s.lines[0],"Already present: 3"));
+    /* The renamed game takes the cover saved for its earlier path. */
+    assert(strstr(s.lines[2],"Reused from other game paths on SD: 1") && covers==1);
+    assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && !page.total && !strcmp(page.status,"Completed"));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK && cover_on_card("/Games/New name/disc.gdi"));
+    assert(kui_games_storage_release());
+    puts("PASS a deleted game, a renamed game and a deleted folder: the scan reads the folders first and finishes");
+}
 static void loose_progress(const struct kui_app_status *s) {
     assert(!strstr(s->message,"Checking Manual on SD:") && !strstr(s->message,"Checking Preview on SD:"));
     report(s);
@@ -1717,11 +1783,12 @@ static void report_digest(uint8_t digest[32]) {
     assert(kui_games_storage_release());
 }
 #if KUI_SCI2_NETWORK_GUI
+static unsigned armed_writes;
 static void arm_lookup_timeout(const struct kui_app_status *s) {
     const char *asset=guard.after_network?"Checking Manual on SD:":"Checking Artwork on SD:";
     if(!guard.armed && !strncmp(s->message,asset,strlen(asset))) {
         assert(guard.active && !guard.paused && mock.online==guard.after_network);
-        guard.armed=true;
+        guard.armed=true;armed_writes=guard.writes;
     }
 }
 static bool scan_line(const struct kui_app_status *s,const char *text) {
@@ -1738,7 +1805,7 @@ static void sci2_lookup_timeouts(struct kui_games_media_job job) {
         if(online) job.artwork_mode=KUI_ART_REDOWNLOAD;
         uint8_t before[32],after[32];
         report_digest(before);
-        unsigned opened=guard.opens,pauses=guard.pauses,writes=guard.writes,reports=guard.legacy_writes;
+        unsigned opened=guard.opens,pauses=guard.pauses,reports=guard.legacy_writes;
         unsigned net=connections,art=covers,books=pages,videos=clips;
         guard.after_network=online;
         guard.armed=false;
@@ -1750,7 +1817,9 @@ static void sci2_lookup_timeouts(struct kui_games_media_job job) {
         assert(guard.pauses==pauses);
         assert(!mock.online && !card_open && !guard.active && !guard.paused);
         assert(connections==net+online && covers==art+online && pages==books && clips==videos);
-        if(!online) assert(guard.writes==writes);
+        /* The new game list is saved before the first game. After that a
+         * local check and its retry write nothing. */
+        if(!online) assert(guard.writes==armed_writes);
         assert(s.complete && !s.stopped && s.passed==!repeat && s.errors==(unsigned)repeat);
         assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
         if(repeat) {
@@ -1982,6 +2051,7 @@ static void regional_manuals(bool retry) {
 }
 int main(int argc,char **argv) {
     fault_card_path=argc>1 ? argv[1] : NULL;
+    setvbuf(stdout,NULL,_IOLBF,0); /* A failed check keeps the lines before it. */
     if(argc<3 || argc>5) return 2;
     large_source=argc==5 && !strcmp(argv[4],"4k");
     bool discs=argc==5 && !strcmp(argv[4],"discs");
@@ -2008,6 +2078,12 @@ int main(int argc,char **argv) {
     if(argc==5 && !strcmp(argv[4],"failed-files")) {
         release_url="Skies%20of%20Arcadia";
         failed_files();
+        assert(!fclose(card));
+        return 0;
+    }
+    if(argc==5 && !strcmp(argv[4],"changed-card")) {
+        release_url="Skies%20of%20Arcadia";
+        changed_card();
         assert(!fclose(card));
         return 0;
     }
@@ -2120,10 +2196,13 @@ int main(int argc,char **argv) {
     for(unsigned scope=0;scope<2;++scope) {
         job.all=scope==0;
         unsigned calls=read_calls,blocks_read=read_sectors;
+        refresh_reads=0;
         scan_media(&job,&status,report);
-        printf("Warm media %s: %u card reads, %u sectors, %u connections; %s\n",
+        printf("Warm media %s: %u card reads, %u sectors, %u connections, %u reads for the game list; %s\n",
             job.all?"all":"selected",read_calls-calls,read_sectors-blocks_read,
-            connections-opens,status.lines[0]);
+            connections-opens,refresh_reads,status.lines[0]);
+        assert((refresh_reads!=0)==job.all);
+        calls+=refresh_reads; /* The game list has its own cost, the same for any number of media. */
         /* Compare only the standard synthetic card geometries. These
          * budgets are below their former 336 and 227 read requests. */
         const char *image=strrchr(argv[1],'/');

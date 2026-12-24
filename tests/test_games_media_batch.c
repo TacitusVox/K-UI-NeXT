@@ -40,7 +40,15 @@ static struct {
     unsigned cleanups,ms;
     bool linked,saw_close,saw_sweep,saw_save,saw_release,stop_close,slow_last;
     bool saw_burrrn,saw_dorimaga;
+    enum {REFRESHED,REFRESH_FAILS,REFRESH_STOPS,REFRESH_FAULTS} refresh;
+    char order[48];
+    const char *absent; /* The only path the card says it does not have. */
 } state;
+/* Cleanup, game list refresh, root listing and progress, as they happen. */
+static void note(char c) {
+    size_t n=strlen(state.order);
+    if(n+1<sizeof(state.order))state.order[n]=c;
+}
 
 const char *kui_internet_preview_sample(const char *name) {(void)name;return NULL;}
 const char *kui_internet_cover_name(const struct kui_games_disc_identity *id) {
@@ -80,6 +88,7 @@ bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn 
     (void)log;
     assert(state.opened_sd && !cancel());
     ++state.cleanups; *removed=0;
+    note('c');
     return !state.fail_cleanup;
 }
 struct kui_internet {unsigned active;};
@@ -91,7 +100,22 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     state.opened_sd=true;
     return KUI_GAMES_STORAGE_OK;
 }
+bool kui_games_storage_absent(const char *path,kui_log_fn log) {
+    (void)log;
+    return state.absent && !strcmp(path,state.absent);
+}
 #endif
+bool kui_games_library_scan(const char *root,bool rebuild,kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;
+    assert(!strcmp(root,"/Games") && !rebuild && cancel && !cancel() && state.opened_sd && !state.checked);
+    assert(!strcmp(state.latest.message,"Updating the game list..."));
+    note('r');
+    if(state.refresh==REFRESH_STOPS)state.stopped=true;
+#if KUI_SCI2_SPECIAL_GUI
+    if(state.refresh==REFRESH_FAULTS)card.error=KUI_SCAN_READ_TIMEOUT;
+#endif
+    return state.refresh==REFRESHED;
+}
 struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn log,kui_cancel_fn cancel,char problem[128]) {
     (void)log;
     assert(!cancel() && state.opened_sd && !mock.active);
@@ -137,6 +161,7 @@ bool kui_games_library_rows(const char *root,const char *group,unsigned offset,u
     (void)log;
     assert(cancel && !cancel() && view==KUI_GAMES_VIEW_SAVED);
     memset(page,0,sizeof(*page));
+    note('l');
     if(state.large_catalogue) {
         assert(!*group && offset<=KUI_GAMES_SCAN_MAX);
         page->total=KUI_GAMES_SCAN_MAX+1;
@@ -333,7 +358,7 @@ static void retry_jobs(void) {
         strcpy(source.entries[0].asset,kinds[i]);
         kui_games_media_run(&job,&status,NULL,stop,report);
         assert(status.passed && state.checked==1 && state.seen[12][i]==1 && state.requests==1);
-        assert(!state.main_pages && !state.folder_pages && !state.cleanups);
+        assert(!state.main_pages && !state.folder_pages && !state.cleanups && !state.order[0]);
     }
     /* Of a mixed report only the failed file is asked for again. The other
      * rows are copied. Asking for one of them would fail its path check. */
@@ -357,11 +382,51 @@ static void retry_jobs(void) {
     assert(!status.passed && !state.opens && !state.checked && !state.report_state[0]);
     puts("PASS exact artwork, manual and preview retries, stale path and invalid page");
 }
+/* Only a scan of every game reads the card's folders first. */
+static void refresh_jobs(void) {
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_ART};
+    static const char saved[]="Could not update the game list. Used the saved one.";
+    for(unsigned i=REFRESHED;i<=REFRESH_FAILS;i++) {
+        reset();state.cached=100;state.refresh=i;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(status.passed && state.checked==12 && !strncmp(state.order,"crl",3) && !strchr(state.order+3,'r'));
+        assert(!strcmp(status.lines[2],i?saved:"Scan report: /KUI/media/last-scan.txt"));
+        assert(!strcmp(status.message,"Missing-media scan finished.") && !strcmp(state.report_state,"Completed"));
+    }
+    reset();state.refresh=REFRESH_FAILS;state.absent="/Games";
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.complete && !status.passed && !status.stopped && status.errors==1 && !strcmp(state.order,"cr"));
+    assert(!strcmp(status.message,"No /Games folder on this card.") && !state.checked && !state.report_state[0]);
+    reset();state.refresh=REFRESH_STOPS;state.absent="/Games";
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.complete && status.stopped && !status.errors && !strcmp(state.order,"cr"));
+    assert(!strncmp(status.message,"Stopped.",8) && !state.checked && !state.report_state[0]);
+#if KUI_SCI2_SPECIAL_GUI
+    reset();state.refresh=REFRESH_FAULTS;state.absent="/Games";
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.complete && !status.passed && !status.stopped && status.errors==1 && !strcmp(state.order,"cr"));
+    assert(strstr(status.message,"SCI2 SD read timed out") && !state.checked && !state.report_state[0]);
+    memset(&card,0,sizeof(card));
+#endif
+    /* One game and a disc set. retry_jobs() covers Retry. */
+    job=(struct kui_games_media_job){.kinds=KUI_GAMES_MEDIA_ART};
+    game(&job.selected,12);
+    reset();state.cached=100;state.refresh=REFRESH_FAILS;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==1 && !strchr(state.order,'r'));
+    strcpy(job.selected_root,"/Games/Category");strcpy(job.selected.group,"two-discs");
+    reset();state.cached=100;state.refresh=REFRESH_FAILS;state.selected_group=true;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==2 && !strncmp(state.order,"cll",3) && !strchr(state.order,'r'));
+    puts("PASS game list refresh: order, saved list after a failure, no folder, Stop and fault; one game and a set do not refresh");
+}
 int main(void) {
 #if KUI_SCI2_SPECIAL_GUI
     native_cases();
 #endif
     retry_jobs();
+    refresh_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));

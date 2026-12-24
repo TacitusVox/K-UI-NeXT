@@ -25,6 +25,9 @@ enum kui_games_storage_result kui_games_storage_refresh(kui_log_fn log);
  * storage error; a stop is not an error); otherwise unmount and disconnect.
  * False only when an unmount this call performed failed. */
 bool kui_games_storage_done(bool keep);
+/* True only when the card answers that this path does not exist. A card
+ * that cannot answer proves nothing. */
+bool kui_games_storage_absent(const char *path,kui_log_fn log);
 void kui_games_storage_hold(bool hold);
 /* Unmount and disconnect now if a session is open. False if unmount failed. */
 bool kui_games_storage_release(void);

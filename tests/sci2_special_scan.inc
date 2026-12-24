@@ -56,6 +56,11 @@ FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE opt) {
     card.mount=NULL;state.opened_sd=false;
     return card.fault==UNMOUNT?FR_DISK_ERR:FR_OK;
 }
+FRESULT f_stat(const TCHAR *path,FILINFO *info) {
+    (void)info;
+    assert(card.mount && !card.error && !strncmp(path,"0:",2));
+    return state.absent && !strcmp(path+2,state.absent)?FR_NO_FILE:FR_OK;
+}
 const char *kui_storage_session_open_media(struct kui_storage_session *s,bool writable) {
     assert(!card.owner && writable && !card.halted && !card.mount && !card.error);
     if(card.fault==BUSY) return "Drive busy";
