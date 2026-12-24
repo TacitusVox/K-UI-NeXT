@@ -33,7 +33,7 @@ Wild Metal (US T42101N and PAL T40501D-50, one kernel `4b01a13620c9`) has Armada
   - games that open slot A1;
   - PAL and 50 Hz.
 
-**CD music for Wild Metal is unproven.** Its kernel side is placement-only. But its program `wmc_d6.exe` imports no `DSOUND.DLL`, and no module in its ROM does, whereas `ARMADA.EXE` does. Its ROM also adds 13 modules that Armada lacks (DirectShow, MIDI, CEMM and others). The adapter needs a game process with DirectSound attached. A Wild Metal CD music test would answer that for Wild Metal and for 11 other DirectSound rows without a static import: KISS, Super Runabout, Sega Rally 2 JPN, Maximum Pool, Rune Jade and Daisessen.
+**CD music for Wild Metal is unproven.** (24 Dec 2026: [data session 1](wince-data-session-1.md) ended with no `dsound.dll` loaded in Wild Metal, Super Runabout and Maximum Pool; Sega Rally 2 JPN had it.) Its kernel side is placement-only. But its program `wmc_d6.exe` imports no `DSOUND.DLL`, and no module in its ROM does, whereas `ARMADA.EXE` does. Its ROM also adds 13 modules that Armada lacks (DirectShow, MIDI, CEMM and others). The adapter needs a game process with DirectSound attached. A Wild Metal CD music test would answer that for Wild Metal and for 11 other DirectSound rows without a static import: KISS, Super Runabout, Sega Rally 2 JPN, Maximum Pool, Rune Jade and Daisessen.
 
 **Even Wild Metal is not ready in source (verified):**
 - `CE_FAMILY7_KERNEL=1` moves only the bridge and one header.
