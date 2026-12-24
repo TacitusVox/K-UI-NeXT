@@ -1901,6 +1901,7 @@ test-bba-media: build/test-compact-cover
 test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-preview test-internet-extra build/test-preview-prefix build/test-internet-adapters build/test-internet-cover build/test-internet-dns build/test-dreampi build/bba-media-integration build/games-covers-image build/test-media-container build/test-bba-session build/test-games-media-batch build/test-media-download
 	./build/test-hover-clip
 	python3 tests/test_games_hover_dispatch.py
+	python3 tests/test_manual_view.py
 	python3 tests/test_cover_png_rows.py
 	python3 tests/test_cover_jpeg.py
 	./build/test-preview-prefix
