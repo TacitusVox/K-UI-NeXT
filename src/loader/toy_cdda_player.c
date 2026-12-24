@@ -371,6 +371,9 @@ static void keep(struct kui_retail_gd *s,const kui_retail_async_region_type *r) 
 #ifndef KUI_TOY_CDDA_RUN
 #define KUI_TOY_CDDA_RUN 0
 #endif
+#ifndef KUI_TOY_CDDA_RUN_FIX
+#define KUI_TOY_CDDA_RUN_FIX 0
+#endif
 #if KUI_TOY_CDDA_RUN
 #include "kui/retail_image.h"
 #include "toy_cdda_run.inc"

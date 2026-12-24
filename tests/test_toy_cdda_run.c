@@ -34,6 +34,9 @@
 #if !KUI_TOY_CDDA_RUN || !KUI_TOY_CDDA_HOOK || !KUI_TOY_WIRE_STREAM
 #error "build with -DKUI_TOY_CDDA_RUN=1 and the worker's definitions"
 #endif
+#ifndef KUI_TOY_CDDA_RUN_FIX
+#define KUI_TOY_CDDA_RUN_FIX 0
+#endif
 #include "toy_cdda_run.inc"
 
 static kui_retail_async_region_type region;
@@ -534,6 +537,26 @@ int main(void) {
     printf("  7.6 the rate rule: two short runs in a row hold runs off for 64 card blocks; four blocks clear the count\n");
 
     region_property();
+
+    /* A read the window gave back part way (toy_ahead_restart): the cursor
+     * begins again below what the game already has. With the fix no run
+     * until the low reader is past it, and the visit keeps its wait. */
+    fresh();
+    read_new(32u, 64u, 5000u);
+    SV->completed_bytes = 24u * 2048u;
+    for(uint32_t at = 0; at <= 24u * 4u; ++at) {
+        const bool past = !KUI_TOY_CDDA_RUN_FIX || at >= 24u * 4u;
+        uint32_t base = 0u;
+        fed_index = at;
+        cursor_place();
+        assert((toy_run_region(R, &base) != 0u) == past);
+        if(!past) {
+            struct kui_toy_cdda_run_call c = call_of(20u);
+            assert(!toy_run_begin(R, &ops, &c) && c.wait == 20u && !rx.arms && !low_calls);
+        }
+    }
+    printf("  A read given back part way: %s\n", KUI_TOY_CDDA_RUN_FIX ?
+        "no run below what the window delivered" : "runs from its first block (the accepted readers' rule)");
 
     /* The report's four counts lie together, in their order. */
     assert(&toy_run.shorts == &toy_run.arms + 1 && &toy_run.blocks == &toy_run.arms + 2 &&

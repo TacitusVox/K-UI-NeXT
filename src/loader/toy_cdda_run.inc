@@ -130,6 +130,13 @@ static uint32_t toy_run_region(const kui_retail_async_region_type *r,uint32_t *b
     const uint32_t sector=c->raw?KUI_GAME_RAW_BYTES:KUI_GAME_DATA_BYTES;
     const uint32_t header=c->raw?0u:kui_retail_track_header_bytes(&c->manifest->slots[c->track].track);
     const uint32_t from=e->destination+c->done*sector+(c->offset>header?c->offset-header:0u);
+#if KUI_TOY_CDDA_RUN_FIX
+    /* The window had delivered further into this read before it gave the
+     * read back (toy_ahead_restart): what it delivered is the game's
+     * already, and no raw byte may go over it. The low reader's single
+     * blocks write the same bytes again until the read is past them. */
+    if(r->shared.service.completed_bytes>c->done*sector)return 0u;
+#endif
     uint32_t end=e->destination+c->count*sector;
     const uint32_t room=c->run*RUN_WIRE_BLOCK+RUN_SLACK;
     if(end-from>room)end=from+room;
