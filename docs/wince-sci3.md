@@ -1,0 +1,66 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# SCI3 in the Windows CE CD music reader (step 1 of the new reader)
+
+24 December 2026 (CST). Step 1 of [the review's order](wince-reader-review.md#6-recommended-design-design), approved by
+the owner the same day. **Host checked. Not run on a console.**
+
+`KUI_CE_SCI3=1` ([Makefile.armada-stream](../Makefile.armada-stream), 0 by default) links
+[`sci3.c`](../src/experimental/sci3/sci3.c) in place of `sci_stream.c` and `sci_sd_bus.c` in the background reader of a
+CD music module. The controller, the stage and the synchronous fallback are the same source.
+
+## What the Windows CE form is
+
+- The delivered CE engine's token wait: 256-byte slices through `token_budget`, `token_used` and `token_limit`.
+- Its slow window: after an overrun the next 16 to 64 receptions run at 6.25 MHz, by the same rules and fields.
+- Its fast block check (`sci_stream_check.h`) and all 21 counters.
+- It needs `KUI_CE_READER_FIXES=1`. Any other setting stops the compile. It carries no revival, runs, loan or read-ahead.
+
+**One difference, on purpose.** When a byte is lost before the block's CRC, the old engine receives the rest of the block
+and then always refuses it. SCI3 ends the reception there. The interrupt refetches the block at 6.25 MHz at once, where the
+old engine left the damaged block for the next call. In the counters REPAIRED and DEFERRED stay 0 and OVERRUNS counts them.
+
+## Counts
+
+| Background reader, Armada | Old driver | SCI3 |
+|---|---|---|
+| Bytes | 16,674 | 15,578 |
+| Room below the hook stack | under 32 bytes | 1,120 bytes |
+| Worst stack, of 2,000 | 512 | 488 |
+
+World Party: 16,674 to 15,610. Worms Armageddon and Bust-A-Move 4: 15,578 with SCI3.
+
+## Host checks
+
+- `tests/run_sci3_ce.sh`: 512 seeded readers' lives, call by call, on both engines. 328,644 transcript lines are
+  identical: results, state, counters, registers and every byte on the wire. 33 lives end where the old engine resumes a
+  damaged block. A byte lost at each of 514 positions, three ways: never published, port and channel handed back, the next
+  reception right.
+- The same script runs the CE reader's suites on SCI3: 170,160 checks, 218,737 with video memory pieces, 50,293 for the
+  bootstrap.
+- The older SCI3 suites (native readers) and the CE suites on the old driver still pass.
+- With the switch on, Armada, World Party, Worms Armageddon, Bust-A-Move 4 and Virtua Cop 2 build and pass the linked checks.
+- With the switch off, 24 of 24 shipped Windows CE modules rebuild to their shipped payloads (at `a94f0d0e`).
+- K-UI's launch preparation takes both test modules: World Party with its real kernel, Armada with an authored one.
+
+Two checkers needed a correction. The call check read the stream bus entry word, a pointer, as a `BSR`; it now takes
+exactly that word out. The bootstrap proof looked up the reader's `purge()` by the name it has beside the old driver's own.
+
+## Test build `a94f0d0e26c7`
+
+`KUI-WinCE-SCI3-Reader-24DEC2026-1550-CST-a94f0d0e26c7.zip`
+(SHA-256 `40417bd330342187c68e657d77080ea8e3900a7470ef4cacb5f199db9d037934`), with the shipped `1ba2fa7e7040` files in
+`IF-NEEDED/`.
+
+| Module | Bytes | Payload CRC | SHA-256 |
+|---|---|---|---|
+| `ce-cdda-armada.kui` | 134,332 | `B0A4925F` | `96a7bc433b0ef040...` |
+| `ce-cdda-wwp.kui` | 134,988 | `1A798EE6` | `073496cf9ceaea8e...` |
+
+One launch of each. **Pass:** boots, music without a gap or repeat, no new lag, and on the report no reserve below the 566 ms
+of 21 November and no CRC or port fault that ends a read.
+
+## Not known
+
+- Anything on a console.
+- Whether refetching inside the interrupt, instead of at the next call, changes the interrupt's longest time. It adds a
+  stop, a start and at most one token slice there, as an overrun at a block's CRC already does today.
