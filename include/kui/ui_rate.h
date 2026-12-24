@@ -86,6 +86,23 @@ static inline bool kui_ui_screenshot_poll(struct kui_ui_screenshot *state,
     *pressed=previous;
     return false;
 }
+/* The analog stick is one direction at a time: its larger axis, or up/down
+ * when both are equal, once that axis is past the dead zone. `previous` is
+ * the direction returned last time. Its axis is kept while it is past the
+ * dead zone and the other is not clearly larger, so a thumb resting on the
+ * diagonal does not press a new direction at every poll. */
+enum kui_ui_stick { KUI_UI_STICK_NONE, KUI_UI_STICK_LEFT, KUI_UI_STICK_RIGHT,
+    KUI_UI_STICK_UP, KUI_UI_STICK_DOWN };
+#define KUI_UI_STICK_MARGIN 16
+static inline enum kui_ui_stick kui_ui_stick_direction(enum kui_ui_stick previous,int x,int y,int deadzone) {
+    int across=x<0?-x:x,along=y<0?-y:y;
+    bool sideways=across>along;
+    if(previous==KUI_UI_STICK_LEFT || previous==KUI_UI_STICK_RIGHT) {
+        if(across>deadzone) sideways=along-across<=KUI_UI_STICK_MARGIN;
+    } else if(previous!=KUI_UI_STICK_NONE && along>deadzone) sideways=across-along>KUI_UI_STICK_MARGIN;
+    if((sideways?across:along)<=deadzone) return KUI_UI_STICK_NONE;
+    return sideways?(x<0?KUI_UI_STICK_LEFT:KUI_UI_STICK_RIGHT):(y<0?KUI_UI_STICK_UP:KUI_UI_STICK_DOWN);
+}
 /* held contains only navigation bits; action buttons are never repeated.
  * An initial edge is already in pressed. Direction changes reset the hold
  * timer, while a late loop emits one step rather than a burst of catch-up. */

@@ -180,6 +180,36 @@ static void menu_navigation_edges(void) {
     assert(!kui_ui_navigation_repeat(0,0,&held,&repeat_at,9999));
 }
 
+/* Every position of the stick, each dead zone the Controls page offers, and
+ * each direction it may have had before. */
+static void stick_one_direction(void) {
+    enum { LEFT=1u<<KUI_UI_STICK_LEFT, RIGHT=1u<<KUI_UI_STICK_RIGHT,
+           UP=1u<<KUI_UI_STICK_UP, DOWN=1u<<KUI_UI_STICK_DOWN };
+    static const int zones[]={32,48,64};
+    for(unsigned z=0;z<3;z++)for(int x=-128;x<=127;x++)for(int y=-128;y<=127;y++) {
+        int zone=zones[z],across=x<0?-x:x,along=y<0?-y:y;
+        /* The rule before: each axis on its own. */
+        unsigned both=0;
+        if(x<-zone) both|=LEFT;
+        if(x>zone) both|=RIGHT;
+        if(y<-zone) both|=UP;
+        if(y>zone) both|=DOWN;
+        for(unsigned p=KUI_UI_STICK_NONE;p<=KUI_UI_STICK_DOWN;p++) {
+            enum kui_ui_stick now=kui_ui_stick_direction((enum kui_ui_stick)p,x,y,zone);
+            unsigned bit=now==KUI_UI_STICK_NONE?0u:1u<<now;
+            /* Same dead zone as before, and always one of the old directions. */
+            assert(!bit==!both && (bit&both)==bit);
+            /* From rest the larger axis wins and a tie is up/down. */
+            bool sideways=bit&(LEFT|RIGHT);
+            if(bit && p==KUI_UI_STICK_NONE) assert(sideways==(across>along));
+            /* Whatever came before, a clearly larger axis wins. */
+            if(bit && across>along+KUI_UI_STICK_MARGIN) assert(sideways);
+            if(bit && along>across+KUI_UI_STICK_MARGIN) assert(!sideways);
+            /* Holding still never changes the answer. */
+            assert(kui_ui_stick_direction(now,x,y,zone)==now);
+        }
+    }
+}
 /* A repeat step in the same poll as a new action is dropped. */
 static void action_over_repeat(void) {
     enum { UP=1u, DOWN=2u, NAV=UP|DOWN, ACTION=4u, LATE=16u };
@@ -369,6 +399,7 @@ int main(void) {
     all_menu_input_latency();
     flow_animation_cadence();
     menu_navigation_edges();
+    stick_one_direction();
     action_over_repeat();
     back_priority();
     /* Idle always redraws, whatever the cap says. */

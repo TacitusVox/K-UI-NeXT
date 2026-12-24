@@ -6466,10 +6466,13 @@ static unsigned controller_buttons(void) {
 #ifdef KUI_SD_RUNTIME
     deadzone=(int)kui_system_stick_deadzone_value(&shell.system_saved);
 #endif
-    if(state->joyx<-deadzone) buttons|=CONT_DPAD_LEFT;
-    if(state->joyx>deadzone) buttons|=CONT_DPAD_RIGHT;
-    if(state->joyy<-deadzone) buttons|=CONT_DPAD_UP;
-    if(state->joyy>deadzone) buttons|=CONT_DPAD_DOWN;
+    /* Only the main thread reads the controller. */
+    static enum kui_ui_stick stick;
+    stick=kui_ui_stick_direction(stick,state->joyx,state->joyy,deadzone);
+    if(stick==KUI_UI_STICK_LEFT) buttons|=CONT_DPAD_LEFT;
+    if(stick==KUI_UI_STICK_RIGHT) buttons|=CONT_DPAD_RIGHT;
+    if(stick==KUI_UI_STICK_UP) buttons|=CONT_DPAD_UP;
+    if(stick==KUI_UI_STICK_DOWN) buttons|=CONT_DPAD_DOWN;
 #ifdef KUI_SD_RUNTIME
     if(state->ltrig>128) buttons|=KUI_BUTTON_MSTATS;
 #else
