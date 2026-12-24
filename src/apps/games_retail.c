@@ -1406,9 +1406,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 native_dual?"Background module missing or unreadable; install the matching update":
                 kui_runtime_result_name(rr);goto done;
         }
-        if(trial && (strcmp(package->info.build,trial->reader->build) ||
-           package->info.payload_bytes!=trial->reader->bytes || package->info.crc32!=trial->reader->crc)) {
-            problem=cdda_refused_problem;goto done;
+        if(trial && !cdda_reader_id_is(&package->info,trial->reader->build,trial->reader->bytes,trial->reader->crc)) {
+            const char *runs=cdda_trial_runs_build(trial->reader,&package->info);
+            if(!runs) {problem=cdda_refused_problem;goto done;}
+            log("CD music C-L trial: its reader with runs, %s",runs);
         }
         kui_smash_launch_timing_phase(KUI_SMASH_UI_MODULE_VERIFY);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_CRC32,package->info.crc32);
@@ -1464,9 +1465,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #if KUI_VMU_GAME_CARDS
             /* CART and Expendable share the title descriptor. Refuse swapped
              * files and bind this route to the reviewed Expendable payload. */
-            const bool exp_build=!strcmp(package->info.build,"1ad3ccc4bb61");
-            if(exp_build!=cdda_exp || (cdda_exp && (package->info.payload_bytes!=378720u ||
-               package->info.crc32!=UINT32_C(0x87521bd2) ||
+            const unsigned exp_reader=cdda_exp_reader(&package->info);
+            if((exp_reader!=0u)!=cdda_exp || (cdda_exp && (exp_reader!=2u ||
                !kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,true))) ||
                kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,NULL)!=1 ||
                kui_native_session_descriptor_find(package->data,package->info.payload_bytes,NULL)!=0 ||

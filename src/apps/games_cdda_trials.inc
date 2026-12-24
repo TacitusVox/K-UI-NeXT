@@ -47,6 +47,47 @@ static const struct cdda_trial_reader trial_m={
     "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
 static const struct cdda_trial_reader trial_s={
     "0:/KUI/apps/games/retail-native-cdda-s.kui","08d46058a9ed",380100u,0x8ea2f36eu};
+/* The same readers with SCI3 and runs (docs/cdda-run-readers.md): the same
+ * path takes either file, so the accepted reader goes back on the card
+ * without another K-UI. Readers D and M were never accepted and have none. */
+struct cdda_reader_id {const char *build;uint32_t bytes,crc;};
+static const struct {const struct cdda_trial_reader *reader;struct cdda_reader_id id;} cdda_trial_runs[]={
+    {&trial_f,{"5f4ca741dcf0",375204u,0x663b1392u}},
+    {&trial_g,{"7fafa36ce7f1",373984u,0xf0be0a8fu}},
+    {&trial_h,{"da3eaa4922b6",373864u,0xcd9768a3u}},
+    {&trial_i,{"e9718a3d2e29",374268u,0xdbc91b77u}},
+    {&trial_c,{"41f8a3f1c956",374532u,0x0eeb469fu}},
+    {&trial_l,{"b8f5f7ae4986",374168u,0x688f3a2fu}},
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    {&trial_v,{"8a2a75445dff",376040u,0x1ba2e21du}},
+#endif
+    {&trial_s,{"3064c5959abc",375412u,0xcea72aa0u}},
+    {&trial_j,{"4c43369e3437",375688u,0x6980cdc9u}},
+};
+static bool cdda_reader_id_is(const struct kui_runtime_info *info,const char *build,uint32_t bytes,uint32_t crc) {
+    return !strcmp(info->build,build) && info->payload_bytes==bytes && info->crc32==crc;
+}
+/* The runs reader's build for this file, NULL for any other file. */
+static const char *cdda_trial_runs_build(const struct cdda_trial_reader *reader,const struct kui_runtime_info *info) {
+    for(unsigned i=0;i<sizeof(cdda_trial_runs)/sizeof(cdda_trial_runs[0]);++i) {
+        const struct cdda_reader_id *id=&cdda_trial_runs[i].id;
+        if(cdda_trial_runs[i].reader==reader && cdda_reader_id_is(info,id->build,id->bytes,id->crc))return id->build;
+    }
+    return NULL;
+}
+#if KUI_VMU_GAME_CARDS
+/* The Expendable reader: the accepted one, then the one with runs. */
+static const struct cdda_reader_id cdda_exp_readers[]={
+    {"1ad3ccc4bb61",378720u,0x87521bd2u},{"64aaf27f67c3",374064u,0x41934c1bu}};
+/* 0: not an Expendable build. 1: its label on another file. 2: the reader. */
+static unsigned cdda_exp_reader(const struct kui_runtime_info *info) {
+    for(unsigned i=0;i<sizeof(cdda_exp_readers)/sizeof(cdda_exp_readers[0]);++i) {
+        const struct cdda_reader_id *id=&cdda_exp_readers[i];
+        if(!strcmp(info->build,id->build))return cdda_reader_id_is(info,id->build,id->bytes,id->crc)?2u:1u;
+    }
+    return 0u;
+}
+#endif
 static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *m) {
     static const struct cdda_trial trials[]={
         /* Yamazaki, Japan */
