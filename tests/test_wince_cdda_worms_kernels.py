@@ -71,10 +71,10 @@ class WormsGroup(unittest.TestCase):
         values['kernel_sha256'] = bytes(range(32)).hex()
         name = 'KUI_WINCE_CDDA_WORMS_KERNEL_SYNTHETIC'
         text = worms.HEADER.read_text().replace(
-            '#ifndef KUI_WINCE_CDDA_WORMS_KERNEL\n', '#define %s 1\n#ifndef KUI_WINCE_CDDA_WORMS_KERNEL\n' % name, 1)
+            '#ifndef KUI_WINCE_CDDA_WORMS_KERNEL\n', '#define %s 99\n#ifndef KUI_WINCE_CDDA_WORMS_KERNEL\n' % name, 1)
         text = text.replace('#else\n#error', worms.emit('SYNTHETIC', values) + '#else\n#error', 1)
         recorded = worms.header_values(text)
-        self.assertEqual(list(recorded), [worms.REFERENCE_NAME, 'SYNTHETIC'])
+        self.assertEqual(list(recorded), [*worms.header_values(), 'SYNTHETIC'])
         self.assertEqual(recorded['SYNTHETIC'],
                          {key: values[key] for key in worms.HEADER_KEYS + ('kernel_sha256',)})
 

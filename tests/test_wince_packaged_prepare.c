@@ -9,8 +9,9 @@ static uint8_t *owner_kernel,*shipped_payload;
 static size_t owner_bytes,shipped_bytes;
 static const char *shipped_path;
 static enum kui_wince_cdda_profile packaged_profile=KUI_WINCE_CDDA_WORMS_ARMAGEDDON;
-/* --kernel SHA256 BYTES (or --bam4-kernel SHA256 BYTES): a module for another
- * kernel of World Party's group (or of Bust-A-Move 4's),
+/* --kernel SHA256 BYTES (or --bam4-kernel or --worms-kernel SHA256 BYTES): a
+ * module for another kernel of World Party's group (or of Bust-A-Move 4's or
+ * Worms Armageddon's),
  * ce-cdda-<first 12 hex digits>.kui, on that profile's synthetic disc layout. */
 static bool kernel_mode;
 static uint8_t group_kernel_sha[32];
@@ -243,9 +244,10 @@ int main(int argc,char **argv) {
     }
     int first=1;
     if(argc>1 && !strcmp(argv[1],"--wwp")) {packaged_profile=KUI_WINCE_CDDA_WORMS_WORLD_PARTY;++first;}
-    else if(argc>3 && (!strcmp(argv[1],"--kernel") || !strcmp(argv[1],"--bam4-kernel"))) {
-        packaged_profile=strcmp(argv[1],"--kernel")?KUI_WINCE_CDDA_BUST_A_MOVE_4:
-            KUI_WINCE_CDDA_WORMS_WORLD_PARTY;
+    else if(argc>3 && (!strcmp(argv[1],"--kernel") || !strcmp(argv[1],"--bam4-kernel") ||
+            !strcmp(argv[1],"--worms-kernel"))) {
+        packaged_profile=!strcmp(argv[1],"--kernel")?KUI_WINCE_CDDA_WORMS_WORLD_PARTY:
+            !strcmp(argv[1],"--bam4-kernel")?KUI_WINCE_CDDA_BUST_A_MOVE_4:KUI_WINCE_CDDA_WORMS_ARMAGEDDON;
         kernel_mode=true;first+=3;
         CHECK(strlen(argv[2])==64u);
         for(unsigned i=0;i<32u;i++) {

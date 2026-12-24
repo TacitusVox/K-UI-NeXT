@@ -2086,7 +2086,7 @@ WORMS_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WORMS_KERNEL_\
 WORMS_GROUP_TESTS := $(foreach k,$(WORMS_GROUP_KERNELS),build/worms-group/runtime-$(k) build/worms-group/sound-$(k) build/worms-group/native-$(k))
 .PHONY: test-wince-cdda-worms-group
 test-wince-cdda-worms-group: $(WORMS_GROUP_TESTS)
-	@test $(words $(WORMS_GROUP_KERNELS)) -ge 1
+	@test $(words $(WORMS_GROUP_KERNELS)) -ge 2
 	@for t in $(WORMS_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
 	python3 tests/test_wince_cdda_worms_kernels.py
 	@echo "PASS Worms Armageddon CD music group: $(words $(WORMS_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"

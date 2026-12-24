@@ -1,0 +1,79 @@
+{
+  "schema": "kui.wince.cdda-worms-kernels.v1",
+  "reference": "WORMS_ARMAGEDDON",
+  "reference_sha256": "39b80e305947056551318bb65529cccc886021be60406c06f3110f7fe03bf571",
+  "kernels": {
+    "WORMS_ARMAGEDDON": {
+      "kernel_bytes": 1110016,
+      "prefix_crc": 4026365559,
+      "body_crc": 3446171985,
+      "data_shift": 0,
+      "nk_words_differing": 0,
+      "nk_words_moved": 0,
+      "romhdr": 2349981296,
+      "romhdr_crc": 4156915011,
+      "ram_start": 2349985792,
+      "ram_free": 2350026752,
+      "ram_end": 2364473344,
+      "coredll_toc": 2349981412,
+      "sndcore_toc": 2349981924,
+      "dsound_toc": 2349981956,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 31916032,
+        "sndcore.dll": 30867456,
+        "dsound.dll": 30801920,
+        "wsegacd.dll": 31522816
+      },
+      "dll_words_compared": {
+        "coredll.dll": 26819,
+        "sndcore.dll": 3617,
+        "dsound.dll": 7401,
+        "wsegacd.dll": 4880
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "sndcore.dll": 0,
+        "dsound.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "kernel_sha256": "39b80e305947056551318bb65529cccc886021be60406c06f3110f7fe03bf571"
+    },
+    "SEGA_RALLY_2": {
+      "kernel_bytes": 1171456,
+      "prefix_crc": 3733955390,
+      "body_crc": 3662937813,
+      "data_shift": 65536,
+      "nk_words_differing": 1031,
+      "nk_words_moved": 1031,
+      "romhdr": 2350042680,
+      "romhdr_crc": 820000786,
+      "ram_start": 2350047232,
+      "ram_free": 2350092288,
+      "ram_end": 2364473344,
+      "coredll_toc": 2350042796,
+      "sndcore_toc": 2350043212,
+      "dsound_toc": 2350043244,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 31653888,
+        "sndcore.dll": 30736384,
+        "dsound.dll": 30670848,
+        "wsegacd.dll": 31391744
+      },
+      "dll_words_compared": {
+        "coredll.dll": 26819,
+        "sndcore.dll": 3617,
+        "dsound.dll": 7401,
+        "wsegacd.dll": 4880
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "sndcore.dll": 0,
+        "dsound.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "kernel_sha256": "018e747e54e5452bab05770b56a5ffa20330cdc1fb898840836a5ddae8d947b3"
+    }
+  }
+}
