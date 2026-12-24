@@ -1,0 +1,439 @@
+{
+ "overview": "Scope: how Games finds, stores and lists games, on Main d4db8232. Nothing here touches a game reader.\n\nThreads: the UI thread only posts requests. All card work runs on the one worker, kui-io (worker(), /home/user/K-UI-NeXT/src/dreamcast/main.c:4412, 64 KiB stack). Listing is job 54/109/114 (main.c:5009-5073; it logs 'Games list: N ms' at 5066), inspect is job 55 (5235-5256), and the catalogue update after a media scan is job 59 (5110-5129).\n\nOpening Games: kui_games_library_rows_query (/home/user/K-UI-NeXT/src/apps/games_library.c:1392-1406) calls load_folder (1046-1101), which reads one of two alternating files, KUI/games-library/<crc32 of folder>-a.bin or -b.bin. The format is KUIGLIB4: a 96-byte header, then per row a 16-byte header, name, path, 2048-copy path, title, region and a 156-byte disc-evidence block (line 26). library_validate (376-396), library_groups (595-706) and display_sort (534-543) build the in-RAM list; pages of 8 rows are then served from RAM by fill_page_query (1342-1382).\n\nScanning: with no usable catalogue, scan_mounted (956-998) runs build_catalogue (893-920). list_with (/home/user/K-UI-NeXT/src/apps/games.c:464-622) reads the directory in three passes and sorts it; entry_page (410-448) resolves each folder through folder_image (377-399), immediate_image (343-364) and descriptor_payloads (819-847); titles come from cover records (kui_games_prefetch_titles, /home/user/K-UI-NeXT/src/apps/games_covers.c:666-698); build_group_evidence (820-881) reads disc headers for disc sets; write_checked (200-222) writes the file and reads it back. Explicit scans also save breadcrumbs (82-102; /home/user/K-UI-NeXT/src/apps/games_scan_log.c:146-160).\n\nBelow this, FatFs R0.16 (UTF-8 long names, exFAT on, no relative paths; /home/user/K-UI-NeXT/config/ffconf.h:19-37) finds every path from the root by searching each directory in order through a one-sector window. The only cache is the lookup memo: 400 sectors, 206 KB (/home/user/K-UI-NeXT/src/apps/games_storage.c:31-53), a ring searched in order and ended by any write (/home/user/K-UI-NeXT/src/core/diskio.c:135-151, a reader input).\n\nIdle order on the worker (main.c:4527-4533): theme picker, the 15 s card release (4056-4066), hover, layout, flow, art, the remembered row (3794-3809), then music, the once-per-boot warm-up load or scan (4212-4222) and art prefetch.\n\nLimits: 1,024 rows per folder (games_library.c:23), 512 directory entries per child folder (games.c:349), names under 128 UTF-8 bytes, 128 edits, 128 history entries, 512 KiB of kept neighbour folders (games_library.c:65).\n\nRAM on SH-4 (sizes from the project compiler): a row in a page is 1,496 B, a page 12,484 B, a listing-cache entry 532 B, the edits table 177,156 B, the history table 55,308 B. At 1,000 rows about 745 KB stays resident; a scan peaks near 2 MB (derived from these sizes).\n\nWhat I found. With a saved catalogue, opening Games costs 619 sectors in 34 reads, and page turns, letter jumps and return visits cost no card reads. Without one, and on every rescan, 1,000 folders cost about 410,000 single-sector reads on FAT32 and 468,000 on exFAT, growing with the square of the folder count, because each game searches the /Games directory three times. A 54-line prototype in my worktree brings that to about 10,600 and 13,700 with byte-identical catalogue files and the existing host suites passing. Pressing A on a game has the same fault once per track. Two faults make Games refuse to open at all: more than 1,024 entries in a folder, and any one child folder that cannot be resolved. Every time below is an estimate; no console was run.",
+ "prior_work": [
+  "/home/user/K-UI-NeXT/docs/games-menu-performance.md - Stage 1 (held storage session, held page turns, background preparation) and Stage 2 (saved catalogue). Line 5 says it is a reading of the code, not a console measurement; line 79 says no console latency is claimed. Two parts are now out of date: lines 59-63 say idle preparation reads titles, while /home/user/K-UI-NeXT/src/dreamcast/main.c:3211-3216 says titles come from the catalogue; line 66 says the first listing runs once per boot, but every explicit scan, media scan and invalidation repeats it. Line 84 lists sort by title and jump by letter as planned.",
+  "/home/user/K-UI-NeXT/docs/games-catalogue-test.md:41 - 'latency has not been measured for this build'. I found no console time for a scan or for opening Games in any doc I read.",
+  "/home/user/K-UI-NeXT/docs/games-scan-stack-fix.md - owner-reported hard reset during Scan for changes on runtime 1feeb7611bcd. Cause by compiler records: 78,732 B of stack on a 65,536 B worker stack. Fix: image workspaces on the heap, plus scan breadcrumbs in scan-a.txt and scan-b.txt. Guard: make -f Makefile.dc check-games-scan-stack (33,648 B modelled). Any scan change must keep that check passing.",
+  "/home/user/K-UI-NeXT/docs/games-library.md:78-90 - heap ownership of scan scratch and the stack check; host sanitizer tests do not enforce the Dreamcast stack limit.",
+  "/home/user/K-UI-NeXT/docs/gui-scan-recovery.md:13-16 - Refresh library from a subfolder rebuilds from /Games and returns to the same folder; the rest covers internet scan retries.",
+  "/home/user/K-UI-NeXT/docs/gui-scan-folders.md:15-17, 63-67 - after changing a folder the owner must run Scan for changes by hand; the extra-BIN check in media scans; console run pending.",
+  "/home/user/K-UI-NeXT/docs/gui-backup-sort-scan.md:5, 42-44 - VMU backup sorting and repeating a media scan with Selected game; hardware testing pending. Each such scan ends with a whole-catalogue rescan (see SCAN-H3).",
+  "/home/user/K-UI-NeXT/docs/library-data-collection.md:3 - the owner has every US, PAL and JPN release; the doc is the startup-bundle data plan, not about the menu. It matters here because of the 1,024-row limit.",
+  "/home/user/K-UI-NeXT/docs/kui-launch-prep-speed-spec.md:60-62 - 10.57 ns per host instruction, the median of 8 console discovery points (range 10.03 to 10.91). Used here to turn host instruction counts into CPU estimates.",
+  "/home/user/K-UI-NeXT/docs/evidence/cdda-kui-launch-prep-diagnosis/README.md:91-97, 240 - console, 9 December, a 19-track image: metadata 531 ms, track map 441 ms, 12 missed lookups 757 ms; item K2 says 'Each miss now scans the whole folder over SCI' and proposes one directory pass. The same path-search cost is what this review finds in scanning and inspect.",
+  "/home/user/K-UI-NeXT/docs/evidence/games-cmd18-comparison-2026-09-24.md:11-13 and /home/user/K-UI-NeXT/docs/games-sd-benchmark.md - console, old SCI driver, reader path: single-block reads 395 KiB/s, multi-block 486-490 KiB/s. Used here as the slow end of the per-sector estimate.",
+  "/home/user/K-UI-NeXT/docs/sci2-ripper.md:44-45 and /home/user/K-UI-NeXT/docs/sci2-shared-storage.md:22, 27 - console, 15 December: SCI2 1,285 KiB/s capture and 1,485 KiB/s readback; the menus use SCI2 storage since the 16 December package; the GUI memory image was 8,384,708 B of an 8 MiB limit, about 3,900 B spare, which constrains any added code."
+ ],
+ "hotspots": [
+  {
+   "id": "SCAN-H1",
+   "title": "Every scan searches the /Games directory three times per game: about 410,000 single-sector reads at 1,000 folders",
+   "where": "/home/user/K-UI-NeXT/src/apps/games.c:343-364 (immediate_image, f_opendir at 346), 410-448 (entry_page, folder_image call at 427), 661-708 (image_stat f_stat, image_read f_open); /home/user/K-UI-NeXT/src/apps/games_library.c:893-920 (build_catalogue); /home/user/K-UI-NeXT/src/apps/games_storage.c:31-53 (lookup memo); /home/user/K-UI-NeXT/src/core/diskio.c:135-151 (memo probe, ended by any write; reader input, read only)",
+   "what_happens": "For each game folder the scan opens the folder (f_opendir), then calls f_stat and f_open on its descriptor. FatFs finds each of those three paths from the root, searching /Games in order through a one-sector window, so each one re-reads on average half of the /Games directory from the card, one sector per command. The lookup memo that would absorb this is switched on only around catalogue-file loads (games_library.c:1074-1094), not around folder resolution. Only 4,154 different sectors are involved; they are read about 100 times each.",
+   "frequency": "First Games open with no saved catalogue; START > Refresh library and Scan for changes; the catalogue update at the end of every internet media scan that is not a retry, including a Selected game scan (/home/user/K-UI-NeXT/src/dreamcast/main.c:5122-5129); the first Games open after any rip, File Manager commit or FTP write (main.c:3606-3612, 4592-4597); the first visit to each subfolder; every boot while the catalogue cannot be saved (SCAN-B5).",
+   "cost_estimate": "Host-counted at 1,000 folders with covers: 409,896 reads on FAT32 (394,059 of them /Games directory sectors) and 467,872 on exFAT. Reads grow as about 0.41 x N^2 (125 folders 7,307; 250: 26,719; 500: 102,967; 1,000: 406,357). ESTIMATE for the console: reads x 0.5 to 1.3 ms per single-sector command gives 13-35 s at 250 folders, 51-134 s at 500 and 3.4-8.9 minutes at 1,000. The 1.3 ms end is the old driver's measured single-block rate (395 KiB/s); the 0.5 ms end assumes SCI2 is about 2.5 times faster for single blocks, which is not measured. Add directory-search CPU of about 16 s on FAT32 and 47 s on exFAT (1.507 G and 4.413 G host instructions x 10.57 ns). With the prototype: 10,581 reads (FAT32) and 13,667 (exFAT), an estimated 5-18 s of card time. The search CPU stays, so about 25-50 s in all at 1,000 folders (estimate; the memo's probe cost on SH-4 is not known).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-1000c.txt and out-exfat-1000c.txt in the same folder (baseline); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-protoC-fat32-1000c.txt and out-protoC-exfat-1000c.txt (prototype); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-125-first.txt to out-fat32-1024-first.txt (growth); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/cg-first.txt and cg-first-exfat.txt (callgrind); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/protoE.diff",
+   "proposal": "(1) Put a lookup-memo scope around folder resolution: around folder_image in entry_page, around variant_pair in index_variants, around kui_games_visit_images, and around the stat and open in /home/user/K-UI-NeXT/src/apps/games_identity.c:48-66. (2) Make kui_games_storage_lookup_begin and _end count depth so scopes can nest (SCAN-B6). (3) In build_catalogue resolve every page first and read titles in a second pass, so /Games (263-303 sectors) and KUI/covers (282-321) do not compete for the 400-sector memo. Automatic scans then fall from about 410,000 reads to about 10,600. An explicit Refresh falls to roughly 37,000 until SCAN-H5 also lands, because each breadcrumb write ends the memo. All three are in the prototype.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games.c",
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/src/apps/games_storage.c",
+    "/home/user/K-UI-NeXT/src/apps/games_identity.c",
+    "/home/user/K-UI-NeXT/tests/games_library_image.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The memo is the one already used for catalogue loads; it is filled and read on the worker only, and any write ends it. It needs its 206 KB scratch for the length of a scan. A /Games directory larger than 400 sectors (about 1,500 folders with 35-byte names, or 1,000 with names near 60 bytes) overflows the memo and the saving shrinks: see SCAN-H7. Not run on the prototype: an SH-4 build and make -f Makefile.dc check-games-scan-stack. The GUI memory image had about 3,900 B spare on 16 December (/home/user/K-UI-NeXT/docs/sci2-shared-storage.md:22), so check the size after adding code.",
+   "tests": "With the prototype applied the existing host suites pass: build/test-games-library-differential, /home/user/K-UI-NeXT/tests/test_games_library_images.py (119 PASS lines, FAT32 and exFAT) and /home/user/K-UI-NeXT/tests/test_games_images.py (230 PASS lines). Saved catalogue files are byte-identical to Main for a first scan, for a Refresh (304,842 B) and for the mixed library (309,593 B). Add the 1,000-folder counting harness as a host test with a read budget per folder. Console: compare the existing log line 'Games list: N ms' (main.c:5066) for one Refresh on the owner's card before and after.",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H2",
+   "title": "Pressing A on a game searches /Games once per track before the detail page appears",
+   "where": "/home/user/K-UI-NeXT/src/apps/games.c:1029-1150 (kui_games_inspect_with_codec), 661-708 (image_stat, image_read); /home/user/K-UI-NeXT/src/core/game_image.c:133-137 (one stat per track); /home/user/K-UI-NeXT/src/dreamcast/main.c:5235-5256 (job 55)",
+   "what_happens": "Inspect stats the descriptor and every track by full path and opens several files by full path. Each lookup searches /Games from its first sector to the game's own entry, one sector per card command. No memo is active here.",
+   "frequency": "Every A press on a game row.",
+   "cost_estimate": "Host-counted for a 3-track image at position 373 of 1,000 folders: 934 read commands, 1,041 sectors, 784 of them /Games directory sectors (about 8 searches: tracks plus 5). ESTIMATE 0.5-1.4 s on the console at 0.5-1.3 ms per single-sector read. The count grows with the number of tracks and with how late the game sits in the directory: a 20-track CD-music image near the middle would need about 25 searches, roughly 2,500 reads, 1.2-3.2 s (estimate, not run). With the prototype: 332 sectors (FAT32), 359 (exFAT), 103 when there is no covers folder: an estimated 0.15-0.45 s, nearly independent of track count.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-1000c.txt and out-exfat-1000c.txt (stage S5); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-protoB-fat32-1000c.txt and out-protoB-exfat-1000c.txt; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/protoB.diff",
+   "proposal": "Small step: a lookup-memo scope around the f_stat and f_open path lookups in image_stat and image_read, using the nest-safe begin and end from SCAN-H1 (in the prototype). Structural follow-up: read the game folder's listing once and answer every track size from it, so inspect needs two searches whatever the track count. Launch preparation has the same shape (see SCAN-U9).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games.c",
+    "/home/user/K-UI-NeXT/src/apps/games_storage.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low: the lookups are read-only and the memo ends at the first write, such as a launch-settings save. The memo scratch (206 KB) must be free at that moment; it is already allocated the same way for catalogue loads.",
+   "tests": "/home/user/K-UI-NeXT/tests/test_games_images.py passes with the prototype (230 PASS lines). Add an inspect read budget to the counting harness. Console: time from A to the detail page on one many-track game near the end of the list, before and after.",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H3",
+   "title": "Any change to the library costs a full rescan: Scan for changes, media scans, rips, File Manager commits and FTP",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:956-998 (scan_mounted), 999-1026 (kui_games_library_scan), 1027-1035 (refresh scans /Games, then the subfolder); /home/user/K-UI-NeXT/src/dreamcast/main.c:3606-3612 and 4592-4597 (content actions invalidate), 5122-5129 (catalogue update after a media scan), 5187 (FTP hook)",
+   "what_happens": "kui_games_library_scan always rebuilds the catalogue from the directory; its rebuild flag only affects epoch recovery (games_library.c:1008-1010). So Scan for changes costs the same as a first scan. The catalogue update after an internet media scan runs it too, even when one selected game was scanned. Rips, File Manager commits and FTP writes advance the epoch for every Games folder whatever path they touched, so the next Games open rescans.",
+   "frequency": "Each time the owner adds, removes or renames a game, rips a disc, commits a File Manager change, uses FTP or runs a media scan.",
+   "cost_estimate": "Host-counted at 1,000 folders: Refresh with nothing changed 443,086 reads and 1,435 write commands (FAT32), 503,453 reads (exFAT); Scan for changes after adding one game 443,713 reads; a mixed library with disc sets and 2048-byte copies 570,023 reads, 3,030 write commands and 592 syncs; the first open after an invalidation 464,490 reads. ESTIMATE 3.7-9.6 minutes each today. After SCAN-H1 and SCAN-H5 a rescan is about 11,400 reads and 225 writes, an estimated 25-50 s with CPU. An incremental scan would be one directory pass of 263-303 sectors, about ten reads per new folder and the catalogue rewrite: an estimated 1-3 s (design figure, not prototyped).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-1000c.txt (stages S8, S9); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-rich-refresh.txt and out-rich-invalidate.txt",
+   "proposal": "Seed the scan from the previous catalogue. Level 1 keeps today's detection: read each child folder's own listing and reuse its saved record when a hash of the listing (names, sizes, times) is unchanged; that removes two of the three searches, the descriptor read, the title read and the disc-header read for unchanged games. Level 2 is fastest: one pass over /Games, keep every record whose folder name is still there, resolve only new names, drop missing ones; a change inside an existing folder then needs the Advanced full rebuild. For rips and File Manager commits pass the changed path so that only that folder is resolved again, and skip the invalidation when the path is outside /Games. After a media scan, refresh only the titles of the games it touched.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/src/apps/games.c",
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c",
+    "/home/user/K-UI-NeXT/include/kui/games_library.h",
+    "/home/user/K-UI-NeXT/include/kui/games.h",
+    "/home/user/K-UI-NeXT/tests/games_library_image.c",
+    "/home/user/K-UI-NeXT/tests/test_games_library_differential.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium, and it needs the owner's choice between the two levels. Level 1 needs a listing hash per record, so a new catalogue version (do it with SCAN-H8). Level 2 changes what Scan for changes notices: a game replaced inside the same folder name keeps its old record until a full rebuild. A folder's own timestamp is not a reliable sign of inner changes because it depends on the computer that wrote the card. Each part is its own behaviour change and its own commit under the project rules.",
+   "tests": "Differential test: the catalogue from an incremental scan must equal a full rebuild after add, remove, rename and replace-inside. Existing /home/user/K-UI-NeXT/tests/test_games_library_images.py, with fault injection during publish. Console: Scan for changes after adding one game, before and after.",
+   "gain": "high",
+   "effort": "large"
+  },
+  {
+   "id": "SCAN-H4",
+   "title": "A stopped or pre-empted automatic scan starts again from zero",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:971 (caches cleared at the start of every scan); /home/user/K-UI-NeXT/src/apps/games.c:613 (a stop keeps the listing cache); /home/user/K-UI-NeXT/src/dreamcast/main.c:4037-4045 (warm-up cancel), 4212-4222 (warm-up), 5064 (invalidate on failure)",
+   "what_happens": "The first scan runs in the background warm-up once startup has finished and is cancelled by any foreground job, hover or art request. list_with keeps the folders it has already resolved when it is stopped, but scan_mounted clears that cache at the start of every scan, so the next attempt resolves every folder again. Opening Games while the background scan is running therefore throws its work away.",
+   "frequency": "Each time a first scan is interrupted: opening Games or pressing a button during the warm-up, pressing B during 'Loading game library...', leaving Games.",
+   "cost_estimate": "Host-counted: a scan stopped after 300,100 reads, with 742 of 1,000 folders resolved, was followed by a full 409,887-read scan. ESTIMATE: with today's scan length that is minutes lost per interruption; after SCAN-H1 it is seconds.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-interrupt-base.txt",
+   "proposal": "For automatic scans (the missing_identity path) keep the listing cache when it belongs to the same folder and the same held mount; store kui_games_storage_session() with it. Clear it only for explicit scans, a new mount or a write job. Let the foreground Games job adopt the warm-up's partial result.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/src/apps/games.c",
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium. A card swapped between attempts must not mix two lists; the mount serial covers that, because the session is released on idle and on leaving Games. Explicit scans keep the clear, so PC-side edits are still found. Not prototyped.",
+   "tests": "Harness interrupt scenario: the second request must read only the unresolved remainder. The cancellation cases in /home/user/K-UI-NeXT/tests/test_games_library_images.py.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H5",
+   "title": "Explicit scans save a card breadcrumb every 8 rows and twice per disc-set candidate",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:82-102 (scan_checkpoint), 902 (per page), 846-849 (per candidate, before and after); /home/user/K-UI-NeXT/src/apps/games_scan_log.c:146-160 (one breadcrumb)",
+   "what_happens": "Each breadcrumb reads both log slots, checks two parent folders, writes the record, syncs, closes and reads it back, then writes one commit byte, syncs and reads back again: about 10 write commands, 2 syncs and 6 opens. Every write also ends the lookup memo, so the next page reads /Games from the card again.",
+   "frequency": "Explicit scans only: Refresh library, Scan for changes and the catalogue update after a media scan. Automatic first scans write none (games_library.c:72-73).",
+   "cost_estimate": "Host-counted Refresh at 1,000 folders: 1,435 write commands and 272 syncs (FAT32); mixed library 3,030 and 592. Prototype (one card breadcrumb per 64 pages; one per candidate unless it fails): 225 writes and 30 syncs; mixed library 1,020 and 190. ESTIMATE of time is uncertain: if each write waits out a 10 ms scheduler tick, as the comment at /home/user/K-UI-NeXT/src/dreamcast/main.c:5191-5194 says of KOS SD writes (not verified for the menu's SCI2 driver), that is about 14 s of a Refresh and 30 s for the mixed library; otherwise 1-3 s. It also holds a Refresh at about 37,000 reads instead of 11,400 once SCAN-H1 is in.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-1000c.txt (stage S8); /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-protoC-fat32-1000c.txt; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-protoE-rich-refresh.txt; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-protoA-fat32-1000.txt",
+   "proposal": "Keep the trace in RAM for every page, but write it to the card at phase changes and every 64 pages. Write one record per disc-set candidate, and the result only when it is an error. Alternative: keep per-page records only for the Advanced full rebuild.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "The breadcrumb exists to diagnose a hard reset during a scan (/home/user/K-UI-NeXT/docs/games-scan-stack-fix.md). With a 64-page cadence the support report names a block of up to 512 rows instead of 8. The stack fault it was added for is fixed and guarded by check-games-scan-stack. It changes a diagnostic record, so it needs the owner's word.",
+   "tests": "/home/user/K-UI-NeXT/tests/test_games_scan_log_images.py and the scan-record cases in /home/user/K-UI-NeXT/tests/test_games_library_images.py (the latter passes with the prototype); a write budget in the counting harness.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H6",
+   "title": "Loading the saved catalogue decodes and checks each row four times",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:324-359 (decode_record_edit), 376-396 (library_validate), 438-455 (display_keys_fill), 595-706 (library_groups), 1188-1196 (query_member); /home/user/K-UI-NeXT/src/core/games_metadata.c:39-44 (edit lookup)",
+   "what_happens": "library_validate, library_groups, display_keys_fill and the query build each call decode_record_edit. It re-validates every length, name and path of the row, and normalises the path to look for a user edit even when there are no edits. That is 4,008 calls for 1,000 rows at about 11,500 host instructions each.",
+   "frequency": "Every cold load (the boot warm-up, each reopen after the RAM copy was dropped, each subfolder change that is not kept in RAM) and every query rebuild (each search text, filter or favourites change).",
+   "cost_estimate": "Callgrind: 60.99 M host instructions per cold load at 1,000 rows, 75.8% of it in decode_record_edit; 29.55 M for a text search followed by a return to all games. ESTIMATE 0.64 s and 0.31 s on SH-4 at 10.57 ns per instruction. Prototype (copy-only decode once library_validate has admitted the file; no edit lookup when there are no edits): 27.53 M and 7.02 M, an estimated 0.29 s and 0.07 s. Ten page turns fall from 2.48 M to 0.71 M (2.6 ms to 0.75 ms per page, estimate).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/cg-cold-scan1000.txt and cg-cold-scan1000-protoD.txt; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/cg-search-scan1000.txt and cg-search-scan1000-protoD.txt; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/protoD.diff",
+   "proposal": "After library_validate succeeds, mark the in-RAM catalogue as admitted and decode later reads by copying fields only. Skip kui_games_metadata_find when the edits table is empty.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/src/core/games_metadata.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. The catalogue bytes do not change after admission and are CRC-checked on load. The flag must be cleared wherever the bytes are replaced or freed (library_free, select_folder).",
+   "tests": "build/test-games-library-differential and /home/user/K-UI-NeXT/tests/test_games_library_images.py pass with the prototype. Add a damaged-record case proving that admission still rejects the file before the flag is set.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H7",
+   "title": "What the memo leaves: one spare search per game, exFAT search CPU, and a 400-sector ceiling",
+   "where": "/home/user/K-UI-NeXT/src/apps/games.c:819-847 (descriptor_payloads: image_stat, then image_read), 186-231 (index_selectors already sees each file's size); /home/user/K-UI-NeXT/src/apps/games_storage.c:31 (LOOKUP_SECTORS 400); /home/user/K-UI-NeXT/src/core/diskio.c:22, 135-139 (512-sector cap and in-order probe; reader input, read only); /home/user/K-UI-NeXT/config/ffconf.h:25, 37",
+   "what_happens": "With SCAN-H1 the card reads go away, but each game still makes three directory searches in RAM. On exFAT a search costs about three times as much CPU as on FAT32, because FatFs loads and checksums a whole entry set for each candidate (load_xdir is 69% of the exFAT scan). The memo holds 400 sectors and is probed in order; a directory larger than that falls back to card reads.",
+   "frequency": "Every scan and every first visit to a folder.",
+   "cost_estimate": "Callgrind first scan at 1,000 folders: FAT32 1.507 G host instructions (dir_find 346 M, dir_next 315 M, ff_wtoupper 138 M), exFAT 4.413 G. ESTIMATE 16 s and 47 s of CPU that SCAN-H1 does not remove; with the memo on, a further 455 M go to its probe. /Games needs 263 sectors (FAT32) or 303 (exFAT) per 1,000 folders with 35-byte names, and about 375 with 60-byte names (derived from directory entry sizes, not run), so the memo is nearly full at 1,000 long-named folders and overflows near 1,500 short-named ones.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/cg-first.txt, cg-first-exfat.txt and cg-first-protoC.txt",
+   "proposal": "(a) Take the descriptor's size from the folder listing that index_selectors has just read, instead of a separate f_stat: three searches per game become two. (b) Optional: FF_FS_RPATH=1 and f_chdir into each game folder, then open its files by bare name: one search per game. (c) Raise LOOKUP_SECTORS from 400 to the 512 that diskio.c allows. (d) For larger libraries see SCAN-U10.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games.c",
+    "/home/user/K-UI-NeXT/src/apps/games_storage.c",
+    "/home/user/K-UI-NeXT/config/ffconf.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "(a) and (c) are low. (b) is medium: FF_FS_RPATH changes FatFs for every GUI caller. K-UI paths all start with '/', so existing calls should keep their meaning, but it needs the full host suite, and it adds code to a GUI image that had about 3,900 B spare on 16 December. None of this is prototyped.",
+   "tests": "/home/user/K-UI-NeXT/tests/test_games_images.py and /home/user/K-UI-NeXT/tests/test_games_library_images.py on both filesystems; callgrind on the counting harness before and after.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "SCAN-H8",
+   "title": "Half of the saved catalogue is zero bytes: a 156-byte disc-evidence block on every row",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:26 (GROUP_EVIDENCE_BYTES), 806-817 (append_record), 761-783 (slot_load), 65 and 137-148 (the 512 KiB keep rule)",
+   "what_happens": "Every version-4 record carries a fixed 156-byte block for disc-set evidence. Only rows that are disc-set candidates fill it; for all others it is zero. The block is read, CRC-checked and kept in RAM for every row.",
+   "frequency": "Every cold load; resident while Games data is loaded.",
+   "cost_estimate": "Measured file at 1,000 rows: 304,842 B, of which 156,000 B are evidence blocks, all zero in the fixture; 55.1% of the file is zero bytes. Without them it is 148,842 B: about 310 sectors instead of 619 per cold load (ESTIMATE 0.1 s less at SCI2 burst speed), 156 KB less resident RAM, and the same again for each kept neighbour folder. It also trips the keep rule: with 1,024 rows the parent folder is 525 KB, so every B press out of a subfolder re-reads 615 sectors (host-counted), while with 1,001 rows it re-reads none.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-back-1000.txt and out-back-1023.txt; file composition measured from the catalogue the harness saved (numbers in the measurements list)",
+   "proposal": "Catalogue version 5: a flag bit in the record header says whether an evidence block follows. Keep reading version 4. Base the keep rule on the real bytes.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/tests/games_library_image.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium. The screens do not change but the card format does. An older K-UI started from a saved bank (Restart K-UI) will not accept version 5; it will rescan and write version 4 into the other slot, so the newer build must keep accepting version 4. Best done together with SCAN-H3 level 1, which needs a new per-record field anyway. Not prototyped.",
+   "tests": "/home/user/K-UI-NeXT/tests/test_games_library_images.py: version-4 files still load, version-5 round trip, torn-slot recovery; the differential test.",
+   "gain": "low",
+   "effort": "medium"
+  },
+  {
+   "id": "SCAN-H9",
+   "title": "Smaller scan costs: 512-byte readback, one realloc per row, an all-pairs family compare, large zeroed scratch",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:213-219 (readback through a 512-byte buffer), 810 (realloc per record), 833-839 (family compare); /home/user/K-UI-NeXT/src/apps/games.c:347 and 505 (18,444-byte selector index per folder), 277 (262,656-byte variant table); /home/user/K-UI-NeXT/src/core/game_image.c:117-125 (17,076-byte image workspace)",
+   "what_happens": "write_checked reads the new catalogue back through a 512-byte buffer, which becomes one single-sector command per sector. append_record grows the catalogue with one realloc per row. build_group_evidence compares every family name with every other. Each folder resolution allocates and zeroes an 18 KB index and a 17 KB image workspace; a folder with any 2048-copy candidate allocates a 262 KB table.",
+   "frequency": "Every scan.",
+   "cost_estimate": "ESTIMATES. Readback: 596 single-sector commands for a 305 KB catalogue, 0.3-0.8 s, against about 0.2 s in 64 KiB chunks. Family compare: about 43 M host instructions at 1,000 rows (0.45 s), four times that at 2,000. Zeroing: about 35 MB per 1,000-folder scan (0.2-0.4 s). Realloc: up to 1,000 moves of a buffer that grows to 305 KB if the heap cannot extend it in place (not measured).",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/cg-first.txt; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/sizes_games.c and sizes_lib.c (SH-4 size probes)",
+   "proposal": "Read back in 16-64 KiB heap chunks (slot_load already uses 64 KiB). Grow the catalogue buffer geometrically. Sort the family names once and compare neighbours. Reuse one selector index and one image workspace for a whole scan, clearing only the used part; size the variant table by count.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/src/apps/games.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Heap use changes shape, so rerun check-games-scan-stack and the allocation-failure cases. /home/user/K-UI-NeXT/include/kui/game_image.h is a reader input, so keep the image workspace change inside games.c.",
+   "tests": "The existing Games host suites; callgrind on the counting harness before and after.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H10",
+   "title": "The remembered row is rewritten on the card 0.75 s after every cursor rest",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:7074-7079 (750 ms deadline), 3794-3809 (games_selection_store); /home/user/K-UI-NeXT/src/apps/games_selection.c:43-68",
+   "what_happens": "Each save reads both selection slots, stats three parent folders, writes the 512-byte record to the other slot, syncs, closes and reads it back. The write also ends the lookup memo.",
+   "frequency": "Each time the cursor rests on a new row for 0.75 s while the worker is idle.",
+   "cost_estimate": "Host-counted per save: 25-28 reads, 6-8 single-sector writes on FAT32 (4 on exFAT), 4 opens, 3 stats and 1 sync; the first save on a card writes 144 sectors (FAT32) or 520 (exFAT). ESTIMATE 20-100 ms of worker time per rest, during which art and hover work wait.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-1000c.txt and out-exfat-1000c.txt (stages S6b to S6d)",
+   "proposal": "Keep the current slot and sequence in RAM after the first read (the worker is the only writer during a mount), so a save is one open, one write, one sync and the readback. Check the parent folders once per mount. Optionally lengthen the rest to 2 s. Keep the forced save on launch and on leaving Games (main.c:5301).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_selection.c",
+    "/home/user/K-UI-NeXT/src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. A power-off loses at most the last move, as today. The cached slot state must be dropped when the mount changes.",
+   "tests": "/home/user/K-UI-NeXT/tests/test_games_selection.c; the harness selection stages.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "SCAN-H11",
+   "title": "The edits and history tables take 232 KB resident and up to 0.9 MB while loading, even when empty",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:150-158 (ensure_edits), 1109-1117 (ensure_activity); /home/user/K-UI-NeXT/src/apps/games_metadata_file.c:56-78; /home/user/K-UI-NeXT/src/core/games_metadata.c:110-129",
+   "what_happens": "The edits table is a fixed array of 128 entries of 1,384 bytes (177,156 B), allocated on first use and kept. Loading it holds a draft, a candidate, the file bytes and a decode draft at the same time. The history table is 55,308 B. If the allocation or the read fails, edits stay off for the session with no message, because edits_attempted is set first: custom titles and covers then silently vanish until Games data is cleared.",
+   "frequency": "Once per lifetime of the Games data in RAM, so after every invalidation.",
+   "cost_estimate": "From SH-4 struct sizes: 177 KB + 55 KB resident; a load peak of about 710 KB with no edits file and about 887 KB with one (derived, not measured on the console). No card cost beyond two small files.",
+   "evidence": "/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/sizes_lib.c and sizes_lib.s (SH-4 size probe output)",
+   "proposal": "Size the tables by entry count. When no file exists keep no table and treat it as empty. Decode in place instead of through three full-size copies. Log and show a notice when edits could not be loaded.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "/home/user/K-UI-NeXT/src/apps/games_library.c",
+    "/home/user/K-UI-NeXT/src/core/games_metadata.c",
+    "/home/user/K-UI-NeXT/src/apps/games_metadata_file.c",
+    "/home/user/K-UI-NeXT/src/core/games_activity.c",
+    "/home/user/K-UI-NeXT/src/apps/games_activity_file.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium. The file formats stay as they are; the alternating-slot save logic needs care. Not prototyped.",
+   "tests": "/home/user/K-UI-NeXT/tests/test_games_metadata.c and /home/user/K-UI-NeXT/tests/test_games_activity.c, plus an allocation-failure case.",
+   "gain": "low",
+   "effort": "medium"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "SCAN-B1",
+   "title": "One child folder that cannot be resolved makes the whole Games library refuse to open, after a full scan, every time",
+   "where": "/home/user/K-UI-NeXT/src/apps/games.c:349 (512-entry budget), 209 (image file name of 128 bytes or more returns failure), 359 and 362 (SINGLE_FAILED), 432 (row left unresolved), 118-128 (kui_games_cache_complete); /home/user/K-UI-NeXT/src/apps/games_library.c:919 and 1402; /home/user/K-UI-NeXT/src/dreamcast/main.c:5064",
+   "detail": "A folder that hits the 512-entry budget, or holds an image file whose name is 128 UTF-8 bytes or longer, is treated like a passing read error: the row stays unresolved, kui_games_cache_complete returns false, build_catalogue fails and the page shows 'Cannot load Games library; scan or check storage.' Nothing is saved and the caches are dropped, so each open repeats the full scan and fails again. With an existing catalogue, Scan for changes fails the same way and new games never appear. No message or log line names the folder. Host results on unmodified Main: /Games with two shelves of 520 games each is refused, while two shelves of 500 work; one game folder with 520 plain files among 50 games is refused, 500 works; 50 games where one folder holds a .gdi with a 134-byte name is refused after 1,464 reads. In practice a shelf inside /Games can hold at most 511 entries. Evidence: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-poison.txt",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "Separate permanent conditions (budget reached, name too long) from passing read errors. Record such a folder as resolved: a plain browsable folder when the budget is reached, or a disabled row with a reason when a name is too long. Log the folder name. Keep read errors as retries. Raise or drop the 512 budget for the first probe of a folder that holds only subfolders."
+  },
+  {
+   "id": "SCAN-B2",
+   "title": "More than 1,024 entries in one folder: Games refuses the folder with a storage-error message",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:23, 904, 914, 1402; /home/user/K-UI-NeXT/src/apps/games.c:62, 566",
+   "detail": "build_catalogue stops when the directory holds more than LIBRARY_ROWS entries and the page says 'Cannot load Games library; scan or check storage.' Host results: 1,024 folders work; 1,025 are refused after 3,342 reads; 2,000 after 6,543. The message points at the card, not at the count, and nothing on screen or in the Games docs I read states the limit. Because of SCAN-B1 the shelves used to get under the limit must each stay under 512 entries. /home/user/K-UI-NeXT/docs/library-data-collection.md:3 says the owner has every release, so this limit is within reach. Evidence: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-fat32-1025-first.txt and out-fat32-2000-first.txt",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "First: a message that names the folder and the limit and suggests subfolders, or show the first 1,024 rows with a notice. Later: raise the limit; it needs SCAN-H8 and a group table sized by real groups (184 B per row today) and the 400-sector memo ceiling in SCAN-H7."
+  },
+  {
+   "id": "SCAN-B3",
+   "title": "The list is sorted by folder name, but rows show the title and the letter jump uses the title",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:438-455 (sort key: group title, else custom title, else folder name), 1194 (letter from the title), 1452-1459 (jump); /home/user/K-UI-NeXT/src/core/games_query.c:72-80; /home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3228-3230 (row text: title, else name)",
+   "detail": "A game with a title from its cover record is placed by its folder name but displayed and indexed by its title. Where the two start differently (numbered folders, a leading tag or article, a Japanese title with a romanised folder) the list looks out of order, L and R letter steps land on fragments, and a letter jump goes to the first matching title in folder order. Host result: with every title beginning 'TITLE OF', a jump to S found nothing although about 290 folder names begin with S. How much the owner sees depends on how far titles differ from folder names on their card.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Use one key for sorting, display and the letter index: the title when present, else the folder name. Or add the sort choice planned in /home/user/K-UI-NeXT/docs/games-menu-performance.md:84 and derive the letter index from the active sort key."
+  },
+  {
+   "id": "SCAN-B4",
+   "title": "Stopping the automatic scan is reported as a storage failure",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:1401-1402; /home/user/K-UI-NeXT/src/dreamcast/main.c:4321-4326",
+   "detail": "kui_games_library_rows_query checks for a stop only before ensure_library. When the scan inside it is stopped, the message becomes 'Cannot load Games library; scan or check storage.', and games_failed_rows keeps it because a message is already set. Host result: the interrupted scan returned exactly that text. Evidence: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-interrupt-base.txt",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "After ensure_library fails, test stopped(cancel) and say 'Games library stopped.'"
+  },
+  {
+   "id": "SCAN-B5",
+   "title": "When the catalogue cannot be saved (full card) K-UI rescans on every boot and only a log line says so",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:982 (RAM-only fallback), 995 (log line)",
+   "detail": "If publishing fails, the list is served from RAM and the only sign is the log line 'Games library: using RAM only; could not save N entries'. The next boot finds no catalogue and scans everything again. Host result with writes that store nothing, 250 folders: 26,564 reads, then 26,569 at the next boot. The catalogue needs about 300 KB per slot at 1,000 rows. The owner has said the card is nearly full, so this is plausible on their card; I could not check it. Evidence: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-full.txt",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Show a notice on the Games page when the catalogue is RAM-only, with the space it needs. SCAN-H8 halves that space."
+  },
+  {
+   "id": "SCAN-B6",
+   "title": "Latent: the lookup-memo scope is not safe to nest",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_storage.c:40-53",
+   "detail": "kui_games_storage_lookup_begin does nothing when a memo is already active, but kui_games_storage_lookup_end always suspends it. An inner end therefore switches the outer scope's memo off, and the outer end then finds no active memo and wipes the saved one. No caller nests today. It cost 137,195 reads instead of 7,070 in my first prototype before I guarded it.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Count depth in begin and end, and suspend only when the count returns to zero. Needed before SCAN-H1 and SCAN-H2."
+  }
+ ],
+ "utility": [
+  {
+   "id": "SCAN-U1",
+   "title": "Show scan progress, and name the folder that stopped a scan",
+   "detail": "The loading screens say 'Loading game library...' and 'Refreshing game library...' with no count (/home/user/K-UI-NeXT/src/core/shell.c:1881, 4200). The scan knows the folder total after its first directory pass and how many it has resolved. Show 'Resolving 312 of 1,000', then the title and disc-set phases. On failure show the folder and the reason (SCAN-B1, SCAN-B2) instead of the storage text.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:893-920; /home/user/K-UI-NeXT/src/dreamcast/main.c:5009-5073; /home/user/K-UI-NeXT/src/core/shell.c:1881, 4200"
+  },
+  {
+   "id": "SCAN-U2",
+   "title": "Notice PC-side changes when Games opens",
+   "detail": "A game copied to the card on a computer stays invisible until the owner runs a scan by hand, because the catalogue is matched on the volume and K-UI's own change counter, which a computer does not touch. One pass over /Games (263-303 sectors at 1,000 folders; an estimated 0.15-0.4 s) can compare folder names with the catalogue and either say 'Library changed - press X to scan' or run the incremental scan of SCAN-H3.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:1046-1101; /home/user/K-UI-NeXT/docs/gui-scan-folders.md:15-17"
+  },
+  {
+   "id": "SCAN-U3",
+   "title": "Export a library list and add a Duplicates view, to help free card space",
+   "detail": "The catalogue already holds folder, title, region, disc number, 2048-copy path and a duplicate tag (tag_duplicates). Write it as a text or CSV file under KUI/games-library on request, and add a Duplicates filter beside Favorites and Recent. The owner has asked which games can be deleted from a nearly full card; this gives a list to work from on the console or a computer. Sizes per game would need one folder read each, so make them optional.",
+   "user_value": "high",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:504-532, 1160-1221"
+  },
+  {
+   "id": "SCAN-U4",
+   "title": "Say when the library could not be saved",
+   "detail": "Today a full card gives a working list and a silent rescan at every boot (SCAN-B5). A one-line notice with the space needed would explain a slow Games open.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:982-995"
+  },
+  {
+   "id": "SCAN-U5",
+   "title": "Sort choice with a matching letter jump",
+   "detail": "Offer folder name, title, region and recently played, as /home/user/K-UI-NeXT/docs/games-menu-performance.md:84 planned, and build the letter index from the active key (SCAN-B3). Sorting 1,000 rows is already cheap in RAM.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:438-455, 534-543, 1188-1221"
+  },
+  {
+   "id": "SCAN-U6",
+   "title": "One 'All games' list and search across subfolders, and a higher row limit",
+   "detail": "Search, letter jump and filters work only inside the open folder, because each folder has its own catalogue. Shelves are the way to stay under the limits and they scan faster, but they split the library. A merged list built from the shelf catalogues at scan time would give whole-library A-Z and search. Raising the 1,024-row limit belongs here too; it needs SCAN-H8 and a smaller group table first.",
+   "user_value": "high",
+   "effort": "large",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:23, 1392-1406"
+  },
+  {
+   "id": "SCAN-U7",
+   "title": "Per-phase scan numbers in Diagnostics, and the 1,000-folder count as a host test",
+   "detail": "K-UI already logs 'Games list: N ms' (/home/user/K-UI-NeXT/src/dreamcast/main.c:5066), so one Refresh on the owner's card gives the real figure for SCAN-H1 with no new code. Adding reads, writes and milliseconds per phase (listing, resolving, titles, disc sets, saving) would let one console run settle the estimates in this report. On the host side, the counting harness can become a test with read budgets so a quadratic cost cannot come back unnoticed.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_library.c:893-998; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/scan1000.c"
+  },
+  {
+   "id": "SCAN-U8",
+   "title": "Usable today with no code: shelves of about 100 folders, each under 512 entries; and refresh the performance doc",
+   "detail": "Host count for 1,000 games: flat /Games needs 406,357 reads for a first scan; ten shelves of 100 need 909 for /Games plus 5,844 per shelf, 59,349 in all, and each shelf is scanned only when first opened. Keep every shelf under 512 entries (SCAN-B1). The doc /home/user/K-UI-NeXT/docs/games-menu-performance.md should state the limits and drop its two outdated statements (lines 59-63 and 66).",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/docs/games-menu-performance.md"
+  },
+  {
+   "id": "SCAN-U9",
+   "title": "[PREP] Launch preparation opens each track by full path, the same cost as SCAN-H2",
+   "detail": "Console figures for a 19-track image: metadata 531 ms and track map 441 ms (/home/user/K-UI-NeXT/docs/evidence/cdda-kui-launch-prep-diagnosis/README.md:95-97). A lookup-memo scope, or one folder listing that answers every track size, should cut both; that doc's item K2 (line 240) proposes the same idea for its cache folder.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/games.c:661-708"
+  },
+  {
+   "id": "SCAN-U10",
+   "title": "[STORE] A hashed sector cache above the media layer would lift the memo's 512-sector cap and in-order probe",
+   "detail": "Both limits live in /home/user/K-UI-NeXT/src/core/diskio.c:22 and 135-139, a reader input that must not change. A GUI-side cache keyed by sector number would serve directories of any size. Also for STORE: the 15 s idle release (/home/user/K-UI-NeXT/src/dreamcast/main.c:4055-4066) drops the memo and forces a reconnect, and the write wait described at main.c:5191-5194 decides how much SCAN-H5 and SCAN-H10 cost.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_storage.c:31-53"
+  },
+  {
+   "id": "SCAN-U11",
+   "title": "[ART] Cover lookups compete with /Games for the memo, and detail_cover runs outside it",
+   "detail": "At 1,000 games KUI/covers is 282 sectors (FAT32) or 321 (exFAT); with /Games that exceeds the 400-sector memo, which is why the prototype resolves folders first and reads titles second. detail_cover (/home/user/K-UI-NeXT/src/apps/games_covers.c:701-727) does its lookups with no memo scope. Host counts for the selected row's art in List view: 111 read commands, 209 sectors, 106 of them covers-directory sectors.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/apps/games_covers.c:600-727"
+  },
+  {
+   "id": "SCAN-U12",
+   "title": "[AUDIO] A background first scan holds the only I/O worker until it ends",
+   "detail": "games_warm_idle_work checks for a pending song only when it starts (/home/user/K-UI-NeXT/src/dreamcast/main.c:4214-4215). Once a scan is running, music_idle_work (main.c:4532) cannot run until the scan ends or a foreground action cancels it; today that can be minutes. SCAN-H1 shortens it; a music check inside the warm-up's cancel test would close it.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:4037-4045, 4212-4222, 4527-4533"
+  }
+ ],
+ "measurements": [
+  "Method (host-checked, not console): the production catalogue code of Main d4db8232 linked with FatFs R0.16 over a disk-image file. A block-device shim counts card connects, read commands, sectors and which directory each sector belongs to; linker wraps count FatFs calls. Library: 1,000 synthetic game folders, each with disc.gdi and 3 tracks, names about 35 bytes; 'with covers' adds one 79,616-byte cover record per game in KUI/covers. FAT32 with 32 KiB clusters and exFAT with 128 KiB clusters. Harness /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/scan1000.c, built by /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/build-harness.sh, images made by /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/mkimg.sh. The images were deleted after the runs to free space; the scripts rebuild them.",
+  "Directory sizes at 1,000 folders: /Games 263 sectors (FAT32) and 303 (exFAT); KUI/covers 282 and 321.",
+  "First open with no saved catalogue, with covers: 1 card connect; 409,896 single-sector reads on FAT32, only 4,154 different sectors, 394,059 of them /Games directory sectors; 467,872 on exFAT. FatFs calls (FAT32): f_open 2,019, f_stat 1,000, f_opendir 1,001, f_readdir 8,005, f_read 2,597. Writes 152 commands, 672 sectors. Without covers: 406,357 reads (FAT32), 463,046 (exFAT).",
+  "Growth, first scan on FAT32 without covers: 125 folders 7,307 reads; 250: 26,719; 500: 102,967; 1,000: 406,357; 1,024: 426,027. About 0.41 x N^2. 1,025 and 2,000 folders are refused after 3,342 and 6,543 reads with 'Cannot load Games library; scan or check storage.'",
+  "Cold boot with a saved catalogue: 1 connect, 34 read commands, 619 sectors on FAT32 (29 commands on exFAT); f_open 12, of which 10 find no file; f_read 6 (304,938 B).",
+  "Page turn, letter jump, find by name and a return visit with RAM kept: 0 reads and 0 FatFs calls. Reopen after the RAM copy was dropped: 1 connect, 36 read commands, 621 sectors.",
+  "Inspect (A) on a 3-track game at position 373 of 1,000: 934 read commands, 1,041 sectors, 784 of them /Games directory sectors; f_open 6, f_stat 4 (FAT32). exFAT: 1,063 commands, 1,171 sectors.",
+  "Remembered row: the first save on a card costs 32 reads and 144 sector writes (FAT32) or 520 (exFAT; two new folders each zero a cluster). Later saves: 25-28 reads, 6-8 single-sector writes (FAT32) or 4 (exFAT), 4 opens, 3 stats, 1 sync.",
+  "Refresh library with nothing changed: 443,086 reads, 1,435 write commands (1,955 sectors) and 272 syncs on FAT32; 503,453 reads and 891 write commands on exFAT. Scan for changes after adding one game: 443,713 reads (FAT32), 504,139 (exFAT).",
+  "Mixed library (1,000 folders, 50 '-2048' copies, 40 two-disc sets, covers, FAT32): first scan 464,478 reads; Refresh 570,023 reads, 3,030 write commands, 592 syncs; an invalidation as after a rip costs 21 reads and 6 writes, and the next open then costs 464,490 reads.",
+  "Shelves: ten shelves of 100 games: /Games opens in 909 reads and each shelf's first open is 5,844, so 59,349 for the whole library against 406,357 flat. Two shelves of 500: /Games 862 reads, one shelf 104,629. Two shelves of 520: Games refuses to open. File /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/out-poison.txt",
+  "Unresolvable folder: 50 games, one folder holding an image file with a 134-byte name: whole library refused after 1,464 reads. One folder with 520 plain files: refused; with 500: works.",
+  "Interrupted first scan: stopped after 300,100 reads with 742 of 1,000 folders resolved; the next request read 409,887 again. The message shown was the storage-error text.",
+  "Card full (writes store nothing, 250 folders): the list works from RAM after 26,564 reads; the next boot reads 26,569 again.",
+  "Back out of a subfolder: parent with 1,001 rows 0 reads; parent with 1,024 rows (525 KB, over the 512 KiB keep rule) 615 sectors every time. Entering a 2-entry subfolder of a 1,001-row parent for the first time: 2,222 single-sector reads.",
+  "Saved catalogue at 1,000 rows: 304,842 B = row headers 16,000 + names 35,580 + paths 51,580 + titles 44,580 + regions 1,000 + evidence blocks 156,000 (all zero); 55.1% of the file is zero bytes.",
+  "Callgrind, host instructions: first scan on FAT32 1.507 G (dir_find 346 M, dir_next 315 M, ff_wtoupper 138 M, disk_read 121 M); on exFAT 4.413 G (load_xdir 3.05 G); cold load 60.99 M (decode_record_edit 75.8%, 4,008 calls); ten page turns 2.48 M; text search and back 29.55 M; find by name 3,452.",
+  "SH-4 struct sizes (project sh-elf-gcc 15.2.0, -m4-single -ml): kui_games_entry 1,496; kui_games_page 12,484; cached_entry 532; selector_index 18,444; variant table 512 x 513 = 262,656; library_group 184; kui_games_metadata 177,156; kui_games_activity 55,308; kui_game_image 17,076; FILINFO 796; FIL 584; DIR 72.",
+  "Prototype results (uncommitted; /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN/protoE.diff, 54 added lines in games.c, games_library.c and games_identity.c): first scan with covers 409,896 -> 10,581 reads (FAT32) and 467,872 -> 13,667 (exFAT); Refresh 443,086 -> 11,422 reads, write commands 1,435 -> 225, syncs 272 -> 30 (FAT32), and 503,453 -> 14,519 reads (exFAT); mixed library first scan 464,478 -> 11,774 and Refresh 570,023 -> 26,400 with writes 3,030 -> 1,020; inspect 1,041 -> 332 sectors (FAT32) and 1,171 -> 359 (exFAT); cold load 60.99 M -> 27.53 M instructions; search and back 29.55 M -> 7.02 M. With memo scopes alone and breadcrumbs untouched, no covers: first scan 406,357 -> 7,070 and Refresh 410,517 -> 36,957.",
+  "Prototype checks (host): catalogue files byte-identical to Main for a first scan, a Refresh (304,842 B) and the mixed-library Refresh (309,593 B). build/test-games-library-differential passes; /home/user/K-UI-NeXT/tests/test_games_library_images.py exits 0 with 119 PASS lines; /home/user/K-UI-NeXT/tests/test_games_images.py exits 0 with 230 PASS lines. Not run on the prototype: an SH-4 build, make -f Makefile.dc check-games-scan-stack, /home/user/K-UI-NeXT/tests/test_games_scan_log_images.py.",
+  "Estimate constants used in this report (they are not console measurements of this code): 0.5-1.3 ms per single-sector read (1.27 ms is the old SCI driver's measured single-block rate, 395 KiB/s, /home/user/K-UI-NeXT/docs/evidence/games-cmd18-comparison-2026-09-24.md:11-13; 0.5 ms assumes SCI2 is about 2.5 times faster for single blocks); 10.57 ns per host instruction (/home/user/K-UI-NeXT/docs/kui-launch-prep-speed-spec.md:60-62); SCI2 burst reads 1,285-1,485 KiB/s (/home/user/K-UI-NeXT/docs/sci2-ripper.md:44-45). K-UI already logs the real first-open time as 'Games list: N ms' (/home/user/K-UI-NeXT/src/dreamcast/main.c:5066).",
+  "Files left by this step, all under /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SCAN: outputs out-*.txt, callgrind cg-*.txt, prototype diffs protoA.diff to protoE.diff, test logs proto*-tests-*.log, and two detached worktrees registered with git worktree add as the task prescribed: tree (holds the uncommitted prototype) and tree-base (clean). Nothing in /home/user/K-UI-NeXT was edited, built or committed."
+ ],
+ "not_reviewed": [
+  "No console was run. Every time in this report is an estimate. Three inputs are unknown: the time of a single-block read on the menu's SCI2 driver, whether card writes wait a 10 ms tick on that driver, and the SH-4 cost of the memo's in-order probe.",
+  "The owner's real card: folder count, shelf layout, name lengths, cluster size and whether the catalogue currently saves are unknown. The fixtures use 3-track GDI images and 35-byte names. Long names and many-track images were derived from entry sizes and search counts, not run.",
+  "The prototype was not compiled for SH-4, and make -f Makefile.dc check-games-scan-stack was not run on it. The GUI memory image size at d4db8232 was not re-measured; /home/user/K-UI-NeXT/docs/sci2-shared-storage.md:22 records 8,384,708 B of an 8 MiB limit on 16 December.",
+  "SCAN-H3 (incremental scan), SCAN-H4 (resume), SCAN-H7 to SCAN-H11 are designs from reading and counting; only SCAN-H1, SCAN-H2, SCAN-H5 and SCAN-H6 have prototype numbers. The interrupt case was measured on unmodified code only.",
+  "Skimmed only: /home/user/K-UI-NeXT/src/apps/games_probe.c and /home/user/K-UI-NeXT/src/apps/games_image_probe.c (developer launch probes), /home/user/K-UI-NeXT/src/core/game_metadata.c, the CUE, CDI and ZSO parsing in /home/user/K-UI-NeXT/src/core/game_image.c, the internals of /home/user/K-UI-NeXT/src/core/games_group.c, and /home/user/K-UI-NeXT/tests/games_image.c beyond its head.",
+  "Not reviewed: the shell-side Games state machine and drawing in /home/user/K-UI-NeXT/src/core/shell.c and /home/user/K-UI-NeXT/src/dreamcast/shell_draw.c beyond the row text and loading messages; cover, art and media scan code (ART); launch preparation (PREP); storage drivers (STORE); FTP's own invalidation path; the updater.",
+  "Whether a Selected game media scan always reaches the full catalogue rescan was read from /home/user/K-UI-NeXT/src/dreamcast/main.c:5110-5129 and /home/user/K-UI-NeXT/src/core/shell.c:2868-2879, not run.",
+  "SCAN-B5 was shown with a host shim that drops writes, not with a genuinely full FAT volume."
+ ]
+}
