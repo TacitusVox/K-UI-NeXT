@@ -79,6 +79,35 @@ round is asked to run the same way, so that it reads against C1's launches: K-UI
 the README's `8132389774cc`, and the European MagForce Racing in place of the US copy. It also asks for one
 page 2/2 photo per launch with runs, for the `SD BLOCKS PIO OVR CRC` row that the file does not carry.
 
+## The console result, 24 December 2026 [console]
+
+Files: `docs/evidence/cdda-run-build/console-2026-12-24/`. K-UI `90dc5a7618f5` on every launch. The first
+attempt ran the control only (slots 5 to 10 of C1's report file, all `78b9fec622e6`); the three launches
+with runs were then run again with `1-RUNS` copied. With runs: reader `5feb45896865`, payload CRC
+`4969CA4F`, all three reports saved.
+
+| Game | `RUN ARM SHORT BLK BAD` | Blocks a run | SD BLOCKS, PIO, OVR, CRC | Control |
+|---|---|---|---|---|
+| Toy Commander (US) | 9, 0, 266, 0 | 30 | 3,995, 725, 82, 0 | 3,995, 1,021, 82, 0 |
+| Jet Coaster Dream (J) | 24, 1, 914, 0 | 38 | 1,381, 108, 20, 0 | 1,381, 131, 17, 0 |
+| MagForce Racing (EU) | 567, 2, 24,764, 0 | 44 | 25,926, 70, 548, 0 | no page 2/2 photo |
+
+Against spec 13's pass rules:
+- **Play and music as with the controls:** the owner noticed no problem; Toy Commander and MagForce "felt
+  marginally more responsive" [owner].
+- **No fault page** on any launch.
+- **`BAD` 0 and CRC 0** on every launch. Token and foreign counts are on no row of this reader.
+- **`RUN ARM` and `BLK` above zero:** on all three titles, although every image keeps its data track raw
+  (section "Not measured" expected it might stay 0). On MagForce, run blocks are 24,764 against SD BLOCKS'
+  25,926; whether SD BLOCKS counts run blocks is not settled here [not checked].
+- PIO, read against the controls: 1,021 to 725 (Toy Commander), 131 to 108 (Jet Coaster Dream).
+- The music stream's own counters (`CD C BLK RB RR`) stay in C1's range: MagForce 26,795 blocks, 7.2%
+  rebuilt, 0.24% read again; no stream refused or failed (`DCL`, `ERR` 0).
+- Toy Commander's intro: 1,521 frames submitted, 1,519 on time (control: 1,657 and 1,655).
+
+Result: **the runs round passes** spec 13 on every rule its files and photos show. Still not measured:
+the longest call (no row), so the owner's 8 ms goal is judged only by feel.
+
 ## Not measured
 
 - Nothing on a console.

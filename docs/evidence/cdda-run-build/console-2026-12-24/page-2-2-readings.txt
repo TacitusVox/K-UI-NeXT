@@ -1,0 +1,11 @@
+Report page 2/2, SD BLOCKS PIO OVR CRC, read from the owner's photos of 24 December 2026 (hex as shown; decimal).
+The photos themselves are not kept here. Each reading was checked on an enlarged, EXIF-rotated crop.
+
+With runs (BUILD 5FEB45896865):
+  Toy Commander (US)      00000F9B 000002D5 00000052 00000000   3995  725  82 0   (ID1)
+  Jet Coaster Dream (J)   00000565 0000006C 00000014 00000000   1381  108  20 0   (ID0)
+  MagForce Racing (EU)    00006546 00000046 00000224 00000000  25926   70 548 0   (ID0)
+Control (BUILD 78B9FEC622E6):
+  Toy Commander (US)      00000F9B 000003FD 00000052 00000000   3995 1021  82 0   (ID1)
+  Jet Coaster Dream (J)   00000565 00000083 00000011 00000000   1381  131  17 0   (ID0)
+  MagForce Racing (EU)    no photo
