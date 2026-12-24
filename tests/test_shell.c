@@ -8638,6 +8638,32 @@ static void games_notice_layouts(void) {
     }
     puts("PASS Games notices: a refused entry and a changed pair say why in all four layouts, with and without box art");
 }
+/* A Library options notice belongs to the row that produced it. */
+static void games_options_notice(void) {
+    struct kui_shell_view view={0};
+    for(unsigned up=0;up<2;up++) {
+        reset(KUI_SHELL_GAMES_ADVANCED);s.games_advanced_selected=KUI_GAMES_OPTION_IDENTITY;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.confirm_games_identity);
+        render(&view);assert(strstr(drawn,"Select a game first.") && !strstr(drawn,"Read the complete image"));
+        press(up?KUI_SHELL_UP:KUI_SHELL_DOWN,false);
+        assert(s.games_advanced_selected==(up?KUI_GAMES_OPTION_IDENTITY-1u:KUI_GAMES_OPTION_IDENTITY+1u));
+        render(&view);assert(!strstr(drawn,"Select a game first."));
+        press(up?KUI_SHELL_DOWN:KUI_SHELL_UP,false);
+        render(&view);assert(!strstr(drawn,"Select a game first.") && strstr(drawn,"Read the complete image"));
+    }
+    /* Progress and result of an identity check stay until the row changes. */
+    reset(KUI_SHELL_GAMES_ADVANCED);s.games_listing.count=1;s.games_advanced_selected=KUI_GAMES_OPTION_IDENTITY;
+    strcpy(s.games_listing.entries[0].path,"/Games/Skies/disc.gdi");strcpy(s.games_listing.entries[0].name,"Skies");
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_IDENTITY_VERIFY);
+    assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && s.games_advanced_selected==KUI_GAMES_OPTION_IDENTITY);
+    render(&view);assert(strstr(drawn,"Verifying content identity..."));
+    struct kui_games_library_edit edit={0};
+    kui_shell_set_games_edit(&s,s.games_edit_generation,s.games_edit_path,&edit,true,"Identity verified");
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
+    render(&view);assert(strstr(drawn,"Identity verified"));
+    press(KUI_SHELL_UP,false);render(&view);assert(!strstr(drawn,"Identity verified"));
+    puts("PASS Library options notice: shown on the row that produced it, gone after UP or DOWN");
+}
 static void smash_native_tests_controls(void) {
     reset(KUI_SHELL_GAMES_TESTS);s.games_tests_from_options=true;
     strcpy(s.games_selected_path,"/Games/Sega Smash Pack/disc.gdi");
@@ -8776,6 +8802,7 @@ int main(int argc,char **argv) {
     games_flow_controls();
     games_stopped_lists();
     games_notice_layouts();
+    games_options_notice();
     idle_fingerprint_controls();
     if(argc==2 && !strcmp(argv[1],"--flow"))return 0;
     medium_foundations_controls();

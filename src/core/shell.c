@@ -4203,6 +4203,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         return games_media_input(s,buttons);
     case KUI_SHELL_GAMES_ADVANCED:
         if(s->games_identity_pending && s->games_edit_loading)break;
+        if(buttons&(KUI_SHELL_UP|KUI_SHELL_DOWN))s->games_activity_notice[0]=0;
         s->games_advanced_selected=move_count(s->games_advanced_selected,buttons,KUI_GAMES_OPTION_COUNT);
         if(s->games_advanced_selected==KUI_GAMES_OPTION_ART_SOURCE) {
             bool change=buttons==KUI_SHELL_A || buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT;
