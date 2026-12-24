@@ -32,12 +32,18 @@ static uint64_t mount_serial;
 #define LOOKUP_BYTES (LOOKUP_SECTORS*(512u+sizeof(uint32_t)))
 static void *lookup_scratch;
 static struct kui_media_read_cache_saved lookup_saved;
+/* Open scopes. A helper may open its own scope inside its caller's: only
+ * the outermost end puts the sectors away for the next scope. */
+static unsigned lookup_depth;
 void kui_games_storage_lookup_discard(void) {
     struct kui_media_read_cache_saved ignored;
     (void)kui_media_read_cache_suspend(lookup_scratch,&ignored);
     free(lookup_scratch);lookup_scratch=NULL;memset(&lookup_saved,0,sizeof(lookup_saved));
+    lookup_depth=0;
 }
 void kui_games_storage_lookup_begin(void) {
+    /* A write inside a scope ends the memo; any later begin restarts it. */
+    ++lookup_depth;
     if(!open_session || !fs.fs_type || kui_media_read_cache_active()) return;
     if(!lookup_scratch) {
         lookup_scratch=aligned_alloc(32u,LOOKUP_BYTES);
@@ -48,6 +54,9 @@ void kui_games_storage_lookup_begin(void) {
         (void)kui_media_read_cache_begin(lookup_scratch,LOOKUP_BYTES);
 }
 void kui_games_storage_lookup_end(void) {
+    /* The memo runs only inside a counted scope, so the ends of scopes that
+     * a discard already closed have nothing to stop or to save. */
+    if(!lookup_depth || --lookup_depth) return;
     if(lookup_scratch && !kui_media_read_cache_suspend(lookup_scratch,&lookup_saved))
         memset(&lookup_saved,0,sizeof(lookup_saved));
 }

@@ -41,9 +41,12 @@ unsigned kui_games_storage_jobs(void);
  * the open session memoizes single-sector reads (kui_media_read_cache_*),
  * keeping them across lookups only while the card is unchanged. Call only
  * around those read-only lookups, never around image inspection or
- * verification. Releasing the session discards and frees the sectors. */
+ * verification. Releasing the session discards and frees the sectors.
+ * Scopes nest: pair every begin with one end, and only the outermost end
+ * stops the memo, so a helper may open a scope inside its caller's. */
 void kui_games_storage_lookup_begin(void);
 void kui_games_storage_lookup_end(void);
-/* Release optional cached sector storage under memory pressure or before discovery. */
+/* Release optional cached sector storage under memory pressure or before
+ * discovery. This closes every open scope; their own ends then do nothing. */
 void kui_games_storage_lookup_discard(void);
 #endif
