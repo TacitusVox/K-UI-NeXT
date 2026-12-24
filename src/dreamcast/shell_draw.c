@@ -150,6 +150,7 @@ static void panel(struct paint *p, unsigned x, unsigned y,
     if(fill==SELECTED && p->custom_ink) {
         p->focus.left=x;p->focus.top=y;p->focus.right=x+w;p->focus.bottom=y+h;
     }
+    if(w<8u || h<10u) {box(p,x,y,w,h,color);return;} /* No room for the corners. */
     /* Six-pixel corners remain legible on the console's interlaced output. */
     box(p,x+4,y,w-8,1,color); box(p,x+2,y+1,w-4,2,color);
     box(p,x+1,y+3,w-2,2,color); box(p,x,y+5,w,h-10,color);

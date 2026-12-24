@@ -53,7 +53,27 @@ static void boxes(void) {
     }
     puts("PASS shell primitives: filled boxes at every alignment, width, edge and clip");
 }
+/* A panel changes nothing outside its own rectangle, whatever its size. */
+static void panels(void) {
+    struct paint fast={.fb=fast_store+GUARD},plain={.fb=plain_store+GUARD};
+    unsigned step=0;
+    noise();
+    for(unsigned w=0;w<24;w++) for(unsigned h=0;h<24;h++,step++) {
+        unsigned x=100+below(200),y=100+below(200);
+        uint16_t color=(uint16_t)next();
+        panel(&fast,x,y,w,h,color);
+        if(w>=8 && h>=10) for(unsigned row=0;row<h;row++) {
+            /* The rounded corners step in by 4, 2, 2, 1 and 1 pixels. */
+            static const uint8_t corner[]={4,2,2,1,1};
+            unsigned edge=row<h-1u-row?row:h-1u-row,in=edge<5u?corner[edge]:0u;
+            plain_box(&plain,x+in,y+row,w-2u*in,1,color);
+        } else plain_box(&plain,x,y,w,h,color);
+        require(same(),"panel",step);
+    }
+    puts("PASS shell primitives: panels of every size stay inside their rectangle");
+}
 int main(void) {
     boxes();
+    panels();
     return 0;
 }
