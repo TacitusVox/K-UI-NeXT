@@ -485,6 +485,9 @@ struct kui_shell {
      * rows arrive. Only the new request owns games_path/games_group. */
     bool games_turning,games_folder_turn;
     unsigned games_shown_page,games_shown_selected;
+    /* B stopped the list job, and whether the rows on screen are still true:
+     * together they keep those rows instead of the job's empty reply. */
+    bool games_stopping,games_shown_known;
     bool games_scanning; /* Box art progress, then results until dismissed. */
     bool games_scan_details,games_scan_retry,games_scan_retryable;
     unsigned games_scan_count;

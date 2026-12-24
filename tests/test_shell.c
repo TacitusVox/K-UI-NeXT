@@ -8491,6 +8491,100 @@ static void games_flow_controls(void) {
     puts("PASS Games Flow: immediate highlight, 60 ms camera, fast repeat, cached crossing, clipping, outgoing retention, cold failures and exact launch row");
 }
 
+/* The two replies the worker sends for a stopped list job: refused before it
+ * started (main.c), or stopped inside the rows query (games_failed_rows). */
+static struct kui_games_page stopped_rows(bool started) {
+    struct kui_games_page page={.view=s.games_view,.filter=s.games_filter,.query=s.games_query,.activity_notice=started};
+    strcpy(page.root,s.games_path);strcpy(page.group,s.games_group);
+    strcpy(page.message,started?"Games library stopped.":"Games browse stopped before starting");
+    return page;
+}
+static void stopped_rows_fixture(unsigned layout) {
+    reset(KUI_SHELL_GAMES);s.games_view=layout;s.games_page=4;s.games_selected=5;
+    struct kui_games_page rows={.root="/Games",.view=layout,.count=8,.total=100,.has_more=true,.artwork=true,
+        .message="Select a game. START opens library options."};
+    for(unsigned i=0;i<rows.count;i++) {
+        snprintf(rows.entries[i].name,sizeof(rows.entries[i].name),"Game %u",32+i);
+        snprintf(rows.entries[i].path,sizeof(rows.entries[i].path),"/Games/Game %u/disc.gdi",32+i);
+    }
+    kui_shell_set_games_listing(&s,&rows);
+    (void)kui_shell_games_flow_tick(&s,1000u);
+}
+static void games_stopped_lists(void) {
+    static uint16_t previous[640*(396-104)];
+    struct kui_shell_view view={0};
+    for(unsigned layout=0;layout<KUI_GAMES_VIEW_COUNT;layout++)for(unsigned started=0;started<2;started++)
+        for(unsigned job=0;job<5;job++) {
+        stopped_rows_fixture(layout);
+        view.busy=false;render(&view);memcpy(previous,pixels+1+640*104,sizeof(previous));
+        enum kui_shell_action expected=KUI_SHELL_GAMES_LIST,action=KUI_SHELL_NONE;
+        if(job==0) { /* A page turn. */
+            s.games_selected=layout==KUI_GAMES_VIEW_GALLERY?7u:5u;
+            if(layout==KUI_GAMES_VIEW_FLOW)s.games_selected=5u;
+            render(&view);memcpy(previous,pixels+1+640*104,sizeof(previous));
+            action=press(KUI_SHELL_RIGHT,false);
+        } else if(job==1) {expected=KUI_SHELL_GAMES_JUMP;action=press(KUI_SHELL_R,false);}
+        else if(job==2)action=press(KUI_SHELL_Y,false);
+        else {
+            assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
+            if(job==3) {s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;action=press(KUI_SHELL_A,false);}
+            else {
+                s.page=KUI_SHELL_GAMES_QUERY;s.games_query_selected=3;strcpy(s.games_query_draft.text,"Sonic");
+                action=press(KUI_SHELL_A,false);
+            }
+        }
+        assert(action==expected && s.page==KUI_SHELL_GAMES && s.games_loading);
+        unsigned generation=s.games_generation,offset=s.games_page*KUI_GAMES_ROWS,selected=job?5u:s.games_shown_selected;
+        struct kui_games_page reply=stopped_rows(started);
+        assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.games_loading);
+        if(s.games_seek)assert(kui_shell_set_games_found_rows(&s,&reply,generation,offset,layout,0));
+        else assert(kui_shell_set_games_rows(&s,&reply,generation,offset,layout));
+        assert(!s.games_loading && !s.games_turning && !s.games_seek && s.games_listing.count==8u);
+        assert(s.games_page==4u && s.games_selected==selected && !s.games_filter && !s.games_query.text[0]);
+        view.busy=false;render(&view);
+        assert(!memcmp(previous,pixels+1+640*104,sizeof(previous)));
+        assert(strstr(drawn,started?"Games library stopped.":"Stopped; the list has not changed."));
+        assert(!strstr(drawn,"No selectable") && !strstr(drawn,"No games match"));
+        /* The kept rows act at once, on the page the header names. */
+        if(layout==KUI_GAMES_VIEW_FLOW)assert(s.games_flow_ready && s.games_flow_selected==32u+selected);
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_INSPECT);
+        char path[64];snprintf(path,sizeof(path),"/Games/Game %u/disc.gdi",32u+selected);
+        assert(!strcmp(s.games_selected_path,path));
+    }
+    /* A layout opened with A stays; the rows already on screen fill it. */
+    stopped_rows_fixture(KUI_GAMES_VIEW_LIST);s.games_listing.entries[5].cover=true;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=KUI_GAMES_OPTION_LAYOUT;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.games_view!=KUI_GAMES_VIEW_LIST);
+    struct kui_games_page reply=stopped_rows(true);unsigned layout=s.games_view;
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    assert(kui_shell_set_games_rows(&s,&reply,s.games_generation,32u,layout));
+    assert(s.games_view==layout && s.games_listing.view==layout && s.games_listing.count==8u && s.games_selected==5u);
+    assert(!s.games_listing.entries[5].cover);
+    /* A cold Flow edge keeps its camera and may be tried again. */
+    flow_fixture(32u);uint64_t now=1000u;flow_down(7u,&now);
+    assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_GAMES_LIST && s.games_flow_edge_pending);
+    reply=stopped_rows(true);assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    assert(kui_shell_set_games_rows(&s,&reply,s.games_generation,8u,KUI_GAMES_VIEW_FLOW));
+    assert(!s.games_flow_edge_pending && !s.games_page && s.games_selected==7u && s.games_flow_selected==7u && !s.games_flow_scroll);
+    unsigned page,epoch;assert(kui_shell_games_flow_needed(&s,&page,&epoch) && page==1u);
+    assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_GAMES_LIST);
+    /* Rows that arrive anyway are shown. Without a Stop, an empty reply is the
+     * answer. After a favorite, the old star cannot be trusted. */
+    stopped_rows_fixture(KUI_GAMES_VIEW_LIST);
+    struct kui_games_page rows=s.games_listing;strcpy(rows.entries[0].name,"Next");
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_GAMES_LIST && press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    assert(kui_shell_set_games_rows(&s,&rows,s.games_generation,40u,KUI_GAMES_VIEW_LIST));
+    assert(s.games_page==5u && !strcmp(s.games_listing.entries[0].name,"Next"));
+    stopped_rows_fixture(KUI_GAMES_VIEW_LIST);
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_GAMES_LIST);
+    reply=stopped_rows(true);strcpy(reply.message,"Cannot load Games library; scan or check storage.");
+    assert(kui_shell_set_games_rows(&s,&reply,s.games_generation,40u,KUI_GAMES_VIEW_LIST) && !s.games_listing.count);
+    stopped_rows_fixture(KUI_GAMES_VIEW_LIST);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_GAMES_FAVORITE && press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    reply=stopped_rows(true);
+    assert(kui_shell_set_games_found_rows(&s,&reply,s.games_generation,32u,KUI_GAMES_VIEW_LIST,0) && !s.games_listing.count);
+    puts("PASS Games stopped lists: page turn, letter jump, tab, refresh and filter keep the rows, page and selection in all four layouts");
+}
 static void smash_native_tests_controls(void) {
     reset(KUI_SHELL_GAMES_TESTS);s.games_tests_from_options=true;
     strcpy(s.games_selected_path,"/Games/Sega Smash Pack/disc.gdi");
@@ -8627,6 +8721,7 @@ int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--updates"))return 0;
     games_inline_layout_controls();
     games_flow_controls();
+    games_stopped_lists();
     idle_fingerprint_controls();
     if(argc==2 && !strcmp(argv[1],"--flow"))return 0;
     medium_foundations_controls();

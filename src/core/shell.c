@@ -1375,6 +1375,39 @@ bool kui_shell_set_games_flow_rows(struct kui_shell *s,const struct kui_games_pa
     return true;
 }
 
+/* Back to the folder and position of the rows that are still on screen. */
+static void games_shown_restore(struct kui_shell *s) {
+    strcpy(s->games_path,s->games_listing.root);
+    strcpy(s->games_group,s->games_listing.group);
+    s->games_page=s->games_shown_page;s->games_selected=s->games_shown_selected;
+    s->games_seek_name[0]=0;s->games_seek=false;
+    s->games_loading=s->games_turning=s->games_folder_turn=false;
+    /* A cold Flow edge kept its whole window, camera included. */
+    if(!s->games_flow_edge_pending && s->games_view==KUI_GAMES_VIEW_FLOW) {
+        s->games_flow_ready=true;s->games_flow_primary_page=s->games_page;
+        flow_target(s,true);
+    }
+    s->games_flow_edge_pending=false;
+}
+/* A stopped list job answers with an empty page. Adopting it would blank a
+ * list the user never left, so keep the rows with their own tab and filter. */
+static bool games_keep_stopped(struct kui_shell *s,const struct kui_games_page *page) {
+    struct kui_games_page *rows=&s->games_listing;
+    if(!s->games_stopping || !s->games_shown_known || page->count || !rows->count ||
+       s->games_view>=KUI_GAMES_VIEW_COUNT || !kui_games_query_valid(&rows->query))return false;
+    s->games_stopping=false;
+    s->games_filter=rows->filter;s->games_query=rows->query;
+    if(rows->view!=s->games_view) {
+        /* The new layout stays; only its artwork has another size. */
+        rows->view=s->games_view;flow_clear_pages(s);
+        for(unsigned i=0;i<rows->count;i++)rows->entries[i].cover=false;
+    }
+    games_shown_restore(s);
+    snprintf(rows->message,sizeof(rows->message),"%.127s",page->activity_notice && page->message[0]?
+        page->message:"Stopped; the list has not changed.");
+    rows->activity_notice=true;
+    return true;
+}
 void kui_shell_set_games_listing(struct kui_shell *s,const struct kui_games_page *page) {
     if(!s || !page || s->page!=KUI_SHELL_GAMES ||
        !memchr(page->root,0,sizeof(page->root)) || strcmp(page->root,s->games_path) ||
@@ -1486,7 +1519,7 @@ bool kui_shell_set_games_rows(struct kui_shell *s,const struct kui_games_page *p
     if(!games_reply_matches(s,page,generation,requested_view) ||
        s->games_page>UINT_MAX/KUI_GAMES_ROWS || s->games_page*KUI_GAMES_ROWS!=offset ||
        strcmp(page->root,s->games_path) || strcmp(page->group,s->games_group)) return false;
-    kui_shell_set_games_listing(s,page);
+    if(!games_keep_stopped(s,page))kui_shell_set_games_listing(s,page);
     return true;
 }
 bool kui_shell_set_games_titles(struct kui_shell *s,const struct kui_games_page *page,unsigned offset) {
@@ -1516,6 +1549,7 @@ bool kui_shell_set_games_found_rows(struct kui_shell *s,const struct kui_games_p
        !kui_destination_normalize(root,page->root) || strcmp(root,page->root) ||
        (strcmp(root,s->games_path) && (strcmp(root,"/Games") || page->group[0])) ||
        (page->group[0] && strcmp(page->group,s->games_group)))return false;
+    if(games_keep_stopped(s,page))return true;
     if(strcmp(root,s->games_path) || strcmp(page->group,s->games_group)) {
         if(!++s->games_flow_epoch)++s->games_flow_epoch;
         s->games_flow_ready=s->games_flow_motion=s->games_flow_edge_pending=false;
@@ -1889,6 +1923,8 @@ static enum kui_shell_action list_games(struct kui_shell *s,bool first) {
         s->games_flow_ready=false;s->games_flow_motion=false;
     }
     s->games_refresh=false;
+    if(!s->games_turning) {s->games_shown_page=s->games_page;s->games_shown_selected=s->games_selected;}
+    s->games_shown_known=!s->games_rows_stale;s->games_stopping=false;
     ++s->games_generation;s->games_loading=true;s->games_art_loading=false;s->games_folder_turn=false;
     if(first) s->games_page=0;
     if(!s->games_turning || first) {
@@ -1915,21 +1951,13 @@ static enum kui_shell_action games_change_folder(struct kui_shell *s,unsigned pa
     else s->games_turning=false;
     s->games_page=page;
     enum kui_shell_action action=list_games(s,false);
-    s->games_folder_turn=retain;
+    s->games_folder_turn=s->games_shown_known=retain;
     s->games_folder_started=s->games_flow_now;
     return action;
 }
 static void games_cancel_folder(struct kui_shell *s) {
     ++s->games_generation;
-    strcpy(s->games_path,s->games_listing.root);
-    strcpy(s->games_group,s->games_listing.group);
-    s->games_page=s->games_shown_page;s->games_selected=s->games_shown_selected;
-    s->games_seek_name[0]=0;s->games_seek=false;
-    s->games_loading=s->games_turning=s->games_folder_turn=false;
-    if(s->games_view==KUI_GAMES_VIEW_FLOW) {
-        s->games_flow_ready=true;s->games_flow_primary_page=s->games_page;
-        flow_target(s,true);
-    }
+    games_shown_restore(s);
 }
 static unsigned move_count(unsigned selected, unsigned buttons,unsigned count);
 static enum kui_shell_action game_patch_input(struct kui_shell *s,unsigned buttons) {
@@ -3388,6 +3416,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         }
         if(busy) {
             if(s->page==KUI_SHELL_GAMES && s->games_folder_turn)games_cancel_folder(s);
+            else if(s->page==KUI_SHELL_GAMES && s->games_loading)s->games_stopping=true;
             if(s->vmu_virtual_delete_loading && !s->vmu_virtual_delete_committing) {
                 ++s->vmu_virtual_delete_generation;s->vmu_virtual_delete_loading=false;
             }
@@ -4024,6 +4053,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             snprintf(s->games_favorite_group,sizeof(s->games_favorite_group),"%s",s->games_group[0]?s->games_group:entry->group);
             games_seek_anchor(s);s->games_seek=true;
             (void)list_games(s,false);s->games_selected=keep;
+            s->games_shown_known=false; /* The star may already be saved. */
             return KUI_SHELL_GAMES_FAVORITE;
         }
         if(buttons&KUI_SHELL_Y) {
