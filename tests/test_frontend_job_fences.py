@@ -46,6 +46,7 @@ assert not re.search(r'\bvmu_history_resume_needed\s*(?:=|\|=|\^=)',cancel_dispa
 prefix=r'''
 #include "kui/shell.h"
 #include "kui/ui_rate.h"
+#include "kui/media_theme_jobs.h"
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
@@ -117,6 +118,33 @@ int main(void){
     assert(select_capture(0)==108u && busy && ui_hz_busy==2u);
     screenshot_frame_pending=NULL;ui_hz_busy=KUI_OPT_UI_FULL;
     assert(select_capture(0)==0u && ui_hz_busy==KUI_OPT_UI_FULL);
+    /* Without a finished picture nothing is queued, and the notice gives the
+     * real reason: a file copy, the memory test or a scan is not a handoff. */
+    static const unsigned plain[]={0,19u,54u,62u,79u,108u,KUI_GAMES_MEDIA_DOWNLOAD_JOB};
+    static const unsigned leaving[]={56u,57u,58u,104u,126u};
+    #define NOTICE_IS(text) (screenshot_request(),!screenshot_frame_pending && pending!=108u && !strncmp(screenshot_notice,text,strlen(text)))
+    for(unsigned held=0;held<2;held++) {
+        for(unsigned i=0;i<sizeof(plain)/sizeof(*plain);i++) {
+            reset_selector();busy=true;worker_active_action=plain[i];
+            shell_frame=held?canvas:NULL;shell_frame_ready=false;
+            assert(NOTICE_IS("Screenshot unavailable while this job runs."));
+        }
+        for(unsigned i=0;i<sizeof(leaving)/sizeof(*leaving);i++) {
+            reset_selector();busy=true;worker_active_action=leaving[i];
+            shell_frame=held?canvas:NULL;shell_frame_ready=held;
+            assert(NOTICE_IS("Screenshot unavailable during game handoff"));
+            /* The menu gave the picture up when it queued the launch, before
+             * the worker has picked the job up. */
+            reset_selector();busy=true;pending=leaving[i];shell_frame=NULL;shell_frame_ready=false;
+            assert(NOTICE_IS("Screenshot unavailable during game handoff"));
+        }
+        for(unsigned ready=0;ready<2;ready++) {
+            reset_selector();boot_ready=ready;probe_launch_ready=!ready;
+            shell_frame=held?canvas:NULL;shell_frame_ready=held;
+            assert(NOTICE_IS("Screenshot unavailable during game handoff"));
+        }
+    }
+    shell_frame=NULL;shell_frame_ready=false;
     reset_selector();assert(select_history(58)==58u && !worker_active_action && vmu_history_resume_needed && !busy);
     BLOCKED(vmu_emulation_enabled,false); /* explicit Off must cause zero job/I/O */
     BLOCKED(vmu_emulation_generation,0); /* no preference result is not permission */

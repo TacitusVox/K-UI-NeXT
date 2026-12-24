@@ -4230,7 +4230,13 @@ static void screenshot_request(void) {
     if(screenshot_frame_pending || screenshot_writing) {
         snprintf(screenshot_notice,sizeof(screenshot_notice),"Screenshot already queued; please wait.");
     } else if(!shell_frame || !shell_frame_ready || boot_ready || probe_launch_ready || handoff) {
-        snprintf(screenshot_notice,sizeof(screenshot_notice),"Screenshot unavailable during game handoff; try again in K-UI.");
+        /* A launch gives the picture up when it is queued, before the worker
+         * takes it. Other large jobs give it up too, and are no handoff. */
+        bool leaving=handoff || boot_ready || probe_launch_ready || pending==104u || pending==126u ||
+            (pending>=56u && pending<=58u);
+        snprintf(screenshot_notice,sizeof(screenshot_notice),"%s",leaving?
+            "Screenshot unavailable during game handoff; try again in K-UI.":
+            "Screenshot unavailable while this job runs.");
     } else {
         screenshot_frame_pending=shell_frame;
         shell_frame=NULL;shell_frame_ready=false;
