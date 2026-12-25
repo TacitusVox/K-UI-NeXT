@@ -22,7 +22,13 @@ second reviewer's attempt to refute it. Where the two disagree, the check wins.
 | PREP | Launch preparation before a reader runs | not finished | not finished |
 
 What the owner approved from these reports is in
-[the menu work list](../../menu-work-list.md).
+[the menu work list](../../menu-work-list.md). What was built, and what was not, is in
+[the record of the changes](../../menu-changes-2026-12-25.md).
+
+The second checks marked "not finished" were dropped on 24 December to save effort. Each
+change that was built from those reports was checked by itself instead: it has its own
+tests, and every source line was written or read by the reviewing model. Findings that
+nothing was built from are leads, not facts, except in SHELL and AUDIO.
 
 How to read them:
 
