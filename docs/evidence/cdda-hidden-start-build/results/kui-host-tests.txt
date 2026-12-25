@@ -1,0 +1,34 @@
+== tests/run_native_exit_rules.sh, states pd202 and earlyrows (KUI_MARIONETTE_STARTUP, KUI_SEVENTH_CROSS_STARTUP set)
+-- state pd202 (no rule)
+Layout rules: the program of rule value 13 is refused in this build
+Layout rules: the program of rule value 14 is refused in this build
+Layout rules: 8258 checks passed
+-- state earlyrows
+PASS the single programs' layout rules in the launch check: refused as too old without their route, admitted with it and their line, never stored, no key added
+Native launcher cache: 156331 checks passed
+Layout rules: each single program's rule asks for its own size, load address, driver family and SHA-256
+Layout rules: the program of rule value 13 is found by it alone; a changed byte or size refuses
+Layout rules: the program of rule value 14 is found by it alone; a changed byte or size refuses
+Layout rules: 8418 checks passed
+Exit rules: E2, rules h and i take a clear that begins inside the image over zeros only, in every alias; the bare check refuses it; one nonzero byte, begin at or before the load, past the end or in another area refuses; the helper is true only for such a record
+Exit rules: 6753664 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Exit rules: the host tests passed in each build state
+exit 0
+== tests/test_games_native_early_rows_route.py with the packaged file and programs 714, 1108, 715, 1107
+PASS trial_w f82e93563063: two rows, the programs of D17 and D18; it is this module, bits FFA407FF; the programs match
+selector: two pressings take the early rows reader, by product, version and region
+program 1: too old without the route; with it ready, layout rule D17, record 09e40bd9bdfdb63a, never stored
+program 2: too old without the route; with it ready, layout rule D18, record 1d99ab5846065f86, never stored
+other program 1: result 1, record f3a36cb8897f7c1e, the same with and without the route
+other program 2: result 1, record fde21eaadf88b866, the same with and without the route
+early rows route: 278 checks passed
+PASS the early rows reader's route in K-UI
+== tests/test_games_native_pd202_route.py with its file and program 156
+pd 2.02 route: 178 checks passed
+PASS the pd 2.02 reader's route in K-UI
+== tests/test_games_native_b1_route.py
+PASS round B1's route in K-UI (no programs given)
+== tests/test_games_native_witness.py
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+== make test-games-native-cdda-route (the everyday reader's file)
+PASS CD music reader routes: 142 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
