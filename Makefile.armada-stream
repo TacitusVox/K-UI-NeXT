@@ -322,18 +322,36 @@ override ARMADA_AUDIO_EXTRA_CHECK := python3 tools/check_armada_ce_excerpt.py --
 # default only in Virtua Cop 2's module, so every other module stays
 # byte-identical; 0 rebuilds that module without it, as the layout-only control
 # 0414c2d08b02.
+# With SCI3 and the music by runs any kernel's module may take them: that
+# reader has the room without the small stack.
 KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)),1,0)
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
+ifneq ($(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS),1:1)
 ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),VIRTUA_COP_2)
-$(error KUI_CE_CDDA_VRAM_DMA=1 belongs only to Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2))
+$(error KUI_CE_CDDA_VRAM_DMA=1 needs KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1, or Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2))
 endif
 ifneq ($(KUI_CE_CDDA_SMALL_STACK),1)
-$(error KUI_CE_CDDA_VRAM_DMA=1 needs KUI_CE_CDDA_SMALL_STACK=1: the reader has no room for it otherwise)
+$(error KUI_CE_CDDA_VRAM_DMA=1 needs KUI_CE_CDDA_SMALL_STACK=1 with the older reader: it has no room for it otherwise)
+endif
 endif
 override ARMADA_AUDIO_EXTRA_FLAGS += -DKUI_RETAIL_CE_VRAM_DMA=1
 override ARMADA_AUDIO_EXTRA_CHECK += && python3 tools/check_ce_virtual_vram_width.py $(ARMADA_AUDIO_DIR)/resident-scia.elf
 else ifneq ($(KUI_CE_CDDA_VRAM_DMA),0)
 $(error KUI_CE_CDDA_VRAM_DMA must be 0 or 1)
+endif
+# An ordinary DMA read (DMAREAD) straight into video memory as well, as the
+# generic module takes it (Makefile.dc KUI_CE_VRAM_READ): the Windows CE GD
+# driver sends one for whole sectors into a locked video surface (Midway's
+# Greatest Arcade Hits Volume 2 stopped on it). Background reader only, SCI3's
+# with the music by runs only; 0 by default.
+KUI_CE_CDDA_VRAM_READ ?= 0
+ifeq ($(KUI_CE_CDDA_VRAM_READ),1)
+ifneq ($(KUI_CE_CDDA_VRAM_DMA):$(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS),1:1:1)
+$(error KUI_CE_CDDA_VRAM_READ=1 needs KUI_CE_CDDA_VRAM_DMA=1 KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1)
+endif
+override ARMADA_AUDIO_EXTRA_FLAGS += -DKUI_RETAIL_CE_VRAM_READ=1
+else ifneq ($(KUI_CE_CDDA_VRAM_READ),0)
+$(error KUI_CE_CDDA_VRAM_READ must be 0 or 1)
 endif
 ifeq ($(KUI_WINCE_CDDA_PROFILE),wwp)
 # The controller is linked first. Export only its checked scalar object;
@@ -403,6 +421,9 @@ ifeq ($(KUI_CE_CDDA_RUNS),1)
 endif
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 	@printf '%s\n' 'VRAM_DMA=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_VRAM_READ),1)
+	@printf '%s\n' 'VRAM_READ=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp

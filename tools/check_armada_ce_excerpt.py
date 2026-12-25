@@ -893,14 +893,22 @@ MAP_SHA256 = "d0c40ff2abc2a371a56ab0e801f3b41ba83c6ef3e475b710e11adf2d651f5349"
 MAP_SHA256_CDDA_VMU = "8047a79311fc7571667543102554c8e772e3a1d09a131951384c82aac3fee852"
 # Virtua Cop 2's CD music reader with video-memory stream pieces (VRAM_DMA
 # record): the same pool guard after a branch that sends a P1/P2 address
-# outside RAM to the PVR span helper (only a stream piece reaches it; guest()
-# refuses CPU pointers there). The whole body, literal pool included.
+# outside RAM to the PVR span helper (only a DMA's destination reaches it;
+# guest() refuses CPU pointers there). The whole body, literal pool included.
+# SCI3's readers with the music by runs link this same body for every title
+# profile: only the two pool literals of a moved pool differ, and in World
+# Party's profile the branch, whose helper lies one drive-status leaf further.
 VRAM_MARKER = '__kui_retail_ce_vram_dma'
+# Ordinary reads into video memory too (VRAM_READ record). Nothing in the
+# guard changes: the service admits them (src/core/retail_gd.c stream_guest).
+VRAM_READ_MARKER = '__kui_retail_ce_vram_read'
 # Its PVR span helper (kui_retail_vram_dma_span), the one bra target of that
 # body: which video-memory pieces the reader writes. Its 76 bytes run up to the
 # pinned purge helper and are byte-identical to the console-tested generic
 # reader's (a660354d804c's source, Makefile.dc KUI_CE_VRAM_DMA).
 MAP_SPAN_BRA_VRAM = 0x22
+MAP_SPAN_BRA_OPCODE_VRAM = 0xafbd
+WWP_DRIVE_STATUS_LEAF_BYTES = 12
 SPAN_BYTES_VRAM = 76
 SPAN_SHA256_VRAM = "8a7c0cba40c771f05a03e6ab15dcd2dc1d4d26624b7d0e5807d77e11ace21321"
 MAP_BYTES_VRAM = 240
@@ -1126,38 +1134,45 @@ def audit_stream_contract(image, *, worms=False):
             "pcm_code_ranges_disjoint": True}
 
 
-def audit_map_guard(image, sizes, *, worms=False, cdda_vmu=False, vram=False):
+def audit_map_guard(image, sizes, *, worms=False, wwp=False, cdda_vmu=False, vram=False):
     start = image["symbols"].get("_map_guest", 0)
     span = sizes.get("_map_guest") or (0, 0)
     pinned = MAP_BYTES_VRAM if vram else MAP_BYTES
-    if vram and (worms or cdda_vmu):
-        raise ValueError("The video-memory pool guard is pinned for the Bust-A-Move 4 profile only")
+    if vram and cdda_vmu:
+        raise ValueError("The video-memory pool guard is not reviewed for the combined CD music and virtual A2 reader")
     if span[0] != start or not pinned or span[1] < pinned:
         raise ValueError("Missing direct-RAM destination admission")
-    code = region(image["payload"], start - 0x8c008300, pinned, "pool destination guard")
+    code = bytearray(region(image["payload"], start - 0x8c008300, pinned, "pool destination guard"))
     pool = stream_layout(worms=worms)[2]
     if pool != POOL_BEGIN:
         # Keep the complete original body pinned after canonicalizing only
         # its reviewed physical pool endpoint/begin literals.
-        code = bytearray(code)
         physical = pool & 0x1fffffff
-        for offset, expected, original in ((200, physical + 0x7ffff, 0x0cfcffff),
-                                           (216, physical, 0x0cf50000)):
+        end_at, begin_at = (220, 236) if vram else (200, 216)
+        for offset, expected, original in ((end_at, physical + 0x7ffff, 0x0cfcffff),
+                                           (begin_at, physical, 0x0cf50000)):
             if code[offset:offset + 4] != struct.pack('<I', expected):
                 raise ValueError('Moved direct-RAM pool guard literal changed')
             code[offset:offset + 4] = struct.pack('<I', original)
-    if hashlib.sha256(code).hexdigest() != (MAP_SHA256_VRAM if vram else
-                                            MAP_SHA256_CDDA_VMU if cdda_vmu else MAP_SHA256):
-        raise ValueError("Linked direct-RAM pool exclusion has changed; review required")
     if vram:
         op = struct.unpack_from("<H", code, MAP_SPAN_BRA_VRAM)[0]
         displacement = (op & 0xfff) - (0x1000 if op & 0x800 else 0)
         helper = start + MAP_SPAN_BRA_VRAM + 4 + 2 * displacement
-        if (op >> 12 != 0xa or helper % 2 or
-                image["symbols"].get("_purge.lto_priv.0") != helper + SPAN_BYTES_VRAM or
+        after = helper + SPAN_BYTES_VRAM
+        if wwp:
+            if image["symbols"].get("_wwp_ce_stream_drive_status") != after:
+                raise ValueError("Linked video-memory span helper has moved; review required")
+            after += WWP_DRIVE_STATUS_LEAF_BYTES
+        if (op >> 12 != 0xa or helper % 2 or image["symbols"].get("_purge.lto_priv.0") != after or
                 hashlib.sha256(region(image["payload"], helper - 0x8c008300, SPAN_BYTES_VRAM,
                                       "PVR span helper")).hexdigest() != SPAN_SHA256_VRAM):
             raise ValueError("Linked video-memory span helper has changed; review required")
+        if wwp:
+            # The one branch, proven above to reach the pinned helper.
+            struct.pack_into("<H", code, MAP_SPAN_BRA_VRAM, MAP_SPAN_BRA_OPCODE_VRAM)
+    if hashlib.sha256(code).hexdigest() != (MAP_SHA256_VRAM if vram else
+                                            MAP_SHA256_CDDA_VMU if cdda_vmu else MAP_SHA256):
+        raise ValueError("Linked direct-RAM pool exclusion has changed; review required")
 
 
 def audit_cache_reader(image, sizes, *, base_address=BASE, limit=LIMIT,
@@ -1444,8 +1459,8 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     if photo_frames not in (0, 120):
         raise ValueError('Stream bootstrap declares an unreviewed photo hold')
     photo_hold = photo_frames == 120
-    if vram and not small_stack:
-        raise ValueError('The video-memory reader needs the small-stack layout')
+    if vram and not (small_stack or runs):
+        raise ValueError('The video-memory reader needs the small-stack layout, or SCI3 with the music by runs')
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
                                 small_stack=small_stack, vram=vram, runs=runs)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
@@ -1563,6 +1578,17 @@ def recorded_vram_dma(directory):
     value = dict(token.split('=', 1) for token in path.read_text().split()).get('VRAM_DMA', '0')
     if value not in ('0', '1'):
         raise ValueError('Stream build has an invalid video-memory record: ' + str(directory))
+    return value == '1'
+
+
+def recorded_vram_read(directory):
+    """Whether a stream build recorded ordinary reads into video memory (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return False
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('VRAM_READ', '0')
+    if value not in ('0', '1'):
+        raise ValueError('Stream build has an invalid video-memory read record: ' + str(directory))
     return value == '1'
 
 
@@ -1727,9 +1753,14 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     if small_stack and not (stream and bam4 and not cdda_vmu and BAM4_KERNEL and
                             BAM4_KERNEL['name'] == SMALL_STACK_KERNEL):
         raise ValueError("The CD music small-stack reader belongs only to Virtua Cop 2's kernel module")
-    vram = recorded_vram_dma(directory)
-    if vram and not small_stack:
-        raise ValueError("The CD music reader's video-memory pieces need its small-stack layout")
+    vram, vram_read = recorded_vram_dma(directory), recorded_vram_read(directory)
+    by_runs = recorded_sci3(directory) and recorded_runs(directory)
+    if vram and (cdda_vmu or not (small_stack or by_runs)):
+        raise ValueError("The CD music reader's video-memory pieces need its small-stack layout, "
+                         "or SCI3 with the music by runs")
+    if vram_read and not (vram and by_runs):
+        raise ValueError("Ordinary reads into video memory belong to SCI3's reader with the music by runs "
+                         "that takes video-memory pieces")
     if not any(base(n) == "_ce_load" for n in function_sizes(stage_elf)):
         raise ValueError("Missing pre-boot admitted CE loader")
 
@@ -1738,9 +1769,10 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("The background reader's small-stack marker differs from the build's record")
     # Only the background reader takes video-memory pieces; the synchronous
     # one cannot run in a CD music module and keeps the installed code.
-    if (exact_profile_marker(resident_elf, VRAM_MARKER) != vram or
-            exact_profile_marker((directory / "resident-sci.elf").read_bytes(), VRAM_MARKER)):
-        raise ValueError("The readers' video-memory markers differ from the build's record")
+    for marker, recorded in ((VRAM_MARKER, vram), (VRAM_READ_MARKER, vram_read)):
+        if (exact_profile_marker(resident_elf, marker) != recorded or
+                exact_profile_marker((directory / "resident-sci.elf").read_bytes(), marker)):
+            raise ValueError("The readers' video-memory markers differ from the build's record")
     resident = inspect_elf(resident_elf, 0x8c008300,
                            CE_CDDA_SMALL_STACK_BOTTOM if small_stack else low_limit)
     sci3 = recorded_sci3(directory)
@@ -1769,7 +1801,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
                           "not established for the combined CD music and virtual A2 build" if cdda_vmu else None)
     if resident["symbols"].get("_kui_armada_ce_bind_probe") != controller_base:
         raise ValueError("Resident controller call target moved")
-    audit_map_guard(resident, function_sizes(resident_elf), worms=worms, cdda_vmu=cdda_vmu, vram=vram)
+    audit_map_guard(resident, function_sizes(resident_elf), worms=worms, wwp=wwp, cdda_vmu=cdda_vmu, vram=vram)
     _, calls = load(sorted((directory / "scia/lto").glob("*.ci")), qualified=wwp)
     sources = {base(source) for source, edges in calls.items()
                if any(base(target) == "kui_armada_ce_bind_probe" for target, _ in edges)}
@@ -1828,7 +1860,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "embedded_controller_matches": True, "resident_target_matches": True,
             "gd_direct_ram_pool_exclusion_pinned": True,
             "seed_address": hex(seed_address), "boot2_scratch": boot2_scratch,
-            "reader_video_memory_pieces": vram,
+            "reader_video_memory_pieces": vram, "reader_video_memory_reads": vram_read,
             "background_reader_driver": "sci3" if sci3 else "sci_stream",
             "music_by_runs": runs,
             "reader_stack": {"small_stack_record": small_stack,
@@ -1925,7 +1957,7 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
             args.extend((changed_image if changed_name == owner and changed_image is not None else fixture,
                          changed_spans if changed_name == owner and changed_spans is not None else spans))
         return audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, small_stack=small_stack,
-                                     vram=vram)
+                                     vram=vram, runs=runs)
     proof = check_boot()
     assert proof["entry_slot"] == 52 and proof["preserves_controller_zero_check"]
     assert proof["attach_only_after_relay"] and proof["bootstrap_audio_and_bus_gated"]
@@ -1937,11 +1969,11 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
     cases = []
     if small_stack:
         cases.append(("Small-stack guard literal", {"small_stack": False, "vram": False}))
-    if vram:
+    if vram and not wwp:  # World Party's purge has moved either way; its pool guard tells them apart
         cases.append(("Video-memory reader's purge relocation", {"small_stack": small_stack, "vram": False}))
     for label, without in cases:
         try:
-            audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, **without)
+            audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, runs=runs, **without)
         except ValueError as error:
             if "_kui_retail_resident_init" not in str(error):
                 raise
@@ -2510,6 +2542,7 @@ def self_test():
         checks += stream_boot_self_test(**profile)
         checks += stream_boot_self_test(**profile, photo_hold=True)
         checks += stream_boot_self_test(**profile, runs=True)
+        checks += stream_boot_self_test(**profile, runs=True, vram=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True, vram=True)
     for profile in ({"bam4": True}, {"worms": True}, {"wwp": True}):
