@@ -1545,12 +1545,13 @@ def recorded_reader_fixes(directory):
     return fields['READER_FIXES'] == '1'
 
 
-# Virtua Cop 2 (JPN)'s bootstrap 2 uses the map and work pages at the top of
-# the pool as scratch (include/kui/armada_ce_boot2_scratch.h). Only its module
-# carries the stage's repair, and its resume path calls it exactly once: after
-# the cache switch and immediately before the relay. Every other module's
-# resume path calls the relay alone.
-BOOT2_SCRATCH_KERNEL = 'VIRTUA_COP_2'
+# The bootstrap 2 of Virtua Cop 2 (JPN) and of Hello Kitty Lovely Fruit Park
+# (JPN), the same code, uses the map and work pages at the top of the pool as
+# scratch (include/kui/armada_ce_boot2_scratch.h). Only their modules carry the
+# stage's repair, and their resume path calls it exactly once: after the cache
+# switch and immediately before the relay. Every other module's resume path
+# calls the relay alone.
+BOOT2_SCRATCH_KERNELS = (('bam4', 'VIRTUA_COP_2'), ('armada', 'HELLO_KITTY_LOVELY_FRUIT_PARK'))
 BOOT2_SCRATCH_SYMBOL = '_kui_retail_stage_boot2_scratch'
 RESUME_SYMBOL, RELAY_SYMBOL = '_kui_retail_game_resume', '_kui_retail_stage_relay'
 SH_NOP, SH_JSR_R0, SH_JMP_R0, SH_OCBP_R0 = 0x0009, 0x400b, 0x402b, 0x00a3
@@ -1631,7 +1632,7 @@ def recorded_boot2_scratch(directory):
 
 
 def audit_boot2_scratch(stage, *, expected):
-    """Pin the resume path's calls: the relay alone, or Virtua Cop 2's repair and then the relay."""
+    """Pin the resume path's calls: the relay alone, or the bootstrap-2 repair and then the relay."""
     symbols, payload, end = stage['symbols'], stage['payload'], stage['memory_end']
     repair = symbols.get(BOOT2_SCRATCH_SYMBOL)
     carried = sorted(name for name in symbols if 'boot2_scratch' in name)
@@ -1761,9 +1762,11 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("Embedded controller is missing, misaligned or different")
     seed_address = audit_seed(stage,stream=stream, worms=worms)
     boot2_scratch = recorded_boot2_scratch(directory)
-    if boot2_scratch and not (stream and bam4 and not cdda_vmu and BAM4_KERNEL and
-                              BAM4_KERNEL['name'] == BOOT2_SCRATCH_KERNEL):
-        raise ValueError("The bootstrap-2 scratch repair belongs only to Virtua Cop 2's kernel module")
+    boot2_kernel = (('bam4', BAM4_KERNEL['name']) if bam4 and BAM4_KERNEL else
+                    ('armada', ARMADA_KERNEL['name']) if ARMADA_KERNEL else None)
+    if boot2_scratch and not (stream and not cdda_vmu and boot2_kernel in BOOT2_SCRATCH_KERNELS):
+        raise ValueError("The bootstrap-2 scratch repair belongs only to Virtua Cop 2's and "
+                         "Hello Kitty Lovely Fruit Park's kernel modules")
     boot2_scratch = audit_boot2_scratch(stage, expected=boot2_scratch)
     small_stack = recorded_small_stack(directory)
     if small_stack and not (stream and bam4 and not cdda_vmu and BAM4_KERNEL and

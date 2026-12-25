@@ -299,13 +299,15 @@ override ARMADA_AUDIO_EXTRA_LINK_FLAGS := -Wl,--defsym,_kui_armada_ce_bind_probe
 # top of the pool as scratch (include/kui/armada_ce_boot2_scratch.h): after it
 # has finished, the stage reinstalls them from its proven copy, for that exact
 # IP.BIN, before the relay checks the pool. Stage only. On by default only in
-# Virtua Cop 2's kernel module, so every other module stays byte-identical; 0,
-# with KUI_CE_CDDA_SMALL_STACK=0 and KUI_CE_CDDA_VRAM_DMA=0, rebuilds that module
-# as test build 9e89e778370f.
-KUI_CE_CDDA_BOOT2_SCRATCH ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)),1,0)
+# Virtua Cop 2's kernel module and in Hello Kitty Lovely Fruit Park's, whose
+# bootstrap 2 is the same code, so every other module stays byte-identical; 0,
+# with KUI_CE_CDDA_SMALL_STACK=0 and KUI_CE_CDDA_VRAM_DMA=0, rebuilds Virtua
+# Cop 2's module as test build 9e89e778370f.
+WINCE_CDDA_BOOT2_SCRATCH_KERNEL := $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter HELLO_KITTY_LOVELY_FRUIT_PARK,$(KUI_WINCE_CDDA_ARMADA_KERNEL))
+KUI_CE_CDDA_BOOT2_SCRATCH ?= $(if $(WINCE_CDDA_BOOT2_SCRATCH_KERNEL),1,0)
 ifeq ($(KUI_CE_CDDA_BOOT2_SCRATCH),1)
-ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),VIRTUA_COP_2)
-$(error KUI_CE_CDDA_BOOT2_SCRATCH=1 belongs only to Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2))
+ifeq ($(WINCE_CDDA_BOOT2_SCRATCH_KERNEL),)
+$(error KUI_CE_CDDA_BOOT2_SCRATCH=1 belongs only to Virtua Cop 2's module (KUI_WINCE_CDDA_PROFILE=bam4 KUI_WINCE_CDDA_BAM4_KERNEL=VIRTUA_COP_2) and Hello Kitty Lovely Fruit Park's (KUI_WINCE_CDDA_ARMADA_KERNEL=HELLO_KITTY_LOVELY_FRUIT_PARK))
 endif
 override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_BOOT2_SCRATCH=1
 override ARMADA_AUDIO_EXTRA_ASM_FLAGS += -DKUI_ARMADA_CE_BOOT2_SCRATCH=1
