@@ -1439,13 +1439,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     static const char cdda_exp_refused[]="Expendable reader does not match this K-UI."
         " Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
     /* A game with a reader of its own: only a hand-copied file brings it. */
-    static const char cdda_trial_file[]="This game's own CD music reader is missing or unreadable on this card."
-        " Copy its file to KUI/apps/games, or set CD music Off";
-    static const char cdda_trial_refused[]="This game's own CD music reader does not match this K-UI."
-        " Recopy its file to KUI/apps/games, or set CD music Off";
-    const char *const cdda_file_problem=trial?cdda_trial_file:
+    const char *const cdda_file_problem=trial?cdda_trial_problem(trial->reader,false):
         cdda_exp?cdda_exp_file:cdda_cart?cdda_cart_file:cdda_reader_file;
-    const char *const cdda_refused_problem=trial?cdda_trial_refused:
+    const char *const cdda_refused_problem=trial?cdda_trial_problem(trial->reader,true):
         cdda_exp?cdda_exp_refused:cdda_cart?cdda_cart_refused:cdda_reader_refused;
     if((!cdda || cdda_reader) && !ce_excerpt && !ce) {
         if(!close_reader(&files)) {problem="cannot close metadata reader";goto done;}
@@ -1538,7 +1534,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                kui_native_session_descriptor_find(package->data,package->info.payload_bytes,NULL)!=0 ||
                !(background_slots=native_background_map_slots(package)) ||
                !kui_native_background_module_matches(reader,package->data,package->info.payload_bytes) ||
-               !games_card_emulation_mode(package,false,&problem)) {problem=cdda_reader_refused;goto done;}
+               !games_card_emulation_mode(package,false,&problem)) {problem=cdda_refused_problem;goto done;}
             cdda_reader_module=package->info;cdda_reader_admitted=true;
 #else
             problem="VMU Off needs the matching toggle-capable Games UI and native module";goto done;

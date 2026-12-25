@@ -93,6 +93,13 @@ OFF_POOL_INSTALL = ("This game's memory pool is too small for the Background wor
 OFF_SDK_INSTALL = ("Background loading cannot recognize this game's system library."
                    " Install the standalone New reader, or set Background loading Off")
 STANDALONE_USED = "New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU"
+# A game with a reader file of its own (src/apps/games_cdda_trials.inc), by product, version, region and size:
+# Freestyle Scooter (Europe). tests/test_games_cdda_trial_text.py holds every reader's two texts.
+OWN = ("T40214D 50", "V1.000", "E", 849824, "0:/KUI/apps/games/retail-native-cdda-rows.kui")
+OWN_MISSING = ("This game's own CD music reader file is missing or unreadable."
+               " Copy KUI/apps/games/retail-native-cdda-rows.kui, or set CD music Off")
+OWN_WRONG = ("This game's own CD music reader file does not match this K-UI."
+             " Recopy KUI/apps/games/retail-native-cdda-rows.kui, or set CD music Off")
 # Direct start (docs/cdda-f2-handover-spec.md, 5.3 and 5.6 check 2).
 DIRECT_TARGET = "GAME.BIN"
 DIRECT_LINE = "CD music: this disc's launcher is skipped; starting " + DIRECT_TARGET
@@ -404,12 +411,12 @@ def large_card(work, kind, megabytes):
 
 
 def make_disc(folder, executable=None, data_sectors=64, tracks=4, fragmented=False, witness=False, cooked=False,
-              device=b"GD-ROM"):
+              device=b"GD-ROM", pressing=None):
     """tests/test_games_retail.py's four-track CD music fixture: data, low-density
     audio, the 45000 data track with its executable at sector 21, high-density
     audio. Optionally a forged executable, a longer data track, more audio
     tracks, a data track written one cluster per piece, the Maple witness, or
-    a cooked (2048-byte) data track, or another IP device field."""
+    a cooked (2048-byte) data track, or another IP device field, or another pressing's product, version and region."""
     from test_games_retail import make_retail_fixture
     from games_fixture import dual32, raw_sector, RAW, DATA, SESSION
     make_retail_fixture(folder, "cdda-warning", 0x47000)
@@ -421,6 +428,9 @@ def make_disc(folder, executable=None, data_sectors=64, tracks=4, fragmented=Fal
     logical += [bytearray(DATA) for _ in range(count - len(logical))]
     assert logical[0][37:43] == b"GD-ROM"
     logical[0][37:43] = device
+    if pressing:
+        for at, width, value in zip((64, 74, 48), (10, 6, 8), pressing):
+            logical[0][at:at + width] = value.encode("ascii").ljust(width)
     if executable is not None:
         for at in range(0, len(executable), DATA):
             chunk = executable[at:at + DATA]
@@ -837,6 +847,18 @@ def audit(module_file=None, cart_file=None):
             [absent] = cards.launches(ordinary, "cdda-reader", "off", [], [("ready", "whole", CDDA | NEW_X)])
             refused(absent, R2, admitted=False, module_line=module_line)
             row("R2 module absent", absent)
+            # A game with its own reader file: absent, damaged, or another reader's file in its place. The
+            # everyday reader beside it is not used.
+            own, _ = fixture("own", executable=forged_executable(OWN[3], 0x01234567, 5), pressing=OWN[:3])
+            for name, installs, expected in (
+                    ("absent", [(CDDA_PATH, host["module"])], OWN_MISSING),
+                    ("corrupt", [(OWN[4], host["R2 corrupt"])], OWN_MISSING),
+                    ("another reader", [(OWN[4], host["module"])], OWN_WRONG)):
+                [bad] = cards.launches(own, "cdda-reader", "off", installs, [("ready", "whole", CDDA | NEW_X)])
+                refused(bad, expected, admitted=False, module_line=module_line)
+                assert not bad.opened(CDDA_PATH) and not bad.route["builds"]
+                row("own reader file, " + name, bad)
+
             for name, (_, expected) in unusable.items():
                 [bad] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host[name])],
                                        [("ready", "whole", CDDA | NEW_X)])

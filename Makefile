@@ -569,6 +569,7 @@ test-games-native-route:
 # packaged retail-native-cdda.kui; otherwise a synthetic module is admitted.
 .PHONY: test-games-native-cdda-route
 test-games-native-cdda-route:
+	python3 tests/test_games_cdda_trial_text.py
 	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
 .PHONY: test-native-direct-start
 test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear

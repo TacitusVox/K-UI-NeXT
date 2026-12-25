@@ -141,6 +141,18 @@ static const struct {const struct cdda_trial_reader *reader;struct cdda_reader_i
     {&trial_j,{"4c43369e3437",375688u,0x6980cdc9u}},
     {&trial_j,{"c8cc4d6aa6c2",375688u,0x8a8857d4u}},
 };
+/* What to do when a game's own reader file is missing, or is another file:
+ * the text names the file, as the other readers' texts do. The log page cuts
+ * a line after 76 characters ("Retail boot: " is 13 of them), so each first
+ * sentence is 62 long and the file's name stays whole in the second row. The
+ * storage worker owns the text until the launch's cleanup. */
+static const char *cdda_trial_problem(const struct cdda_trial_reader *reader,bool refused) {
+    static char text[2][160];
+    snprintf(text[refused],sizeof(text[refused]),"This game's own CD music reader file %s. %s %s, or set CD music Off",
+        refused?"does not match this K-UI":"is missing or unreadable",refused?"Recopy":"Copy",
+        reader->path+3); /* without the drive, "0:/" */
+    return text[refused];
+}
 static bool cdda_reader_id_is(const struct kui_runtime_info *info,const char *build,uint32_t bytes,uint32_t crc) {
     return !strcmp(info->build,build) && info->payload_bytes==bytes && info->crc32==crc;
 }
