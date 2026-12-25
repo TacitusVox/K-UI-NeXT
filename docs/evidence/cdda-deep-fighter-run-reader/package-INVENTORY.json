@@ -1,0 +1,50 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Deep-Fighter-New-Reader-24DEC2026-1837-CST-f6419bb24044.zip",
+  "prepared": "2026-12-24 18:37 CST (America/Chicago)",
+  "round": "Deep Fighter on the New reader with runs, fix A and the STEP page (docs/cdda-deep-fighter-run-reader.md)",
+  "source_commit": "f6419bb240442462aad1b6137d0a5b04569d615a",
+  "packaged_at": "5352d2fee9f4ac9fb0ab36b67158b5b773073715",
+  "gui": {
+    "build": "9697e21d4a05",
+    "replaced": false,
+    "status": "installed; not in this archive; admits both files"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "card_path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 76040,
+      "sha256": "0d791eb4c4987cb8139f31a95e3ed65db29d65fa28eac645bf019e295de014dd",
+      "runtime": {
+        "format": 1,
+        "build": "f6419bb24044",
+        "payload_bytes": 75976,
+        "memory_bytes": 75976,
+        "crc32": "ddf490de"
+      },
+      "role": "replaced for the test: the everyday reader's source with fix A and the STEP page, without the read timer"
+    }
+  ],
+  "restore": [
+    {
+      "path": "RESTORE/KUI/apps/games/retail-native-standalone.kui",
+      "card_path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 76232,
+      "sha256": "0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0",
+      "runtime": {
+        "format": 1,
+        "build": "8ba142e721b5",
+        "payload_bytes": 76168,
+        "memory_bytes": 76168,
+        "crc32": "bd31b1e7"
+      },
+      "role": "not for copying now: the everyday reader, to put back after the test"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI, every other reader, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

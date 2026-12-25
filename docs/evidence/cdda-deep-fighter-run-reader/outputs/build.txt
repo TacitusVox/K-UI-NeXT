@@ -1,0 +1,61 @@
+commit f6419bb240442462aad1b6137d0a5b04569d615a, label f6419bb24044
+== the package
+{
+  "format": 1,
+  "build": "f6419bb24044",
+  "payload_bytes": 75976,
+  "memory_bytes": 75976,
+  "crc32": "ddf490de"
+}
+0d791eb4c4987cb8139f31a95e3ed65db29d65fa28eac645bf019e295de014dd
+two builds: the same bytes
+== room
+8c004dbc t _end_dma
+section             size         addr
+.text              11556   2348826664
+.rodata              452   2348838220
+.data                  4   2348838672
+.bss                2004   2348840444
+== gates
+ "margin": 64,
+PASS fn2 with SEGA: R0=0, 256 bytes copied to 8C008100, nothing else written, 64 OCBWB over 8 lines, R4-R15/MACH/MACL kept
+PASS fn2 without SEGA: R0=0, no byte changed, no cache operation
+PASS fn1 reaches the stop path at 8C006C84
+PASS fn0 jumps through kui_retail_original_menu
+PASS fn3 jumps through kui_retail_original_menu
+PASS fn4 jumps through kui_retail_original_menu
+PASS the standalone's flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no disc check: stopped by the switch's #error
+PASS no low resident: stopped by the switch's #error
+PASS no standalone: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS session controls: stopped by the switch's #error
+PASS Smash native menu: stopped by the switch's #error
+PASS Smash CE child: stopped by the switch's #error
+PASS VC2 late: stopped by the switch's #error
+PASS the standalone's resident flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no KUI_RETAIL_ASYNC: stopped by the switch's #error
+PASS no KUI_RETAIL_GD_ASYNC: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS no standalone reader: stopped by the switch's #error
+PASS not structural: stopped by the switch's #error
+PASS 64-slot map: stopped by the switch's #error
+PASS no stream report: stopped by the switch's #error
+PASS VMU background: stopped by the switch's #error
+PASS standalone foreground: stopped by the switch's #error
+PASS RAM map: stopped by the switch's #error
+PASS OCRAM bootstrap: stopped by the switch's #error
+PASS Toy test build: stopped by the switch's #error
+PASS GD DMA stream: stopped by the switch's #error
+PASS GD legacy stream: stopped by the switch's #error
+PASS GD VRAM DMA: stopped by the switch's #error
+PASS GD rejection details: stopped by the switch's #error
+PASS GD sound read: stopped by the switch's #error
+PASS ubsan BGRUN_STOP_STEP cases 12, checks 2419328
+PASS ubsan {"run_arms": 127, "run_shorts": 15, "run_blocks": 4702, "requests_no_run": 0, "purges": 127, "last_crc_errors": 0}
+PASS asan-ubsan BGRUN_STOP_STEP cases 12, checks 2150443
+PASS asan-ubsan {"run_arms": 114, "run_shorts": 15, "run_blocks": 4194, "requests_no_run": 0, "purges": 114, "last_crc_errors": 0}
+== the default reader from this commit
+identical to resources/distribution: retail-native-standalone.kui 0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0
