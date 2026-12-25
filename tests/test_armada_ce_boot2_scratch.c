@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Synthetic maps only; no disc, bootstrap or kernel bytes. Built for the
- * Virtua Cop 2 module's profile: Bust-A-Move 4's sound group with Virtua Cop
- * 2's kernel record (KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2). And for Hello
- * Kitty Lovely Fruit Park's: Armada's group with that kernel's record. */
+/* Synthetic maps only; no disc, bootstrap or kernel bytes. Built once for each
+ * module that carries the repair, with that kernel's record: Virtua Cop 2's,
+ * Get!! Colonies' and Hello Kitty: Magical Block's in Bust-A-Move 4's group,
+ * Hello Kitty no Waku Waku Cookies' in World Party's and Hello Kitty Lovely
+ * Fruit Park's in Armada's. */
 #define KUI_ARMADA_CE_STREAM 1
 #include "kui/armada_ce_boot2_scratch.h"
 #include <assert.h>
@@ -12,12 +13,26 @@
 static unsigned checks;
 #define CHECK(x) do { assert(x); ++checks; } while(0)
 
-#if KUI_WINCE_CDDA_BAM4
-#define TEST_DISC "Virtua Cop 2"
+#if KUI_WINCE_CDDA_WWP
+#define TEST_DISC "Hello Kitty no Waku Waku Cookies"
+#define TEST_KERNEL_BYTES KUI_WINCE_CDDA_WWP_KERNEL_BYTES
+#define TEST_IP_CRC UINT32_C(0xeca0b521)
+_Static_assert(KUI_WINCE_CDDA_WWP_KERNEL==KUI_WINCE_CDDA_WWP_KERNEL_HELLO_KITTY_COOKIES,
+               "The repair belongs to this kernel's module");
+#elif KUI_WINCE_CDDA_BAM4
 #define TEST_KERNEL_BYTES KUI_WINCE_CDDA_BAM4_KERNEL_BYTES
+#if KUI_WINCE_CDDA_BAM4_KERNEL == KUI_WINCE_CDDA_BAM4_KERNEL_GET_COLONY
+#define TEST_DISC "Get!! Colonies"
+#define TEST_IP_CRC UINT32_C(0x423ee20c)
+#elif KUI_WINCE_CDDA_BAM4_KERNEL == KUI_WINCE_CDDA_BAM4_KERNEL_HELLO_KITTY_MAGICAL_BLOCK
+#define TEST_DISC "Hello Kitty: Magical Block"
+#define TEST_IP_CRC UINT32_C(0x6ab42c7a)
+#else
+#define TEST_DISC "Virtua Cop 2"
 #define TEST_IP_CRC UINT32_C(0x3f7f1c3d)
 _Static_assert(KUI_WINCE_CDDA_BAM4_KERNEL==KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2,
                "The repair belongs to this kernel's module");
+#endif
 #else
 #define TEST_DISC "Hello Kitty Lovely Fruit Park"
 #define TEST_KERNEL_BYTES KUI_WINCE_CDDA_ARMADA_KERNEL_BYTES

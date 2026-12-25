@@ -1609,13 +1609,15 @@ def recorded_reader_fixes(directory):
     return fields['READER_FIXES'] == '1'
 
 
-# The bootstrap 2 of Virtua Cop 2 (JPN) and of Hello Kitty Lovely Fruit Park
-# (JPN), the same code, uses the map and work pages at the top of the pool as
-# scratch (include/kui/armada_ce_boot2_scratch.h). Only their modules carry the
+# The bootstrap 2 of Virtua Cop 2 (JPN) and of four other Japanese discs, the
+# same code, uses the map and work pages at the top of the pool as scratch
+# (include/kui/armada_ce_boot2_scratch.h). Only their modules carry the
 # stage's repair, and their resume path calls it exactly once: after the cache
 # switch and immediately before the relay. Every other module's resume path
 # calls the relay alone.
-BOOT2_SCRATCH_KERNELS = (('bam4', 'VIRTUA_COP_2'), ('armada', 'HELLO_KITTY_LOVELY_FRUIT_PARK'))
+BOOT2_SCRATCH_KERNELS = (('bam4', 'VIRTUA_COP_2'), ('bam4', 'GET_COLONY'),
+                         ('bam4', 'HELLO_KITTY_MAGICAL_BLOCK'), ('wwp', 'HELLO_KITTY_COOKIES'),
+                         ('armada', 'HELLO_KITTY_LOVELY_FRUIT_PARK'))
 BOOT2_SCRATCH_SYMBOL = '_kui_retail_stage_boot2_scratch'
 RESUME_SYMBOL, RELAY_SYMBOL = '_kui_retail_game_resume', '_kui_retail_stage_relay'
 SH_NOP, SH_JSR_R0, SH_JMP_R0, SH_OCBP_R0 = 0x0009, 0x400b, 0x402b, 0x00a3
@@ -1861,10 +1863,11 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     seed_address = audit_seed(stage,stream=stream, worms=worms)
     boot2_scratch = recorded_boot2_scratch(directory)
     boot2_kernel = (('bam4', BAM4_KERNEL['name']) if bam4 and BAM4_KERNEL else
+                    ('wwp', WWP_KERNEL['name']) if wwp and WWP_KERNEL else
                     ('armada', ARMADA_KERNEL['name']) if ARMADA_KERNEL else None)
     if boot2_scratch and not (stream and not cdda_vmu and boot2_kernel in BOOT2_SCRATCH_KERNELS):
-        raise ValueError("The bootstrap-2 scratch repair belongs only to Virtua Cop 2's and "
-                         "Hello Kitty Lovely Fruit Park's kernel modules")
+        raise ValueError("The bootstrap-2 scratch repair belongs only to the kernel modules of "
+                         "the discs whose bootstrap 2 uses the pool as scratch")
     boot2_scratch = audit_boot2_scratch(stage, expected=boot2_scratch)
     small_stack = recorded_small_stack(directory)
     if small_stack and not (stream and bam4 and not cdda_vmu and BAM4_KERNEL and
