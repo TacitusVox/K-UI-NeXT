@@ -7,8 +7,9 @@
  * end. They differ only in placement, as in World Party's and Bust-A-Move 4's
  * groups. NFL Quarterback Club 2000's has another build of dsound.dll. Kitahei
  * Gold's kernel and the two after it carry the reviewed older build of the same
- * system. The records of these name the dsound.dll and coredll.dll builds, whose
- * places are in kui/wince_cdda_worms_dlls.h.
+ * system, and Sega Rally 2's Japanese disc's an earlier link of all of it. The
+ * records of these name the dsound.dll (with its sndcore.dll) and coredll.dll
+ * builds, whose places are in kui/wince_cdda_worms_dlls.h.
  * tools/wince_cdda_worms_kernels.py derives a record from the kernel itself; a
  * record is added here only from that tool's output.
  *
@@ -29,6 +30,7 @@
 #define KUI_WINCE_CDDA_WORMS_KERNEL_KITAHEI_GOLD 4
 #define KUI_WINCE_CDDA_WORMS_KERNEL_EISEI_MEIJIN_III 5
 #define KUI_WINCE_CDDA_WORMS_KERNEL_SUPER_PRODUCERS 6
+#define KUI_WINCE_CDDA_WORMS_KERNEL_SEGA_RALLY_2_JPN 7
 #ifndef KUI_WINCE_CDDA_WORMS_KERNEL
 #define KUI_WINCE_CDDA_WORMS_KERNEL KUI_WINCE_CDDA_WORMS_KERNEL_WORMS_ARMAGEDDON
 #endif
@@ -153,6 +155,24 @@
 #define KUI_WINCE_CDDA_WORMS_SHA256_BYTES \
     0x45,0xff,0xe7,0x78,0xa6,0xd0,0x7b,0x8b,0x66,0xe4,0x5f,0x94,0xbf,0xd7,0x77,0xba, \
     0x8f,0x07,0x0a,0x64,0x01,0x36,0xd1,0xe3,0x32,0x4c,0x23,0xc8,0x77,0xff,0x99,0x3f
+#elif KUI_WINCE_CDDA_WORMS_KERNEL == KUI_WINCE_CDDA_WORMS_KERNEL_SEGA_RALLY_2_JPN
+/* Sega Rally 2 (Japan, HDR-0010): its own link of nk.exe and of every DLL */
+#define KUI_WINCE_CDDA_WORMS_DATA_SHIFT 0x54000
+#define KUI_WINCE_CDDA_WORMS_ROMHDR 0x8c170a00
+#define KUI_WINCE_CDDA_WORMS_ROMHDR_CRC 0x5bfed7d
+#define KUI_WINCE_CDDA_WORMS_RAM_START 0x8c171000
+#define KUI_WINCE_CDDA_WORMS_RAM_FREE 0x8c17d000
+#define KUI_WINCE_CDDA_WORMS_COREDLL_TOC 0x8c170a74
+#define KUI_WINCE_CDDA_WORMS_SNDCORE_TOC 0x8c170b94
+#define KUI_WINCE_CDDA_WORMS_DSOUND_TOC 0x8c170b74
+#define KUI_WINCE_CDDA_WORMS_KERNEL_BYTES 1447936
+#define KUI_WINCE_CDDA_WORMS_PREFIX_CRC 0x299e3265
+#define KUI_WINCE_CDDA_WORMS_BODY_CRC 0xb4d5af3
+#define KUI_WINCE_CDDA_WORMS_SOUND KUI_WINCE_CDDA_WORMS_SOUND_SEGA_RALLY_2_JPN
+#define KUI_WINCE_CDDA_WORMS_CORE KUI_WINCE_CDDA_WORMS_CORE_SEGA_RALLY_2_JPN
+#define KUI_WINCE_CDDA_WORMS_SHA256_BYTES \
+    0x26,0xfd,0x1b,0x38,0x09,0x81,0x58,0x89,0x89,0x47,0x3e,0x3c,0x6a,0xd3,0x2d,0x67, \
+    0x78,0xb7,0xf3,0x9c,0x29,0x2d,0x63,0x76,0xbf,0x02,0x27,0x90,0x86,0x7f,0xd6,0x7a
 #else
 #error "Unknown kernel of Worms Armageddon's CD music group"
 #endif

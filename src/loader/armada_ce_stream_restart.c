@@ -6,14 +6,16 @@
 #error "The sound restart belongs only to the CD music stream that asks for it"
 #endif
 #if defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
+#include "kui/wince_cdda_worms_dlls.h"
 /* DSOUND and SNDCORE of Worms Armageddon's group. SNDCORE's user count and
- * its sound memory object are words of its own data; the object's method 4
- * frees one piece. DSOUND's device keeps that object, its 16 voice buffers
- * and the head of its buffers' list. */
-#define CORE_COUNT 0x50c8u
-#define CORE_MEMORY 0x50a4u
-#define CORE_MEMORY_TABLE 0x10ecu
-#define CORE_MEMORY_FREE 0x3510u
+ * its sound memory object are words of its own data, whose places are the
+ * selected kernel's build's; the object's method 4 frees one piece. DSOUND's
+ * device keeps that object, its 16 voice buffers and the head of its buffers'
+ * list. */
+#define CORE_COUNT ((uint32_t)KUI_WORMS_CE_SNDCORE_USERS_RVA)
+#define CORE_MEMORY ((uint32_t)KUI_WORMS_CE_SNDCORE_MEMORY_RVA)
+#define CORE_MEMORY_TABLE ((uint32_t)KUI_WORMS_CE_SNDCORE_MEMORY_TABLE_RVA)
+#define CORE_MEMORY_FREE ((uint32_t)KUI_WORMS_CE_SNDCORE_MEMORY_FREE_RVA)
 #define DEVICE_BUFFERS 20u
 #define DEVICE_VOICES 120u
 #define DEVICE_MEMORY 212u

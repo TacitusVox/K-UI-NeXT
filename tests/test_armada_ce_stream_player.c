@@ -131,6 +131,12 @@ bool kui_armada_ce_stream_player_test_mapped(uint32_t address,
         CHECK(bus.consumer==1u);
         if(address==bus.copy_page_address && ++bus.copy_page_hits>=bus.copy_page_flip &&
            bus.bad_copy_page) out->page_word^=0x1000u;
+#if KEEPS_VOICES
+    } else if((address&0xffu)==BUFFER_STATE_OFFSET) {
+        extern bool kui_armada_ce_stream_player_test_state(uint32_t,uint32_t *);
+        CHECK(bus.control==1u);
+        return kui_armada_ce_stream_player_test_state(address-BUFFER_STATE_OFFSET,&out->value);
+#endif
     } else {
         static const uint32_t offset[9]={8u,12u,44u,76u,48u,72u,36u,16u,52u};
         uint32_t value[9]={player.binding.buffer_release,player.binding.get_caps,player.binding.lock,

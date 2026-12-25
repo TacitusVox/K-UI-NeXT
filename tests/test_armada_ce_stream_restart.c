@@ -23,10 +23,21 @@
 #define OTHER (SLOT|UINT32_C(0x001c6400))
 #define ENTER UINT32_C(0x0be38a78)
 #define LEAVE UINT32_C(0x0be38adc)
+/* Each build's places, spelled out apart from kui/wince_cdda_worms_dlls.h. */
+#if KUI_WINCE_CDDA_WORMS_KERNEL == KUI_WINCE_CDDA_WORMS_KERNEL_SEGA_RALLY_2_JPN
+#define TABLE (DSOUND+0x1198u)
+#define FREE (CORE+0x34e8u)
+#define USERS (CORE+0x50d0u)
+#define HOLDER (CORE+0x50acu)
+#else
 #define TABLE (DSOUND+0x1154u)
+#define FREE (CORE+0x3510u)
+#define USERS (CORE+0x50c8u)
+#define HOLDER (CORE+0x50a4u)
+#endif
+#define MEMORY_TABLE (CORE+0x10ecu)
 #define ADDREF (DSOUND+0x18dcu)
 #define RELEASE (DSOUND+0x18e4u)
-#define FREE (CORE+0x3510u)
 #define LOW(x) ((x)&0x01ffffffu)
 #define SOUND_MEMORY 1867680u
 #define VOICE_BYTES 6144u
@@ -72,7 +83,7 @@ static uint32_t allocate(uint32_t bytes) {
 }
 static void memory_free(uint32_t memory,uint32_t p) {
     CHECK(LOW(memory)==LOW(MEMORY) && locks==1u && !*at(p));
-    CHECK(*at(CORE+0x50c8u)==1u); /* Never while another user is open. */
+    CHECK(*at(USERS)==1u); /* Never while another user is open. */
     p=LOW(p);*at(MEMORY+4u)+=*at(p+4u);*at(p)=1u;
     uint32_t before=*at(p+12u),after=*at(p+16u);
     if(before && *at(before)) {
@@ -106,11 +117,11 @@ static void world(uint32_t users) {
     locks=frees=add_refs=releases=reads=order_at=0;order[0]=0;on_enter=NULL;next_piece=0x001d0000u;
     for(unsigned i=0;i<11u;i++) *at(TABLE+4u*i)=LOW(DSOUND)+0x1800u+0x40u*i;
     *at(TABLE+4u)=LOW(ADDREF);*at(TABLE+8u)=LOW(RELEASE);
-    for(unsigned i=0;i<8u;i++) *at(CORE+0x10ecu+4u*i)=LOW(CORE)+0x3000u+0x20u*i;
-    *at(CORE+0x10ecu+16u)=LOW(FREE);
-    *at(MEMORY)=LOW(CORE)+0x10ecu;*at(MEMORY+4u)=SOUND_MEMORY;
+    for(unsigned i=0;i<8u;i++) *at(MEMORY_TABLE+4u*i)=LOW(CORE)+0x3000u+0x20u*i;
+    *at(MEMORY_TABLE+16u)=LOW(FREE);
+    *at(MEMORY)=LOW(MEMORY_TABLE);*at(MEMORY+4u)=SOUND_MEMORY;
     *at(MEMORY+28u)=piece_new(0u,SOUND_MEMORY,0x18000u,0u,0u);
-    *at(CORE+0x50a4u)=LOW(MEMORY);*at(CORE+0x50c8u)=1u+users;
+    *at(HOLDER)=LOW(MEMORY);*at(USERS)=1u+users;
     *at(DEVICE)=LOW(TABLE);*at(DEVICE+8u)=1u;*at(DEVICE+212u)=LOW(MEMORY);*at(DEVICE+116u)=16u;
     for(unsigned i=0;i<16u;i++) {
         uint32_t holder=0x001e0000u+64u*i;
@@ -150,7 +161,7 @@ static void check_empty(unsigned restarts,unsigned pieces) {
     CHECK(counts.restarts==restarts && counts.pieces==pieces && !counts.refused && !locks);
     for(unsigned i=0;i<16u;i++) CHECK(!*at(*at(*at(DEVICE+120u+4u*i))));
 }
-static void second_user(void) { *at(CORE+0x50c8u)=2u; }
+static void second_user(void) { *at(USERS)=2u; }
 static void second_reference(void) { ++*at(DEVICE+8u); }
 static void broken_list(void) { *at(MEMORY+28u)=0x0c000002u; }
 int main(void) {
@@ -168,10 +179,10 @@ int main(void) {
         world(20u);uint32_t base=CORE_BASE;
         switch(bad) {
         case 0: *at(MEMORY)+=4u;break;
-        case 1: *at(CORE+0x10ecu+16u)+=2u;break;
-        case 2: *at(CORE+0x50a4u)+=32u;break;
-        case 3: *at(CORE+0x50c8u)=0u;break;
-        case 4: *at(CORE+0x50c8u)=0x10000u;break;
+        case 1: *at(MEMORY_TABLE+16u)+=2u;break;
+        case 2: *at(HOLDER)+=32u;break;
+        case 3: *at(USERS)=0u;break;
+        case 4: *at(USERS)=0x10000u;break;
         case 5: *at(DEVICE+212u)=0u;break;
         case 6: *at(DEVICE+120u+4u*15u)=0u;break;
         case 7: *at(*at(*at(DEVICE+120u+4u*3u)))=1u;break;
@@ -194,23 +205,23 @@ int main(void) {
     for(unsigned set=1;set<=40u;set++) {
         banks();CHECK(used_pieces()==20u);
         kui_armada_ce_stream_restart_visit();CHECK(used_pieces()==20u);
-        *at(CORE+0x50c8u)=1u;
+        *at(USERS)=1u;
         CHECK(*at(DEVICE+8u)==3u);order_at=0;
         CHECK(game(2u,LOW(DEVICE))==2u && !strcmp(order,"r(ffff)"));
         check_empty(set,4u*set);
         order_at=0;CHECK(game(1u,LOW(DEVICE))==3u && !strcmp(order,"()a"));
-        *at(CORE+0x50c8u)=21u;
+        *at(USERS)=21u;
     }
     ++cases;
     /* DirectSound closes first, MIDI after it: the next DirectSoundCreate
      * frees the old set before it hands the device out. */
     world(20u);player_takes();banks();
     CHECK(game(2u,DEVICE)==2u && !frees && used_pieces()==20u);
-    *at(CORE+0x50c8u)=1u;order_at=0;
+    *at(USERS)=1u;order_at=0;
     CHECK(game(1u,LOW(DEVICE))==3u && !strcmp(order,"(ffff)a"));check_empty(1u,4u);++cases;
     /* Or the player's next visit, when that comes first. */
     world(20u);player_takes();banks();
-    CHECK(game(2u,DEVICE)==2u);*at(CORE+0x50c8u)=1u;
+    CHECK(game(2u,DEVICE)==2u);*at(USERS)=1u;
     kui_armada_ce_stream_restart_visit();check_empty(1u,4u);
     kui_armada_ce_stream_restart_visit();check_empty(1u,4u);++cases;
     /* The game kept its device, or another user: nothing is abandoned. */

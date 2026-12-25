@@ -25,6 +25,12 @@ static const uint32_t generic_api_rva[11]={0x83d8u,0x7eccu,0x7dbcu,0x7eecu,0x7e3
 static const uint32_t worms_core[2][4]={{0x1000u,0x23000u,0x24000u,0x26000u},{0x2153fu,0x12cu,0x11a8u,0x218u}};
 _Static_assert(KUI_ARMADA_CE_LIVE_COREDLL_SPAN==0x29000u && KUI_ARMADA_CE_LIVE_ENTER_RVA==0x8550u &&
     KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x85b4u,"Kitahei Gold's coredll.dll");
+#elif KUI_WINCE_CDDA_WORMS_CORE == KUI_WINCE_CDDA_WORMS_CORE_SEGA_RALLY_2_JPN
+static const uint32_t generic_api_rva[11]={0x2cf0u,0x27e4u,0x26d8u,0x2804u,0x274cu,
+    0x2504u,0x287cu,0x2884u,0x2c14u,0x2ca8u,0x28dcu};
+static const uint32_t worms_core[2][4]={{0x1000u,0x14000u,0x15000u,0x16000u},{0x12d46u,0xacu,0x9a8u,0x218u}};
+_Static_assert(KUI_ARMADA_CE_LIVE_COREDLL_SPAN==0x18000u && KUI_ARMADA_CE_LIVE_ENTER_RVA==0x2e60u &&
+    KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x2ec0u,"Sega Rally 2's Japanese coredll.dll");
 #else
 static const uint32_t generic_api_rva[11]={0x8900u,0x83f4u,0x82e4u,0x8414u,0x8358u,
     0x8110u,0x848cu,0x8494u,0x8824u,0x88b8u,0x84ecu};
@@ -58,13 +64,27 @@ _Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_L
 #else
 static const uint32_t generic_buffer_rva[8]={0x2744u,0x283cu,0x2a10u,0x3744u,
     0x2bacu,0x364cu,0x2980u,0x2884u};
-static const uint32_t worms_dsound_size[4]={0x73a6u,0x400u,0x610u,0x770u};
 static const uint32_t worms_dsound_identity[3]={0x1598u,0x1924u,0x2bacu};
 #define WORMS_PLAY_CRC 0x17ca5406u
+#if KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_SEGA_RALLY_2_JPN
+static const uint32_t worms_dsound_size[4]={0x7306u,0x400u,0x610u,0x766u};
+static const uint32_t worms_sndcore_size[4]={0x3755u,0x1190u,0x360u,0x486u};
+#define WORMS_INIT_CRC 0xd0af4b0cu
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x900cu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1198u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1258u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f00u,
+    "Sega Rally 2's Japanese dsound.dll");
+#else
+static const uint32_t worms_dsound_size[4]={0x73a6u,0x400u,0x610u,0x770u};
 _Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x900cu &&
     KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u &&
     KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f00u,
     "Worms Armageddon's dsound.dll");
+#endif
+#endif
+#ifndef WORMS_INIT_CRC
+static const uint32_t worms_sndcore_size[4]={0x3885u,0x1184u,0x378u,0x494u};
+#define WORMS_INIT_CRC 0xa437a283u
 #endif
 #else
 static const uint32_t generic_api_rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877cu,0x852cu,
@@ -160,12 +180,12 @@ static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) 
     memcpy(sizes,wwp_sizes,sizeof(wwp_sizes));
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},{0x1000u,0x5000u,0x7000u,0x8000u},{0}};
-    uint32_t sizes[3][4]={{0},{0x3885u,0x1184u,0x378u,0x494u},{0}};
+    uint32_t sizes[3][4]={{0}};
     uint32_t identity_rva[2][3]={{0},{0x1110u,0x1200u,0x12f4u}};
     static const uint32_t identity_crc[2][3]={{0x3486e9e0u,0x06c05de7u,WORMS_PLAY_CRC},
-        {0x5e7cdea8u,0xa437a283u,0x05db23f8u}};
+        {0x5e7cdea8u,WORMS_INIT_CRC,0x05db23f8u}};
     memcpy(rva[2],worms_core[0],sizeof(rva[2]));memcpy(sizes[2],worms_core[1],sizeof(sizes[2]));
-    memcpy(sizes[0],worms_dsound_size,sizeof(sizes[0]));
+    memcpy(sizes[0],worms_dsound_size,sizeof(sizes[0]));memcpy(sizes[1],worms_sndcore_size,sizeof(sizes[1]));
     memcpy(identity_rva[0],worms_dsound_identity,sizeof(identity_rva[0]));
 #else
     static const uint32_t rva[3][4]={{0x1000u,0x8000u,0x9000u,0xa000u},
