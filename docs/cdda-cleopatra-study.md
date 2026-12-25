@@ -2,7 +2,8 @@
 # CD music: Cleopatra Fortune (Japan) and the pd 2.02 controller driver
 
 Written 25 December 2026. A paper study with a build spec. Nothing here has
-run on a console, and no source changed.
+run on a console, and no source changed. Corrected the same day after a
+second reading of the program and the code (section 8).
 
 Tags: [code] read in this repository at `4bb02759`; [program] read in the
 owner's program file, in place; [host] a host run
@@ -13,13 +14,14 @@ document; [model] the start-up model of the F-1 study; [inference];
 ## In short
 
 - **The game can have CD music.** Four things are missing: a controller
-  driver family, one start-up row, one pair of exits, and two small pieces
-  in the reader. Nothing in its memory stands in the way. [program] [host]
+  driver family, one start-up row, one pair of exits, and three pieces in
+  the reader (the stage's checks, the submit hook and the lock gate). Nothing in its memory stands in the way. [program] [host]
 - **The driver is not an old one.** pd 2.02 (March 2000) keeps the same data
-  as pd 1.50, which K-UI knows best. Every offset is the same. Only the
-  machine code differs, because it was compiled without optimisation. So
-  no known family takes it with one variation: every code pattern of
-  families 1 to 5 fails. [program] [host]
+  as pd 1.50, which K-UI knows best. Every offset the reader reads is the same.
+  The machine code differs [program]; it looks compiled without
+  optimisation [inference]. No known family takes it with one variation:
+  K-UI's builder refuses it, and its submit window, initializer and wrapper
+  match none of families 1 to 5. [program] [host]
 - **The lease fits.** The pool is 15.1 MB, from `8C18C940` to the end of
   memory. The 0x47000 lease goes at its bottom, as in the standard games.
   The game does not need round B1's fixed place. [program] [model]
@@ -76,7 +78,8 @@ sd2 2.50.15, MANATEE 2.50.04.
    literal cell. The reader today checks R12 (value 1) and R14 (the manager
    cell) at this place. Neither holds here.
 3. **The window sits at 2 mod 4**, as in pd 1.09. The encoder for that
-   exists.
+   exists. But the reader tests for pd 1.09 by name at each place that
+   allows 2 mod 4, so each must learn family 6 (section 4.3).
 4. The gate's result is in R3 at the completion call. The record's check
    takes only 12 or 13 there. The reader does not use the number elsewhere.
 5. **The lock gate.** When the game starts its controllers, the reader's
@@ -90,9 +93,24 @@ sd2 2.50.15, MANATEE 2.50.04.
    another shape: `8C099430`/`8C099434` (TMU1) and `8C099438`/`8C09943C`
    (TMU2), called from `8C014230` and `8C01425C`.
 
-Point 5 is not in the triage. It is the piece most easily missed: without
-it the reader would stop at its own check (code 0x47) after the lease.
-[inference]
+Point 5 is not in the triage. It is the piece most easily missed. The
+stage asks for the window and the wrapper's literal **before** the lease.
+Without family 6's shapes it refuses the saved record, says "NO MATCHING
+NATIVE CACHE - SCANNING", and then stops with PHASE 2. [code] Code 0x47
+comes later, when the gate is installed after the lease. [code]
+
+The stage also compares the submit window with fixed words after the lease
+(PHASE 9, detail 3), before it installs the gate. That check needs family
+6's words too. [code]
+
+Four facts the reader checks at each submit also hold here [program]:
+- The interrupt mask is 6. The dispatcher sets it at `8C01EFDA`, and
+  nothing raises it on the way to the submit. The reader takes 6 or 15.
+- 0FC0 is 1 and the lock is held.
+- 10C4 is 0. Its one writer is `8C02A3F0`. The constructor calls it with 0.
+  The other caller is selector 5 of `8C01BFB6`, and no call found passes 5.
+- The light-gun flag is 0 unless a light gun is in use. The server writes
+  it, and `8C01AD92` returns at once when it is 0.
 
 ### 1.2 The controller layout
 
@@ -114,6 +132,9 @@ it the reader would stop at its own check (code 0x47) after the lease.
 
 - Today's proof refuses the call because the size is worked out with a
   negate, which the proof does not follow. [host]
+- The call runs once: one load of the slot, one caller of the start routine,
+  and one caller of main (`8C010094`), with an endless loop after it.
+  [program]
 - Two ways accept it. **One start-up row** in the existing table: it gives
   the same answer and touches no other program. **A wider proof** that
   follows the negate: it changes 8 call proofs (032, 033, 156, 220, 665,
@@ -122,16 +143,18 @@ it the reader would stop at its own check (code 0x47) after the lease.
   run and in six other starts. [model]
 - The placement check passes: the pool starts below the stage window
   (`8CE00000`-`8CF00000`), and the lease is under a quarter of it. [host]
-- At start-up the game's main asks for about 2.7 MB in six blocks.
-  [program] Against 15.1 MB that leaves ample room, so the starving seen in
+- At start-up the game's main asks for about 2.7 MB in six blocks. Five
+  add up to 0x144800 bytes. The first is worked out at run time, at least
+  0x154000; its exact size was not traced. [program] Against 15.1 MB that leaves ample room, so the starving seen in
   [lease-starves-pool.md](lease-starves-pool.md) is unlikely. [inference]
   Its use in play is not measured.
 
 ### 1.4 The exits, the stack and the interrupts
 
 - **Exits:** a pair of routines at `8C0137BC` and `8C0137F6`, 58 bytes
-  apart. K-UI's nearest known pair is 54 apart. The game's main ends by
-  calling the first one. The pair alone is enough: K-UI's data-word pass
+  apart. K-UI's nearest known pair is 54 apart. The game's main calls the
+  first one from two places: `8C03B808`, inside its loop on a condition,
+  and `8C03B888`, at its end. The pair alone is enough: K-UI's data-word pass
   finds no other way out. The plain pass does not. There is no loader, no
   restart and no firmware check. [program] [host]
 - **Stack:** the program's own start stack, `8C00F000`; the hook sees
@@ -226,23 +249,40 @@ One behaviour change each, all under the switch.
    helpers of `vmu_native_discovery.h`; gate register 3 for family 6 only, in
    `vmu_native_cache.c` and the schema of `vmu_native_resolution_cache.c`;
    the new exit pair as exit family 26 (free today; check it again): entries
-   58 apart, vector literal at +0x6C, count 2; the start-up row:
+   58 apart, vector literal at +0x6C, count 2. The shape table
+   (`KUI_EXIT_SHAPE_WORD` in `vmu_native_exit.h`) is 16 bits wide and every
+   bit is in use, so "58 apart" needs a wider word or a check of its own.
+   Then the start-up row:
    558,756 bytes, load `8C03B4CE`, call `8C03B4DA`, pool `8C18C940`, bytes
    0x00E736C0. Host test: the encoded record comes back the same, and a
    record with any one of these changed is refused.
 2. **The submit hook.** A second tail for family 6 beside pd 1.09's in
    `vmu_native_passive_hooks.S`, chosen by the same word. It does the
    window's one DMA store, then resumes. R0 to R3 are free at the resume,
-   because the next code reloads them. In `transfer_frame_valid()`,
-   `vmu_native_split_controller.inc` and the exception path near line 2896,
-   family 6 has no R12 or R14 fact. The manager is read from the record's
-   cell instead. All other checks stay. Host and linked SH tests: one DMA
-   store, the same registers and status at the resume as the original code.
+   because the next code reloads them. The places that must learn family 6
+   [code]:
+   - `vmu_native_passive_stage.inc`: the window's fixed words (stop PHASE 9,
+     detail 3), with family 6's own words and its literal; the 2-mod-4 test
+     (line 543, stop PHASE 8, detail 1); and the patch encoder's condition
+     (line 783).
+   - `vmu_native_passive.c`: the 2-mod-4 tests at lines 1130, 1134, 2175 and
+     2179, and the word that picks the tail at line 2133.
+   - The R12 and R14 checks: `transfer_frame_valid()`, the first checks of
+     `kui_vmu_native_passive_submit()` near line 2896, and
+     `vmu_native_split_controller.inc` in both its frame check and
+     `driver_restart`. Family 6 has no R12 or R14 fact. The manager is read
+     from the record's cell instead.
+
+   All other checks stay. Host and linked SH tests: one DMA store, the same
+   registers and status at the resume as the original code.
 3. **The lock gate.** A third gate in `vmu_native_sdk_coherence.S` that
    replays this initializer's six instructions, and its window and wrapper
    shapes in `vmu_native_sdk_coherence_stage.inc` and in
    `prepare_sdk_coherence_hook()`. The call literal is at wrapper +0x32 and
-   the call at +0x34. The gate's nine refusals stay as they are. Linked SH
+   the call at +0x34. The wrapper is 104 bytes long; the layout code
+   (`vmu_native_layout.c`, line 897) and the gate's blocked list protect only
+   52 for this buffer form, so both need family 6's length. The gate's nine
+   refusals stay as they are. Linked SH
    test: the gate with the lock clear, held and dirty; the stack and R4 to R7
    at the resume equal the original's.
 4. **The recipe** and the reader-inputs record.
@@ -309,7 +349,9 @@ triggers with A+B+X+Y).
 |---|---|---|
 | Music and play, report saved | The family works | Accept the disc; ask about option B |
 | K-UI refuses the game | The route or the builder | Read `launch-timing.txt` and the text |
-| A stage stop with code 0x47 | The lock gate's shapes | Commit 3 |
+| "NO MATCHING NATIVE CACHE", then PHASE 2 | The record's checks, or the lock gate's shapes | Commit 1 or 3 |
+| PHASE 8 detail 1, or PHASE 9 detail 3 | The stage's 2-mod-4 test, or its submit window | Commit 2 |
+| PHASE 9 detail 0x47 | The lock gate's table in the worker | Commit 3 |
 | The reader's page at the first controller read | The submit hook or its frame checks; the page has the number | Commit 2 |
 | A page from the lock gate (reason 0x0002000n) | Which of its nine checks refused | Commit 3 |
 | It plays, the controller works, no music | The stream ports or the disc calls; the report shows which | The sound part, not the family |
@@ -325,8 +367,14 @@ triggers with A+B+X+Y).
 - The record itself. Family 6 does not pass today's schema, so no record of
   this game was encoded. The gates were asked one by one.
 - The new file's room, until it links.
-- The light-gun flag's part in play. It is found by the server's shape and
-  is tested at `8C01B1AC`.
+- The new driver and layout inside the record builder. The count of "0
+  moved" covers the negate and the exit pair. A family asked only after
+  families 1 to 5 fail cannot move a record they make. [inference]
+- The driver's own recovery after more than 60 failed starts
+  (`8C01AC72`-`8C01AC98`). It was not compared with family 1's.
+- Each code pattern of families 1 to 5, one by one. K-UI's builder refuses
+  the game, and the submit window, the initializer and the wrapper were
+  compared by hand. [host] [program]
 - The second layout form that four other programs would need.
 
 ## 7. Model and effort
@@ -340,3 +388,18 @@ triggers with A+B+X+Y).
 
 The work reuses accepted forms: pd 1.09's second tail, the start-up rows,
 the exit pairs and the trial route. No step needs max effort.
+
+## 8. What the second reading changed
+
+A second reader repeated the evidence run and read program 156 and the
+reader's code again. The addresses, the pool, the layout, the counts and
+the recommendation held. Four things were wrong or missing:
+
+- The first stop without the lock gate's shapes is PHASE 2, before the
+  lease, not code 0x47 after it.
+- Section 4.3 left out the stage's fixed submit window, the tests for 2 mod
+  4, the wrapper's length and the full exit shape word.
+- "The exception path near line 2896" is the submit routine's own check.
+- One test in `gates.c` compared a value with itself. It now binds the
+  initializer to the manager cell. The rerun gave the same output: all 15
+  programs are bound.

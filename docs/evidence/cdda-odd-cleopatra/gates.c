@@ -63,7 +63,7 @@ int main(int argc,char **argv) {
         uint32_t lock=cleo_lit(image,gate,0x8c02a04c,0x8c02a07e);
 #define L(part,first,at) cleo_lit(image,part,first,at)
         bool bound=same(L(gate,0x8c02a04c,0x8c02a050),cell) && same(L(ready,0x8c02a0bc,0x8c02a0bc),cell) &&
-            same(L(init,0x8c029834,0x8c02983e),L(init,0x8c029834,0x8c02983e)) && same(L(server,0x8c01b4d4,0x8c01b4fe),cell) &&
+            same(L(init,0x8c029834,0x8c029842),cell) && same(L(server,0x8c01b4d4,0x8c01b4fe),cell) &&
             physical(L(server,0x8c01b4d4,0x8c01b4f2))==physical(load+(uint32_t)gate) &&
             physical(L(server,0x8c01b4d4,0x8c01b536))==physical(load+(uint32_t)consumer) &&
             physical(L(server,0x8c01b4d4,0x8c01b56c))==physical(load+(uint32_t)ready) &&
