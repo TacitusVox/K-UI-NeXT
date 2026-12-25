@@ -613,19 +613,13 @@ static void trace_observation(uint32_t now,uint32_t ready,uint32_t delta,uint32_
     mask_end(saved);
 }
 #if KUI_ARMADA_CE_STREAM_MANATEE
-/* The output's own visit, wherever the worker has just filled the ring or may
- * have spent long on the card. It never waits. */
-static bool feed(void) {
-    uint32_t now;
-    if(!player.model.native_running) return true;
-    if(!clock_now(&now)) return false;
-    kui_ce_manatee_pump(player.model.produced,now);return true;
-}
 static bool observe(void) {
     if(!player.model.native_running) return true;
     uint32_t now,dry=kui_ce_manatee.dry;
     if(!clock_now(&now)) return false;
     player.now_ms=now;
+    /* The output's one visit of a step, before the step asks the card for the
+     * next run: a look at the sound chip beside a reception costs a block. */
     kui_ce_manatee_pump(player.model.produced,now);
     /* The byte at the speaker is the play cursor, and the next byte the
      * output takes is the frontier: what lies between may be read again. */
@@ -1251,7 +1245,6 @@ static bool start(void) {
     if(player.last_model_result!=KUI_ARMADA_CE_STREAM_OK) {
         refuse(KUI_ARMADA_CE_EXCERPT_PLAY);return false;
     }
-    kui_ce_manatee_pump(player.model.produced,started_ms);
     ++player.stats.play_ok;
     uint32_t latency=started_ms-player.start_ms;
     if(latency>65535u) latency=65535u;
@@ -1355,9 +1348,6 @@ static void step(uint32_t sr,uint32_t fpscr) {
 #endif
         uint32_t before=player.source_total;
         if(!drain_refill() || !source() || !drain_refill() || !start()) goto failed;
-#if KUI_ARMADA_CE_STREAM_MANATEE
-        if(!feed()) goto failed;
-#endif
         /* Once a job has been admitted and drained, lend its replacement to
          * SCI immediately. Waiting for the next fully guarded native visit
          * leaves the transport idle through the yield and position call.
@@ -1368,9 +1358,6 @@ static void step(uint32_t sr,uint32_t fpscr) {
              * before yielding: the next visit observes consumption first
              * and cannot count bytes left only in staging as fresh audio. */
             if(!source() || !drain_refill()) goto failed;
-#if KUI_ARMADA_CE_STREAM_MANATEE
-            if(!feed()) goto failed;
-#endif
         }
     }
     switch(player.model.state) {

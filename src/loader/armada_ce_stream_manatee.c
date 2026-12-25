@@ -13,9 +13,10 @@
  * Every store goes to one of two places: the ring in the driver's spare sound
  * RAM, or registers +0x00..+0x44 of the two channels its records show unused.
  * Each stretch on the sound bus runs with interrupts masked, begins only when
- * no G2 DMA channel is enabled or running, proves the driver again, and does
- * at most eight accesses for each time the G2 FIFO is seen empty. Coding the
- * audio, the larger part of the work, is done with interrupts open. */
+ * no G2 DMA channel is enabled or running and the card receives nothing,
+ * proves the driver again, and does at most eight accesses for each time the
+ * G2 FIFO is seen empty. Coding the audio, the larger part of the work, is
+ * done with interrupts open. */
 
 struct kui_ce_manatee kui_ce_manatee;
 #define M kui_ce_manatee
@@ -27,6 +28,12 @@ struct kui_ce_manatee kui_ce_manatee;
 #define FIFO UINT32_C(0xa05f688c)
 #define FIFO_MASK 0x31u
 #define G2_DMA UINT32_C(0xa05f7800)
+#define CARD_COUNT UINT32_C(0xffa00018)   /* DMA channel 1: bytes the card still sends */
+#define CARD_CONTROL UINT32_C(0xffa0001c)
+#define CARD_BLOCK 520u           /* no more than one block of the card's */
+#define CARD_STILL 256u           /* looks without a byte: this reception has stopped */
+#define CARD_LEAD 5292u           /* the ring can wait while 120 ms of it are left */
+#define CARD_WAITS 4u             /* visits in a row that a silent ring waits */
 #define EXEC UINT32_C(0x43455845) /* 'EXEC', MANATEE 2 running */
 #define SEGA UINT32_C(0x41474553) /* 'SEGA', MANATEE 1 running */
 #define RING_GEN2 UINT32_C(0x16000)
@@ -87,10 +94,33 @@ static void mask_end(uint32_t sr) {
 #endif
 
 struct bus {uint32_t polls, burst; bool ok;};
+/* The card sends a byte every 0.64 us, or every 1.28, into DMA channel 1, and
+ * waits for nobody. A read of the sound chip keeps the bus for longer than
+ * that: the byte is lost, its block comes again, and the next ones come at half
+ * speed. While interrupts are masked nothing new begins, so the rest of a
+ * block is waited for, two thirds of a millisecond at most. A longer
+ * reception, a run of the music's own, goes first as long as the ring can
+ * wait. False: not now. */
+static bool card_done(void) {
+    uint32_t last = UINT32_MAX, still = 0u;
+    for(;;) {
+        const uint32_t control = read32(CARD_CONTROL), left = read32(CARD_COUNT);
+        if((control & 0x0f03u) != 0x0901u || !left)return true;
+        if(left > CARD_BLOCK)return M.pressed != 0u;
+        if(left == last && ++still >= CARD_STILL)return true;
+        if(left != last)still = 0u;
+        last = left;
+    }
+}
 /* A stretch on the sound bus. False: a G2 DMA is set up or running, and the
- * bus is its own. */
+ * bus is its own; or the card goes first. */
 static bool stretch(struct bus *b, uint32_t *sr) {
     *sr = mask_begin();
+    if(!card_done()) {
+        M.waiting = 1u;
+        mask_end(*sr);
+        return false;
+    }
     for(uint32_t at = G2_DMA; at < G2_DMA + 0x80u; at += 0x20u)
         if((read32(at + 0x14u) | read32(at + 0x18u)) & 1u) {
             ++M.skipped;
@@ -157,6 +187,11 @@ static uint32_t frames_counted(uint32_t counts) {return counts / 5u * 882u + cou
 static uint32_t milliseconds(uint32_t frames) {return frames / 441u * 10u + frames % 441u * 10u / 441u;}
 static uint32_t apart(uint32_t a, uint32_t b) {return a > b ? a - b : b - a;}
 static uint32_t lead(void) {return M.written > M.played ? M.written - M.played : 0u;}
+/* The same by the time since the last look, for a visit that has not looked. */
+static uint32_t lead_by(uint32_t now) {
+    const uint32_t gone = (now - M.look_ms) * 441u / 10u, ahead = lead();
+    return ahead > gone ? ahead - gone : 0u;
+}
 /* Bytes from the frame at the speaker to the next to be taken, that frame's
  * whole unit of eight included: a ring begun again begins with a whole unit. */
 static uint32_t behind(void) {return 4u * ((lead() + UNIT - 1u) & ~(UNIT - 1u));}
@@ -387,6 +422,7 @@ static bool running(struct bus *b, uint32_t now) {
         return false;
     }
     M.played = counted;
+    M.look_ms = now;
     if(counted >= 44100u)M.rearms = 0u;
     const uint32_t ahead = lead();
     if(ahead < M.lead_least)M.lead_least = ahead;
@@ -591,7 +627,7 @@ static void key(uint32_t now) {
     M.keyed = 1u;
     if(!put(&b, channel(0), key_word(0)) || !put(&b, channel(1), key_word(1) | KEY_EXECUTE))goto done;
     M.key_count = M.count = count;
-    M.key_ms = M.count_ms = now;
+    M.key_ms = M.count_ms = M.look_ms = now;
     M.played = 0u;
     M.phase = KUI_CE_MANATEE_RUN;
     ++M.keys;
@@ -604,7 +640,7 @@ void kui_ce_manatee_start(const uint8_t *pcm, uint32_t bytes) {
     M.pcm_bytes = bytes;
     M.taken = 0u;
     M.take_at = M.written = M.played = 0u;
-    M.rearms = M.resting = M.pumped = M.hungry = 0u;
+    M.rearms = M.resting = M.pumped = M.hungry = M.waits = 0u;
     rewind_ring();
     M.phase = KUI_CE_MANATEE_WAIT;
 }
@@ -612,6 +648,7 @@ bool kui_ce_manatee_stop(void) {
     struct bus b;
     uint32_t sr;
     if(M.keyed) {
+        M.pressed = 1u;
         if(!stretch(&b, &sr))return false;
         bool busy[2];
         const int known = driver(&b);
@@ -630,7 +667,13 @@ void kui_ce_manatee_pump(uint64_t produced, uint32_t now) {
     if(M.pumped && now - M.pump_ms > M.gap_ms)M.gap_ms = now - M.pump_ms;
     M.pumped = 1u;
     M.pump_ms = now;
-    if(!stretch(&b, &sr))return;
+    M.pressed = M.phase == KUI_CE_MANATEE_RUN ? lead_by(now) < CARD_LEAD : M.waits >= CARD_WAITS;
+    M.waiting = 0u;
+    if(!stretch(&b, &sr)) {
+        M.waits += M.waiting;
+        return;
+    }
+    M.waits = 0u;
     const bool go = examine(&b, now);
     if(!leave(&b, sr) || (!go && M.phase != KUI_CE_MANATEE_PRIME) || !M.placed)return;
     if(M.phase == KUI_CE_MANATEE_PRIME) {

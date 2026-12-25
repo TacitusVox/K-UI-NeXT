@@ -109,6 +109,7 @@ bool kui_armada_ce_stream_native_write_begin(struct kui_armada_ce_stream_native 
 bool kui_armada_ce_stream_native_write_end(struct kui_armada_ce_stream_native *s,
     const struct kui_armada_ce_stream_native_ops *o) {(void)s;(void)o;abort();}
 
+static unsigned long jobs,cut;
 /* The card: a job of sixteen sectors takes 20 to 45 ms, and the game's own
  * reads come first now and then for up to 150 ms. */
 static struct {uint32_t epoch,lba,sectors,bytes;bool pending,stall;uint64_t ready;unsigned jobs,cancels;} card;
@@ -127,6 +128,8 @@ enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_submit
     CHECK(to==RAW_BEGIN && capacity==RAW_BYTES && sectors && sectors<=16u && epoch>card.epoch);
     card.epoch=epoch;card.lba=lba;card.sectors=sectors;card.bytes=0;card.pending=true;++card.jobs;
     card.ready=aica_now+10000u*(20u+rnd(26u)+(rnd(6u)?0u:rnd(150u)));
+    /* The job comes as one long reception, from soon after it was asked for. */
+    card_sends(sectors*2352u+1536u);++jobs;
     return KUI_ARMADA_CE_STREAM_TRANSPORT_PENDING;
 }
 enum kui_armada_ce_stream_transport_status kui_armada_ce_stream_transport_pump(void) {
@@ -187,7 +190,7 @@ static bool quiet_voices(void) {return !voice[0].on && !voice[1].on;}
 static bool sounds(void) {return voice[0].on && voice[1].on && kui_ce_manatee.phase==KUI_CE_MANATEE_RUN;}
 
 int main(void) {
-    unsigned long frames=0;unsigned scenes=0;
+    unsigned long frames=0,asked=0;unsigned scenes=0;
     void *pool=mmap((void *)(uintptr_t)(KUI_ARMADA_CE_EXCERPT_POOL_BEGIN),0x80000u,PROT_READ|PROT_WRITE,
         MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0);
     CHECK(pool==(void *)(uintptr_t)KUI_ARMADA_CE_EXCERPT_POOL_BEGIN);
@@ -196,9 +199,11 @@ int main(void) {
         /* A track that repeats without end, several times round. */
         command(20u,2u,2u,15u);play(1500u);
         CHECK(sounds() && keyons==1u);
-        play(15000u);
+        card_lost=0u;jobs=0u;play(15000u);
         CHECK(sounds() && keyons==1u && !bad && !kui_ce_manatee.dry && player.model.repeats==15u &&
             heard_end>3u*300u*2352u && player.stats.status==KUI_ARMADA_CE_EXCERPT_PLAYING);
+        /* The output leaves the music's own runs alone. */
+        CHECK(jobs>60u);cut+=card_lost;asked+=jobs;
         CHECK(player.stats.play_ok==1u && longest_sleep<=10u);sane();++scenes;
         /* Later and later visits, still inside the ring. */
         late=build[b].ring_ms-85u;play(8000u);CHECK(!bad && keyons==1u && !kui_ce_manatee.dry);late=20u;++scenes;
@@ -250,7 +255,7 @@ int main(void) {
         play(100u);CHECK(player.disabled && player.sounding);
         dma_on=0u;play(100u);CHECK(player.disabled && quiet());sane();++scenes;
     }
-    printf("PASS CD music through MANATEE, whole worker: %u scenes, %lu frames heard in place, %u kernel builds' drivers\n",
-        scenes,frames,4u);
+    printf("PASS CD music through MANATEE, whole worker: %u scenes, %lu frames heard in place, %u kernel builds' drivers, "
+        "%lu of %lu runs cut\n",scenes,frames,4u,cut,asked);
     return 0;
 }

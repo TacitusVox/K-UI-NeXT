@@ -14,6 +14,16 @@
 
 static uint32_t ram[0x200000 / 4], regs[0x2800 / 4], arm_reset, dma_on, fifo_stuck;
 static uint64_t now;                    /* in tenths of a microsecond */
+/* The card's reception by DMA channel 1: its end, the time of a byte in
+ * tenths of a microsecond (6 for the 0.64 of full speed), whether the reader
+ * starts the next block as soon as interrupts are open, and the receptions
+ * that a read of the sound chip has cost. */
+static uint64_t card_end;static uint32_t card_byte = 6u;static bool card_streams, card_stuck;
+static unsigned card_lost, card_blocks;static uint32_t card_control = 0x4911u;
+static uint32_t card_left(void) {
+    return card_stuck ? 100u : card_end > now ? (uint32_t)((card_end - now + card_byte - 1u) / card_byte) : 0u;
+}
+static void card_sends(uint32_t bytes) {card_end = now + (uint64_t)bytes * card_byte;}
 static unsigned family, masked, stores, stray, dma_stores, foreign_stores;
 static uint64_t driver_start; static uint32_t count_base; static bool frozen;
 static uint32_t frozen_count; static uint64_t mask_since, mask_longest;
@@ -79,10 +89,23 @@ void kui_ce_manatee_test_unmask(uint32_t saved) {
     assert(masked && saved == 0x40000000u);
     masked = 0u;
     if(now - mask_since > mask_longest)mask_longest = now - mask_since;
+    if(card_streams && !card_left()) {
+        card_sends(513u);
+        ++card_blocks;
+    }
 }
 uint32_t kui_ce_manatee_test_read(uint32_t address) {
     assert(masked && !(address & 3u));
+    if(address == 0xffa00018u || address == 0xffa0001cu) {
+        pass(1u);
+        const uint32_t left = card_left();
+        return address == 0xffa00018u ? left : left ? card_control : card_control | 2u;
+    }
     pass(3u);
+    if(card_left() && !card_stuck && address < 0xa0800000u + 0x200000u && (address >> 16) != 0xa05fu) {
+        ++card_lost;                    /* the byte that came meanwhile */
+        card_end = now;
+    }
     if(address >= SOUND && address < SOUND + 0x200000u) {
         const uint32_t offset = address - SOUND;
         if(family && offset == count_word() && !arm_reset)return drv_count();
@@ -91,7 +114,8 @@ uint32_t kui_ce_manatee_test_read(uint32_t address) {
     if(address == 0xa0702c00u)return arm_reset;
     if(address >= REGS && address < REGS + sizeof(regs))return regs[(address - REGS) / 4u];
     if(address == 0xa05f688cu)return fifo_stuck ? 0x20u : 0u;
-    if(address >= 0xa05f7800u && address < 0xa05f7880u)return dma_on && address == 0xa05f7818u;
+    if(address >= 0xa05f7800u && address < 0xa05f7880u)
+        return dma_on && address == 0xa05f7818u;
     abort();
 }
 void kui_ce_manatee_test_write(uint32_t address, uint32_t value) {
@@ -208,6 +232,10 @@ static void reset(unsigned which, uint32_t version) {
     frozen = false;
     bad = heard = 0u;
     stores = stray = dma_stores = foreign_stores = 0u;
+    card_end = 0u;
+    card_byte = 6u;
+    card_streams = card_stuck = false;
+    card_lost = card_blocks = 0u;
     mask_longest = 0u;
     resume_slip_max = 0;
     load(which, version);
@@ -337,6 +365,51 @@ int main(void) {
             run(200u, 1u, 30u);
         }
         assert(!bad && !dma_stores && M.skipped);
+        const bool dry_before = M.dry != 0u;
+        /* The game loads without a pause: one block after another comes by DMA
+         * while the ring is looked at and filled. Not one is lost. */
+        card_streams = true;
+        card_sends(513u);
+        run(4000u, 1u, 30u);
+        assert(!bad && !card_lost && card_blocks > 500u && M.phase == KUI_CE_MANATEE_RUN && !M.dry == !dry_before);
+        const uint64_t beside = mask_longest;
+        card_byte = 13u;                /* half speed */
+        run(4000u, 1u, 30u);
+        assert(!bad && !card_lost && M.phase == KUI_CE_MANATEE_RUN);
+        assert(beside < 500u + 3300u && mask_longest < 500u + 6900u);
+        card_streams = false;
+        card_byte = 6u;
+        /* A run of the music's own, in the way of every second visit: it goes
+         * first, and the ring still never runs dry. */
+        for(unsigned round = 0; round < 200u; ++round) {
+            pass(10000u);
+            card_sends(20000u + rnd(18000u));
+            visit();
+            run(20u, 5u, 20u);
+        }
+        assert(!bad && !card_lost && M.phase == KUI_CE_MANATEE_RUN);
+        /* One that never ends is cut when the ring needs it. */
+        const unsigned kept = keyons;
+        for(unsigned round = 0; round < 100u; ++round) {
+            card_sends(4000000u);
+            run(20u, 5u, 20u);
+        }
+        assert(!bad && card_lost && card_lost < 60u && keyons == kept && M.phase == KUI_CE_MANATEE_RUN);
+        card_end = 0u;
+        /* A reception that has stopped is not waited for, and another use of
+         * the channel is none. */
+        card_stuck = true;
+        run(300u, 1u, 30u);
+        assert(!bad && keyons == kept && mask_longest < 500u + 6900u);
+        card_stuck = false;
+        card_control = 0x4211u;
+        card_sends(4000000u);
+        const unsigned looked = stores;
+        visit();
+        run(30u, 25u, 26u);
+        assert(stores > looked && !bad);
+        card_control = 0x4911u;
+        card_end = 0u;
         /* The FIFO never empty: the look gives up, stores nothing, and the next
          * goes on. */
         fifo_stuck = 1u;

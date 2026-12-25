@@ -130,7 +130,7 @@ MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'B
 MANATEE_UNIT = 'armada_ce_stream_manatee.c'
 STREAM_MANATEE_NATIVE_CALLERS = {("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
                                  ("native_call", "armada_ce_stream_native.c"): 1}
-MANATEE_PLAYER_CALLS = {'kui_ce_manatee_start': 1, 'kui_ce_manatee_stop': 2, 'kui_ce_manatee_pump': 3,
+MANATEE_PLAYER_CALLS = {'kui_ce_manatee_start': 1, 'kui_ce_manatee_stop': 2, 'kui_ce_manatee_pump': 1,
                         'kui_ce_manatee_play_cursor': 1, 'kui_ce_manatee_take_cursor': 1}
 SOUND_CHIP_LITERAL = re.compile(r'^\s*([0-9a-f]+):.*!\s*(?:0x)?(a0[7-9a-f][0-9a-f]{5})\b')
 
