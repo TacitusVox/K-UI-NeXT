@@ -1,0 +1,39 @@
+== The programs
+trial: 6107134 V1.002 J, 1089504 bytes, CRC-32 8001924A, SHA-256 e7d61e11a1e917c7652dce944e75338173ff0b829ca0eb04625f0b9bada7ea41
+retail: T30801M V1.007 J, 1071264 bytes, CRC-32 7B126775, SHA-256 a186d82fad793514080a330cbda410b121f1340fc339bece76248421d1bc6989
+libraries in the trial: syStart 1.04 (Nov 25 1998), pd 1.09a (Feb 04 1999), syRtc 1.02 (Nov 25 1998), syHw 1.05 (Feb 01 1999), pdLcd 1.02 (Nov 25 1998), syCbl 1.10 (Nov 30 1998), kd 1.24 (Nov 25 1998), pdVib 1.00 (Nov 26 1998), syG2 1.01.01 (Nov 27 1998), Dreamcast 1.37 (no date), Shinobi 1.37 (Feb 05 1999), gdFs 1.06a (Jan 05 1999), syMalloc 1.05 (Dec 04 1998), syTmr 1.02 (Nov 25 1998), syCfg 1.11 (Dec 01 1998), syBt 1.03 (Nov 24 1998), Ninja 01000078 (Feb 12 1999), sd 1.00.15 (Nov 26 1998), syCache 1.07 (Nov 26 1998), syChain 1.03 (Nov 26 1998), syInt 1.05 (Nov 26 1998), sySq 1.02 (Nov 26 1998), syBtCfg 1.01 (Nov 27 1998), fmMng 1.02 (Nov 27 1998), KAMUI 1.05 (Feb 10 1999)
+
+== The two copies of the start-up code (trial)
+copy A 8C0101A0, copy B 8C010340: 163 instructions each, 0 that differ in what they do; 19 literals, all with equal values, each copy from its own pool
+copy A is called from: 8C0106CA (the selector is 8C0106A0)
+copy B is called from: 8C0106F2 (the selector is 8C0106A0)
+the selector is called from: 8C0104A4
+copy A: heap start 8C0A9784 from slot 8C010278, loaded at 8C0101DC into R2, call 8C0101E8, return 8C0101EC
+copy B: heap start 8C0A9784 from slot 8C010418, loaded at 8C01037C into R2, call 8C010388, return 8C01038C
+every load of the heap start's address in the program: 8C0101DC 8C01037C
+every load of the controller driver's start (8C044880): 8C010204 8C0103A4
+
+== The pool
+trial: program end 8C42CA80 (cell 8C10C3CC); pool 8C42CAA0 + BD3560 = 12399968 bytes up to 8D000000
+  the reader's memory (0x47000 bytes, the pool's lowest block): 8C42CAC0-8C473AC0; 12109088 bytes stay for the game
+  round B1's place for the retail version, 8CD59000-8CDA0000, lies inside the trial's own pool
+  most of the pool that the retail family used on the console (memory maps of 19 December): Shutokou Battle 8C241260-8CC00000 = 10218912, Tokyo Xtreme Racer (US) 8C22F1A0-8CD20000 = 11472480 bytes
+
+== What starts the hardware again (trial)
+the game's own flags (*8C04FC88 = 8C14BB50): 5 writes found; mask 4 set at 8C01A1AE; mask 2 set at none; all that set a mask: 8C010AEC 10, 8C010B02 20, 8C01A1AE 4
+the race's flags (*8C05B2B8 = 8C172660): 24 writes found; mask 4 set at 8C0195A0; mask 2 set at 8C019D9E 8C01A3C8; all that set a mask: 8C0195A0 4, 8C0195DC 10, 8C0196EA 20000, 8C019C9C 1, 8C019D9E 2, 8C019DEC 800000, 8C01A398 5000, 8C01A3C8 2, 8C01A3DE 200000, 8C01A474 400000, 8C01A6D6 80000, 8C01C898 800, 8C025EE2 200, 8C041296 40000
+the race's end 8C01A072 (it sets mask 4 at 8C01A1AE) is reached from: 8C01A786
+main loop: soft reset -> restart at 8C01058C; mask 4 at a frame's end -> restart at 8C01065C; both enter the selector with 1, copy B
+the title's demo: the 'press start' screen counts frames against 1800 at 8C040CD4 and then starts a race of mode 6; the race routine counts such a race against 14400 at 8C01A264 and then goes to the race's end
+words of the pause menu and the result menu (first letters stand apart in the program): DING, LAYER, PAUSE, MAIN MENU, CONTINUE, RETIRE, RETRY, ESULT, ESULT MENU, FREE RUN, REPLAY, RACE, RETRY, NEXT STAGE, ENDRACE
+the result menu's answers by race mode (table 8C04D844): END RACE is answer 2, which the race routine takes to 8C01A3C8; modes that offer it: 1 2 3 4 5; not offered in: 0
+
+== The disc
+trial: 17 tracks, 13 of CD music, 36:13 in all: 4=3:02 5=3:01 6=2:22 7=3:13 8=3:21 9=0:11 10=2:32 11=2:32 12=2:32 13=2:32 14=2:32 15=4:40 16=3:39
+  187 files; the largest: SB2DAT.BIN 22726656, SOUND/SYUTOKOU.MLT 1257696, 1ST_READ.BIN 1089504
+retail: 21 tracks, 17 of CD music, 52:23 in all: 4=1:04 5=2:45 6=3:19 7=2:32 8=3:36 9=3:03 10=4:06 11=3:59 12=3:50 13=3:21 14=1:52 15=3:01 16=3:01 17=3:14 18=3:23 19=4:17 20=1:52
+  131 files; the largest: SB2DAT.BIN 47058944, VIEWER/DREAMPASSPORT.BIN 2442624, SOUND/SYUTOKOU.MLT 1447104
+SOUND/MANATEE.DRV of 1146 (6107134, J): 32424 bytes, SHA-256 4320e30aed034fba0987c49b9630d953fc6708c671d6846643f65936c51cdc15
+SOUND/MANATEE.DRV of 1147 (T30801M, J): 32424 bytes, SHA-256 4320e30aed034fba0987c49b9630d953fc6708c671d6846643f65936c51cdc15
+SOUND/MANATEE.DRV of 1322 (T40201D 50, E): 32424 bytes, SHA-256 4320e30aed034fba0987c49b9630d953fc6708c671d6846643f65936c51cdc15
+SOUND/MANATEE.DRV of 1324 (T40202N, U): 32424 bytes, SHA-256 4320e30aed034fba0987c49b9630d953fc6708c671d6846643f65936c51cdc15

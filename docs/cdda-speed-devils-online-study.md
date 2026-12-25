@@ -10,6 +10,45 @@ repository at `d6d839b8`; [host] a host run
 ([evidence](evidence/cdda-speed-devils-online-study/README.md)); [console]
 the owner's runs; [record] an earlier document; [inference]; [estimate].
 
+**Second reader, 25 December 2026 (UTC).** The cause, the direct start, the
+new rule and the recommendation stand. The room for pictures did not: it is
+smaller than the page said, and a picture without room stops the game
+instead of showing as noise.
+
+- **Checked:** every script came out the same again. Read again in the
+  program, with other tools: the hand-over, the start-up, the picture mode
+  and its changes, the order in which a race loads, the sound start, the
+  drive check and the ways out. The game's start-up and its own memory
+  library were run on the PC beside the helper's block. Commits 1 and 2 were
+  written from section 9 and put on the source as it is now (`691b5806`):
+  both programs are READY with the records of section 9.7, and three of the
+  test targets pass (`test-native-direct-start`, `test-shared-game-launch`,
+  `test-gui-launch-preparation`).
+- **Corrected:** the room, 224,320 bytes and not 364,960 (6). What happens
+  to a picture without room (6, 7, 9.8). How the report is saved, and what
+  leaving the game shows (9.8). The interrupt repair: four discs have used
+  it, not one (7, 9.8). The share of long runs (4). The build's base and
+  fingerprint, which have moved (9.1, 9.4).
+- **Added:** what the builder's tests need (9.3), and the files that can
+  tell before the launch whether the pictures fit (6, 9.5).
+
+**Settled, 25 December 2026 (UTC).** A third read took the points where the
+author and the second reader differed, in the program and in the reader's
+source. On both points that carry the recommendation the second reader is
+right.
+
+- **The room is 224,320 bytes.** Every place in the program that asks the
+  pool for memory was read. The blocks made at boot are never given back,
+  and no menu takes another large one.
+- **A picture without room stops the game.** This game reads a picture
+  straight into the memory it asked for, and does not look whether it got
+  any.
+- **The order.** The build can start now. The launch waits for one run of
+  the file helper (9.5), because those files show whether everything fits.
+- **Corrected:** which six sound tables a race loads (6). What option E cuts
+  and what it risks (8). The size of a plain picture (9.5). The old room in
+  the evidence's `facts.txt`.
+
 ## In short
 
 - **What is wrong.** The disc starts with a small launcher. The launcher
@@ -22,17 +61,24 @@ the owner's runs; [record] an earlier document; [inference]; [estimate].
   out. It did that for Unreal Tournament (US), which then played with music
   twice. K-UI must also learn how this game starts its controllers. Today it
   would refuse the game for that.
-- **Reader:** no change. Only K-UI changes, in two small steps.
-- **Can it be built now?** The US disc: yes. No launch has to come first.
-  The European disc needs one file from you first.
-- **Odds at the first launch** [estimate]: about 8 in 10 that the game
-  starts. About 1 in 2 that a race runs with music and clean pictures.
-- **The main risk is memory.** About 365,000 bytes stay free beside the
-  helper. A very large picture would not fit and would show as noise. One
-  launch shows whether that happens.
-- **What you lose:** with CD music On, the two opening films do not play.
-- **Next step:** your word to build it. It can travel in one K-UI with
-  other fixes that change only K-UI.
+- **What it costs.** Two small steps in K-UI. The reader does not change.
+  With CD music On, the two opening films do not play.
+- **Can it be built now?** The US disc: yes. No launch and no file has to
+  come first. The European disc needs two files from you.
+- **The main risk is memory.** Beside the helper the game has room for a
+  picture of about 180,000 bytes. Without the helper it has about 470,000. A
+  picture that needs more stops the game on the helper's own page. Probably
+  they all fit, but that is not shown.
+- **Your PC can show it before the launch.** One run of the file helper on
+  the European disc brings the pictures, the sound lists and the two files
+  that disc needs (section 9.5). The launch waits for that run. If something
+  does not fit, the fix is known and small, but it changes the reader.
+- **Odds at the first launch** [estimate], once the files show that
+  everything fits: about 4 in 5 that the game starts, and about 3 in 5 that a
+  race runs with music and clean pictures. Without that check they are about
+  3 in 4, and a little under 1 in 2.
+- **Next step:** your word to build it, and that one run of the file helper.
+  The build can travel in one K-UI with other fixes that change only K-UI.
 
 ## 1. The discs
 
@@ -80,7 +126,7 @@ The two relatives do the same:
 | The notes it leaves | the same code | equal | equal |
 | `GINXFER.BIN` | `688C64ED` | not compared | the same file |
 | Films | in the launcher | none | in a separate program |
-| Starts itself again later | no | before every mission (its study is not checked yet) | no |
+| Starts itself again later | no | before every mission ([its study](cdda-rogue-spear-study.md)) | no |
 
 So nothing in the hand-over is new. Two things differ. The films are inside
 this launcher, and it carries the game's short name in its code.
@@ -112,9 +158,10 @@ crash.
 
 **What today's reader changed:**
 
-- It fetches most of a game's reads in long runs: 64 to 97 blocks in 100 in
-  the four games of its last round [console]. That would help the films. By
-  how much was not measured.
+- It fetches most of a game's reads in long runs: 64 blocks in 100 in UEFA
+  Dream Soccer, and 92 to 97 in three games whose own readers hold the same
+  code [console: [last round](cdda-run-fix.md)]. That would help the films.
+  By how much was not measured.
 - It puts itself back when a game restarts its controllers or its interrupt
   table. The game program needs both (section 7).
 - It still cannot follow a program that copies another one over it. Today's
@@ -156,56 +203,88 @@ constants load in another order. A trial rule for that order gives [host]:
 | 6 | 50 or 60 Hz | The game asks for it itself |
 | 7 | Memory restarts in play | None: the pool is made once |
 | 8 | Sound driver | `MANATEE.DRV`, the same file as POD SpeedZone (US), which plays with music |
-| 9 | Further hand-overs | None found |
+| 9 | Further hand-overs | None found. The disc's other programs are the launcher and its two small helpers |
 
 Point 5 matters: Looney Tunes is expected to play one track off after a
 direct start [record]. This game is not.
 
 ## 6. The room beside the helper
 
-This is the open question. All of it is arithmetic from the program
-[program].
+This is the open question. The sizes come from the program [program]. The
+game's own start-up, run on the PC beside the helper's block, asked for the
+same blocks at boot, and its own memory library leaves the same room [host:
+[blocks](evidence/cdda-speed-devils-online-study/outputs/startup-blocks.txt),
+[room](evidence/cdda-speed-devils-online-study/outputs/allocator-run.txt)].
 
 | | Bytes |
 |---|---:|
 | The game's memory pool | 13,590,112 |
-| Three blocks made at boot and kept | 9,857,120 |
+| The program's own blocks, made at boot and kept | 140,640 |
+| Three large blocks, made at boot and kept | 9,857,120 |
 | The picture work area, in menus and races | 3,077,152 |
 | K-UI's helper | 290,880 |
-| **Left** | **364,960** |
+| **Left** | **224,320** |
 
-Without the helper, 655,840 bytes are left.
+Without the helper, 515,200 bytes are left.
 
 What the game takes from that:
 
-- small sound blocks: 15,360 bytes and a few small pieces are visible in the
-  code. This page allows 33,500, the figure for Speed Devils (from its study
-  in progress, not checked yet);
-- the sound tables of the loaded banks: up to 198,776 if the six biggest
-  were loaded together. The usual total is not known;
-- one picture at a time, while it is loaded. A 256 by 256 picture takes
-  131,072 bytes.
+- **Small sound blocks.** 15,360 bytes and a few small pieces are visible in
+  the code. This page allows 33,500, which is what
+  [Speed Devils](cdda-speed-devils-fix-study.md) keeps from its boot on. The
+  most seen there while a race loads is 50,048 [record].
+- **One picture at a time**, while it is loaded [program].
+- **The sound tables of the loaded banks.** The menus load one, of 3,768
+  bytes. A race loads six: two for the track, one for all tracks, one for all
+  cars, one for your car and one for the other cars [program: `8C07C88C`].
+  Only four tables on the disc are large, 46,256 to 48,068 bytes each. The
+  next one has 6,072 [host]. With three of the large ones a race has room.
+  With all four it is close: about 700 bytes to spare at best, about 15,800
+  short at worst. Two small files that are not on hand say which tables they
+  are.
 
-The big sound files, up to 867,968 bytes, do not come out of this. They pass
-through the three kept blocks.
+Pictures and tables do not need room at the same time: a race loads its
+pictures first, and the end of a race gives every table back [program]. The
+big sound files, up to 867,968 bytes, do not come out of this. They pass
+through the three large blocks.
 
-So even in the worst case one 256 by 256 picture just fits, with about 1,600
-bytes to spare. A race loads its pictures before its sound tables, so the
-usual case is better [program].
+So 174,000 to 191,000 bytes are free for a picture [host:
+[census](evidence/cdda-speed-devils-online-study/outputs/pool-census.txt)]:
 
-A 512 by 512 picture stored plain takes 524,288 bytes. That fits without the
-helper and not beside it. The disc's texture files are not on hand, so the
-biggest picture is not known. Two things help:
+| A picture | Needs | Beside the helper | Without the helper |
+|---|---:|---|---|
+| Packed, up to 512 wide | 67,584 at most | Fits | Fits |
+| Plain, 256 by 256 | 131,104 | Fits, 43,000 or more to spare | Fits |
+| Plain, 512 by 256 | 262,176 | **Does not fit**, 71,000 or more short | Fits |
+| Plain, 512 by 512 | 524,320 | Does not fit | Does not fit, so the game cannot use one here |
 
-- Speed Devils (US) loads every texture page through one buffer of exactly
-  131,072 bytes [program]. Pages of that size are likely here too
-  [inference].
-- The launch answers it, so nothing waits for the files.
+**Whether the disc holds a plain 512 by 256 picture is not known.** The
+picture files are not on hand. What there is:
 
-A picture that gets no memory should show as noise, and the game should go
-on [inference]. The study of Speed Devils now being written puts that
-game's garbled menu pictures down to the same shortage. No second reader has
-checked it yet.
+- For a fit: 132 of the 138 files that are neither a car nor a track hold
+  packed pictures only, by their sizes [host]. Speed Devils (US) loads each
+  picture through one buffer of 131,072 bytes, so it has none that big
+  [program]. This disc has 13 of its 16 tracks from there, by name, and
+  their day pictures take half the bytes here [host].
+- Against: 128 of 330 car files and 55 of 80 track files are large enough
+  to hold such a picture [host]. This game's loader asks for each picture's
+  own size, whatever that is [program].
+
+So a fit is more likely than not [inference]. The files of section 9.5
+answer it.
+
+**A picture without room stops the game.** The game does not check whether
+it got memory [program]. It asks the disc to read to an address near 0. The
+reader refuses that read and stops on its own page, `FAULT CODE 00000100`
+[code, host:
+[refused read](evidence/cdda-speed-devils-online-study/outputs/refused-read.txt)].
+A sound table without room ends the same way. Hydro Thunder (PAL) showed
+that page on 11 December, after a read to a place the reader does not serve
+[console: [round](cdda-f1-f2-round-1-delivery.md)].
+
+Speed Devils is built differently. It reads each picture into a buffer of
+its own and copies it from there [program]. So the noise in its menus is no
+sign of what a lack of room does here.
 
 ## 7. Second causes looked for
 
@@ -219,11 +298,11 @@ for. These were looked for:
 | The program clears the reader's low memory | Freestyle Scooter | No. Its only uses of that area are two unused debug calls that many games carry |
 | A stack too deep | Viva Football | One 17,128-byte step. POD SpeedZone, which plays, has a bigger one. Depth not traced |
 | Memory made again in play | Unreal Tournament | No |
-| Controllers restarted at each picture-mode change | Speed Devils | Yes, already at boot. The reader handles it. Speed Devils raced with that |
-| The interrupt table made again at each mode change | Speed Devils (no music), Monaco | Yes. The reader now puts its two entries back. Heard with Monaco only |
+| Controllers restarted at each picture-mode change | Speed Devils | Once on a US console, at boot, before any music. More often only on a PAL console without VGA. The reader handles it. Speed Devils raced with that |
+| The interrupt table made again at each mode change | Speed Devils (no music), Monaco | Yes, with the same change. The reader now puts its two entries back. Music plays after that on three Monaco discs and on F1 Racing Championship (E) |
 | The game leaves if the drive looks open or busy | — | It checks on every picture. The reader never gives those answers |
 | The clock the reader's music needs | several | The game uses timer 2 and leaves timer 1. The reader covers that |
-| A picture without room | Speed Devils | Possible: section 6 |
+| A picture or a sound table without room | Hydro Thunder (PAL) shows the page it ends on | **Possible.** The game would stop: section 6 |
 
 ## 8. Options
 
@@ -233,22 +312,46 @@ for. These were looked for:
 | B | Leave CD music Off | Nothing to build | No music. Not tried |
 | C | K-UI refuses the disc with a message | Tiny | Only replaces a crash with a sentence |
 | D | The reader follows the hand-over, or steps aside | Films stay | Ruled out in the [direct-start spec](cdda-f2-handover-spec.md) |
-| E | A, plus a memory row in a reader: the game's 8 MB block shrinks by the helper's size | Gives pictures the room they have without K-UI. Looney Tunes's reader S and Speed Devils' fix 5b work this way | A reader change. Nobody knows how full a race fills that block. Not needed unless pictures fail |
+| E | A, plus a memory row in a reader: the game's 8 MB block becomes a little smaller | Gives pictures and sound tables the room they lack. Looney Tunes's reader S and Speed Devils' fix 5b work this way | A reader change. How full a race fills that block is not known. Needed only if a picture or a sound table gets no room |
 
 **Recommended: A.** If the build stops after its first step, the crash
 already becomes K-UI's own refusal, which is option C for free.
 
-**E is the fallback if pictures fail.** It was not built or tried. It is one
-word: `8C063EE0`, `00800000` to `007B8FC0`, 290,880 bytes less. Only the size
-of that block reads it [program]. It could ride in a reader that carries
-other games' memory rows.
+**E is the fallback if something gets no room.** It was not built or tried.
+
+- **The edit.** The word at `8C063EE0` holds the size of the 8 MB block, and
+  only the code that makes that block reads it [program]. One halfword, at
+  file offset `0x53EE2`, goes from `0080` to `007E`. The block is then
+  131,072 bytes smaller.
+- **What that gives.** Room for a plain 512 by 256 picture, with 43,000 bytes
+  to spare at worst, and for any six sound tables [host:
+  [census](evidence/cdda-speed-devils-online-study/outputs/pool-census.txt)].
+  If only sound tables lack room, 32,768 bytes are enough: the word becomes
+  `007F8000`.
+- **What it risks.** How full a race fills that block is not known. The
+  files' sizes cannot tell: on the biggest track five of a race's files come
+  to 6,948,238 bytes, and each car adds 331,000 to 462,000 [host,
+  inference]. When the block is full, the game shows a line of its own about
+  memory and waits for A or B [program]. So cut no more than the files of
+  section 9.5 call for, and leave E out if everything fits. With E in, race
+  a smaller track first: the three `CANADA` ones are the biggest.
+- **What is known of such a cut.** Fix 5b took 262,144 bytes from the race
+  block of Speed Devils, which has the same engine. Its races loaded and
+  played [console: [result](cdda-speed-devils-5b-result.md)]. There a map of
+  the memory had shown that part unused. Here nothing has.
+- **Where it goes.** As a row in the common reader it needs no K-UI change,
+  but that reader serves the other games too. In a reader of its own, as
+  Looney Tunes has, it needs one more entry in K-UI [code].
 
 ## 9. Build spec
 
 ### 9.1 Base
 
-- Source: the line that holds K-UI `24bbf42dda98`, today `d6d839b8`. If a
-  newer K-UI was delivered from that line, start from that one.
+- Source: the line `claude/hopeful-franklin-iw92h9` as it stands at the
+  build. This page was written on `d6d839b8`. On 25 December the line was at
+  `691b5806`.
+- K-UI: the last one delivered from that line is `805766aa1783` (Yamazaki).
+  Neither it nor `24bbf42dda98` before it has a console result yet.
 - Reader: `1897440c59f4`, payload CRC-32 `A06FCA2A`. Not rebuilt for
   delivery.
 
@@ -277,8 +380,10 @@ Alone, this commit makes K-UI refuse the disc instead of crashing.
 
 ### 9.3 Commit 2: layout rule D19 (K-UI)
 
-Name D19, value `15u`. Two other studies hold D14 to D18 with values 10 to
-14. Settle the numbers once, at the build.
+Name D19, value `15u`. The source uses values 1 to 9 today. Other studies
+of this round ask for D14 to D18, with values 10 to 14. Settle the numbers
+once, at the build. The number is not in the record: the trial patch with 10
+and commit 2 with 15 give the same one [host].
 
 - **Switch:** `GUI_SWAP_ROOT ?= 1` in `Makefile.dc`, a copy of the
   `GUI_HOOK_ENTRY_ROOT` block. It adds `-DKUI_NATIVE_SWAP_ROOT=1` to
@@ -316,21 +421,80 @@ Expected [host]: call `8C0BBD80`, receive buffer `8C276430`, send buffer
 `8C26A410`, record `1cbe6c1a…0140808`. The record is never stored, so the
 second launch is checked as fully as the first.
 
+**For the builder** [code, host: tried by the second reader on `691b5806`]:
+
+- `trial-rule.diff` goes onto `691b5806` as it is; the places have moved by
+  6 to 15 lines.
+- The switch reaches four objects: `games_retail.o`, `vmu_native_heap.o`,
+  `vmu_native_layout.o` and `vmu_native_resolution_cache.o`.
+- The refusal tests belong in `tests/test_vmu_native_layout_rules.c`. They
+  only run if `tests/run_native_exit_rules.sh` gets a state for this switch.
+  Copy how it treats `hook`: the list of states, its switches, the `tail=1`
+  line and the late rule's line.
+- A second match is refused inside the scan, not in the form. To test that,
+  use a whole program image, or make the scan a function of its own, as
+  `uniform_hook_roots` is.
+- `tests/test_games_native_witness.py` counts the lines of `Makefile` that
+  use `GMCACHE_LIST_FIXTURE_FLAGS` (6). A new test target that uses them
+  needs that number raised.
+
 ### 9.4 Commit 3: the reader-inputs fingerprint (record)
 
-`vmu_native_layout.c` and its header count as reader inputs. The fingerprint
-moves from `75c9ed3b…7f5fab21`. First show that every accepted reader
-rebuilds to its delivered bytes. Then record the new value. The delivery's
-documents, evidence and `docs/gui-lines.json` go in a commit of their own.
+`vmu_native_layout.c` and its header count as reader inputs, so the
+fingerprint in `config/distribution.json` moves. At `691b5806` it is
+`0639adaf…e83ddc7`. First show that every accepted reader rebuilds to its
+delivered bytes. Then record the new value. The delivery's documents,
+evidence and `docs/gui-lines.json` go in a commit of their own.
 
-### 9.5 Later: the European row
+### 9.5 The European disc's files, and what else that run can bring
 
-One more small commit when its `SDO.BIN` is here. The same helper makes the
-bundle: `tools/kui-launcher-files-bundle.py "disc.gdi" SDO.BIN GINSU.INI`.
-The row: product `T17713D 50`, V1.003, "E", IP CRC-32 `E37FD8CD`, target
-1,524,332 bytes. The new rule most likely fits it too [inference]. Its
-launcher is the US one, so its table test needs another disc as the "other"
-row.
+The file helper that made the US bundle, `tools/kui-launcher-files-bundle.py`,
+makes this one too, on the PC. `tools/kui-cdda-startup-bundle.py` has to lie
+beside it.
+
+```
+python3 kui-launcher-files-bundle.py "disc.gdi" SDO.BIN GINSU.INI \
+  TRACKSSOUND.BIN CARSSOUND.BIN HARCADE.CHB TEXBASE.CHB DAY.CHB ANIM.CHB \
+  YEL1.CHB YEL3.CHB YEL4.CHB YEL6.CHB VERT7.CHB VERT8.CHB YEL9.CHB \
+  YEL11.CHB YEL16.CHB YEL21.CHB
+```
+
+- `SDO.BIN` and `GINSU.INI` are for the European row.
+- The two `SOUND` files say which sound tables a race loads, for each track
+  and each car.
+- The picture files show whether the disc uses a plain picture that does not
+  fit. They are two general ones, two for each of the 16 tracks, and one
+  colour for each of the ten cars whose files are large enough. The other
+  colours of a car have the same size. A track's dusk and night files are
+  within 4 % of its day file [host].
+- The sound and picture files have the same sizes on both discs [host]. So
+  what they show should hold for the US disc too [inference].
+- In all that is 48 files, 31,616,178 bytes. With the start-up files that
+  the helper adds, it stays 1,398,000 bytes under its limit of 32 MiB. If
+  the ZIP is too large to send, `ANIM.CHB` can wait: 4,330,526 bytes less.
+- How to read a picture file [program: `8C019438`, `8C0192E4`]: 2 bytes of
+  version, a 4-byte number of pictures, then the pictures. Each has a
+  12-byte name, 2 bytes of flags (with `0x80`, 12 more bytes), a 4-byte
+  format, a 2-byte width and a 2-byte height. With flag `0x10` it is packed:
+  a 4-byte size, then that many bytes. Without it, it is plain: width ×
+  height × 2 bytes for the formats 1, 2 and 3, and × 4 for format 0. The two
+  sound lists are read at `8C07D098` and `8C07D204`.
+
+**The order.** The build does not wait for this run. The launch does.
+
+1. You give the word to build, and run the helper once.
+2. The files are read: the largest plain picture, and the six tables of each
+   track and car. Section 6 has the room for both.
+3. If everything fits, the launch uses the new K-UI and the reader of section
+   9.1. If something does not fit, option E goes in first (section 8).
+
+The same command on the US disc would answer the memory question too. It
+would not bring the European `SDO.BIN`.
+
+**The row, later.** One more small commit when `SDO.BIN` is here: product
+`T17713D 50`, V1.003, "E", IP CRC-32 `E37FD8CD`, target 1,524,332 bytes. The
+new rule most likely fits it too [inference]. Its launcher is the US one, so
+its table test needs another disc as the "other" row.
 
 ### 9.6 What stays unchanged
 
@@ -341,8 +505,7 @@ answer.
 
 1. `python3 tools/check_gui_lines.py` passes.
 2. Every accepted reader rebuilds to its delivered SHA-256.
-3. With `GUI_SWAP_ROOT=0` the layout, cache and exit objects are the old
-   ones.
+3. With `GUI_SWAP_ROOT=0` the four objects of section 9.3 are the old ones.
 4. The 426-program route run: every row as before.
 5. `route_paths.sh` on this disc: launcher READY `ee39da9a…`, `SDO.BIN`
    READY `1cbe6c1a…` with "exit rule family 19", "layout rule D19" and
@@ -351,38 +514,45 @@ answer.
    test-native-exit-rules`, `make test-games-native-cache`,
    `tests/test_games_native_witness.py`. New refusals for the rule: another
    load order, no store before it, the wrong register, two matches, another
-   target, a mode other than 0.
+   target, a mode other than 0. Also `make test-gui-launch-preparation`, for
+   the lists of the launch cache.
 7. K-UI's production admission on the packaged reader bytes, and
    `tools/stage_distribution.py --verify-gui`.
 8. One independent read of commits 1 and 2.
 
 ### 9.8 Console run: one launch
 
-First confirm the K-UI build on the first line of the Diagnostics page.
+The files of section 9.5 are read before this launch. If they call for
+option E, it is in.
+
+Cold boot. First confirm the K-UI build on the first line of the Diagnostics
+page.
 
 | | |
 |---|---|
 | Game | Speed Devils Online, US, `T17718N`, `SDO.BIN` CRC-32 `2520A748` |
-| Settings | CD music On, Background loading New, Virtual VMU Off, RAM patches Off |
-| Do | Go through the menus into a race. Play a few minutes. Leave with A+B+X+Y+Start |
-| Look for | No opening films. Music in the menus or the race. Any picture that is noise |
-| Bring back | `launch-timing.txt`, the launch report, `KUI/SURVEY/STREAM.TXT`, and a photo of any stop page |
+| Settings | Background loading On - New (X), CD music On, RAM patches Off, Virtual VMU Off |
+| Do | Go through the menus into a race. Play a few minutes. Then, while music plays, hold both triggers with A, B, X and Y for about three seconds, on the controller in port A. Both pages must say REPORT SAVED TO SD. Do not add Start |
+| Look for | No opening films. Music in the menus and the race. Pictures as they should be |
+| Bring back | `launch-timing.txt`, `STREAM.TXT`, one line on how far it got, and a photo of any stop page. No video |
 | Controls | None. The change reaches only this disc, and the host checks cover the rest |
 
-`STREAM.TXT` should name the program `SDO.BIN`, 1,523,980 bytes.
+`STREAM.TXT` should name the program `SDO.BIN`, 1,523,980 bytes. Only the
+button hold writes it. A, B, X, Y and Start together are the game's own
+reset: it goes back inside the game, and from one screen it leaves [program].
 
 | What you see | What it means | Next |
 |---|---|---|
-| Plays with music, clean pictures | It works | Accept. Send the European file if you want that disc |
-| Plays with music, some pictures are noise | A picture had no room | Option E's memory row, a reader change |
-| K-UI refuses, with a line about CD music | The row or the disc's file does not match | Read the launch report |
+| Plays with music, clean pictures | It works | Accept. Then the European disc's row (9.5) |
+| The helper's page while a menu or a track loads: `FAULT CODE 00000100`, with an SP that starts with `8C007F` | The reader refused a disc read. A failed card read ends on this page, and so does a picture or a sound table that got no room after all | Diagnosis. If it was room: option E, or a larger cut |
+| The same code with an SP that starts with `AC007F` | The game left. Normal after you left it. By itself: its drive check or a disc error | By itself: diagnosis |
+| A line of the game's own about memory, which waits for A or B | One of the game's own large blocks is full. With option E in, the cut was too large | Diagnosis. With option E: cut less |
+| K-UI refuses, with a line about CD music | The row, the rule or the disc's file does not match | On the Diagnostics page press Y and send `diagnostics.txt` |
 | The films play, then a crash | An older K-UI is running | Check the Diagnostics line |
 | A restart or black screen, no films | The direct start fails | Diagnosis |
 | Starts, the pad does nothing | The new rule bound the wrong buffers | Diagnosis |
-| Falls back to the console's own menu by itself | The game's drive check or a disc error | Diagnosis |
 | Plays, no music | The interrupt entries were not put back, or the track calls differ | Read `STREAM.TXT` |
-| Stops later in a race | The pool ran out | [lease-starves-pool.md](lease-starves-pool.md) |
-| Leaving the game does not return to K-UI | The exits | Diagnosis |
+| Freezes with no page, or some pictures are noise | Not expected from a lack of memory, which gives the page above | Diagnosis, with [the lease note](lease-starves-pool.md) |
 
 **Why these odds** [estimate]:
 
@@ -390,27 +560,36 @@ First confirm the K-UI build on the first line of the Diagnostics page.
   twice. Looney Tunes (E) started, then froze on one very large memory
   request. This game makes no such request.
 - The causes that stopped other games were looked for here (section 7).
-- What stays open is the room for pictures, and the reader's repair of the
-  interrupt table, which only Monaco has used.
-- So: about 0.8 that it starts, and about 0.5 that a race runs with music and
-  clean pictures. If the US disc plays, about 0.9 for the European one.
+- The reader's repair of the interrupt table has worked for four discs
+  [console].
+- What stays open is the room for pictures and sound tables, and a miss
+  stops the game. The files of section 9.5 close that before the launch.
+- So, once they show that everything fits: about 0.8 that it starts, and
+  about 0.6 that a race runs with music and clean pictures.
+- If option E had to go in: about 0.8 and 0.5, for the risk in section 8.
+- Launched without the files: about 0.75 and 0.45.
+- If the US disc plays, about 0.9 for the European one.
 
 ### 9.9 What it can share
 
 - One K-UI build with any other fix that changes only K-UI. The studies of
-  4 Wheel Thunder and Marionette Handler, both in progress, also add layout
-  rules. The proof that all readers rebuild is then done once.
+  [4 Wheel Thunder](cdda-4-wheel-thunder-study.md) and
+  [Marionette Handler](cdda-hidden-start-study.md) also add layout rules. The
+  proof that all readers rebuild is then done once.
 - Looney Tunes (E) uses the same three pieces: direct start, allocator 2.01
   and a new layout rule. Its launch with reader S is still open. If it plays,
   the odds here go up. This build does not wait for it.
-- Rogue Spear shares at most the K-UI build. If its study holds, it starts
-  itself again before each mission, and that needs reader work.
+- [Rogue Spear](cdda-rogue-spear-study.md) shares at most the K-UI build. It
+  starts itself again before each mission, and that needs reader work.
 
 ## 10. When to stop and ask
 
 - A reader does not rebuild to its bytes.
 - Any of the 426 rows changes, or the record differs from 9.3.
 - The disc's `SDO.BIN` is not the reviewed one.
+- The files of section 9.5 show a picture or a set of sound tables that does
+  not fit. Then option E goes in before the launch. It changes a reader, so
+  it needs your word.
 - A stop page or a crash on the console: diagnose before building more.
 
 ## 11. Not established
@@ -418,12 +597,18 @@ First confirm the K-UI build on the first line of the Diagnostics page.
 - Whether the crash of 9 December was a restart or a freeze.
 - How the disc behaves with CD music Off.
 - The European `SDO.BIN`.
-- The biggest picture in the texture files, and which sound tables are
-  loaded together.
+- Whether the disc holds a plain picture larger than 256 by 256, and which
+  files a race's six sound tables are. The files of section 9.5 answer both.
+- How full a race fills the 8 MB block. It matters only for option E.
+- The page that a picture without room ends on. It was read in the program
+  and in the reader's code, and the refused read was run on the PC. No
+  console has shown it for this game.
 - How often a race reads the disc while music plays.
 - How deep the stack goes in play.
 - The online modes.
-- Every number in section 6 is arithmetic. None was measured on a console.
+- The full 426-program run with the new rule. It is check 4 of the build.
+- The numbers in section 6 come from the program and from runs on the PC.
+  None was measured on a console.
 
 ## 12. Corrections to earlier pages
 
@@ -438,7 +623,7 @@ First confirm the K-UI build on the first line of the Diagnostics page.
 - [shelved.md](shelved.md) and [the run's record](cdda-class-launch-result.md)
   ask for a launch with CD music Off and a RAM map first. Neither is needed.
 - The helper starving the game's memory is not what this crash shows. It
-  stays possible later, for pictures.
+  stays possible later, for pictures and sound tables.
 
 ## 13. Model and effort
 
@@ -447,6 +632,8 @@ First confirm the K-UI build on the first line of the Diagnostics page.
 | Commits 1 to 3 and the host checks | Opus, high: accepted pieces reused |
 | Independent read | Opus, high |
 | Package, records | Opus, medium |
+| Reading the files of section 9.5 | Opus, medium |
+| Option E, only if those files call for it | Opus, high: a memory row like those of other games |
 | The European row | Opus, medium |
 | A stop on the console | Opus, high; medium if the page names the check |
 

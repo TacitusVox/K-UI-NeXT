@@ -1,0 +1,26 @@
+pool start asked for at step 3390671: 13590112 bytes in all
+          given back: the whole pool, at its start
+ 13299232 bytes at 8C3511E0 for the caller at 8C0BBD38
+   290816 bytes at 8C30A1C0 for the caller at 8C0BBD38
+          given back: 8C3511E0
+       16 bytes at 8CFFFFE0 for the caller at 8C012B1A
+       16 bytes at 8CFFFFA0 for the caller at 8C012B1A
+        4 bytes at 8CFFFF60 for the caller at 8C012B1A
+        4 bytes at 8CFFFF20 for the caller at 8C012B1A
+        8 bytes at 8CFFFEE0 for the caller at 8C012B1A
+        8 bytes at 8CFFFEA0 for the caller at 8C012B1A
+        4 bytes at 8CFFFE60 for the caller at 8C012B1A
+        8 bytes at 8CFFFE20 for the caller at 8C012B1A
+       16 bytes at 8CFFFDE0 for the caller at 8C012B1A
+       16 bytes at 8CFFFDA0 for the caller at 8C012B1A
+          given back: 8CFFFEA0
+        8 bytes at 8CFFFEA0 for the caller at 8C012B1A
+        8 bytes at 8CFFFD60 for the caller at 8C012B1A
+        8 bytes at 8CFFFD20 for the caller at 8C012B1A
+     8668 bytes at 8CFFDB20 for the caller at 8C012B1A
+       12 bytes at 8CFFDAE0 for the caller at 8C012B1A
+   131072 bytes at 8CFDDAC0 for the caller at 8C101E4E
+   419840 bytes at 8CF772A0 for the caller at 8C064182
+  8388608 bytes at 8C777280 for the caller at 8C064182
+  1048576 bytes at 8C677260 for the caller at 8C064182
+still held after 80000001 more steps: 19 blocks
