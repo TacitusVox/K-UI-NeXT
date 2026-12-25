@@ -1822,6 +1822,9 @@ $(error TOY_ROGUE_SPEAR is reader R's: it needs TOY_B1_ARENA=1, TOY_LONG_MAP=1 a
 endif
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
 $(STAGE_OBJ): $(BUILD)/toy-suite-config
+# The borrowed call's literal goes back to its own target (R2): the worker's
+# check of it as well.
+NATIVE_FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
 else ifneq ($(TOY_ROGUE_SPEAR),0)
 $(error TOY_ROGUE_SPEAR must be 0 or 1)
 endif

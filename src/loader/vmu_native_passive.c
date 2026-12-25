@@ -1134,7 +1134,10 @@ static bool prepare_sdk_coherence_hook(void) {
 static bool prepare_installed_hooks(void) {
     hook_witness_ready=0u;hook_witness_count=0u;
     /* An arena lease has no allocator, hence no release or initializer entry
-     * to hook; its borrowed literal still holds the low heap hook. */
+     * to hook; its borrowed literal still holds the low heap hook. In reader
+     * R (KUI_NATIVE_ROGUE_SPEAR, docs/cdda-rogue-spear-study.md 6.2) the stage
+     * gives the literal its own target back after arm, so an arena's literal
+     * is not witnessed there. */
     bool allocator=config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA;
 #if KUI_NATIVE_EARLY_SDK
     /* docs/cdda-early-sdk-spec.md 3.7: pd 1.09's submit sits at 2 mod 4. */
@@ -1159,8 +1162,14 @@ static bool prepare_installed_hooks(void) {
        /* docs/cdda-h2-spec.md 5.5 (fix H2-A): where the restart block's
         * slot is the startup slot, the stage writes the handler there after
         * arm; that word is witnessed below, not the low heap hook. */
-       (kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
+       (
+#if KUI_NATIVE_ROGUE_SPEAR
+        allocator &&
+#endif
+        kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
         !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
+#elif KUI_NATIVE_ROGUE_SPEAR
+       (allocator && !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
 #else
        !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX) ||
 #endif
