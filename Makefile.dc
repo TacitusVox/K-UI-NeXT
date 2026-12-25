@@ -403,6 +403,15 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VPOINT_ALLOWED=1
 else ifneq ($(GUI_VPOINT),0)
 $(error GUI_VPOINT is 0 or 1)
 endif
+# 4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md, section 5): the two
+# programs' start-up rows. K-UI only, never a reader's recipe; withdrawn by 0.
+GUI_POOL_BUFFERS ?= 1
+ifeq ($(GUI_POOL_BUFFERS),1)
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_POOL_BUFFERS=1
+$(GUI_ENTRY_ROOT_OBJECTS): include/kui/native_pool_buffers.h
+else ifneq ($(GUI_POOL_BUFFERS),0)
+$(error GUI_POOL_BUFFERS is 0 or 1)
+endif
 ifeq ($(GUI_ENTRY_ROOT),1)
 $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ENTRY_ROOT=1
 else ifneq ($(GUI_ENTRY_ROOT),0)
@@ -442,7 +451,7 @@ $(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
 force-entry-root-config:
 build/dc/entry-root.config: force-entry-root-config
 	@mkdir -p $(@D)
-	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' > $@.new
+	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\npool=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' '$(GUI_POOL_BUFFERS)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
 # knows the family-5 record form; the scan, the key and the admission are
