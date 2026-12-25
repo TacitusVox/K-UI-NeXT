@@ -1,0 +1,13 @@
+the driver as the game starts it, without the channel store:
+  family=8 version=2f324d41 hash=2f5a channels=62,63 ring=00000 starts=00000,00000 frames=0 phase=3 why=4 detail=0 keys=0 drops=0 takes=0 fixes=0 clock_faults=0 faults=0 ring_stores=0 register_stores=0 worst=0 least_lead=0 level=0000->0000 underruns_after_quarter=0 underruns=0 restarts=0
+  as expected
+the store there, its witness byte lost:
+  family=8 version=2f324d41 hash=2f5a channels=62,63 ring=00000 starts=00000,00000 frames=0 phase=3 why=4 detail=0 keys=0 drops=0 takes=0 fixes=0 clock_faults=0 faults=0 ring_stores=0 register_stores=0 worst=0 least_lead=0 level=0000->0000 underruns_after_quarter=0 underruns=0 restarts=0
+  as expected
+the store there, one channel given back:
+  family=8 version=2f324d41 hash=2f5a channels=62,63 ring=00000 starts=00000,00000 frames=0 phase=3 why=4 detail=0 keys=0 drops=0 takes=0 fixes=0 clock_faults=0 faults=0 ring_stores=0 register_stores=0 worst=0 least_lead=0 level=0000->0000 underruns_after_quarter=0 underruns=0 restarts=0
+  as expected
+the store there:
+  family=8 version=2f324d41 hash=2f5a channels=62,63 ring=1dc400 starts=1dc420,1de200 frames=15296 phase=2 why=0 detail=0 keys=2 drops=0 takes=0 fixes=0 clock_faults=0 faults=0 ring_stores=1328960 register_stores=82 worst=1 least_lead=3019 level=0f1f->071f underruns_after_quarter=0 underruns=1 restarts=1
+  as expected
+all good

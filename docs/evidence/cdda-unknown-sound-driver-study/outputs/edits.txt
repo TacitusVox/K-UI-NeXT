@@ -1,0 +1,15 @@
+51 halfwords, 49 of them differ from the program's: vertex pointer 2, tune loader 38, sound_Init 11
+(22169 halfwords skipped: each is the low half of a stored address of the program)
+from outside the three places: branches into them none
+  loads of a word inside them: 8c01022c reads 8c010318
+  words that hold an address inside them: none
+  literals that name the tune loader itself: 6
+the game's heap start fills all 170000 bytes, then writes the header words 00000000 00000014 00000000 00170000 00000000; block count word 0
+tune loader, before and after: 5 tunes with a name give the same calls to loader and upload (slot 7) and the same result; 20 runs with an error give the same error; the heap is started again each time
+the largest tune ends at 0c2ed820, the heap at 0c300000
+with one block in the heap the edited loader returns 0 and loads nothing
+sound_Init before, driver start returns 0: calls 8c025fe6 8c090830, stores to A080B300 none, returns 0
+sound_Init before, driver start returns ffffffff: calls 8c025fe6 8c090830 8c025d54, stores to A080B300 none, returns 0
+sound_Init after, driver start returns 0: calls 8c025fe6 8c090830, stores to A080B300 ['4 bytes 4b003e02'], returns 0
+sound_Init after, driver start returns ffffffff: calls 8c025fe6 8c090830, stores to A080B300 ['4 bytes 4b003e02'], returns 0
+all good

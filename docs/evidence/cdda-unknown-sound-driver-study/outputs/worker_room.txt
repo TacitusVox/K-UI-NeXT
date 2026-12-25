@@ -1,0 +1,7 @@
+worker of the everyday reader's recipe: 1856 bytes free; with this study's changes: 832
+  loader/toy_cdda_output.c: 7623 -> 7807 bytes of code and constants before linking
+  loader/toy_cdda_player.c: 2730 -> 2738 bytes of code and constants before linking
+  loader/vmu_native_passive.c: 22941 -> 23181 bytes of code and constants before linking
+  core/vmu_native_layout.c: 16676 -> 16922 bytes of code and constants before linking
+  core/vmu_native_runtime.c: 3112 -> 3288 bytes of code and constants before linking
+  core/vmu_native_live.c: 2102 -> 2150 bytes of code and constants before linking
