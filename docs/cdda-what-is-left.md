@@ -69,12 +69,30 @@ None of these is started without the owner's word ([shelved.md](shelved.md)).
 | 6 | They fail with CD music Off too: Quake III (E, U), Panzer Front, DreamOn 4, Dreamcast Magazine 1, Dreamcast Generator (U) |
 | 1 | Sega Smash Pack plays on its own files already |
 
+## The batch itself: where each piece stands
+
+| Piece | Discs | State on 24 December | What it waits for |
+|---|---:|---|---|
+| Looney Tunes ([record](cdda-looney-tunes-run-delivery.md)) | 1 | ZIP sent | one launch |
+| Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | ZIP sent; it does not bring music yet | one launch, then its own memory map |
+| The six refused games, round B1 ([spec](cdda-b1-build-spec.md)) | 6 | built | six launches |
+| The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
+| Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |
+| Yamazaki ([study](cdda-yamazaki-study.md)) | 1 | specced | nothing: a small build, then one launch |
+| Cleopatra Fortune ([study](cdda-cleopatra-study.md)) | 1 | specced | nothing: a larger build (a new controller driver), then one launch |
+
 ## A sensible order, when the owner wants it
 
-1. After B1's console result: B2's seven and Virtual-On on the same form (already specced), then cause 3.
-2. Cause 12, Speed Devils ×3: one fix for three discs, and its missing piece now exists.
-3. Cause 9, the sound-memory read: one cause, five discs.
-4. Causes 2, 4, 5 and 6: paper studies, which need no launch.
+1. The owner's launches: Looney Tunes and Deep Fighter, then round B1's six.
+2. **Yamazaki.** Two small commits on top of B1's merge. It does not need B1 to work.
+3. **After B1 plays:** the memory maps of B2's discs and Virtual-On (J), then one build, which the nine can share. The
+   maps can be taken earlier, but each is 10 to 15 minutes of play and is of little use if B1's form fails.
+4. **Cleopatra Fortune.** Seven commits, for one disc with 37 tracks. The most work of the batch for each disc.
+5. Then the 49: cause 12 (Speed Devils ×3), whose missing piece now exists; cause 9 (the sound-memory read), one cause
+   for five discs; causes 2, 4, 5 and 6 as paper studies, which need no launch; cause 3 after B1.
+
+Builds from these specs: Opus, high effort. The map ZIP and all packing: Opus, medium. Ultracode off, except for a paper
+study of several causes at once.
 
 ## Not established
 
