@@ -3778,10 +3778,9 @@ static bool games_hover_idle_work(void) {
     bool audio_started=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     if(kui_hover_clip_open(&clip,&entry,kui_log,games_hover_cancelled)) {
-        if(clip.audio_rate && kui_music_preview_enabled())
-            audio=kui_preview_load_audio(&clip.file,clip.frames,clip.audio_rate,games_hover_cancelled);
+        bool audio_pending=clip.audio_rate && kui_music_preview_enabled();
         size_t samples=(size_t)clip.frames*(clip.audio_rate/KUI_PREVIEW_FPS);
-        bool audio_wanted=audio!=NULL;
+        bool audio_wanted=false;
         uint64_t started=0;
         unsigned next=0;
         while(!games_hover_cancelled()) {
@@ -3818,6 +3817,15 @@ static bool games_hover_idle_work(void) {
             }
             mutex_unlock(&lock);
             if(pixels) break;
+            if(audio_pending) {
+                /* The first frame is handed over and stays up as a still while
+                 * the whole sound track is read. The clip's clock starts once
+                 * the sound is in memory, so picture and sound begin together. */
+                audio_pending=false;
+                audio=kui_preview_load_audio(&clip.file,clip.frames,clip.audio_rate,games_hover_cancelled);
+                audio_wanted=audio!=NULL;
+                started=timer_ms_gettime64();
+            }
         }
     }
     if(audio_started) kui_music_preview_stop();
