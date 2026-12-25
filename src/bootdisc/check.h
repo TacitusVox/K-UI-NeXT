@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef KUI_BOOTDISC_CHECK_H
+#define KUI_BOOTDISC_CHECK_H
+/* The loader's rules for a program package, free of the console so that
+ * tests/test_boot5_check.c can run them. */
+#include "kui/boot_fault.h"
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define KUI_BOOT5_HEADER_BYTES 64u
+/* The format has no limit of its own below these. K-UI's 4,011,260 bytes
+ * stand 183,044 bytes below the 4 MiB that the version 4 disc allows. */
+#define KUI_BOOT5_MAX_PAYLOAD (8u * 1024u * 1024u)
+#define KUI_BOOT5_MAX_MEMORY (14u * 1024u * 1024u)
+#define KUI_BOOT5_PIECE 131072u
+
+struct kui_boot_header {
+    uint32_t payload_bytes, memory_bytes, crc32;
+    char build[13];
+};
+/* header: the file's first 64 bytes. NOT_KUI, TOO_BIG, CHECKSUM or NONE. */
+enum kui_boot_fault kui_boot_header_check(const uint8_t header[KUI_BOOT5_HEADER_BYTES],
+    uint64_t file_bytes, struct kui_boot_header *out);
+
+/* Checksum and record search over a payload that arrives in pieces. */
+struct kui_boot_scan {
+    uint32_t crc, summed, searched;
+    uint32_t transport_at;
+    unsigned transport_records;
+};
+void kui_boot_scan_begin(struct kui_boot_scan *scan);
+/* payload: the whole payload's first byte, at a multiple of four.
+ * available: how many of its bytes are in memory now. total: its size. */
+void kui_boot_scan_add(struct kui_boot_scan *scan, const uint8_t *payload,
+    uint32_t available, uint32_t total);
+/* After the last piece. CHECKSUM, NO_RECORD or NONE; with legacy, a program
+ * without any transport record is taken (the SCIF rule of version 4). */
+enum kui_boot_fault kui_boot_scan_end(const struct kui_boot_scan *scan,
+    const struct kui_boot_header *header, bool legacy);
+/* Tell the loaded program its port. Only after kui_boot_scan_end. */
+void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport);
+#endif

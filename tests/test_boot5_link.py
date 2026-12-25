@@ -22,8 +22,11 @@ def check(variant):
     elf = directory / "bootstrap.elf"
     linked = symbols(elf)
     # The hand-over is the new one; the library's is not linked.
-    missing = ((COMMON - {"arch_exec"}) | {"kui_boot_exec"} | (WRITERS if tools else set())) - linked
+    missing = ((COMMON - {"arch_exec", "kui_boot_image_read_mode"}) | {"kui_boot_exec", "kui_boot_load_volume"}
+               | (WRITERS if tools else set())) - linked
     assert not linked & {"arch_exec", "arch_exec_at", "_arch_exec_template"}, "the library's hand-over is linked"
+    # The loader is the new one: version 4's reads the file a second way.
+    assert not linked & {"kui_boot_image_read_mode", "kui_runtime_read", "kui_bootstrap_load"}, "version 4's loader is linked"
     assert not missing, ("missing boot services", missing)
     forbidden = {s for s in linked if s.startswith((
         "kui_loader_sd_", "kui_sci_sd_", "kui_sci_async_", "kui_vmu_backing_",

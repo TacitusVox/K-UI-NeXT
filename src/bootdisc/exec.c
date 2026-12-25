@@ -49,8 +49,3 @@ void kui_boot_exec(const void *image,uint32_t bytes) {
     ((void (*)(void))((uintptr_t)buffer|0x20000000u))();
     __builtin_unreachable();
 }
-
-/* Until the new loader is in, the shared loader's call comes here. */
-void __wrap_arch_exec(const void *image,uint32_t bytes) {
-    kui_boot_exec(image,bytes);
-}

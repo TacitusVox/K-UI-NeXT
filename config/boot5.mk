@@ -29,7 +29,9 @@ boot5_sources := $(patsubst src/dreamcast/main.c,src/bootdisc/main.c,$(filter-ou
     $(patsubst build/dc/%.o,%.c,$(filter-out $(LWEXT4_OBJECTS),$(LOADER_OBJECTS))) \
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
     src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c \
-    src/bootdisc/wraps.c src/bootdisc/exec.c
+    src/bootdisc/wraps.c src/bootdisc/exec.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c
+# Version 4's loader gives way to src/bootdisc/load.c and session.c.
+boot5_sources := $(filter-out src/dreamcast/bootstrap.c,$(boot5_sources))
 ifeq ($(BOOT5_VARIANT),tools5)
 boot5_sources += src/dreamcast/sci2_native.c
 else
@@ -38,8 +40,6 @@ boot5_sources += third_party/miniz/miniz.c
 endif
 # No clearing of sound and video memory at start and at hand-over (wraps.c).
 boot5_wraps := -Wl,--wrap=spu_init,--wrap=vid_init,--wrap=spu_shutdown,--wrap=vid_shutdown
-# The shared loader's hand-over call goes to the new hand-over (exec.c).
-boot5_wraps := $(boot5_wraps),--wrap=arch_exec
 boot5_objects := $(addprefix $(boot5_dir)/,$(boot5_sources:.c=.o) src/bootdisc/exec_asm.o $(LWEXT4_SOURCES:.c=.o) ff.o ffunicode.o)
 boot5_flags := -DKUI_SCI2_BOOT=1 -DKUI_BOOT5=1 -Isrc/experimental/sci2 -Isrc/bootdisc
 ifeq ($(BOOT5_VARIANT),disc5)

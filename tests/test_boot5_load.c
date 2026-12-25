@@ -1,0 +1,350 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The loader of boot disc 5 (src/bootdisc/check.c, load.c) on a card image
+ * in memory, formatted by tests/format_fatfs_fixture.c. The device given to
+ * the loader has no write routine. docs/boot-disc-plan.md 2.5 and 2.12. */
+#define _POSIX_C_SOURCE 200809L
+#include "../src/bootdisc/load.h"
+#include "kui/ext4_boot.h"
+#include "kui/storage_policy.h"
+#include "ff.h"
+#include <assert.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static uint8_t *disk;
+static uint32_t disk_blocks;
+static unsigned reads, fail_read_at, writes_seen, ext4_calls, cancel_after, progress_calls, fail_alloc;
+static uint32_t last_done, last_total;
+static char log_text[8192];
+
+static uint64_t blocks(void *ctx) { (void)ctx; return disk_blocks; }
+static int read_blocks(void *ctx, uint32_t block, size_t count, uint8_t *data) {
+    (void)ctx;
+    if(++reads == fail_read_at) return -1;
+    assert(block < disk_blocks && count <= disk_blocks - block);
+    memcpy(data, disk + (size_t)block * 512u, count * 512u);
+    return 0;
+}
+static int write_blocks(void *ctx, uint32_t block, size_t count, const uint8_t *data) {
+    (void)ctx;
+    writes_seen++;
+    memcpy(disk + (size_t)block * 512u, data, count * 512u);
+    return 0;
+}
+static int sync_blocks(void *ctx) { (void)ctx; return 0; }
+static const struct kui_media_ops writer = {NULL, blocks, read_blocks, write_blocks, sync_blocks};
+static const struct kui_media_ops reader = {NULL, blocks, read_blocks, NULL, NULL};
+
+static void test_log(const char *format, ...) {
+    size_t used = strlen(log_text);
+    va_list args;
+    va_start(args, format);
+    vsnprintf(log_text + used, sizeof(log_text) - used, format, args);
+    va_end(args);
+    strncat(log_text, "\n", sizeof(log_text) - strlen(log_text) - 1);
+}
+static bool cancelled(void) { return cancel_after && progress_calls >= cancel_after; }
+static void progress(const char *path, uint32_t done, uint32_t total) {
+    assert(path && done <= total && done > last_done % total);
+    progress_calls++;
+    last_done = done;
+    last_total = total;
+}
+static const struct kui_boot_hooks hooks = {test_log, cancelled, progress};
+
+/* The ext4 reader is version 4's and has its own tests: here it only says
+ * that the volume is not ext4, and counts how often it was asked. */
+enum kui_ext4_boot_result kui_ext4_boot_read_path(const struct kui_media_ops *raw, const char *path,
+    struct kui_runtime_image *out, kui_log_fn log, kui_cancel_fn cancel) {
+    (void)raw; (void)path; (void)out; (void)log; (void)cancel;
+    ext4_calls++;
+    return KUI_EXT4_BOOT_NOT_FOUND;
+}
+void kui_runtime_free(struct kui_runtime_image *image) { free(image->data); image->data = NULL; }
+uint32_t kui_clock_fattime(void) { return ((2026u - 1980u) << 25) | (12u << 21) | (25u << 16); }
+void *__real_aligned_alloc(size_t alignment, size_t size);
+void *__wrap_aligned_alloc(size_t alignment, size_t size) {
+    return fail_alloc ? NULL : __real_aligned_alloc(alignment, size);
+}
+
+static void put32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); }
+static uint32_t state = 0x2545f491u;
+static uint32_t next(void) { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return state; }
+
+/* A package of this many payload bytes with a port record at each offset. */
+static uint8_t *package(uint32_t bytes, uint32_t memory, unsigned records, const uint32_t *at, uint32_t *file_bytes) {
+    static const uint32_t record[5] = KUI_STORAGE_BOOT_INITIALIZER;
+    uint8_t *file = calloc(1, 64u + bytes + 8u);
+    assert(file);
+    for(uint32_t i = 0; i < bytes; i += 4) {
+        uint32_t v = next();
+        if(v == KUI_STORAGE_BOOT_MAGIC1) v++;
+        put32(file + 64 + i, v);
+    }
+    for(unsigned i = 0; i < records; i++) memcpy(file + 64 + at[i], record, sizeof(record));
+    memcpy(file, "KUIRUN1\0", 8);
+    put32(file + 8, 1); put32(file + 12, 64); put32(file + 16, bytes);
+    put32(file + 20, 0x8c010000u); put32(file + 24, 0x8c010000u); put32(file + 28, memory);
+    put32(file + 32, kui_crc32(0, file + 64, bytes));
+    memcpy(file + 40, "0123456789ab", 12);
+    put32(file + 60, kui_crc32(0, file, 60));
+    *file_bytes = 64u + bytes;
+    return file;
+}
+
+static void store(const char *path, const uint8_t *data, uint32_t bytes) {
+    FATFS fs;
+    FIL file;
+    UINT wrote = 0;
+    kui_media_set(&writer);
+    assert(f_mount(&fs, "0:", 1) == FR_OK);
+    FRESULT made = f_mkdir("0:/KUI");
+    assert(made == FR_OK || made == FR_EXIST);
+    if(!data) {
+        FRESULT gone = f_unlink(path);
+        assert(gone == FR_OK || gone == FR_NO_FILE);
+    } else {
+        assert(f_open(&file, path, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK);
+        assert(f_write(&file, data, bytes, &wrote) == FR_OK && wrote == bytes);
+        assert(f_close(&file) == FR_OK);
+    }
+    assert(f_mount(NULL, "0:", 0) == FR_OK);
+    kui_media_set(NULL);
+}
+
+static struct kui_boot_loaded image;
+static enum kui_boot_fault load(unsigned transport, enum kui_boot_mode mode) {
+    reads = writes_seen = progress_calls = last_done = 0;
+    log_text[0] = 0;
+    enum kui_boot_fault fault = kui_boot_load_volume(&reader, transport, mode, &image, &hooks);
+    assert(!writes_seen);
+    assert((fault == KUI_BOOT_FAULT_NONE) == (image.allocation != NULL));
+    assert(image.path);
+    return fault;
+}
+#define EXPECT(call, fault, file) do { \
+    enum kui_boot_fault got = (call); \
+    if(got != (fault) || strcmp(image.path, file)) { \
+        fprintf(stderr, "%s:%d: %s about %s, expected %s about %s\n%s", __FILE__, __LINE__, \
+            kui_boot_fault_name(got), image.path, kui_boot_fault_name(fault), file, log_text); \
+        exit(1); } } while(0)
+
+#define RUNTIME "0:/KUI/runtime.kui"
+#define RECOVERY "0:/KUI/recovery.kui"
+#define OVERRIDE "0:/KUI/boot.kui"
+
+static void header_rules(void) {
+    uint32_t size, at = 64;
+    uint8_t *good = package(4096, 8192, 1, &at, &size), header[64];
+    struct kui_boot_header mine;
+    struct kui_runtime_info theirs;
+    assert(kui_boot_header_check(good, size, &mine) == KUI_BOOT_FAULT_NONE);
+    assert(mine.payload_bytes == 4096 && mine.memory_bytes == 8192 && !strcmp(mine.build, "0123456789ab"));
+    /* Within version 4's limits the two sets of rules take the same files. */
+    unsigned taken = 0;
+    for(unsigned trial = 0; trial < 200000; trial++) {
+        memcpy(header, good, 64);
+        uint64_t file_bytes = size;
+        unsigned kind = next() % 8u;
+        if(kind == 0) header[next() % 64u] ^= (uint8_t)(1u << next() % 8u);
+        else if(kind == 1) file_bytes += (next() % 9u) - 4u;
+        else if(kind < 6) {
+            static const unsigned fields[] = {8, 12, 16, 20, 24, 28, 36, 52, 56};
+            static const uint32_t values[] = {0, 1, 2, 4, 64, 4096, 4092, 8192, 0x8c010000u, 0x8c010004u,
+                4u << 20, (4u << 20) + 4u, 8u << 20, (8u << 20) + 4u, 0xffffffffu};
+            put32(header + fields[next() % 9u], values[next() % 15u]);
+            if(next() & 1u) file_bytes = 64u + (uint64_t)(header[16] | header[17] << 8 | header[18] << 16 | (uint32_t)header[19] << 24);
+        }
+        if(kind) put32(header + 60, kui_crc32(0, header, 60));
+        uint32_t bytes, memory;
+        memcpy(&bytes, header + 16, 4);
+        memcpy(&memory, header + 28, 4);
+        bool old = kui_runtime_header(header, file_bytes, &theirs) == KUI_RUNTIME_OK;
+        enum kui_boot_fault fault = kui_boot_header_check(header, file_bytes, &mine);
+        if(bytes <= 4u << 20 && memory <= 8u << 20) {
+            assert(old == (fault == KUI_BOOT_FAULT_NONE));
+            if(old) assert(mine.payload_bytes == theirs.payload_bytes && mine.memory_bytes == theirs.memory_bytes &&
+                mine.crc32 == theirs.crc32 && !strcmp(mine.build, theirs.build));
+        } else assert(!old);
+        taken += fault == KUI_BOOT_FAULT_NONE;
+    }
+    assert(taken > 1000);
+    /* The two limits of this disc. */
+    put32(good + 16, 8u << 20); put32(good + 28, 14u << 20); put32(good + 60, kui_crc32(0, good, 60));
+    assert(kui_boot_header_check(good, 64u + (8u << 20), &mine) == KUI_BOOT_FAULT_NONE);
+    put32(good + 16, (8u << 20) + 4u); put32(good + 60, kui_crc32(0, good, 60));
+    assert(kui_boot_header_check(good, 68u + (8u << 20), &mine) == KUI_BOOT_FAULT_TOO_BIG);
+    put32(good + 16, 8u << 20); put32(good + 28, (14u << 20) + 4u); put32(good + 60, kui_crc32(0, good, 60));
+    assert(kui_boot_header_check(good, 64u + (8u << 20), &mine) == KUI_BOOT_FAULT_TOO_BIG);
+    good[61] ^= 1u;
+    assert(kui_boot_header_check(good, 64u + (8u << 20), &mine) == KUI_BOOT_FAULT_CHECKSUM);
+    free(good);
+    puts("PASS header: version 4's rules up to its limits, 8 MiB and 14 MiB above them");
+}
+
+/* The search in pieces finds what kui_storage_patch_boot() finds in one walk. */
+static void search_rules(void) {
+    static const uint32_t record[5] = KUI_STORAGE_BOOT_INITIALIZER;
+    enum { BYTES = 4096 };
+    static uint32_t aligned[BYTES / 4 + 8], copy[BYTES / 4 + 8];
+    unsigned one = 0, none = 0, many = 0;
+    for(unsigned trial = 0; trial < 60000; trial++) {
+        uint32_t bytes = 20u + next() % (BYTES - 20u) / 4u * 4u;
+        uint8_t *p = (uint8_t *)aligned;
+        for(uint32_t i = 0; i < bytes / 4u; i++) aligned[i] = next() % 5u ? next() : record[next() % 5u];
+        unsigned planted = next() % 4u;
+        for(unsigned i = 0; i < planted; i++) {
+            uint32_t at = next() % (bytes - 19u);
+            if(next() % 8u) at &= ~3u;      /* now and then at no multiple of four: not a record */
+            memcpy(p + at, record, next() % 6u ? 20u : 16u);    /* or cut short */
+        }
+        if(next() % 4u == 0) memcpy(p + bytes - 20u, record, 20);
+        memcpy(copy, aligned, bytes);
+        struct kui_boot_scan scan;
+        kui_boot_scan_begin(&scan);
+        for(uint32_t done = 0; done < bytes;) {
+            done += 1u + next() % 700u;
+            if(done > bytes) done = bytes;
+            kui_boot_scan_add(&scan, p, done, bytes);
+        }
+        unsigned transport = next() % 3u;
+        bool old = kui_storage_patch_boot(copy, bytes, transport);
+        struct kui_boot_header header = {bytes, bytes, kui_crc32(0, p, bytes), ""};
+        assert(scan.summed == bytes && scan.crc == header.crc32);
+        enum kui_boot_fault fault = kui_boot_scan_end(&scan, &header, false);
+        assert(old == (fault == KUI_BOOT_FAULT_NONE) && old == (scan.transport_records == 1u));
+        assert((kui_boot_scan_end(&scan, &header, true) == KUI_BOOT_FAULT_NONE) == (scan.transport_records <= 1u));
+        kui_boot_scan_patch(&scan, p, transport);
+        assert(!memcmp(copy, aligned, bytes));
+        one += scan.transport_records == 1u; none += !scan.transport_records; many += scan.transport_records > 1u;
+        header.crc32 ^= 1u;
+        assert(kui_boot_scan_end(&scan, &header, true) == KUI_BOOT_FAULT_CHECKSUM);
+    }
+    assert(one > 5000 && none > 5000 && many > 2000);
+    printf("PASS record search in pieces against one walk: %u with one record, %u with none, %u with more\n", one, none, many);
+}
+
+int main(int argc, char **argv) {
+    assert(argc == 2);
+    FILE *in = fopen(argv[1], "rb");
+    assert(in && !fseek(in, 0, SEEK_END));
+    long size = ftell(in);
+    assert(size > 0 && size % 512 == 0 && !fseek(in, 0, SEEK_SET));
+    disk = malloc((size_t)size);
+    assert(disk && fread(disk, 1, (size_t)size, in) == (size_t)size);
+    fclose(in);
+    disk_blocks = (uint32_t)(size / 512);
+    header_rules();
+    search_rules();
+
+    uint32_t bytes;
+    /* K-UI's size, the port record across the first piece's end. */
+    uint32_t straddle = KUI_BOOT5_PIECE - 64u - 8u;
+    uint8_t *kui = package(4011260u, 6u << 20, 1, &straddle, &bytes);
+
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_FILE_MISSING, RUNTIME);
+    assert(ext4_calls == 1);   /* a whole-disk card: asked once, said "not ext4" */
+    store(RUNTIME, kui, bytes);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_NONE, RUNTIME);
+    assert(image.header.payload_bytes == 4011260u && ((uintptr_t)image.payload & 31u) == 0);
+    assert(progress_calls == (bytes + KUI_BOOT5_PIECE - 1u) / KUI_BOOT5_PIECE && last_done == bytes && last_total == bytes);
+    /* Its bytes, but for the port now written into the record. */
+    uint32_t words[5];
+    memcpy(words, image.payload + straddle, 20);
+    assert(words[3] == KUI_STORAGE_SCI && words[4] == ~(uint32_t)KUI_STORAGE_SCI);
+    memcpy(image.payload + straddle, kui + 64 + straddle, 20);
+    assert(!memcmp(image.payload, kui + 64, 4011260u));
+    unsigned whole_reads = reads;
+    kui_boot_loaded_free(&image);
+    printf("PASS a file of K-UI's size: %u pieces, %u device reads, record across a piece's end\n", progress_calls, whole_reads);
+
+    /* Stopped by the person after the third piece. */
+    cancel_after = 3;
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_STOPPED, RUNTIME);
+    assert(progress_calls == 3);
+    cancel_after = 0;
+    /* No memory: nothing else is tried. */
+    fail_alloc = 1;
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_MEMORY, RUNTIME);
+    fail_alloc = 0;
+    /* A device read fails at each place in turn: READ about that file, or the next file's turn. */
+    unsigned read_faults = 0;
+    for(unsigned at = 1; at <= whole_reads; at += at < 40 ? 1 : 97) {
+        fail_read_at = at;
+        enum kui_boot_fault fault = load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL);
+        assert(fault == KUI_BOOT_FAULT_READ || fault == KUI_BOOT_FAULT_NO_FILESYSTEM ||
+            fault == KUI_BOOT_FAULT_LAYOUT_INVALID || fault == KUI_BOOT_FAULT_FILE_MISSING);
+        read_faults += fault == KUI_BOOT_FAULT_READ;
+    }
+    fail_read_at = 0;
+    assert(read_faults > 20);
+    puts("PASS stopped, out of memory, and a device read failing at each place");
+
+    /* One wrong byte in the middle: the checksum, and the spare file starts instead. */
+    kui[64 + 2000000] ^= 0x10u;
+    store(RUNTIME, kui, bytes);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_CHECKSUM, RUNTIME);
+    kui[64 + 2000000] ^= 0x10u;
+    uint32_t small_at = 256, small_bytes;
+    uint8_t *spare = package(70000, 90000, 1, &small_at, &small_bytes);
+    store(RECOVERY, spare, small_bytes);
+    EXPECT(load(KUI_STORAGE_IDE, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NONE, RECOVERY);
+    assert(strstr(log_text, "KUI/runtime.kui: checksum wrong"));
+    kui_boot_loaded_free(&image);
+    /* The automatic override first, when it is there. */
+    store(OVERRIDE, spare, small_bytes);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_NONE, OVERRIDE);
+    kui_boot_loaded_free(&image);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NONE, RECOVERY);
+    kui_boot_loaded_free(&image);
+    store(OVERRIDE, NULL, 0);
+    store(RECOVERY, NULL, 0);
+    puts("PASS a wrong byte is the checksum's fault; the next file in the order starts");
+
+    /* Faults of the file itself. */
+    struct { const char *what; uint32_t bytes, memory; unsigned records; uint32_t at[2]; uint32_t cut;
+             unsigned transport; enum kui_boot_fault fault; } cases[] = {
+        {"more than 4 MiB", 4400000u, 6u << 20, 1, {4399980u, 0}, 0, KUI_STORAGE_SCI, KUI_BOOT_FAULT_NONE},
+        {"no port record", 70000, 90000, 0, {0, 0}, 0, KUI_STORAGE_SCI, KUI_BOOT_FAULT_NO_RECORD},
+        {"no port record, serial adapter", 70000, 90000, 0, {0, 0}, 0, KUI_STORAGE_SCIF, KUI_BOOT_FAULT_NONE},
+        {"two port records", 70000, 90000, 2, {0, 69980}, 0, KUI_STORAGE_SCI, KUI_BOOT_FAULT_NO_RECORD},
+        {"two port records, serial adapter", 70000, 90000, 2, {0, 69980}, 0, KUI_STORAGE_SCIF, KUI_BOOT_FAULT_NO_RECORD},
+        {"cut short", 70000, 90000, 1, {0, 0}, 4, KUI_STORAGE_SCI, KUI_BOOT_FAULT_NOT_KUI},
+        {"only 60 bytes", 70000, 90000, 1, {0, 0}, 70004, KUI_STORAGE_SCI, KUI_BOOT_FAULT_NOT_KUI},
+        {"needs more than 14 MiB", 70000, (14u << 20) + 4u, 1, {0, 0}, 0, KUI_STORAGE_SCI, KUI_BOOT_FAULT_TOO_BIG},
+    };
+    for(unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        uint32_t file_bytes;
+        uint8_t *file = package(cases[i].bytes, cases[i].memory, cases[i].records, cases[i].at, &file_bytes);
+        store(RUNTIME, file, file_bytes - cases[i].cut);
+        enum kui_boot_fault fault = load(cases[i].transport, KUI_BOOT_MODE_NORMAL);
+        if(fault != cases[i].fault) {
+            fprintf(stderr, "%s: %s, expected %s\n%s", cases[i].what, kui_boot_fault_name(fault),
+                kui_boot_fault_name(cases[i].fault), log_text);
+            return 1;
+        }
+        if(fault == KUI_BOOT_FAULT_NONE) {
+            assert(image.header.payload_bytes == cases[i].bytes);
+            kui_boot_loaded_free(&image);
+        }
+        free(file);
+    }
+    uint8_t *huge = calloc(1, 64u + (8u << 20) + 512u);
+    assert(huge);
+    store(RUNTIME, huge, 64u + (8u << 20) + 512u);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_TOO_BIG, RUNTIME);
+    store(RUNTIME, (const uint8_t *)"not a program at all, but long enough to be looked at: 68 bytes here.", 68);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NOT_KUI, RUNTIME);
+    puts("PASS file faults: 4.4 MiB starts; no or two port records, cut short, too large, not a program");
+
+    /* A card without a file system this disc reads. */
+    memset(disk, 0, 1u << 20);
+    ext4_calls = 0;
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NO_FILESYSTEM, RUNTIME);
+    assert(ext4_calls == 1);
+    puts("PASS a blank card: no file system");
+    free(huge); free(spare); free(kui); free(disk);
+    return 0;
+}

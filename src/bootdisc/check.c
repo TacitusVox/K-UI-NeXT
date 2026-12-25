@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#include "check.h"
+#include "kui/core.h"
+#include "kui/storage_policy.h"
+#include <string.h>
+
+typedef uint32_t __attribute__((may_alias)) word;
+
+static uint32_t le32(const uint8_t *p) {
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+/* kui_runtime_header()'s rules, with this disc's two limits. */
+enum kui_boot_fault kui_boot_header_check(const uint8_t header[KUI_BOOT5_HEADER_BYTES],
+    uint64_t file_bytes, struct kui_boot_header *out) {
+    memset(out, 0, sizeof(*out));
+    if(memcmp(header, "KUIRUN1\0", 8) || le32(header + 12) != KUI_BOOT5_HEADER_BYTES ||
+       le32(header + 36) || le32(header + 56)) return KUI_BOOT_FAULT_NOT_KUI;
+    if(kui_crc32(0, header, 60) != le32(header + 60)) return KUI_BOOT_FAULT_CHECKSUM;
+    if(le32(header + 8) != 1u || le32(header + 20) != 0x8c010000u ||
+       le32(header + 24) != 0x8c010000u) return KUI_BOOT_FAULT_NOT_KUI;
+    uint32_t bytes = le32(header + 16), memory = le32(header + 28);
+    if(bytes > KUI_BOOT5_MAX_PAYLOAD || memory > KUI_BOOT5_MAX_MEMORY) return KUI_BOOT_FAULT_TOO_BIG;
+    if(bytes < 4 || bytes % 4 || memory < bytes || memory % 4 ||
+       file_bytes != (uint64_t)KUI_BOOT5_HEADER_BYTES + bytes) return KUI_BOOT_FAULT_NOT_KUI;
+    for(unsigned i = 40; i < 52; ++i)
+        if(!((header[i] >= '0' && header[i] <= '9') || (header[i] >= 'a' && header[i] <= 'f')))
+            return KUI_BOOT_FAULT_NOT_KUI;
+    if(le32(header + 52)) return KUI_BOOT_FAULT_NOT_KUI;
+    out->payload_bytes = bytes;
+    out->memory_bytes = memory;
+    out->crc32 = le32(header + 32);
+    memcpy(out->build, header + 40, 12);
+    return KUI_BOOT_FAULT_NONE;
+}
+
+void kui_boot_scan_begin(struct kui_boot_scan *scan) {
+    memset(scan, 0, sizeof(*scan));
+}
+
+/* The transport record as a program is built with it: both names, version 1,
+ * "any port" and its complement (kui_storage_patch_boot()'s test). One load
+ * a word; the other four words are looked at where the first name stands. */
+void kui_boot_scan_add(struct kui_boot_scan *scan, const uint8_t *payload,
+    uint32_t available, uint32_t total) {
+    if(available > total) available = total;
+    if(available > scan->summed) {
+        scan->crc = kui_crc32(scan->crc, payload + scan->summed, available - scan->summed);
+        scan->summed = available;
+    }
+    /* A record's five words must all be in memory before it is judged. */
+    uint32_t limit = available >= 20u ? (available - 20u) / 4u * 4u + 4u : 0u;
+    const word *words = (const word *)payload;
+    for(uint32_t at = scan->searched; at < limit; at += 4u) {
+        const word *w = words + at / 4u;
+        if(w[0] != KUI_STORAGE_BOOT_MAGIC1) continue;
+        if(w[1] != KUI_STORAGE_BOOT_MAGIC2 || w[2] != 1u || w[3] != KUI_STORAGE_AUTO ||
+           w[4] != ~(uint32_t)KUI_STORAGE_AUTO) continue;
+        if(!scan->transport_records++) scan->transport_at = at;
+    }
+    if(limit > scan->searched) scan->searched = limit;
+}
+
+enum kui_boot_fault kui_boot_scan_end(const struct kui_boot_scan *scan,
+    const struct kui_boot_header *header, bool legacy) {
+    if(scan->summed != header->payload_bytes || scan->crc != header->crc32)
+        return KUI_BOOT_FAULT_CHECKSUM;
+    if(scan->transport_records == 1u || (legacy && !scan->transport_records))
+        return KUI_BOOT_FAULT_NONE;
+    return KUI_BOOT_FAULT_NO_RECORD;
+}
+
+void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport) {
+    if(scan->transport_records != 1u || transport >= KUI_STORAGE_AUTO) return;
+    word *w = (word *)(payload + scan->transport_at);
+    w[3] = transport;
+    w[4] = ~(uint32_t)transport;
+}
