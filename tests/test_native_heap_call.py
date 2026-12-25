@@ -207,7 +207,7 @@ class CallRowTests(unittest.TestCase):
                 r4 = (m.r[4] + (32 if reg == 3 else 0)) & T.MASK
                 self.assertEqual((r4, m.r[5]), (first[3], first[4]))
                 self.assertEqual(m.r[reg], words[6])
-        if T.DIRECT:
+        if T.DIRECT and not T.PLASMA_E:
             # docs/cdda-f1-later-round-2b-spec.md 3.2, 3.4: with Cool Boarders
             # Burrrn's row present (a fourth reader row and a K-UI row), the
             # three rows above are the first three, as they were.

@@ -29,6 +29,14 @@ No game bytes are stored here. Supply them and the built reader:
 
 The build directory is a TOY_HEAP_START=1 build. Without the programs or
 the build, the tests that need them are skipped and say so.
+
+A TOY_PLASMA_E=1 build has a fifth row, Plasma Sword (E, T7005D 50), whose
+allocator is DIRECT32 and has no dispatch cell
+(docs/cdda-nine-mb-programs-study.md 7.2). Supply it as well:
+
+  KUI_PLASMA_E_STARTUP=/path/T7005D-50/1ST_READ.BIN
+
+Its six memory-fit halfwords are put in place first, as the stage does.
 """
 import ctypes
 import os
@@ -47,6 +55,12 @@ GAMES = (("KUI_DORAEMON_STARTUP", "Doraemon", 0x8C01048E),
          ("KUI_RAYBLADE_TRIAL_STARTUP", "RaybladeTrial", 0x8C018AEA),
          ("KUI_RAYBLADE_STARTUP", "Rayblade", 0x8C0214A2),
          ("KUI_SENGOKU_STARTUP", "Sengoku", 0x8C011B78))
+if T.PLASMA_E:
+    GAMES += (("KUI_PLASMA_E_STARTUP", "PlasmaSwordE", 0x8C863606),)
+# Its memory-fit row (include/kui/game_memory_fit_catalog.inc).
+PLASMA_SHA = bytes.fromhex("ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11")
+PLASMA_FIT = ((0x7F6FA0, 0x7000, 0x5000), (0x7F6FA2, 0x0017, 0x0016), (0x85368C, 0x0900, 0x3F40),
+              (0x85368E, 0x0900, 0x8C92), (0x8536AC, 0x06B4, 0x368C), (0x8536AE, 0x8C0A, 0x8C86))
 # These pools run from just above each image to 8D000000, so the model's own
 # places go below the IP window (the game's stack stays in it, as at the
 # first heap call; its stack at a later start is not measured).
@@ -82,10 +96,34 @@ class Places:
             setattr(T, k, v)
 
 
+def program(path):
+    """The program as the initializer finds it, and the file's SHA-256."""
+    image, sha = T.program(path)
+    if sha != PLASMA_SHA:
+        return image, sha
+    image = bytearray(image)
+    for at, old, new in PLASMA_FIT:
+        assert int.from_bytes(image[at:at + 2], "little") == old, hex(at)
+        image[at:at + 2] = new.to_bytes(2, "little")
+    return bytes(image), sha
+
+
+def fill(g):
+    """UT's filled pool; 64 KB blocks where the pool is under 8 MB."""
+    if g.heap_bytes >= 0x800000:
+        return T.HeapRestartTests.fill(g)
+    held = []
+    while p := g.alloc(0x10000):
+        held.append(p)
+    assert len(held) > 40
+    for p in held[1::2]:
+        g.free(p)
+
+
 def rows():
-    lib = T.harness()
-    out, shas = (U32 * 5 * 4)(), (ctypes.c_uint8 * 32 * 4)()
-    lib.harness_start_rows(out, shas)
+    lib, n = T.harness(), len(GAMES)
+    out, shas = (U32 * 5 * n)(), (ctypes.c_uint8 * 32 * n)()
+    assert lib.harness_start_rows(out, shas) == n
     return [dict(bytes=r[0], startup=r[1], load=r[2], pr=r[3], reg=r[4], sha=bytes(s))
             for r, s in zip(out, shas)]
 
@@ -96,7 +134,7 @@ class StartGame(T.Game):
 
     def __init__(self, test, path, start_at, sr_mask=0):
         self.t, self.lib = test, T.harness()
-        self.image, self.sha = T.program(path)
+        self.image, self.sha = program(path)
         self.start_at = start_at
         self.model = T.Model(self.image)
         self.model.sr = (self.model.sr & ~0xF0) | (sr_mask << 4)
@@ -123,6 +161,13 @@ class StartGame(T.Game):
         self.model.writes.clear()
         self._stage()
         self._arm()
+
+    def state(self):
+        """UT's words, less the dispatch cell a DIRECT32 record has none of."""
+        words = (self.begin_cell, self.copy_cell, self.bytes_cell, self.dispatch_cell, self.sentinel,
+                 self.sentinel + 4, self.cursor_cell, self.header, self.header + 4, self.upper,
+                 self.upper + 4, self.row[2])
+        return {a: self.model.read(a) for a in words if a & 0x1FFFFFFF}
 
     def start(self, sp=None):
         """The game's own system start from after its hardware set-up: it
@@ -168,7 +213,7 @@ class StartTests(unittest.TestCase):
         self.assertEqual(tuple(ops), R2_OPS)
         for (name, path, _), r in zip(self.programs, rows()):
             with self.subTest(program=name):
-                image, sha = T.program(path)
+                image, sha = program(path)
                 self.assertEqual((len(image), sha), (r["bytes"], r["sha"]))
 
                 def half(a):
@@ -181,6 +226,8 @@ class StartTests(unittest.TestCase):
                 words = (U32 * 18)()
                 lib.harness_heap_words(record, words)
                 self.assertEqual(words[7], r["startup"])
+                self.assertEqual(record[2] == 3, sha == PLASMA_SHA)      # 3: DIRECT32
+                self.assertEqual(words[11] == 0, sha == PLASMA_SHA)      # no dispatch cell
                 self.assertEqual(word(r["startup"]), words[6])
                 loads = [T.LOAD + i for i in range(0, len(image) - 1, 2)
                          if (half(T.LOAD + i) >> 12 == 0xD or half(T.LOAD + i) >> 8 == 0xC7) and
@@ -245,7 +292,7 @@ class StartTests(unittest.TestCase):
                         lambda: [],
                         lambda: [g.alloc(0x100 * (i + 1)) for i in range(8)],
                         lambda: [g.free(p) for p in [g.alloc(0x2000 + 0x40 * i) for i in range(12)]],
-                        lambda: T.HeapRestartTests.fill(g),
+                        lambda: fill(g),
                     )
                     for count in range(1, 5):
                         first = len(m.writes)

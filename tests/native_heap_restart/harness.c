@@ -214,12 +214,12 @@ unsigned harness_routine_ops(uint16_t out[26]) {memcpy(out,kui_native_heap_routi
 #if KUI_NATIVE_HEAP_RESTART_START
 /* docs/cdda-h2-spec.md 5.3: the start rows, for the H2-A tests. */
 unsigned harness_start_rows(uint32_t out[][5],uint8_t sha[][32]) {
-    for(unsigned i=0;i<4u;i++) {
+    for(unsigned i=0;i<KUI_NATIVE_HEAP_START_ROWS;i++) {
         const struct kui_native_heap_start_row *r=&kui_native_heap_start_rows[i];
         const uint32_t w[5]={r->bytes,r->startup_slot,r->load,r->pr,r->reg};
         memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
     }
-    return 4u;
+    return KUI_NATIVE_HEAP_START_ROWS;
 }
 unsigned harness_start_r2(uint16_t out[5]) {memcpy(out,kui_native_heap_start_r2,10);return 5u;}
 #endif

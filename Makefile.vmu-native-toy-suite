@@ -175,7 +175,8 @@ TOY_REDLINE ?= 0
 # stage and entry only.
 TOY_SG2 ?= 0
 # docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe) in reader M:
-# its memory-fit row; stage only.
+# its memory-fit row, its second heap start's row and DIRECT32's replay; none
+# of Cool Boarders Burrrn's or Roadsters' DIRECT32 rows; stage and worker.
 TOY_PLASMA_E ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
@@ -1783,12 +1784,15 @@ $(error TOY_SG2 must be 0 or 1)
 endif
 ifeq ($(TOY_PLASMA_E),1)
 # docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe)'s row in the
-# memory-fit catalog, beside design M's three.
+# memory-fit catalog, beside design M's three, and the row of its second heap
+# start, whose initializer is DIRECT32. The entry does not publish bit 22:
+# this reader has none of TOY_HEAP_DIRECT's rows.
 ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)
 $(error TOY_PLASMA_E is reader M's: it needs TOY_SG2=1, TOY_HEAP_CALL=1, TOY_BURRRN=0 and TOY_HEAP_DIRECT=0)
 endif
-$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1
-$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc include/kui/native_heap_restart.h $(BUILD)/toy-suite-config
+NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 else ifneq ($(TOY_PLASMA_E),0)
 $(error TOY_PLASMA_E must be 0 or 1)
 endif
