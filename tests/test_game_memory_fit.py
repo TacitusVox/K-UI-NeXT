@@ -42,7 +42,8 @@ OPTIONS = {
     "--coaster2": "KUI_NATIVE_COASTER2_FIT",
     # --stunt-gp
     # --large-fit
-    # --speed-devils
+    # --speed-devils: new rows for the three, docs/cdda-speed-devils-music-study.md 7.2
+    "--speed-devils": "KUI_NATIVE_SPEED_DEVILS_FIT",
 }
 
 

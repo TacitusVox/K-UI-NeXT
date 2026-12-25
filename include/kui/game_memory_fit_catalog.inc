@@ -8,6 +8,44 @@
  * 0x008C) in all three. Channel 0 asks for 2 KiB less (low half 0x6800 to
  * 0x6000) in US and JP only: on a French console PAL has no proven spare. */
 
+#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
+/* Speed Devils with CD music On, in place of fix 5b's lists:
+ * docs/cdda-speed-devils-music-study.md 7.2.
+ * Races: channel 1 (US 8C01E19C) asks 0x008b0000 bytes, 327,680 fewer than
+ * the game. The race recorder's buffer (480,000 bytes, or 96,000 in time
+ * attack) and the ghost's (96,000) no longer come out of it: their call
+ * sites load a fixed address, 8C270000 and 8C290000, from a padding word
+ * behind their routines. Both lie in the menu engine's letter pictures
+ * (562,408 bytes), which no race uses and every menu start clears.
+ * Channel 0 keeps fix 5b's row (US and JP). */
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_us[] = {
+    /* races */
+    {0x00e19e, 0x0090, 0x008b}, {0x050fee, 0x4c0b, 0xd0a8},
+    {0x05117e, 0x4c0b, 0xd044}, {0x051290, 0x0009, 0x0000},
+    {0x051292, 0x0009, 0x8c27}, {0x053800, 0x4c0b, 0xd02e},
+    {0x0538bc, 0x0009, 0x0000}, {0x0538be, 0x0009, 0x8c29},
+    /* channel 0 */
+    {0x00e198, 0x6800, 0x6000},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_pal[] = {
+    /* races */
+    {0x00e33e, 0x0090, 0x008b}, {0x05114e, 0x4c0b, 0xd0a8},
+    {0x0512de, 0x4c0b, 0xd044}, {0x0513f0, 0x0009, 0x0000},
+    {0x0513f2, 0x0009, 0x8c27}, {0x053960, 0x4c0b, 0xd02e},
+    {0x053a1c, 0x0009, 0x0000}, {0x053a1e, 0x0009, 0x8c29},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
+    /* races */
+    {0x00e17e, 0x0090, 0x008b}, {0x05098e, 0x4c0b, 0xd0a8},
+    {0x050b1e, 0x4c0b, 0xd044}, {0x050c30, 0x0009, 0x0000},
+    {0x050c32, 0x0009, 0x8c27}, {0x0531a0, 0x4c0b, 0xd02e},
+    {0x05325c, 0x0009, 0x0000}, {0x05325e, 0x0009, 0x8c29},
+    /* channel 0 */
+    {0x00e178, 0x6800, 0x6000},
+};
+#else
 static const struct kui_game_vga_edit kui_memory_fit_speed_devils_us[] = {
     {0x00e198, 0x6800, 0x6000},
     {0x00e19e, 0x0090, 0x008c},
@@ -21,6 +59,7 @@ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
     {0x00e178, 0x6800, 0x6000},
     {0x00e17e, 0x0090, 0x008c},
 };
+#endif
 
 #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
 /* Star Gladiator 2 (J, trial and retail) and Plasma Sword (U) with CD music
