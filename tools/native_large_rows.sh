@@ -4,12 +4,13 @@
 # tools/native_large_rows.c as docs/evidence/cdda-cl-batch2-failure/real_route_prod.sh
 # builds K-UI's launch check (games_retail.o's switches from a K-UI make log, each
 # SDK-check source with its own object's) and runs it with reader M's module on
-# the original programs, read in place.
+# the original programs, read in place. Every program in the tool's list must be
+# given; their order does not matter.
 #   tools/native_large_rows.sh MAKELOG MODULE.kui PROGRAM...          rows to stdout
 #   tools/native_large_rows.sh --check MAKELOG MODULE.kui PROGRAM...  regenerate and
 #       compare with src/apps/games_native_large_rows.inc
 # KUI_MASK: K-UI's exit rule bits (default 0x37ff, as the combined round's run).
-# The report (each program's A and B answers, the pool, the replay) goes to stderr.
+# The report (each program's launches, the pool, the replay) goes to stderr.
 set -e
 CHECK=0; if [ "$1" = --check ]; then CHECK=1; shift; fi
 test $# -ge 3 || { echo "usage: $0 [--check] MAKELOG MODULE.kui PROGRAM..." >&2; exit 2; }
@@ -38,8 +39,8 @@ cc -std=c11 -O1 -g -w -fno-pie -no-pie -Wl,--wrap=kui_sha256_update \
   $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
   -I include -I "$W" -I tests tools/native_large_rows.c $objs -o "$W/native_large_rows"
 if [ $CHECK = 1 ]; then
-  ASAN_OPTIONS=detect_leaks=0 "$W/native_large_rows" "$MODULE" "$@" > "$W/rows.inc"
+  "$W/native_large_rows" "$MODULE" "$@" > "$W/rows.inc"
   cmp "$W/rows.inc" src/apps/games_native_large_rows.inc && echo "rows: same as src/apps/games_native_large_rows.inc" >&2
 else
-  ASAN_OPTIONS=detect_leaks=0 "$W/native_large_rows" "$MODULE" "$@"
+  "$W/native_large_rows" "$MODULE" "$@"
 fi

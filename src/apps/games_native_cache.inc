@@ -296,27 +296,54 @@ void kui_games_retail_set_memory_release(void (*release)(void)) {native_cache_re
 #if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
 /* N1 (docs/cdda-sg2-plasma-study.md 7.3): a program K-UI cannot hold whole,
  * pinned in source by its size, CRC-32 and SHA-256, with a reviewed record
- * composed from two production discoveries (tools/native_large_rows.sh).
- * Only for a reader that publishes extension bit 2 (trial reader M), whose
- * stage applies the memory-fit rows that raise the program's SDK pool; the
- * record describes the raised pool. The record goes through the ordinary
- * admission gates in their order before it seeds the reader. The stage
- * hashes its own loaded copy and replays the record as for any seed. */
+ * made on the host from production discoveries (tools/native_large_rows.sh).
+ * Each row's kind says which readers may take it
+ * (docs/cdda-large-programs-study.md 6.3). A row of kind M is only for a
+ * reader that publishes extension bit 2 (trial reader M), whose stage
+ * applies the memory-fit rows that raise the program's SDK pool; its record
+ * describes the raised pool. The record goes through the ordinary admission
+ * gates in their order before it seeds the reader. The stage hashes its own
+ * loaded copy and replays the record as for any seed. */
 #include "kui/native_extension_capability.h"
 #include "kui/vmu_native_stage_window.h"
 #include "games_native_large_rows.inc"
 #define NATIVE_LARGE_ROWS_PARAMS ,struct kui_runtime_image *package,size_t slot,uint32_t dual_lease
 #define NATIVE_LARGE_ROWS_ARGS ,package,slot,dual_lease
-/* The row for this size, only where the reader publishes bit 2. Row sizes
- * are distinct (tests/test_games_native_large_rows.py). */
+/* The row for this size, only where the reader publishes what the row's kind
+ * asks for. Row sizes are distinct (tests/test_games_native_large_rows.py). */
 static const struct native_large_row *native_large_row_find(const struct kui_runtime_image *package,
     bool dual,uint32_t bytes) {
-    if(!package || !package->data ||
-       !(kui_native_extensions_published(package->data,package->info.payload_bytes,dual)&KUI_NATIVE_LARGE_ROWS_BIT))
-        return NULL;
-    for(size_t i=0;i<sizeof(native_large_rows)/sizeof(native_large_rows[0]);i++)
-        if(native_large_rows[i].bytes==bytes)return &native_large_rows[i];
+    if(!package || !package->data || !dual)return NULL;
+    /* As native_cache_prepare_repeat's own conditions for the data-word
+     * proof and the direct tail: the ordinary Background readers publish no
+     * exit rules, and their stages could not prove these records again. */
+    const bool rules=KUI_NATIVE_DATA_WORD_PROOF &&
+        kui_native_exit_rules_allowed(package->data,package->info.payload_bytes,dual);
+    const bool m=kui_native_extensions_published(package->data,package->info.payload_bytes,dual)&KUI_NATIVE_LARGE_ROWS_BIT;
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    const bool tail=rules && kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,dual);
+#else
+    const bool tail=false;
+#endif
+    for(size_t i=0;i<sizeof(native_large_rows)/sizeof(native_large_rows[0]);i++) {
+        const struct native_large_row *row=&native_large_rows[i];
+        if(row->bytes==bytes && (row->kind==NATIVE_LARGE_RULES?rules:row->kind==NATIVE_LARGE_M?m:tail))return row;
+    }
     return NULL;
+}
+/* The record's program: the whole file, or the file less the reviewed
+ * six-byte DIRECT32 suffix where the reader publishes it. The caller has
+ * hashed the whole file; the row's table binds that hash to the prefix's. */
+static bool native_cache_large_extent(const struct native_large_row *row,const struct kui_retail_manifest *map,
+    const struct kui_runtime_image *package,const struct kui_vmu_native_resolution *r) {
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL
+    if(r->driver.image_bytes!=map->boot_bytes)
+        return kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,true) &&
+            kui_native_direct_tail_record(kui_native_direct_tail_image(map->boot_bytes,row->sha256),r);
+#else
+    (void)package;
+#endif
+    return r->driver.image_bytes==map->boot_bytes && !memcmp(r->driver.image_sha256,row->sha256,32u);
 }
 /* The reviewed record of a program whose size, CRC-32 and SHA-256 equal
  * its row's, through the gates native_cache_prepare_repeat applies to a
@@ -328,8 +355,7 @@ static enum native_cache_result native_cache_large_admit(const struct native_lar
     if(!kui_vmu_native_resolution_cache_record_digest(row->wire,sizeof(row->wire),digest) ||
        memcmp(digest,row->digest,32u) ||
        !kui_vmu_native_resolution_cache_inspect_config(row->wire,sizeof(row->wire),&r) ||
-       r.driver.image_bytes!=map->boot_bytes || r.driver.load_address!=KUI_RETAIL_EXEC_ADDRESS ||
-       memcmp(r.driver.image_sha256,row->sha256,32u)) {
+       r.driver.load_address!=KUI_RETAIL_EXEC_ADDRESS || !native_cache_large_extent(row,map,package,&r)) {
         if(log)log("Native reader: the reviewed record does not decode");
         return NATIVE_CACHE_UNSUPPORTED;
     }

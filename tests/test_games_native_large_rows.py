@@ -10,12 +10,12 @@ Without programs only the row and fixture checks run. With programs (the
 owner's files, read in place and never committed), each program with a row
 is checked against it and its record replayed on it; with --makelog and
 --module as well, tools/native_large_rows.sh --check regenerates the rows
-from the two discoveries (steps 1 to 5) and compares them with
-src/apps/games_native_large_rows.inc. An epoch change fails the row check
+from the production discoveries and compares them with
+src/apps/games_native_large_rows.inc; it needs every listed program. An epoch change fails the row check
 until the tool regenerates the rows.
 
 The trial table (src/apps/games_cdda_trials.inc, 7.4): the pressings that
-take reader M are exactly the rows' programs (size, CRC-32, SHA-256); with
+take reader M are exactly the programs of kind M (size, CRC-32, SHA-256); with
 --module, trial_m's build, payload size and CRC are that file's."""
 import argparse
 import os
@@ -35,7 +35,8 @@ FIXTURE = ("-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIV
            "-DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 "
            "-DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1 -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1 "
            "-DKUI_NATIVE_ZERO_TAIL_MARKS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1 "
-           "-DKUI_NATIVE_GMCACHE_LIST=1").split()
+           "-DKUI_NATIVE_GMCACHE_LIST=1 -DKUI_NATIVE_DIRECT_TAIL=1 "
+           "-DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1").split()
 SOURCES = ["src/core/vmu_native_program.c", "src/core/vmu_native_cache_seed.c", "src/core/vmu_native_resolution_cache.c",
            "src/core/vmu_native_discovery.c", "src/core/vmu_native_layout.c", "src/core/vmu_native_heap.c",
            "src/core/vmu_native_exit.c", "src/core/vmu_native_patch.c", "src/core/native_sdk_sci_family.c",
@@ -50,9 +51,11 @@ def hexes(text):
 def trial_check(module):
     rows_text = open(os.path.join(ROOT, "src/apps/games_native_large_rows.inc")).read()
     rows = set()
-    for m in re.finditer(r"\{(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\}", rows_text):
-        sha = hexes(m.group(3))
+    for m in re.finditer(r"\{(\d+)u,0x([0-9a-f]{8})u,(NATIVE_LARGE_\w+),\s*\{([^}]*)\}", rows_text):
+        sha = hexes(m.group(4))
         assert len(sha) == 32
+        if m.group(3) != "NATIVE_LARGE_M":
+            continue
         rows.add((int(m.group(1)), int(m.group(2), 16), sha))
     trials_text = open(os.path.join(ROOT, "src/apps/games_cdda_trials.inc")).read()
     reader = re.search(r'trial_m=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials_text)
@@ -62,7 +65,7 @@ def trial_check(module):
     for m in re.finditer(r'\{"[^"]+","[^"]+","[A-Z]",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&trial_m\}',
                          trials_text):
         trials.add((int(m.group(1)), int(m.group(2), 16), hexes(m.group(3))))
-    if len(rows) != 3 or trials != rows:
+    if not rows or trials != rows:
         sys.exit("FAIL: the pressings that take reader M are not the rows' programs")
     if module:
         data = open(module, "rb").read()
