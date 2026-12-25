@@ -135,17 +135,18 @@ static const struct spec_entry spec[] = {
 #endif
     /* --v-rally */
 #if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
-    /* docs/cdda-v-rally-study.md 7.2 (R1): the memory-card library's number
-     * of cards' worth of room, its buffer, and the word where the heap starts. */
+    /* docs/cdda-v-rally-study.md 7.2 (R1, R2): the memory-card library's
+     * number, its buffer, the word where the heap starts, and the game's
+     * number of sound slots. */
     {"T15110N   ", "V1.001", 'U', 2401060u, 0x4f65a454u,
         "7b65eb9067046e2e6c32011c7564af430de2990b1a00dada0c252597a1fb2bad",
         EDITS({0x0ADE54, 0xE47A, 0xE421}, {0x0ADE74, 0xA100, 0x1100}, {0x0ADE76, 0x0007, 0x0002},
-              {0x23CD2C, 0xFA80, 0x6A80}, {0x23CD2E, 0x8C35, 0x8C3A}),
+              {0x23CD2C, 0xFA80, 0x6A80}, {0x23CD2E, 0x8C35, 0x8C3A}, {0x0A9CD0, 0xE040, 0xE03E}),
         LITERALS({0x0ADE74, 0x0007a100u, 0x00021100u}, {0x23CD2C, 0x8c35fa80u, 0x8c3a6a80u})},
     {"T15105D 50", "V0.002", 'E', 2399460u, 0x9ad00b70u,
         "493d1e7521ab33e5faf00c9e001a1f08159103e85088770ff4efb8747e72a06c",
         EDITS({0x0AD880, 0xE47A, 0xE421}, {0x0AD8A0, 0xA100, 0x1100}, {0x0AD8A2, 0x0007, 0x0002},
-              {0x23C6EC, 0xF360, 0x6360}, {0x23C6EE, 0x8C35, 0x8C3A}),
+              {0x23C6EC, 0xF360, 0x6360}, {0x23C6EE, 0x8C35, 0x8C3A}, {0x0A96FC, 0xE040, 0xE03E}),
         LITERALS({0x0AD8A0, 0x0007a100u, 0x00021100u}, {0x23C6EC, 0x8c35f360u, 0x8c3a6360u})},
 #endif
     /* --seventh-cross */

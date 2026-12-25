@@ -143,14 +143,17 @@ static const struct kui_game_vga_edit kui_memory_fit_rogue_spear_eu[] = {
  * 256 KB cards it asks its heap for 0x59000 bytes less: the library's capacity
  * goes from 122 to 33 (one immediate) and the buffer from 0x7A100 to 0x21100
  * bytes (one literal). The word at the program's end, where the game's heap
- * starts, goes up by the lease's 0x47000 bytes: the reader gets the place. */
+ * starts, goes up by the lease's 0x47000 bytes: the reader gets the place.
+ * The last halfword is the game's own sound slots, 62 instead of 64 (one
+ * immediate): slot and channel are the same number, and the music plays on
+ * 62 and 63. */
 static const struct kui_game_vga_edit kui_memory_fit_vrally_us[] = {
     {0x0ade54, 0xe47a, 0xe421}, {0x0ade74, 0xa100, 0x1100}, {0x0ade76, 0x0007, 0x0002},
-    {0x23cd2c, 0xfa80, 0x6a80}, {0x23cd2e, 0x8c35, 0x8c3a},
+    {0x23cd2c, 0xfa80, 0x6a80}, {0x23cd2e, 0x8c35, 0x8c3a}, {0x0a9cd0, 0xe040, 0xe03e},
 };
 static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
     {0x0ad880, 0xe47a, 0xe421}, {0x0ad8a0, 0xa100, 0x1100}, {0x0ad8a2, 0x0007, 0x0002},
-    {0x23c6ec, 0xf360, 0x6360}, {0x23c6ee, 0x8c35, 0x8c3a},
+    {0x23c6ec, 0xf360, 0x6360}, {0x23c6ee, 0x8c35, 0x8c3a}, {0x0a96fc, 0xe040, 0xe03e},
 };
 #endif
 

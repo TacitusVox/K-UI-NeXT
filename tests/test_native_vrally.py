@@ -88,7 +88,7 @@ int main(void) {
     unsigned cases=0u;
     for(unsigned i=0;i<2u;i++) {
         const struct kui_game_vga_profile *p=at[i].own;
-        exec_bytes=p->bytes;image=calloc(exec_bytes,1u);assert(image && p->count==5u);
+        exec_bytes=p->bytes;image=calloc(exec_bytes,1u);assert(image && p->count==6u);
         for(size_t k=0;k<p->count;k++) {
             image[p->edits[k].offset]=(uint8_t)p->edits[k].expected;
             image[p->edits[k].offset+1u]=(uint8_t)(p->edits[k].expected>>8);}
