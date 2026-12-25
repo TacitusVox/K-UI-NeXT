@@ -1133,6 +1133,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
     native_cache_pd202_route=false;
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    native_cache_early_rows_route=false;
+#endif
     if(!package) return false;
     *package=(struct kui_runtime_image){0};
     if(!log || !cancel) return false;
@@ -1348,6 +1351,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             if(trial && trial->reader==&trial_pd202) {
                 native_cache_pd202_route=true;
                 log("CD music: this program takes the pd 2.02 reader");
+            }
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+            if(trial && trial->reader==&trial_w) {
+                native_cache_early_rows_route=true;
+                log("CD music: this program takes the early rows reader");
             }
 #endif
             if(trial)log("CD music C-L trial: %s %s",metadata.product,trial->reader->build);
@@ -2408,6 +2417,9 @@ done:
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
     native_cache_pd202_route=false;
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    native_cache_early_rows_route=false;
 #endif
     if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="cannot release filesystem";}
     kui_sd_disconnect();free(zso_map);free(gdi);free(image);free(map);

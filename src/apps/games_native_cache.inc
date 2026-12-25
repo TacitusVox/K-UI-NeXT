@@ -146,7 +146,7 @@ static bool native_cache_b1_route;
 #endif
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 /* The reader that has the rows of rules D17's and D18's programs
- * (docs/cdda-hidden-start-study.md). No route sets it in this build. */
+ * (docs/cdda-hidden-start-study.md), set and cleared where the others are. */
 static bool native_cache_early_rows_route;
 #endif
 static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
