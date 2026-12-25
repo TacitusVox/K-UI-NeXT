@@ -315,6 +315,20 @@ def main():
     at = bound.index("uniform_store_root(")
     guard = bound.rindex("#if KUI_NATIVE_LAYOUT_RULES", 0, at)
     assert "#endif" not in bound[guard:at] and "#else" not in bound[guard:at]
+    # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): the family-6 discovery and
+    # layout are K-UI's record builder alone, under
+    # KUI_NATIVE_PD202_DISCOVERY, asked last; no loader's makefile sets it.
+    names = ("kui_vmu_native_discover_layout_pd202", "kui_vmu_native_discover_pd202")
+    whole = {path.relative_to(ROOT).as_posix(): tuple(calls(name, path) for name in names) for path in sources}
+    assert {name: count for name, count in whole.items() if count != (0, 0)} == {
+        "include/kui/vmu_native_discovery.h": (0, 1), "include/kui/vmu_native_layout.h": (1, 0),
+        "src/core/vmu_native_discovery_pd202.c": (0, 1), "src/core/vmu_native_layout.c": (1, 1),
+        "src/core/vmu_native_resolution_cache.c": (1, 0)}, whole
+    at = builder.index("kui_vmu_native_discover_layout_pd202(")
+    guard = builder.rindex("#if KUI_NATIVE_PD202_DISCOVERY", 0, at)
+    assert "#endif" not in builder[guard:at] and "#else" not in builder[guard:at]
+    assert at > builder.index("kui_vmu_native_discover_layout_pd107(")
+    assert switch_sites("KUI_NATIVE_PD202_DISCOVERY") == {"Makefile.dc": ["$(GUI_PD202_OBJECTS): CPPFLAGS += "]}
     # F-1 later kinds round 1 (docs/cdda-f1-later-round-1-spec.md 3.5): K-UI's
     # withdraw value for the zero-tail rows is set on games_retail.o only; the
     # switch KUI_NATIVE_ZERO_TAIL on K-UI's three objects (the zero-tail check,

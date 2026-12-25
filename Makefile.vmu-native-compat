@@ -78,7 +78,7 @@ native-exit-shape-host-tests:
 	 -DKUI_NATIVE_PD107=1 tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape-pd107
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape-pd107
 	# docs/cdda-cleopatra-study.md 1.4: the same with family 26.
-	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD202_HOST_FLAGS) -DKUI_NATIVE_DISC_CHECK_PASS=1 \
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD202_HOST_FLAGS) \
 	 tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape-pd202
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape-pd202
 # docs/cdda-cleopatra-study.md 4.3, commit 1: the pd 2.02 record in the

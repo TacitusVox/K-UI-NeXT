@@ -68,9 +68,9 @@ passive="$base -ffunction-sections -fdata-sections -Iinclude -Isrc/loader"
 cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c
  src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c
  src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
- src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c"
+ src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck marks store direct entry hook zerobss; do
+for state in off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck marks store direct entry hook zerobss pd202; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
@@ -124,6 +124,12 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
  -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
  -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
  -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1" ;;
+    pd202) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
+ -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+ -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1
+ -DKUI_NATIVE_PD202=1 -DKUI_NATIVE_PD202_DISCOVERY=1" ;;
     esac
     if [ "$state" = store ]; then flags="$flags -DKUI_NATIVE_ZERO_TAIL_STORE=1"; fi
     # The call state is the zero tail's with the call rows, the form2 state
@@ -131,7 +137,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     # form2 state's with the late route bind: every test the zero tail's
     # state runs, they run.
     tail=0
-    case $state in zerotail|call|form2|late|disccheck|marks|store|direct|entry|hook|zerobss) tail=1 ;; esac
+    case $state in zerotail|call|form2|late|disccheck|marks|store|direct|entry|hook|zerobss|pd202) tail=1 ;; esac
     # With the zero tail, K-UI's rows (vmu_native_heap.c) take the zero
     # tail's check and the SHA-256: each program built with them links both.
     tail_hash=;tail_check=
@@ -155,7 +161,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     # The binding's raw buffers (docs/cdda-groups-b-d-after-e1-study.md,
     # commit 7): any alignment with the forms, 4-aligned without.
     $cc $passive $flags tests/test_vmu_native_layout.c src/core/vmu_native_layout.c src/core/vmu_native_discovery.c \
-        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
         src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o "$out/test-layout"
     "$out/test-layout"
     $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
@@ -177,11 +183,11 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     # with the switch its cases, without it today's answers.
     $cc $passive $flags tests/test_native_early_p2_form2.c src/core/vmu_native_program.c src/core/vmu_native_layout.c \
         src/core/vmu_native_heap.c src/core/vmu_native_exit.c src/core/vmu_native_patch.c \
-        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/hash.c src/core/data.c \
-        -o "$out/test-early-p2-form2"
+        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
+        src/core/hash.c src/core/data.c -o "$out/test-early-p2-form2"
     "$out/test-early-p2-form2"
     if [ $state = late ] || [ $state = disccheck ] || [ $state = marks ] || [ $state = store ] || [ $state = direct ] ||
-       [ $state = entry ] || [ $state = hook ] || [ $state = zerobss ]; then
+       [ $state = entry ] || [ $state = hook ] || [ $state = zerobss ] || [ $state = pd202 ]; then
         # The late rule, the mark and the stage's waiting route
         # (docs/cdda-f1-later-round-3-spec.md section 4) on authored images
         # of both families, and on the originals given.
@@ -220,10 +226,23 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
         $cc $base $flags -Iinclude tests/test_vmu_native_heap_bottom_code.c $tail_check ${tail_check:+src/core/data.c} -o "$out/test-heap-v101-scan"
         "$out/test-heap-v101-scan"
     fi
+    if [ $state = pd202 ]; then
+        # pd 2.02's driver and layout (docs/cdda-cleopatra-study.md 4.4), each
+        # on an authored image: every word and literal changed alone refuses.
+        $cc $passive $flags tests/test_vmu_native_discovery_pd202.c src/core/vmu_native_discovery.c \
+            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/hash.c src/core/data.c \
+            -o "$out/test-discovery-pd202"
+        "$out/test-discovery-pd202"
+        $cc $passive $flags tests/test_vmu_native_layout_pd202.c src/core/vmu_native_discovery.c \
+            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
+            src/core/vmu_native_runtime.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c \
+            -o "$out/test-layout-pd202"
+        "$out/test-layout-pd202"
+    fi
     if [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] ||
        [ $tail = 1 ]; then
         $cc $passive $flags tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
-            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
             src/core/vmu_native_runtime.c src/core/hash.c src/core/data.c src/core/vmu_native_patch.c \
             -o "$out/test-layout-rules"
         "$out/test-layout-rules"

@@ -20,7 +20,12 @@ static enum kui_vmu_native_heap_result rules_heap_discover(const void *,size_t,u
 #include "test_vmu_native_exit.c"
 #undef main
 
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+/* The rules of this build: bits 0 to 9, and rule 26's (bit 14). */
+static const uint32_t all_rules=0x43ffu;
+#else
 static const uint32_t all_rules=(UINT32_C(1)<<(KUI_VMU_NATIVE_EXIT_RULE_LAST-KUI_VMU_NATIVE_EXIT_RULE_FIRST+1u))-1u;
+#endif
 static const uint32_t aliases[]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
 static bool heap_known;static uint32_t heap_initializer,heap_table;
 static enum kui_vmu_native_heap_result rules_heap_discover(const void *p,size_t n,uint32_t address,
@@ -49,7 +54,7 @@ static void is_rule(const unsigned char *data,size_t bytes,uint32_t family,struc
     struct kui_vmu_native_exit out,first;bool have=false;
     memset(&out,0xa5,sizeof(out));
     CHECK(!kui_vmu_native_exit_discover(data,bytes,load,&out));
-    for(uint32_t rules=0u;rules<=all_rules;++rules) {
+    for(uint32_t rules=0u;rules<=all_rules;++rules) if(!(rules&~all_rules)) {
         bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(family))!=0u;
         CHECK(rules_pass(data,bytes,load,NULL,0u,rules,&out)==expected);
         if(!expected) continue;
@@ -62,7 +67,7 @@ static void is_rule(const unsigned char *data,size_t bytes,uint32_t family,struc
 /* No rule takes the program, whatever today's check says of it. */
 static void no_rule(const unsigned char *data,size_t bytes) {
     struct kui_vmu_native_exit out;
-    for(uint32_t rules=0u;rules<=all_rules;++rules) CHECK(!rules_pass(data,bytes,load,NULL,0u,rules,&out));
+    for(uint32_t rules=0u;rules<=all_rules;++rules) if(!(rules&~all_rules)) CHECK(!rules_pass(data,bytes,load,NULL,0u,rules,&out));
 }
 static bool today(const unsigned char *data,size_t bytes,struct kui_vmu_native_exit *out) {
     memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover(data,bytes,load,out);
@@ -830,7 +835,7 @@ static void proof_tests(void) {
         KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY),&rule));
     island_into_pair();no_rule(image,sizeof(image));
     CHECK(!proof_pass(image,sizeof(image),0u,&proved));
-    for(uint32_t rules=1u;rules<=all_rules;++rules) {
+    for(uint32_t rules=1u;rules<=all_rules;++rules) if(!(rules&~all_rules)) {
         bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY))!=0u;
         CHECK(proof_pass(image,sizeof(image),rules,&proved)==expected);
         if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
@@ -918,7 +923,7 @@ static void census_tests(void) {
     filled_loader();CHECK(rules_pass(image,sizeof(image),load,NULL,0u,
         KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_FAMILY_FILL),&rule));
     census_island(values[0],0xffffu);no_rule(image,sizeof(image));
-    for(uint32_t rules=0u;rules<=all_rules;++rules) {
+    for(uint32_t rules=0u;rules<=all_rules;++rules) if(!(rules&~all_rules)) {
         bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_FAMILY_FILL))!=0u;
         CHECK(proof_pass(image,sizeof(image),rules,&proved)==expected);
         if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
@@ -943,7 +948,7 @@ static void pd107_fixture(void) {
 static void rule_pd107_tests(void) {
     struct kui_vmu_native_exit out;
     const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD107_PAIR);
-    CHECK(bit==0x200u && all_rules==0x3ffu);
+    CHECK(bit==0x200u && (all_rules&0x3fffu)==0x3ffu);
     pd107_fixture();is_rule(pd107_image,sizeof(pd107_image),KUI_VMU_NATIVE_EXIT_PD107_PAIR,&out);
     CHECK(out.count==2u && out.entries[0]==load+pd107_pair && out.entries[1]==load+pd107_pair+18u &&
         !out.entries[2] && !out.entries[3] && !out.exec_thunk);

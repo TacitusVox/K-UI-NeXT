@@ -1780,7 +1780,12 @@ static void exit_rule_tests(void) {
     crt_begin(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,load+(uint32_t)sizeof(boot));
     crt_begin(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART,load+(uint32_t)sizeof(boot));
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    /* Rule 26 has no bit in a module's capability: the route admits it. */
+    const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD107_PAIR+1u)-1u;
+#else
     const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
+#endif
     char line[80],refused[80];
     /* Rule 21 (bit 9) with the pd 1.07 forms (docs/cdda-early-sdk-pd107-spec.md 3.5). */
     CHECK(all==(KUI_NATIVE_PD107?0x3ffu:0x1ffu));

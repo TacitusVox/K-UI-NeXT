@@ -69,6 +69,12 @@
 #if KUI_NATIVE_PD107_DISCOVERY && (!KUI_NATIVE_EARLY_SDK_DISCOVERY || !KUI_NATIVE_HEAP_V201)
 #error "The pd 1.07 discovery runs beside the pd 1.09 discovery and syMalloc2.01 in K-UI's record builder"
 #endif
+#ifndef KUI_NATIVE_PD202_DISCOVERY
+#define KUI_NATIVE_PD202_DISCOVERY 0
+#endif
+#if KUI_NATIVE_PD202_DISCOVERY && !KUI_NATIVE_PD107_DISCOVERY
+#error "The pd 2.02 discovery runs beside the pd 1.07 discovery in K-UI's record builder"
+#endif
 
 #define CACHE_HEADER_BYTES 64u
 #define CACHE_PAYLOAD_END 752u
@@ -587,6 +593,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     const bool pd107=(rules&KUI_VMU_NATIVE_RESOLUTION_PD107)!=0u;
     rules&=~KUI_VMU_NATIVE_RESOLUTION_PD107;
 #endif
+#if KUI_NATIVE_PD202_DISCOVERY
+    /* Nor is the pd 2.02 flag (docs/cdda-cleopatra-study.md 4.4). */
+    const bool pd202=(rules&KUI_VMU_NATIVE_RESOLUTION_PD202)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_PD202;
+#endif
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
     /* The start-up pool rows' flag (docs/cdda-f1-pool-table.md, 7.3) is no
      * rule bit: taken off before any use. */
@@ -616,6 +627,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         * asked (docs/cdda-early-sdk-pd107-round-4-spec.md 3.5). */
        && !(pd107 && kui_vmu_native_discover_layout_pd107(image,n,load,&r->driver,&r->layout,source,
             layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12:0u,layout_rule))
+#endif
+#if KUI_NATIVE_PD202_DISCOVERY
+       /* Only where all of them find nothing, and only when asked: the
+        * pd 2.02 driver and its layout. */
+       && !(pd202 && kui_vmu_native_discover_layout_pd202(image,n,load,&r->driver,&r->layout,source))
 #endif
        )
         return false;
