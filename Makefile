@@ -2109,7 +2109,7 @@ ARMADA_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_ARMADA_KERNEL
 ARMADA_GROUP_TESTS := $(foreach k,$(ARMADA_GROUP_KERNELS),build/armada-group/runtime-$(k) build/armada-group/sound-$(k) build/armada-group/native-$(k))
 .PHONY: test-wince-cdda-armada-group
 test-wince-cdda-armada-group: $(ARMADA_GROUP_TESTS)
-	@test $(words $(ARMADA_GROUP_KERNELS)) -ge 1
+	@test $(words $(ARMADA_GROUP_KERNELS)) -ge 2
 	@for t in $(ARMADA_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_armada_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['ARMADA']['kernel_sha256'] == w.REFERENCE_SHA256 and r['ARMADA']['data_shift'] == 0"
 	@echo "PASS Armada CD music group: $(words $(ARMADA_GROUP_KERNELS)) kernels, runtime admission, sound binder and native lease"

@@ -43,7 +43,7 @@ from wince_cdda_wwp_kernels import (  # noqa: E402
 HEADER = ROOT / 'include/kui/wince_cdda_armada_kernels.h'
 REFERENCE_SHA256 = 'a7628c78090fce2c93012d5e4db6142096e138dceb7ebbf555142e902ca03c1f'
 LABEL = "Armada's"
-NAMES = ('ARMADA',)
+NAMES = ('ARMADA', 'HELLO_KITTY_LOVELY_FRUIT_PARK')
 
 
 def derive(reference, rom, raw):
