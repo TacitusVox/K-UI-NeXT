@@ -3663,7 +3663,10 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     if(!root || !kui_files_path_valid(root) || !memchr(job->source,0,sizeof(job->source)) ||
        !memchr(job->target,0,sizeof(job->target)) || !memchr(job->name,0,sizeof(job->name)) ||
        !kui_files_path_valid(job->source)) return true;
-    if(!root[1] || kui_files_within(job->source,root) || kui_files_within(root,job->source)) return true;
+    /* A new folder is empty: the folder it is made in may hold the watched
+     * folder, as the top of the card does, and still nothing there changes. */
+    bool empty=job->op==KUI_FILES_OP_MKDIR;
+    if(!root[1] || kui_files_within(job->source,root) || (!empty && kui_files_within(root,job->source))) return true;
     switch(job->op) {
     case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: return false;
     case KUI_FILES_OP_MKDIR: memcpy(folder,job->source,sizeof(folder));break;

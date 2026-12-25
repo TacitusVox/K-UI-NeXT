@@ -141,6 +141,11 @@ int main(void) {
     expect(RENAME,"/Backup/A","","Games",g,false);expect(MKDIR,"/Backup","","Games",g,false);
     expect(DELETE,"/Games2/x","","",g,false);expect(DELETE,"/Gamesx","","",g,false);expect(DETAILS,"/Backup/A","","",g,false);
     expect(DELETE,"/KUI/covers/x.kcv","","",g,false);
+    /* A new folder beside the watched one, made in a folder that holds it. */
+    expect(MKDIR,"/","","Backup",g,false);expect(MKDIR,"/","","Games2",g,false);expect(MKDIR,"/","","Game",g,false);
+    expect(MKDIR,"/Card","","Music","/Card/Games/Set",false);expect(MKDIR,"/Card/Games","","Other","/Card/Games/Set",false);
+    expect(MKDIR,"/Card/Games","","set","/Card/Games/Set",true);expect(MKDIR,"/","","GAMES",g,true);expect(MKDIR,"/","","games",g,true);
+    expect(MKDIR,"/","","Backup","/",true);expect(DELETE,"/","","",g,true);expect(RENAME,"/Card","","Old","/Card/Games/Set",true);
     /* The place or the name it gets is. */
     expect(COPY,"/Backup/A","/Games","A",g,true);expect(MOVE,"/Backup/A","/games/Shelf","A",g,true);
     expect(RENAME,"/Games2","","Games",g,true);expect(RENAME,"/Games2","","GAMES",g,true);expect(MKDIR,"/","","Games",g,true);
