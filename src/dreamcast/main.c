@@ -3655,6 +3655,26 @@ static bool games_action_changes_content(unsigned action) {
     /* FTP owns its mount and marks its first relevant write in that session. */
     return action==4 || action==5 || action==22 || action==62;
 }
+/* Whether a File Manager job can change what Games lists: the item it takes,
+ * or the place and name the item gets, lies in the folder Games watches.
+ * Details changes nothing; a job that cannot be read counts as a change. */
+static bool files_job_changes_games(const struct kui_files_job *job,const char *root) {
+    char folder[KUI_FILES_PATH_CAP],made[KUI_FILES_PATH_CAP];
+    if(!root || !kui_files_path_valid(root) || !memchr(job->source,0,sizeof(job->source)) ||
+       !memchr(job->target,0,sizeof(job->target)) || !memchr(job->name,0,sizeof(job->name)) ||
+       !kui_files_path_valid(job->source)) return true;
+    if(!root[1] || kui_files_within(job->source,root) || kui_files_within(root,job->source)) return true;
+    switch(job->op) {
+    case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: return false;
+    case KUI_FILES_OP_MKDIR: memcpy(folder,job->source,sizeof(folder));break;
+    case KUI_FILES_OP_RENAME: if(!kui_files_parent(folder,job->source)) return true;break;
+    case KUI_FILES_OP_COPY: case KUI_FILES_OP_MOVE:
+        if(!kui_files_path_valid(job->target)) return true;
+        memcpy(folder,job->target,sizeof(folder));break;
+    default: return true;
+    }
+    return !kui_files_join(made,folder,job->name) || kui_files_within(made,root);
+}
 static bool games_idle_blocked_locked(void) {
     return busy || pending || video_preview || cancel_requested || games_cache_clear_pending ||
         sci_video_quiet.requested || !startup_finished || splash_active || boot_ready || probe_launch_ready;
@@ -4654,7 +4674,15 @@ static void *worker(void *unused) {
         } else if(action && needs_cd_handoff(action)) publish_cd_audio();
         if(games_action_changes_content(action) && !kui_cancelled()) {
             kui_sd_set_params(KUI_STORAGE_AUTO,true);
-            if(!kui_games_library_invalidate(KUI_GAMES_SCAN_ROOT,kui_log))
+            /* A File Manager job elsewhere on the card leaves the saved list
+             * valid, as an FTP write there does. Decided here, before the
+             * job's first write; a card that cannot answer means a change. */
+            bool changes=true;
+            if(action==62 && kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK) {
+                changes=files_job_changes_games(&files_job_pending,kui_games_library_watch_root_mounted());
+                (void)kui_games_storage_done(true);
+            }
+            if(changes && !kui_games_library_invalidate(KUI_GAMES_SCAN_ROOT,kui_log))
                 kui_log("Games: saved library invalidation failed; scan after editing game files.");
             (void)kui_games_storage_release();
         }
