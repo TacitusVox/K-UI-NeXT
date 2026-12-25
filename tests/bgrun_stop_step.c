@@ -2,8 +2,12 @@
 /* Deep Fighter's reader with runs (docs/cdda-deep-fighter-run-reader.md): the
  * STEP word the stand-alone reader keeps when a read of the image ends with
  * KUI_GD_ERROR_IO, on SCI3 with runs. tests/bgrun_demand.c's whole test runs
- * first, unchanged, with the switch on; then each step that can end a read is
- * driven on the same card/SCI/DMA model and STEP is compared exactly. The old
+ * first, unchanged, with the switch on; then each of the four steps ends a
+ * read on the same card/SCI/DMA model and STEP is compared exactly. Not every
+ * result is driven: a refused command (R 3), a busy channel (2), a last
+ * overrun (6), no extent for a later block (49), a port that will not open
+ * after a fault (1010), a refused pin (0037), and a fault latched where a DMA
+ * or a run ends (the test's own fault is a programmed byte's). The old
  * driver's twin is tests/test_native_stop_step.c. Built by
  * tests/run_bgrun_demand.py --stop-step. Host model only: not a console
  * result. KUI_RETAIL_ASYNC_TEST leaves the SCI status byte out of STEP. */
@@ -101,7 +105,9 @@ static void step_ninth(uint32_t step) {
     /* S3: a block the card never sends right. The runs that meet it end there
      * and are not counted; the ninth single-block failure ends the read. From
      * the third try the block comes by programmed bytes, one a visit, with no
-     * interrupt behind it: the ninth failure falls in a GD call. */
+     * interrupt behind it: here the ninth failure falls in a GD call. (A
+     * missing token brings no block at all, so on the console its nine tries
+     * can also fall in one interrupt: STEP then ends in 134.) */
     setup_standalone(false,true,false);
     uint32_t block=first_extent()->card_lba+3u;
     if(step==0x35u) {card.corrupt_lba=block;card.corrupt_count=1000u;}
