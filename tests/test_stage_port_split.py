@@ -8,8 +8,8 @@ usage: test_stage_port_split.py --build DIR [--tools PREFIX]
 DIR is a TOY_PORT_SPLIT=1 CD music build (toy-suite-config, stage.elf,
 stage.bin and retail-toy-test-105.kui in DIR). Checks: the switch is in the
 build's toy-suite-config; the linked list has 9 profiles and 33 edits with
-TOY_R3_ROWS=1, 8 and 31 with TOY_DIRECT_TAIL=1 alone, and 7 and 30 with neither, with
-the spec's section 3 values and no proof fields; both line texts are in the
+TOY_R3_ROWS=1, 8 and 31 with TOY_DIRECT_TAIL=1 alone, and 7 and 30 with neither, one
+more of each with TOY_STUNT_GP=1, with the spec's section 3 values and no proof fields; both line texts are in the
 stage; the stage main runs the program's CRC, the leftover clear, then the
 VGA, TV, memory-fit, low-keep and port-split identifies; the handoff tests
 the five profiles in that order and has 5 apply calls, the port-split one
@@ -46,6 +46,7 @@ ROWS = [
      (0x041526, 0x0415A8, 0x0416F0)),
     ('T2204M', 'V1.004', 'J', 1650382, 0x0C19FAEA, '_kui_port_split_marionette_handler_2_jp', 0x038684, ()),
     ('T40208N', 'V1.001', 'U', 535880, 0xFF1143D5, '_kui_port_split_magforce_us', 0x03875E, ()),
+    ('T22904D 50', 'V1.001', 'E', 2290668, 0x350C57B6, '_kui_port_split_stunt_gp_eu', 0x050538, ()),
 ]
 CALL = [(0, 0xE540, 0xE53E), (2, 0xE600, 0xE602), (6, 0x6463, 0xE400)]
 VOICES = [(0xE31D, 0xE31C), (0x721D, 0x721C), (0xE01D, 0xE01C)]
@@ -73,8 +74,10 @@ def main():
     # A+B R3 (docs/cdda-r3-merge-spec.md): Marionette Handler 2 J's row is in
     # direct-tail and R3-row builds; MagForce US's only in R3-row builds.
     r3 = 'TOY_R3_ROWS=1' in config
+    # docs/cdda-stunt-gp-study.md 6.2: Stunt GP's row has a switch of its own.
+    gp = 'TOY_STUNT_GP=1' in config
     rows = [r for r in ROWS if (r[0] != 'T2204M' or r3 or 'TOY_DIRECT_TAIL=1' in config) and
-            (r[0] != 'T40208N' or r3)]
+            (r[0] != 'T40208N' or r3) and (r[0] != 'T22904D 50' or gp)]
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
     image = (build / 'stage.bin').read_bytes()
@@ -95,6 +98,8 @@ def main():
         require(p_sha == 0 and p_adler == 0 and p_spans == 0 and p_span_count == 0, f'profile {i} proofs')
         if product == 'T2204M':
             edits = [(first_edit, 0xE600, 0xE602)]
+        elif product == 'T22904D 50':
+            edits = [(first_edit, 0xE540, 0xE53E)]
         elif product == 'T40208N':
             edits = [(first_edit, 0xE320, 0xE31E), (0x038792, 0x8801, 0xC8FE)]
         else:
@@ -104,7 +109,7 @@ def main():
         got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
         require(got == edits, f'profile {i} edit values {got}')
         total += len(edits)
-    want = {9: 33, 8: 31, 7: 30}[len(rows)]
+    want = {9: 33, 8: 31, 7: 30}[len(rows) - gp] + gp
     require(total == want, f'{total} edits, expected {want}')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
