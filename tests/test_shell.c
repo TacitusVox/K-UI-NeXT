@@ -4364,12 +4364,22 @@ static void games_media_controls(void) {
     assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
     assert(s.games_media_kinds==(KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL) && s.games_generation==generation && s.games_selected==selected);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_CONNECTION;
-    press(KUI_SHELL_LEFT,false);assert(s.games_media_route==KUI_INTERNET_DREAMPI);
-    press(KUI_SHELL_RIGHT,false);assert(s.games_media_route==KUI_INTERNET_AUTO);
+    render(&view);assert(!strstr(drawn,"Reads the discs only"));
+    press(KUI_SHELL_LEFT,false);assert(s.games_media_offline && s.games_media_route==KUI_INTERNET_AUTO);
+    render(&view);assert(strstr(drawn,"Reads the discs only. Nothing is downloaded.") && !strstr(drawn,"Automatic"));
+    struct kui_games_media_job job;
+    kui_shell_media_job(&s,&job);assert(job.offline && job.route==KUI_INTERNET_AUTO && job.kinds==s.games_media_kinds);
+    press(KUI_SHELL_RIGHT,false);assert(!s.games_media_offline && s.games_media_route==KUI_INTERNET_AUTO);
+    kui_shell_media_job(&s,&job);assert(!job.offline);
     press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_BBA);
     press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_W5500);
     press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_WIFI);
-    press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_DREAMPI);
+    press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_DREAMPI && !s.games_media_offline);
+    press(KUI_SHELL_A,false);assert(s.games_media_offline);
+    render(&view);assert(strstr(drawn,"Reads the discs only") && !strstr(drawn,"dials"));
+    press(KUI_SHELL_A,false);assert(!s.games_media_offline && s.games_media_route==KUI_INTERNET_AUTO);
+    press(KUI_SHELL_LEFT,false);assert(s.games_media_offline);
+    press(KUI_SHELL_LEFT,false);assert(!s.games_media_offline && s.games_media_route==KUI_INTERNET_DREAMPI);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_MANUAL;press(KUI_SHELL_A,false);assert(s.games_media_kinds==KUI_GAMES_MEDIA_ART);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_ART;press(KUI_SHELL_A,false);assert(!s.games_media_kinds);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_ARTWORK_MODE;
@@ -4415,6 +4425,12 @@ static void games_media_retry_controls(void) {
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && !s.games_media_report);
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_MEDIA_SCAN_DETAILS);
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && !s.games_media_details.open);
+    /* Connection Off: Retry says why and starts nothing. */
+    s.games_media_offline=true;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_media_report);
+    render(&v);assert(strstr(drawn,"Retry needs a connection. Change Connection first."));
+    kui_shell_media_job(&s,&job);assert(job.retry_failed && !job.offline);
+    s.games_media_offline=false;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD && s.games_media_report);
     kui_shell_media_job(&s,&job);
     assert(job.retry_failed && job.all && job.kinds==7 && job.artwork_mode==KUI_ART_MISSING);

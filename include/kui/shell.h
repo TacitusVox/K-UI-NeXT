@@ -444,7 +444,7 @@ struct kui_shell {
     bool games_art_preference_known,games_art_preference_failed;
     unsigned games_media_row,games_media_kinds;
     enum kui_artwork_mode games_media_artwork_mode;
-    bool games_media_all,games_media_report,games_media_readable,games_media_saved;
+    bool games_media_all,games_media_report,games_media_readable,games_media_saved,games_media_offline;
     struct kui_shell_media_details games_media_details;
     enum kui_internet_route games_media_route;
     char games_media_notice[100];

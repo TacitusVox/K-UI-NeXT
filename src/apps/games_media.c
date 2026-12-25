@@ -89,7 +89,7 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
     if(s->complete && b->needs_internet) {
         snprintf(line(s),KUI_APP_LINE_CAP,"Not downloaded, needs a connection: %u file%s",
             b->needs_internet,b->needs_internet==1?"":"s");
-        if(!b->link_lost && b->connection_problem[0]) snprintf(line(s),KUI_APP_LINE_CAP,"%.79s",b->connection_problem);
+        if(!b->job->offline && !b->link_lost && b->connection_problem[0]) snprintf(line(s),KUI_APP_LINE_CAP,"%.79s",b->connection_problem);
     }
     if(s->complete && b->unreadable)
         snprintf(line(s),KUI_APP_LINE_CAP,"Could not be read: %u. Start scan tries them again.",b->unreadable);
@@ -201,8 +201,11 @@ static void transfer_progress(void *ctx,enum kui_media_phase phase,uint32_t done
     b->out->total=phase==KUI_MEDIA_RECEIVE?total:0;
     if(b->progress)b->progress(b->out);
 }
-/* A scan of every game goes on with the discs when there is no connection. */
-static bool discs_only_allowed(const struct batch *b) {return b->job->all && !b->job->retry_failed;}
+/* A scan of every game goes on with the discs when there is no connection,
+ * and so does any scan that was told not to connect. */
+static bool discs_only_allowed(const struct batch *b) {
+    return b->job->offline || (b->job->all && !b->job->retry_failed);
+}
 static struct kui_internet *connect_for_download(void *ctx) {
     struct batch *b=ctx;
     b->requested_connection=true;
@@ -724,14 +727,16 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     unsigned finished=0,closed=0;
     bool ok=false;
     b.refresh_artwork=job && (job->kinds & KUI_GAMES_MEDIA_ART) && job->artwork_mode!=KUI_ART_MISSING;
-    if(!job || !job->kinds || (job->retry_failed && (!job->all || job->artwork_mode!=KUI_ART_MISSING)) || (unsigned)job->artwork_mode>=KUI_ART_MODE_COUNT ||
+    b.offline=job && job->offline;
+    if(!job || !job->kinds || (job->retry_failed && (!job->all || job->artwork_mode!=KUI_ART_MISSING)) || (job->retry_failed && job->offline) ||
+       (unsigned)job->artwork_mode>=KUI_ART_MODE_COUNT ||
        (unsigned)job->route>=KUI_INTERNET_ROUTE_COUNT || (job->kinds & ~7u) || (!job->all &&
        (!job->selected.path[0] || job->selected.directory || job->selected.disabled))) {
         snprintf(out->message,sizeof(out->message),"Select a game and choose a media type.");
 #if KUI_SCI2_NETWORK_GUI
     } else if(!stopped(&b) &&
 #if !KUI_SCI2_SPECIAL_GUI
-              (job->route==KUI_INTERNET_BBA || job->route==KUI_INTERNET_AUTO) &&
+              (job->offline || job->route==KUI_INTERNET_BBA || job->route==KUI_INTERNET_AUTO) &&
 #endif
               !kui_games_scan_begin(log)) {
         /* The handoff consumed its device. End reports the cause below. */
@@ -801,7 +806,8 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     out->passed=ok && !out->errors && !out->stopped;
     if(out->stopped)snprintf(out->message,sizeof(out->message),"Stopped. Completed downloads are on the card.");
     else if(ok && b.needs_internet)
-        snprintf(out->message,sizeof(out->message),"%s",b.link_lost?
+        snprintf(out->message,sizeof(out->message),"%s",job->offline?
+            "Discs scanned. Connection is Off, so nothing was downloaded.":b.link_lost?
             "Discs scanned. Connection failed; the rest was not downloaded.":
             "Discs scanned. No internet connection, nothing was downloaded.");
     else if(out->passed && job->retry_failed)

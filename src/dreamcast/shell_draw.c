@@ -3954,7 +3954,7 @@ static void games_media(struct paint *p,const struct kui_shell *s,const struct k
         const char *value="";
         if(i==KUI_GAMES_MEDIA_ROW_SCOPE)value=s->games_media_all?"All of /Games":"Selected game";
         else if(i>=KUI_GAMES_MEDIA_ROW_ART && i<=KUI_GAMES_MEDIA_ROW_PREVIEW)value=(s->games_media_kinds&(1u<<(i-KUI_GAMES_MEDIA_ROW_ART)))?"On":"Off";
-        else if(i==KUI_GAMES_MEDIA_ROW_CONNECTION)value=internet_route_name(s->games_media_route);
+        else if(i==KUI_GAMES_MEDIA_ROW_CONNECTION)value=s->games_media_offline?"Off":internet_route_name(s->games_media_route);
         else if(i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && (unsigned)s->games_media_artwork_mode<KUI_ART_MODE_COUNT)
             value=modes[s->games_media_artwork_mode];
         label(p,400,y+2,i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && !artwork?MUTED:CYAN,value);
@@ -3963,7 +3963,8 @@ static void games_media(struct paint *p,const struct kui_shell *s,const struct k
     if(s->games_media_artwork_mode==KUI_ART_CHECK)art_hint="Checks the provider for updated box art.";
     if(s->games_media_artwork_mode==KUI_ART_REDOWNLOAD)art_hint="Downloads each provider cover again.";
     const char *hint=artwork && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Downloads missing files to the SD card.";
-    if(s->games_media_route==KUI_INTERNET_DREAMPI)hint="Start scan dials the modem. Connect it to your DreamPi.";
+    if(s->games_media_route==KUI_INTERNET_DREAMPI && !s->games_media_offline)hint="Start scan dials the modem. Connect it to your DreamPi.";
+    if(s->games_media_offline)hint="Reads the discs only. Nothing is downloaded.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_RESULTS)hint="See missing media in /KUI/media/last-scan.txt";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ART)hint="Download a small regional box cover when available.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_MANUAL)hint="Find scanned pages on Internet Archive or a PDF from Digital Press.";

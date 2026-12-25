@@ -17,7 +17,7 @@ struct kui_games_media_job {
     struct kui_games_entry selected;
     char selected_root[KUI_DEST_ROOT_CAP];
     unsigned kinds;
-    bool all,retry_failed;
+    bool all,retry_failed,offline; /* offline: read the discs, never connect. */
     enum kui_artwork_mode artwork_mode;
     enum kui_internet_route route;
 };

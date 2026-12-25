@@ -489,6 +489,25 @@ static void offline_jobs(void) {
     reset();state.online=false;state.stop_open=true;
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.stopped && !status.passed && state.opens==1 && state.checked==1 && !strcmp(state.report_state,"Stopped"));
+    /* Told not to connect: every game or one, with the card's files kept. */
+    job.offline=one.offline=true;
+    reset();state.cached=4;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !state.opens && state.checked==36 && !strcmp(state.report_state,"Completed (discs only)"));
+    assert(!strcmp(status.message,"Discs scanned. Connection is Off, so nothing was downloaded."));
+    assert(!strcmp(status.lines[2],"Not downloaded, needs a connection: 32 files") && strstr(status.lines[3],"Scan report"));
+    reset();state.cached=100;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !state.opens && !strcmp(status.message,"Missing-media scan finished.") && !strcmp(state.report_state,"Completed"));
+    reset();state.cached=1;
+    kui_games_media_run(&one,&status,NULL,stop,report);
+    assert(status.passed && !state.opens && state.checked==3 && strstr(status.message,"Connection is Off"));
+    assert(!strcmp(status.lines[2],"Not downloaded, needs a connection: 2 files"));
+    /* Retry only downloads. */
+    again.offline=true;
+    reset();source=failed;
+    kui_games_media_run(&again,&status,NULL,stop,report);
+    assert(!status.passed && !state.opens && !state.checked && !strncmp(status.message,"Select a game",13));
     puts("PASS no connection: a scan of every game finishes the discs; one game, a set, Retry and Stop end as before");
 }
 /* A game that cannot be read is one row of a scan of every game. */

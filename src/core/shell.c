@@ -2998,6 +2998,7 @@ void kui_shell_media_job(const struct kui_shell *s,struct kui_games_media_job *j
     job->all=s->games_media_all;
     job->kinds=s->games_media_kinds;
     job->artwork_mode=s->games_media_artwork_mode;
+    job->offline=s->games_media_offline;
     snprintf(job->selected_root,sizeof(job->selected_root),"%s",s->games_listing.root);
     if(s->games_selected<s->games_listing.count)
         job->selected=s->games_listing.entries[s->games_selected];
@@ -3031,11 +3032,18 @@ static enum kui_shell_action games_media_input(struct kui_shell *s,unsigned butt
     if(row==KUI_GAMES_MEDIA_ROW_SCOPE)s->games_media_all=!s->games_media_all;
     if(row>=KUI_GAMES_MEDIA_ROW_ART && row<=KUI_GAMES_MEDIA_ROW_PREVIEW)s->games_media_kinds^=1u<<(row-KUI_GAMES_MEDIA_ROW_ART);
     if(row==KUI_GAMES_MEDIA_ROW_CONNECTION) {
-        unsigned step=buttons==KUI_SHELL_LEFT?KUI_INTERNET_ROUTE_COUNT-1u:1u;
-        s->games_media_route=(enum kui_internet_route)((s->games_media_route+step)%KUI_INTERNET_ROUTE_COUNT);
+        /* Off comes after the last route. The route is kept while it is Off. */
+        unsigned n=KUI_INTERNET_ROUTE_COUNT+1u,at=s->games_media_offline?KUI_INTERNET_ROUTE_COUNT:(unsigned)s->games_media_route;
+        at=(at+(buttons==KUI_SHELL_LEFT?n-1u:1u))%n;
+        s->games_media_offline=at==KUI_INTERNET_ROUTE_COUNT;
+        if(!s->games_media_offline)s->games_media_route=(enum kui_internet_route)at;
     }
     bool retry=row==KUI_GAMES_MEDIA_ROW_RETRY;
     if((retry || row==KUI_GAMES_MEDIA_ROW_START || row>=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL) && buttons==KUI_SHELL_A) {
+        if(retry && s->games_media_offline) {
+            snprintf(s->games_media_notice,sizeof(s->games_media_notice),"Retry needs a connection. Change Connection first.");
+            return KUI_SHELL_NONE;
+        }
         const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?
             &s->games_listing.entries[s->games_selected]:NULL;
         if(!retry && (row>=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL || !s->games_media_all) &&
