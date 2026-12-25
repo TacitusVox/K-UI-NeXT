@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Check the linked programs of boot disc version 5: the disc program, which
+never writes to a card, and the tools program. docs/boot-disc-plan.md 2.12."""
+import argparse
+import struct
+import sys
+
+from test_sci2_boot_link import COMMON, ROOT, WRITERS, check_cache_purge
+from test_sci2_gui_link import relocations, symbols
+
+sys.path.insert(0, str(ROOT / "tools"))
+import runtime_package
+
+TRANSPORT = struct.pack("<5I", 0x5349554b, 0x544f4f42, 1, 3, 0xfffffffc)
+
+
+def check(variant):
+    directory = ROOT / "build/boot5" / variant
+    tools = variant == "tools5"
+    elf = directory / "bootstrap.elf"
+    linked = symbols(elf)
+    missing = (COMMON | (WRITERS if tools else set())) - linked
+    assert not missing, ("missing boot services", missing)
+    forbidden = {s for s in linked if s.startswith((
+        "kui_loader_sd_", "kui_sci_sd_", "kui_sci_async_", "kui_vmu_backing_",
+        "kui_sci2_legacy_", "kui_games_", "kui_disc_launcher_", "kui_sci2_trial",
+        "kui_measure_", "kui_disc_measure_",
+    ))}
+    assert not forbidden, ("legacy, launch or measuring code in a boot program", forbidden)
+    if not tools:
+        assert not linked & WRITERS, ("writer in the disc program", linked & WRITERS)
+        # The port's own close ends a transmit that was left open; nothing in
+        # this program can begin one.
+        assert {s for s in linked if s.startswith("sci2_sh4_tx_")} <= {"sci2_sh4_tx_finish"}
+    # The inputs as well: only the card glue may call the serial card library,
+    # and only the named functions may open a card for writing.
+    references = set()
+    allowed = {"sd_get_size", "sd_init_ex", "sd_read_blocks", "sd_shutdown"}
+    if tools:
+        allowed.add("sd_write_blocks")
+    for line in elf.with_suffix(".map").read_text().splitlines():
+        if not line.startswith("LOAD build/") or not line.endswith(".o"):
+            continue
+        path = ROOT / line[5:]
+        name = path.relative_to(directory).as_posix()
+        if name == "src/loader/vmu_backing.o":
+            continue
+        assert not name.startswith("src/loader/"), name
+        for fn, target in relocations(path):
+            if target == "kui_sd_connect":
+                references.add((name, fn))
+            else:
+                assert name == "src/dreamcast/boot_sd.o" and target in allowed, (name, fn, target)
+    expected = {("src/bootdisc/main.o", "worker"), ("src/bootdisc/main.o", "save_report"),
+                ("src/dreamcast/bench.o", "reconnect"), ("src/dreamcast/bench.o", "kui_options_refresh"),
+                ("src/dreamcast/boot_sd.o", "kui_boot_verify_report")}
+    assert references == (expected if tools else set()), references
+
+    package = (directory / "program.kui").read_bytes()
+    info = runtime_package.verify(package)
+    payload, memory = runtime_package.flatten_elf(elf.read_bytes())
+    assert payload == elf.with_suffix(".bin").read_bytes() == package[64:]
+    assert info["memory_bytes"] == memory
+    assert b" build " + info["build"].encode() + b"\0" in payload
+    check_cache_purge(elf, payload)
+    assert payload.count(TRANSPORT) == 1 and payload.index(TRANSPORT) % 4 == 0
+    print("PASS boot disc 5", variant, info["build"], len(package), "bytes: routes, transport record,",
+          "writes" if tools else "no writing routine", "and package")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Link checks require Python assertions")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("variant", choices=("disc5", "tools5"))
+    check(parser.parse_args().variant)
