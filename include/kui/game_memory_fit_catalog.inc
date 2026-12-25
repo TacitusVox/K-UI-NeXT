@@ -8,6 +8,65 @@
  * 0x008C) in all three. Channel 0 asks for 2 KiB less (low half 0x6800 to
  * 0x6000) in US and JP only: on a French console PAL has no proven spare. */
 
+#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
+/* Speed Devils with CD music On, in place of fix 5b's lists:
+ * docs/cdda-speed-devils-music-study.md 7.2. Twenty halfwords per program.
+ * Races: channel 1 (US 8C01E19C) asks 0x008b0000 bytes, 327,680 fewer than
+ * the game. The race recorder's buffer (480,000 bytes, or 96,000 in time
+ * attack) and the ghost's (96,000) no longer come out of it: their call
+ * sites load a fixed address, 8C270000 and 8C290000, from a padding word
+ * behind their routines. Both lie in the menu engine's letter pictures
+ * (562,408 bytes), which no race uses and every menu start clears.
+ * Menus: channel 0 asks 131,072 bytes more; nothing hands those out, and
+ * they are the top 128 KiB of RAM, 8CFE0000. The two picture loaders use
+ * that address for the 128 KiB they asked the pool for: the request's
+ * literal, its call (jsr to mov) and the three releases (jsr to nop). The
+ * menu engine's page block asks 5,808,128 bytes for 6,000,000. */
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_us[] = {
+    /* races */
+    {0x00e19e, 0x0090, 0x008b}, {0x050fee, 0x4c0b, 0xd0a8},
+    {0x05117e, 0x4c0b, 0xd044}, {0x051290, 0x0009, 0x0000},
+    {0x051292, 0x0009, 0x8c27}, {0x053800, 0x4c0b, 0xd02e},
+    {0x0538bc, 0x0009, 0x0000}, {0x0538be, 0x0009, 0x8c29},
+    /* menus */
+    {0x00e19a, 0x0006, 0x0008}, {0x0057e8, 0xe4fa, 0x0000},
+    {0x0057ea, 0x8c01, 0x8cfe}, {0x00575c, 0x430b, 0x6033},
+    {0x0057c4, 0x430b, 0x0009}, {0x005b40, 0x420b, 0x0009},
+    {0x005c38, 0xe4fa, 0x0000}, {0x005c3a, 0x8c01, 0x8cfe},
+    {0x005bd0, 0x430b, 0x6033}, {0x005eb0, 0x430b, 0x0009},
+    {0x0a4300, 0x8d80, 0xa000}, {0x0a4302, 0x005b, 0x0058},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_pal[] = {
+    /* races */
+    {0x00e33e, 0x0090, 0x008b}, {0x05114e, 0x4c0b, 0xd0a8},
+    {0x0512de, 0x4c0b, 0xd044}, {0x0513f0, 0x0009, 0x0000},
+    {0x0513f2, 0x0009, 0x8c27}, {0x053960, 0x4c0b, 0xd02e},
+    {0x053a1c, 0x0009, 0x0000}, {0x053a1e, 0x0009, 0x8c29},
+    /* menus */
+    {0x00e33a, 0x0006, 0x0008}, {0x0057e8, 0xe69a, 0x0000},
+    {0x0057ea, 0x8c01, 0x8cfe}, {0x00575c, 0x430b, 0x6033},
+    {0x0057c4, 0x430b, 0x0009}, {0x005b40, 0x420b, 0x0009},
+    {0x005c38, 0xe69a, 0x0000}, {0x005c3a, 0x8c01, 0x8cfe},
+    {0x005bd0, 0x430b, 0x6033}, {0x005eb0, 0x430b, 0x0009},
+    {0x0a6260, 0x8d80, 0xa000}, {0x0a6262, 0x005b, 0x0058},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
+    /* races */
+    {0x00e17e, 0x0090, 0x008b}, {0x05098e, 0x4c0b, 0xd0a8},
+    {0x050b1e, 0x4c0b, 0xd044}, {0x050c30, 0x0009, 0x0000},
+    {0x050c32, 0x0009, 0x8c27}, {0x0531a0, 0x4c0b, 0xd02e},
+    {0x05325c, 0x0009, 0x0000}, {0x05325e, 0x0009, 0x8c29},
+    /* menus */
+    {0x00e17a, 0x0006, 0x0008}, {0x0057e8, 0xe4da, 0x0000},
+    {0x0057ea, 0x8c01, 0x8cfe}, {0x00575c, 0x430b, 0x6033},
+    {0x0057c4, 0x430b, 0x0009}, {0x005b40, 0x420b, 0x0009},
+    {0x005c38, 0xe4da, 0x0000}, {0x005c3a, 0x8c01, 0x8cfe},
+    {0x005bd0, 0x430b, 0x6033}, {0x005eb0, 0x430b, 0x0009},
+    {0x0a4220, 0x8d80, 0xa000}, {0x0a4222, 0x005b, 0x0058},
+};
+#else
 static const struct kui_game_vga_edit kui_memory_fit_speed_devils_us[] = {
     {0x00e198, 0x6800, 0x6000},
     {0x00e19e, 0x0090, 0x008c},
@@ -21,6 +80,411 @@ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
     {0x00e178, 0x6800, 0x6000},
     {0x00e17e, 0x0090, 0x008c},
 };
+#endif
+
+#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+/* Star Gladiator 2 (J, trial and retail) and Plasma Sword (U) with CD music
+ * On: design M of docs/cdda-sg2-plasma-study.md (6.1 to 6.3), in trial
+ * reader M only. Per program, six halfwords:
+ * - the first two cut the translucent polygon list's size literal from
+ *   0x00177000 to 0x00165000 (the vertex buffer's set-up, 4.8% of that
+ *   list), so that the game keeps its room beside the reader's lease;
+ * - the next two write a new end word (the program's end, rounded) into
+ *   the 0x0900 padding after the SDK start-up's last branch, which no load
+ *   or branch reaches;
+ * - the last two point the start-up's end-word literal (only that one;
+ *   crt0 keeps its own) at the new word, so the SDK pool starts 8 bytes
+ *   past the program instead of 32 bytes into its code. */
+static const struct kui_game_vga_edit kui_memory_fit_sg2_trial_jp[] = {
+    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68de, 0x0017, 0x0016},
+    {0x852dac, 0x0900, 0x2b40},
+    {0x852dae, 0x0900, 0x8c92},
+    {0x852dcc, 0x0594, 0x2dac},
+    {0x852dce, 0x8c0a, 0x8c86},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_sg2_jp[] = {
+    {0x7f68dc, 0x7000, 0x5000},
+    {0x7f68de, 0x0017, 0x0016},
+    {0x852d8c, 0x0900, 0x2c40},
+    {0x852d8e, 0x0900, 0x8c92},
+    {0x852dac, 0x05d4, 0x2d8c},
+    {0x852dae, 0x8c0a, 0x8c86},
+};
+
+static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
+    {0x7f68bc, 0x7000, 0x5000},
+    {0x7f68be, 0x0017, 0x0016},
+    {0x852d6c, 0x0900, 0x2c60},
+    {0x852d6e, 0x0900, 0x8c92},
+    {0x852d8c, 0x06b4, 0x2d6c},
+    {0x852d8e, 0x8c0a, 0x8c86},
+};
+#endif
+
+#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
+/* Plasma Sword (Europe) with CD music On: the same six halfwords as design
+ * M's, at this program's places (docs/cdda-nine-mb-programs-study.md). */
+static const struct kui_game_vga_edit kui_memory_fit_plasma_pal[] = {
+    {0x7f6fa0, 0x7000, 0x5000},
+    {0x7f6fa2, 0x0017, 0x0016},
+    {0x85368c, 0x0900, 0x3f40},
+    {0x85368e, 0x0900, 0x8c92},
+    {0x8536ac, 0x06b4, 0x368c},
+    {0x8536ae, 0x8c0a, 0x8c86},
+};
+#endif
+
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+/* Viva Rock Vegas (Europe) with CD music On: docs/cdda-viva-stack-spec.md 2,
+ * in trial reader V′ only. One halfword: the pool's RAM-end literal (one
+ * load reads it) from 0D000000 to 0CFF0000, so that the pool ends below
+ * the game's stack at the top 64 KiB of RAM. The stage moves the stack
+ * there (kui/native_viva_stack.h) only when this row matched. */
+static const struct kui_game_vga_edit kui_memory_fit_viva_pal[] = {
+    {0x0a15fe, 0x0d00, 0x0cff},
+};
+#endif
+
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+/* Looney Tunes Space Race (Europe) with CD music On:
+ * docs/cdda-looney-tunes-l1-spec.md, in trial reader S only. Two halfwords:
+ * the start-up's literal at 8C078954 (one load reads it) from FFFF8800 to
+ * FFFB17C0, so that the game's first pool request (the pool less 0x7800)
+ * asks 290,880 bytes less, 0xD72640 bytes, and fits beside the reader's
+ * lease. */
+static const struct kui_game_vga_edit kui_memory_fit_space_race_eu[] = {
+    {0x068954, 0x8800, 0x17c0},
+    {0x068956, 0xffff, 0xfffb},
+};
+#endif
+
+#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
+/* Yamazaki (Japan) with CD music On: docs/cdda-yamazaki-study.md, in reader
+ * Y only. One halfword: the literal at 8C012180 (one load reads it), the 3D
+ * work area's size, from 0x400000 to 0x3C0000 bytes, so that the game's
+ * four pool requests fit beside the reader's lease. The game's 3D library
+ * uses at most the block's first 0x200000 bytes. */
+static const struct kui_game_vga_edit kui_memory_fit_yamazaki_jp[] = {
+    {0x002182, 0x0040, 0x003c},
+};
+#endif
+
+#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
+/* Jet Coaster Dream 2 (Japan) with CD music On:
+ * docs/cdda-jet-coaster-dream-2-study.md. One halfword: the literal at
+ * 8C01022C (one load reads it), the 3D vertex table's size, from 0x3A9800 to
+ * 0x359800 bytes, so that the vertex buffer asked for after it fits beside
+ * the reader's lease. The game's 3D library reaches at most 54,611 entries
+ * of 64 bytes, 0x3554C0 bytes. */
+static const struct kui_game_vga_edit kui_memory_fit_jet_coaster_dream_2_jp[] = {
+    {0x00022e, 0x003a, 0x0035},
+};
+#endif
+
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+/* Stunt GP (Europe) with CD music On: docs/cdda-stunt-gp-study.md. Six
+ * halfwords:
+ * - the first two point the start-up's end-word literal (8C03C7E8, both its
+ *   loads are the pool's; crt0 keeps its own) at a word of the maths module
+ *   that lies behind the zero-filled memory and is dead once the pool starts;
+ * - the next two put the new end there: 8C245420, so the pool starts at
+ *   8C245440 instead of 32 bytes into that module;
+ * - the last two move the controllers' send buffer into the room this
+ *   leaves (8C23F400): the library's receive room runs over the game's own
+ *   send buffer, and the reader refuses two that overlap. */
+static const struct kui_game_vga_edit kui_memory_fit_stunt_gp_eu[] = {
+    {0x02c7e8, 0x500c, 0xf0bc},
+    {0x02c7ea, 0x8c0d, 0x8c23},
+    {0x22f0bc, 0xf3e4, 0x5420},
+    {0x22f0be, 0x8c23, 0x8c24},
+    {0x02eb04, 0xe64c, 0xf400},
+    {0x02eb06, 0x8c19, 0x8c23},
+};
+#endif
+
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+/* Expendable (Japan) with CD music On: docs/cdda-large-programs-study.md 2.2.
+ * Two halfwords, one size: the block that holds the game's world, 9,000,000
+ * bytes (0x00895440), asks 327,680 bytes less (0x00845440) and fits beside
+ * the reader's lease. The literal at 8C044004 is the request; the one at
+ * 8C014264 is the bound the load routine checks. The largest level set of
+ * the disc and the staff roll stay below the new size. */
+static const struct kui_game_vga_edit kui_memory_fit_expendable_jp[] = {
+    {0x004266, 0x0089, 0x0084},
+    {0x034006, 0x0089, 0x0084},
+};
+#endif
+
+#if defined(KUI_NATIVE_SOUND_ROWS) && KUI_NATIVE_SOUND_ROWS
+/* Five games that read their sound banks from the disc straight into sound
+ * memory, which no reader delivers: docs/cdda-sound-memory-games-study.md
+ * 6.1 and 8.3, in reader sm only. The rows replace the body of the game's
+ * own read routine with our own code: it takes one sector at a time into its
+ * own buffer on the stack and copies it on, into sound memory with the sound
+ * library's writer and into main memory with the game's own copy (Hydro
+ * Thunder (US) has the latter for both). Its error path, its end and its
+ * answer stay the game's. Never edited by hand:
+ * docs/evidence/cdda-sound-memory-games-study/read_rows.py --rows FILE. */
+/* Hydro Thunder (Europe) and its later US pressing V1.020, one program */
+static const struct kui_game_vga_edit kui_memory_fit_hydro_thunder_v1009[] = {
+    {0x089126, 0xd324, 0x6d63},
+    {0x089128, 0x6163, 0x6853},
+    {0x08912a, 0x430b, 0x7b1f},
+    {0x08912c, 0x6053, 0xe0e0},
+    {0x08912e, 0x6d03, 0x2b09},
+    {0x089130, 0x2dd8, 0x3d82},
+    {0x089132, 0x8d05, 0x8900},
+    {0x089134, 0x6053, 0x68d3},
+    {0x089136, 0x6463, 0x60c3},
+    {0x089138, 0x345c, 0x66b3},
+    {0x08913a, 0x34d8, 0xd321},
+    {0x08913c, 0xa001, 0xe501},
+    {0x08913e, 0x6143, 0x430b},
+    {0x089140, 0x6163, 0x049e},
+    {0x089142, 0xd31e, 0x2008},
+    {0x089144, 0x430b, 0x8b52},
+    {0x089146, 0x0009, 0x64a3},
+    {0x089148, 0x2dd8, 0xd365},
+    {0x08914a, 0x8f0c, 0x6043},
+    {0x08914c, 0x6803, 0x4008},
+    {0x08914e, 0xd31c, 0x4011},
+    {0x089150, 0x60c3, 0x8900},
+    {0x089152, 0x66a3, 0xd31a},
+    {0x089154, 0x6583, 0x65b3},
+    {0x089158, 0x049e, 0x6683},
+    {0x08915a, 0x2008, 0x3a8c},
+    {0x08915c, 0x8955, 0x3d88},
+    {0x08915e, 0x9419, 0x2dd8},
+    {0x089160, 0xd518, 0x8be6},
+    {0x089162, 0xa045, 0xa052},
+    {0x0891bc, 0xa4f4, 0x1e34},
+    {0x0891be, 0x8c09, 0x8c0a},
+};
+
+/* Centipede (US) */
+static const struct kui_game_vga_edit kui_memory_fit_centipede_us[] = {
+    {0x09cdb0, 0x52f2, 0x6ef3},
+    {0x09cdb2, 0x6423, 0x7e3b},
+    {0x09cdb4, 0x55f4, 0xe0e0},
+    {0x09cdb6, 0xd72b, 0x2e09},
+    {0x09cdb8, 0x470b, 0x58f4},
+    {0x09cdba, 0x0009, 0x51f2},
+    {0x09cdbc, 0x035a, 0x3182},
+    {0x09cdbe, 0x51f4, 0x8900},
+    {0x09cdc0, 0x0317, 0x6813},
+    {0x09cdc2, 0x011a, 0xd122},
+    {0x09cdc4, 0x3218, 0x60f2},
+    {0x09cdc6, 0x1f26, 0x4008},
+    {0x09cdc8, 0x51f6, 0x041e},
+    {0x09cdca, 0x2118, 0xd127},
+    {0x09cdcc, 0x890e, 0xe501},
+    {0x09cdce, 0x51f2, 0x410b},
+    {0x09cdd0, 0x52f6, 0x66e3},
+    {0x09cdd2, 0x3128, 0x2008},
+    {0x09cdd4, 0x52f4, 0x8b2a},
+    {0x09cdd6, 0x312c, 0x54f1},
+    {0x09cdd8, 0x1f15, 0xd174},
+    {0x09cdda, 0x54f5, 0x6043},
+    {0x09cddc, 0x55f4, 0x4008},
+    {0x09cdde, 0xd321, 0x4011},
+    {0x09cde0, 0x430b, 0x8900},
+    {0x09cde2, 0x0009, 0xd120},
+    {0x09cde4, 0x025a, 0x65e3},
+    {0x09cde6, 0x1f23, 0x410b},
+    {0x09cde8, 0xa007, 0x6683},
+    {0x09cdea, 0x0009, 0x51f1},
+    {0x09cdec, 0x54f2, 0x318c},
+    {0x09cdee, 0x55f4, 0x1f11},
+    {0x09cdf0, 0xd31c, 0x51f2},
+    {0x09cdf2, 0x430b, 0x3188},
+    {0x09cdf4, 0x0009, 0x1f12},
+    {0x09cdf6, 0x025a, 0x2118},
+    {0x09cdf8, 0x1f23, 0x8bdf},
+    {0x09cdfa, 0x51f6, 0xa0be},
+    {0x09cdfc, 0x2118, 0x0009},
+    {0x09ce64, 0x8d38, 0x2328},
+};
+
+/* Roadsters (US) */
+static const struct kui_game_vga_edit kui_memory_fit_roadsters_us[] = {
+    {0x0537ca, 0xd310, 0xa021},
+    {0x0537cc, 0x6163, 0x6e63},
+    {0x053810, 0x0009, 0x6953},
+    {0x053812, 0x0009, 0x7d1f},
+    {0x053814, 0x0009, 0xe0e0},
+    {0x053816, 0x0009, 0x2d09},
+    {0x053818, 0x0009, 0x3e92},
+    {0x05381a, 0x0009, 0x8900},
+    {0x05381c, 0x0009, 0x69e3},
+    {0x05381e, 0x0009, 0x60b3},
+    {0x053820, 0x6163, 0x66d3},
+    {0x053822, 0xd328, 0xd329},
+    {0x053824, 0x430b, 0xe501},
+    {0x053826, 0x0009, 0x430b},
+    {0x053828, 0xd827, 0x04ae},
+    {0x05382a, 0x2ee8, 0x2008},
+    {0x05382c, 0x8f09, 0x8b26},
+    {0x05382e, 0x6903, 0x64c3},
+    {0x053830, 0x60b3, 0xd327},
+    {0x053832, 0x6593, 0x6043},
+    {0x053834, 0x66c3, 0x4008},
+    {0x053836, 0x480b, 0x4011},
+    {0x053838, 0x04ae, 0x8900},
+    {0x05383a, 0x2008, 0xd322},
+    {0x05383c, 0x8929, 0x65d3},
+    {0x05383e, 0xa01d, 0x430b},
+    {0x053840, 0x0009, 0x6693},
+    {0x053842, 0xd322, 0x3c9c},
+    {0x053844, 0xe500, 0x3e98},
+    {0x053846, 0x66e3, 0x2ee8},
+    {0x053848, 0x430b, 0x8be6},
+    {0x05384a, 0x64f2, 0xa022},
+    {0x05384c, 0x79ff, 0x0009},
+    {0x0538c4, 0x83b8, 0xaf86},
+};
+
+/* Roadsters (Europe) */
+static const struct kui_game_vga_edit kui_memory_fit_roadsters_pal[] = {
+    {0x056fea, 0xd310, 0xa021},
+    {0x056fec, 0x6163, 0x6e63},
+    {0x057030, 0x0009, 0x6953},
+    {0x057032, 0x0009, 0x7d1f},
+    {0x057034, 0x0009, 0xe0e0},
+    {0x057036, 0x0009, 0x2d09},
+    {0x057038, 0x0009, 0x3e92},
+    {0x05703a, 0x0009, 0x8900},
+    {0x05703c, 0x0009, 0x69e3},
+    {0x05703e, 0x0009, 0x60b3},
+    {0x057040, 0x6163, 0x66d3},
+    {0x057042, 0xd328, 0xd329},
+    {0x057044, 0x430b, 0xe501},
+    {0x057046, 0x0009, 0x430b},
+    {0x057048, 0xd827, 0x04ae},
+    {0x05704a, 0x2ee8, 0x2008},
+    {0x05704c, 0x8f09, 0x8b26},
+    {0x05704e, 0x6903, 0x64c3},
+    {0x057050, 0x60b3, 0xd327},
+    {0x057052, 0x6593, 0x6043},
+    {0x057054, 0x66c3, 0x4008},
+    {0x057056, 0x480b, 0x4011},
+    {0x057058, 0x04ae, 0x8900},
+    {0x05705a, 0x2008, 0xd322},
+    {0x05705c, 0x8929, 0x65d3},
+    {0x05705e, 0xa01d, 0x430b},
+    {0x057060, 0x0009, 0x6693},
+    {0x057062, 0xd322, 0x3c9c},
+    {0x057064, 0xe500, 0x3e98},
+    {0x057066, 0x66e3, 0x2ee8},
+    {0x057068, 0x430b, 0x8be6},
+    {0x05706a, 0x64f2, 0xa022},
+    {0x05706c, 0x79ff, 0x0009},
+    {0x0570e4, 0xc8f8, 0xf516},
+};
+
+/* Hydro Thunder (US) */
+static const struct kui_game_vga_edit kui_memory_fit_hydro_thunder_v1002[] = {
+    {0x0aa358, 0xd214, 0x6d63},
+    {0x0aa35a, 0x6163, 0x6943},
+    {0x0aa35c, 0x420b, 0x7b1f},
+    {0x0aa35e, 0x6043, 0xe0e0},
+    {0x0aa360, 0x6d03, 0x2b09},
+    {0x0aa362, 0x2dd8, 0x3d92},
+    {0x0aa364, 0x8d05, 0x8900},
+    {0x0aa366, 0x6043, 0x69d3},
+    {0x0aa368, 0x6563, 0x66b3},
+    {0x0aa36a, 0x354c, 0xd312},
+    {0x0aa36c, 0x35d8, 0xe501},
+    {0x0aa36e, 0xa001, 0x430b},
+    {0x0aa370, 0x6153, 0x64a3},
+    {0x0aa372, 0x6163, 0x2008},
+    {0x0aa374, 0xd30e, 0x8b43},
+    {0x0aa376, 0x430b, 0xd335},
+    {0x0aa378, 0x0009, 0x64c3},
+    {0x0aa37a, 0xd80e, 0x65b3},
+    {0x0aa37c, 0x2dd8, 0x430b},
+    {0x0aa37e, 0x8f1f, 0x6693},
+    {0x0aa380, 0x6903, 0x3c9c},
+    {0x0aa382, 0x6593, 0x3d98},
+    {0x0aa384, 0x66c3, 0x2dd8},
+    {0x0aa386, 0x480b, 0x8bec},
+    {0x0aa388, 0x64a3, 0xa048},
+    {0x0aa38a, 0x2008, 0x0009},
+};
+#endif
+
+#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
+/* Seventh Cross Evolution (US) with CD music On:
+ * docs/cdda-hidden-start-study.md. No memory moves. One halfword: the high
+ * half of the mask at 8C124884, from 0xA0000000 to 0. The controller
+ * library's two start-up routines (8C1247CA and 8C124828, the only loads)
+ * OR it into the address of their one-byte lock; without it they store the
+ * cached address, as the 126 other programs with this interrupt routine
+ * do, and the reader's check of that address holds. */
+static const struct kui_game_vga_edit kui_memory_fit_seventh_cross_us[] = {
+    {0x114886, 0xa000, 0x0000},
+};
+#endif
+
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+/* Rogue Spear (Europe) with CD music On: docs/cdda-rogue-spear-study.md 5 and
+ * 6.2, in reader R only. The disc's launcher runs RELEASE.BIN, and the row is
+ * that program's.
+ * - 202BB0: the address of the word that says where the game's heap starts
+ *   (one load reads it). It now names our own word at 8C010720, 8C4204E0, so
+ *   the heap starts 0x47000 bytes higher, above the reader's memory.
+ * - 00069C to 000723: the game loads and starts a fresh copy of itself before
+ *   every mission. Its last call before the jump, to a helper that does
+ *   nothing there, now goes to our own routine at 8C0106A0, in the place of
+ *   helpers nothing calls: the routine copies the reader's changes, and this
+ *   row's, onto the fresh copy. Its source is
+ *   docs/evidence/cdda-rogue-spear-study/carry.S; the test compares.
+ * - 121F02 and 122392: the two searches for a free sound port for a looping
+ *   sound ask 19 ports from port 43 on instead of 20. Port 62 stays free for
+ *   the CD music, which plays on ports 62 and 63. */
+static const struct kui_game_vga_edit kui_memory_fit_rogue_spear_eu[] = {
+    {0x00069c, 0xfe72, 0x06a0}, {0x00069e, 0x8c2c, 0x8c01}, {0x0006a0, 0xd21f, 0x57e4}, {0x0006a2, 0xe504, 0xd009},
+    {0x0006a4, 0x6322, 0x3708}, {0x0006a6, 0x73fc, 0xc709}, {0x0006a8, 0x343c, 0x6603}, {0x0006aa, 0x3453, 0x6466},
+    {0x0006ac, 0x8900, 0x2448}, {0x0006ae, 0x6453, 0x8909}, {0x0006b0, 0xe55f, 0x6566}, {0x0006b2, 0x3457, 0x6143},
+    {0x0006b4, 0x8b00, 0x317c}, {0x0006b6, 0x6453, 0x6046}, {0x0006b8, 0x000b, 0x2102}, {0x0006ba, 0x6043, 0x4510},
+    {0x0006bc, 0xd019, 0x8ffb}, {0x0006be, 0x000b, 0x7104}, {0x0006c0, 0x0009, 0xaff3}, {0x0006c2, 0xd419, 0x0009},
+    {0x0006c4, 0x6340, 0x000b}, {0x0006c6, 0x2338, 0xe0ff}, {0x0006c8, 0x8901, 0x0000}, {0x0006ca, 0x000b, 0x8c01},
+    {0x0006cc, 0x6043, 0x4278}, {0x0006ce, 0xe000, 0x8c2f}, {0x0006d0, 0x000b, 0x0003}, {0x0006d2, 0x0009, 0x0000},
+    {0x0006d4, 0xd415, 0x2d6c}, {0x0006d6, 0x6340, 0x8c2f}, {0x0006d8, 0x2338, 0x0001}, {0x0006da, 0x8d08, 0x0000},
+    {0x0006dc, 0xe500, 0x29ec}, {0x0006de, 0x6344, 0x8c2f}, {0x0006e0, 0x2338, 0x0001}, {0x0006e2, 0x8bfc, 0x0000},
+    {0x0006e4, 0x7401, 0x6f50}, {0x0006e6, 0x6340, 0x8c2f}, {0x0006e8, 0x2338, 0x0003}, {0x0006ea, 0x8ff8, 0x0000},
+    {0x0006ec, 0x7501, 0xfe8c}, {0x0006ee, 0x000b, 0x8c2c}, {0x0006f0, 0x6053, 0x0004}, {0x0006f2, 0xd50e, 0x0000},
+    {0x0006f4, 0x6350, 0xa408}, {0x0006f6, 0x2338, 0x8c24}, {0x0006f8, 0x8d0b, 0x0003}, {0x0006fa, 0xe600, 0x0000},
+    {0x0006fc, 0x3640, 0x2bb0}, {0x0006fe, 0x8b01, 0x8c21}, {0x000700, 0x000b, 0x0001}, {0x000702, 0x6053, 0x0000},
+    {0x000704, 0x6354, 0x1f00}, {0x000706, 0x2338, 0x8c13}, {0x000708, 0x8bfc, 0x0001}, {0x00070a, 0x6350, 0x0000},
+    {0x00070c, 0x2338, 0x2390}, {0x00070e, 0x8ff5, 0x8c13}, {0x000710, 0x7601, 0x0001}, {0x000712, 0xe000, 0x0000},
+    {0x000714, 0x000b, 0x069c}, {0x000716, 0x0009, 0x8c01}, {0x000718, 0x0009, 0x0022}, {0x00071a, 0x0009, 0x0000},
+    {0x00071c, 0x0009, 0x0000}, {0x00071e, 0x0009, 0x0000}, {0x000720, 0xdf18, 0x04e0}, {0x000722, 0x8c25, 0x8c42},
+    {0x121f02, 0xe314, 0xe313}, {0x122392, 0xe314, 0xe313}, {0x202bb0, 0x3f54, 0x0720}, {0x202bb2, 0x8c31, 0x8c01},
+};
+#endif
+
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+/* Test Drive V-Rally (US) and V-Rally 2 Expert Edition (E) with CD music On:
+ * docs/cdda-v-rally-study.md, in their own reader only. The game gives its
+ * memory-card library work memory for eight 1 MB cards. With memory for eight
+ * 256 KB cards it asks its heap for 0x59000 bytes less: the library's capacity
+ * goes from 122 to 33 (one immediate) and the buffer from 0x7A100 to 0x21100
+ * bytes (one literal). The word at the program's end, where the game's heap
+ * starts, goes up by the lease's 0x47000 bytes: the reader gets the place.
+ * The last halfword is the game's own sound slots, 62 instead of 64 (one
+ * immediate): slot and channel are the same number, and the music plays on
+ * 62 and 63. */
+static const struct kui_game_vga_edit kui_memory_fit_vrally_us[] = {
+    {0x0ade54, 0xe47a, 0xe421}, {0x0ade74, 0xa100, 0x1100}, {0x0ade76, 0x0007, 0x0002},
+    {0x23cd2c, 0xfa80, 0x6a80}, {0x23cd2e, 0x8c35, 0x8c3a}, {0x0a9cd0, 0xe040, 0xe03e},
+};
+static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
+    {0x0ad880, 0xe47a, 0xe421}, {0x0ad8a0, 0xa100, 0x1100}, {0x0ad8a2, 0x0007, 0x0002},
+    {0x23c6ec, 0xf360, 0x6360}, {0x23c6ee, 0x8c35, 0x8c3a}, {0x0a96fc, 0xe040, 0xe03e},
+};
+#endif
 
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
@@ -35,4 +499,108 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
         kui_memory_fit_speed_devils_jp,
         sizeof(kui_memory_fit_speed_devils_jp) / sizeof(kui_memory_fit_speed_devils_jp[0]),
         NULL, 0, NULL, 0},
+#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+    {"6107181", "V1.000", 'J', 9513816u, 0x780dcabau,
+        kui_memory_fit_sg2_trial_jp,
+        sizeof(kui_memory_fit_sg2_trial_jp) / sizeof(kui_memory_fit_sg2_trial_jp[0]),
+        NULL, 0, NULL, 0},
+    {"T1204M", "V1.002", 'J', 9514072u, 0x3235bbf6u,
+        kui_memory_fit_sg2_jp,
+        sizeof(kui_memory_fit_sg2_jp) / sizeof(kui_memory_fit_sg2_jp[0]),
+        NULL, 0, NULL, 0},
+    {"T1207N", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
+        kui_memory_fit_plasma_us,
+        sizeof(kui_memory_fit_plasma_us) / sizeof(kui_memory_fit_plasma_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
+    {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u,
+        kui_memory_fit_plasma_pal,
+        sizeof(kui_memory_fit_plasma_pal) / sizeof(kui_memory_fit_plasma_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
+        kui_memory_fit_viva_pal,
+        sizeof(kui_memory_fit_viva_pal) / sizeof(kui_memory_fit_viva_pal[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
+    {"T15108D", "V1.001", 'E', 2217196u, 0xbdded551u,
+        kui_memory_fit_space_race_eu,
+        sizeof(kui_memory_fit_space_race_eu) / sizeof(kui_memory_fit_space_race_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
+    {"HDR-0050", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
+        kui_memory_fit_yamazaki_jp,
+        sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
+    {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
+        kui_memory_fit_jet_coaster_dream_2_jp,
+        sizeof(kui_memory_fit_jet_coaster_dream_2_jp) / sizeof(kui_memory_fit_jet_coaster_dream_2_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        kui_memory_fit_stunt_gp_eu,
+        sizeof(kui_memory_fit_stunt_gp_eu) / sizeof(kui_memory_fit_stunt_gp_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+    {"T15003M", "V1.001", 'J', 4932582u, 0xd1f8f4f2u,
+        kui_memory_fit_expendable_jp,
+        sizeof(kui_memory_fit_expendable_jp) / sizeof(kui_memory_fit_expendable_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SOUND_ROWS) && KUI_NATIVE_SOUND_ROWS
+    {"T-9702D-50", "V1.009", 'E', 1888290u, 0x55e9b520u,
+        kui_memory_fit_hydro_thunder_v1009,
+        sizeof(kui_memory_fit_hydro_thunder_v1009) / sizeof(kui_memory_fit_hydro_thunder_v1009[0]),
+        NULL, 0, NULL, 0},
+    {"T-9702N", "V1.020", 'U', 1888290u, 0x55e9b520u,
+        kui_memory_fit_hydro_thunder_v1009,
+        sizeof(kui_memory_fit_hydro_thunder_v1009) / sizeof(kui_memory_fit_hydro_thunder_v1009[0]),
+        NULL, 0, NULL, 0},
+    {"T40602N", "V1.004", 'U', 3332420u, 0x711a898au,
+        kui_memory_fit_centipede_us,
+        sizeof(kui_memory_fit_centipede_us) / sizeof(kui_memory_fit_centipede_us[0]),
+        NULL, 0, NULL, 0},
+    {"T22901N", "V1.007", 'U', 815104u, 0xf918aae8u,
+        kui_memory_fit_roadsters_us,
+        sizeof(kui_memory_fit_roadsters_us) / sizeof(kui_memory_fit_roadsters_us[0]),
+        NULL, 0, NULL, 0},
+    {"T22901D 50", "V1.010", 'E', 840576u, 0x702d56a6u,
+        kui_memory_fit_roadsters_pal,
+        sizeof(kui_memory_fit_roadsters_pal) / sizeof(kui_memory_fit_roadsters_pal[0]),
+        NULL, 0, NULL, 0},
+    {"T-9702N", "V1.002", 'U', 1922582u, 0x0bd36dcbu,
+        kui_memory_fit_hydro_thunder_v1002,
+        sizeof(kui_memory_fit_hydro_thunder_v1002) / sizeof(kui_memory_fit_hydro_thunder_v1002[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
+    {"T41301N", "V1.000", 'U', 1709892u, 0x84379c0cu,
+        kui_memory_fit_seventh_cross_us,
+        sizeof(kui_memory_fit_seventh_cross_us) / sizeof(kui_memory_fit_seventh_cross_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    {"T45002D-05", "V1.001", 'E', 3215524u, 0xcda7d79cu,
+        kui_memory_fit_rogue_spear_eu,
+        sizeof(kui_memory_fit_rogue_spear_eu) / sizeof(kui_memory_fit_rogue_spear_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    {"T15110N", "V1.001", 'U', 2401060u, 0x4f65a454u,
+        kui_memory_fit_vrally_us,
+        sizeof(kui_memory_fit_vrally_us) / sizeof(kui_memory_fit_vrally_us[0]),
+        NULL, 0, NULL, 0},
+    {"T15105D 50", "V0.002", 'E', 2399460u, 0x9ad00b70u,
+        kui_memory_fit_vrally2_eu,
+        sizeof(kui_memory_fit_vrally2_eu) / sizeof(kui_memory_fit_vrally2_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
 };

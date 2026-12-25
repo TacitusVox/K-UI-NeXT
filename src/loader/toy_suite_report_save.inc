@@ -476,6 +476,38 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
         (uint32_t[]){w->other_windows,w->drops[KUI_TOY_WIRE_DROP_ERROR]+ra->stats.abandoned,
             w->drops[KUI_TOY_WIRE_DROP_WAITING],w->check_bad,w->shut,ra->suite_source},6u);
 #endif
+#if KUI_TOY_FREEZE_ROWS && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
+    /* What the game was doing (vmu_native_passive.c, toy_freeze_take). A: when
+     * the buttons were first held, about three seconds before; B: now. PC PR
+     * SR SP: the main program where it was interrupted. N LBA: disc requests
+     * so far and the last read's first sector. S: the first six words above
+     * SP that follow a call. Q: the last disc call: the function, and the
+     * drive's answers owed <<8; its command; the read's sectors; its result;
+     * the read in progress's error; heartbeats. */
+    {
+        struct toy_freeze_at now;
+        toy_freeze_take(&now);
+        toy_report_short(at,end,"A PC PR SR SP N LBA",(const uint32_t *)&toy_freeze_first,6u);
+        toy_report_short(at,end,"B PC PR SR SP N LBA",(const uint32_t *)&now,6u);
+        uint32_t calls[6];
+        unsigned n=0u;
+        const uint32_t *p=toy_freeze_word(now.sp),*const base=toy_freeze_word(toy_freeze_vbr());
+        for(unsigned i=0u;i<1024u && n<6u && p<base;i++) {
+            const uint32_t word=*p++;
+            if(((word^UINT32_C(0x8c000000))&UINT32_C(0xff000001)) || (word&UINT32_C(0x00ffffff))<UINT32_C(0x10004)) continue;
+            const uint16_t op=*(const uint16_t *)(uintptr_t)(word-4u);
+            if((op&0xf0ffu)==0x400bu || (op&0xf000u)==0xb000u || (op&0xf0ffu)==0x0003u) calls[n++]=word;
+        }
+        toy_report_short(at,end,"S C C C C C C",calls,n);
+        const kui_retail_async_region_type *r=reader_capture_region();
+        if(r) {
+            const struct kui_retail_gd *s=&r->shared.service;
+            toy_report_short(at,end,"Q F CMD CNT RES ERR HB",(uint32_t[]){
+                s->diag.last_function|s->pending<<8|s->executing<<12|(s->drive_status&255u)<<16,s->diag.last_command,
+                s->diag.last_count,(uint32_t)s->diag.last_result,s->error,state.completed},6u);
+        }
+    }
+#endif
 #else
     toy_report_short(at,end,"BIG N S BACK",
         (uint32_t[]){w->large_requests,w->large_sectors,w->large_returned},3u);
@@ -591,6 +623,13 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
     toy_report_short(at,end,"BP ON OT OC OI SN ST",
         (uint32_t[]){w->player[0].out,w->player[0].out_ticks,w->player[0].out_cycle,
             w->player[0].out_interrupt,w->player[0].skip,w->player[0].skip_ticks},6u);
+#endif
+#if KUI_TOY_CDDA_RUN
+    /* docs/cdda-run-spec.md 9: runs armed, runs that brought fewer than
+     * four blocks, blocks taken from runs, runs ended by a bad block. The
+     * last row of all: the card's reader writes no D N T SEEK row to stand
+     * behind, and here the row leaves out no row written before it (11.6). */
+    toy_report_short(at,end,"RUN ARM SHORT BLK BAD",kui_toy_cdda_run_counts(),4u);
 #endif
     (void)sd;
 }

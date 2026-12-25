@@ -752,12 +752,71 @@ static void form2_actual_tests(const char *env,size_t prefix,uint32_t pool,uint3
     free(image);
 }
 #endif
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START && defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES
+/* Viva Rock Vegas (Europe)'s original, where given (KUI_TEST_VIVA, the path
+ * to its 1ST_READ.BIN; read in place, never kept): its record through the
+ * reviewed start row (docs/cdda-viva-stack-spec.md 3 and 4.1) carries the
+ * row's pool size, 0x00DE4B20 with KUI_NATIVE_VIVA_STACK and 0x00DF4B20
+ * without. The record encodes and replays under viva_bound's pin, and the
+ * same record with the other build's pool size is refused by the encode and
+ * the replay. With KUI_TEST_VIVA_RECORD_UNPINNED (this test only; K-UI and
+ * the readers never define it) viva_bound does not check the record's
+ * digest, and the test prints it for the pin. */
+static void viva_actual_tests(void) {
+    const char *path=getenv("KUI_TEST_VIVA");if(!path || !*path)return;
+    FILE *f=fopen(path,"rb");CHECK(f);CHECK(!fseek(f,0,SEEK_END));long length=ftell(f);
+    CHECK(length==1581356);rewind(f);
+    size_t n=(size_t)length;uint8_t *image=malloc(n);CHECK(image);CHECK(fread(image,1,n,f)==n);CHECK(!fclose(f));
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    const uint32_t pool_bytes=UINT32_C(0x00de4b20),other_bytes=UINT32_C(0x00df4b20);
+#else
+    const uint32_t pool_bytes=UINT32_C(0x00df4b20),other_bytes=UINT32_C(0x00de4b20);
+#endif
+    struct kui_vmu_native_resolution fresh,out;uint8_t wire[1024],other[1024],pin[32],whole[32];
+    bool proof=false;uint32_t rule=0u;
+    struct kui_sha256_prefix marks={0};kui_sha256_prefix_hash(&marks,image,n,whole);
+    CHECK(kui_vmu_native_resolution_cache_build_layout(image,n,load,wire,sizeof(wire),&fresh,&marks,
+        UINT32_C(0x37ff)|KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF|KUI_VMU_NATIVE_RESOLUTION_START_ROWS,&proof,&rule));
+    kui_sha256_prefix_free(&marks);
+    CHECK(kui_native_viva_start(&fresh) && !memcmp(fresh.driver.image_sha256,whole,32u));
+    CHECK(fresh.call.load==UINT32_C(0x8c0b1480) && fresh.call.call==UINT32_C(0x8c0b14d0));
+    CHECK((fresh.call.entry_begin&UINT32_C(0x1fffffff))==UINT32_C(0x0c20b4e0) && fresh.call.entry_bytes==pool_bytes);
+    CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+    char hex[65];kui_hex(pin,32u,hex);
+#ifdef KUI_TEST_VIVA_RECORD_UNPINNED
+    (void)other_bytes;(void)other;(void)out;
+    printf("  Viva record (unpinned build): pool %08x + %08x, record digest %s\n",
+        fresh.call.entry_begin,fresh.call.entry_bytes,hex);
+#else
+    CHECK(replay(image,n,load,wire,sizeof(wire),pin,&out) && !memcmp(&fresh,&out,sizeof(out)));
+    /* The other build's pool size: the encode refuses it, and a wire sealed
+     * by hand with it is refused by the decode and by the replay. */
+    struct kui_vmu_native_resolution changed=fresh;changed.call.entry_bytes=other_bytes;
+    memset(other,0xa5,sizeof(other));
+    CHECK(!kui_vmu_native_resolution_cache_encode(&changed,other,sizeof(other)));
+    memcpy(other,wire,sizeof(other));
+    for(size_t at=64u;at+4u<=992u;at+=4u) if(get32(other+at)==pool_bytes) {
+        for(unsigned i=0u;i<4u;i++) other[at+i]=(uint8_t)(other_bytes>>(8u*i));
+    }
+    CHECK(memcmp(other,wire,sizeof(other)));seal(other);
+    CHECK(!kui_vmu_native_resolution_cache_record_digest(other,sizeof(other),pin));
+    CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+    CHECK(!replay(image,n,load,other,sizeof(other),pin,&out));
+    printf("  Viva record: pool %08x + %08x replays under the pin %s; the other pool size is refused\n",
+        fresh.call.entry_begin,fresh.call.entry_bytes,hex);
+#endif
+    free(image);
+}
+#endif
 int main(int argc,char **argv) {
     CHECK(argc>=1);codec_and_trust_tests();direct_codec_tests();fresh_hash_replay_tests();tail_codec_tests();
     exit_rule_form_tests();form2_schema_tests();
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
     form2_actual_tests("KUI_TEST_V8_PAL",3400128u,UINT32_C(0x8c34e1c0),UINT32_C(0x00cade40));
     form2_actual_tests("KUI_TEST_V8_US",3399328u,UINT32_C(0x8c34dea0),UINT32_C(0x00cae160));
+#endif
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START && defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES
+    viva_actual_tests();
 #endif
     if(argc>=2 && strcmp(argv[1],"--generic")) actual_tests(argv[1]);
     for(int i=2;i<argc;i++) generic_actual_tests(argv[i]);

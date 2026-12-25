@@ -1,0 +1,109 @@
+== 1314 Test Drive V-Rally (U)
+  start of the SDK's own memory pool (linked, never started) 8C221278: reached from nowhere
+  the game's one start-up routine 8C0B3274: reached from 8C0B1F18
+  the hardware start it calls (the hook) 8C20C484: reached from 8C0B32A2
+  the game's heap: starts 32 bytes past [8C24CD2C]=8C35FA80, ends at 8CFFE000
+  that end word (the start-up's clear, and the start-up routine) 8C24CD2C: reached from 8C0B32A8 8C2057E6
+  cell with the heap's start 8C2C7020: reached from 8C064B04 8C064CEA 8C07C5EC 8C0B32B0 8C0BE098
+  cell with the heap's size 8C2C7024: reached from 8C064CF8 8C07C602 8C07C64C 8C07C6B4 8C07C71C 8C07C79E 8C07C808 8C07C888 8C07C8F0 8C07C984 8C07C9C4 8C07CA06 8C07CA52 8C07CAA4 8C0AFFFA 8C0B32C8 8C0BE0A0
+  addresses past the program's end that a load names: 0CFF0000 at 8C2224CE; ACAAA730 at 8C0CA3F2 (the controller library's own limit, and picture data read as code)
+  controller library's buffers: receive 8C2D33EC, C020 bytes of room; send 8C2DF40C; nothing else named in either
+  the SDK's look at the cable and at the console's TV system 8C20DFB2: reached from 8C0B1E9A
+  picture by that look: VGA box 31, 60 Hz television 38, 50 Hz television 7A
+  memory-card start, the game's 8C0A0374: reached from 8C066290
+  memory-card start, one level down 8C0BDE24: reached from 8C0A0384
+  memory-card library's start 8C20E008: reached from 8C0BDE5E
+  card library: capacity 122 at 8C0BDE54, buffer 7A100 at 8C0BDE74 (loads 8C0BDE40) = 8 drives x (capacity x 512 + 32)
+  the one cell that holds that buffer's address 8C2F69C4: reached from 8C0BDE34
+  card library's limits at capacity 15, 33, 65, 122: table blocks (1, 2, 4, 8), directory blocks (13, 30, 60, 113)
+  development-kit byte 8C1EC87E: 0 in the file
+  sound driver AUDIO64: 20824 bytes at 8C1F78D4, CRC-32 E6E90572, the same bytes as the disc's AUDIO64.DRV
+  sound driver MANATEE: 36160 bytes at 8C1FCA2C, CRC-32 7C217C2A, the same bytes as the disc's MANATEE2.DRV
+  the one routine that gives a sound a slot (the lowest free of 64, 12 bytes each at 8C2F582C) 8C0B9CBE: reached from 8C030668 8C089E18 8C089EE6 8C08A206 8C08A22E
+  its only bound is the number at 8C0B9CD0
+  sound library, one channel, open, 8C0BBF82: reached from 8C0B9DB4
+  sound library, one channel, play, 8C0BBAC4: reached from 8C0B9DF0 8C0B9E1A
+  sound library, one channel, stop, 8C0BC66C: reached from 8C0B9D88
+  sound library, one channel, close, 8C0BC390: reached from 8C0B9D92
+  sound library, one channel, pitch, 8C0BC3D6: reached from 8C0B9D42
+  sound library, one channel, volume, 8C0BC510: reached from 8C0B9E9A 8C0B9EDA
+    (all in the one loop over the slots at 8C0B9D1C; no other routine of the library's channel code is reached)
+  a look at how far a sound has played, in sound memory, 8C09EB88: reached from nowhere
+  a bulk read of sound memory 8C09F010: reached from 8C03C994
+    (that is the movie player at 8C03C9F4, keeping the game's sounds while the movie's driver is in)
+  a bulk copy into sound memory, from main memory 8C09F346: reached from 8C03C9D0 8C0B9B84 8C0BD5AE
+  the SDK's exit 8C207434: reached from 8C066A78 8C0B1F06 8C0B202E 8C0B331C
+  the SDK's exit 8C207464: reached from nowhere
+  the game's shut-down 8C0B2006: reached from 8C03C68C 8C03C758 8C047C10 8C07111E 8C0A09B4 8C0A0AA2 8C0A0B86 8C0A296E
+  a full-screen page of the game's own, dead code, to 8C0ADA68, 8C0AD66C: reached from nowhere
+  set-up of a mouse on the serial port, a development aid, 8C0B7C2A: reached from 8C0ADA3A
+  its per-frame look 8C0B7D0A: reached from 8C0A50C0
+  the controller start writes "no mouse" (-1) to 8C2F55A8 at 8C0B6926, and the look returns at once on it
+  the SDK's serial-port set-up 8C2474D4: reached from 8C238DD8
+  the SDK's processor-fault printer, which calls it 8C238DA4: reached from 8C220FC8
+  disc library, read, 8C205DC6: reached from 8C0A0C40 8C20A49A
+  disc library, play, 8C20B6AC: reached from 8C0BA654
+  disc library, stop, 8C20B6DC: reached from 8C0BA6E8
+  disc library, pause, 8C20B6F4: reached from 8C0BA702
+  disc library, resume, 8C20B716: reached from 8C0BA684 8C0BA716
+  disc library, contents, 8C20B664: reached from 8C0BA57E
+  disc library, status, 8C20B67C: reached from 8C0A293A 8C0BA62E
+  the disc: 10 tracks; audio in the game's part 4 5 6 7 8 9, 93 244 194 210 273 207 seconds
+== 1393 V-Rally 2 Expert Edition (E)
+  start of the SDK's own memory pool (linked, never started) 8C220C38: reached from nowhere
+  the game's one start-up routine 8C0B2C44: reached from 8C0B18F4
+  the hardware start it calls (the hook) 8C20BE44: reached from 8C0B2C72
+  the game's heap: starts 32 bytes past [8C24C6EC]=8C35F360, ends at 8CFFE000
+  that end word (the start-up's clear, and the start-up routine) 8C24C6EC: reached from 8C0B2C78 8C2051A6
+  cell with the heap's start 8C2C691C: reached from 8C06496C 8C064B52 8C07C0AC 8C0B2C80 8C0BDAC4
+  cell with the heap's size 8C2C6920: reached from 8C064B60 8C07C0C2 8C07C10C 8C07C174 8C07C1DC 8C07C25E 8C07C2C8 8C07C348 8C07C3B0 8C07C444 8C07C484 8C07C4C6 8C07C512 8C07C564 8C0AF9F2 8C0B2C98 8C0BDACC
+  addresses past the program's end that a load names: 0CFF0000 at 8C221E8E; ACAAA730 at 8C0C9DBE (the controller library's own limit, and picture data read as code)
+  controller library's buffers: receive 8C2D2CE8, C020 bytes of room; send 8C2DED08; nothing else named in either
+  the SDK's look at the cable and at the console's TV system 8C20D972: reached from 8C0B188C
+  picture by that look: VGA box 31, 60 Hz television 38, 50 Hz television 7A
+  memory-card start, the game's 8C09FDD8: reached from 8C0660BC
+  memory-card start, one level down 8C0BD850: reached from 8C09FDE8
+  memory-card library's start 8C20D9C8: reached from 8C0BD88A
+  card library: capacity 122 at 8C0BD880, buffer 7A100 at 8C0BD8A0 (loads 8C0BD86C) = 8 drives x (capacity x 512 + 32)
+  the one cell that holds that buffer's address 8C2F62C0: reached from 8C0BD860
+  card library's limits at capacity 15, 33, 65, 122: table blocks (1, 2, 4, 8), directory blocks (13, 30, 60, 113)
+  development-kit byte 8C1EC24A: 0 in the file
+  sound driver AUDIO64: 20824 bytes at 8C1F72A0, CRC-32 E6E90572, the same bytes as the disc's AUDIO64.DRV
+  sound driver MANATEE: 36160 bytes at 8C1FC3F8, CRC-32 7C217C2A, the same bytes as the disc's MANATEE2.DRV
+  the one routine that gives a sound a slot (the lowest free of 64, 12 bytes each at 8C2F5128) 8C0B96EA: reached from 8C0306AC 8C0898D8 8C0899A6 8C089CC6 8C089CEE
+  its only bound is the number at 8C0B96FC
+  sound library, one channel, open, 8C0BB9AE: reached from 8C0B97E0
+  sound library, one channel, play, 8C0BB4F0: reached from 8C0B981C 8C0B9846
+  sound library, one channel, stop, 8C0BC098: reached from 8C0B97B4
+  sound library, one channel, close, 8C0BBDBC: reached from 8C0B97BE
+  sound library, one channel, pitch, 8C0BBE02: reached from 8C0B976E
+  sound library, one channel, volume, 8C0BBF3C: reached from 8C0B98C6 8C0B9906
+    (all in the one loop over the slots at 8C0B9748; no other routine of the library's channel code is reached)
+  a look at how far a sound has played, in sound memory, 8C09E5EC: reached from nowhere
+  a bulk read of sound memory 8C09EA74: reached from 8C03C98C
+    (that is the movie player at 8C03C9EC, keeping the game's sounds while the movie's driver is in)
+  a bulk copy into sound memory, from main memory 8C09EDAA: reached from 8C03C9C8 8C0B95B0 8C0BCFDA
+  the SDK's exit 8C206DF4: reached from 8C0668A0 8C0B18E2 8C0B19FE 8C0B2CEC
+  the SDK's exit 8C206E24: reached from nowhere
+  the game's shut-down 8C0B19D6: reached from 8C03C718 8C03C7F2 8C070BFA 8C0A0418 8C0A0506 8C0A05EA 8C0A23B2
+  a full-screen page of the game's own, dead code, to 8C0AD460, 8C0AD08C: reached from nowhere
+  set-up of a mouse on the serial port, a development aid, 8C0B7656: reached from 8C0AD432
+  its per-frame look 8C0B7736: reached from 8C0A4B04
+  the controller start writes "no mouse" (-1) to 8C2F4EA4 at 8C0B62F6, and the look returns at once on it
+  the SDK's serial-port set-up 8C246E94: reached from 8C238798
+  the SDK's processor-fault printer, which calls it 8C238764: reached from 8C220988
+  disc library, read, 8C205786: reached from 8C0A06A4 8C209E5A
+  disc library, play, 8C20B06C: reached from 8C0BA080
+  disc library, stop, 8C20B09C: reached from 8C0BA114
+  disc library, pause, 8C20B0B4: reached from 8C0BA12E
+  disc library, resume, 8C20B0D6: reached from 8C0BA0B0 8C0BA142
+  disc library, contents, 8C20B024: reached from 8C0B9FAA
+  disc library, status, 8C20B03C: reached from 8C0A237E 8C0BA05A
+  the disc: 10 tracks; audio in the game's part 4 5 6 7 8 9, 93 244 194 210 273 207 seconds
+== the borrowed call's routine, first 24 instructions, against round B1's six
+  1147-T30801M-SHUTOKOU-BATTLE at 8C09EC70: the same
+  1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE at 8C09F190: the same
+  1324-T40202N-TOKYO-XTREME-RACER at 8C09F130: the same
+  1358-T-8101D-50-TRICKSTYLE at 8C10320C: the same
+  1359-T-8102N-TRICKSTYLE at 8C0F852C: the same
+  449-T18805M-FIRE-PROWRESTLING-D at 8C15D2C8: different

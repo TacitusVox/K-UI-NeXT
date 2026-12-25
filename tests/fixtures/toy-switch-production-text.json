@@ -24,7 +24,7 @@
     },
     "include/kui/vmu_native_passive.h": {
       "mode": "code",
-      "sha256": "81f2f2d112cb1c0c4eb0090f815a6c9b5ebdf02ffb6913be313164dd6aa10d59"
+      "sha256": "7b3a2d6a4b763dbf1bec483cdf3952a98fa0811e7a2505a2339eff0cb4a8ada2"
     },
     "src/core/hash.c": {
       "mode": "code",
@@ -60,7 +60,7 @@
     },
     "src/loader/retail_async.c": {
       "mode": "exact",
-      "sha256": "8339ec8369a0f37179391d0b5ad6baf8c83ffa32180b8884f4cd80a7509ed412"
+      "sha256": "624d292c1fb2a5d68aed2f80780a5eb8accdbc238b5575d0c1cec92abadbf234"
     },
     "src/loader/retail_async.h": {
       "mode": "code",
@@ -68,19 +68,19 @@
     },
     "src/loader/retail_display.c": {
       "mode": "code",
-      "sha256": "9ec58a92c69c9a4a278bcd40f639be2df44d3e48e8e5e81f7c34b7ef0017a1f4"
+      "sha256": "ed0feddb59997f5ec72eb5615c40250f737e5490fbf1275f4fc976f435e1bb4c"
     },
     "src/loader/retail_resident.S": {
       "mode": "code",
-      "sha256": "01d2cfa28486ef783cb0d8f7090fdd73b401fff602b359c0262d27bb3ae76782"
+      "sha256": "3e2662282019724ca038990e0cc9957bc8985c1f8b1f3a28fa815e5ff2c072c3"
     },
     "src/loader/retail_resident.c": {
       "mode": "code",
-      "sha256": "0473d6d9e9d7b072c6ff4cb4840e20fc638598aa07a0810cb132e4ffa461d7f0"
+      "sha256": "161050138bbc04ff5c543e90563b09bb08d8f6922661183c836a2f06cef80721"
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
-      "sha256": "65166e50e9041878666a0b7a38a4177a1dd620ebfd73342718d32330e1e15736"
+      "sha256": "dd5f645925bdbf834ec66eb234ffbf90d4c4cef04554f0e722317092998e743b"
     },
     "src/loader/sci_sd_bus.c": {
       "mode": "code",
@@ -104,15 +104,15 @@
     },
     "src/loader/vmu_native_heap_probe_stage.c": {
       "mode": "code",
-      "sha256": "dbede0525867cd5c25f0f94cf57e23a3c1ed6b310b5f8e54ca8a0fcb84a6b685"
+      "sha256": "82a981bc89cf0444b9bac9c8be00bb924ad760825b99df2cea741c903627ecd8"
     },
     "src/loader/vmu_native_passive.c": {
       "mode": "code",
-      "sha256": "afc014f1e28ec9b16732441b3d6b1f338754a21a447ee3d659e5f92fe295152d"
+      "sha256": "0c7bb33b1a70e7485143e30331d9359cbbd75c0998a8854c194a5433bfdefb7e"
     },
     "src/loader/vmu_native_passive_stage.inc": {
       "mode": "code",
-      "sha256": "7ae2af659280dbd8d865204242ec8e502917dac0f2931846aebeebdfdebdc085"
+      "sha256": "d9adc8f159653af00aee6b98308c23833682ea55cc0fbe613805d6f46943df99"
     },
     "src/loader/vmu_native_readahead_stage.inc": {
       "mode": "code",

@@ -30,6 +30,12 @@ static inline uint32_t kui_vmu_native_pool_first(const struct kui_vmu_native_res
 #endif
     return r->call.entry_begin;
 }
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+/* Its own cache kind makes a pre-Viva reader miss this long JSR. */
+static inline bool kui_native_viva_start(const struct kui_vmu_native_resolution *r) {
+    return r->driver.image_bytes==1581356u && r->call.load==0x8c0b1480u;
+}
+#endif
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
 /* Whether the whole pool lies in main RAM. The call proof holds R4 + R5 in
  * RAM, so only family 7's pool, 32 bytes higher, can end past it. */
@@ -135,6 +141,16 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * It is not a rule bit: the builder takes it off first. K-UI passes it only
  * for a reader that publishes bit 28, with Virtual VMU Off. */
 #define KUI_VMU_NATIVE_RESOLUTION_PD107 UINT32_C(0x04000000)
+/* Round B1 (docs/cdda-b1-build-spec.md 4): with this flag, a program with a
+ * row in kui_vmu_native_heap_b1_arena_plan's table gets that arena's record
+ * and no allocator scan; any other program goes on as without it. It is not
+ * a rule bit: the builder takes it off first. K-UI passes it only for the B1
+ * reader's own trial rows, and only a build with KUI_NATIVE_B1_ARENA knows it. */
+#define KUI_VMU_NATIVE_RESOLUTION_B1_ARENA UINT32_C(0x02000000)
+/* The pd 2.02 driver of docs/cdda-cleopatra-study.md 4.4 (family 6): asked
+ * only where the layout rules, pd 1.09 and pd 1.07 find nothing. No rule bit
+ * either; K-UI asks for it on Cleopatra Fortune's route alone. */
+#define KUI_VMU_NATIVE_RESOLUTION_PD202 UINT32_C(0x01000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

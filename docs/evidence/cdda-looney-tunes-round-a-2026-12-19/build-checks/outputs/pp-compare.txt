@@ -1,0 +1,14 @@
+kui src/core/vmu_native_exit.c base 4ec807ca3336646f scratch 4ec807ca3336646f same
+kui src/core/vmu_native_layout.c base a5d48d527b7f2675 scratch a5d48d527b7f2675 same
+kui src/core/vmu_native_resolution_cache.c base c8d28a4b6949c4d0 scratch c8d28a4b6949c4d0 same
+kui src/core/vmu_native_heap.c base 766379e70b60d09d scratch 766379e70b60d09d same
+kui src/core/vmu_native_patch.c base 51ca57457f522f8d scratch 51ca57457f522f8d same
+kui src/apps/games_retail.c base 635cd68df502f97e scratch 635cd68df502f97e same
+reader build/r-std/native/src/core/vmu_native_heap.o base b465dff4cc201504 scratch b465dff4cc201504 same
+reader build/r-std/native/src/core/vmu_native_layout.o base d8af91eb0c0dc187 scratch d8af91eb0c0dc187 same
+reader build/r-std/native/src/core/vmu_native_patch.o base 8e8890b35912bf30 scratch 8e8890b35912bf30 same
+reader build/r-std/stage/src/core/vmu_native_heap.o base 0d9609800eb263fd scratch 0d9609800eb263fd same
+reader build/r-std/stage/src/core/vmu_native_layout.o base 77dc7e701e98e6ad scratch 77dc7e701e98e6ad same
+reader build/r-std/stage/src/core/vmu_native_patch.o base 8e8890b35912bf30 scratch 8e8890b35912bf30 same
+reader build/r-std/stage/src/core/vmu_native_exit.o base 87050dfd48318f9a scratch 87050dfd48318f9a same
+reader build/r-std/stage/src/core/vmu_native_resolution_cache.o base fea61193ec6aad2a scratch fea61193ec6aad2a same

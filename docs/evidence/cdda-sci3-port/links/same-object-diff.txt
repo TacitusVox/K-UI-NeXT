@@ -1,0 +1,3 @@
+sa: identical disassembly, relocations and section contents
+cdda-new: identical disassembly, relocations and section contents
+cdda-legacy: identical disassembly, relocations and section contents

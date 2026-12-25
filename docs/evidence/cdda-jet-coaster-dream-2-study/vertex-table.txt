@@ -1,0 +1,129 @@
+loads of the base word 8C483498 in the range: 18; reached from a routine entry: 17
+  not reached: 8C1C9328
+routine entries that reach one: 17
+
+uses of a value derived from the base as an address: 374
+  cache line offsets -80000..80010: 16 instructions
+  read       offsets -7FFF8..80000: 93 instructions
+  read       offsets -7FFF4..80004: 46 instructions
+  read       offsets -80000..7FFF4: 45 instructions
+  read       offsets -7FFFC..7FFF8: 45 instructions
+  read       offsets -7FFF8..7FFFC: 42 instructions
+  read       offsets -80000..7FFF8: 40 instructions
+  read       offsets -7FFFC..7FFFC: 40 instructions
+  read       offsets -7FFF4..80000: 6 instructions 8C1C6FEC 8C1C7010 8C1C7038 8C1C8318 8C1C8352 8C1C838E
+  read       offsets -1FFFE0..1FFFE4: 1 instructions 8C1B123C
+
+base values kept in memory outside the stack: 4
+  8C1AAD9A address ('i', '8C478DA0', '8C478DA0') value 0..0
+  8C1B0B0C address ('i', '8C4840FC', '8C4840FC') value -80000..7FFF0
+  8C1B10A8 address ('i', '8C478F94', '8C478F94') value -200000..1FFFC0
+  8C1C9424 address ('i', '8C48413C', '8C48413C') value -100000..FFFE0
+base values handed to a call: 33
+  8C1AA1D4 -> 8C1A99A4 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AA304 -> 8C1A99A4 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AA48A -> 8C1A99A4 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AA4C8 -> 8C1A99A4 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AA790 -> 8C1A9CA0 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AA8E4 -> 8C1A9CA0 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AAAD8 -> 8C1A9CA0 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1AAB24 -> 8C1A9CA0 r4=-80000..7FFF0 r5=-80000..7FFF0 r6=-80000..7FFF0
+  8C1B05CA -> 8C1B051A r7=0..0
+  8C1B07D0 -> 8C1C786C r5=0..0
+  8C1B0912 -> 8C1C82C8 r5=0..0
+  8C1B0A5C -> 8C1C6FB0 r5=0..0
+  8C1B0CDA -> 8C1B0AA4 r5=0..0
+  8C1B0CF0 -> 8C1B051A r7=0..0
+  8C1B0EF0 -> 8C1B1060 r5=0..0
+  8C1B0F00 -> 8C1B1128 r7=0..0
+  8C1B11CA -> 8C1C8C36 r6=0..0
+  8C1B12B0 -> 8C1AC7F8 r4=-200000..1FFFC0
+  8C1B1310 -> 8C1AC90C r7=0..0
+  8C1B14C0 -> ? r5=0..0
+  8C1B150E -> ? r5=0..0
+  8C1B1654 -> ? r5=0..0
+  8C1B16B0 -> ? r5=0..0
+  8C1B1736 -> ? r5=0..0
+  8C1C8D5A -> 8C1C8C36 r6=0..0
+  8C1C8FD2 -> ? r5=0..0
+  8C1C8FE4 -> ? r5=0..0
+  8C1C912E -> ? r5=0..0
+  8C1C9184 -> ? r5=0..0
+  8C1C934A -> ? r5=0..0
+  8C1C938C -> ? r5=0..0
+  8C1C9534 -> 8C1C93D6 r5=0..0
+  8C1C9542 -> 8C1C8C36 r6=0..0
+notes: 13
+  8C1B0B3C braf/bsrf not followed: A BASE VALUE IS HELD
+  8C1B14C0 jump target not a constant
+  8C1B150E jump target not a constant
+  8C1B1654 jump target not a constant
+  8C1B16B0 jump target not a constant
+  8C1B1736 jump target not a constant
+  8C1C8FD2 jump target not a constant
+  8C1C8FE4 jump target not a constant
+  8C1C912E jump target not a constant
+  8C1C9184 jump target not a constant
+  8C1C934A jump target not a constant
+  8C1C938C jump target not a constant
+  8C1C9456 jump target not a constant
+
+chunk polygon routines named in the tables 8C219ED8..8C21BED8: 112; the base comes in r5
+
+uses of a value derived from the base as an address: 4244
+  cache line offsets -1FFFE0..200000: 360 instructions
+  cache line offsets -200000..1FFFE0: 336 instructions
+  read       offsets -1FFFFC..1FFFC8: 420 instructions
+  read       offsets -1FFFF8..1FFFCC: 420 instructions
+  read       offsets -1FFFF4..1FFFD4: 420 instructions
+  read       offsets -200000..1FFFC4: 336 instructions
+  read       offsets -1FFFFC..1FFFCC: 248 instructions
+  read       offsets -1FFFF8..1FFFD0: 248 instructions
+  read       offsets -1FFFE0..1FFFE4: 226 instructions
+  read       offsets -1FFFD0..1FFFF4: 226 instructions
+  read       offsets -1FFFDC..1FFFEC: 210 instructions
+  read       offsets -1FFFD8..1FFFF0: 210 instructions
+  read       offsets -1FFFE8..1FFFE0: 146 instructions
+  read       offsets -1FFFEC..1FFFDC: 146 instructions
+  read       offsets -1FFFF0..1FFFD8: 146 instructions
+  read       offsets -1FFFCC..1FFFF8: 143 instructions
+  write      offsets -1FFFD4..1FFFF4: 1 instructions 8C1AB5B0
+  write      offsets -1FFFD8..1FFFF0: 1 instructions 8C1AB5B2
+  write      offsets -1FFFDC..1FFFEC: 1 instructions 8C1AB5B6
+  kept: 8C1AC63A address ('i', 2353499564, 2353499564) value -1FFFDC..1FFFE4
+  kept: 8C1AC63E address ('i', 2353499560, 2353499560) value -1FFFF0..1FFFD0
+  kept: 8C1DC324 address None value 0..0
+  kept: 8C1DC680 address None value 0..0
+  kept: 8C1DD4CC address None value 0..0
+  kept: 8C1DD7A2 address None value 0..0
+  kept: 8C1EAE74 address None value 0..0
+  kept: 8C1EB1E0 address None value 0..0
+  kept: 8C1EC306 address None value 0..0
+  kept: 8C1EC6CA address None value 0..0
+  note: 8C1AC608 jump target not a constant
+
+chunk vertex routines (types 20 to 32 hex, table 8C219E8C): 19, 19 different
+  8C1F6528: loop 8C1F654C..8C1F65AC, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F65C0: loop 8C1F65E4..8C1F6642, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F6654: loop 8C1F6678..8C1F66DA, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F66EC: loop 8C1F6714..8C1F678E, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F67AC: loop 8C1F67D0..8C1F6836, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F6848: loop 8C1F686C..8C1F68D0, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F68E4: loop 8C1F690C..8C1F698A, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F69A8: loop 8C1F69CC..8C1F6A34, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F6A48: loop 8C1F6A72..8C1F6B5A, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F6B74: loop 8C1F6B9C..8C1F6C66, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F6C80: loop 8C1F6CA4..8C1F6D0A, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F6D1C: loop 8C1F6D48..8C1F6DD8, count from the record; pointers per pass r2 +64..+64 r9 +64..+64; reach 0..40
+  8C1F6DF4: loop 8C1F6E20..8C1F6EB0, count from the record; pointers per pass r2 +64..+64 r9 +64..+64; reach 0..40
+  8C1F6ECC: loop 8C1F6EF8..8C1F6F86, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F6FA0: loop 8C1F6FC4..8C1F7028, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+  8C1F703C: loop 8C1F7066..8C1F714A, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F7164: loop 8C1F718C..8C1F7252, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F726C: loop 8C1F7292..8C1F72F4, count from the record; pointers per pass r2 +64..+64 r8 +64..+64; reach 0..40
+  8C1F7308: loop 8C1F732C..8C1F738C, count from the record; pointers per pass r2 +64..+64 r7 +64..+64; reach 0..40
+
+source bytes a vertex, by routine: 8C1F6528:32 8C1F65C0:16 8C1F6654:16 8C1F66EC:16 8C1F67AC:28 8C1F6848:16 8C1F68E4:28 8C1F69A8:28 8C1F6A48:28 8C1F6B74:28 8C1F6C80:28 8C1F6D1C:20 8C1F6DF4:20 8C1F6ECC:16 8C1F6FA0:24 8C1F703C:16 8C1F7164:16 8C1F726C:16 8C1F7308:12
+longest list: 21844 vertices of 12 bytes; from entry 32767 it ends before entry 54611
+a table of 3A9800 bytes holds 60000 entries of 64 bytes
+a table of 359800 bytes holds 54880 entries of 64 bytes

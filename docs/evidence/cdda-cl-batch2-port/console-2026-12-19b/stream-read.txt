@@ -1,0 +1,7 @@
+STREAM.TXT: ID B93C476D0717915D11DF8B709C0F3603, 6 of 100 slots used
+slot 000: report saved: T42401M LAKEMASTERSPRO DREAMCAST PLUS (build 03257f9f6577; source 1; tracks 8, CD music tracks 4); cleared 8C11FC04-8CE00000 in 10 VB
+slot 001: report saved: T9502M AIRFORCE DELTA (build f9f17ea86b5e; source 1; tracks 30, CD music tracks 26); cleared 8C1A0BA0-8CE00000 in 10 VB
+slot 002: report saved: T9501N AIRFORCE DELTA (build f9f17ea86b5e; source 1; tracks 30, CD music tracks 26); cleared 8C1A0280-8CE00000 in 10 VB
+slot 003: report saved: T9501N-50 DEADLY SKIES (build f9f17ea86b5e; source 1; tracks 30, CD music tracks 26); cleared 8C1D74C0-8CE00000 in 9 VB
+slot 004: launched, no report saved: T15002M REDLINE RACER (build 273f0f6037af; source 1; tracks 11, CD music tracks 7); cleared 8C0EC0A0-8CE00000 in 11 VB
+slot 005: report saved: T-8109N RE-VOLT (build 78b9fec622e6; source 1; tracks 18, CD music tracks 14); cleared 8C2DD144-8CE00000 in 9 VB

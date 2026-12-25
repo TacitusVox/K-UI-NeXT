@@ -1,0 +1,65 @@
+emulator sha256 (before EMU_POKE) 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63
+1ST_READ.BIN sha256 54361edb729359e9d9440fc14dccd87514f5556b666d13b99a45f2e756b7943c
+
+== lease 47000, the program as it is
+break 8c071382 at step 38248833: r4 8cd4f980 r5 00015834 pr 8c071382
+break 8c012134 at step 40493042: r4 8c28a1fc r5 00020001 pr 8c012134
+break 8c074774 at step 40493127: r4 00000000 r5 00010000 pr 8c012150
+break 8c012156 at step 40493212: r4 8cd47940 r5 00000301 pr 8c012156
+lease calls at step 4584828: placeholder -> 8c9849e0, lease -> 8c93d9c0, release
+hit 8c071382 at step 38248833: r0 8cd4f9a0
+hit 8c012134 at step 40493042: r0 00000000
+hit 8c074774 at step 40493127: r0 00000014
+hit 8c012156 at step 40493212: r0 8cd47960
+release 8c93d9c0 from 8c013760 (step 4584611)
+allocate 0067b620 from 8c013760 -> 8c9849e0 (step 4584669)
+allocate 00047000 from 8c013760 -> 8c93d9c0 (step 4584722)
+release 8c9849e0 from 8c013760 (step 4584770)
+release 00000000 from 8c01380a (step 38242965)
+allocate 002b0660 from 8c071382 -> 8cd4f9a0 (step 38248780)
+allocate 00002000 from 8c01212c -> 8cd4d980 (step 40492930)
+allocate 00400000 from 8c012134 -> 00000000 (step 40492992)
+allocate 00006000 from 8c012156 -> 8cd47960 (step 40493159)
+end: step limit at pc 8c0a6b62 after 58248833 steps; jumps taken [2]
+
+== lease 47000, halfword 8C012182 0040 -> 003C
+break 8c071382 at step 38248833: r4 8cd4f980 r5 00015834 pr 8c071382
+break 8c012134 at step 40493045: r4 8c98d940 r5 0001e001 pr 8c012134
+break 8c074774 at step 40493130: r4 8c98d960 r5 00010000 pr 8c012150
+break 8c012156 at step 40493215: r4 8c987920 r5 00000301 pr 8c012156
+lease calls at step 4584828: placeholder -> 8c9849e0, lease -> 8c93d9c0, release
+hit 8c071382 at step 38248833: r0 8cd4f9a0
+hit 8c012134 at step 40493045: r0 8c98d960
+hit 8c074774 at step 40493130: r0 00000014
+hit 8c012156 at step 40493215: r0 8c987940
+release 8c93d9c0 from 8c013760 (step 4584611)
+allocate 0067b620 from 8c013760 -> 8c9849e0 (step 4584669)
+allocate 00047000 from 8c013760 -> 8c93d9c0 (step 4584722)
+release 8c9849e0 from 8c013760 (step 4584770)
+release 00000000 from 8c01380a (step 38242965)
+allocate 002b0660 from 8c071382 -> 8cd4f9a0 (step 38248780)
+allocate 00002000 from 8c01212c -> 8cd4d980 (step 40492930)
+allocate 003c0000 from 8c012134 -> 8c98d960 (step 40492992)
+allocate 00006000 from 8c012156 -> 8c987940 (step 40493162)
+end: step limit at pc 8c0a5270 after 58248833 steps; jumps taken [2]
+
+== lease 37000, the program as it is
+break 8c071382 at step 38248833: r4 8cd4f980 r5 00015834 pr 8c071382
+break 8c012134 at step 40493042: r4 8c28a1fc r5 00020001 pr 8c012134
+break 8c074774 at step 40493127: r4 00000000 r5 00010000 pr 8c012150
+break 8c012156 at step 40493212: r4 8cd47940 r5 00000301 pr 8c012156
+lease calls at step 4584828: placeholder -> 8c9749e0, lease -> 8c93d9c0, release
+hit 8c071382 at step 38248833: r0 8cd4f9a0
+hit 8c012134 at step 40493042: r0 00000000
+hit 8c074774 at step 40493127: r0 00000014
+hit 8c012156 at step 40493212: r0 8cd47960
+release 8c93d9c0 from 8c013760 (step 4584611)
+allocate 0068b620 from 8c013760 -> 8c9749e0 (step 4584669)
+allocate 00037000 from 8c013760 -> 8c93d9c0 (step 4584722)
+release 8c9749e0 from 8c013760 (step 4584770)
+release 00000000 from 8c01380a (step 38242965)
+allocate 002b0660 from 8c071382 -> 8cd4f9a0 (step 38248780)
+allocate 00002000 from 8c01212c -> 8cd4d980 (step 40492930)
+allocate 00400000 from 8c012134 -> 00000000 (step 40492992)
+allocate 00006000 from 8c012156 -> 8cd47960 (step 40493159)
+end: step limit at pc 8c0a6b62 after 58248833 steps; jumps taken [2]

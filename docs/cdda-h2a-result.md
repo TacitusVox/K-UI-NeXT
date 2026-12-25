@@ -192,6 +192,9 @@ hammering on it I get the blue screen. Not sure if you wanted that"
 - **A stage for the discs of several programs** (about twenty discs): a
   design of its own, not planned.
 - **H2-B waits.** No game run so far plays CD music after a start again.
+  *Corrected 25 December 2026:* out of date. Since 14 December three discs
+  have ([record](cdda-f1-later-round-2-delivery.md),
+  [study](cdda-rogue-spear-study.md)).
 
 | Step | Model and effort | Ultracode |
 |---|---|---|

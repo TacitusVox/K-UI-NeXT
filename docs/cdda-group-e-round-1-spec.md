@@ -57,6 +57,94 @@ made here.
 - **Known cost carried:** the zero-tail launch time, as Dave Mirra's,
   until S1 to S4.
 
+## 0. Amendment, 18 December 2026: the build's base
+
+Section 0's amendment, in its form, for the base the owner's line has
+today. It sets the base for the build; the sections after the original
+section 0 below stand as written, read with these identities.
+
+1. **The identities** [record]:
+   - K-UI: current Main `187cea66` (remote head, verified 18 December).
+     Its K-UI sources equal `375214250dae`, the tree of the installed
+     K-UI `67db511b7a9d` (payload CRC32 `C351A138`;
+     [virtual-vmu-browser.md](virtual-vmu-browser.md), `installed` in
+     [gui-lines.json](gui-lines.json)). Since `24e67e824a4c` it carries,
+     and this round keeps unchanged: S2 (the prefix SHA from the
+     whole-file pass, `GUI_ZERO_TAIL_MARKS`), S3 (stored zero-tail
+     records, `GUI_ZERO_TAIL_STORE`), the launch-preparation speed-up
+     (`GUI_SCAN_INDEX`, `GUI_GMCACHE_LIST`), round 2b's K-UI side
+     (`KUI_NATIVE_HEAP_RESTART_DIRECT`), and the menu, SCI2 and Virtual
+     VMU work of the other lines.
+   - CD music reader: S5 `713ffc33dbcf`
+     ([cdda-s5-cached-route-bind-delivery.md](cdda-s5-cached-route-bind-delivery.md)),
+     `evidence/cdda-s5-cached-route-bind/retail-native-cdda-713ffc33dbcf.kui`:
+     377,044 bytes, SHA-256
+     `74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369`,
+     payload 376,980 bytes, CRC32 `E9CBD75C`, word `0xFF8003FF`, lease
+     0x47000, stage end `8CED84A8` (not A1's `8CED8188`); source commit
+     `713ffc33`. It publishes bit 26 (zero tail), as A1 did.
+   - CART lease reader `be05b52800ec`:
+     `evidence/cdda-early-sdk-cart-lease/retail-native-cdda-cart-be05b52800ec.kui`,
+     367,660 bytes, SHA-256 `7806f089…c397f5` (check 10's title route).
+   - Round 2b: its K-UI code is on Main, but S5's word lacks bit 22. So
+     K-UI refuses the three DIRECT32 restart programs (1018, 1019, 169)
+     with this reader, as S5's record shows (READY 195, not 2b's 198).
+     This round's count is S5's plus three, not 2b's plus three (201).
+     Nothing in this round reaches 2b's rows or its bit.
+2. **The source**: this round's two commits on `187cea66`. Checked
+   against its text [code]:
+   - The row insertion point is unchanged: after Star Wars Demolition
+     (US), inside the first `KUI_NATIVE_ZERO_TAIL` block of
+     `start_rows[]`, before the late-route rows.
+   - The rule-key lists are now three: the row-image list and the plain
+     list (3.4), and S3's stored zero-tail list (`{0, D2, D1, D3, D4}`,
+     counts 5 and 3). A Re-Volt record is a zero-tail row record with a
+     layout rule, so S3 stores it under its tail key with D9's text. D9
+     joins all three lists after D1 and before D3: counts 5 and 3 (the
+     first two) and 6 and 4 (S3's), where today 4 and 2, and 5 and 3.
+     Without D9 in S3's list a stored Re-Volt record would never be read.
+   - `RAW_ALIGNMENT` is still `(unaligned?1u:4u)` (3.2's change applies
+     as written).
+   - The passes now run through the scan index (`KUI_SCAN_FOR`); D9's
+     pass uses it as the other `JSR` passes do (class `KUI_SCAN_JSR`,
+     from offset 12).
+   - The switch is a `Makefile.dc` knob, `GUI_ENTRY_ROOT ?= 1` (as S2's
+     `GUI_ZERO_TAIL_MARKS`), setting `KUI_NATIVE_ENTRY_ROOT` on
+     `GUI_LAYOUT_RULE_OBJECTS` and `vmu_native_heap.o`, with a config
+     file so those objects rebuild when it changes. `GUI_ENTRY_ROOT=0`
+     builds the base's K-UI (check 2).
+3. **Step 0's counts** [design: expected], the launch check over the 426
+   with S5's actual file, through a harness that runs today's production
+   launch check (S2's prefix-SHA path, S3's store, round 2b's code and
+   the speed-up switches as `Makefile.dc` sets them; first and repeat
+   launch):
+   - base: READY 195;
+   - commit 1 alone: 0 rows differ from the base;
+   - commit 2 alone: only 962, 963 and 964 differ, by the zero-tail line
+     before the same refusal;
+   - both: READY 198; exactly 962, 963 and 964 UNSUPPORTED → READY; every
+     other row equal to the base's.
+   The stage, with S5's source at `8CED84A8`: the three new records hold
+   (replay, release head, coherence, placement, stack); every other
+   record's answer equals the base's. Checks 4 and 5 compare with this
+   base's own run, in place of A1's checks 4 and 7.
+4. **Room** [count: the base rebuilt by check 1's recipe]: `.text`
+   `8C010000` to `8C234E80`; LOAD segments `8C010000` [.text],
+   `8C236000` [.init .fini .rodata .eh_frame], `8C3E18A8` [.ctors .dtors
+   .data .got .bss]. Code room below `8C236000`: 4,480 bytes. This
+   round's +572 (3.8) fits without a crossing; if it crosses, round 3's
+   crossing rule applies (one 8 KiB step, sections and order kept), and
+   3.8's stop rule (code +1 KiB, read-only +512 bytes) stands.
+5. **The control** (section 7): Dave Mirra PAL stays the zero-tail
+   control. Round 2b does not change Dave Mirra's path (its rows are
+   1018, 1019 and 169), and S5's record ran it.
+6. **Main and the GUI lines**: remote Main's head is `187cea66`, the
+   branch's base; no merge. `python3 tools/check_gui_lines.py` passes on
+   it.
+- The ZIP's name (section 6) carries S5's build in place of
+  `75805fbde542`, and its CONTROL pair is the installed K-UI
+  `67db511b7a9d`.
+
 ## 0. The base, and the amendment that rebases this spec
 
 - **What this step measured against** [record]:

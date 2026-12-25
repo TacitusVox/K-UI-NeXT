@@ -1,0 +1,13 @@
+./build/test-sha256-prefix
+PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache   
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 150093 checks passed

@@ -1,0 +1,12 @@
+programs 426; a bare pass admits the exits of 343
+ 32  refused at exit line 658: 107 1114 1117 1118 1121 1122 1125 1126 1127 1131 125 1376 1379 1445 1469 156 292 423 439 458 459 480 647 648 649 658 659 665 731 850 875 881
+ 19  refused at exit line 715, census load of 8c008300: 1204 1205 1289 1290 1291 1292 1293 1294 1295 1296 1398 282 285 727 757 758 759 796 797
+ 12  refused at exit line 913, census load of 8c008300: 022 023 1421 276 279 302 308 337 340 343 628 898
+  7  refused at exit line 848, census load of 8c008300: 272 274 305 325 327 798 799
+  6  refused at exit line 715: 170 483 596 597 841 928
+  2  refused at exit line 848, census load of ac0000e0: 007 008
+  2  refused at exit line 848: 333 355
+  2  refused at exit line 843: 416 417
+  1  refused at exit line 942, interior: 183
+rows changed by the second run: 1
+  170-T36901M-COOL-BOARDERS-BURRRN: {'rules_bare': (False, True, 14), 'proof_rules_bare': (False, True, 14)}

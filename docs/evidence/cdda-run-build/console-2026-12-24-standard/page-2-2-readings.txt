@@ -1,0 +1,18 @@
+Report page 2/2, SD BLOCKS PIO OVR CRC, read from the owner's photos of 24 December 2026, about 12:20 CST
+(hex as shown; decimal; overruns as a share of BLOCKS). The photos themselves are not kept here.
+Each reading was checked on an enlarged, EXIF-rotated crop. FALLBACK and FAIL are 0 on all four.
+
+With runs (BUILD 5FEB45896865), in photo order. The photos do not name the game. They are matched to the
+games by order: the launch order in launch-timing.txt and the slots of STREAM.TXT (3 to 6):
+  Re-Volt (US)                000051FC 0000009E 00000190 00000000   20988  158   400 0   1.9%
+  Star Wars Demolition (US)   000013A3 000001D3 00000085 00000000    5027  467   133 0   2.6%
+  UEFA Dream Soccer (EU)      00005700 00000193 0000021D 00000003   22272  403   541 3   2.4%
+  Marionette Handler 2 (J)    00007318 000002C7 00000584 00000000   29464  711  1412 0   4.8%
+Control: no page 2/2 of these four games exists on 78B9FEC622E6.
+
+Owner: "Yeah revolt is playable now, input lag is mostly gone. Star wars demolition is more of the same,
+maybe slightly better lag. Soccer runs well and never had a problem. Marionette never had a problem and
+also ran fine."
+
+Later the same day, on Star Wars Demolition: "I didn't notice gaps with music on Star Wars, but I wasn't
+paying super close attention."

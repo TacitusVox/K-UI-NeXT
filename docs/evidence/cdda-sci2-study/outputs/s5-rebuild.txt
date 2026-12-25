@@ -1,0 +1,5 @@
+  "build": "713ffc33dbcf",
+  "payload_bytes": 376980,
+  "crc32": "e9cbd75c"
+PASS native test reader VGA handoff, catalog and packaged boot stage
+74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369  build/s5-new/retail-toy-test-105.kui

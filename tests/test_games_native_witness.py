@@ -33,12 +33,32 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # longer refuses such a program; then update the pin.
 #
 # The indexed loop still visits candidates for words[0] and sdk_at still
-# checks every word before either startup form. Layout rules still require
+# checks every word before all three startup forms. Layout rules still require
 # that discovery. The arena and zero-tail proofs can only shorten the file,
 # CART can refuse it, and an unseeded relay must still run discovery.
+# A+B R3's direct tail (trial A and compact readers only) can also only shorten
+# the file, by its six-byte suffix after a replayed record; an unreplayed one
+# restores the whole file before discovery, as the zero tail does.
+# The merged readers (docs/cdda-r3-merge-spec.md): the Expendable allowlist
+# can only refuse a program, and Rush 2049 EU beta's edits run only after its
+# whole-file SHA-256 matches and leave discovery as it was.
+# C-L kits H and I (docs/cdda-cl-batch1-port.md) act only in finish(), after
+# sdk_at has matched: H treats one literal as data in V8 Second Battle J
+# alone (size and SHA-256), I moves three SHA-pinned programs from the early
+# family to its P2 form. Each can only reclassify or refuse a found driver.
+# Viva's top stack (docs/cdda-viva-stack-spec.md 4.1, TOY_VIVA_STACK): after
+# the replay, a stage that moved Viva's stack stops unless the replayed record
+# is Viva's. It can only refuse a program; discovery is as it was.
+# Round B1 (docs/cdda-b1-build-spec.md 4, TOY_B1_ARENA): after the replay, the
+# B1 stage stops without a replayed arena record, before any discovery. It
+# can only refuse a program; no other stage has the block.
+# The two V-Rally places (docs/cdda-v-rally-study.md 7.2, TOY_VRALLY): right
+# after that block, the stage stops a program at one of them unless its own
+# memory row is the one matched and will apply. It can only refuse a program;
+# no other reader has the block.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
-     "0b8c4604cb19a1ac347c657655d59aac2d99a2d250a203d9eb4c50a1ee85af73"),
+     "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
     ("the program extent", "src/core/vmu_native_program.c", "static size_t arena_tail(", None,
      "2d46a919acae80b3e4fe74209145ce0c16b2d5383b6460185a909fcbe187e719"),
     ("the layout step", "src/core/vmu_native_layout.c", "bool kui_vmu_native_layout_discover(",
@@ -49,7 +69,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "49653014df2f1bc3dd1ac20990265a4fa822df85b55e83467a2027ea26885a02"),
+     "25fa877e5a80ba80025f016f5a683349829dd8b33addceb8d87fca306bdd9d63"),
 )
 
 
@@ -86,11 +106,52 @@ def production_recipes():
     )
     assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
     host = host.replace(f"{fixture} := {declaration}", "", 1)
-    # The only consumers are two K2 test binaries and S3's test script.
+    # The only consumers are five K2 test binaries (the third with group E
+    # round 1's entry root, docs/cdda-group-e-round-1-spec.md 4; the fourth
+    # and fifth with Looney Tunes round A's D13 and then E2 as well,
+    # docs/cdda-looney-tunes-round-a-spec.md 2.2 and 2.3) and S3's test
+    # script.
     uses = [line for line in host.splitlines() if fixture in line]
-    assert len(uses) == 3 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
-    assert all("tests/test_games_native_cache.c" in line for line in uses[:2])
-    assert "tests/run_native_cache_s3.sh" in uses[2]
+    assert len(uses) == 6 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
+    assert all("tests/test_games_native_cache.c" in line for line in uses[:5])
+    assert "-DKUI_NATIVE_ENTRY_ROOT=1" not in uses[0] + uses[1]
+    assert all("-DKUI_NATIVE_ENTRY_ROOT=1" in line for line in uses[2:5])
+    assert "-DKUI_NATIVE_HOOK_ENTRY_ROOT=1" not in uses[0] + uses[1] + uses[2]
+    assert all("-DKUI_NATIVE_HOOK_ENTRY_ROOT=1" in line for line in uses[3:5])
+    assert "-DKUI_NATIVE_CRT_ZERO_BSS=1" not in "".join(uses[:4]) and "-DKUI_NATIVE_CRT_ZERO_BSS=1" in uses[4]
+    assert "tests/run_native_cache_s3.sh" in uses[5]
+    assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
+    # The twin start-up row's host test (docs/cdda-early-sdk-leftovers-spec.md
+    # 4): its own fixture, used only by test-native-twin-start's two compiles.
+    fixture = "TWIN_START_TEST_FLAGS"
+    declaration, = re.findall(r"^TWIN_START_TEST_FLAGS := (.*)$", host, re.M)
+    expected = (
+        "EXIT_RULE_FORMS EXIT_RULES HEAP_V201 EARLY_SDK EARLY_SDK_DISCOVERY PD107 "
+        "PD107_DISCOVERY HEAP_RESTART_CALL HEAP_RESTART_DIRECT TWIN_START"
+    )
+    assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
+    host = host.replace(f"{fixture} := {declaration}", "", 1)
+    uses = [line for line in host.splitlines() if fixture in line]
+    assert len(uses) == 2 and all(line.startswith("\t") and line.count(fixture) == 1
+                                  and "tests/test_vmu_native_twin_start.c" in line for line in uses)
+    assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
+    # The Viva stack's host test (docs/cdda-viva-stack-spec.md 4.1): its own
+    # fixture, K-UI's exit-rule state with Viva's start row, used only by
+    # test-native-viva-stack's two resolution-cache compiles (the second
+    # with KUI_NATIVE_VIVA_STACK).
+    fixture = "VIVA_STACK_CACHE_FLAGS"
+    declaration, = re.findall(r"^VIVA_STACK_CACHE_FLAGS := (.*)$", host, re.M)
+    expected = (
+        "EXIT_RULE_FORMS EXIT_RULES LAYOUT_RULES HEAP_V201 EARLY_SDK EARLY_SDK_DISCOVERY PD107 "
+        "PD107_DISCOVERY PD107_RAM_END ZERO_TAIL HEAP_RESTART_CALL EARLY_P2_FORM2 LATE_ROUTE "
+        "DISC_CHECK_PASS HEAP_RESTART_DIRECT ENTRY_ROOT HOOK_ENTRY_ROOT CRT_ZERO_BSS VIVA_START"
+    )
+    assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
+    host = host.replace(f"{fixture} := {declaration}", "", 1)
+    uses = [line for line in host.splitlines() if fixture in line]
+    assert len(uses) == 2 and all(line.startswith("\t") and line.count(fixture) == 1
+                                  and "tests/test_vmu_native_resolution_cache.c" in line for line in uses)
+    assert "-DKUI_NATIVE_VIVA_STACK=1" not in uses[0] and "-DKUI_NATIVE_VIVA_STACK=1" in uses[1]
     assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
     recipes["Makefile"] = host
     return recipes
@@ -258,6 +319,30 @@ def main():
     at = bound.index("uniform_store_root(")
     guard = bound.rindex("#if KUI_NATIVE_LAYOUT_RULES", 0, at)
     assert "#endif" not in bound[guard:at] and "#else" not in bound[guard:at]
+    # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): the family-6 discovery and
+    # layout are K-UI's record builder alone, under
+    # KUI_NATIVE_PD202_DISCOVERY, asked last; no loader's makefile sets it.
+    names = ("kui_vmu_native_discover_layout_pd202", "kui_vmu_native_discover_pd202")
+    whole = {path.relative_to(ROOT).as_posix(): tuple(calls(name, path) for name in names) for path in sources}
+    assert {name: count for name, count in whole.items() if count != (0, 0)} == {
+        "include/kui/vmu_native_discovery.h": (0, 1), "include/kui/vmu_native_layout.h": (1, 0),
+        "src/core/vmu_native_discovery_pd202.c": (0, 1), "src/core/vmu_native_layout.c": (1, 1),
+        "src/core/vmu_native_resolution_cache.c": (1, 0)}, whole
+    at = builder.index("kui_vmu_native_discover_layout_pd202(")
+    guard = builder.rindex("#if KUI_NATIVE_PD202_DISCOVERY", 0, at)
+    assert "#endif" not in builder[guard:at] and "#else" not in builder[guard:at]
+    assert at > builder.index("kui_vmu_native_discover_layout_pd107(")
+    assert switch_sites("KUI_NATIVE_PD202_DISCOVERY") == {"Makefile.dc": ["$(GUI_PD202_OBJECTS): CPPFLAGS += "]}
+    # Hydro Thunder (US) (docs/cdda-sound-memory-games-study.md 8.5): the row
+    # and pd 1.09's second root form are K-UI's record builder alone; no
+    # loader's makefile sets the switch.
+    assert switch_sites("KUI_NATIVE_HYDRO_US") == {"Makefile.dc": ["$(GUI_HYDRO_US_OBJECTS): CPPFLAGS += "]}
+    root = "uniform_r5_root("
+    bound = layout[layout.index("static bool pd109_from_bound("):]
+    bound = bound[:bound.index("\n}\n") + 3]
+    assert bound.count(root) == 1
+    guard = bound.rindex("#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US", 0, bound.index(root))
+    assert "#endif" not in bound[guard:bound.index(root)] and "if(!found)" in bound[guard:bound.index(root)]
     # F-1 later kinds round 1 (docs/cdda-f1-later-round-1-spec.md 3.5): K-UI's
     # withdraw value for the zero-tail rows is set on games_retail.o only; the
     # switch KUI_NATIVE_ZERO_TAIL on K-UI's three objects (the zero-tail check,
@@ -305,6 +390,10 @@ def main():
          "build/dc/src/apps/games_retail.o"]
     flag = toy[toy.index("ifeq ($(TOY_EARLY_P2_FORM2),1)"):]
     assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1") < flag.index("else ifneq ($(TOY_EARLY_P2_FORM2),0)")
+    # A new data-dependent classification after sdk_at and the prefix hash.
+    # Only the same three objects, with separate withdrawal in games_retail.
+    assert switch_sites("KUI_NATIVE_EARLY_P2_FORM3") == switch_sites("KUI_NATIVE_EARLY_P2_FORM2")
+    assert switch_sites("KUI_NATIVE_EARLY_P2_FORM3_ALLOWED") == switch_sites("KUI_NATIVE_EARLY_P2_FORM2_ALLOWED")
     # F-1 later kinds round 3 (docs/cdda-f1-later-round-3-spec.md 3.3, 3.7):
     # K-UI's withdraw value for the late programs is set on games_retail.o
     # only; the switch KUI_NATIVE_LATE_ROUTE on K-UI's two objects (the rows,
@@ -355,10 +444,50 @@ def main():
     # recipe flag (its stage, worker and entry), and in no other makefile.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    # C-L kit G (docs/cdda-cl-batch1-port.md): Cool Boarders Burrrn's own
+    # trial reader, TOY_BURRRN, also sets it on its stage and worker, and
+    # never on its entry, so that reader does not publish bit 22. Nor does
+    # Marionette Handler's reader (docs/cdda-hidden-start-study.md 7.2,
+    # TOY_HEAP_CALLERS), which has it on its stage and worker. Nor does reader
+    # M (docs/cdda-nine-mb-programs-study.md 7.2, TOY_PLASMA_E), likewise.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT") == \
         {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
-         "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
-                                           "$(BUILD)/entry_asm.o: private FLAGS += "]}
+         "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ",
+                                           "NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 ",
+                                           "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
+                                           "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
+                                           "$(BUILD)/entry_asm.o: private FLAGS += ",
+                                           "$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1 ",
+                                           "NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 "]}
+    burrrn = toy[toy.index("ifeq ($(TOY_BURRRN),1)"):]
+    burrrn = burrrn[:burrrn.index("else ifneq ($(TOY_BURRRN),0)")]
+    assert burrrn.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2
+    assert "entry_asm.o" not in burrrn
+    assert "$(TOY_HEAP_DIRECT)" in burrrn and toy.index("ifeq ($(TOY_BURRRN),1)") < \
+        toy.index("ifeq ($(TOY_HEAP_DIRECT),1)")
+    callers = toy[toy.index("ifeq ($(TOY_HEAP_CALLERS),1)"):]
+    callers = callers[:callers.index("else ifneq ($(TOY_HEAP_CALLERS),0)")]
+    assert callers.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1") == 2 == \
+        toy.count("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
+    assert "entry_asm.o" not in callers and "ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)" \
+        "$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)" in callers
+    plasma = toy[toy.index("ifeq ($(TOY_PLASMA_E),1)"):]
+    plasma = plasma[:plasma.index("else ifneq ($(TOY_PLASMA_E),0)")]
+    assert plasma.count("-DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2 == \
+        toy.count("-DKUI_NATIVE_PLASMA_E=1")
+    assert "entry_asm.o" not in plasma and \
+        "ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)" in plasma
+    # Shutokou Battle's trial reader (docs/cdda-shutokou-trial-study.md 7.2):
+    # one more call row, on the stage alone, on top of TOY_HEAP_DIRECT.
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_TWIN") == \
+        {"Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += "]}
+    # K-UI's part (7.4) is on the four objects that know the row. Its launch
+    # check asks for the reader's bits 24 and 22.
+    assert switch_sites("KUI_NATIVE_TWIN_START") == \
+        {"Makefile.dc": ["$(GUI_TWIN_START_OBJECTS): CPPFLAGS += "]}
+    assert re.findall(r"^GUI_TWIN_START_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \\\n    "
+         "build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o"]
     assert re.findall(r"^GUI_RESTART_DIRECT_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
          "build/dc/src/apps/games_retail.o"]
@@ -417,10 +546,16 @@ def main():
         "\n".join(f"  {name}: {path} is now {digest}" for name, path, digest in moved)
 
     # The launcher searches only where it could not hold the program, and only
-    # for a combined module whose launch reads the program anyway.
+    # for a combined module whose launch reads the program anyway. N1
+    # (docs/cdda-sg2-plasma-study.md 7.3) hands the same pass the package,
+    # seed slot and lease (empty without KUI_NATIVE_LARGE_ROWS): with a reader
+    # that publishes bit 2 it can only admit a reviewed record of a program
+    # whose size, CRC-32 and SHA-256 equal its row's; any other program gets
+    # the witness answer as before.
     assert preflight.count("native_cache_scan_large(") == 2
     assert ("return too_large && dual && source_proof?\n"
-            "            native_cache_scan_large(image,map,log,cancel,source_proof):NATIVE_CACHE_SKIPPED;") in preflight
+            "            native_cache_scan_large(image,map,log,cancel,source_proof NATIVE_LARGE_ROWS_ARGS):"
+            "NATIVE_CACHE_SKIPPED;") in preflight
     print("PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; "
           "sdk_at tests the table first and is the only way to a resolved driver; "
           f"the launcher's and the stage's checks start with that discovery; {len(PINS)} pieces of that code are pinned whole")

@@ -1,0 +1,942 @@
+K-UI STREAM SURVEY FILE 1
+ID CBC3810984281AA5ABEFC080D52B89EC
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 1926a68fb9b8
+PRODUCT HDR-0050
+TITLE YAMAZAKI
+BOOT 1ST_READ.BIN REGION J
+IPCRC 0E12C00F GDICRC 9C0FF4EA BOOTCRC D6A1CBD6 BOOTBYTES 000DE724
+EXECCRC D6A1CBD6 EXECBYTES 000DE724
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 99 RAW 3 COOKED 0 AUDIO 96 HDAUDIO 95 MAPPED 96 OTHER 0 EXTENTS 107
+SESSION 0000AFC8 BOOTLBA 00085ECB
+CLEAR 8C0EE724 8CE00000 VB 0A
+                                                         
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 1926a68fb9b8
+HEX / 781250 HZ
+CD W BL AH CU
+0 97007B 3891887
+CD P P2 PA RE END LAP
+7 0 D 0 1 0
+CD ST RD KEEP REF LOST PJ
+34000803 0 0 0 0 11
+CD O ST V ID RT N
+100 A0002 3F3E5A6B 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+15 10 10 0 0 0
+CD O HB KB SKIP
+FAC 1C55 0
+CD O MX LOST
+F1F0F00 0
+CD C BLK RB RR PIO WAIT YLD
+378E 3B7 112 124 127 0
+CD C HD HO HX REF DCL ERR
+0 127 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2647 21B117 F94 8E3 16F 4462C
+CD T ON OFF ST LS COR CNT
+1EF 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+2 0 0 6 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+END REPORT
+==== SLOT 001 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 1926a68fb9b8
+PRODUCT T45002D-05
+TITLE ROGUE SPEAR
+BOOT 1ST_READ.BIN REGION E
+IPCRC 61798ECF GDICRC 68C7FADF BOOTCRC 6FD4BAEC BOOTBYTES 000294A0
+EXECCRC 6FD4BAEC EXECBYTES 000294A0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 98 RAW 3 COOKED 0 AUDIO 95 HDAUDIO 94 MAPPED 95 OTHER 0 EXTENTS 114
+SESSION 0000AFC8 BOOTLBA 00086035
+CLEAR 8C0394A0 8CE00000 VB 0B
+                                                    
+==== SLOT 001 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 001 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 002 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT T-9702D-50
+TITLE HYDRO THUNDER
+BOOT 1ST_READ.BIN REGION E
+IPCRC 4EAFC769 GDICRC BB0E1FC8 BOOTCRC 55E9B520 BOOTBYTES 001CD022
+EXECCRC 55E9B520 EXECBYTES 001CD022
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 37 RAW 3 COOKED 0 AUDIO 34 HDAUDIO 33 MAPPED 34 OTHER 0 EXTENTS 42
+SESSION 0000AFC8 BOOTLBA 00085CED
+CLEAR 8C1DD022 8CE00000 VB 09
+                                                   
+==== SLOT 002 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 002 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 003 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 0ccfad3329b7
+PRODUCT T-8110D-50
+TITLE VANISHING POINT
+BOOT 1ST_READ.BIN REGION E
+IPCRC 36FC0812 GDICRC E502DFC5 BOOTCRC B0499FC2 BOOTBYTES 00171B40
+EXECCRC B0499FC2 EXECBYTES 00171B40
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 16 RAW 3 COOKED 0 AUDIO 13 HDAUDIO 12 MAPPED 13 OTHER 0 EXTENTS 24
+SESSION 0000AFC8 BOOTLBA 00085DA4
+CLEAR 8C181B40 8CE00000 VB 0A
+                                                 
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 0ccfad3329b7
+HEX / 781250 HZ
+CD W BL AH CU
+0 450000 7A606F2
+CD P P2 PA RE END LAP
+2 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+F0F0201 0 0 0 0 6
+CD O ST V ID RT N
+502 665A01 3F3ECB0C 0 3002F80
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+113D 31A8 0
+CD O MX LOST
+E1F0E0F 0
+CD C BLK RB RR PIO WAIT YLD
+630A 8FB 45 47 47 0
+CD C HD HO HX REF DCL ERR
+0 46 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+349E 3015BF 1137 8CD 177 109E3
+CD T ON OFF ST LS COR CNT
+CE 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+16 0 0 4 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+END REPORT
+==== SLOT 004 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 0ccfad3329b7
+PRODUCT T-8110N
+TITLE VANISHING POINT
+BOOT 1ST_READ.BIN REGION U
+IPCRC DE2EC871 GDICRC 166A173A BOOTCRC 417459B1 BOOTBYTES 00171320
+EXECCRC 417459B1 EXECBYTES 00171320
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 16 RAW 3 COOKED 0 AUDIO 13 HDAUDIO 12 MAPPED 13 OTHER 0 EXTENTS 28
+SESSION 0000AFC8 BOOTLBA 00085DA5
+CLEAR 8C181320 8CE00000 VB 0A
+                                                    
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 0ccfad3329b7
+HEX / 781250 HZ
+CD W BL AH CU
+0 F0000 50A0068
+CD P P2 PA RE END LAP
+2 0 3 1 0 0
+CD ST RD KEEP REF LOST PJ
+F0F0201 0 0 0 0 8
+CD O ST V ID RT N
+502 665A01 3F3ECB0C 0 3002F80
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+DE0 280F 0
+CD O MX LOST
+E1F0E0F 0
+CD C BLK RB RR PIO WAIT YLD
+500F 538 F 12 12 0
+CD C HD HO HX REF DCL ERR
+0 11 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2A0B 265E77 DD8 8C9 170 435D
+CD T ON OFF ST LS COR CNT
+5D 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+17 0 0 4 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+END REPORT
+==== SLOT 005 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD b3ece7eaa825
+PRODUCT T36901M
+TITLE COOL BOARDERS BURRRN
+BOOT 1ST_READ.BIN REGION J
+IPCRC 0AFB1FA5 GDICRC C7D75B68 BOOTCRC 9807B549 BOOTBYTES 0014C320
+EXECCRC 9807B549 EXECBYTES 0014C320
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 19 RAW 3 COOKED 0 AUDIO 16 HDAUDIO 15 MAPPED 16 OTHER 0 EXTENTS 34
+SESSION 0000AFC8 BOOTLBA 00085DEF
+CLEAR 8C15C320 8CE00000 VB 0A
+                                               
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3ece7eaa825
+HEX / 781250 HZ
+CD W BL AH CU
+0 3C0000 E310101
+CD P P2 PA RE END LAP
+3 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+50F0402 1 0 0 0 5
+CD O ST V ID RT N
+200 400101 3E3D2CF9 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 1 0 0 0 0
+CD O HB KB SKIP
+274C 7101 0
+CD O MX LOST
+F0F0F1F 10000
+CD C BLK RB RR PIO WAIT YLD
+E1C6 E80 3C 3F 3F 0
+CD C HD HO HX REF DCL ERR
+1 3E 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+7C77 6F2D70 2744 909 168 EB70
+CD T ON OFF ST LS COR CNT
+53 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD HR N
+0
+CD E OW ER WT BAD ST SRC
+F 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                            
+END REPORT
+==== SLOT 006 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD b945d92b2d6a
+PRODUCT T36501M
+TITLE VIGILANTE8 SECOND BATTLE
+BOOT 1ST_READ.BIN REGION J
+IPCRC 7063F9D9 GDICRC AA225EB4 BOOTCRC 6F076661 BOOTBYTES 003643E4
+EXECCRC 6F076661 EXECBYTES 003643E4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 20 RAW 3 COOKED 0 AUDIO 17 HDAUDIO 16 MAPPED 17 OTHER 0 EXTENTS 36
+SESSION 0000AFC8 BOOTLBA 000859BF
+CLEAR 8C3743E4 8CE00000 VB 09
+                                           
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b945d92b2d6a
+HEX / 781250 HZ
+CD W BL AH CU
+30001 16F0000 8760D91
+CD P P2 PA RE END LAP
+2 0 11 0 0 0
+CD ST RD KEEP REF LOST PJ
+10000201 0 0 0 0 16AB
+CD O ST V ID RT N
+502 625A01 3F3E1880 0 3002F80
+CD O KEY RST UND CLK DRP TK
+3 1 1 0 0 0
+CD O HB KB SKIP
+14C0 3BAC 0
+CD O MX LOST
+D0F0D1F 0
+CD C BLK RB RR PIO WAIT YLD
+75E6 B53 173 174 176 0
+CD C HD HO HX REF DCL ERR
+0 175 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+4260 4AD3F7 14B8 8CC 1AF 55752
+CD T ON OFF ST LS COR CNT
+1D7 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+9 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                           
+END REPORT
+==== SLOT 007 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 3a739b73687d
+PRODUCT T40602N
+TITLE CENTIPEDE
+BOOT 1ST_READ.BIN REGION U
+IPCRC 66A8E1DB GDICRC 0B053B62 BOOTCRC 711A898A BOOTBYTES 0032D944
+EXECCRC 711A898A EXECBYTES 0032D944
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 19 RAW 3 COOKED 0 AUDIO 16 HDAUDIO 15 MAPPED 16 OTHER 0 EXTENTS 20
+SESSION 0000AFC8 BOOTLBA 00085A2C
+CLEAR 8C33D944 8CE00000 VB 08
+                                                          
+==== SLOT 007 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 3a739b73687d
+PRODUCT T36809D 50
+TITLE WALT DISNEY WORLD QUEST MAGICAL RACING TOUR
+BOOT 1ST_READ.BIN REGION UE
+IPCRC A49DCA66 GDICRC 92C95A55 BOOTCRC 35B5983A BOOTBYTES 00264E84
+EXECCRC 35B5983A EXECBYTES 00264E84
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 19 RAW 3 COOKED 0 AUDIO 16 HDAUDIO 15 MAPPED 16 OTHER 0 EXTENTS 23
+SESSION 0000AFC8 BOOTLBA 00085BBE
+CLEAR 8C274E84 8CE00000 VB 09
+                    
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 3a739b73687d
+HEX / 781250 HZ
+CD W BL AH CU
+0 3E70000 1A0AA5
+CD P P2 PA RE END LAP
+2 0 2 1 0 0
+CD ST RD KEEP REF LOST PJ
+F0F0301 1 0 0 0 2
+CD O ST V ID RT N
+1502 625A01 3F3E1880 0 3002F80
+CD O KEY RST UND CLK DRP TK
+7D 7C 7B 0 0 0
+CD O HB KB SKIP
+131C 28B0 0
+CD O MX LOST
+B1F0B0F 10000
+CD C BLK RB RR PIO WAIT YLD
+4D60 259 3E7 43A 45C 0
+CD C HD HO HX REF DCL ERR
+0 45B 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+39AF 405143 121D 8F6 171 FE423
+CD T ON OFF ST LS COR CNT
+7 49D 11226 7 FFFFFFFF FFFEF01F
+CD TF A B
+98000005 200000
+CD E OW ER WT BAD ST SRC
+25 0 0 2 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                           
+END REPORT
+==== SLOT 009 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 3a739b73687d
+PRODUCT T36804N
+TITLE WALT DISNEY WORLD QUEST MAGICAL RACING TOUR
+BOOT 1ST_READ.BIN REGION U
+IPCRC 6567A43D GDICRC 52C2215A BOOTCRC F3C7105E BOOTBYTES 00264E04
+EXECCRC F3C7105E EXECBYTES 00264E04
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 19 RAW 3 COOKED 0 AUDIO 16 HDAUDIO 15 MAPPED 16 OTHER 0 EXTENTS 19
+SESSION 0000AFC8 BOOTLBA 00085BBE
+CLEAR 8C274E04 8CE00000 VB 09
+                        
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 3a739b73687d
+HEX / 781250 HZ
+CD W BL AH CU
+0 19C0000 C10453
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+F0F0301 1 0 0 0 2
+CD O ST V ID RT N
+1501 625A01 3F3E1880 0 3002F80
+CD O KEY RST UND CLK DRP TK
+38 39 37 0 1 0
+CD O HB KB SKIP
+9C0 15BC 0
+CD O MX LOST
+B1F0B0F 10000
+CD C BLK RB RR PIO WAIT YLD
+29C9 193 19C 1CA 1D5 0
+CD C HD HO HX REF DCL ERR
+1 1D3 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+1D1B 1F8FB2 94A 8F6 171 6B8B9
+CD T ON OFF ST LS COR CNT
+7 209 11226 7 FFFFFFFF FFFED2AE
+CD TF A B
+98000005 200000
+CD E OW ER WT BAD ST SRC
+25 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                             
+END REPORT
+==== SLOT 010 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT T-8109N
+TITLE RE-VOLT
+BOOT 1ST_READ.BIN REGION U
+IPCRC FD5C37E0 GDICRC ACA13DD5 BOOTCRC 070F7850 BOOTBYTES 002CD144
+EXECCRC 070F7850 EXECBYTES 002CD144
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 18 RAW 3 COOKED 0 AUDIO 15 HDAUDIO 14 MAPPED 15 OTHER 0 EXTENTS 18
+SESSION 0000AFC8 BOOTLBA 00085AED
+CLEAR 8C2DD144 8CE00000 VB 09
+                                                            
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 78b9fec622e6
+HEX / 781250 HZ
+CD W BL AH CU
+0 250000 33C0157
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+90F0201 0 0 0 0 3
+CD O ST V ID RT N
+502 675001 3F3EA546 0 3002F80
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+833 17B5 0
+CD O MX LOST
+F1F0F0F 0
+CD C BLK RB RR PIO WAIT YLD
+2F44 383 25 27 27 0
+CD C HD HO HX REF DCL ERR
+0 26 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+1ADF 185779 82D 8FE 168 91E5
+CD T ON OFF ST LS COR CNT
+70 0 24 0 0 0
+CD TF A B
+98000005 1220000
+CD E OW ER WT BAD ST SRC
+3E 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+END REPORT
+==== SLOT 011 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

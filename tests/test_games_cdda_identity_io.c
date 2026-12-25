@@ -8,14 +8,19 @@
 
 static struct {
     unsigned fault,opens,closes,reads,seeks,track,profile_lookups;
-    bool cancelled;
+    bool cancelled,lookup;
     FIL *active;
 } identity_io;
+/* The folder search of a track is inside one lookup; what is read from the
+ * open file, and closing it, is outside. */
+void kui_games_storage_lookup_begin(void) {CHECK(!identity_io.lookup);identity_io.lookup=true;}
+void kui_games_storage_lookup_end(void) {CHECK(identity_io.lookup);identity_io.lookup=false;}
 static bool identity_cancel(void) {return identity_io.cancelled;}
 static void identity_log(const char *format,...) {CHECK(format!=NULL);}
 unsigned kui_storage_active(void) {return KUI_STORAGE_SCI;}
 FRESULT f_stat(const TCHAR *path,FILINFO *info) {
     unsigned track=0;
+    CHECK(identity_io.lookup);
     CHECK(sscanf(strrchr(path,'/')+1u,"track%u.bin",&track)==1 && track && track<=image.count);
     memset(info,0,sizeof(*info));info->fsize=image.tracks[track-1u].file_bytes;
     return FR_OK;
@@ -24,6 +29,7 @@ FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
     CHECK(!identity_io.active && mode==FA_READ);
     if(!strcmp(path,KUI_GAME_PROFILE_PACK_PATH)) {++identity_io.profile_lookups;return FR_NO_FILE;}
     unsigned track=0;
+    CHECK(identity_io.lookup);
     CHECK(sscanf(strrchr(path,'/')+1u,"track%u.bin",&track)==1 && track && track<=image.count);
     ++identity_io.opens;
     if(identity_io.fault==6u && track==5u) return FR_DISK_ERR;
@@ -31,18 +37,18 @@ FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
     identity_io.active=file;identity_io.track=track;return FR_OK;
 }
 FRESULT f_close(FIL *file) {
-    CHECK(file==identity_io.active);identity_io.active=NULL;++identity_io.closes;
+    CHECK(file==identity_io.active && !identity_io.lookup);identity_io.active=NULL;++identity_io.closes;
     if(identity_io.fault==4u && identity_io.track==5u) return FR_DISK_ERR;
     if(identity_io.fault==7u && identity_io.track==3u) return FR_DISK_ERR;
     return FR_OK;
 }
 FRESULT f_lseek(FIL *file,FSIZE_t offset) {
-    CHECK(file==identity_io.active && offset<=file->obj.objsize);++identity_io.seeks;
+    CHECK(file==identity_io.active && !identity_io.lookup && offset<=file->obj.objsize);++identity_io.seeks;
     if(identity_io.fault==3u && identity_io.track==5u) return FR_DISK_ERR;
     file->fptr=offset;return FR_OK;
 }
 FRESULT f_read(FIL *file,void *out,UINT bytes,UINT *got) {
-    CHECK(file==identity_io.active && bytes==2352u && bytes<=file->obj.objsize-file->fptr);
+    CHECK(file==identity_io.active && !identity_io.lookup && bytes==2352u && bytes<=file->obj.objsize-file->fptr);
     ++identity_io.reads;
     if(identity_io.fault==1u && identity_io.reads==19u) {*got=0;return FR_DISK_ERR;}
     uint8_t *data=out;
@@ -76,7 +82,7 @@ int main(void) {
         CHECK(result==expected && status==KUI_GAME_CDDA_UNTESTED);
         CHECK(!profile.matched && !profile.automatic && !profile.name[0] && !profile.evidence[0]);
         CHECK(identity_io.profile_lookups==1u);
-        CHECK(!identity_io.active && !files.identity_reader && !files.identity_open);
+        CHECK(!identity_io.active && !identity_io.lookup && !files.identity_reader && !files.identity_open);
         CHECK(identity_io.opens==identity_io.closes+(fault==6u?1u:0u));
         if(fault==0u) {
             CHECK(identity_io.opens==2u && identity_io.closes==2u);

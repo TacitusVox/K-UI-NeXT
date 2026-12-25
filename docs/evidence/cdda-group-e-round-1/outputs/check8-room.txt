@@ -1,0 +1,24 @@
+== base K-UI (check1/runtime.kui)
+   vmu_native_layout.o          code   26480 read-only   4096 data     0
+   vmu_native_heap.o            code   28944 read-only   3444 data     0
+   games_retail.o               code   94220 read-only  31199 data     0
+   .text 8C010000 to 8C234E80 (2248320 bytes)
+   LOAD 8C010000 filesz 2248320 memsz 2248320 [.text]
+   LOAD 8C236000 filesz 1751080 memsz 1751080 [.init .fini .rodata .eh_frame]
+   LOAD 8C3E18A8 filesz 7284 memsz 4024572 [.ctors .dtors .data .got .bss]
+   code room below 8C236000: 4480 bytes
+   {;   "format": 1,;   "build": "67db511b7a9d",;   "payload_bytes": 4011292,;   "memory_bytes": 8028580,;   "crc32": "743c86ab"; }
+== new K-UI (kui/runtime.kui)
+   vmu_native_layout.o          code   27108 read-only   4096 data     0
+   vmu_native_heap.o            code   28944 read-only   3612 data     0
+   games_retail.o               code   94244 read-only  31236 data     0
+   .text 8C010000 to 8C235100 (2248960 bytes)
+   LOAD 8C010000 filesz 2248960 memsz 2248960 [.text]
+   LOAD 8C236000 filesz 1751284 memsz 1751284 [.init .fini .rodata .eh_frame]
+   LOAD 8C3E1974 filesz 7284 memsz 4024560 [.ctors .dtors .data .got .bss]
+   code room below 8C236000: 3840 bytes
+   {;   "format": 1,;   "build": "2dd9a4d6d048",;   "payload_bytes": 4011496,;   "memory_bytes": 8028772,;   "crc32": "f6edacc3"; }
+growth of the three objects: code +652, read-only +205, data +0; .text +640
+stop rule (code +1024, read-only +512): within
+second segment: base 0x8c236000, new 0x8c236000; no crossing
+LOAD segments keep their sections and order: True

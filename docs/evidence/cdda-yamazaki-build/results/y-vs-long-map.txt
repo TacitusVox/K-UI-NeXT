@@ -1,0 +1,15 @@
+Y (091554d03891) against a build with the long map alone (the standard recipe and TOY_LONG_MAP=1) at the same label
+same resident-sci.bin 14304 14304 866dd280bb0dba3f
+same resident-sci.elf 173304 173304 2d9b25077c7985c1
+same resident-legacy.bin 15124 15124 b48b250c1391a3f4
+same resident-legacy.elf 174416 174416 dc2f5ad7a6cca616
+same native-worker.bin 54528 54528 8a8ef43679d829c7
+same native-worker.elf 930108 930108 441c1190b8ec8f17
+same native-ra-aux.bin 30720 30720 e731fe828fab68d9
+same native-ra-aux.elf 347340 347340 6e5e109a325d96ba
+same worker.bin 5316 5316 2500198a31a7643f
+same worker.elf 35812 35812 55c0ee95bf536509
+DIFFERENT entry.elf 376400 376464 ec8bb6c1842ab360
+DIFFERENT stage.bin 367152 367216 1c42ae8b35e9e30f
+DIFFERENT stage.elf 1572756 1572968 99796e9c7f4b8de4
+Y built twice in new folders: the same bytes, SHA-256 a10b32db87e5e4ccd08609c209f817cfa89062f85a0268887ae42fb06eb07d6b

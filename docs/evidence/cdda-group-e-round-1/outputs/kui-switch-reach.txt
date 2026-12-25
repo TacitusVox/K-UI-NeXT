@@ -1,0 +1,8 @@
+# compile lines of the new K-UI's make.log with -DKUI_NATIVE_ENTRY_ROOT=1
+ -c src/apps/games_retail.c
+ -c src/core/vmu_native_heap.c
+ -c src/core/vmu_native_layout.c
+ -c src/core/vmu_native_resolution_cache.c
+count: 4
+in the base K-UI's make.log: 0
+D9 log text in runtime.kui: 1 (the format string); 'D9' strings: 1 key text

@@ -1,0 +1,10 @@
+Trial link with TOY_EXIT_PAGE=1
+function 2: answers 0, stack kept
+function 1: the worker's report, SP AC007FB8, interrupts masked
+  GAME PR R14 R13 R12 R11  8C02CC20 EEEEEEEE DDDDDDDD CCCCCCCC BBBBBBBB
+  R10 R9 R8 SP             AAAAAAAA 99999999 88888888 AC007FB8
+  the game's own registers and caller: yes
+
+Trial link without it
+function 2: answers 0, stack kept
+function 1: jumps to A0000000, the console's reset address: a restart, no page

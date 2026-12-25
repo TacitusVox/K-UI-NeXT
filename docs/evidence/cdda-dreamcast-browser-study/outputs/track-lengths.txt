@@ -1,0 +1,35 @@
+disc 1440 against 425 other discs with 3827 high-density audio tracks
+track 4: 12504 sectors, 166.72 s
+    WALT DISNEY WORLD QUEST MAGICAL RACING TOUR (UE, 1432) track 4: 12654 sectors (+150)
+    WALT DISNEY WORLD QUEST MAGICAL RACING TOUR (U, 1433) track 4: 12654 sectors (+150)
+track 5: 4579 sectors, 61.05 s
+    no match
+track 6: 8944 sectors, 119.25 s
+    SEGA SMASH PACK VOLUME 1 (U, 1090) track 17: 8869 sectors (-75)
+    SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGANET (U, 1439) track 4: 8869 sectors (-75), the last audio track
+    COASTER WORKS (E, 160) track 15: 9019 sectors (+75)
+    COASTER WORKS (U, 161) track 15: 9019 sectors (+75)
+    JETCOASTER DREAM (J, 606) track 15: 9019 sectors (+75)
+track 7: 16198 sectors, 215.97 s, the last audio track
+    SPEED DEVILS ONLINE (E, 1221) track 7: 16273 sectors (+75)
+pairs of tracks from different titles: equal 928, one second apart 243, two seconds apart 192; any other difference: mean 161, most 285
+nearest tracks of POD SPEEDZONE (U, 859), 7 CD tracks
+    track 4: track 6 is -3283 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.2%
+    track 5: track 10 is +3208 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.3%
+    track 6: track 4 is -3 sectors away; chance of one so near 0.4%, of one at exactly 0, 75 or 150 0.3%
+    track 7: track 6 is -6977 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.2%
+nearest tracks of SPEED DEVILS ONLINE (E, 1221), 9 CD tracks
+    track 4: track 5 is +1843 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.2%
+    track 5: track 5 is +9768 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.4%
+    track 6: track 5 is +5403 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.3%
+    track 7: track 7 is +75 sectors away; chance of one so near 6.1%, of one at exactly 0, 75 or 150 0.2%
+nearest tracks of SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGANET (U, 1439), 1 CD tracks
+    track 4: track 4 is -3635 sectors away; chance of one so near 37.6%, of one at exactly 0, 75 or 150 0.0%
+    track 5: track 4 is +4290 sectors away; chance of one so near 83.9%, of one at exactly 0, 75 or 150 0.0%
+    track 6: track 4 is -75 sectors away; chance of one so near 1.1%, of one at exactly 0, 75 or 150 0.0%
+    track 7: track 4 is -7329 sectors away; chance of one so near 66.3%, of one at exactly 0, 75 or 150 0.0%
+nearest tracks of SEGA SMASH PACK VOLUME 1 (U, 1090), 17 CD tracks
+    track 4: track 19 is +2443 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.4%
+    track 5: track 5 is +125 sectors away; chance of one so near 41.7%, of one at exactly 0, 75 or 150 0.8%
+    track 6: track 13 is +62 sectors away; chance of one so near 16.1%, of one at exactly 0, 75 or 150 0.6%
+    track 7: track 19 is -1251 sectors away; chance of one so near 100.0%, of one at exactly 0, 75 or 150 0.4%

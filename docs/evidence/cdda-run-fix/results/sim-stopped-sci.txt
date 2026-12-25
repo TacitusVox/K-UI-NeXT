@@ -1,0 +1,25 @@
+SCR=0 once                                     open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 3.1 ms 
+SCR=0 once                                     masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 3.3 ms 
+MSTP0 set and left                             open  : ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+MSTP0 set and left                             masked: ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+MSTP0 pulse                                    open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 3.1 ms 
+MSTP0 pulse                                    masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 6.8 ms 
+DMAOR NMIF set and left                        open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 0.7 ms 
+DMAOR NMIF set and left                        masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 1.6 ms 
+DMAOR DME off and left                         open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 0.7 ms 
+DMAOR DME off and left                         masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 1.6 ms 
+CHCR1 DE cleared once                          open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 3.1 ms 
+CHCR1 DE cleared once                          masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 3.3 ms 
+channel 1 taken (SAR/DAR/CHCR), idle after     open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 0.7 ms 
+channel 1 taken (SAR/DAR/CHCR), idle after     masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 0.7 ms 
+SCR=0 in the first single block                open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 69.5 ms 
+SCR=0 in the first single block                masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 69.5 ms 
+MSTP0 left, first single block                 open  : ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+MSTP0 left, first single block                 masked: ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+MSTP0 pulse, first single block                open  : ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 69.5 ms 
+MSTP0 pulse, first single block                masked: ok 30, failed status  0, fault page  0, STUCK  0, other  0, worst call 69.5 ms 
+card dead (all 0xff)                           open  : ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+card dead (all 0xff)                           masked: ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+card dead and mute                             open  : ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+card dead and mute                             masked: ok  0, failed status  0, fault page 30, STUCK  0, other  0, worst call 0.0 ms 
+rc 0

@@ -1,0 +1,104 @@
+
+== 1314 Test Drive V-Rally (U), as it is
+reached the sound driver's start 8C0BD4EA after 91241100 steps; deepest stack 0C00EEC8
+memory-card library start returned 00000000
+place 0C35FA80-0C3A6A80: writes before the hook 0 (first by 00000000), all zero at the hook: yes, writes after the hook 24702 (first by 8C0BE058 at 0C35FAA0)
+heap base 8C35FAA0 size C9E560, ends at 8CFFE000
+  block 8C35FAE0      6020 bytes  in use
+  block 8C365B20    100060 bytes  in use
+  block 8C465BA0     7A120 bytes  in use
+  block 8C4DFCE0    1E84C0 bytes  in use
+  block 8C6C81C0      5040 bytes  in use
+  block 8C6CD220        A0 bytes  in use
+  block 8C6CD2E0        A0 bytes  in use
+  block 8C6CD3A0        80 bytes  in use
+  block 8C6CD440        60 bytes  in use
+  block 8C6CD4C0        20 bytes  in use
+  block 8C6CD500      4E40 bytes  in use
+  block 8C6D2360    92BC78 bytes  free
+last header at 8CFFDFD8 (its next word is 0)
+blocks 12, in use 372720, free 92BC78, largest free 92BC78
+place 8C35FA80-8C3A6A80: holds data (67 bytes are not zero)
+
+== 1314 Test Drive V-Rally (U), with the six halfwords
+reached the sound driver's start 8C0BD4EA after 92695175 steps; deepest stack 0C00EEC8
+memory-card library start returned 00000000
+place 0C35FA80-0C3A6A80: writes before the hook 290816 (first by 8C2057EC), all zero at the hook: yes, writes after the hook 0
+heap base 8C3A6AA0 size C57560, ends at 8CFFE000
+  block 8C3A6AE0      6020 bytes  in use
+  block 8C3ACB20    100060 bytes  in use
+  block 8C4ACBA0     21120 bytes  in use
+  block 8C4CDCE0    1E84C0 bytes  in use
+  block 8C6B61C0      5040 bytes  in use
+  block 8C6BB220        A0 bytes  in use
+  block 8C6BB2E0        A0 bytes  in use
+  block 8C6BB3A0        80 bytes  in use
+  block 8C6BB440        60 bytes  in use
+  block 8C6BB4C0        20 bytes  in use
+  block 8C6BB500      4E40 bytes  in use
+  block 8C6C0360    93DC78 bytes  free
+last header at 8CFFDFD8 (its next word is 0)
+blocks 12, in use 319720, free 93DC78, largest free 93DC78
+place 8C35FA80-8C3A6A80: all zero
+
+from random memory, seed 1: every line above the same, 8 steps more
+from random memory, seed 2: every line above the same, 8 steps more
+from random memory, seed 3: every line above the same, 8 steps more
+random memory, registers and hardware answers, seed 1: place 0C35FA80-0C3A6A80: writes before the hook 290816 (first by 8C2057EC), all zero at the hook: yes, writes after the hook 0
+random memory, registers and hardware answers, seed 2: place 0C35FA80-0C3A6A80: writes before the hook 290816 (first by 8C2057EC), all zero at the hook: yes, writes after the hook 0
+random memory, registers and hardware answers, seed 3: place 0C35FA80-0C3A6A80: writes before the hook 290816 (first by 8C2057EC), all zero at the hook: yes, writes after the hook 0
+
+the reader's low memory, 0C004000-0C00C000: writes before the hook 0, after it 0
+the window of its start-up part, 0CE00000-0CF00000: writes before the hook 0, after it 0
+
+== 1393 V-Rally 2 Expert Edition (E), as it is
+reached the sound driver's start 8C0BCF16 after 56616985 steps; deepest stack 0C00EEC8
+memory-card library start returned 00000000
+place 0C35F360-0C3A6360: writes before the hook 0 (first by 00000000), all zero at the hook: yes, writes after the hook 24702 (first by 8C0BDA84 at 0C35F380)
+heap base 8C35F380 size C9EC80, ends at 8CFFE000
+  block 8C35F3C0      6020 bytes  in use
+  block 8C365400    100060 bytes  in use
+  block 8C465480     7A120 bytes  in use
+  block 8C4DF5C0    1E84C0 bytes  in use
+  block 8C6C7AA0      5040 bytes  in use
+  block 8C6CCB00        A0 bytes  in use
+  block 8C6CCBC0        A0 bytes  in use
+  block 8C6CCC80        80 bytes  in use
+  block 8C6CCD20        60 bytes  in use
+  block 8C6CCDA0        20 bytes  in use
+  block 8C6CCDE0      4E40 bytes  in use
+  block 8C6D1C40    92C398 bytes  free
+last header at 8CFFDFD8 (its next word is 0)
+blocks 12, in use 372720, free 92C398, largest free 92C398
+place 8C35F360-8C3A6360: holds data (69 bytes are not zero)
+
+== 1393 V-Rally 2 Expert Edition (E), with the six halfwords
+reached the sound driver's start 8C0BCF16 after 58071060 steps; deepest stack 0C00EEC8
+memory-card library start returned 00000000
+place 0C35F360-0C3A6360: writes before the hook 290816 (first by 8C2051AC), all zero at the hook: yes, writes after the hook 0
+heap base 8C3A6380 size C57C80, ends at 8CFFE000
+  block 8C3A63C0      6020 bytes  in use
+  block 8C3AC400    100060 bytes  in use
+  block 8C4AC480     21120 bytes  in use
+  block 8C4CD5C0    1E84C0 bytes  in use
+  block 8C6B5AA0      5040 bytes  in use
+  block 8C6BAB00        A0 bytes  in use
+  block 8C6BABC0        A0 bytes  in use
+  block 8C6BAC80        80 bytes  in use
+  block 8C6BAD20        60 bytes  in use
+  block 8C6BADA0        20 bytes  in use
+  block 8C6BADE0      4E40 bytes  in use
+  block 8C6BFC40    93E398 bytes  free
+last header at 8CFFDFD8 (its next word is 0)
+blocks 12, in use 319720, free 93E398, largest free 93E398
+place 8C35F360-8C3A6360: all zero
+
+from random memory, seed 1: every line above the same, 8 steps more
+from random memory, seed 2: every line above the same, 8 steps more
+from random memory, seed 3: every line above the same, 8 steps more
+random memory, registers and hardware answers, seed 1: place 0C35F360-0C3A6360: writes before the hook 290816 (first by 8C2051AC), all zero at the hook: yes, writes after the hook 0
+random memory, registers and hardware answers, seed 2: place 0C35F360-0C3A6360: writes before the hook 290816 (first by 8C2051AC), all zero at the hook: yes, writes after the hook 0
+random memory, registers and hardware answers, seed 3: place 0C35F360-0C3A6360: writes before the hook 290816 (first by 8C2051AC), all zero at the hook: yes, writes after the hook 0
+
+the reader's low memory, 0C004000-0C00C000: writes before the hook 0, after it 0
+the window of its start-up part, 0CE00000-0CF00000: writes before the hook 0, after it 0

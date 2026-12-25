@@ -1,0 +1,1 @@
+AssertionError: {'prepared': 0, 'writes': 0, 'connects': 1, 'family': 0, 'builds': 0, 'refused-allocations': 1, 'source-passes': 0, 'piece-passes': 1, 'crc-passes': 0, 'ip-reads': 1, 'exec-reads': 1, 'standalone-opens': 0, 'dual-opens': 0, 'direct-candidates': 0, 'released': 1}

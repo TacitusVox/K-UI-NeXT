@@ -1,0 +1,16 @@
+mode '' seeds 5001..5012: fails 0 | reads 720 ok 720 failed 0 aborted 0 | mismatched 0 bad dma 0 stray cpu 0 | runs 555 short 0 blocks 41598 returned 0 | irqs 1916 default 0 | worst call 9934 us irq 6946 us, max polls 5285, slowest over line rate 9044 ms | stack aux 0c427d24 low 0c007f54 | low blocks left 0 windows 125
+reads whose bytes were not all in RAM behind the cache at the end: 0 (0 bytes)
+rc 0
+mode 'nam' seeds 6001..6012: fails 0 | reads 720 ok 584 failed 0 aborted 136 | mismatched 0 bad dma 0 stray cpu 0 | runs 610 short 6 blocks 45954 returned 0 | irqs 1738 default 0 | worst call 10821 us irq 10292 us, max polls 5319, slowest over line rate 7302 ms | stack aux 0c427d24 low 0c007f54 | low blocks left 2 windows 69
+reads whose bytes were not all in RAM behind the cache at the end: 0 (0 bytes)
+loans ok 299 busy 4257 (busy with no read pending 0)
+rc 0
+mode 'cl' seeds 7001..7012: fails 0 | reads 720 ok 720 failed 0 aborted 0 | mismatched 0 bad dma 0 stray cpu 0 | runs 643 short 2 blocks 47282 returned 42 | irqs 2007 default 0 | worst call 10168 us irq 6948 us, max polls 5586, slowest over line rate 8596 ms | stack aux 0c427d18 low 0c007f54 | low blocks left 0 windows 125
+reads whose bytes were not all in RAM behind the cache at the end: 0 (0 bytes)
+rc 0
+seed 1: 5.2 s, reads 18 (0 aborted) 1.14 MB/s worst read 157 ms | audio 160.6 KB/s, dry 10 times (134 ms), wrong bytes 0, heartbeat visits 1018 worst 1.31 ms | runs 43 short 0 blocks 3240 | bad dma 0 cpu 0, call 6.7 irq 5.3 ms
+seed 2: 5.3 s, reads 19 (0 aborted) 1.15 MB/s worst read 156 ms | audio 130.0 KB/s, dry 78 times (1215 ms), wrong bytes 0, heartbeat visits 905 worst 1.31 ms | runs 52 short 0 blocks 4330 | bad dma 0 cpu 0, call 6.7 irq 5.4 ms
+seed 3: 5.4 s, reads 19 (0 aborted) 1.19 MB/s worst read 155 ms | audio 152.6 KB/s, dry 30 times (435 ms), wrong bytes 0, heartbeat visits 1036 worst 1.31 ms | runs 59 short 0 blocks 4811 | bad dma 0 cpu 0, call 6.7 irq 5.1 ms
+seed 4: 5.5 s, reads 18 (0 aborted) 1.15 MB/s worst read 156 ms | audio 156.6 KB/s, dry 37 times (564 ms), wrong bytes 0, heartbeat visits 1044 worst 1.26 ms | runs 46 short 0 blocks 3582 | bad dma 0 cpu 0, call 6.7 irq 4.8 ms
+fails 0
+rc 0

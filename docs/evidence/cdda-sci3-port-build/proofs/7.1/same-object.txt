@@ -1,0 +1,26 @@
+same    standalone                         before ef5e1d405af4d9dd 3092  after ef5e1d405af4d9dd 3092  
+same    standalone+SLICE                   before 4d03c6b54ab3a686 3492  after 4d03c6b54ab3a686 3492  -DKUI_SCI3_SLICE=1
+same    standalone+REVIVE                  before 5489ec328e325bd8 3480  after 5489ec328e325bd8 3480  -DKUI_SCI3_REVIVE=1
+same    standalone+REVIVE+SLICE            before 108353022f196ef0 3860  after 108353022f196ef0 3860  -DKUI_SCI3_REVIVE=1 -DKUI_SCI3_SLICE=1
+same    background-lending                 before 39f05960ed0a1490 3284  after 39f05960ed0a1490 3284  -DKUI_SCI3=1
+same    background-lending+SLICE           before 98f4761a19905a6d 3656  after 98f4761a19905a6d 3656  -DKUI_SCI3=1 -DKUI_SCI3_SLICE=1
+same    lite-paced                         before d86a3d412e078473 2810  after d86a3d412e078473 2810  
+same    lite-paced+RETRY                   before ac4ca1b9a98c2160 2874  after ac4ca1b9a98c2160 2874  -DKUI_SCI3_RETRY=1
+same    physical-sci4=0                    before dcef2d5e340592cd 2264  after dcef2d5e340592cd 2264  
+same    physical-sci4=0+RETRY              before 0c1c0d4eaf758f87 2360  after 0c1c0d4eaf758f87 2360  -DKUI_SCI3_RETRY=1
+same    physical-sci4=1                    before e6c48d3337244372 2544  after e6c48d3337244372 2544  
+same    physical-sci4=1+RETRY              before 8c069c3750871138 2624  after 8c069c3750871138 2624  -DKUI_SCI3_RETRY=1
+same    stream-new               4cab5c7d2197cdd9 4cab5c7d2197cdd9  -DSCI3_HOST -DSCI3_HOST_STREAM
+same    stream-new-loan          873523d7ffe07874 873523d7ffe07874  -DSCI3_HOST -DSCI3_HOST_STREAM -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DLOAN_CHECK
+same    stream-new-slice         9b460a4ee0e1219e 9b460a4ee0e1219e  -DSCI3_HOST -DSCI3_HOST_STREAM -DKUI_SCI3_SLICE=1
+same    stream-new-loan-slice    7fae8c2567f4f1df 7fae8c2567f4f1df  -DSCI3_HOST -DSCI3_HOST_STREAM -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DLOAN_CHECK -DKUI_SCI3_SLICE=1
+same    stream-new-revive        5c87ccc8aad777b1 5c87ccc8aad777b1  -DSCI3_HOST -DSCI3_HOST_STREAM -DKUI_SCI3_REVIVE=1
+same    stream-new-slice-revive  d929da7419065301 d929da7419065301  -DSCI3_HOST -DSCI3_HOST_STREAM -DKUI_SCI3_SLICE=1 -DKUI_SCI3_REVIVE=1
+same    block-new-vmu            2df76ff56c0337b0 2df76ff56c0337b0  -DSCI3_HOST -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_NATIVE_VMU_SCI_RX_PACED=1 -DPACED_CHECK -DLOAN_CHECK
+same    block-new-off            2d0f181c13b924df 2d0f181c13b924df  -DSCI3_HOST
+same    block-new-vmu-retry      9cd2353f14d68cf6 9cd2353f14d68cf6  -DSCI3_HOST -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_NATIVE_VMU_SCI_RX_PACED=1 -DPACED_CHECK -DLOAN_CHECK -DKUI_SCI3_RETRY=1
+same    block-new-off-retry      e7a0033e4e363cf3 e7a0033e4e363cf3  -DSCI3_HOST -DKUI_SCI3_RETRY=1
+same    block-sci4-vmu           2439afa8e8152328 2439afa8e8152328  -DSCI3_HOST -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_NATIVE_VMU_SCI_RX_PACED=1 -DPACED_CHECK -DLOAN_CHECK -DKUI_SCI4=1
+same    block-sci4-vmu-retry     252c6247e0772cde 252c6247e0772cde  -DSCI3_HOST -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_NATIVE_VMU_SCI_RX_PACED=1 -DPACED_CHECK -DLOAN_CHECK -DKUI_SCI4=1 -DKUI_SCI3_RETRY=1
+same    block-sci4-off           a09aac25b30778e4 a09aac25b30778e4  -DSCI3_HOST -DKUI_SCI4=1
+same    block-sci4-off-retry     caeb9a18a0cfe155 caeb9a18a0cfe155  -DSCI3_HOST -DKUI_SCI4=1 -DKUI_SCI3_RETRY=1

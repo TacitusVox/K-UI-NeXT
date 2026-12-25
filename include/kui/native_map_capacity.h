@@ -10,6 +10,11 @@
 #define KUI_NATIVE_MAP_CAP_MAGIC "KUINMP01"
 #define KUI_NATIVE_MAP_CAP_VERSION 1
 #define KUI_NATIVE_MAP_CAP_SLOTS 160
+/* The 224-slot reader has a shorter worker span. Require the pair of
+ * values so that changing only one byte of a v1 record cannot enlarge it.
+ * KUIRTI03 and all its offsets, indices and CRC rules stay the same. */
+#define KUI_NATIVE_LONG_MAP_VERSION 2
+#define KUI_NATIVE_LONG_MAP_SLOTS 224
 #define KUI_NATIVE_MAP_STANDALONE_SLOTS 128
 #define KUI_NATIVE_MAP_LEGACY_SLOTS 64
 
@@ -24,6 +29,11 @@ static inline unsigned kui_native_map_capacity(const void *module,size_t bytes) 
     const uint8_t *record=(const uint8_t *)module+KUI_NATIVE_MAP_CAP_OFFSET;
     if(!memcmp(record,empty,sizeof(empty)))return KUI_NATIVE_MAP_LEGACY_SLOTS;
     const unsigned slots=record[12];
+#if KUI_GUI_LONG_MAP
+    static const uint8_t wide[8]={KUI_NATIVE_LONG_MAP_VERSION,0,0,0,KUI_NATIVE_LONG_MAP_SLOTS,0,0,0};
+    if(!memcmp(record,KUI_NATIVE_MAP_CAP_MAGIC,8u) && !memcmp(record+8u,wide,sizeof(wide)))
+        return KUI_NATIVE_LONG_MAP_SLOTS;
+#endif
     static const uint8_t version[4]={KUI_NATIVE_MAP_CAP_VERSION,0,0,0};
     if(memcmp(record,KUI_NATIVE_MAP_CAP_MAGIC,8u) || memcmp(record+8u,version,sizeof(version)) ||
        record[13] || record[14] || record[15])return 0;

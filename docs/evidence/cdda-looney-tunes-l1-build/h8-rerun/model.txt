@@ -1,0 +1,69 @@
+model: emu.c sha256 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63, emu_l1.c sha256 36ab9bd528e02f0467093386226ec755a8534d038520aaf75a5aed8b7680476f
+SPACERACE.BIN sha256 9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10
+each run: 100,000,000 steps after the first break
+
+== No reader (no lease), the program as it is
+  8c078cd4 step 939561 r0 600000f0 r5 8c23f180: the SDK initializer returns (the stage's COLD 20)
+  8c0788f2 step 939659 r0 8c246980 r5 0006dcb5: the first request returns (r0 = the heap base)
+  8c0cd0bc step 939663 r0 8c0cd0bc r5 00db9680: the game's heap set-up (r5 = its size)
+  8c078dcc step 7787782 r0 8c078dcc r5 0000000f: the display set-up is reached
+  8c078ef0 step 56071444 r0 8c078ef0 r5 003e6660: main's Maple set-up is reached
+  pool release  8c23f1a0 from 8c09f142 -> -
+  pool allocate 00db9680 from 8c0788f2 -> 8c246980
+  pool calls logged: 2; run ended: step limit at pc 8c106554 after 100939561 steps
+
+== The lease, the program as it is (the 19 December launch)
+  lease: placeholder at 8c2861c0, lease at 8c23f1a0, placeholder released
+  8c078cd4 step 939720 r0 600000f0 r5 8c23f180: the SDK initializer returns (the stage's COLD 20)
+  8c0788f2 step 939815 r0 00000000 r5 0006dcb5: the first request returns (r0 = the heap base)
+  8c0cd0bc step 939819 r0 8c0cd0bc r5 00db9680: the game's heap set-up (r5 = its size)
+  pool release  8c23f1a0 from 8c09f142 -> -
+  pool allocate 00d79e40 from 8c078cd4 -> 8c2861c0
+  pool allocate 00047000 from 8c078cd4 -> 8c23f1a0
+  pool release  8c2861c0 from 8c078cd4 -> -
+  pool allocate 00db9680 from 8c0788f2 -> 00000000
+  pool calls logged: 5; run ended: step limit at pc 8c0cd184 after 100939720 steps
+
+== The lease and L1 (8800 -> 17c0, ffff -> fffb)
+  model edit: file 068954 = 17c0
+  model edit: file 068956 = fffb
+  lease: placeholder at 8c2861c0, lease at 8c23f1a0, placeholder released
+  8c078cd4 step 939720 r0 600000f0 r5 8c23f180: the SDK initializer returns (the stage's COLD 20)
+  8c0788f2 step 939818 r0 8c28d9c0 r5 0006b933: the first request returns (r0 = the heap base)
+  8c0cd0bc step 939822 r0 8c0cd0bc r5 00d72640: the game's heap set-up (r5 = its size)
+  8c078dcc step 7787941 r0 8c078dcc r5 0000000f: the display set-up is reached
+  8c078ef0 step 56071603 r0 8c078ef0 r5 003e6660: main's Maple set-up is reached
+  pool release  8c23f1a0 from 8c09f142 -> -
+  pool allocate 00d79e40 from 8c078cd4 -> 8c2861c0
+  pool allocate 00047000 from 8c078cd4 -> 8c23f1a0
+  pool release  8c2861c0 from 8c078cd4 -> -
+  pool allocate 00d72640 from 8c0788f2 -> 8c28d9c0
+  pool calls logged: 5; run ended: step limit at pc 8c106554 after 100939720 steps
+
+== The lease and L1' (ffff -> fffa only)
+  model edit: file 068956 = fffa
+  lease: placeholder at 8c2861c0, lease at 8c23f1a0, placeholder released
+  8c078cd4 step 939720 r0 600000f0 r5 8c23f180: the SDK initializer returns (the stage's COLD 20)
+  8c0788f2 step 939818 r0 8c296980 r5 0006b4b5: the first request returns (r0 = the heap base)
+  8c0cd0bc step 939822 r0 8c0cd0bc r5 00d69680: the game's heap set-up (r5 = its size)
+  8c078dcc step 7787941 r0 8c078dcc r5 0000000f: the display set-up is reached
+  8c078ef0 step 56071603 r0 8c078ef0 r5 003e6660: main's Maple set-up is reached
+  pool release  8c23f1a0 from 8c09f142 -> -
+  pool allocate 00d79e40 from 8c078cd4 -> 8c2861c0
+  pool allocate 00047000 from 8c078cd4 -> 8c23f1a0
+  pool release  8c2861c0 from 8c078cd4 -> -
+  pool allocate 00d69680 from 8c0788f2 -> 8c296980
+  pool calls logged: 5; run ended: step limit at pc 8c106554 after 100939720 steps
+
+== Mutation: the lease and L1's low halfword only (8800 -> 17c0; literal ffff17c0)
+  model edit: file 068954 = 17c0
+  lease: placeholder at 8c2861c0, lease at 8c23f1a0, placeholder released
+  8c078cd4 step 939720 r0 600000f0 r5 8c23f180: the SDK initializer returns (the stage's COLD 20)
+  8c0788f2 step 939815 r0 00000000 r5 0006d933: the first request returns (r0 = the heap base)
+  8c0cd0bc step 939819 r0 8c0cd0bc r5 00db2640: the game's heap set-up (r5 = its size)
+  pool release  8c23f1a0 from 8c09f142 -> -
+  pool allocate 00d79e40 from 8c078cd4 -> 8c2861c0
+  pool allocate 00047000 from 8c078cd4 -> 8c23f1a0
+  pool release  8c2861c0 from 8c078cd4 -> -
+  pool allocate 00db2640 from 8c0788f2 -> 00000000
+  pool calls logged: 5; run ended: step limit at pc 8c0cd184 after 100939720 steps

@@ -1,0 +1,2 @@
+resume-on   .text+.rodata+.toy_pio_payload 4238 bytes
+resume-off  .text+.rodata+.toy_pio_payload 3474 bytes

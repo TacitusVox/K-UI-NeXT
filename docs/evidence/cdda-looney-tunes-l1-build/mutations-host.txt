@@ -1,0 +1,13 @@
+Mutations of the catalog row (in a scratch worktree at commit 1, c04a6a31; restored after each), each run as
+python3 -I tests/test_game_memory_fit.py --space-race <Speed Devils' six> SPACERACE.BIN IP.BIN (read in place). Each must FAIL.
+replacement FFFB->FFFA: FAIL (caught): Assertion `p->edits[k].replacement == e->edits[k].replacement' failed.
+offset 068954->068950: FAIL (caught): Assertion `p->edits[k].offset == e->edits[k].offset' failed.
+expected 8800->8801: FAIL (caught): Assertion `p->edits[k].expected == e->edits[k].expected' failed.
+CRC-32 BDDED551->BDDED550: FAIL (caught): Assertion `p->area == e->area && p->bytes == e->bytes && p->crc == e->crc' failed.
+area E->U: FAIL (caught): Assertion `p->area == e->area && p->bytes == e->bytes && p->crc == e->crc' failed.
+version V1.001->V1.000: FAIL (caught): Assertion `!strcmp(product, e->product) && !strcmp(p->version, e->version)' failed.
+second halfword removed: FAIL (caught): Assertion `p->count == e->count' failed.
+
+Mutations made in both the catalog and the test's own table (so only the original-backed checks can catch them):
+replacement FFFB->FFFA in both: FAIL (caught): Assertion `long_word(original + e->literal) == e->channel0 && long_word(x + e->literal) == e->channel1' failed.
+expected 8800->8801 in both: FAIL (caught): Assertion `kui_game_memory_fit_expected(p, original, n)' failed.

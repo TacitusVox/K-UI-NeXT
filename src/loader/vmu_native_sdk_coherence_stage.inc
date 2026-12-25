@@ -16,6 +16,25 @@ static bool __attribute__((noipa)) native_sdk_coherence_window_valid(void) {
     const uint16_t *op=(const void *)(uintptr_t)(first|UINT32_C(0x80000000));
     static const uint16_t uniform[6]={0x2fe6u,0xde3eu,0xd33eu,0x9071u,0x6233u,0x2fd6u};
     static const uint16_t variable[6]={0x2fe6u,0x2fd6u,0x2fc6u,0x2fb6u,0x2fa6u,0x2f96u};
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 4.3: pd 2.02 saves PR and its four
+     * arguments first. The two literals and the slot words behind them bind
+     * the window to this driver's manager. This file has no variable gate. */
+    if(kui_vmu_native_pd202(native_driver.family)) {
+        static const uint16_t pd202[6]={0x4f22u,0x7fecu,0x1f44u,0x1f53u,0x1f62u,0x1f71u};
+        if(passive_layout.rx_layout!=KUI_VMU_NATIVE_RX_UNIFORM48 ||
+           first!=(native_driver.initializer&UINT32_C(0x1fffffff)) ||
+           exec_bytes-(first-begin)<0x92u || memcmp(op,pd202,sizeof(pd202)) ||
+           (op[6]&0xff00u)!=0xd300u || (op[7]&0xff00u)!=0xd200u) return false;
+        uint32_t object=((at+0x10u)&~3u)+4u*(op[6]&255u);
+        uint32_t cell=((at+0x12u)&~3u)+4u*(op[7]&255u);
+        uint32_t end=begin+exec_bytes;
+        if((object&UINT32_C(0x1fffffff))>end-4u || (cell&UINT32_C(0x1fffffff))>end-4u) return false;
+        return native_word(object)==native_driver.manager_initial &&
+            native_word(cell)==native_driver.manager_cell && op[0x8eu/2u]==0x0fc4u && op[0x90u/2u]==0x0fc8u;
+    }
+    if(passive_layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48) return false;
+#endif
     if(passive_layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48)
         return first==(native_driver.initializer&UINT32_C(0x1fffffff))+0x11cu &&
             !memcmp(op,variable,sizeof(variable));
@@ -60,6 +79,33 @@ static bool native_sdk_coherence_literal(uint32_t pc,unsigned reg,uint32_t *slot
     if(value) *value=native_word(at);
     return true;
 }
+#if KUI_NATIVE_PD202
+/* pd 2.02's wrapper, all 104 bytes: the status saved and masked, the lock
+ * pointer made uncached, the two calls around the initializer, the status
+ * put back. A zero is a PC-relative word or a BSR, checked by the caller. */
+static bool native_sdk_coherence_pd202_wrapper(uint32_t wrapper,uint32_t *slot) {
+    static const uint16_t words[52]={0x4f22,0x7ff0,0x1f43,0x1f52,0x0002,0x4009,0x4009,0xc90f,
+        0x2f02,0x0002,0,0x2039,0xcbf0,0x400e,0,0,0x6132,0x212b,0x2312,0,0x0009,0,0x56f3,0,
+        0x54f2,0,0x430b,0x0009,0x1f01,0,0x0009,0xe201,0,0x2322,0,0,0x6022,0x201b,0x2202,
+        0x60f2,0xc90f,0x4008,0x4008,0x0202,0,0x2239,0x202b,0x400e,0x50f1,0x7f10,0x4f26,0x000b};
+    const uint16_t *op=(const void *)(uintptr_t)wrapper;
+    for(unsigned i=0;i<52u;i++) if(words[i] && op[i]!=words[i]) return false;
+    if((op[0x26u/2u]&0xf000u)!=0xb000u || (op[0x3au/2u]&0xf000u)!=0xb000u) return false;
+    /* Both loads of the status mask. */
+    for(unsigned i=0x14u/2u;i<=0x58u/2u;i+=(0x58u-0x14u)/2u) {
+        uint32_t mask_at=wrapper+2u*i+4u+2u*(op[i]&255u);
+        if((op[i]&0xff00u)!=0x9300u || !native_sdk_coherence_span(mask_at,2u,2u) ||
+           *(const uint16_t *)(uintptr_t)mask_at!=0xff0fu) return false;
+    }
+    uint32_t value;
+    return native_sdk_coherence_literal(wrapper+0x1cu,3u,NULL,&value) && value==native_driver.lock_cell &&
+        native_sdk_coherence_literal(wrapper+0x1eu,2u,NULL,&value) && value==UINT32_C(0xa0000000) &&
+        native_sdk_coherence_literal(wrapper+0x2au,7u,NULL,&value) && value==0xc000u &&
+        native_sdk_coherence_literal(wrapper+0x2eu,5u,NULL,&value) && value==0xc000u &&
+        native_sdk_coherence_literal(wrapper+0x32u,3u,slot,&value) && native_sdk_coherence_span(value,12u,2u) &&
+        (value&UINT32_C(0x1fffffff))==(passive_layout.initializer&UINT32_C(0x1fffffff));
+}
+#endif
 static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
     if(!out || !native_sdk_coherence_window_valid()) return false;
     bool variable=passive_layout.rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48;
@@ -67,7 +113,18 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
     if(early && variable) return false;
     uint32_t wrapper=passive_layout.initializer_wrapper;
     unsigned length=early?44u:variable?56u:52u;
+#if KUI_NATIVE_PD202
+    bool pd202=kui_vmu_native_pd202(native_driver.family);
+    if(pd202) length=104u;
+#endif
     if(!native_sdk_coherence_span(wrapper,length,2u)) return false;
+    uint32_t value,slot;
+#if KUI_NATIVE_PD202
+    if(pd202) {
+        if(!native_sdk_coherence_pd202_wrapper(wrapper,&slot)) return false;
+        goto found;
+    }
+#endif
     const uint16_t *op=(const void *)(uintptr_t)wrapper;
     static const uint16_t uniform[26]={0x4f22,0x7ff4,0x0002,0,0x2f42,0x4009,0x1f51,0x4009,
         0xc90f,0x1f02,0x0002,0x2039,0xcbf0,0x400e,0,0,0x6242,0x223b,0,0x2422,0,0,
@@ -86,7 +143,6 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
     unsigned lock_at=variable?32u:28u,call_at=early?34u:variable?46u:42u;
     unsigned bsr_at=early?28u:variable?40u:36u;
     if((op[bsr_at/2u]&0xf000u)!=0xb000u) return false;
-    uint32_t value,slot;
     if((!early && (!native_sdk_coherence_literal(wrapper+lock_at,4u,NULL,&value) ||
         value!=native_driver.lock_cell ||
         !native_sdk_coherence_literal(wrapper+lock_at+2u,3u,NULL,&value) || value!=UINT32_C(0xa0000000))) ||
@@ -94,6 +150,9 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
        !native_sdk_coherence_literal(wrapper+call_at,3u,&slot,&value) ||
        !native_sdk_coherence_span(value,12u,2u) ||
        (value&UINT32_C(0x1fffffff))!=(passive_layout.initializer&UINT32_C(0x1fffffff))) return false;
+#if KUI_NATIVE_PD202
+found:;
+#endif
     /* A function-pointer literal cannot alias any code window or another
      * retained SDK input/control field. Absolute aliases compare physically. */
     const uint32_t blocked[][2]={{native_driver.submit,12u},{native_heap.initializer,12u},
@@ -101,7 +160,7 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
         {native_driver.lock_cell,5u},{native_driver.manager_cell,4u},{native_driver.manager_initial,0x1100u},
         {passive_layout.gun_flag,kui_vmu_native_has_gun(native_driver.family)?4u:0u},{passive_layout.timer1_callback,4u},{passive_layout.timer2_callback,4u},
         {passive_layout.input_array,passive_layout.inputs*4u},{passive_layout.index_array,passive_layout.inputs*4u},
-        {passive_layout.tx_base,0x6000u}};
+        {passive_layout.tx_base,2u*KUI_NATIVE_TX_STRIDE(passive_layout.inputs)}};
     for(unsigned i=0;i<sizeof(blocked)/sizeof(blocked[0]);i++)
         if(native_sdk_coherence_overlap(slot,4u,blocked[i][0],blocked[i][1])) return false;
     if(native_exits.count>KUI_VMU_NATIVE_EXIT_ENTRIES) return false;
@@ -165,11 +224,21 @@ static int __attribute__((noipa)) native_sdk_coherence_install(
     const volatile uint32_t *s=(const void *)(uintptr_t)t[9];
     uint32_t init=(passive_layout.initializer&UINT32_C(0x1fffffff))|UINT32_C(0x80000000);
     uint32_t lock=(native_driver.lock_cell&UINT32_C(0x1fffffff))|UINT32_C(0x80000000);
+#if KUI_NATIVE_PD202
+    /* pd 2.02's gate is the table's second one in this file, and the window
+     * check above refuses the variable form. */
+    unsigned kind=kui_vmu_native_pd202(native_driver.family)?1u:0u,form=2u*kind;
+#else
     unsigned kind=passive_layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?0u:1u;
+#endif
     if(s[0]!=lock || s[1]!=native_driver.manager_cell ||
        s[2]!=native_driver.manager_initial || s[3]!=init+12u ||
        s[4] || s[5] || s[6] || s[7]!=UINT32_C(0x4e434f31) ||
+#if KUI_NATIVE_PD202
+       s[8]!=((lock+4u)|UINT32_C(0xa0000000)) || s[9]!=form || s[10]!=init || s[11])
+#else
        s[8]!=((lock+4u)|UINT32_C(0xa0000000)) || s[9]!=kind || s[10]!=init || s[11])
+#endif
         return -1;
     *(volatile uint32_t *)(uintptr_t)slot=t[7u+kind];
     kui_native_passive_publish(slot,slot+4u);

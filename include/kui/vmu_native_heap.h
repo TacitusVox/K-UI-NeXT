@@ -190,6 +190,11 @@ bool kui_vmu_native_heap_start_row(const void *image,size_t n,
 /* Whether a size and SHA-256 are listed (for K-UI's stored key and log). */
 bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
     uint32_t image_bytes);
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+/* Exact whole-image identity of Marionette Handler 2's reviewed start row.
+ * Its JSR reaches the initializer via a JMP. Each literal has one load. */
+bool kui_vmu_native_heap_mh2_image(const uint8_t sha256[32],uint32_t image_bytes);
+#endif
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 /* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
  * executable K-UI proves for a listed file, in place of the whole file. */
@@ -236,7 +241,19 @@ static inline bool kui_vmu_native_heap_call_is_wrapper(const struct kui_vmu_nati
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
 #endif
-/* One reviewed startup clears the complete arena immediately before this
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+/* docs/cdda-early-sdk-leftovers-spec.md 3.2: a program with two identical
+ * system start-up copies, of which it calls only the first. */
+struct kui_vmu_native_twin_start {
+    uint32_t bytes;uint8_t sha256[32];
+    uint32_t slot,call,twin_slot,twin_call,pool,pool_bytes,api_call,twin_api_call;
+};
+const struct kui_vmu_native_twin_start *kui_vmu_native_twin_start_row(
+    const uint8_t sha256[32],uint32_t image_bytes);
+bool kui_vmu_native_heap_twin_start(const void *image,size_t n,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *out);
+#endif
+/* A reviewed startup may clear its complete arena immediately before this
  * initializer call. That clear also covers a temporary high installer. This
  * cold, immutable-image proof names its sole clear call and complete original
  * helper; it does not authorize omitting any game bytes from the clear. The
@@ -279,6 +296,15 @@ bool kui_vmu_native_heap_fixed_plan(const void *image,size_t n,const uint8_t sha
 bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
     struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
     struct kui_vmu_native_heap_fixed_hook *hook);
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* Round B1 (docs/cdda-b1-build-spec.md 2, 4): the same checks, arguments and
+ * results for six programs that do link an SDK allocator, whose own pool is
+ * too small for a lease. A separate table: neither function answers for the
+ * other's programs. */
+bool kui_vmu_native_heap_b1_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
+    struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_fixed_hook *hook);
+#endif
 
 /* The caller must exclude allocator mutation across the entire check; the
  * reader must return cached owner state coherently, without changing it.

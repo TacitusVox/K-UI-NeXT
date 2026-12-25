@@ -1063,10 +1063,18 @@ static void music_silent_reason(char *out,size_t size) {
     bool silent=s->problem && s->enabled && s->volume && !s->playing;
     snprintf(out,size,"%.*s",silent?(int)strcspn(s->message,";"):0,s->message);
 }
-static void disc_launch_release_menu_memory(void) {
+/* Free the cached menu songs for a launch, and ask for the current song again
+ * in case the launch is refused. A disc launch frees them before preparation.
+ * An SD launch frees them only when its whole-program check finds no block
+ * the size of the program: with 2.5 MB of songs held, a 4.9 MB program did
+ * not fit (docs/cdda-ab-r3-port.md). */
+/* Defined with the whole-program check (src/apps/games_native_cache.inc);
+ * declared here, not in include/kui/games_retail.h, which is a reader input. */
+void kui_games_retail_set_memory_release(void (*release)(void));
+static void launch_release_menu_memory(const char *before,const char *after) {
     struct kui_music_status status;
     kui_music_status_copy(&status);
-    kui_memory_log("physical disc preload before menu cache release");
+    kui_memory_log(before);
     /* The single worker has cancelled any idle preload. Clear drains the
      * audio callback before freeing cached songs/decoder allocations. */
     kui_music_clear_cache();publish_music();
@@ -1076,7 +1084,15 @@ static void disc_launch_release_menu_memory(void) {
         (int)status.current_index:-1;
     ++music_request_generation;
     mutex_unlock(&lock);
-    kui_memory_log("physical disc preload after menu cache release");
+    kui_memory_log(after);
+}
+static void disc_launch_release_menu_memory(void) {
+    launch_release_menu_memory("physical disc preload before menu cache release",
+        "physical disc preload after menu cache release");
+}
+static void games_launch_release_menu_memory(void) {
+    launch_release_menu_memory("SD game preparation before menu cache release",
+        "SD game preparation after menu cache release");
 }
 static void configure_music(struct kui_system_settings value,bool volume_only,bool resume) {
     struct kui_music_status status;
@@ -1334,6 +1350,14 @@ static void music_idle_work(void) {
         else if(!music_preload_cancelled()) (void)music_read_failed(index);
     } else return;
     publish_music();
+}
+/* No song has loaded yet (start-up, or after a launch freed the songs) and
+ * one is asked for. */
+static bool music_first_song_pending(void) {
+    struct kui_music_status status;
+    kui_music_status_copy(&status);
+    mutex_lock(&lock);bool wanted=music_requested>=0;mutex_unlock(&lock);
+    return wanted && !status.loaded && status.enabled && status.volume;
 }
 static void music_playlist_changed(void) {
     struct kui_music_status s;
@@ -4871,6 +4895,12 @@ static void *worker(void *unused) {
                 if(theme_picker_idle_work()) {thd_sleep(12);continue;}
                 if(!salvage_session.parked) {
                     games_storage_idle();
+                    /* The first menu song is read before the Games page's
+                     * background card work. Entering Games straight from the
+                     * splash otherwise queued it behind every art, layout and
+                     * hover read, and the menu stayed silent. Later songs are
+                     * preloaded while one plays, so they keep the old order. */
+                    if(idle && music_first_song_pending()) music_idle_work();
                     if(idle && games_hover_idle_work()) {thd_sleep(1);continue;}
                     if(idle && !games_layout_idle_work() && !games_flow_idle_work() && !games_art_idle_work() && !games_selection_store(false)) {
                         music_idle_work();games_warm_idle_work();(void)games_prefetch_idle_work();
@@ -5655,6 +5685,9 @@ static void *worker(void *unused) {
                 if(action==58 || action==121 || action==122) {kui_games_library_clear();(void)kui_games_storage_release();}
                 if(action!=104) (void)games_selection_store(true);
                 else disc_launch_release_menu_memory();
+                /* The menu songs play on through preparation. Only a program
+                 * too large to hold whole frees them (docs/cdda-ab-r3-port.md). */
+                if(action==58 || action==121 || action==122) kui_games_retail_set_memory_release(games_launch_release_menu_memory);
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status disc_result;
                 /* Recover on the prepare's mounted owner, after selection
@@ -5678,6 +5711,7 @@ static void *worker(void *unused) {
                         kui_log,kui_cancelled):action==57?
                     kui_games_image_probe_prepare(games_path_pending,&probe_image,kui_log,kui_cancelled):
                     kui_games_probe_prepare(&probe_image,kui_log,kui_cancelled);
+                kui_games_retail_set_memory_release(NULL);
                 if(kui_vmu_launch_history_performed())vmu_history_resume_needed=false;
                 kui_vmu_launch_history_end();
                 kui_smash_launch_timing_phase(KUI_SMASH_UI_POST_PREPARE);

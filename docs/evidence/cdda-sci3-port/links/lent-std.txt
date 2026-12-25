@@ -1,0 +1,34 @@
+== CD music New resident, Toy-contract slices
+kui_sci_sd_acquire     today    0   sketch   32   deeper by 32
+    today  kui_sci_sd_acquire(0)
+    sketch kui_sci_sd_acquire(12) -> kui_sci_sd_release(20)
+kui_sci_sd_release     today   12   sketch   20   deeper by 8
+    today  kui_sci_sd_release(12)
+    sketch kui_sci_sd_release(20)
+select_card            today    8   sketch    0
+    today  select_card(8)
+    sketch select_card(0)
+transfer               today   24   sketch    8
+    today  transfer(24)
+    sketch transfer(8)
+loan_ticks             today    0   sketch    0
+    today  loan_ticks(0)
+    sketch loan_ticks(0)
+deepest of them: today 24, sketch 32
+== CD music Legacy resident, SCI3
+kui_sci_sd_acquire     today    0   sketch   32   deeper by 32
+    today  kui_sci_sd_acquire(0)
+    sketch kui_sci_sd_acquire(12) -> kui_sci_sd_release(20)
+kui_sci_sd_release     today   12   sketch   20   deeper by 8
+    today  kui_sci_sd_release(12)
+    sketch kui_sci_sd_release(20)
+select_card            today    8   sketch    0
+    today  select_card(8)
+    sketch select_card(0)
+transfer               today   24   sketch    8
+    today  transfer(24)
+    sketch transfer(8)
+loan_ticks             today    0   sketch    0
+    today  loan_ticks(0)
+    sketch loan_ticks(0)
+deepest of them: today 24, sketch 32

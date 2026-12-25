@@ -1,0 +1,18 @@
+Test 103's relocation test (tests/test_toy_cdda_page_relocate.c, the production loader at four lease addresses), compiled with the wide switch, on the 255-slot prototype's auxiliary and worker:
+FAIL tests/test_toy_cdda_page_relocate.c:135: word(e,36u)==lease+p2+span-WORKER_STACK
+  auxiliary at lease 0x8c40e000: front page 0x8c420480, header 0x8c421000, visit 0x8c427238, probe's word 0x8c427238, 2235 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  auxiliary at lease 0x8c40c000: front page 0x8c41e480, header 0x8c41f000, visit 0x8c425238, probe's word 0x8c425238, 2235 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  auxiliary at lease 0x8c410000: front page 0x8c422480, header 0x8c423000, visit 0x8c429238, probe's word 0x8c429238, 2235 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+exit 1
+
+The same test, built the same way, on the accepted recipe's auxiliary and worker (switch off, build/std-off):
+FAIL tests/test_toy_cdda_page_relocate.c:135: word(e,36u)==lease+p2+span-WORKER_STACK
+  auxiliary at lease 0x8c40e000: front page 0x8c420000, header 0x8c421000, visit 0x8c427238, probe's word 0x8c427238, 2235 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  (and the same at 0x8c40c000 and 0x8c410000)
+exit 1
+
+Reading: the auxiliary part passes on both. The worker part stops on both at the same line: the test fixes the worker stack at 0xC00 bytes (line 30), and the accepted worker no longer has that stack. The stop is pre-existing and not caused by the wide switch. The front page moves from 0x...000 to 0x...480, as designed.
+
+toy-wire-linked-check on the accepted recipe (switch off) and on the prototype stops at the same pre-existing line, before its PAGE part:
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']
+FAIL room round 2 (SHARE), linked: kui_vmu_native_persistent_sd_transaction is called from ['report', 'toy_report_format'], not exactly ['report']

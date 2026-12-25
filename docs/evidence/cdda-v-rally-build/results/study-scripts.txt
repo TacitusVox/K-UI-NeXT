@@ -1,0 +1,5 @@
+The study's scripts (../cdda-v-rally-study) on this tree, against their stored outputs:
+rows.py CORPUS check: the same output
+fit_row.c against the tree's own table (fit.sh adds the rows to a copy, and the tree now has them): the same two lines
+records.sh: the same output, with vmu_native_discovery_pd202 added to the file list of ../cdda-odd-virtual-on/build.sh in a scratch copy
+model.sh: the same output

@@ -1,0 +1,381 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Run-Fixes-24DEC2026-1644-CST-9697e21d4a05.zip",
+  "prepared": "2026-12-24 16:44 CST (America/Chicago)",
+  "round": "The runs' three fixes in eleven CD music readers (docs/cdda-run-fix.md)",
+  "packaged_at": "e91df6c5295d98a360ef1380904e66225c056c01",
+  "gui": {
+    "build": "9697e21d4a05",
+    "replaced": true,
+    "status": "replaces 55e8593d95a2; accepts the fixed and the current file of each pinned reader"
+  },
+  "changed": [
+    {
+      "path": "1-FIXED/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4039932,
+      "sha256": "a25c06ab943a0f2288f66ee6e3e81bafbaec73ed51b5ad741ad7094f7b79981e",
+      "runtime": {
+        "format": 1,
+        "build": "9697e21d4a05",
+        "payload_bytes": 4039868,
+        "memory_bytes": 8057572,
+        "crc32": "ab202555"
+      }
+    },
+    {
+      "path": "1-FIXED/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4039932,
+      "sha256": "a25c06ab943a0f2288f66ee6e3e81bafbaec73ed51b5ad741ad7094f7b79981e",
+      "runtime": {
+        "format": 1,
+        "build": "9697e21d4a05",
+        "payload_bytes": 4039868,
+        "memory_bytes": 8057572,
+        "crc32": "ab202555"
+      }
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 375408,
+      "sha256": "873d408ba0f587c51f5496485646e5f266a1c249dcda897126739e92788844f3",
+      "runtime": {
+        "format": 1,
+        "build": "1897440c59f4",
+        "payload_bytes": 375344,
+        "memory_bytes": 375344,
+        "crc32": "a06fca2a"
+      },
+      "games": "every other game"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-cart.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-cart.kui",
+      "bytes": 363036,
+      "sha256": "e6f169997bd8ae8a060067b91170d6daa5a622715d5417bdca6dcd4bf685b4d6",
+      "runtime": {
+        "format": 1,
+        "build": "39128c094353",
+        "payload_bytes": 362972,
+        "memory_bytes": 362972,
+        "crc32": "571751ca"
+      },
+      "games": "CART, Super Speed Racing"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-exp.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-exp.kui",
+      "bytes": 374128,
+      "sha256": "578decb029173a3de1f94758e0bbbf2c01f0dab64dd11ed2eb1754151926c92f",
+      "runtime": {
+        "format": 1,
+        "build": "8bcc660ce96e",
+        "payload_bytes": 374064,
+        "memory_bytes": 374064,
+        "crc32": "19fbf849"
+      },
+      "games": "Expendable"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-f.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-f.kui",
+      "bytes": 375268,
+      "sha256": "cc630df9a57fab59ad527f34eae12c91e0cc762282da975b932d0ea863ca506a",
+      "runtime": {
+        "format": 1,
+        "build": "43846b92db87",
+        "payload_bytes": 375204,
+        "memory_bytes": 375204,
+        "crc32": "7c034775"
+      },
+      "games": "Vanishing Point"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-h.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-h.kui",
+      "bytes": 373928,
+      "sha256": "81e975e400b69eed15b894ae34f046ea4ef20da2184604c7834ba2ec8e3fbfc0",
+      "runtime": {
+        "format": 1,
+        "build": "74331c5ed4bb",
+        "payload_bytes": 373864,
+        "memory_bytes": 373864,
+        "crc32": "c007f0c5"
+      },
+      "games": "Vigilante 8 2nd Battle"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-i.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-i.kui",
+      "bytes": 374332,
+      "sha256": "28247e69965d6da7a9d81b1e2cbf8895e11a119bce2750948d755b737ff3aae7",
+      "runtime": {
+        "format": 1,
+        "build": "e2ee7a3bd001",
+        "payload_bytes": 374268,
+        "memory_bytes": 374268,
+        "crc32": "9928bf9a"
+      },
+      "games": "Disney Racing Tour"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-g.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-g.kui",
+      "bytes": 374048,
+      "sha256": "5122bb7d6a03a32ba74b80894dbf99490fe2f0ed67c23f32a1174bf86f116ab0",
+      "runtime": {
+        "format": 1,
+        "build": "85afe0144d57",
+        "payload_bytes": 373984,
+        "memory_bytes": 373984,
+        "crc32": "ac7acd9d"
+      },
+      "games": "Cool Boarders Burrrn"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-l.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-l.kui",
+      "bytes": 374232,
+      "sha256": "1369aecba8ae8cb81acb4cbff571cddbcd145d85394b31c34760fce1b5e70e33",
+      "runtime": {
+        "format": 1,
+        "build": "398ae0c8307d",
+        "payload_bytes": 374168,
+        "memory_bytes": 374168,
+        "crc32": "43d3d59a"
+      },
+      "games": "Redline Racer"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-c.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-c.kui",
+      "bytes": 374596,
+      "sha256": "d8909ce6880e7573e2b0ae19da1604253c7f5e36bfef488ef32440af9ab6fb30",
+      "runtime": {
+        "format": 1,
+        "build": "0c291a75ec0c",
+        "payload_bytes": 374532,
+        "memory_bytes": 374532,
+        "crc32": "2a2a8947"
+      },
+      "games": "Lake Masters Pro"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-v.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-v.kui",
+      "bytes": 376104,
+      "sha256": "005f87340c17d1e68afb0cc1d83ae8a43e785a764694e97947aa1187e5fa7692",
+      "runtime": {
+        "format": 1,
+        "build": "c957e13a1490",
+        "payload_bytes": 376040,
+        "memory_bytes": 376040,
+        "crc32": "18f6c7ae"
+      },
+      "games": "Viva Rock Vegas"
+    },
+    {
+      "path": "1-FIXED/KUI/apps/games/retail-native-cdda-j.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-j.kui",
+      "bytes": 375752,
+      "sha256": "1aef9f9141574196e64894652b7d670f4013d01a66f5fd021c960b8991a20dc1",
+      "runtime": {
+        "format": 1,
+        "build": "c8cc4d6aa6c2",
+        "payload_bytes": 375688,
+        "memory_bytes": 375688,
+        "crc32": "8a8857d4"
+      },
+      "games": "Airforce Delta"
+    }
+  ],
+  "current_files_to_go_back": [
+    {
+      "path": "2-CURRENT/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4039408,
+      "sha256": "d64cfe2625a6f63e289989057b5b565c27d6668d267bc0429f812f149c70306e",
+      "runtime": {
+        "format": 1,
+        "build": "55e8593d95a2",
+        "payload_bytes": 4039344,
+        "memory_bytes": 8057060,
+        "crc32": "df53ca09"
+      }
+    },
+    {
+      "path": "2-CURRENT/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4039408,
+      "sha256": "d64cfe2625a6f63e289989057b5b565c27d6668d267bc0429f812f149c70306e",
+      "runtime": {
+        "format": 1,
+        "build": "55e8593d95a2",
+        "payload_bytes": 4039344,
+        "memory_bytes": 8057060,
+        "crc32": "df53ca09"
+      }
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 375408,
+      "sha256": "632029122ef80039a8f1cf0cccbb4c1df4bfa3a4c24ced5845995705a003fa31",
+      "runtime": {
+        "format": 1,
+        "build": "5feb45896865",
+        "payload_bytes": 375344,
+        "memory_bytes": 375344,
+        "crc32": "4969ca4f"
+      },
+      "games": "every other game"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-cart.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-cart.kui",
+      "bytes": 363036,
+      "sha256": "75565c83447152947c9a9d96cabceea8a7b7f19e53f9e15c8199475337f8c41b",
+      "runtime": {
+        "format": 1,
+        "build": "3f236a39e576",
+        "payload_bytes": 362972,
+        "memory_bytes": 362972,
+        "crc32": "a7de97a7"
+      },
+      "games": "CART, Super Speed Racing"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-exp.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-exp.kui",
+      "bytes": 374128,
+      "sha256": "e931ae4733d159586d2b1b3ba4e1057a5b3f003cbcc86d422632d19c2442683a",
+      "runtime": {
+        "format": 1,
+        "build": "64aaf27f67c3",
+        "payload_bytes": 374064,
+        "memory_bytes": 374064,
+        "crc32": "41934c1b"
+      },
+      "games": "Expendable"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-f.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-f.kui",
+      "bytes": 375268,
+      "sha256": "d4c5d97e02542967c401e4cc0b2c143a04a0bc25a9613260db38bf9cd1afd7ed",
+      "runtime": {
+        "format": 1,
+        "build": "5f4ca741dcf0",
+        "payload_bytes": 375204,
+        "memory_bytes": 375204,
+        "crc32": "663b1392"
+      },
+      "games": "Vanishing Point"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-h.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-h.kui",
+      "bytes": 373928,
+      "sha256": "9bc08ac69e341db07f831d93ac537cf7194da136a470323c7be3442f10c4dfe2",
+      "runtime": {
+        "format": 1,
+        "build": "da3eaa4922b6",
+        "payload_bytes": 373864,
+        "memory_bytes": 373864,
+        "crc32": "cd9768a3"
+      },
+      "games": "Vigilante 8 2nd Battle"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-i.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-i.kui",
+      "bytes": 374332,
+      "sha256": "c5da407806006e227fb872f10ab114840565fc54194f438cce9266853d1cebe2",
+      "runtime": {
+        "format": 1,
+        "build": "e9718a3d2e29",
+        "payload_bytes": 374268,
+        "memory_bytes": 374268,
+        "crc32": "dbc91b77"
+      },
+      "games": "Disney Racing Tour"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-g.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-g.kui",
+      "bytes": 374048,
+      "sha256": "653308112b99d108840fdd940c5afda36ffa2b03e8acf161e45e16620b2de7a6",
+      "runtime": {
+        "format": 1,
+        "build": "7fafa36ce7f1",
+        "payload_bytes": 373984,
+        "memory_bytes": 373984,
+        "crc32": "f0be0a8f"
+      },
+      "games": "Cool Boarders Burrrn"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-l.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-l.kui",
+      "bytes": 374232,
+      "sha256": "d249c611b5ca42d3b80383b7bff327391c4fc4bbb8bcde4dc2276976e84d94ff",
+      "runtime": {
+        "format": 1,
+        "build": "b8f5f7ae4986",
+        "payload_bytes": 374168,
+        "memory_bytes": 374168,
+        "crc32": "688f3a2f"
+      },
+      "games": "Redline Racer"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-c.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-c.kui",
+      "bytes": 374596,
+      "sha256": "9d63ecd259909f02c6679c496a138590916b5beeeb8fc029d6d9cd5ea5c2c264",
+      "runtime": {
+        "format": 1,
+        "build": "41f8a3f1c956",
+        "payload_bytes": 374532,
+        "memory_bytes": 374532,
+        "crc32": "0eeb469f"
+      },
+      "games": "Lake Masters Pro"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-v.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-v.kui",
+      "bytes": 376104,
+      "sha256": "e54341d9c28d206e5507a909e3b99d81f27b7b6b8c32e8b04346fa1131d15c32",
+      "runtime": {
+        "format": 1,
+        "build": "8a2a75445dff",
+        "payload_bytes": 376040,
+        "memory_bytes": 376040,
+        "crc32": "1ba2e21d"
+      },
+      "games": "Viva Rock Vegas"
+    },
+    {
+      "path": "2-CURRENT/KUI/apps/games/retail-native-cdda-j.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-j.kui",
+      "bytes": 375752,
+      "sha256": "a78c8ec6d062ddd78a2a3cfc4562ed4bcba122dfda3a7fcd459e8e13310be5f9",
+      "runtime": {
+        "format": 1,
+        "build": "4c43369e3437",
+        "payload_bytes": 375688,
+        "memory_bytes": 375688,
+        "crc32": "6980cdc9"
+      },
+      "games": "Airforce Delta"
+    }
+  ],
+  "retained": {
+    "everything else": "STREAM.TXT, every other reader, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

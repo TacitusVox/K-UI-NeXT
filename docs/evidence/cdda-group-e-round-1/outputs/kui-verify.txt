@@ -1,0 +1,15 @@
+# python3 tools/check_gui_lines.py (clean worktree at 2dd9a4d6d048)
+ok    main                                 187cea66d55a contained
+ok    claude/hopeful-franklin-iw92h9       7df019a8c8ab contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+PASS K-UI build 2dd9a4d6d048 contains every active line of docs/gui-lines.json
+# runtime_package verify
+kui/runtime.kui: {"format":1,"build":"2dd9a4d6d048","payload_bytes":4011496,"memory_bytes":8028772,"crc32":"f6edacc3"}
+kui/boot.kui: {"format":1,"build":"2dd9a4d6d048","payload_bytes":4011496,"memory_bytes":8028772,"crc32":"f6edacc3"}
+vgui/KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"713ffc33dbcf","payload_bytes":376980,"memory_bytes":376980,"crc32":"e9cbd75c"}
+KUI/apps/games/retail-native-cdda.kui SHA-256 74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369 (S5 713ffc33dbcf's packaged file)
+# stage_distribution.py --output KUI (scratch), S5 copied to KUI/apps/games/retail-native-cdda.kui, then --verify-gui runtime.kui --stage KUI
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+rc=0

@@ -1,0 +1,5 @@
+== 226 start, answer kui, nothing skipped
+  step    5014966  rw_engine_start      8c130370  return to 8c0850fe
+  step   55044046  main_exit_jsr        8c11fbb2  return to 8c11fb7c
+  end: function 1 (the BIOS menu) at step 55044052; function 1 caller 8c11fbb6; calls through 8C0000E0: [('1', '8c11fbb6')]
+  8 KiB pages written from 8C424000 up: [['8c42a000', '8c42e000'], ['8c48a000', '8c498000'], ['8c49a000', '8c49c000']]

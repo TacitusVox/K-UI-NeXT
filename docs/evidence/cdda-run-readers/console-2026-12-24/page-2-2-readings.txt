@@ -1,0 +1,11 @@
+Report page 2/2, SD BLOCKS PIO OVR CRC, read from the owner's photos of 24 December 2026, about 13:00 CST
+(hex as shown; decimal; overruns as a share of BLOCKS). The photos themselves are not kept here.
+FALLBACK and FAIL are 0 and "REPORT SAVED TO SD" shows on all four. The build names the reader and so the game:
+  Airforce Delta    4C43369E3437   00006DFB 00000036 0000020A 00000000   28155   54   522 0   1.9%
+  Expendable        64AAF27F67C3   0000853F 00000058 000002BB 00000000   34111   88   699 0   2.0%
+  CART              3F236A39E576   0000FB61 0000014F 00000552 00000000   64353  335  1362 0   2.1%
+  Vanishing Point   5F4CA741DCF0   000087A9 0000005D 00000278 00000000   34729   93   632 0   1.8%
+
+Owner: "Air force delta seemed okay, not sure if it was different. Expendable was a LOT more playable but maybe a
+tiny bit of input lag remained. CART seemed very responsive (not sure if it was a problem before). Vanishing point
+still had a decent amount of lag, though probably not as much as before"

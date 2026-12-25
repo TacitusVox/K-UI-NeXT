@@ -1,0 +1,106 @@
+The owner's report file from the C-L batch 1 console run (19 December 2026): KUI/SURVEY/STREAM.TXT
+File read: docs/evidence/cdda-cl-batch1-port/console-2026-12-19/STREAM.TXT
+ID CBC3810984281AA5ABEFC080D52B89EC, sha256 3e775893c8e0f9517cbcd9c4d1ba117af3baceb840417d5e127e9298425f797f, 11 of 100 slots used.
+Read with: python3 -I tools/toy_cdda_report.py STREAM.TXT (this tree). Slots 000 and 001 are kit D's; they are shown whole.
+
+==== SLOT 000 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 1926a68fb9b8
+PRODUCT HDR-0050
+TITLE YAMAZAKI
+BOOT 1ST_READ.BIN REGION J
+IPCRC 0E12C00F GDICRC 9C0FF4EA BOOTCRC D6A1CBD6 BOOTBYTES 000DE724
+EXECCRC D6A1CBD6 EXECBYTES 000DE724
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 99 RAW 3 COOKED 0 AUDIO 96 HDAUDIO 95 MAPPED 96 OTHER 0 EXTENTS 107
+SESSION 0000AFC8 BOOTLBA 00085ECB
+CLEAR 8C0EE724 8CE00000 VB 0A
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 1926a68fb9b8
+HEX / 781250 HZ
+CD W BL AH CU
+0 97007B 3891887
+CD P P2 PA RE END LAP
+7 0 D 0 1 0
+CD ST RD KEEP REF LOST PJ
+34000803 0 0 0 0 11
+CD O ST V ID RT N
+100 A0002 3F3E5A6B 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+15 10 10 0 0 0
+CD O HB KB SKIP
+FAC 1C55 0
+CD O MX LOST
+F1F0F00 0
+CD C BLK RB RR PIO WAIT YLD
+378E 3B7 112 124 127 0
+CD C HD HO HX REF DCL ERR
+0 127 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2647 21B117 F94 8E3 16F 4462C
+CD T ON OFF ST LS COR CNT
+1EF 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+2 0 0 6 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 7 PLAY, 0 PLAY2, 13 PAUSE, 0 RELEASE; 1 plays ended, 0 laps
+   the drive at the save: ended, first track 52, repeat byte 00, generation byte 08; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 17 positions from the play
+   the output: off; reason (the present silence's): none; family MANATEE 2; keys dropped in the play 0
+   the driver seen: version word 000A0002 (2.00.0A), date hash 5A6B; channels 62 and 63
+   the ring: at 0x016000 (the family's spare memory: RT has RING's place), 8128 frames a plane (184 ms); the game's plays over the marks, seen while the music was silent: 0; ADPCM in the driver's spare memory
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 takes not followed by a return (under this family a take is the play's end)
+   21 key-ons; 16 rings begun again (16 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 16 rings begun again: 16 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   4012 heartbeats used the bus: 0.00 ms in all, 0.00 ms each on average, the longest 0.00 ms; 7253 KiB of audio taken (42.1 s of music)
+   so 1851 bytes of audio a heartbeat, and 95.3 heartbeats a second of music
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   rings run dry 16 in 42.1 s of music: 22.80 a minute
+   the CD mixers as last read: 0F00 and 0F1F; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 24 of 4012 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 123, lost bytes the CRC16 does not mend 151; overruns inside a run 6279, runs not started again for want of room 905
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 14222 blocks handed on (951 rebuilt from their CRC, 6.7%), 274 read again, 292 by programmed transfers, 295 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 295, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   9799 visits for the audio in 3988 heartbeats (2.46 each): 2826.27 ms in all, 0.29 ms a visit with the bytes' way into the ring, the longest heartbeat 2.91 ms, the longest reading visit 0.47 ms; programmed reads 358.54 ms
+   the reader's timer (Test 104): 495 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0120; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 2 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 6 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 001 PART 0 ==== ID CBC3810984281AA5ABEFC080D52B89EC ==== LAUNCH ====
+SURVEY 83 BUILD 1926a68fb9b8
+PRODUCT T45002D-05
+TITLE ROGUE SPEAR
+BOOT 1ST_READ.BIN REGION E
+IPCRC 61798ECF GDICRC 68C7FADF BOOTCRC 6FD4BAEC BOOTBYTES 000294A0
+EXECCRC 6FD4BAEC EXECBYTES 000294A0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 98 RAW 3 COOKED 0 AUDIO 95 HDAUDIO 94 MAPPED 95 OTHER 0 EXTENTS 114
+SESSION 0000AFC8 BOOTLBA 00086035
+CLEAR 8C0394A0 8CE00000 VB 0B
+(no report saved)
+
+For comparison only (other kits' slots in the same file; not diagnosed here):
+slot 000 YAMAZAKI, build 1926a68fb9b8: rings run dry 16 in 42.1 s (22.80 a minute); windows for ordinary reads 2; sectors failed their check 6; plays refused 0, lost 0; first error 0000
+slot 001 ROGUE SPEAR, build 1926a68fb9b8: no report saved
+slot 002 HYDRO THUNDER, build 78b9fec622e6: no report saved
+slot 003 VANISHING POINT, build 0ccfad3329b7: rings run dry 0 in 73.8 s (0.00 a minute); windows for ordinary reads 22; sectors failed their check 4; plays refused 0, lost 0; first error 0000
+slot 004 VANISHING POINT, build 0ccfad3329b7: rings run dry 0 in 59.5 s (0.00 a minute); windows for ordinary reads 23; sectors failed their check 4; plays refused 0, lost 0; first error 0000
+slot 005 COOL BOARDERS BURRRN, build b3ece7eaa825: rings run dry 0 in 167.9 s (0.00 a minute); windows for ordinary reads 15; sectors failed their check 0; plays refused 0, lost 0; first error 0000
+slot 006 VIGILANTE8 SECOND BATTLE, build b945d92b2d6a: rings run dry 1 in 88.7 s (0.68 a minute); windows for ordinary reads 9; sectors failed their check 1; plays refused 0, lost 0; first error 0000
+slot 007 CENTIPEDE, build 3a739b73687d: no report saved
+slot 008 WALT DISNEY WORLD QUEST MAGICAL RACING TOUR, build 3a739b73687d: rings run dry 123 in 60.5 s (122.05 a minute); windows for ordinary reads 37; sectors failed their check 2; plays refused 0, lost 0; first error 0000
+slot 009 WALT DISNEY WORLD QUEST MAGICAL RACING TOUR, build 3a739b73687d: rings run dry 55 in 32.3 s (102.17 a minute); windows for ordinary reads 37; sectors failed their check 1; plays refused 0, lost 0; first error 0000
+slot 010 RE-VOLT, build 78b9fec622e6: rings run dry 0 in 35.2 s (0.00 a minute); windows for ordinary reads 62; sectors failed their check 1; plays refused 0, lost 0; first error 0000

@@ -1,0 +1,67 @@
+One line for each step up, as long as all users stand in one routine.
+581-T40701D-50-INCOMING
+  start-up routine
+    8c050380 in the routine 8c050380: used at 8c030146
+      8c030146 in the routine 8c030146: used at 8c0100be
+        8c0100be in the program's main routine, right after its first instructions
+  sound driver: the file name 8c05b4f4, named by 1 word(s)
+    8c0482a4 in the routine 8c04828c: used at 8c0505a8
+      8c0505a8 in the routine 8c050380: used at 8c030146
+        8c030146 in the routine 8c030146: used at 8c0100be
+          8c0100be in the program's main routine, right after its first instructions
+  another program from the disc: its start
+    8c052e00 in the routine 8c052de0: no call, no word names it
+582-T12503N-INCOMING
+  start-up routine
+    8c05047c in the routine 8c05047c: used at 8c0301e2
+      8c0301e2 in the routine 8c0301e2: used at 8c0100be
+        8c0100be in the program's main routine, right after its first instructions
+  sound driver: the file name 8c05b614, named by 1 word(s)
+    8c0483a0 in the routine 8c048388: used at 8c0506a4
+      8c0506a4 in the routine 8c05047c: used at 8c0301e2
+        8c0301e2 in the routine 8c0301e2: used at 8c0100be
+          8c0100be in the program's main routine, right after its first instructions
+  another program from the disc: its start
+    8c052f20 in the routine 8c052f00: no call, no word names it
+1098-T15003M-EXPENDABLE
+  start-up routine
+    8c014a88 in the routine 8c014a88: used at 8c043faa
+      8c043faa in the routine 8c043fa8: used at 8c0100be
+        8c0100be in the program's main routine, right after its first instructions
+  sound driver: the file name 8c06ee1c, named by 1 word(s)
+    8c015dea in the routine 8c015dd4: used at 8c014c9a
+      8c014c9a in the routine 8c014a88: used at 8c043faa
+        8c043faa in the routine 8c043fa8: used at 8c0100be
+          8c0100be in the program's main routine, right after its first instructions
+662-T2106M-L-O-L
+  start-up routine
+    8c010244 in the routine 8c010244: used at 8c0100ba
+      8c0100ba in the program's main routine, right after its first instructions
+  sound driver: the file name 8c02eb14, named by 1 word(s)
+    8c0107fc in the routine 8c0107c0: used at 8c010688
+      8c010688 in the routine 8c010630: used at 8c010142
+        8c010142 in the program's main routine, right after its first instructions
+424-T15104N-EXPENDABLE
+  start-up routine
+    8c014b2c in the routine 8c014b2c: used at 8c0458e6
+      8c0458e6 in the routine 8c0458e4: used at 8c0100be
+        8c0100be in the program's main routine, right after its first instructions
+  sound driver: the file name 8c071188, named by 1 word(s)
+    8c0160f6 in the routine 8c0160e0: used at 8c014d72
+      8c014d72 in the routine 8c014b2c: used at 8c0458e6
+        8c0458e6 in the routine 8c0458e4: used at 8c0100be
+          8c0100be in the program's main routine, right after its first instructions
+  another program from the disc: its start
+    8c06c300 in the routine 8c06c2e0: no call, no word names it
+742-T15101D-50-MILLENNIUM-SOLDIER
+  start-up routine
+    8c014b2c in the routine 8c014b2c: used at 8c0458ee
+      8c0458ee in the routine 8c0458ec: used at 8c0100be
+        8c0100be in the program's main routine, right after its first instructions
+  sound driver: the file name 8c071188, named by 1 word(s)
+    8c0160f6 in the routine 8c0160e0: used at 8c014d72
+      8c014d72 in the routine 8c014b2c: used at 8c0458ee
+        8c0458ee in the routine 8c0458ec: used at 8c0100be
+          8c0100be in the program's main routine, right after its first instructions
+  another program from the disc: its start
+    8c06c300 in the routine 8c06c2e0: no call, no word names it

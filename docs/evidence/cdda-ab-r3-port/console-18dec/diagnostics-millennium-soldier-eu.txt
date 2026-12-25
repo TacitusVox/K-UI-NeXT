@@ -1,0 +1,373 @@
+K-UI 3.0 RC1 SD runtime 85eb1c0e71b1
+Log truncated: no
+Report trigger: manual
+Operation result: see operation log
+DMA failure latch: not observed this boot
+Running K-UI 3.0 RC1 SD runtime build 85eb1c0e71b1
+Clock: 2026-12-18 17:50:31 local (RTC); new file dates follow it
+Video: 640x480 NTSC interlaced, buffered
+Diagnostic code and fonts are loaded entirely in RAM.
+Replace boot CD with a known-good retail GD-ROM; close lid.
+Diagnostics page: A disc samples; X SD test; Y save log.
+Use a spare test card for write tests. No formatting; existing files preserv
+ed.
+K-UI launcher: Disc Ripper, VMU, Memory, Network, Settings, Diagnostics, GD 
+Play and Music.
+B skips the startup splash/chime. Home Y cycles menu music volume/off.
+Ripper: A new dump (confirm), X resume latest matching disc, Y verify.
+B returns home while idle; during work it stops and checkpoints.
+New dumps use game-named folders in /Games; duplicates get a number.
+Home/Ripper L/R: previous/next song. Ripper Start: Advanced, destination and
+ settings.
+Newly inserted GD-ROM titles appear while idle; the drive stays ready for 45
+ seconds.
+The boot disc stays stopped; disc apps start the drive when requested.
+System Settings: video, memory display and menu music. Hold Y on runtime sta
+rt for safe video.
+Reports say if a dump matches Redump/TOSEC (copy data/known-dumps/*.db to KU
+I/).
+Capture defaults: CRC32, no automatic readback. Y Verify rereads saved files
+.
+Saved preferences apply first; explicit /KUI/bench.cfg keys override them.
+Capture and Resume save reports. Local Verify is read only. Wait for READY.
+Diagnostics R trigger: isolated benchmarks from /KUI/bench.cfg.
+The screen redraws 2x a second while working, which frees CPU (ui_hz=full: o
+ff).
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=12 us=9823
+SCI2 read KiB/s=610 max_us=5131
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=4 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 8 sectors matched, read only
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Loaded /KUI/settings-b.bin sequence=4
+Loaded destination /Games sequence=3
+SCI2 read calls=135 blocks=1266 us=541940
+SCI2 read KiB/s=1168 max_us=13503
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=604 PIO=96 tails=96 DMA_retry=0
+SCI2 arms=603 restarts=0 syncs=0
+SCI2 stream blocks=1168 bounded=98
+Settings load: complete
+Disc stopped; idle checks do not initialize or read it.
+mstats [runtime ready] (bytes; main RAM excludes VRAM/audio)
+RAM total=16777216 used/reserved~=8909464 available~=7867752
+RAM sampled peak used/reserved=8909464
+Image+BSS=8039716 firmware reserve=65536 main stack reserve=65536
+Heap max system bytes=742108
+Heap system bytes=742108 in use bytes=738676 free bytes=3432
+Unclaimed main RAM=7864320; worker stacks included in heap
+Video framebuffers=7987200 bytes in separate VRAM
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=12 us=19607
+SCI2 read KiB/s=306 max_us=15181
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=4 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 8 sectors matched, read only
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Previous Games scan report:
+build=2dd9a4d6d048
+phase=complete
+last_work_phase=commit-readback
+root=/Games
+entry_index=10
+entry_count=10
+page_offset=8
+image_path=
+transport=1
+stack_pointer=8c868afc
+Loaded /KUI/apps/system/settings-a.bin sequence=65
+SCI2 read calls=116 blocks=357 us=303615
+SCI2 read KiB/s=587 max_us=20975
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=129 PIO=107 tails=107 DMA_retry=0
+SCI2 arms=128 restarts=0 syncs=0
+SCI2 stream blocks=248 bounded=109
+System settings load: complete
+Disc insertion: CD inserted - insert a retail GD-ROM; BIOS result=0 status=2
+ type=32
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=12 us=14948
+SCI2 read KiB/s=401 max_us=10290
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=4 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 8 sectors matched, read only
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=55 blocks=2605 us=931497
+SCI2 read KiB/s=1398 max_us=23102
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=1296 PIO=13 tails=13 DMA_retry=0
+SCI2 arms=1295 restarts=0 syncs=0
+SCI2 stream blocks=2590 bounded=15
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47817
+SCI2 read KiB/s=711 max_us=43392
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=99 blocks=213 us=158797
+SCI2 read KiB/s=670 max_us=23157
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=60 PIO=95 tails=95 DMA_retry=0
+SCI2 arms=59 restarts=0 syncs=1
+SCI2 stream blocks=116 bounded=97
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=12 us=12192
+SCI2 read KiB/s=492 max_us=7645
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=4 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 8 sectors matched, read only
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=53 blocks=2391 us=858546
+SCI2 read KiB/s=1392 max_us=23193
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=1188 PIO=15 tails=15 DMA_retry=0
+SCI2 arms=1187 restarts=0 syncs=0
+SCI2 stream blocks=2374 bounded=17
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47833
+SCI2 read KiB/s=710 max_us=43174
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Games list: 140 ms, 2/2 rows /Games/Multi tests/B
+Operation ended. Diagnostics page: Y saves the log to SD.
+Games list: 26 ms, 8/13 rows /Games/Multi tests
+Operation ended. Diagnostics page: Y saves the log to SD.
+Games list: 2 ms, 2/2 rows /Games/Multi tests/B
+Operation ended. Diagnostics page: Y saves the log to SD.
+Games list: 1 ms, 8/13 rows /Games/Multi tests
+Operation ended. Diagnostics page: Y saves the log to SD.
+Games list: 73 ms, 6/6 rows /Games/Multi tests/A
+Operation ended. Diagnostics page: Y saves the log to SD.
+Games inspect: /Games/Multi tests/A/Millennium Soldier - Expendable (Europe)
+ (En,Fr,De,Es,It)/Millennium Soldier - Expendable (Europe) (En,Fr,De,Es,It).
+gdi
+Games result: Image inspected; optional CD music uses checked experimental a
+dapters
+Games format: GDI; boot=plain
+Games title: MILLENNIUM SOLDIER; product=T15101D-50 region=E
+Games tracks=28 data=3 audio=25 bytes=1199755200
+Games audio: playback candidates=24 low-density tracks=1; inventory=represen
+ted by descriptor
+Games boot: 1ST_READ.BIN LBA=546589 bytes=4936198
+Games inspection bytes read=9421; tested audio status=0; no complete-disc ve
+rification or launch
+Operation ended. Diagnostics page: Y saves the log to SD.
+SCI2 read calls=1605 blocks=2837 us=2405379
+SCI2 read KiB/s=589 max_us=35630
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 write calls=8 blocks=8 us=9678
+SCI2 write KiB/s=413 max_us=1645
+SCI2 render wait us read=556918 write=14 busy bytes=4943
+SCI2 bursts=634 PIO=1584 tails=1584 DMA_retry=0
+SCI2 arms=633 restarts=0 syncs=3
+SCI2 stream blocks=1251 bounded=1586
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=48063
+SCI2 read KiB/s=707 max_us=43387
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=32 blocks=95 us=60676
+SCI2 read KiB/s=782 max_us=23326
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=31 tails=31 DMA_retry=0
+SCI2 arms=31 restarts=0 syncs=1
+SCI2 stream blocks=62 bounded=33
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47748
+SCI2 read KiB/s=712 max_us=43077
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Game launch settings collection full or invalid; prior settings retained
+SCI2 read calls=33 blocks=168 us=85283
+SCI2 read KiB/s=984 max_us=23133
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=71 PIO=29 tails=29 DMA_retry=0
+SCI2 arms=70 restarts=0 syncs=1
+SCI2 stream blocks=137 bounded=31
+Operation ended. Diagnostics page: Y saves the log to SD.
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47754
+SCI2 read KiB/s=711 max_us=43064
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=72 blocks=138 us=109746
+SCI2 read KiB/s=628 max_us=23123
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=34 PIO=70 tails=70 DMA_retry=0
+SCI2 arms=33 restarts=0 syncs=1
+SCI2 stream blocks=66 bounded=72
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Native VMU emulation: Off; background reader selection is unchanged
+Retail boot storage: SCI microSD
+Retail image: GDI, session LBA 45000
+CD music A+B R3: T15101D-50 1ad3ccc4bb61
+CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only
+Loading /KUI/apps/games/retail-native-cdda-exp3.kui
+Package 1ad3ccc4bb61 (378720 bytes)
+Retail boot: MILLENNIUM SOLDIER; product=T15101D-50 version=V1.000 region=E
+Retail boot: mapping 28 tracks
+Retail map T01: 2352-byte sectors, 1 extents
+Retail map T02: 2352-byte sectors, 1 extents
+Retail map T03: 2352-byte sectors, 1 extents
+Retail map T04: 2352-byte sectors, 1 extents
+Retail map T05: 2352-byte sectors, 1 extents
+Retail map T06: 2352-byte sectors, 1 extents
+Retail map T07: 2352-byte sectors, 1 extents
+Retail map T08: 2352-byte sectors, 1 extents
+Retail map T09: 2352-byte sectors, 1 extents
+Retail map T10: 2352-byte sectors, 1 extents
+Retail map T11: 2352-byte sectors, 1 extents
+Retail map T12: 2352-byte sectors, 1 extents
+Retail map T13: 2352-byte sectors, 1 extents
+Retail map T14: 2352-byte sectors, 1 extents
+Retail map T15: 2352-byte sectors, 1 extents
+Retail map T16: 2352-byte sectors, 1 extents
+Retail map T17: 2352-byte sectors, 1 extents
+Retail map T18: 2352-byte sectors, 1 extents
+Retail map T19: 2352-byte sectors, 1 extents
+Retail map T20: 2352-byte sectors, 1 extents
+Retail map T21: 2352-byte sectors, 1 extents
+Retail map T22: 2352-byte sectors, 1 extents
+Retail map T23: 2352-byte sectors, 1 extents
+Retail map T24: 2352-byte sectors, 1 extents
+Retail map T25: 2352-byte sectors, 1 extents
+Retail map T26: 2352-byte sectors, 1 extents
+Retail map T27: 2352-byte sectors, 1 extents
+Retail map T28: 2352-byte sectors, 2 extents
+Retail boot reader: CD music reader, New (X), physical VMUs
+Native reader: 4936198-byte program is too large to hold; reading in pieces
+Native reader: the SDK's Maple code is in it; the full check needs it whole
+Expendable lease reader 1ad3ccc4bb61 CRC32 87521BD2 378720 bytes
+Retail boot: A+B R3 SDK check incomplete. Check the source and free memory.
+Native UI action-to-ready: 8521 ms (failed); diagnostic I/O excluded
+UI early ms: setup=243 meta=799 menu=0 map=740
+UI loader ms: module=0 read/hash=5771 extent=0 proof=0
+UI tail ms: card=0 caps=0 report=0 activity=0 audio=0
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Launch UI timing saved: /KUI/apps/games/launch-timing.txt
+UI diagnostic report I/O: 45 ms (outside action-to-ready)
+Retail boot: A+B R3 SDK check incomplete. Check the source and free memory.
+Job 58  on SCI SD
+Legacy SCI op=2 rd=2014 wr=4 id=0 sync=1
+Operation ended. Diagnostics page: Y saves the log to SD.
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=48168
+SCI2 read KiB/s=705 max_us=43684
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=66 blocks=129 us=101428
+SCI2 read KiB/s=635 max_us=23113
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=65 tails=65 DMA_retry=0
+SCI2 arms=31 restarts=0 syncs=1
+SCI2 stream blocks=62 bounded=67
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=12 us=9817
+SCI2 read KiB/s=611 max_us=5391
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=4 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 8 sectors matched, read only
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=43 blocks=284 us=136130
+SCI2 read KiB/s=1043 max_us=13562
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=129 PIO=34 tails=34 DMA_retry=0
+SCI2 arms=128 restarts=0 syncs=0
+SCI2 stream blocks=248 bounded=36
+Theme operation 133: complete, 215 ms
+Operation ended. Diagnostics page: Y saves the log to SD.
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47972
+SCI2 read KiB/s=708 max_us=43412
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=61 blocks=175 us=112868
+SCI2 read KiB/s=775 max_us=23435
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=60 PIO=57 tails=57 DMA_retry=0
+SCI2 arms=59 restarts=0 syncs=1
+SCI2 stream blocks=116 bounded=59
+mstats [save log] (bytes; main RAM excludes VRAM/audio)
+RAM total=16777216 used/reserved~=11929248 available~=4847968
+RAM sampled peak used/reserved=12833176
+Image+BSS=8039716 firmware reserve=65536 main stack reserve=65536
+Heap max system bytes=4784860
+Heap system bytes=4633308 in use bytes=3758460 free bytes=874848
+Unclaimed main RAM=3973120; worker stacks included in heap
+Video framebuffers=7987200 bytes in separate VRAM
+Music RAM [save log]: cached=2535866 (decoder 0) loading=0 peak files=253586
+6 budget=8388608 bytes
+Music file allocations=2 frees=0 cached mask=0xc0 missing mask=0x0; Stop/mut
+e retains cache
+SCI since boot: opens 2 reads 2014 writes 4
+SCI since boot: ID 0 sync 1
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47733
+SCI2 read KiB/s=712 max_us=43074
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer

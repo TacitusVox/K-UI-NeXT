@@ -1,0 +1,4 @@
+command 17, into the pool    64 sectors to 0C3641C0: accepted
+command 16, into the pool    64 sectors to AC3641C0: accepted
+command 17, no block         64 sectors to 00000020: refused, the reader stops the game
+command 16, no block         64 sectors to A0000020: refused, the reader stops the game

@@ -1,0 +1,49 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Looney-Tunes-Runs-24DEC2026-1732-CST-5708ddc599b8.zip",
+  "prepared": "2026-12-24 17:32 CST (America/Chicago)",
+  "round": "Looney Tunes Space Race (EU) on its CD music reader with SCI3 and runs (docs/cdda-looney-tunes-run-delivery.md)",
+  "packaged_at": "5bd21d3b29354d67012bddc0273b44397220e8cd",
+  "gui": {
+    "build": "9697e21d4a05",
+    "replaced": false,
+    "status": "installed; not in this archive; pins both files"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda-s.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-s.kui",
+      "bytes": 375476,
+      "sha256": "2aefc249cc0c2c19998a246ff9232c48019a1e22751eb9475c475ed67e482521",
+      "runtime": {
+        "format": 1,
+        "build": "5708ddc599b8",
+        "payload_bytes": 375412,
+        "memory_bytes": 375412,
+        "crc32": "23b04c67"
+      },
+      "role": "added or replaced"
+    }
+  ],
+  "if_needed": [
+    {
+      "path": "IF-NEEDED/KUI/apps/games/retail-native-cdda-s.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-s.kui",
+      "bytes": 380164,
+      "sha256": "f49392c2a7b0c14d2c33831bd1280cc0d46246a7255d3eff5377121e17f182e4",
+      "runtime": {
+        "format": 1,
+        "build": "08d46058a9ed",
+        "payload_bytes": 380100,
+        "memory_bytes": 380100,
+        "crc32": "8ea2f36e"
+      },
+      "role": "only if the first file fails"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI, every other reader, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

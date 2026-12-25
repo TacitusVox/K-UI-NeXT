@@ -1,0 +1,44 @@
+# Star Gladiator 2 stop pages, transcribed from the owner's photos
+# (19 December 2026, CST). Photos are not kept in the repository.
+# The owner: both discs "now only boot with the background reader off".
+# The owner's launch-timing.txt (late/, records 54 and 56) shows both
+# pages came from the Standard route (Background Off): retail-physical.kui
+# 5032d31d211d, whose selected child is F8807CB16561.
+
+== Star Gladiator 2 (J) 3235BBF6 (owner: "regular", attachment 2)
+K-UI V2.0.0 LAUNCH
+BUILD F8807CB16561
+NATIVE GD IMAGE
+REQUEST REJECTION DETAILS / NATIVE CALLER STACK
+STAR GLADIATOR 2
+IMAGE READ FAILED
+FN CMD REJECT SP PARAM
+00000002 00000011 00000000 8C00F328 00000000
+PR S20 S36 S60
+8C8D186A 00000000 00000000 00000000
+STOPPED: PHOTO SCREEN
+POWER CYCLE
+
+== Star Gladiator 2 trial (J) 780DCABA (owner: "demo", attachment 3)
+K-UI V2.0.0 LAUNCH
+BUILD F8807CB16561
+NATIVE GD IMAGE
+REQUEST REJECTION DETAILS / NATIVE CALLER STACK
+STAR GLADIATOR 2
+IMAGE READ FAILED
+FN CMD REJECT SP PARAM
+00000002 00000010 00000000 8C00F340 00000000
+PR S20 S36 S60
+8C8D1A6A 00000000 00000000 00000000
+STOPPED: PHOTO SCREEN
+POWER CYCLE
+
+# Field meaning (src/loader/retail_resident.c, terminal snapshot and
+# report_fault; include/kui/gd_service.h):
+#   FN 2      = KUI_GD_EXEC (the game's per-frame GD step call)
+#   CMD 0x11 / 0x10 = the last GD command (17 DMA read / 16 PIO read)
+#   REJECT 0  = no request was refused for its parameters
+#   SP, PARAM = the game's stack pointer and the call's parameter word
+#   PR        = the game's caller
+# "IMAGE READ FAILED" is drawn when service.error == KUI_GD_ERROR_IO:
+# the reader's read of the disc image from the card failed.

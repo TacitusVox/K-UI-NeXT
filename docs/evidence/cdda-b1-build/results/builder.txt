@@ -1,0 +1,69 @@
+exit rules: the builder test, switch off (b1=0) and on (b1=1)
+== rules b1=0
+Exit rule builder: 19296 checks passed
+== rules b1=1
+Exit rule builder: 125848 checks passed
+== layout b1=0
+Exit rule builder: 21114 checks passed
+== layout b1=1
+Exit rule builder: 127666 checks passed
+== heap b1=0
+Exit rule builder: 40698 checks passed
+== heap b1=1
+Exit rule builder: 147250 checks passed
+== early b1=0
+Exit rule builder: 40791 checks passed
+== early b1=1
+Exit rule builder: 147343 checks passed
+== pd107 b1=0
+Exit rule builder: 92704 checks passed
+== pd107 b1=1
+Exit rule builder: 199256 checks passed
+== ramend b1=0
+Exit rule builder: 92704 checks passed
+== ramend b1=1
+Exit rule builder: 199256 checks passed
+== zerotail b1=0
+Exit rule builder: 92704 checks passed
+== zerotail b1=1
+Exit rule builder: 199256 checks passed
+== call b1=0
+Exit rule builder: 92704 checks passed
+== call b1=1
+Exit rule builder: 199256 checks passed
+== form2 b1=0
+Exit rule builder: 99897 checks passed
+== form2 b1=1
+Exit rule builder: 206449 checks passed
+== late b1=0
+Exit rule builder: 99897 checks passed
+== late b1=1
+Exit rule builder: 206449 checks passed
+== disccheck b1=0
+Exit rule builder: 99897 checks passed
+== disccheck b1=1
+Exit rule builder: 206449 checks passed
+== marks b1=0
+Exit rule builder: 99897 checks passed
+== marks b1=1
+Exit rule builder: 206449 checks passed
+== store b1=0
+Exit rule builder: 99897 checks passed
+== store b1=1
+Exit rule builder: 206449 checks passed
+== direct b1=0
+Exit rule builder: 103004 checks passed
+== direct b1=1
+Exit rule builder: 209556 checks passed
+== entry b1=0
+Exit rule builder: 103004 checks passed
+== entry b1=1
+Exit rule builder: 209556 checks passed
+== hook b1=0
+Exit rule builder: 103004 checks passed
+== hook b1=1
+Exit rule builder: 209556 checks passed
+== zerobss b1=0
+Exit rule builder: 103004 checks passed
+== zerobss b1=1
+Exit rule builder: 209556 checks passed

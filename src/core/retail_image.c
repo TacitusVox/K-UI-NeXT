@@ -240,6 +240,9 @@ enum kui_game_result kui_retail_manifest_validate(const struct kui_retail_manife
 enum kui_game_result kui_retail_manifest_encode_capacity(const struct kui_retail_manifest *m,
     uint8_t out[KUI_RETAIL_IMAGE_WIRE_BYTES], uint32_t async_slots) {
     if(!out || (async_slots != KUI_RETAIL_ASYNC_SLOTS && async_slots != KUI_RETAIL_CE_MAP_SLOTS &&
+#if KUI_GUI_LONG_MAP
+                async_slots != KUI_NATIVE_LONG_MAP_SLOTS &&
+#endif
                 async_slots != KUI_NATIVE_MAP_STANDALONE_SLOTS && async_slots != KUI_NATIVE_MAP_CAP_SLOTS))
         return KUI_GAME_INVALID;
     enum kui_game_result r = validate_capacity(m, async_slots);

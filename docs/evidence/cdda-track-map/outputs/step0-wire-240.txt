@@ -1,0 +1,15 @@
+tree: commit 32cff4f0d390, with  7 files changed, 60 insertions(+), 8 deletions(-)
+== one extent per track file + 0 pieces
+encode: 99 tracks, 99 extents, 198 slots; capacity 160: Invalid image request; capacity 240: OK
+standard reader stage (160): decode (reader map 160 slots, record size 2176 bytes): Invalid image request
+wide reader stage:           decode (reader map 240 slots, record size 3136 bytes): OK; validate: OK; last audio track's last sector: OK; 99 tracks, 99 extents
+== one extent per track file + 42 pieces
+encode: 99 tracks, 141 extents, 240 slots; capacity 160: Invalid image request; capacity 240: OK
+standard reader stage (160): decode (reader map 160 slots, record size 2176 bytes): Invalid image request
+wide reader stage:           decode (reader map 240 slots, record size 3136 bytes): OK; validate: OK; last audio track's last sector: OK; 99 tracks, 141 extents
+== one extent per track file + 43 pieces
+encode: 99 tracks, 142 extents, 241 slots; capacity 160: Invalid image request; capacity 240: Invalid image request
+(no wide wire written: encode result above)
+== one extent per track file + 57 pieces
+encode: 99 tracks, 156 extents, 255 slots; capacity 160: Invalid image request; capacity 240: Invalid image request
+(no wide wire written: encode result above)

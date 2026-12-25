@@ -1,0 +1,10 @@
+1204-T-8112D-50-SOUTH-PARK-RALLY
+  zero fill                  mode 0 raw RX 8C19DF00 raw TX 8C1A9F40 (cells hold 8C19DF00 8C1A9F40) heap start cell 8C111400 R15 8C00F2C4, 8243 steps, 0 floating-point compares ignored, 5 calls skipped: 8C010B0E 8C011296 8C0137C6 8C0137D6 8C0B5A00
+  fill A5                    mode 0 raw RX 8C19DF00 raw TX 8C1A9F40 (cells hold 8C19DF00 8C1A9F40) heap start cell 8C111400 R15 8C00F2C4, 8243 steps, 0 floating-point compares ignored, 5 calls skipped: 8C010B0E 8C011296 8C0137C6 8C0137D6 8C0B5A00
+  skipped calls return 1     mode 0 raw RX 8C19DF00 raw TX 8C1A9F40 (cells hold 8C19DF00 8C1A9F40) heap start cell 8C111400 R15 8C00F2C4, 8366 steps, 0 floating-point compares ignored, 11 calls skipped: 8C011296 8C0137C6 8C0137D6 8C0B5A00
+  heap end literal 0CF99000  mode 0 raw RX 8C19DF00 raw TX 8C1A9F40 (cells hold 8C19DF00 8C1A9F40) heap start cell 8C111400 R15 8C00F2C4, 8243 steps, 0 floating-point compares ignored, 5 calls skipped: 8C010B0E 8C011296 8C0137C6 8C0137D6 8C0B5A00
+1205-T-8116N-SOUTH-PARK-RALLY
+  zero fill                  mode 0 raw RX 8C19D6C0 raw TX 8C1A9700 (cells hold 8C19D6C0 8C1A9700) heap start cell 8C110BA0 R15 8C00F2C4, 8243 steps, 0 floating-point compares ignored, 5 calls skipped: 8C010B0E 8C011296 8C0137C6 8C0137D6 8C0B5280
+  fill A5                    mode 0 raw RX 8C19D6C0 raw TX 8C1A9700 (cells hold 8C19D6C0 8C1A9700) heap start cell 8C110BA0 R15 8C00F2C4, 8243 steps, 0 floating-point compares ignored, 5 calls skipped: 8C010B0E 8C011296 8C0137C6 8C0137D6 8C0B5280
+  skipped calls return 1     mode 0 raw RX 8C19D6C0 raw TX 8C1A9700 (cells hold 8C19D6C0 8C1A9700) heap start cell 8C110BA0 R15 8C00F2C4, 8366 steps, 0 floating-point compares ignored, 11 calls skipped: 8C011296 8C0137C6 8C0137D6 8C0B5280
+  heap end literal 0CF99000  mode 0 raw RX 8C19D6C0 raw TX 8C1A9700 (cells hold 8C19D6C0 8C1A9700) heap start cell 8C110BA0 R15 8C00F2C4, 8243 steps, 0 floating-point compares ignored, 5 calls skipped: 8C010B0E 8C011296 8C0137C6 8C0137D6 8C0B5280

@@ -1,0 +1,31 @@
+layout: IP window 0c008100-0c00f400, top window 0cff0100-0d000000, pool end allowed <= 0cff0000
+pool: begin 8c20b4e0; today 00df4b20 bytes ends 8d000000; cut 00de4b20 bytes ends 8cff0000
+top window depth from 0d000000 to its low end: 65280 bytes
+
+sp        | owner ok (today) | owner ok (cut) | put-back window     | page reads stack
+8d000000  | 0                | 1              | 0cff0100-0d000000   | 0
+8cfffffc  | 0                | 1              | 0cff0100-0d000000   | 0
+8cfff000  | 0                | 1              | 0cff0100-0d000000   | 1
+8cff7400  | 0                | 1              | 0cff0100-0d000000   | 1
+8cff7000  | 0                | 1              | 0cff0100-0d000000   | 1
+8cff0100  | 0                | 1              | 0cff0100-0d000000   | 1
+8cff00fc  | 0                | 0              | 0c008100-0c00f400   | 1
+8cff0000  | 0                | 0              | 0c008100-0c00f400   | 1
+8c00f400  | 1                | 1              | 0c008100-0c00f400   | 1
+8c0071c0  | 0                | 0              | 0c008100-0c00f400   | 0
+acfff000  | 0                | 1              | 0cff0100-0d000000   | 0
+0cfff000  | 0                | 1              | 0cff0100-0d000000   | 0
+
+depth  | sp at that depth from 8D000000 | in the top window
+ 33344 | 8cff7dc0                       | 1
+ 35852 | 8cff73f4                       | 1
+ 36864 | 8cff7000                       | 1
+ 65280 | 8cff0100                       | 1
+ 65284 | 8cff00fc                       | 0
+
+relay boot-stack test (frame = r15 at entry - 84):
+  r15 8c00f400 frame 8c00f3ac admitted 1
+  r15 8d000000 frame 8cffffac admitted 0
+  admitted frames: 8c00e000-8c00ffac
+
+GD parameters (16 bytes) at sp+4: today's page 8c0071c4 admitted 0; at the top 8cff8000 admitted 1

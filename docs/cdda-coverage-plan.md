@@ -152,6 +152,10 @@ programs on the host. Nothing here ran on a console unless marked
   Regional copies count separately; titles are fewer.
 - **Not all 426 have music to play** [count]:
   - 183 have four or more audio tracks: real soundtracks;
+    *Corrected 25 December 2026:* this counts tracks, not start programs
+    that play them. In 14 of the 183 the start program never asks for a
+    track. Two more could not be judged
+    ([study](cdda-dreamcast-browser-study.md)).
   - 145 have one to three: some music, some a single long track;
   - 98 have one short track of at most 1,000 sectors (13 seconds), most
     likely a separator between data tracks. These probably need nothing.

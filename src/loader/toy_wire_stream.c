@@ -1171,6 +1171,100 @@ bool kui_wire_stop(struct kui_wire_stream *w) {
     return usable;
 }
 
+#if KUI_TOY_CDDA_RUN
+/* ---- a run's reception (docs/cdda-run-spec.md, section 6.1) ---- */
+#if !KUI_TOY_WIRE_MSB
+#error "A run's reception asks for the bits as sent (SDIR): KUI_TOY_CDDA_RUN needs KUI_TOY_WIRE_MSB"
+#endif
+
+/* The low reader's stream stands paused in an open CMD18 and no wire stream
+ * runs. One reception of `bytes` bytes into physical memory at `to`, taken
+ * as the card sends them (MSB first): kui_wire_start's checks of bus and
+ * channel, its select and wire_start_dma's sequence, with the destination
+ * the caller's and the channel's registers saved for its owner (the low
+ * reader's stream state has the room while no block of its own arrives).
+ * They lie in the auxiliary's front page: once per run, never per block. */
+#ifdef KUI_WIRE_STREAM_TEST
+#define RUN_FRONT
+#define RUN_FENCE(to) kui_wire_test_fence()
+#else
+#define RUN_FRONT __attribute__((__noinline__, __section__(".native_ra_front_code")))
+/* An uncached read of the reception's first word: as fence() for the ring,
+ * a transfer the channel had begun has landed when it returns. */
+#define RUN_FENCE(to) ((void)*(volatile uint32_t *)(uintptr_t)((to) | UINT32_C(0xa0000000)))
+#endif
+RUN_FRONT bool kui_wire_run_arm(uint32_t to, uint32_t bytes, uint32_t sptr, uint32_t *saved) {
+    const uint8_t status = rd8(SSR);
+    if((sptr & 0x0au) || rd8(SCR) != 0x30u || rd8(SMR) != 0x80u || rd8(BRR) != 0 ||
+       (status & (RDRF | FLAGS)) || !(rd16(PDTR) & CS) || (rd8(STBCR) & 1u) ||
+       (rd32(CHCR1) & 7u) || (rd32(DMAOR) & 7u) != 1u) return false;
+    for(unsigned i = 0; i < 4u; ++i) saved[i] = rd32(SAR1 + 4u * i);
+    wire_select();
+    wr8(SPTR, 0x83u); /* TxD latched high as GPIO before the transmitter is off */
+    if((rd8(SPTR) & 0x8au) != 0x82u) {
+        /* Nothing was clocked: the card stands where the stream paused. */
+        (void)wire_deselect();
+        wr8(SPTR, sptr);
+        return false;
+    }
+    wr8(SCR, 0);
+    wr8(SCMR, SDIR);
+    wr32(CHCR1, 0);
+    wr32(SAR1, RDR_PHYSICAL);
+    wr32(DAR1, to);
+    wr32(TCR1, bytes);
+    wr32(CHCR1, RX_DMA);
+    wr8(SCR, 0x50u);
+    return true;
+}
+
+/* Bytes the channel has stored of the reception at `to`, after an uncached
+ * read has let a transfer it had begun land; *running: it still takes
+ * bytes. NONE: the channel is no longer this reception's. */
+RUN_FRONT uint32_t kui_wire_run_stored(uint32_t to, uint32_t bytes, bool *running) {
+    RUN_FENCE(to);
+    const uint32_t control = rd32(CHCR1), at = rd32(DAR1) - to;
+    *running = !(control & 2u) && (control & 1u) && !(rd8(SSR) & ORER) && (rd32(DMAOR) & 7u) == 1u;
+    return rd32(SAR1) == RDR_PHYSICAL && at <= bytes ? at : NONE;
+}
+
+/* End the reception at `to` on a whole byte, as kui_wire_stop ends a run
+ * (Test 76): the channel takes no more, the receiver's register fills and
+ * the byte behind it overruns, two byte times on. Then wire_capture's
+ * sequence and wire_handoff, and the channel's registers back to their
+ * owner as kui_wire_stop gives them back. 1: the reception's, *left bytes
+ * of its count not stored; 0: the channel had become someone else's and is
+ * left alone; -1: the SCI could not be handed back. The stream `w` is off:
+ * its next start writes the two fields the handoff reads again. */
+RUN_FRONT int kui_wire_run_end(struct kui_wire_stream *w, uint32_t to, uint32_t bytes, uint32_t sptr,
+                               const uint32_t *saved, uint32_t *left) {
+    uint32_t count = 1;
+    bool ours = rd32(SAR1) == RDR_PHYSICAL && rd32(DAR1) - to <= bytes;
+    if(ours) wr32(CHCR1, rd32(CHCR1) & ~UINT32_C(1));
+    for(unsigned n = 0; n < 4096u && !(rd8(SSR) & ORER); ++n) {}
+    wr8(SCR, 0);
+    RUN_FENCE(to);
+    ours = rd32(SAR1) == RDR_PHYSICAL && rd32(DAR1) - to <= bytes;
+    if(ours) {
+        wr32(CHCR1, rd32(CHCR1) & ~UINT32_C(5));
+        (void)rd32(CHCR1);
+        RUN_FENCE(to);
+        count = rd32(TCR1);
+        ours = rd32(DAR1) == to + bytes - count;
+        if(ours) wr32(CHCR1, 0);
+    }
+    const uint8_t status = rd8(SSR);
+    if(status & RDRF) (void)rd8(RDR);
+    wr8(SSR, status & ~(RDRF | FLAGS));
+    w->asked = 1u; w->sptr = (uint8_t)sptr;
+    if(wire_handoff(w, (status & ORER) != 0)) return -1;
+    if(!ours) return 0;
+    for(unsigned i = 0; i < 4u; ++i) wr32(SAR1 + 4u * i, saved[i]);
+    *left = count;
+    return 1;
+}
+#endif
+
 /* ---- the reader of the ring ---- */
 
 /* How far the stream has landed in memory. */

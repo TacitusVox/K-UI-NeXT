@@ -1,0 +1,1 @@
+SAME 828 blocks, 814174 lines identical; 83 ended at the old engine's resume (D1-a)

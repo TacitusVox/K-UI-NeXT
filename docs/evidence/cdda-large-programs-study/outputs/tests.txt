@@ -1,0 +1,40 @@
+== as they are today, on the changed source
+large rows: FAIL: the pressings that take reader M are not the rows' programs
+memory rows, the new switch on: stops in tests/test_game_memory_fit.c, check_catalog: Assertion `KUI_GAME_MEMORY_FIT_COUNT == SPEC_COUNT' failed.
+== with the proposed changes
+trial table: 3 pressings take reader M 914a28b493c2, the rows' programs
+row 0: 6107181 9513816 bytes, CRC 780DCABA, pool 8C922B60+7197856, digest 5e42e69a...
+row 1: T1204M 9514072 bytes, CRC 3235BBF6, pool 8C922C60+7197600, digest 82492be2...
+row 2: T1207N 9514104 bytes, CRC 0B9BD71C, pool 8C922C80+7197568, digest c8ca9c7e...
+row 3: T40701D-50 11448614 bytes, CRC 03BAB3EF, pool 8CAFB120+5263072, digest 31da25b7...
+row 4: T12503N 11454022 bytes, CRC 2BDD1F10, pool 8CAFC640+5257664, digest f005be52...
+row 5: T2106M 5502328 bytes, CRC B71E6D11, pool 8C54F580+2296448, digest 8b8612a0...
+N1 entry, kind 1: its own reader and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 2: its own reader and the size only; a CRC or SHA-256 mismatch gives the witness answer
+N1 entry, kind 0: its own reader and the size only; a CRC or SHA-256 mismatch gives the witness answer
+1230-6107181-STAR-GLADIATOR-2/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+1231-T1204M-STAR-GLADIATOR-2/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+891-T1207N-PLASMA-SWORD/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on the edited copy
+581-T40701D-50-INCOMING/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on a copy with one bit changed
+582-T12503N-INCOMING/1ST_READ.BIN: size, CRC and SHA-256 match; the record replays on it, not on a copy with one bit changed
+662-T2106M-L-O-L/101.BIN: size, CRC and SHA-256 match; the record replays on it, not on a copy with one bit changed
+1098-T15003M-EXPENDABLE/1ST_READ.BIN: no row
+6 program(s) with a row
+test_games_native_large_rows: pass
+test_games_native_large_rows: ok
+-- memory rows, the new switch off
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+game memory fit: ok
+-- memory rows, the new switch on
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T15003M    V1.001: 2 edits, literal 00895440 -> 00845440, applied and refused as specified
+game memory fit: ok
+== with a mistake put in: each must stop a test
+L.O.L.'s row open to a reader without exit rules: FAIL: test_games_native_large_rows
+Incoming's rows open to the everyday reader: FAIL: test_games_native_large_rows
+a wrong heap start-up address in Incoming (E)'s direct-tail row: FAIL: test_games_native_large_rows
+one halfword of Expendable (J)'s row left out: stops in tests/test_game_memory_fit.c, check_catalog: Assertion `p->count == e->count' failed.

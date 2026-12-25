@@ -1,0 +1,3 @@
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+-- reader t
+PASS native test reader VGA handoff, catalog and packaged boot stage

@@ -1,0 +1,7 @@
+game_vga_catalog.inc: T-9702N V1.020 has 1 row(s), 0 at the same place
+T-9702D-50 V1.009: 32 rows, old halfwords match; apply with the stage's 1888290 bytes: applied; with the row's own 1888290: applied, the wanted program
+T-9702N V1.020: 32 rows, old halfwords match; apply with the stage's 1888290 bytes: applied; with the row's own 1888290: applied, the wanted program
+T40602N V1.004: 40 rows, old halfwords match; apply with the stage's 3201376 bytes: NOTHING WRITTEN; with the row's own 3332420: applied, the wanted program
+T22901N V1.007: 34 rows, old halfwords match; apply with the stage's 815104 bytes: applied; with the row's own 815104: applied, the wanted program
+T22901D 50 V1.010: 34 rows, old halfwords match; apply with the stage's 840576 bytes: applied; with the row's own 840576: applied, the wanted program
+T-9702N V1.002: 26 rows, old halfwords match; apply with the stage's 1922582 bytes: applied; with the row's own 1922582: applied, the wanted program

@@ -1,0 +1,5 @@
+src/apps/games_retail.o: switches off: as before (f542758162794467); switches on: new
+src/core/vmu_native_heap.o: switches off: as before (39155235649623ff); switches on: as before
+src/core/vmu_native_layout.o: switches off: as before (e8dd3c32776d185e); switches on: new
+src/core/vmu_native_resolution_cache.o: switches off: as before (3515bea6a45a9c74); switches on: as before
+src/core/native_direct_start.o: switches off: as before (580432b54b4ceea0); switches on: as before

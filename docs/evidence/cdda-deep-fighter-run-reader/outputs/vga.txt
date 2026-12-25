@@ -1,0 +1,4 @@
+8ce0880c r _kui_game_vga_profiles
+8ce00a3c T _kui_native_vga_handoff
+8ce1092c b _native_vga_profile
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle

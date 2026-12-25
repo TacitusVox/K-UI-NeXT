@@ -1,0 +1,36 @@
+table offset, function, what it is, drive commands in it, callers in the game's code
++12  8C0B1CF0  initialize                   -  <- none
++16  8C0B1E0E  open a handle                -  <- none
++20  8C0B1EF8  finish                       -  <- 8C03C78A
++24  8C0B16C0                               command 36, function 1, check, function 7  <- none
++28  8C0B1950  initialize the drive         command 40, function 4, drive status, initialize (24)  <- none
++32  8C0B1F5A  set the folder               -  <- none
++36  8C0B2066                               -  <- none
++40  8C0B206A                               -  <- none
++44  8C0B20D2                               -  <- none
++48  8C0B22A6                               -  <- none
++52  8C0B22AE  the library's own handle     -  <- 8C05FBF6
++56  8C0B211C                               -  <- none
++60  8C0B218C  open a file                  -  <- 8C03CBF8 8C03CC7C 8C05F242 8C05F2AE
++64  8C0B2204                               -  <- none
++68  8C0B2208                               -  <- none
++72  8C0B227A  server                       function 2, server  <- none
++76  8C0B229E                               -  <- none
++80  8C0B22B6  read the table of contents   table of contents (19)  <- 8C05FBEE
++84  8C0B2340  read the drive's status      function 4, drive status  <- 8C03C898
++88  8C0B2378  ask for the drive's status   function 2, server, sub-code (34)  <- 8C03C892 8C05FBFC
++92  8C0B2448  play tracks                  function 2, server, play tracks (20)  <- 8C05F99E
++96  8C0B2554  play sectors                 function 2, server, play sectors (21)  <- none
++100 8C0B264C  stop                         function 2, server, pause (22)  <- 8C05FA02
++104 8C0B26F6  pause                        function 2, server, pause (22)  <- 8C05FA30
++108 8C0B27B2  resume                       function 2, server, play sectors (21), play tracks (20), release (23)  <- 8C05FAEA
++112 8C0B28D2  ask for the position         function 2, server, sub-code (34)  <- 8C05FB9E
++116 8C0B2408                               -  <- none
++120 8C0B2968                               -  <- none
+functions called without the table:
+     8C0B2BD6  read a file                  -  <- 8C03CCD4 8C05F26C 8C05F2D8 8C0B197E
+     8C0B2C64  its first way                function 2, server, read (16/17)  <- 8C0B2C18
+     8C0B2D3C  its second way               function 2, server, read (16/17)  <- 8C0B2C0C
+     8C0B2E26  stream read                  function 2, server, stream read (28)  <- nothing in the program
+     8C0B2FCA  seek                         function 2, server, seek (27)  <- nothing in the program
+the server runs from an interrupt: 8C0B1A30 installs 8C0B19A8 on chain code 0900, the graphics library's vertical sync callback

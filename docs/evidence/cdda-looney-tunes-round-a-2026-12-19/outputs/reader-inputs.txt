@@ -1,0 +1,4 @@
+PYTHONPATH=tools python3 tools/stage_distribution.py --print-reader-inputs
+base tree efabb32f: b09e5b5ffd75b70b5e0dd26ebb0f8464b9cb8fa5193ea5690e895a56270c95f6
+scratch tree (scratch_patch.py): 10227a136388f0093bb7d1ebb8901cfc0db16c05db948c8e890a31c72fced338
+config/distribution.json:   "reader_inputs_sha256": "b09e5b5ffd75b70b5e0dd26ebb0f8464b9cb8fa5193ea5690e895a56270c95f6",

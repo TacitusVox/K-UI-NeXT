@@ -1,0 +1,6 @@
+ok    main                                 187cea66d55a contained
+ok    claude/hopeful-franklin-iw92h9       bab5bd084a16 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+PASS K-UI build 7a8042b1d4e0 contains every active line of docs/gui-lines.json

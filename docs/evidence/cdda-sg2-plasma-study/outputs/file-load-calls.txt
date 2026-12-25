@@ -1,0 +1,7 @@
+######## 1230-6107181-STAR-GLADIATOR-2 (the first computed-size request's function)
+== 8c8cfc64
+  8c8cfc6e: jsr 8c8c5a18
+  8c8cfc7c: jsr 8c8c5146
+  8c8cfc8a: jsr 8c8c5c6e
+  8c8cfc9e: jsr 8c8c521e
+  8c8cfca4: jsr 8c8c50f4

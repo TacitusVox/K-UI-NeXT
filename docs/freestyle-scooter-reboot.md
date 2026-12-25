@@ -31,6 +31,9 @@ repository; [console] the owner's reports and video; [inference].
   game uses that memory for nothing else [program]. Spec:
   [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md). Other games
   that write there: [low-area-sweep.md](low-area-sweep.md).
+  *Corrected 25 December 2026:* the game does write there again. It writes a
+  zero to a random place in that memory at every screen refresh
+  ([study](cdda-freestyle-study.md)).
 
 ## The owner's answers (9 December)
 
@@ -112,6 +115,9 @@ taken [inference].
   range, in its cached (`8C`), uncached (`AC`) and physical (`0C`) forms.
   Code that builds a `8C00`/`AC00` address with shifts was searched for
   too; the only one is `AC000010` in the SDK handler. The hits [program]:
+  *Corrected 25 December 2026:* one more write exists. The game works its
+  address out, so this search could not see it
+  ([study](cdda-freestyle-study.md)).
   - `8C004100`: the clear.
   - `8C004020`: the debug-adapter check, never called.
   - `AC004000` (3 words), the SDK's calls to a debugger. In the exception

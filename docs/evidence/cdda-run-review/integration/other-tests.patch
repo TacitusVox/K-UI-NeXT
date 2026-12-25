@@ -1,0 +1,109 @@
+--- tests/sci_stream_model.h	2026-12-24 17:30:30.516686145 +0000
++++ /tmp/rev-data/fix/tests/sci_stream_model.h	2026-12-24 21:16:15.623472214 +0000
+@@ -208,6 +208,12 @@
+     }
+     if(m.extra && address >= m.extra_base && address - m.extra_base < m.extra_bytes)
+         return m.extra + (address - m.extra_base);
++    /* rev-data: a run's reception goes into the game's own RAM. */
++    if(address >= 0x0c010000u && address < 0x0c400000u) {
++        extern unsigned long run_bytes_stored; ++run_bytes_stored;
++        extern void rev_dma_store(uint32_t); rev_dma_store(address);
++        return (uint8_t *)(uintptr_t)(address | 0x80000000u);
++    }
+     assert(!"DMA outside the receive areas");
+     return NULL;
+ }
+@@ -252,8 +258,11 @@
+     *memory(m.dar++) = m.flight;
+     if(!--m.tcr) m.chcr |= 2u;
+ }
++static unsigned rev_drip; /* rev-data: at most so many bytes more at a look */
++static uint32_t rev_drip_seed = 7u;
+ static void advance(void) {
+     if(!m.rx) return;
++    if(rev_drip && m.pause) { rev_drip_seed = rev_drip_seed * 1103515245u + 12345u; m.pause_at = m.received + (rev_drip_seed >> 16) % rev_drip; }
+     if(m.rx_delay) {--m.rx_delay; return;}
+     receive();
+ }
+@@ -333,7 +342,36 @@
+     assert(bytes == KUI_SCI_STREAM_AREA_BYTES && !((uintptr_t)area & 31u));
+     ++m.purges;
+ }
++#if !REV_SCI3
+ bool kui_sci_sd_healthy(void) { return m.healthy; }
++#else
++/* rev-data: what src/experimental/sci3/sci3.c asks of the console, on this
++ * file's registers; the programmed byte exchange through TDR added. */
++static uint8_t rev_tdr; static uint32_t rev_pctra = 0x4000u;
++uint32_t sci3_host_read(uint32_t a, unsigned width) {
++    if(a == 0xff80002cu) return rev_pctra;
++    return kui_sci_stream_test_read(a, width);
++}
++void sci3_host_write(uint32_t a, uint32_t v, unsigned width) {
++    if(a == 0xffe0000cu) { rev_tdr = (uint8_t)v; return; }
++    if(a == 0xff80002cu) { rev_pctra = v; return; }
++    if(a == PDTR) { m.cs_high = (v & 0x80u) != 0u; if(m.cs_high) card.cmd_len = 0; return; }
++    if(a == SSR && !(v & 0x80u) && (m.scr & 0x30u) == 0x30u) {
++        assert(!m.rx && (m.ssr & 0x84u) == 0x84u && !(m.ssr & RDRF) && m.brr == 0 && m.smr == 0x80u && !(m.scmr & 8u));
++        const uint8_t in = m.cs_high ? 0xffu : card_clock(rev8(rev_tdr));
++        m.rdr = rev8(in); m.ssr |= RDRF;
++        return;
++    }
++    kui_sci_stream_test_write(a, v, width);
++}
++void sci3_host_settle(unsigned n) { kui_sci_stream_test_settle(n); }
++void sci3_host_fence(void) { kui_sci_stream_test_fence(); }
++uint32_t sci3_host_physical(const void *b) { return kui_sci_stream_test_physical(b); }
++uint32_t sci3_host_address(const void *b) { return kui_sci_stream_test_physical(b) | 0x80000000u; }
++void sci3_host_purge(const void *b, unsigned n) { kui_sci_stream_test_purge(b, n); }
++uint32_t sci3_host_mask(void) { return 0u; }
++void sci3_host_unmask(uint32_t before) { (void)before; }
++#endif
+ 
+ /* ---- Bus: programmed bytes at the fast rate ---- */
+ static unsigned bus_bytes;
+--- tests/test_retail_async.c	2026-12-22 13:30:46.260852959 +0000
++++ /tmp/rev-data/fix/tests/test_retail_async.c	2026-12-24 21:16:15.627456897 +0000
+@@ -27,7 +27,15 @@
+ static kui_retail_async_region_type test_background_region;
+ #endif
+ 
+-static uint8_t ram[END - BEGIN];
++/* rev-data: the game's RAM at its own address, so that a run's receiver,
++ * which reads its region by address, reads the same bytes. */
++#include <sys/mman.h>
++#define ram (*(uint8_t (*)[END - BEGIN])(uintptr_t)BEGIN)
++__attribute__((constructor)) static void map_ram(void) {
++    void *p = mmap((void *)(uintptr_t)BEGIN, END - BEGIN + 0x200000u, PROT_READ | PROT_WRITE,
++        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
++    if(p != (void *)(uintptr_t)BEGIN) { perror("mmap ram"); _Exit(9); }
++}
+ static uint8_t image_card[2048u * 512u];
+ static uint8_t expected[64u * 2352u];
+ static struct kui_retail_manifest manifest;
+@@ -215,7 +223,7 @@
+     card.nac = 1; card.nac_first = 30; card.busy = 4; card.blocks = 2048; card.high_capacity = true;
+     card_content = content;
+     memset(&m, 0, sizeof(m));
+-    m.smr = 0x80u; m.brr = 0; m.scr = 0x30u; m.ssr = 0x84u; m.sptr = 0; m.cs_high = true; m.healthy = true;
++    m.smr = 0x80u; m.brr = 0; m.scr = REV_SCI3 ? 0u : 0x30u; m.ssr = 0x84u; m.sptr = 0; m.cs_high = true; m.healthy = true;
+     m.sar = 0x11111111u; m.dar = 0x22222222u; m.tcr = 0x33u; m.chcr = 0; m.dmaor = 0x8201u;
+     m.delay = RECEIVE_POLLS; m.late_take = true;
+     memset(&R, 0, sizeof(R)); /* _start clears resident BSS */
+--- tests/test_toy_sdk_liveness.c	2026-12-22 13:30:46.284852961 +0000
++++ /tmp/rev-data/fix/tests/test_toy_sdk_liveness.c	2026-12-24 21:16:15.619479042 +0000
+@@ -100,12 +100,14 @@
+ #endif
+ 
+ uint32_t kui_retail_async_vmu_test_sr(void) { return hw.sr; }
++#if !REV_SCI3
+ enum kui_loader_sd_result kui_sci_sd_acquire(void) {
+     enum kui_loader_sd_result result = model_sci_sd_acquire();
+     if(result == KUI_LOADER_SD_OK) R.shared.port.acquired = true;
+     return result;
+ }
+ void kui_sci_sd_release(void) { R.shared.port.acquired = false; }
++#endif
+ 
+ /* More ticks for the reader's clock at its next look, if a test wants time
+  * to pass with something it counts (tests/test_toy_wire_integration.c). */

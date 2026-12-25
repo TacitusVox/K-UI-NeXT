@@ -7,8 +7,9 @@ usage: test_stage_port_split.py --build DIR [--tools PREFIX]
 
 DIR is a TOY_PORT_SPLIT=1 CD music build (toy-suite-config, stage.elf,
 stage.bin and retail-toy-test-105.kui in DIR). Checks: the switch is in the
-build's toy-suite-config; the linked list has 7 profiles and 30 edits with
-the spec's section 3 values and no proof fields; both line texts are in the
+build's toy-suite-config; the linked list has 9 profiles and 33 edits with
+TOY_R3_ROWS=1, 8 and 31 with TOY_DIRECT_TAIL=1 alone, and 7 and 30 with neither, one
+more of each with TOY_STUNT_GP=1, with the spec's section 3 values and no proof fields; both line texts are in the
 stage; the stage main runs the program's CRC, the leftover clear, then the
 VGA, TV, memory-fit, low-keep and port-split identifies; the handoff tests
 the five profiles in that order and has 5 apply calls, the port-split one
@@ -43,6 +44,9 @@ ROWS = [
      (0x0416E6, 0x041768, 0x0418B0)),
     ('T40217N', 'V1.001', 'U', 564160, 0x9AFC1E31, '_kui_port_split_bangai_o_us', 0x041430,
      (0x041526, 0x0415A8, 0x0416F0)),
+    ('T2204M', 'V1.004', 'J', 1650382, 0x0C19FAEA, '_kui_port_split_marionette_handler_2_jp', 0x038684, ()),
+    ('T40208N', 'V1.001', 'U', 535880, 0xFF1143D5, '_kui_port_split_magforce_us', 0x03875E, ()),
+    ('T22904D 50', 'V1.001', 'E', 2290668, 0x350C57B6, '_kui_port_split_stunt_gp_eu', 0x050538, ()),
 ]
 CALL = [(0, 0xE540, 0xE53E), (2, 0xE600, 0xE602), (6, 0x6463, 0xE400)]
 VOICES = [(0xE31D, 0xE31C), (0x721D, 0x721C), (0xE01D, 0xE01C)]
@@ -65,8 +69,15 @@ def main():
     parser.add_argument('--tools', default='sh-elf-')
     args = parser.parse_args()
     build = args.build
-    require('TOY_PORT_SPLIT=1' in (build / 'toy-suite-config').read_text().split(),
-            'not a TOY_PORT_SPLIT=1 build')
+    config = (build / 'toy-suite-config').read_text().split()
+    require('TOY_PORT_SPLIT=1' in config, 'not a TOY_PORT_SPLIT=1 build')
+    # A+B R3 (docs/cdda-r3-merge-spec.md): Marionette Handler 2 J's row is in
+    # direct-tail and R3-row builds; MagForce US's only in R3-row builds.
+    r3 = 'TOY_R3_ROWS=1' in config
+    # docs/cdda-stunt-gp-study.md 6.2: Stunt GP's row has a switch of its own.
+    gp = 'TOY_STUNT_GP=1' in config
+    rows = [r for r in ROWS if (r[0] != 'T2204M' or r3 or 'TOY_DIRECT_TAIL=1' in config) and
+            (r[0] != 'T40208N' or r3) and (r[0] != 'T22904D 50' or gp)]
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
     image = (build / 'stage.bin').read_bytes()
@@ -75,9 +86,9 @@ def main():
     require(blob.count(image) == 1, 'the packaged module does not carry the linked stage once')
 
     profiles, psize, _ = table['_kui_game_port_split_profiles']
-    require(psize == PROFILE * len(ROWS), f'profile table is {psize} bytes, not {PROFILE * len(ROWS)}')
+    require(psize == PROFILE * len(rows), f'profile table is {psize} bytes, not {PROFILE * len(rows)}')
     total = 0
-    for i, (product, version, area, size, crc, edits_name, first_edit, voices) in enumerate(ROWS):
+    for i, (product, version, area, size, crc, edits_name, first_edit, voices) in enumerate(rows):
         at = profiles + i * PROFILE - STAGE
         (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
          p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from('<IIBxxxIIIIIIII', image, at)
@@ -85,13 +96,21 @@ def main():
                 f'profile {i} identity')
         require(chr(p_area) == area and p_bytes == size and p_crc == crc, f'profile {i} size/CRC')
         require(p_sha == 0 and p_adler == 0 and p_spans == 0 and p_span_count == 0, f'profile {i} proofs')
-        edits = edits_of(first_edit, voices)
+        if product == 'T2204M':
+            edits = [(first_edit, 0xE600, 0xE602)]
+        elif product == 'T22904D 50':
+            edits = [(first_edit, 0xE540, 0xE53E)]
+        elif product == 'T40208N':
+            edits = [(first_edit, 0xE320, 0xE31E), (0x038792, 0x8801, 0xC8FE)]
+        else:
+            edits = edits_of(first_edit, voices)
         eaddr, esize, _ = table[edits_name]
         require(p_edits == eaddr and p_count == len(edits) and esize == 8 * len(edits), f'profile {i} edits')
         got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
         require(got == edits, f'profile {i} edit values {got}')
         total += len(edits)
-    require(total == 30, f'{total} edits, not 30')
+    want = {9: 33, 8: 31, 7: 30}[len(rows) - gp] + gp
+    require(total == want, f'{total} edits, expected {want}')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
 
@@ -142,7 +161,7 @@ def main():
 
     end = table['__retail_stage_bss_end'][0]
     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
-    print(f'PASS port-split list linked: {len(ROWS)} profiles, {total} edits, both line texts, main order '
+    print(f'PASS port-split list linked: {len(rows)} profiles, {total} edits, both line texts, main order '
           f'{crc_call[-1]}<{leaf}<{"<".join(map(str, marks))} (list {list_load}), handoff {len(applies)} applies '
           f'(port split: boot CRC, size, address {EXEC_ADDRESS:08X} in {target}), stage end {end:08X}')
 

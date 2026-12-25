@@ -1,0 +1,17 @@
+from the start of the stack, 8C00F400, down to 8C00C000: 13312 bytes
+
+1314-T15110N-TEST-DRIVE-V-RALLY: 5322 starts
+  most stack in one function: 2104 bytes, at 8C0ADDC8
+  deepest chain of direct calls: 4064 bytes, 12 functions from 8C0AE5E8
+
+1393-T15105D-50-V-RALLY-2-EXPERT-EDITION: 5339 starts
+  most stack in one function: 2104 bytes, at 8C0AD7C0
+  deepest chain of direct calls: 4064 bytes, 12 functions from 8C0ADFE0
+
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD: 5197 starts
+  most stack in one function: 2156 bytes, at 8C0500C4
+  deepest chain of direct calls: 3624 bytes, 9 functions from 8C0B0360
+
+752-17701N-MONACO-GRAND-PRIX: 9422 starts
+  most stack in one function: 16404 bytes, at 8C0C5540
+  deepest chain of direct calls: 32800 bytes, 4 functions from 8C0100A0

@@ -21,6 +21,9 @@
  * authored launcher and game pair (docs/cdda-f2-handover-spec.md, 5.6 check
  * 2): "PRODUCT VERSION REGION IP-CRC32 LAUNCHER-BYTES LAUNCHER-SHA256 TARGET
  * TARGET-BYTES TARGET-SHA256". Without that file the real table answers. The
+ * same with -DKUI_NATIVE_SHORT_START=1 and short.row, the test's own short
+ * start row (docs/cdda-4-wheel-thunder-study.md, section 5): "PRODUCT VERSION
+ * REGION BOOTFILE IP-CRC32 FILE-BYTES PROGRAM-BYTES PROGRAM-SHA256". The
  * environment's CDDA_ROUTE_RAM_PATCH=1 turns one RAM patch on.
  *
  * The fixture directory holds the packages tests/test_games_retail.py makes,
@@ -41,6 +44,7 @@
 #include "kui/native_background_route.h"
 #include "kui/games_retail_refusal.h"
 #include "kui/native_direct_start.h"
+#include "kui/native_short_start.h"
 #include "kui/game_ram_patches.h"
 
 /* The virtual-card code links the SD card's identity, its raw reads and the
@@ -62,7 +66,11 @@ int kui_vmu_history_allocation_mounted(kui_cancel_fn cancel) {
 
 static const char *answer="unresolved";
 static bool large;
-static unsigned builds,refused_allocations;
+static unsigned builds,refused_allocations,released;
+void kui_games_retail_set_memory_release(void (*release)(void));
+/* "freed": the first allocation is refused, the launch's memory release
+ * runs, and the program then fits. */
+static void route_release(void) {assert(test.active && large);large=false;++released;}
 /* The launcher is built with -DKUI_NATIVE_CACHE_BOOT_ALLOC=route_boot_alloc:
  * its one allocation for the whole program comes here. */
 void *route_boot_alloc(size_t bytes) {
@@ -133,6 +141,37 @@ static void direct_load(const char *directory) {
         direct_target,target_bytes,{0}};
     direct_hex(launcher,direct_row.launcher_sha256);direct_hex(target,direct_row.target_sha256);
     direct_row_loaded=true;
+}
+#endif
+static unsigned short_candidates;
+#if KUI_NATIVE_SHORT_START
+/* The test's own short start row, matched as the table matches its rows; the
+ * real table answers first and must give no row for an authored disc. */
+static struct kui_native_short_start short_row;
+static char short_product[16],short_version[16],short_region[16],short_bootfile[17];
+static bool short_row_loaded;
+const struct kui_native_short_start *__real_kui_native_short_start_candidate(const struct kui_game_metadata *,uint32_t);
+const struct kui_native_short_start *__wrap_kui_native_short_start_candidate(const struct kui_game_metadata *m,
+    uint32_t ip_crc32) {
+    assert(!__real_kui_native_short_start_candidate(m,ip_crc32));
+    ++short_candidates;
+    return short_row_loaded && m && m->ip_valid && m->boot_valid && m->native_gd && !m->windows_ce &&
+        !strcmp(m->product,short_row.product) && !strcmp(m->version,short_row.version) &&
+        !strcmp(m->region,short_row.region) && !strcmp(m->bootfile,short_row.bootfile) &&
+        m->boot_bytes==short_row.file_bytes && ip_crc32==short_row.ip_crc32?&short_row:NULL;
+}
+static void short_load(const char *directory) {
+    char path[1024];assert(snprintf(path,sizeof(path),"%s/short.row",directory)<(int)sizeof(path));
+    FILE *file=fopen(path,"r");if(!file)return;
+    char program[80];unsigned ip,file_bytes,program_bytes;
+    assert(fscanf(file,"%15s %15s %15s %16s %x %u %u %79s",short_product,short_version,short_region,short_bootfile,&ip,
+        &file_bytes,&program_bytes,program)==8 && !fclose(file) && strlen(program)==64u);
+    short_row=(struct kui_native_short_start){short_product,short_version,short_region,short_bootfile,ip,file_bytes,
+        program_bytes,{0}};
+    for(unsigned i=0;i<32u;i++) {
+        unsigned value;assert(sscanf(program+2u*i,"%2x",&value)==1);short_row.program_sha256[i]=(uint8_t)value;
+    }
+    short_row_loaded=true;
 }
 #endif
 static uint32_t cdda_le32(const uint8_t *p) {
@@ -302,11 +341,13 @@ static void cdda_check(uint32_t reader,const char *out) {
     if(timing_bytes)host_write(out,"launch-timing.txt",timing,timing_bytes);
     puts("TIMING linked");
 #endif
+    kui_games_retail_set_memory_release(NULL);
     printf("ROUTE prepared=%u writes=%u connects=%u family=%u builds=%u refused-allocations=%u source-passes=%u "
-        "piece-passes=%u crc-passes=%u ip-reads=%u exec-reads=%u standalone-opens=%u dual-opens=%u direct-candidates=%u\n",
+        "piece-passes=%u crc-passes=%u ip-reads=%u exec-reads=%u standalone-opens=%u dual-opens=%u direct-candidates=%u "
+        "released=%u short-candidates=%u\n",
         prepared,test.writes,test.connects,test.family_calls,builds,refused_allocations,test.native_source_passes,
         test.native_piece_passes,test.direct_crc_passes,test.hash_reads[0],test.hash_reads[1],
-        test.standalone_package_opens,test.dual_package_opens,direct_candidates);
+        test.standalone_package_opens,test.dual_package_opens,direct_candidates,released,short_candidates);
     cdda_print_reads();
     if(prepared) {
         /* A prepared launch leaves no reason behind. */
@@ -336,7 +377,9 @@ int main(int argc,char **argv) {
         assert(f_mount(NULL,"0:",0)==FR_OK);kui_media_set(NULL);
     } else {
         assert(!strcmp(argv[3],"check") && argc==9);
-        answer=argv[5];large=!strcmp(argv[6],"large");assert(large || !strcmp(argv[6],"whole"));
+        answer=argv[5];large=!strcmp(argv[6],"large") || !strcmp(argv[6],"freed");
+        assert(large || !strcmp(argv[6],"whole"));
+        if(!strcmp(argv[6],"freed"))kui_games_retail_set_memory_release(route_release);
         FILE *files=cdda_files(argv[2]);struct cdda_file entry;unsigned counted=0u;
         while(cdda_next_file(files,&entry)) if(entry.counted) {
             assert(snprintf(cdda_reader_counted,sizeof(cdda_reader_counted),"/%s",entry.name)<(int)sizeof(cdda_reader_counted));
@@ -345,6 +388,9 @@ int main(int argc,char **argv) {
         assert(!ferror(files) && !fclose(files) && counted<=1u);
 #if KUI_NATIVE_DIRECT_START
         direct_load(argv[2]);
+#endif
+#if KUI_NATIVE_SHORT_START
+        short_load(argv[2]);
 #endif
         char *end=NULL;const unsigned long reader=strtoul(argv[7],&end,16);
         assert(end && end!=argv[7] && !*end && reader<=UINT32_MAX);

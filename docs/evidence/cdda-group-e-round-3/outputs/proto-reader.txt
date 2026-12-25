@@ -1,0 +1,26 @@
+Reader builds in a clean detached worktree at 0bc8f83d (K-UI 0bc8f83d42a4's commit), by ../cdda-stream-ports-round-1/build.sh.
+E1b line: TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 TOY_HEAP_CALL=1 TOY_EARLY_P2_FORM2=1 TOY_LATE_ROUTE=1 TOY_DISC_CHECK_PASS=1 TOY_ZERO_TAIL_CACHED=1 TOY_ROUTE_BIND_CACHED=1 TOY_EARLY_P2_FORM3=1
+std   = E1b line + TOY_EXIT_J=1 TOY_R3_ROWS=1, label 78b9fec622e6 (must equal the installed standard reader)
+viva  = E1b line + TOY_EXIT_J=1 TOY_R3_ROWS=1 TOY_VIVA_START=1, label ee0300000000 (a host prototype label; not a deliverable)
+
+std   build 78b9fec622e6  file 380096 bytes  sha256 3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4  payload 380032 crc32 cba66e0a  published word 0xFFA407FF
+viva  build ee0300000000  file 380384 bytes  sha256 20a9442c75447c01584d3881118a14c05453664bd5b782728a0a95e406010571  payload 380320 crc32 1f5bf41e  published word 0xFFB407FF
+
+std equals docs/evidence/cdda-r3-merge/retail-native-cdda-78b9fec622e6.kui: yes
+std log: PASS native test reader VGA handoff, catalog and packaged boot stage
+viva log: PASS native test reader VGA handoff, catalog and packaged boot stage
+
+Object and section sizes, std -> viva:
+std stage.elf: text 371820 data 0 bss 517128
+viva stage.elf: text 372108 data 0 bss 517128
+std native-worker.elf: text 53232 data 16 bss 13184
+viva native-worker.elf: text 53232 data 16 bss 13184
+
+Packaged parts, std against viva (cmp of each .bin in the build folders):
+  same    native-ra-aux.bin
+  differs native-worker.bin (53248 -> 53248 bytes)
+  differs resident-legacy.bin (15124 -> 15124 bytes)
+  differs resident-sci.bin (15868 -> 15868 bytes)
+  differs stage.bin (371840 -> 372128 bytes)
+  same    vmu-sd-profile.bin
+  differs worker.bin (5316 -> 5316 bytes)

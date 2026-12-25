@@ -78,6 +78,9 @@ a `nop` before the game runs. Every other program runs as before.
 - **What the game loses:** nothing it uses. The game reads and writes that
   memory nowhere else [program, second pass]. The first 256 bytes
   (`8C004000`–`8C0040FF`) were never cleared and stay as they are.
+  *Corrected 25 December 2026:* the game does write there again. It writes a
+  zero to a random place in that memory at every screen refresh
+  ([study](cdda-freestyle-study.md)).
 
 ## The catalog [code to write]
 

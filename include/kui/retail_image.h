@@ -25,7 +25,13 @@
 #if KUI_RETAIL_EXTENDED_MAP != 0 && KUI_RETAIL_EXTENDED_MAP != 1
 #error "KUI_RETAIL_EXTENDED_MAP must be zero or one"
 #endif
-#if KUI_RETAIL_EXTENDED_MAP || KUI_RETAIL_MDK2_CDDA
+#if KUI_NATIVE_LONG_MAP
+#if !KUI_NATIVE_BACKGROUND_MAP160 || !KUI_TOY_CDDA_PAGE || KUI_TOY_CART_LEASE || KUI_RETAIL_EXTENDED_MAP
+#error "Long maps require the paired CD music reader with the full lease"
+#endif
+#include "kui/native_map_capacity.h"
+#define KUI_RETAIL_WIRE_SLOTS KUI_NATIVE_LONG_MAP_SLOTS
+#elif KUI_RETAIL_EXTENDED_MAP || KUI_RETAIL_MDK2_CDDA
 #define KUI_RETAIL_WIRE_SLOTS 256u
 #else
 #define KUI_RETAIL_WIRE_SLOTS KUI_RETAIL_IMAGE_SLOTS
@@ -50,7 +56,11 @@ enum kui_retail_reader { KUI_RETAIL_READER_STANDARD, KUI_RETAIL_READER_ASYNC,
 #error "The enlarged native map requires the paired compact dual stage and readers"
 #endif
 #ifndef KUI_RETAIL_ASYNC_SLOTS
+#if KUI_NATIVE_LONG_MAP
+#define KUI_RETAIL_ASYNC_SLOTS KUI_NATIVE_LONG_MAP_SLOTS
+#else
 #define KUI_RETAIL_ASYNC_SLOTS KUI_NATIVE_MAP_CAP_SLOTS
+#endif
 #endif
 #endif
 #ifndef KUI_RETAIL_ASYNC_SLOTS
@@ -70,7 +80,11 @@ enum kui_retail_reader { KUI_RETAIL_READER_STANDARD, KUI_RETAIL_READER_ASYNC,
 _Static_assert(KUI_RETAIL_MANIFEST_SLOTS == KUI_NATIVE_MAP_STANDALONE_SLOTS,
     "Standalone map record must match its decoded low manifest");
 #endif
-#if KUI_NATIVE_BACKGROUND_MAP160
+#if KUI_NATIVE_LONG_MAP
+_Static_assert(KUI_RETAIL_ASYNC_SLOTS == KUI_NATIVE_LONG_MAP_SLOTS &&
+    KUI_RETAIL_MANIFEST_SLOTS == KUI_NATIVE_LONG_MAP_SLOTS,
+    "The long map belongs to all reader components");
+#elif KUI_NATIVE_BACKGROUND_MAP160
 _Static_assert(KUI_RETAIL_ASYNC_SLOTS == KUI_NATIVE_MAP_CAP_SLOTS &&
     KUI_RETAIL_MANIFEST_SLOTS == KUI_NATIVE_MAP_CAP_SLOTS,
     "The native map record must match both decoder admission and resident capacity");

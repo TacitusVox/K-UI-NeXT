@@ -613,6 +613,9 @@ C_SYMBOL(kui_retail_skies_read_failure):
     nop
 #endif
 
+#ifndef KUI_NATIVE_EXIT_PAGE
+#define KUI_NATIVE_EXIT_PAGE 0
+#endif
 /* Menu command 1 (return to the BIOS menu; A+B+X+Y+Start in most games)
  * shows the reader's counters, then restarts the console so the boot disc
  * starts K-UI again. Other menu functions still forward to firmware. The
@@ -648,6 +651,28 @@ C_SYMBOL(kui_retail_menu_hook):
     jmp @r0
     nop
 #else
+#if KUI_RETAIL_NATIVE_DISC_HEADER
+    /* docs/cdda-deep-fighter-fix-a-spec.md 3: after a zero answer the BIOS
+     * leaves the current disc's 256-byte header at 8C008100. The image is
+     * the booted disc: copy the header the stage loaded at 8C008000 while
+     * it still starts "SEGA", else write nothing. P1 stores, each written
+     * back (ocbwb) for an uncached reader. R0-R3 and T are the caller's. */
+    mov.l .Ldisc_boot_header,r1
+    mov.l @r1,r2
+    mov.l .Ldisc_magic,r0
+    cmp/eq r0,r2
+    bf .Ldisc_header_done
+    mov.l .Ldisc_current_header,r2
+    mov #64,r3
+.Ldisc_header_copy:
+    mov.l @r1+,r0
+    mov.l r0,@r2
+    ocbwb @r2
+    dt r3
+    bf/s .Ldisc_header_copy
+    add #4,r2
+.Ldisc_header_done:
+#endif
     rts
     mov #0,r0
 #endif
@@ -683,6 +708,11 @@ C_SYMBOL(kui_retail_menu_hook):
 #endif
     .align 2
 .Lmenu_original: .long C_SYMBOL(kui_retail_original_menu)
+#if KUI_RETAIL_NATIVE_DISC_HEADER
+.Ldisc_boot_header: .long 0x8c008000
+.Ldisc_current_header: .long 0x8c008100
+.Ldisc_magic: .long 0x41474553
+#endif
 #if KUI_NATIVE_SESSION_CONTROLS
 .Lnative_disc_check: .long C_SYMBOL(kui_retail_native_disc_check)
 #endif
@@ -692,7 +722,14 @@ C_SYMBOL(kui_retail_menu_hook):
 #else
 .Lmenu_stack: .long KUI_RETAIL_HOOK_STACK-16
 #endif
+#if KUI_NATIVE_EXIT_PAGE
+/* docs/cdda-sound-memory-games-study.md 8.4: kui_retail_menu_return restarts
+ * the console here without a word. Take the way of the hooked exits to the
+ * 0x100 page instead: PR and R8 to R14 are still the game's. */
+.Lmenu_report: .long C_SYMBOL(kui_vmu_observe_return_hook)
+#else
 .Lmenu_report: .long C_SYMBOL(kui_retail_menu_return)
+#endif
 
 #if defined(KUI_RETAIL_ASYNC) && defined(KUI_RETAIL_CE)
 /* Windows CE's background reader. CE's interrupt dispatch calls this for

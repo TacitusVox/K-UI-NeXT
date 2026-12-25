@@ -1,0 +1,179 @@
+--- a/src/core/vmu_native_patch.c
++++ b/src/core/vmu_native_patch.c
+@@ -226,6 +226,11 @@
+  * source; no window may overlap the range. */
+ enum {ISLAND_REACH=1024u,ISLAND_MAP=2u*ISLAND_REACH/2u};
+ enum {ISLAND_LONG=1u,ISLAND_WORD=2u,ISLAND_ADDRESS=4u};
++#if KUI_NATIVE_ISLAND_HALF
++#define HALF_ARG(x) ,x
++#else
++#define HALF_ARG(x)
++#endif
+ struct island {uint32_t t,split,end;uint32_t low;uint8_t read[ISLAND_MAP];};
+ static bool island_opener(uint16_t op) {
+     return op==0x000bu || (op&0xf000u)==0xa000u || (op&0xf0ffu)==0x402bu;
+@@ -286,9 +291,22 @@
+     }
+ }
+ static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,
+-    const uint32_t *begins,const uint32_t *ends,size_t windows,uint32_t *first,uint32_t *last,unsigned mode,uint32_t *prior) {
++    const uint32_t *begins,const uint32_t *ends,size_t windows,uint32_t *first,uint32_t *last,unsigned mode,uint32_t *prior
++#if KUI_NATIVE_ISLAND_HALF
++    ,uint32_t *half
++#endif
++    ) {
+     struct island s;
++#if KUI_NATIVE_ISLAND_HALF
++    if(!island_shape(p,bytes,load,at,&s,mode==1u,prior!=NULL || mode==3u)) return false;
++    /* Both pools: after an RTS, and the apparent instruction is the low half
++     * of a whole, aligned, in-image pointer some MOV.L loads. */
++    if(mode==3u && (halfword(p+s.t)!=0x000bu || ((load+at)&3u) || at<s.split || at+4u>s.end ||
++       island_read(&s,at)!=ISLAND_LONG || !ram(pointer(p+at),2u) || (pointer(p+at)&1u) ||
++       physical(pointer(p+at))-physical(load)>bytes-2u)) return false;
++#else
+     if(!island_shape(p,bytes,load,at,&s,mode==1u,prior!=NULL)) return false;
++#endif
+ #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+     /* Only the second attempt for Viva. End after the complete literal.
+      * Every discarded halfword becomes an external source for all the
+@@ -337,7 +355,14 @@
+         } else if((op&0xf000u)==0x9000u) {
+             target=pos+4u+2u*(op&255u);
+             if(target>=guard && target<s.end) {
+-                if(target<begin || target>=s.split) return false;
++                if(target<begin || target>=s.split) {
++#if KUI_NATIVE_ISLAND_HALF
++                    /* One apparent MOV.W of half a whole word, from earlier
++                     * in the image. Its own pool must prove alone below. */
++                    if(half && !*half && pos && pos<s.t && target>=s.split && target+2u<=s.end) {*half=pos;continue;}
++#endif
++                    return false;
++                }
+                 marks[(target-s.t)/64u]|=UINT32_C(1)<<((target-s.t)/2u%32u);
+             }
+         }
+@@ -371,11 +396,11 @@
+     struct pointer_pool_graph saved=*graph;
+     if(pointer_pool(p,bytes,load,at,graph,pool_begin,pool_end)) return true;
+     *graph=saved;
+-    if(island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,0u,NULL))
++    if(island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,0u,NULL HALF_ARG(NULL)))
+         return true;
+ #if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+     if(load==0x8c010000u && bytes==1581356u && (at==0x27858u || at==0x2785cu) &&
+-            island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,2u,NULL)) return true;
++            island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,2u,NULL HALF_ARG(NULL))) return true;
+ #endif
+ #if KUI_NATIVE_ISLAND_PAIR
+     /* Two sequential passes use one stack frame at a time. The supporting
+@@ -383,10 +408,20 @@
+      * another pool), and sees the same complete set of guarded windows. */
+     uint32_t prior=0u,first,last;
+     if(islands==2u &&
+-       island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,0u,&prior) &&
+-       prior && island_proof(p,bytes,load,prior,graph->begins,graph->ends,graph->windows,&first,&last,0u,&prior) &&
++       island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,0u,&prior HALF_ARG(NULL)) &&
++       prior && island_proof(p,bytes,load,prior,graph->begins,graph->ends,graph->windows,&first,&last,0u,&prior HALF_ARG(NULL)) &&
+        last<=*pool_begin-2u) return true;
+ #endif
++#if KUI_NATIVE_ISLAND_HALF
++    /* islands 3: the supporting pool is proved by the complete ordinary
++     * proof with the same windows and no further dependency, and ends
++     * before the primary pool's opener. */
++    uint32_t half=0u,one,two;
++    if(islands==3u &&
++       island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,3u,NULL,&half) &&
++       half && island_proof(p,bytes,load,half,graph->begins,graph->ends,graph->windows,&one,&two,3u,NULL,NULL) &&
++       two<=*pool_begin-2u) return true;
++#endif
+     return false;
+ }
+ #endif
+@@ -482,6 +517,12 @@
+     return interiors(image,bytes,load,windows,count,2u);
+ }
+ #endif
++#if KUI_NATIVE_ISLAND_HALF
++bool kui_vmu_native_patch_no_interiors_half(const void *image,size_t bytes,uint32_t load,
++    const struct kui_vmu_native_patch_window *windows,size_t count) {
++    return interiors(image,bytes,load,windows,count,3u);
++}
++#endif
+ bool kui_vmu_native_patch_no_interiors_islands(const void *image,size_t bytes,uint32_t load,
+     const struct kui_vmu_native_patch_window *windows,size_t count) {
+     return interiors(image,bytes,load,windows,count,true);
+@@ -494,7 +535,7 @@
+ bool kui_vmu_native_patch_island_data(const void *image,size_t bytes,uint32_t load,uint32_t at) {
+     uint32_t first,last;
+     if(!image || bytes>UINT32_C(0xc00000) || at>=bytes || (at&1u)) return false;
+-    return island_proof(image,(uint32_t)bytes,load,at,NULL,NULL,0u,&first,&last,1u,NULL);
++    return island_proof(image,(uint32_t)bytes,load,at,NULL,NULL,0u,&first,&last,1u,NULL HALF_ARG(NULL));
+ }
+ #endif
+ bool kui_vmu_native_patch_no_interior(const void *image,size_t bytes,uint32_t load,
+--- a/src/core/vmu_native_exit.c
++++ b/src/core/vmu_native_exit.c
+@@ -620,7 +620,7 @@
+     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
+     struct kui_vmu_native_exit *out,uint32_t rules
+ #if KUI_NATIVE_ISLAND_PAIR
+-    ,bool paired
++    ,unsigned paired
+ #endif
+     ) {
+     uint32_t used=0u,rule_family=0u;
+@@ -996,6 +996,11 @@
+     if(entries==4u) windows[3]=(struct kui_vmu_native_patch_window){load+(uint32_t)crt,12u};
+     for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
+ #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_ISLAND_PAIR
++#if KUI_NATIVE_ISLAND_HALF
++    if(paired==2u) {
++        if(!kui_vmu_native_patch_no_interiors_half(image,bytes,load,windows,entries+extra_count)) return false;
++    } else
++#endif
+     if(paired) {
+         if(used!=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART) ||
+            !kui_vmu_native_patch_no_interiors_pair(image,bytes,load,windows,entries+extra_count)) return false;
+@@ -1059,6 +1064,16 @@
+             EXIT_RULE(family)|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS,true) && out->family==family;
+ }
+ #endif
++#if KUI_NATIVE_ISLAND_HALF
++/* The study counts it on every program (unpinned). The build pins it to the reviewed image, as the pair above. */
++bool kui_vmu_native_exit_discover_half(const void *image,size_t bytes,uint32_t load,
++    const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
++    struct kui_vmu_native_exit *out) {
++    rules&=~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS);
++    return exit_discover(image,bytes,load,additional,extra_count,out,
++        rules?rules|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS:EXIT_RULES_ISLANDS,2u);
++}
++#endif
+ bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
+     const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
+     struct kui_vmu_native_exit *out) {
+--- a/include/kui/vmu_native_patch.h
++++ b/include/kui/vmu_native_patch.h
+@@ -54,6 +54,10 @@
+ bool kui_vmu_native_patch_no_interiors_pair(const void *,size_t,uint32_t load,
+     const struct kui_vmu_native_patch_window *,size_t count);
+ #endif
++#if KUI_NATIVE_ISLAND_HALF
++bool kui_vmu_native_patch_no_interiors_half(const void *,size_t,uint32_t load,
++    const struct kui_vmu_native_patch_window *,size_t count);
++#endif
+ bool kui_vmu_native_patch_no_interiors_islands(const void *,size_t,uint32_t load,
+     const struct kui_vmu_native_patch_window *,size_t count);
+ bool kui_vmu_native_patch_no_interior_islands(const void *,size_t,uint32_t load,
+--- a/include/kui/vmu_native_exit.h
++++ b/include/kui/vmu_native_exit.h
+@@ -288,6 +288,10 @@
+     const struct kui_vmu_native_patch_window *,size_t count,uint32_t rules,
+     const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+ #endif
++#if KUI_NATIVE_ISLAND_HALF
++bool kui_vmu_native_exit_discover_half(const void *,size_t,uint32_t load,
++    const struct kui_vmu_native_patch_window *,size_t count,uint32_t rules,struct kui_vmu_native_exit *out);
++#endif
+ bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
+     const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
+     struct kui_vmu_native_exit *out);

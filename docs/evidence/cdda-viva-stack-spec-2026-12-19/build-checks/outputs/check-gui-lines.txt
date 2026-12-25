@@ -1,0 +1,7 @@
+ok    main                                 187cea66d55a contained
+docs  claude/hopeful-franklin-iw92h9       26ae715e1666 Docs: design M independent read, ready to package (four notes)
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+WARN  claude/hopeful-franklin-iw92h9: only 1 docs commit(s) missing
+PASS K-UI build 6cb08771e479 contains every active line of docs/gui-lines.json

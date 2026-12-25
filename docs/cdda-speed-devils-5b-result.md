@@ -49,6 +49,11 @@ have Fable tackle the games we're having trouble with"
   menus' music ([1](#1-why-no-music)).
 - **The menu textures: the cause is not established**
   ([2](#2-the-menu-textures)).
+  *Corrected 25 December 2026:* the cause is known. With the reader's 284 KB
+  taken out, the 128 KB block that the pictures pass through no longer fits.
+  5b's channel 0 cut is ruled out. The first menu visit is hit as well as
+  the menus after a race. Checks 1 to 5 are not needed any more
+  ([study](cdda-speed-devils-music-study.md)).
   - 5b's channel 0 cut is unlikely to be the cause, but it is not ruled
     out.
   - The menus after a race are the likelier place. No lease run reached

@@ -1,0 +1,52 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Deep-Fighter-Diag-A-20DEC2026-0324-CST-a23c0014c59d.zip",
+  "prepared": "2026-12-20 03:24 CST (America/Chicago)",
+  "round": "Deep Fighter diag A: the standalone New reader's GD STOP page names the step that ended a failed image read, plus the card stream totals (docs/cdda-deep-fighter-diag-a-spec.md)",
+  "source_commit": "a23c0014c59d402e6355bbb40710e99d5954c2a8",
+  "packaged_at": "a23c0014c59d402e6355bbb40710e99d5954c2a8",
+  "gui": {
+    "build": "8132389774cc",
+    "replaced": false,
+    "status": "retained: K-UI 8132389774cc (installed); check_gui_lines --installed-has 8132389774cc passes"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72860,
+      "sha256": "765c265dfa396925e1e4eaf4954d0fa69a6b15ca567b33580604c4e3050b5da0",
+      "runtime": {
+        "format": 1,
+        "build": "a23c0014c59d",
+        "payload_bytes": 72796,
+        "memory_bytes": 72796,
+        "crc32": "f6e10287"
+      },
+      "status": "replaced: diagnostic standalone New reader a23c0014c59d = fix A 2397bf1951ca plus diag A (KUI_NATIVE_STOP_STEP with KUI_NATIVE_STREAM_REPORT); replaces whatever the card holds",
+      "recipe": "tools/build_standalone_stop_step.py at a23c0014 (replay of bcbd183b plus Main's VGA lines, fix A, diag A; STANDALONE_DISC_HEADER=1 STANDALONE_STOP_STEP=1)"
+    }
+  ],
+  "retained_exact_copies": [
+    {
+      "path": "RESTORE/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72884,
+      "sha256": "194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b",
+      "runtime": {
+        "format": 1,
+        "build": "2397bf1951ca",
+        "payload_bytes": 72820,
+        "memory_bytes": 72820,
+        "crc32": "26862e0f"
+      },
+      "status": "not for copying now: fix A 2397bf1951ca, the standalone of the owner's 19 December runs, to put back after the test if wanted"
+    }
+  ],
+  "control": [],
+  "retained": {
+    "everything else": "K-UI, every other reader, banks, settings, report files, cards, saves and games"
+  },
+  "excluded": "K-UI, report files, KUPs, activation records, banks, settings, game and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8132389774cc",
+  "console": "not run on a console; host checks only",
+  "controls": "one: Speed Devils (US) T17702N 5CC79176, played on the standalone on 7 December; it covers the read-start clear, the removed counters and the moved resident layout"
+}

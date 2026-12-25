@@ -1,0 +1,44 @@
+program: 9518936 bytes, CRC-32 F28415D1, SHA-256 ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11
+design M's six edits: every expected halfword found: yes
+== the start row, as read
+  load 8c86361c: d226, a long load into r2 naming 8c8636b8: yes
+  the slot 8c8636b8 holds 8c8c6f04 (the initializer 8c8c6f04): yes
+  the five between are the R2 form's: yes
+  JSR @r2 at the return - 4 (420b), ADD #32,R4 at the return - 2 (7420): yes
+  the initializer's six are DIRECT32's (741f d353 e6e0 d751 2469 d252): yes; copy, begin and bytes cells 8c7cccb4 8c7cccac 8c7cccb0: yes
+  loads or MOVAs of the slot in the program: 1
+  end-word literal 8c8636ac names 8c0a06b4, which holds 8c805560: pool 8c805580 + 0x7faa80 (to 8d000000)
+  design M's edits inside the row's call or the initializer's six: 0
+== the start row, with design M
+  load 8c86361c: d226, a long load into r2 naming 8c8636b8: yes
+  the slot 8c8636b8 holds 8c8c6f04 (the initializer 8c8c6f04): yes
+  the five between are the R2 form's: yes
+  JSR @r2 at the return - 4 (420b), ADD #32,R4 at the return - 2 (7420): yes
+  the initializer's six are DIRECT32's (741f d353 e6e0 d751 2469 d252): yes; copy, begin and bytes cells 8c7cccb4 8c7cccac 8c7cccb0: yes
+  loads or MOVAs of the slot in the program: 1
+  end-word literal 8c8636ac names 8c86368c, which holds 8c923f40: pool 8c923f60 + 0x6dc0a0 (to 8d000000)
+  the lease (0x47000 + 64) at the pool's bottom: 8c923f60..8c96afa0, at both starts (one start-up, one literal)
+  design M's edits inside the row's call or the initializer's six: 0
+== the two start-up calls
+  8c8b3fca: JSR, loading 8c8635e0: yes
+  8c806e4c: JSR, loading 8c8635e0: yes
+== the driver across the restart
+  pad init 8c8b4b80 sets the flag 8c7ae181 to 1 (8c8b4bc2) and calls 8c8b756c with r4 = its r6, r5 = its r5: yes
+  the start-up passes r5 = 8c6c61c0 and r6 = 8c6d21e0 (8c86363e, 8c863640): yes
+  the driver entry 8c8befb0 stores the static manager 8c7cb8d8 (cell 8c7cc9cc - 0x10F4) at 8c8befc8: yes
+  it sets manager+0xFB8 (ready) to 1 at 8c8bf060 and MDEN (base+0x14) to 1 at 8c8bf08e: yes
+  the DMA start routine 8c8bf2f8 returns -3 unless manager+0xFB8 is 1 (8c8bf306..8c8bf30e): yes
+  and sets it to 0 after the window (8c8bf3fa): yes
+  the gate 8c8bf40c returns -3 when manager+0xFB8 is not 0: yes
+  the server 8c8b77bc calls the consumer only when the gate's result (r12) is 0 or more (8c8b77ec CMP/PZ, BF/S): yes
+  the driver exit 8c8b78d8 masks (8c8b78f2), clears A05F6920 bits 12 and 13 (8c8b78fc), deletes the four handlers, then calls the finish: yes
+  the second DMA-end handler 8c8b74da writes 0x1000 to ISTNRM (acknowledges bit 12): yes
+  the shut-down masks interrupts (IMASK 15) at its end, 8c863756: yes
+  the start-up masks at 8c8635fe and clears IMASK at 8c863652 (AND 0xFF0F, no OR): yes
+  the 50/60 Hz screen ends by setting the vertical-blank callback to 0 (8c8b4028: 8c8ca0cc with r4 = 0): yes
+  the start-up's hardware init 8c8b5600 calls 8c8d4154 (8c8b560e): yes
+  and 8c8d4154 writes its default handler 8c8e5e08 to VBR+0x1C8..+0x2C0 in steps of 4 (8c8d42ae..8c8d42cc: 0x200, 0xFE40, 0x820): yes
+== the sound driver's name at 8c092b70
+  loaded at 8c85d0a4
+  8c8a0d20's first ten calls in order (the first leads to the second start-up; 8c85d092 loads the driver): 8c806bb4 8c805952 8c8672d0 8c867374 8c806bac 8c806ba0 8c806ba4 8c806ba8 8c807422 8c806bb8
+  the name's load at 8c85d0a4 lies in 8c85d092, called from 8c8a0d20 after the second start: yes

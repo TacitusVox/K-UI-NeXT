@@ -1,0 +1,279 @@
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * [new branch]      4e5b7863dc5425cb8d69825e87457c6ebdf0421f -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            4e5b7863dc5425cb8d69825e87457c6ebdf0421f -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+   4e5b786..55c240a  55c240a6a0dc469f24047f12cbdecd573e87b599 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            55c240a6a0dc469f24047f12cbdecd573e87b599 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+   55c240a..5b74f1e  5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> FETCH_HEAD
+Indexing existing nightly releases.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> FETCH_HEAD
+Indexing existing nightly releases.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> FETCH_HEAD
+Omitting unavailable or changed historical release nightly-616d0f21d7ef9eafc53998c023e64c20e235bb32
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            5b74f1e8ac20a0bde170a67ed5225e08d7cfb6bb -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+   5b74f1e..8f9a39e  8f9a39e7d4762be0397b4b75010f41976c1e559a -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            8f9a39e7d4762be0397b4b75010f41976c1e559a -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpq6e665ok/origin
+ * branch            8f9a39e7d4762be0397b4b75010f41976c1e559a -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpiqirvyt9/origin
+ * [new branch]      ec77ba77e158a47312897db68279181bdd4e231c -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpiqirvyt9/origin
+ * branch            ec77ba77e158a47312897db68279181bdd4e231c -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpiqirvyt9/origin
+ * branch            ec77ba77e158a47312897db68279181bdd4e231c -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpiqirvyt9/origin
+ * branch            ec77ba77e158a47312897db68279181bdd4e231c -> FETCH_HEAD
+Software inputs changed; building nightly.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * [new branch]      ea22549cc1e35830400e37ede315608844d4949a -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+Software inputs changed; building nightly.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+Software inputs changed; building nightly.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+   ea22549..fde7aa9  fde7aa9e23f68d69e9b2781c58b21a72c6dffd00 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            fde7aa9e23f68d69e9b2781c58b21a72c6dffd00 -> FETCH_HEAD
+Skipped: matching software inputs already published or a newer main commit exists.
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ * branch            ea22549cc1e35830400e37ede315608844d4949a -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin
+ ! [rejected]        5ddd6524294bf9003719ecbf635026ca50b47984 -> nightly-channel (stale info)
+error: failed to push some refs to '/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpkx6l5i0d/origin'
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Skipping nightly-919d72cd74d259b4b2f8b4511c20f258e6c87098: Truncated update package
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+Main changed during the release upload; keeping the previous feed.
+Software inputs changed; building nightly.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * [new branch]      b51ddcaf38795a0b5197dd8048c2d3d1fb720677 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            b51ddcaf38795a0b5197dd8048c2d3d1fb720677 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            b51ddcaf38795a0b5197dd8048c2d3d1fb720677 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   b51ddca..222327d  222327d5fedc1b15001009711dee61ee67eb8e20 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            222327d5fedc1b15001009711dee61ee67eb8e20 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            222327d5fedc1b15001009711dee61ee67eb8e20 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   222327d..396ef69  396ef695049cbfddad026f2ca3616fdfd4827387 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            396ef695049cbfddad026f2ca3616fdfd4827387 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            396ef695049cbfddad026f2ca3616fdfd4827387 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   396ef69..aaf9124  aaf912493170181077ac5a1b54124b07e3afb540 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            aaf912493170181077ac5a1b54124b07e3afb540 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            aaf912493170181077ac5a1b54124b07e3afb540 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   aaf9124..0188124  0188124607d70b3d906807878ed0ca04b8cbdf58 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            0188124607d70b3d906807878ed0ca04b8cbdf58 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            0188124607d70b3d906807878ed0ca04b8cbdf58 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   0188124..82bd219  82bd2192c5b26bfa15fd47afb789c3d8cfa49591 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            82bd2192c5b26bfa15fd47afb789c3d8cfa49591 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            82bd2192c5b26bfa15fd47afb789c3d8cfa49591 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   82bd219..0703ed4  0703ed4e649af7b332d9a6b7b5a00e36051b62c8 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            0703ed4e649af7b332d9a6b7b5a00e36051b62c8 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            0703ed4e649af7b332d9a6b7b5a00e36051b62c8 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   0703ed4..9c1b5f5  9c1b5f5d262c03fb2e6731309688e5e17b8a102e -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            9c1b5f5d262c03fb2e6731309688e5e17b8a102e -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            9c1b5f5d262c03fb2e6731309688e5e17b8a102e -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   9c1b5f5..6f26d11  6f26d111ccb2e98e3d5de3faadff23526d23cca7 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            6f26d111ccb2e98e3d5de3faadff23526d23cca7 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            6f26d111ccb2e98e3d5de3faadff23526d23cca7 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   6f26d11..32d90b4  32d90b4aac9c86c5381e873d309a59772c11aa54 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            32d90b4aac9c86c5381e873d309a59772c11aa54 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            32d90b4aac9c86c5381e873d309a59772c11aa54 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   32d90b4..dce7365  dce7365fcc7785ed7fc0104aa79ae8afc2e7ff1d -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            dce7365fcc7785ed7fc0104aa79ae8afc2e7ff1d -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            dce7365fcc7785ed7fc0104aa79ae8afc2e7ff1d -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+   dce7365..a321ccd  a321ccdd87e1d04a0c1eb4a5eb6f2fbb45f3d958 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            a321ccdd87e1d04a0c1eb4a5eb6f2fbb45f3d958 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            a321ccdd87e1d04a0c1eb4a5eb6f2fbb45f3d958 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmptzxs_osp/origin
+ * branch            a321ccdd87e1d04a0c1eb4a5eb6f2fbb45f3d958 -> FETCH_HEAD
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Software inputs changed; building nightly.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * [new branch]      d883fc52e24676b5d01d94cd47b1ff5ff6b45754 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            d883fc52e24676b5d01d94cd47b1ff5ff6b45754 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            d883fc52e24676b5d01d94cd47b1ff5ff6b45754 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   d883fc5..7fac6be  7fac6bee482f708359e1ea79c66600fc3fdc99df -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            7fac6bee482f708359e1ea79c66600fc3fdc99df -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            7fac6bee482f708359e1ea79c66600fc3fdc99df -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   7fac6be..50bf7b7  50bf7b78ad3b2bf639a16ca09260488b5c8d4d41 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            50bf7b78ad3b2bf639a16ca09260488b5c8d4d41 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            50bf7b78ad3b2bf639a16ca09260488b5c8d4d41 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   50bf7b7..466aa6c  466aa6c787b35edae70806e4d9ed4081514d8897 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            466aa6c787b35edae70806e4d9ed4081514d8897 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            466aa6c787b35edae70806e4d9ed4081514d8897 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   466aa6c..d7e2629  d7e26298c168defae9071108e9dd40664e4a9b16 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            d7e26298c168defae9071108e9dd40664e4a9b16 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            d7e26298c168defae9071108e9dd40664e4a9b16 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   d7e2629..254d7eb  254d7eb15bae39356cb4b3502c278bacae44d7c7 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            254d7eb15bae39356cb4b3502c278bacae44d7c7 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            254d7eb15bae39356cb4b3502c278bacae44d7c7 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   254d7eb..37b0e64  37b0e64778d16851601584ced52220115694723c -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            37b0e64778d16851601584ced52220115694723c -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            37b0e64778d16851601584ced52220115694723c -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   37b0e64..254a4cb  254a4cb4061d765ddaed7a79b4b46bf16d6ea05c -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            254a4cb4061d765ddaed7a79b4b46bf16d6ea05c -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            254a4cb4061d765ddaed7a79b4b46bf16d6ea05c -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   254a4cb..55e347c  55e347c9f9674a1c14d64f2ad2f1fe74dffbacdf -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            55e347c9f9674a1c14d64f2ad2f1fe74dffbacdf -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            55e347c9f9674a1c14d64f2ad2f1fe74dffbacdf -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   55e347c..e8db770  e8db770bf6017ad89ac544464cdcf59160f34c33 -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            e8db770bf6017ad89ac544464cdcf59160f34c33 -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            e8db770bf6017ad89ac544464cdcf59160f34c33 -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   e8db770..88a507f  88a507fafc10067b29b72707046c97b80606310f -> nightly-channel
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            88a507fafc10067b29b72707046c97b80606310f -> FETCH_HEAD
+From /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+ * branch            88a507fafc10067b29b72707046c97b80606310f -> FETCH_HEAD
+To /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/work/tmpf_nebnya/origin
+   88a507f..790974d  790974d8874e4698fdaad5f4efcc720eea672a5d -> nightly-channel
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+Skipped: matching software inputs already published or a newer main commit exists.
+.fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+.
+----------------------------------------------------------------------
+Ran 20 tests in 33.159s
+
+OK

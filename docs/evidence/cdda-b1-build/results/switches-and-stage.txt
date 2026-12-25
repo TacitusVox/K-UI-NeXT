@@ -1,0 +1,6 @@
+== check 3: tests/test_native_b1_arena.py --build (the B1 reader)
+PASS the recipe: 45 stage objects with the switch, all that the stage links; 75 other objects and every other line unchanged
+PASS the recipe refuses another value and a reader without the game window
+PASS the stage goes on only with a replayed arena record; any other launch stops on its page
+PASS native_arena_plan_bind() asks the B1 table with the switch and the old one without
+PASS the linked stage has the B1 table and page and not the old table; the resident parts have none of it

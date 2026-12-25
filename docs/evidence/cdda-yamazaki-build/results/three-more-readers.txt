@@ -1,0 +1,6 @@
+commit 56dcaa413cb51d6bae0114e2ece0c620b964bfd6 changes 0
+same      b1 9b45e89e94cc 3a32140ac738528680d1ff1f63bc44545b4e87cd8ec6216bbe03b9172bd88a87
+identical to resources/distribution: retail-native-standalone.kui 0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0
+same      stand-alone 8ba142e721b5 0ea34d21fde40699c65683293d38d3f5da9267dcb8ae565603aa5972b7db93f0
+same      Deep Fighter f6419bb24044 0d791eb4c4987cb8139f31a95e3ed65db29d65fa28eac645bf019e295de014dd
+exit 0

@@ -1,0 +1,10 @@
+H10 at a23c0014c59d: make test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+rc 0
+tools/check_native_test_vga.py on the new module (folder of links: stage_asm.o, stage.elf, stage.bin from the tool's switch-on build h4/on; retail-maple-observe.kui -> h4/retail-native-standalone.kui, a23c0014c59d)
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc 0
+the same on fix A's module (h4/fix-a build; retail-maple-observe.kui -> S0.2's 194f92e6 module)
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc 0

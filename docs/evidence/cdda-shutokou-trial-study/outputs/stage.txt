@@ -1,0 +1,7 @@
+tree.o and new.o: 711 and 711 loaded sections, 0 differ
+tree-direct.o and new-direct.o: 714 and 714 loaded sections, 0 differ
+new-direct.o and new-twin.o: 714 and 714 loaded sections, 4 differ: .rodata.CSWTCH.542 6 -> 0 bytes, .rodata.CSWTCH.543 0 -> 6 bytes, .rodata.kui_native_heap_call_rows 240 -> 300 bytes, .text.native_restart_bind 1988 -> 2080 bytes
+new.o and new-direct.o: 711 and 714 loaded sections, 8 differ: .rodata.CSWTCH.536 6 -> 0 bytes, .rodata.CSWTCH.542 0 -> 6 bytes, .rodata.kui_native_heap_call_rows 180 -> 240 bytes, .rodata.kui_native_heap_direct_ops 0 -> 42 bytes, .rodata.kui_native_heap_direct_rows 0 -> 136 bytes, .text.native_restart_bind 1504 -> 1988 bytes, .text.native_restart_init_holds 192 -> 380 bytes, .text.native_restart_literal 0 -> 16 bytes
+new: text 164396
+new-direct: text 165322
+new-twin: text 165474

@@ -119,6 +119,9 @@ Names used below:
     0, the boot blocks, the 800,032-byte mode-5 work area and the menu's
     channels 3 to 8 (3,383,488). Their temporaries read are about 1 MiB
     each.
+    *Corrected 25 December 2026:* the menus hold about 12.9 MB of the 13.1
+    MB pool. This page did not know the menu engine's own blocks
+    ([study](cdda-speed-devils-music-study.md)).
   - The movie library's buffers and the menus' small blocks were not read.
     They would need about 7.4 MB more to reach that page.
 - **Only a race holds that much.**
@@ -132,6 +135,8 @@ Names used below:
     on the safe side.
   - With the lease, such a temporary only lands elsewhere: the menus use
     under half of the pool.
+    *Corrected 25 December 2026:* this is wrong too. The menus fill almost
+    all of the pool ([study](cdda-speed-devils-music-study.md)).
 - **Not a stack, a DMA target or an overrunning clear** [inference]. The 24
   KiB below D stayed untouched all session, and the game's own blocks
   account for D.

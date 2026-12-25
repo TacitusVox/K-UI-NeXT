@@ -1,0 +1,170 @@
+submit window S: 8c8bf382; server consumer calls: 8c8b77ec
+  DMA start routine (S-0x8A): 8c8bf2f8
+  gate (S+0x8A): 8c8bf40c
+  ready (S+0xF4): 8c8bf476
+  consumer (S+0x10A): 8c8bf48c
+  driver entry (S-0x3D2): 8c8befb0
+  server entry (call-0x38): 8c8b77bc
+  completion call 8c8b77f4, its slot 8c8b78bc holds 8c8bf48c
+server entry 8c8b77bc is named or reached at 28 sites
+DMA start routine 8c8bf2f8 is named or reached at 2 sites
+consumer 8c8bf48c is named or reached at 1 sites
+pad init 8c8b756c: SR writes at 8c8b758c 8c8b7612
+  8c8b759a: chain add 8c8d3cc8, event 0900, handler 8c8b7484
+  8c8b75a6: chain add 8c8d3cc8, event 0a00, handler 8c8b74c6
+  8c8b75b2: chain add 8c8d3cc8, event 0a00, handler 8c8b74da
+  8c8b75be: chain add 8c8d3cc8, event 0a20, handler 8c8b74e2
+  8c8b75f0: the driver entry 8c8befb0
+the chain-add routine: 8c8d3cc8
+driver exit 8c8b78d8: SR writes at 8c8b78f2 8c8b7932
+  8c8b7902: jsr 8c8d3fcc
+  8c8b7906: jsr 8c8d3fcc
+  8c8b790a: jsr 8c8d3fcc
+  8c8b790e: jsr 8c8d3fcc
+  8c8b7914: jsr 8c8bf5ee
+  8c8b791e: jsr 8c8b6e8c
+  literal a05f6920 loaded at 8c8b78f6
+  literal 8c7aefb8 loaded at 8c8b78fe
+span A: the finish returns; the rest of the driver exit, the pad exit and the shut-down
+  roots: 8c8b7918 8c8b4f76 8c86373c; stops: -
+  functions reached within 8 calls: 20; instructions walked: 653
+    reaches server entry 8c8b77bc: NO
+    reaches DMA start routine 8c8bf2f8: NO
+    reaches consumer 8c8bf48c: NO
+    reaches gate 8c8bf40c: NO
+    reaches Maple finish 8c8bf5ee: NO
+    reaches frame handler 8c8b7484: NO
+    reaches Maple error check 8c8b7670: NO
+    reaches DMA-end handler 8c8b74c6: NO
+  literals naming RAM from the program's end (8c923f58) to 8d000000, the pool and the lease: 0
+  Maple, Holly-interrupt or manager-cell literals loaded: 0
+  SR writes: 6 (first: the IMASK each sets; an OR #240 sets 15)
+    8c863756 in 8c86373c (preceded by 0002 9316 2039 cbf0)
+    8c8b5650 in 8c8b563a (preceded by 2f02 0002 2039 cbf0)
+    8c8b566c in 8c8b563a (preceded by 4008 2219 4008 202b)
+    8c8b7932 in 8c8b7918 (preceded by 4008 2329 4008 203b)
+    8c8c7076 in 8c8c7064 (preceded by 6703 0002 2039 cbf0)
+    8c8c70f8 in 8c8c7064 (preceded by 4008 2329 4008 203b)
+  calls through a register not named: 1
+    8c8b5682 in 8c8b5676 (jmp)
+span B: from the shut-down's return to the second start-up's pad init (main, the set-up, the start-up to 8c863642)
+  roots: 8c8a0d20 8c8635e0; stops: 8c8a0d20@8c8a0d28 8c806e20@8c806e4c 8c8635e0@8c86363c
+  functions reached within 8 calls: 197; instructions walked: 15853
+    reaches server entry 8c8b77bc: NO
+    reaches DMA start routine 8c8bf2f8: NO
+    reaches consumer 8c8bf48c: NO
+    reaches gate 8c8bf40c: NO
+    reaches Maple finish 8c8bf5ee: NO
+    reaches frame handler 8c8b7484: NO
+    reaches Maple error check 8c8b7670: NO
+    reaches DMA-end handler 8c8b74c6: NO
+  literals naming RAM from the program's end (8c923f58) to 8d000000, the pool and the lease: 2
+    8c8b7200 in 8c8b7118: 0cffffff
+    8c90cc1a in 8c90c9a4: acc00000
+  Maple, Holly-interrupt or manager-cell literals loaded: 7
+    8c8c9718 in 8c8c9592: a05f6900
+    8c8d3dea in 8c8d3cc8: a05f6920
+    8c8d3e04 in 8c8d3cc8: a05f6924
+    8c90e4f8 in 8c90e4e0: a05f6930
+    8c90e500 in 8c90e4e0: a05f6938
+    8c90e504 in 8c90e4e0: a05f6900
+    8c90e50a in 8c90e4e0: a05f6908
+  SR writes: 25 (first: the IMASK each sets; an OR #240 sets 15)
+    8c8635fe in 8c8635e0 (preceded by 2039 1f51 cbf0 2f62)
+    8c8c7076 in 8c8c6f04 (preceded by 6703 0002 2039 cbf0)
+    8c8c70f8 in 8c8c6f04 (preceded by 4008 2329 4008 203b)
+    8c8c6fc8 in 8c8c6fae (preceded by 2f01 0002 2039 cbf0)
+    8c8c7016 in 8c8c6fae (preceded by 4008 2239 4008 202b)
+    8c8c7036 in 8c8c6fae (preceded by 4008 2329 4008 203b)
+    8c8c7076 in 8c8c7064 (preceded by 6703 0002 2039 cbf0)
+    8c8c70f8 in 8c8c7064 (preceded by 4008 2329 4008 203b)
+    8c8c9464 in 8c8c9440 (preceded by 1f03 0002 2039 cbf0)
+    8c8c9540 in 8c8c9440 (preceded by 4008 2239 4008 202b)
+    8c8d3b4c in 8c8d3b38 (preceded by 2f01 0002 2039 cbf0)
+    8c8d3c8c in 8c8d3c78 (preceded by 2f01 0002 2039 cbf0)
+    8c8d3cc2 in 8c8d3c78 (preceded by 4008 2329 4008 203b)
+    8c8d3cf4 in 8c8d3cc8 (preceded by 81f4 0002 2039 cbf0)
+    8c8d3e5a in 8c8d3cc8 (preceded by 4008 2329 4008 203b)
+    8c8d416a in 8c8d4154 (preceded by 2f02 0002 2039 cbf0)
+    8c8d42ac in 8c8d4154 (preceded by 4008 2329 4008 203b)
+    8c8d42e6 in 8c8d4154 (preceded by 8c8e 0002 d102 2019)
+    8c8dd8d8 in 8c8dd8c2 (preceded by 2f02 0002 2039 cbf0)
+    8c8dd934 in 8c8dd8c2 (preceded by 4008 2329 4008 203b)
+    8c909a30 in 8c909a10 (preceded by 6903 0002 2039 cbe0)
+    8c909a46 in 8c909a10 (preceded by 4008 2129 4008 201b)
+    8c909c14 in 8c909a10 (preceded by 4008 2329 4008 203b)
+    8c90e4f2 in 8c90e4e0 (preceded by 6503 0002 2039 cbf0)
+    8c90e526 in 8c90e4e0 (preceded by 4008 2139 4008 201b)
+  calls through a register not named: 12
+    8c8c97d6 in 8c8c9592 (jmp)
+    8c8c6dee in 8c8c6de0 (jmp)
+    8c8e2ca2 in 8c8e2b40 (braf)
+    8c8e2d62 in 8c8e2b40 (braf)
+    8c8de7ce in 8c8de7c0 (jsr)
+    8c8ccd20 in 8c8ccd14 (braf)
+    8c8be940 in 8c8be938 (jmp)
+    8c8e5806 in 8c8e57ce (jsr)
+    8c8e5832 in 8c8e57ce (jsr)
+    8c8b6cfc in 8c8b6cf0 (jmp)
+    8c8e4600 in 8c8e45e0 (jsr)
+    8c90defc in 8c90dee6 (jmp)
+span C: the pad init and the start-up to its unmask at 8c86364c
+  roots: 8c86363c; stops: 8c86363c@8c86364c
+  functions reached within 8 calls: 41; instructions walked: 1959
+    reaches server entry 8c8b77bc: NO
+    reaches DMA start routine 8c8bf2f8: NO
+    reaches consumer 8c8bf48c: NO
+    reaches gate 8c8bf40c: NO
+    reaches Maple finish 8c8bf5ee: NO
+    reaches frame handler 8c8b7484: NO
+    reaches Maple error check 8c8b7670: NO
+    reaches DMA-end handler 8c8b74c6: NO
+  literals naming RAM from the program's end (8c923f58) to 8d000000, the pool and the lease: 0
+  Maple, Holly-interrupt or manager-cell literals loaded: 13
+    8c8b7504 in 8c8b7504: 8c7cc9cc
+    8c8b75fa in 8c8b756c: a05f6920
+    8c8befb2 in 8c8befb0: 8c7cc9cc
+    8c8bf72c in 8c8bf72a: 8c7cc9cc
+    8c8bf7a2 in 8c8bf7a2: 8c7cc9cc
+    8c8bf8fe in 8c8bf8ec: 8c7cc9cc
+    8c8bfb70 in 8c8bfb70: 8c7cc9cc
+    8c8bfbcc in 8c8bfbb4: 8c7cc9cc
+    8c8c0b8c in 8c8c0b8c: 8c7cc9cc
+    8c8c0bc0 in 8c8c0bc0: 8c7cc9cc
+    8c8c0bc4 in 8c8c0bc0: a05f6c00
+    8c8d3dea in 8c8d3cc8: a05f6920
+    8c8d3e04 in 8c8d3cc8: a05f6924
+  SR writes: 8 (first: the IMASK each sets; an OR #240 sets 15)
+    8c8b7044 in 8c8b6fd0 (preceded by 1f01 0002 2039 cbf0)
+    8c8b70f4 in 8c8b6fd0 (preceded by 4008 2239 4008 202b)
+    8c8b758c in 8c8b756c (preceded by 1f02 0002 2039 cbf0)
+    8c8b7612 in 8c8b756c (preceded by 4008 2319 4008 203b)
+    8c8d3cf4 in 8c8d3cc8 (preceded by 81f4 0002 2039 cbf0)
+    8c8d3e5a in 8c8d3cc8 (preceded by 4008 2329 4008 203b)
+    8c8dd8d8 in 8c8dd8c2 (preceded by 2f02 0002 2039 cbf0)
+    8c8dd934 in 8c8dd8c2 (preceded by 4008 2329 4008 203b)
+  calls through a register not named: 0
+chain registrations in the program: 13
+  8c8b5034: event 0900 handler 8c8b5050; reaches the server: NO; the DMA start: NO
+  8c8b5902: event 0a00 handler 8c8b58a4; reaches the server: NO; the DMA start: NO
+  8c8b7228: event 0a60 handler 8c8bec44; reaches the server: NO; the DMA start: NO
+  8c8b7242: event 0a80 handler 8c8bec44; reaches the server: NO; the DMA start: NO
+  8c8b725c: handler not a literal
+  8c8b759a: event 0900 handler 8c8b7484; reaches the server: yes; the DMA start: yes
+  8c8b75a6: event 0a00 handler 8c8b74c6; reaches the server: yes; the DMA start: NO
+  8c8b75b2: event 0a00 handler 8c8b74da; reaches the server: NO; the DMA start: NO
+  8c8b75be: event 0a20 handler 8c8b74e2; reaches the server: NO; the DMA start: NO
+  8c8c53a0: event 0900 handler 8c8c52fc; reaches the server: NO; the DMA start: NO
+  8c8c53b6: event 0a40 handler 8c8c52de; reaches the server: NO; the DMA start: NO
+  8c8c895c: event 0900 handler 8c8c8fb8; reaches the server: NO; the DMA start: NO
+  8c8ca0f4: handler not a literal
+server call sites: 28; their routines: 9
+  8c8b74c6: words naming it 1 (loaded at 8c8b759e); words no load names 0; a load in spans A-C: yes
+  8c8b7670: words naming it 0 (loaded at -); words no load names 0; a load in spans A-C: NO
+  8c8b798c: words naming it 0 (loaded at -); words no load names 0; a load in spans A-C: NO
+  8c8b7a70: words naming it 1 (loaded at 8c8c0ca6); words no load names 0; a load in spans A-C: NO
+  8c8b7ab4: words naming it 0 (loaded at -); words no load names 0; a load in spans A-C: NO
+  8c8b7ac2: words naming it 4 (loaded at 8c8b5758 8c8b57ac 8c8b65a4 8c8b6986 8c8c100a); words no load names 0; a load in spans A-C: NO
+  8c8b7af6: words naming it 1 (loaded at 8c8c107e); words no load names 0; a load in spans A-C: NO
+  8c8b7b8c: words naming it 1 (loaded at 8c8b668a); words no load names 0; a load in spans A-C: NO
+  8c8b81f0: words naming it 1 (loaded at 8c8b6852 8c8b68aa); words no load names 0; a load in spans A-C: NO

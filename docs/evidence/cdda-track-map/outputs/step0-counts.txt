@@ -1,0 +1,5 @@
+discs: 426; over 80 tracks (routed to the wide reader): 2: ROGUE SPEAR (98 tracks, E), YAMAZAKI (99 tracks, J)
+answers changed (refused -> fits at the floor): 2: 1326-T45002D-05-ROGUE-SPEAR, 473-HDR-0050-YAMAZAKI
+largest disc left on the standard reader: 66 tracks, floor 132 of 160 slots
+1326-T45002D-05-ROGUE-SPEAR: floor 196 slots; 59 left in 255 for pieces beyond one per file
+473-HDR-0050-YAMAZAKI: floor 198 slots; 57 left in 255 for pieces beyond one per file

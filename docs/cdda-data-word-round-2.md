@@ -162,6 +162,8 @@ seen only for a game then refused, before the pool line.
 - **Refused before launch by checks the study did not run:** Yamazaki
   (the reader's track map) and L.O.L. (a 5.5 MB program K-UI cannot check
   whole). The study's "13 offered" should have read 11.
+  *Corrected 25 December 2026:* K-UI can check it in pieces, and since 18
+  December perhaps already whole ([study](cdda-large-programs-study.md)).
 
 The proof held where the games reached play: none crashed in play. It
 stays. Sakatsuku stopped at the reader's placement check, which has

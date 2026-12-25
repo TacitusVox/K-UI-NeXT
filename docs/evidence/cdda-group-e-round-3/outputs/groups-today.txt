@@ -1,0 +1,28 @@
+harness record vs launch check (record or not): 423 of 426
+  differs 1018-T22901D-50-ROADSTERS UNSUPPORTED ['Native reader: data-word proof', 'Native reader: the game starts its DIRECT32 heap again; this reader does not follow it']
+  differs 1019-T22901N-ROADSTERS-RC7 UNSUPPORTED ['Native reader: data-word proof', 'Native reader: the game starts its DIRECT32 heap again; this reader does not follow it']
+  differs 169-6107174-COOL-BOARDERS-BURRRN UNSUPPORTED ['Native reader: reviewed second heap start', 'Native reader: second heap call', 'Native reader: the game starts its DIRECT32 heap again; this reader does not follow it']
+groups: A 215 (4+ 129), B 22 (4+ 8), C 47 (4+ 10), D 19 (4+ 6), E 81 (4+ 23), F 42 (4+ 7) ; total 426
+E4+ 007-T-9706D-50-4WHEELTHUNDER heap 1 0 0 call False model True release True layout False driver 1 0 0 extent False sci 1
+E4+ 008-T-9708N-4WHEELTHUNDER heap 1 0 0 call False model True release True layout False driver 1 0 0 extent False sci 1
+E4+ 1018-T22901D-50-ROADSTERS heap 1 0 0 call False model True release True layout True driver 1 0 0 extent True sci 1
+E4+ 1019-T22901N-ROADSTERS-RC7 heap 1 0 0 call False model True release True layout True driver 1 0 0 extent True sci 1
+E4+ 1204-T-8112D-50-SOUTH-PARK-RALLY heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 1205-T-8116N-SOUTH-PARK-RALLY heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 1314-T15110N-TEST-DRIVE-V-RALLY heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 1358-T-8101D-50-TRICKSTYLE heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 1359-T-8102N-TRICKSTYLE heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 1393-T15105D-50-V-RALLY-2-EXPERT-EDITION heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62 heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 156-T16603M-CLEOPATRA-FORTUNE heap 1 0 0 call False model True release True layout False driver 0 0 0 extent True sci 1
+E4+ 226-T17704D-05-DEEP-FIGHTER heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 228-T17704D-09-DEEP-FIGHTER heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 230-T17704D-18-DEEP-FIGHTER heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 232-T17705N-DEEP-FIGHTER heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 449-T18805M-FIRE-PROWRESTLING-D heap 1 0 0 call False model False release True layout True driver 1 0 0 extent True sci 1
+E4+ 454-T9105M-FISHEYESWILD heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU heap 0 0 0 call False model False release False layout False driver 1 0 0 extent True sci 1
+E4+ 757-T9701D-MORTAL-KOMBAT-GOLD heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 758-T-9701N-MORTAL-KOMBAT-GOLD heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 759-T-9701N-MORTAL-KOMBAT-GOLD heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1
+E4+ 989-T44303N-REELFISHINGWILD heap 1 0 0 call False model False release True layout False driver 1 0 0 extent True sci 1

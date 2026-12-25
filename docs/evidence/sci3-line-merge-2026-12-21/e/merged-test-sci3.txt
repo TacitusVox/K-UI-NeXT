@@ -1,0 +1,182 @@
+HOST_CC="cc" sh tests/run_sci3.sh build/sci3-host
+-- stream profile (Background readers) --
+SAME  stream-new = stream-old: 35 scenarios, 1252 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  stream-new-loan = stream-old-loan: 37 scenarios, 1301 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  stream-new-slice = stream-old: 35 scenarios, 1252 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  stream-new-loan-slice = stream-old-loan: 37 scenarios, 1301 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  stream-new-revive = stream-old: 35 scenarios, 1252 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  stream-new-slice-revive = stream-old: 35 scenarios, 1252 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+           1539 lost-byte cases (513 positions x 3 ways the channel can behave)
+      ok   a lost byte at any position is an overrun, never data, and one reread delivers the block
+      ok   two losses in a row end in a programmed reread; a stop over a damaged block still stops the card
+      ok   a stalled reception ends as an overrun after its poll ceiling and is read again
+           650 programmed bytes, a framing error tried at each
+      ok   an error in any programmed byte latches the fault, clocks nothing more, and a fresh claim reads on
+      ok   a module that does not come back from its reset latches the fault; nothing is clocked or touched until release
+      ok   a claim that cannot take the fast setting hands the port back, a held port is not claimed twice, and release restores every setting
+      ok   a block read by the channel and by programmed bytes is the same 512 bytes
+      7 checks passed, 0 failures
+PASS  stream-new own checks
+           1539 lost-byte cases (513 positions x 3 ways the channel can behave)
+      ok   a lost byte at any position is an overrun, never data, and one reread delivers the block
+      ok   two losses in a row end in a programmed reread; a stop over a damaged block still stops the card
+      ok   a stalled reception ends as an overrun after its poll ceiling and is read again
+           650 programmed bytes, a framing error tried at each
+      ok   an error in any programmed byte latches the fault, clocks nothing more, and a fresh claim reads on
+      ok   a module that does not come back from its reset latches the fault; nothing is clocked or touched until release
+      ok   a claim that cannot take the fast setting hands the port back, a held port is not claimed twice, and release restores every setting
+      ok   a block read by the channel and by programmed bytes is the same 512 bytes
+      7 checks passed, 0 failures
+PASS  stream-new-loan own checks
+           1539 lost-byte cases (513 positions x 3 ways the channel can behave)
+      ok   a lost byte at any position is an overrun, never data, and one reread delivers the block
+      ok   two losses in a row end in a programmed reread; a stop over a damaged block still stops the card
+      ok   a stalled reception ends as an overrun after its poll ceiling and is read again
+           650 programmed bytes, a framing error tried at each
+      ok   an error in any programmed byte latches the fault, clocks nothing more, and a fresh claim reads on
+      ok   a module that does not come back from its reset latches the fault; nothing is clocked or touched until release
+      ok   a claim that cannot take the fast setting hands the port back, a held port is not claimed twice, and release restores every setting
+      ok   a block read by the channel and by programmed bytes is the same 512 bytes
+      ok   sliced waits: every budget from one byte up gives the same blocks and the same bytes on the card
+      8 checks passed, 0 failures
+PASS  stream-new-slice own checks
+           1539 lost-byte cases (513 positions x 3 ways the channel can behave)
+      ok   a lost byte at any position is an overrun, never data, and one reread delivers the block
+      ok   two losses in a row end in a programmed reread; a stop over a damaged block still stops the card
+      ok   a stalled reception ends as an overrun after its poll ceiling and is read again
+           650 programmed bytes, a framing error tried at each
+      ok   an error in any programmed byte latches the fault, clocks nothing more, and a fresh claim reads on
+      ok   a module that does not come back from its reset latches the fault; nothing is clocked or touched until release
+      ok   a claim that cannot take the fast setting hands the port back, a held port is not claimed twice, and release restores every setting
+      ok   a block read by the channel and by programmed bytes is the same 512 bytes
+      ok   sliced waits: every budget from one byte up gives the same blocks and the same bytes on the card
+      8 checks passed, 0 failures
+PASS  stream-new-loan-slice own checks
+           1539 lost-byte cases (513 positions x 3 ways the channel can behave)
+      ok   a lost byte at any position is an overrun, never data, and one reread delivers the block
+      ok   two losses in a row end in a programmed reread; a stop over a damaged block still stops the card
+      ok   a stalled reception ends as an overrun after its poll ceiling and is read again
+           650 programmed bytes, a framing error tried at each
+      ok   revival: one fault costs one reread, three in a row are allowed, the fourth ends the read
+      ok   a claim that cannot take the fast setting hands the port back, a held port is not claimed twice, and release restores every setting
+      ok   a block read by the channel and by programmed bytes is the same 512 bytes
+      6 checks passed, 0 failures
+PASS  stream-new-revive own checks
+           1539 lost-byte cases (513 positions x 3 ways the channel can behave)
+      ok   a lost byte at any position is an overrun, never data, and one reread delivers the block
+      ok   two losses in a row end in a programmed reread; a stop over a damaged block still stops the card
+      ok   a stalled reception ends as an overrun after its poll ceiling and is read again
+           650 programmed bytes, a framing error tried at each
+      ok   revival: one fault costs one reread, three in a row are allowed, the fourth ends the read
+      ok   a claim that cannot take the fast setting hands the port back, a held port is not claimed twice, and release restores every setting
+      ok   a block read by the channel and by programmed bytes is the same 512 bytes
+      ok   sliced waits: every budget from one byte up gives the same blocks and the same bytes on the card
+      7 checks passed, 0 failures
+PASS  stream-new-slice-revive own checks
+-- block profile (Standard readers) --
+SAME  block-new-vmu = block-old-vmu: 39 scenarios, 4040 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  block-new-off = block-old-off: 40 scenarios, 4069 transcript lines identical
+      lines marked as differing by design: 2, of which 2 differ
+SAME  block-sci4-vmu = block-old-vmu: 39 scenarios, 4040 transcript lines identical
+      lines marked as differing by design: 3, of which 3 differ
+SAME  block-sci4-off = block-old-off: 40 scenarios, 4069 transcript lines identical
+      lines marked as differing by design: 2, of which 2 differ
+           1536 held-bus cases (512 positions x 3 lengths)
+      ok   a bus held at any byte of a capture, for less than the poll ceiling, costs no byte
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   the lent table refuses the slow rate: no byte is clocked and the fault is reported
+      ok   a capture that fails while the port is lent returns with the fault latched and clocks nothing more
+      7 checks passed, 0 failures
+PASS  block-new-vmu own checks
+           511 held-bus cases (every byte of a block that has one behind it)
+      ok   unpaced, as delivered: a bus held past a byte at any position ends the read in a latched fault, never in data
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      5 checks passed, 0 failures
+PASS  block-new-off own checks
+           1536 held-bus cases (512 positions x 3 lengths)
+      ok   a bus held at any byte of a capture, for less than the poll ceiling, costs no byte
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   the lent table refuses the slow rate: no byte is clocked and the fault is reported
+      ok   a capture that fails while the port is lent returns with the fault latched and clocks nothing more
+      ok   retry: a failed check or token is read again up to three times, the last two by programmed bytes
+      8 checks passed, 0 failures
+PASS  block-new-vmu-retry own checks
+           511 held-bus cases (every byte of a block that has one behind it)
+      ok   unpaced, as delivered: a bus held past a byte at any position ends the read in a latched fault, never in data
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   retry: a failed check or token is read again up to three times, the last two by programmed bytes
+      6 checks passed, 0 failures
+PASS  block-new-off-retry own checks
+           1536 held-bus cases (512 positions x 3 lengths)
+      ok   a bus held at any byte of a capture, for less than the poll ceiling, costs no byte
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   the lent table refuses the slow rate: no byte is clocked and the fault is reported
+      ok   a capture that fails while the port is lent returns with the fault latched and clocks nothing more
+      ok   the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture
+      ok   a block whose CRC16 is 0 is captured and checked like any other
+      9 checks passed, 0 failures
+PASS  block-sci4-vmu own checks
+           1536 held-bus cases (512 positions x 3 lengths)
+      ok   a bus held at any byte of a capture, for less than the poll ceiling, costs no byte
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   the lent table refuses the slow rate: no byte is clocked and the fault is reported
+      ok   a capture that fails while the port is lent returns with the fault latched and clocks nothing more
+      ok   the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture
+      ok   a block whose CRC16 is 0 is captured and checked like any other
+      ok   retry: a failed check or token is read again up to three times, the last two by programmed bytes
+      10 checks passed, 0 failures
+PASS  block-sci4-vmu-retry own checks
+           511 held-bus cases (every byte of a block that has one behind it)
+      ok   unpaced, as delivered: a bus held past a byte at any position ends the read in a latched fault, never in data
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture
+      ok   a block whose CRC16 is 0 is captured and checked like any other
+           1536 late-store cases (512 positions x 3 lengths)
+      ok   unpaced SCI4: a store late by less than a byte, at any position, costs no byte and no check
+      8 checks passed, 0 failures
+PASS  block-sci4-off own checks
+           511 held-bus cases (every byte of a block that has one behind it)
+      ok   unpaced, as delivered: a bus held past a byte at any position ends the read in a latched fault, never in data
+      ok   a channel that stops storing ends the capture in a latched fault, the channel given back
+      ok   a channel that is enabled, unacknowledged or interrupt-armed is left exactly as found
+      ok   the capture masks interrupts while it borrows the channel and always puts the mask back
+      ok   a claim that cannot take the fast setting hands the port back, and release restores every setting; SPTR is never touched
+      ok   the bit-order question: asked with a token, kept, withdrawn by a failed check; no yes, no capture
+      ok   a block whose CRC16 is 0 is captured and checked like any other
+           1536 late-store cases (512 positions x 3 lengths)
+      ok   unpaced SCI4: a store late by less than a byte, at any position, costs no byte and no check
+      ok   retry: a failed check or token is read again up to three times, the last two by programmed bytes
+      9 checks passed, 0 failures
+PASS  block-sci4-off-retry own checks
+
+real	0m25.989s
+user	0m23.374s
+sys	0m1.072s

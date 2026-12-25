@@ -1,0 +1,15 @@
+The K-UI for Looney Tunes fix L1
+  build ID     8132389774cc (commit 81323897, branch lts-build), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh
+{  "format": 1,  "build": "8132389774cc",  "payload_bytes": 4038888,  "memory_bytes": 8056612,  "crc32": "798849ca"}
+  runtime.kui  4038952 bytes, SHA-256 e8b9a06e7cefc04bb601513a7aa0cfa66122b5db9b3087c2a2338030a80f34f2
+  boot.kui     identical to runtime.kui
+  make.log     456603 bytes, SHA-256 ee67d2d0a734aac7f5c5d0ac725fc6914ec1129d53f83fbb2721ae581bec2321
+  SCI2 GUI link (tests/test_sci2_gui_link.py, in kui_build.sh): PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+
+Trial reader S (card path KUI/apps/games/retail-native-cdda-s.kui, new)
+  build ID     08d46058a9ed (commit 08d46058, docs/evidence/cdda-looney-tunes-l1-build/build_s.sh)
+  file         380164 bytes, SHA-256 f49392c2a7b0c14d2c33831bd1280cc0d46246a7255d3eff5377121e17f182e4
+{  "format": 1,  "build": "08d46058a9ed",  "payload_bytes": 380100,  "memory_bytes": 380100,  "crc32": "8ea2f36e"}
+  rebuilt from empty build folders at commit 3 (81323897): byte-identical
+
+reader_inputs_sha256: 84dc63cc69f0d11e1d29e9c4315011ccade9dbefb3a01e41c4d9311b9bda5572 (base, merge 379c1c31) -> cee213c4742da0ea1908f6c3fd2b19f8425f2bdd4424e0632e1d8bd70b6a410f (commit 1 c04a6a31, pinned in 1b f70b3b77); unchanged by commit 2 (08d46058) and commit 3 (81323897)

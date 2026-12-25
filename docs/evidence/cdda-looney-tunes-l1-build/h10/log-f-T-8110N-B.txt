@@ -1,0 +1,29 @@
+SD FAT32, 196608 sectors, cluster=512 bytes
+Volume start=2048 (partition)
+Native VMU emulation: Off; background reader selection is unchanged
+Retail boot storage: SCI microSD
+Retail image: GDI, session LBA 45000
+CD music C-L trial: T-8110N 0ccfad3329b7
+CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only
+Loading /KUI/apps/games/retail-native-cdda-f.kui
+Package 0ccfad3329b7 (379828 bytes)
+Retail boot: DEAD OR ALIVE 2; product=T-8110N version=V1.001 region=U
+Retail boot: mapping 4 tracks
+Retail map T01: 2352-byte sectors, 1 extents
+Retail map T02: 2352-byte sectors, 1 extents
+Retail map T03: 2352-byte sectors, 1 extents
+Retail map T04: 2352-byte sectors, 1 extents
+Retail boot reader: CD music reader, New (X), physical VMUs
+Native VMU mapping: reading 1512224 executable bytes
+Native VMU mapping: validating executable lifetime extent
+Native VMU mapping: checking saved proof
+Native VMU mapping: scanning SDK families
+B2DIAG mocked-ready
+Native VMU mapping: resolved complete executable proof; live ownership remains checked
+Retail boot: executable CRC32=417459b1
+Prepared launch report /KUI/apps/games/last-launch-a.txt sequence=1
+CD music reader 0ccfad3329b7 CRC32 E87B4DDF 379828 bytes
+Retail boot prepared: 4 tracks, 4 extents; IP CRC32=09536c62, 1ST_READ.BIN=1512224 bytes checked at load
+Launch UI timing: monotonic clock unavailable
+SD FAT32, 196608 sectors, cluster=512 bytes
+Volume start=2048 (partition)

@@ -1,0 +1,10 @@
+standard: stage live end 8CED7E48, limit 8CFE0000, spare 1081784; worker span 11000, stack 1984, free below it 1856; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+long map only: stage live end 8CED8548, limit 8CFE0000, spare 1079992; worker span 10D00, stack 1984, free below it 1088; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+Y: stage live end 8CED8588, limit 8CFE0000, spare 1079928; worker span 10D00, stack 1984, free below it 1088; auxiliary stack 1792
+  stage functions 653, largest frame 2468 (native_passive_run), not static: none
+  check_vmu_native_stage_stack.py exit 2: Native installer stack audit refused: Callback literal does not name its exact linked role: _native_arm_heap_hook/_native_low_bindings
+every stage function's frame, Y against the long map only: equal

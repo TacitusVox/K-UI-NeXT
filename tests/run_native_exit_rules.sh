@@ -48,6 +48,35 @@
 #   direct the disccheck state and KUI_NATIVE_HEAP_RESTART_DIRECT: the
 #          DIRECT32 heap restarts (docs/cdda-f1-later-round-2b-spec.md 3.2 to
 #          3.6); every test the disccheck state runs, it runs
+#   entry  the direct state and KUI_NATIVE_ENTRY_ROOT: K-UI's layout rule D9
+#          and the Re-Volt rows (docs/cdda-group-e-round-1-spec.md 3.2 to
+#          3.5); every test the direct state runs, it runs
+#   hook   the entry state and KUI_NATIVE_HOOK_ENTRY_ROOT: K-UI's layout rule
+#          D13 (docs/cdda-looney-tunes-round-a-spec.md 2.2); every test the
+#          entry state runs, it runs
+#   zerobss the hook state and KUI_NATIVE_CRT_ZERO_BSS: K-UI's exit widening
+#          E2 (docs/cdda-looney-tunes-round-a-spec.md 2.3); every test the
+#          hook state runs, it runs
+#   pd202  the zerobss state and KUI_NATIVE_PD202 with its discovery: K-UI's
+#          pd 2.02 driver, layout and row (docs/cdda-cleopatra-study.md 4.4)
+#   hydro  the pd202 state and KUI_NATIVE_HYDRO_US: Hydro Thunder (US)'s row
+#          and pd 1.09's second root form
+#          (docs/cdda-sound-memory-games-study.md 8.5); every test the pd202
+#          state runs, it runs
+#   earlyrows the pd202 state and KUI_NATIVE_EARLY_ROWS: K-UI's layout rules
+#          for single programs (docs/cdda-hidden-start-study.md 7.5); every
+#          test the pd202 state runs, it runs. With KUI_MARIONETTE_STARTUP
+#          and KUI_SEVENTH_CROSS_STARTUP (the paths to the originals'
+#          1ST_READ.BIN) the layout-rule test reads them in this state, and
+#          in the pd202 state, which refuses them
+#   pool   the pd202 state and KUI_NATIVE_POOL_BUFFERS: K-UI's rows for
+#          4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md, section 5);
+#          every test the pd202 state runs, it runs
+#   swap   the pool state and KUI_NATIVE_SWAP_ROOT: K-UI's layout rule D19
+#          for Speed Devils Online (docs/cdda-speed-devils-online-study.md,
+#          9.3); every test the pool state runs, it runs
+#   kui    the swap state with hydro's and earlyrows' switches as well: every
+#          row and layout rule above at once, as K-UI's own build has them
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -59,9 +88,9 @@ passive="$base -ffunction-sections -fdata-sections -Iinclude -Isrc/loader"
 cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c
  src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c
  src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
- src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c"
+ src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck marks store direct; do
+for state in off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck marks store direct entry hook zerobss pd202 hydro earlyrows pool swap kui; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
@@ -100,14 +129,39 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
  -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
  -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
  -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1" ;;
+    entry) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
+ -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+ -DKUI_NATIVE_ENTRY_ROOT=1" ;;
+    hook) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
+ -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+ -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1" ;;
+    zerobss) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
+ -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+ -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1" ;;
+    pd202|hydro|earlyrows|pool|swap|kui) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
+ -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+ -DKUI_NATIVE_ENTRY_ROOT=1 -DKUI_NATIVE_HOOK_ENTRY_ROOT=1 -DKUI_NATIVE_CRT_ZERO_BSS=1
+ -DKUI_NATIVE_PD202=1 -DKUI_NATIVE_PD202_DISCOVERY=1" ;;
     esac
+    case $state in hydro|kui) flags="$flags -DKUI_NATIVE_HYDRO_US=1" ;; esac
+    case $state in earlyrows|kui) flags="$flags -DKUI_NATIVE_EARLY_ROWS=1" ;; esac
     if [ "$state" = store ]; then flags="$flags -DKUI_NATIVE_ZERO_TAIL_STORE=1"; fi
+    case $state in pool|swap|kui) flags="$flags -DKUI_NATIVE_POOL_BUFFERS=1" ;; esac
+    case $state in swap|kui) flags="$flags -DKUI_NATIVE_SWAP_ROOT=1" ;; esac
     # The call state is the zero tail's with the call rows, the form2 state
     # the call state's with the second start-up form, and the late state the
     # form2 state's with the late route bind: every test the zero tail's
     # state runs, they run.
     tail=0
-    case $state in zerotail|call|form2|late|disccheck|marks|store|direct) tail=1 ;; esac
+    case $state in zerotail|call|form2|late|disccheck|marks|store|direct|entry|hook|zerobss|pd202|hydro|earlyrows|pool|swap|kui) tail=1 ;; esac
     # With the zero tail, K-UI's rows (vmu_native_heap.c) take the zero
     # tail's check and the SHA-256: each program built with them links both.
     tail_hash=;tail_check=
@@ -131,7 +185,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     # The binding's raw buffers (docs/cdda-groups-b-d-after-e1-study.md,
     # commit 7): any alignment with the forms, 4-aligned without.
     $cc $passive $flags tests/test_vmu_native_layout.c src/core/vmu_native_layout.c src/core/vmu_native_discovery.c \
-        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
         src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o "$out/test-layout"
     "$out/test-layout"
     $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
@@ -153,10 +207,13 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
     # with the switch its cases, without it today's answers.
     $cc $passive $flags tests/test_native_early_p2_form2.c src/core/vmu_native_program.c src/core/vmu_native_layout.c \
         src/core/vmu_native_heap.c src/core/vmu_native_exit.c src/core/vmu_native_patch.c \
-        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/hash.c src/core/data.c \
-        -o "$out/test-early-p2-form2"
+        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
+        src/core/hash.c src/core/data.c -o "$out/test-early-p2-form2"
     "$out/test-early-p2-form2"
-    if [ $state = late ] || [ $state = disccheck ] || [ $state = marks ] || [ $state = store ] || [ $state = direct ]; then
+    if [ $state = late ] || [ $state = disccheck ] || [ $state = marks ] || [ $state = store ] || [ $state = direct ] ||
+       [ $state = entry ] || [ $state = hook ] || [ $state = zerobss ] || [ $state = pd202 ] || [ $state = hydro ] ||
+       [ $state = earlyrows ] || [ $state = pool ] ||
+       [ $state = swap ] || [ $state = kui ]; then
         # The late rule, the mark and the stage's waiting route
         # (docs/cdda-f1-later-round-3-spec.md section 4) on authored images
         # of both families, and on the originals given.
@@ -195,19 +252,43 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
         $cc $base $flags -Iinclude tests/test_vmu_native_heap_bottom_code.c $tail_check ${tail_check:+src/core/data.c} -o "$out/test-heap-v101-scan"
         "$out/test-heap-v101-scan"
     fi
+    if [ $state = pd202 ] || [ $state = hydro ] || [ $state = earlyrows ] || [ $state = pool ] ||
+       [ $state = swap ] || [ $state = kui ]; then
+        # pd 2.02's driver and layout (docs/cdda-cleopatra-study.md 4.4), each
+        # on an authored image: every word and literal changed alone refuses.
+        $cc $passive $flags tests/test_vmu_native_discovery_pd202.c src/core/vmu_native_discovery.c \
+            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/hash.c src/core/data.c \
+            -o "$out/test-discovery-pd202"
+        "$out/test-discovery-pd202"
+        $cc $passive $flags tests/test_vmu_native_layout_pd202.c src/core/vmu_native_discovery.c \
+            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
+            src/core/vmu_native_runtime.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c \
+            -o "$out/test-layout-pd202"
+        "$out/test-layout-pd202"
+    fi
     if [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] ||
        [ $tail = 1 ]; then
         $cc $passive $flags tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
-            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
+            src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c \
             src/core/vmu_native_runtime.c src/core/hash.c src/core/data.c src/core/vmu_native_patch.c \
             -o "$out/test-layout-rules"
-        "$out/test-layout-rules"
+        set --
+        if [ $state = pd202 ] || [ $state = earlyrows ] || [ $state = kui ]; then
+            if [ -n "${KUI_MARIONETTE_STARTUP:-}" ] && [ -n "${KUI_SEVENTH_CROSS_STARTUP:-}" ]; then
+                set -- "$KUI_MARIONETTE_STARTUP" "$KUI_SEVENTH_CROSS_STARTUP"
+            fi
+        fi
+        "$out/test-layout-rules" "$@"
     fi
     if [ $state = rules ] || [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] ||
        [ $state = ramend ] || [ $tail = 1 ]; then
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"
+        # The same, with round B1's arenas (docs/cdda-b1-build-spec.md 4): K-UI's build.
+        $cc $passive $flags -DKUI_NATIVE_B1_ARENA=1 tests/test_vmu_native_exit_rule_builder.c src/core/hash.c \
+            src/core/data.c -o "$out/test-exit-rule-builder-b1"
+        "$out/test-exit-rule-builder-b1"
         # The reviewed start-up pool rows' check (docs/cdda-f1-pool-table.md, 7.6 check 1);
         # with the zero tail, its extent's check and hash as well.
         $cc $passive $flags tests/test_vmu_native_heap_start_row.c $tail_check src/core/data.c -o "$out/test-heap-start-row"

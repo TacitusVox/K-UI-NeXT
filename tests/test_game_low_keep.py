@@ -14,16 +14,19 @@ def main():
     args = sys.argv[1:]
     if len(args) not in (0, 2):
         sys.exit(__doc__)
-    with tempfile.TemporaryDirectory() as tmp:
-        binary = os.path.join(tmp, "game-low-keep")
-        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
-                        "-I", os.path.join(ROOT, "include"),
-                        os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
-                        os.path.join(ROOT, "tests/test_game_low_keep.c"), "-o", binary], check=True)
-        r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        sys.stdout.write(r.stdout)
-        if r.returncode:
-            sys.exit("FAIL: test_game_low_keep")
+    # The list as every reader has it, and with its second edit
+    # (docs/cdda-freestyle-study.md 6.2).
+    for form in ([], ["-DKUI_LOW_KEEP_VBLANK=1"]):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = os.path.join(tmp, "game-low-keep")
+            subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror", *form,
+                            "-I", os.path.join(ROOT, "include"),
+                            os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
+                            os.path.join(ROOT, "tests/test_game_low_keep.c"), "-o", binary], check=True)
+            r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            sys.stdout.write(r.stdout)
+            if r.returncode:
+                sys.exit("FAIL: test_game_low_keep")
     print("test_game_low_keep: ok" + ("" if args else " (synthetic only)"))
 
 

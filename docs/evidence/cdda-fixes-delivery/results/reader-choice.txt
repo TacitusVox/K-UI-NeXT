@@ -1,0 +1,97 @@
+The reader file K-UI picks: 426 programs and 5 launcher discs. Lines that differ (< before, > after); all others are the same.
+2,3c2,3
+< 007-T-9706D-50-4WHEELTHUNDER	T-9706D-50 V1.002 E	everyday	-	
+< 008-T-9708N-4WHEELTHUNDER	T-9708N V1.002 U	everyday	-	
+---
+> 007-T-9706D-50-4WHEELTHUNDER	T-9706D-50 V1.002 E	everyday	-	short start 3629280, program right
+> 008-T-9708N-4WHEELTHUNDER	T-9708N V1.002 U	everyday	-	short start 3629088, program right
+22,23c22,23
+< 1018-T22901D-50-ROADSTERS	T22901D 50 V1.010 E	everyday	-	
+< 1019-T22901N-ROADSTERS-RC7	T22901N V1.007 U	everyday	-	
+---
+> 1018-T22901D-50-ROADSTERS	T22901D 50 V1.010 E	-cdda-sm.kui	1b8a1fb3dd39	size right, checksums right
+> 1019-T22901N-ROADSTERS-RC7	T22901N V1.007 U	-cdda-sm.kui	1b8a1fb3dd39	size right, checksums right
+45c45
+< 1098-T15003M-EXPENDABLE	T15003M V1.001 J	everyday	-	
+---
+> 1098-T15003M-EXPENDABLE	T15003M V1.001 J	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+48c48
+< 1108-T41301N-SEVENTH-CROSS-EVOLUTION	T41301N V1.000 U	everyday	-	
+---
+> 1108-T41301N-SEVENTH-CROSS-EVOLUTION	T41301N V1.000 U	-cdda-w.kui	f82e93563063	size right, checksums right
+63c63
+< 1146-6107134-SHUTOKOU-BATTLE	6107134 V1.002 J	everyday	-	
+---
+> 1146-6107134-SHUTOKOU-BATTLE	6107134 V1.002 J	-cdda-t.kui	2d1c156bc592	size right, checksums right
+78,80c78,80
+< 1218-T17702D-50-SPEED-DEVILS	T17702D 50 V1.004 E	everyday	-	
+< 1219-T17702M-SPEED-DEVILS	T17702M V1.005 J	everyday	-	
+< 1220-T17702N-SPEED-DEVILS	T17702N V1.004 U	everyday	-	
+---
+> 1218-T17702D-50-SPEED-DEVILS	T17702D 50 V1.004 E	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+> 1219-T17702M-SPEED-DEVILS	T17702M V1.005 J	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+> 1220-T17702N-SPEED-DEVILS	T17702N V1.004 U	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+84,85c84,85
+< 1230-6107181-STAR-GLADIATOR-2	6107181 V1.000 J	-cdda-m.kui	914a28b493c2	size right, checksums right
+< 1231-T1204M-STAR-GLADIATOR-2	T1204M V1.002 J	-cdda-m.kui	914a28b493c2	size right, checksums right
+---
+> 1230-6107181-STAR-GLADIATOR-2	6107181 V1.000 J	-cdda-m.kui	9279b5b7d51b	size right, checksums right
+> 1231-T1204M-STAR-GLADIATOR-2	T1204M V1.002 J	-cdda-m.kui	9279b5b7d51b	size right, checksums right
+94c94
+< 1252-T22904D-50-STUNT-GP	T22904D 50 V1.001 E	everyday	-	
+---
+> 1252-T22904D-50-STUNT-GP	T22904D 50 V1.001 E	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+112c112
+< 131-T40602N-CENTIPEDE	T40602N V1.004 U	-cdda-i.kui	3a739b73687d	size right, checksums right
+---
+> 131-T40602N-CENTIPEDE	T40602N V1.004 U	-cdda-sm.kui	1b8a1fb3dd39	size right, checksums right
+115c115
+< 1314-T15110N-TEST-DRIVE-V-RALLY	T15110N V1.001 U	everyday	-	
+---
+> 1314-T15110N-TEST-DRIVE-V-RALLY	T15110N V1.001 U	-cdda-vr.kui	597176e37754	size right, checksums right
+119c119
+< 1326-T45002D-05-ROGUE-SPEAR	T45002D-05 V1.001 E	-cdda-d.kui	1926a68fb9b8	size right, checksums right
+---
+> 1326-T45002D-05-ROGUE-SPEAR	T45002D-05 V1.001 E	-cdda-r.kui	1a35e65b2b25	direct start RELEASE.BIN, launcher right, size right
+141c141
+< 1393-T15105D-50-V-RALLY-2-EXPERT-EDITION	T15105D 50 V0.002 E	everyday	-	
+---
+> 1393-T15105D-50-V-RALLY-2-EXPERT-EDITION	T15105D 50 V0.002 E	-cdda-vr.kui	597176e37754	size right, checksums right
+262c262
+< 464-T40214D-50-FREESTYLE-SCOOTER	T40214D 50 V1.000 E	everyday	-	
+---
+> 464-T40214D-50-FREESTYLE-SCOOTER	T40214D 50 V1.000 E	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+288,289c288,289
+< 571-T-9702D-50-HYDRO-THUNDER	T-9702D-50 V1.009 E	everyday	-	
+< 573-T-9702N-HYDRO-THUNDER	T-9702N V1.002 U	everyday	-	
+---
+> 571-T-9702D-50-HYDRO-THUNDER	T-9702D-50 V1.009 E	-cdda-sm.kui	1b8a1fb3dd39	size right, checksums right
+> 573-T-9702N-HYDRO-THUNDER	T-9702N V1.002 U	-cdda-sm.kui	1b8a1fb3dd39	size right, checksums right
+291,292c291,292
+< 581-T40701D-50-INCOMING	T40701D-50 V1.002 E	everyday	-	
+< 582-T12503N-INCOMING	T12503N V1.000 U	everyday	-	
+---
+> 581-T40701D-50-INCOMING	T40701D-50 V1.002 E	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+> 582-T12503N-INCOMING	T12503N V1.000 U	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+302c302
+< 607-T41201M-JETCOASTER-DREAM2	T41201M V1.003 J	everyday	-	
+---
+> 607-T41201M-JETCOASTER-DREAM2	T41201M V1.003 J	-cdda-rows.kui	4f931ddd3515	size right, checksums right
+335c335
+< 714-T2201M-MARIONETTE-HANDLER	T2201M V1.002 J	everyday	-	
+---
+> 714-T2201M-MARIONETTE-HANDLER	T2201M V1.002 J	-cdda-w.kui	f82e93563063	size right, checksums right
+385,386c385,386
+< 890-T7005D-50-PLASMA-SWORD	T7005D  50 V1.001 E	everyday	-	
+< 891-T1207N-PLASMA-SWORD	T1207N V1.001 U	-cdda-m.kui	914a28b493c2	size right, checksums right
+---
+> 890-T7005D-50-PLASMA-SWORD	T7005D  50 V1.001 E	-cdda-m.kui	9279b5b7d51b	size right, checksums right
+> 891-T1207N-PLASMA-SWORD	T1207N V1.001 U	-cdda-m.kui	9279b5b7d51b	size right, checksums right
+427,428c427,428
+< launcher-rs	T45002D-05 V1.001 E	-cdda-d.kui	1926a68fb9b8	size right, checksums right
+< launcher-sdo	T17718N V1.002 U	everyday	-	
+---
+> launcher-rs	T45002D-05 V1.001 E	-cdda-r.kui	1a35e65b2b25	direct start RELEASE.BIN, launcher right, size right
+> launcher-sdo	T17718N V1.002 U	everyday	-	direct start SDO.BIN, launcher right
+
+431

@@ -1,0 +1,62 @@
+Jet Coaster Dream 2, 1ST_READ.BIN: 2162400 bytes, CRC-32 9CAE595A
+walker 8C1B1060, 64 bytes a point: the last start, 32767, and the longest list
+  type 20: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 21: 8 words a point,  8191 points: bytes 1FFFC0 to 27FF80
+  type 22: 3 words a point, 21844 points: bytes 1FFFC0 to 3554C0
+  type 23: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 24: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 25: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 26: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 27: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 28: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 29: 6 words a point, 10922 points: bytes 1FFFC0 to 2AAA40
+  type 2A: 7 words a point,  9362 points: bytes 1FFFC0 to 292440
+  type 2B: 7 words a point,  9362 points: bytes 1FFFC0 to 292440
+  type 2C: 7 words a point,  9362 points: bytes 1FFFC0 to 292440
+  type 2D: 7 words a point,  9362 points: bytes 1FFFC0 to 292440
+  type 2E: 7 words a point,  9362 points: bytes 1FFFC0 to 292440
+  type 2F: 7 words a point,  9362 points: bytes 1FFFC0 to 292440
+  type 30: 4 words a point, 16383 points: bytes 1FFFC0 to 2FFF80
+  type 31: 5 words a point, 13106 points: bytes 1FFFC0 to 2CCC40
+  type 32: 5 words a point, 13106 points: bytes 1FFFC0 to 2CCC40
+walker 8C1C93D6, 32 bytes a point: the last start, 32767, and the longest list
+  type 20: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 21: 8 words a point,  8191 points: bytes FFFE0 to 13FFC0
+  type 22: 3 words a point, 21844 points: bytes FFFE0 to 1AAA60
+  type 23: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 24: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 25: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 26: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 27: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 28: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 29: 6 words a point, 10922 points: bytes FFFE0 to 155520
+  type 2A: 7 words a point,  9362 points: bytes FFFE0 to 149220
+  type 2B: 7 words a point,  9362 points: bytes FFFE0 to 149220
+  type 2C: 7 words a point,  9362 points, each with number 32767: bytes 1FFFC0 to 1FFFE0
+  type 2D: 7 words a point,  9362 points: bytes FFFE0 to 149220
+  type 2E: 7 words a point,  9362 points: bytes FFFE0 to 149220
+  type 2F: 7 words a point,  9362 points: bytes FFFE0 to 149220
+  type 30: 4 words a point, 16383 points: bytes FFFE0 to 17FFC0
+  type 31: 5 words a point, 13106 points: bytes FFFE0 to 166620
+  type 32: 5 words a point, 13106 points: bytes FFFE0 to 166620
+walker 8C1B0AA4, 16 bytes a point: the last start, 32767, and the longest list
+  type 20: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 21: 8 words a point,  8191 points: bytes 7FFE0 to A0000
+  type 22: 3 words a point, 21844 points: bytes 7FFE0 to D5540
+  type 23: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 24: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 25: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 26: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 27: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 28: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 29: 6 words a point, 10922 points: bytes 7FFE0 to AAAA0
+  type 2A: 7 words a point,  9362 points: bytes 7FFE0 to A4920
+  type 2B: 7 words a point,  9362 points: bytes 7FFE0 to A4920
+  type 2C: 7 words a point,  9362 points, each with number 32767: bytes FFFE0 to 100000
+  type 2D: 7 words a point,  9362 points: bytes 7FFE0 to A4920
+  type 2E: 7 words a point,  9362 points: bytes 7FFE0 to A4920
+  type 2F: 7 words a point,  9362 points: bytes 7FFE0 to A4920
+  type 30: 4 words a point, 16383 points: bytes 7FFE0 to C0000
+  type 31: 5 words a point, 13106 points: bytes 7FFE0 to B3320
+  type 32: 5 words a point, 13106 points: bytes 7FFE0 to B3320
+highest end: 3554C0 bytes into the table; the shorter table holds 359800: nothing reaches past it

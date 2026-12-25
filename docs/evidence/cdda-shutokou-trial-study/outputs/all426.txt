@@ -1,0 +1,41 @@
+all-tree-everyday.jsonl: 426 programs, READY 203, UNSUPPORTED 156, POOL_OVERLAP 42, POOL_SMALL 15, READER_TOO_OLD 8, POOL_STAGE 2
+all-planned-everyday.jsonl: 426 programs, READY 203, UNSUPPORTED 156, POOL_OVERLAP 42, POOL_SMALL 15, READER_TOO_OLD 8, POOL_STAGE 2
+programs whose answer differs in any field: 1
+  1146-6107134-SHUTOKOU-BATTLE before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  1146-6107134-SHUTOKOU-BATTLE after: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: the game restarts through a second start-up copy; this reader does not follow it
+
+all-tree-new.jsonl: 426 programs, READY 206, UNSUPPORTED 153, POOL_OVERLAP 42, POOL_SMALL 15, READER_TOO_OLD 8, POOL_STAGE 2
+all-planned-new.jsonl: 426 programs, READY 207, UNSUPPORTED 152, POOL_OVERLAP 42, POOL_SMALL 15, READER_TOO_OLD 8, POOL_STAGE 2
+programs whose answer differs in any field: 1
+  1146-6107134-SHUTOKOU-BATTLE before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: SDK not recognized; the stage would stop
+  1146-6107134-SHUTOKOU-BATTLE after: READY, record ff52c72de4577640, the next launch READY (stored record used: True)
+       Native reader: two start-up copies
+       Native reader: controller pd 1.09
+
+all-tree-everyday.jsonl: 426 programs, READY 203, UNSUPPORTED 156, POOL_OVERLAP 42, POOL_SMALL 15, READER_TOO_OLD 8, POOL_STAGE 2
+all-tree-new.jsonl: 426 programs, READY 206, UNSUPPORTED 153, POOL_OVERLAP 42, POOL_SMALL 15, READER_TOO_OLD 8, POOL_STAGE 2
+programs whose answer (result, record, log lines) differs: 3
+  1018-T22901D-50-ROADSTERS before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: data-word proof
+       Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+  1018-T22901D-50-ROADSTERS after: READY, record 8aed6e060393f5ed, the next launch READY (stored record used: True)
+       Native reader: data-word proof
+       Native reader: second heap start, DIRECT32
+  1019-T22901N-ROADSTERS-RC7 before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: data-word proof
+       Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+  1019-T22901N-ROADSTERS-RC7 after: READY, record 4a8c7aa6b8f1323d, the next launch READY (stored record used: True)
+       Native reader: data-word proof
+       Native reader: second heap start, DIRECT32
+  169-6107174-COOL-BOARDERS-BURRRN before: UNSUPPORTED, record none, the next launch UNSUPPORTED (stored record used: False)
+       Native reader: reviewed second heap start
+       Native reader: second heap call
+       Native reader: the game starts its DIRECT32 heap again; this reader does not follow it
+  169-6107174-COOL-BOARDERS-BURRRN after: READY, record d0398620ab45ad7d, the next launch READY (stored record used: True)
+       Native reader: reviewed second heap start
+       Native reader: second heap call
+       Native reader: second heap start, DIRECT32
+

@@ -300,6 +300,9 @@ committed `22df60af`; count: `outputs/fn2-r2b.jsonl`]
   exit is its main loop's call of `8C0B0BAC`, the pair's function 1
   [program]. The report is saved by the gesture, so reading `CD HR N` does
   not change (section 0, item 8).
+  *Corrected 25 December 2026:* this does not hold on the CD music reader.
+  There a game that quits by itself restarts at once, with no page
+  ([study](cdda-sound-memory-games-study.md)).
 - **So the base carries A1**, and A1's console result comes first.
 
 ## 2. The behaviour change

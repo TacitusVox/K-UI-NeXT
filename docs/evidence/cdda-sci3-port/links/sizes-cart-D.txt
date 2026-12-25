@@ -1,0 +1,9 @@
+program                              code   bss  free    bss end  stack bot
+cart New today                      15868   128     0   8c007e80   8c007e80
+cart New + SCI3 Toy-contract slices  14220   128  1632   8c007820   8c007e80
+cart Legacy today                   15124   128     0   8c007ba0   8c007ba0
+cart Legacy + SCI3                  13768   128  1344   8c007660   8c007ba0
+D New today                         15868   128     0   8c007e80   8c007e80
+D New + SCI3 Toy-contract slices    14220   128  1632   8c007820   8c007e80
+D Legacy today                      15124   128     0   8c007ba0   8c007ba0
+D Legacy + SCI3                     13768   128  1344   8c007660   8c007ba0

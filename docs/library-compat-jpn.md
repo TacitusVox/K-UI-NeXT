@@ -9,6 +9,10 @@ Background stage end `0x8cebe748`. Column meanings are in
 in [US compatibility](library-compat-us.md). Static results are necessary
 evidence, not console compatibility.
 
+*Corrected 25 December 2026:* "Terminal exits not resolved" is out of date
+for L.O.L. (T2106M). K-UI resolves them since 6 December
+([study](cdda-large-programs-study.md)).
+
 | Result | Games |
 | --- | ---: |
 | Background reader with virtual VMU admitted | 87 |

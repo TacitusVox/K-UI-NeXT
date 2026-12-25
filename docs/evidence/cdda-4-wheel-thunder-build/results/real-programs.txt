@@ -1,0 +1,13 @@
+launch.txt: the study's answer
+model.txt: the study's answer
+bind.txt: the study's answer
+route.txt: the study's answer
+  007-T-9706D-50-4WHEELTHUNDER                  3629280 bytes: first READY (1 proof), repeat READY (0 proofs), record 89db0b0431480f6e | Native reader: reviewed start-up pool; Native reader: layout rule D16
+  008-T-9708N-4WHEELTHUNDER                     3629088 bytes: first READY (1 proof), repeat READY (0 proofs), record ad2bbbce24812a5c | Native reader: reviewed start-up pool; Native reader: layout rule D16
+  1233-T23003N-STAR-WARS-DEMOLITION             3813220 bytes: first READY (1 proof), repeat READY (0 proofs), record 0d92cbb9af1063e8 | Native reader: reviewed zero tail; executable 3682176 of 3813220 bytes; Native reader: reviewed start-up pool; Native reader: allocator syMalloc 2.01
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX        3843492 bytes: first READY (1 proof), repeat READY (0 proofs), record a276b414895a7262 | Native reader: reviewed zero tail; executable 3712448 of 3843492 bytes; Native reader: reviewed start-up pool; Native reader: late serial route
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX          3886244 bytes: first READY (1 proof), repeat READY (0 proofs), record b7626578bad11e70 | Native reader: reviewed zero tail; executable 3755200 of 3886244 bytes; Native reader: reviewed start-up pool; Native reader: late serial route
+  715-T2204M-MARIONETTE-HANDLER2                1650382 bytes: first READY (1 proof), repeat READY (0 proofs), record f3a36cb8897f7c1e | Native reader: reviewed start-up pool; Native reader: layout rule D11
+  962-T8107D-50-REVOLT                          2940068 bytes: first READY (1 proof), repeat READY (0 proofs), record 69d3ecfeb53102be | Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes; Native reader: reviewed start-up pool; Native reader: separate heap and controller startup calls; Native reader: layout rule D9
+  963-T-8101M-RE-VOLT                           2940484 bytes: first READY (1 proof), repeat READY (0 proofs), record e07b40dcbd3e4131 | Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes; Native reader: reviewed start-up pool; Native reader: separate heap and controller startup calls; Native reader: layout rule D9
+  964-T-8109N-RE-VOLT                           2937156 bytes: first READY (1 proof), repeat READY (0 proofs), record 7df91691cf8f60c7 | Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes; Native reader: reviewed start-up pool; Native reader: separate heap and controller startup calls; Native reader: layout rule D9

@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if KUI_NATIVE_VPOINT
+#include "kui/native_vpoint.h"
+#if !KUI_STAGE_HOOK_PUTBACK || !KUI_NATIVE_HEAP_V201 || !KUI_NATIVE_DUAL_READERS
+#error "Vanishing Point requires the dual syMalloc2.01 reader and low-reader restoration"
+#endif
+#endif
 /* The exact reviewed startup clears its heap before the initializer hook.
  * Keep only this linked temporary stage alive across that clear. The low
  * installer tail wrapper completes the omitted interval after every high
@@ -72,11 +78,19 @@ uint32_t __attribute__((noipa)) kui_native_preclear_finish(uint32_t low_pr) {
     uint32_t first=KUI_RETAIL_STAGE_ADDRESS;
     uint32_t bytes=(uint32_t)(uintptr_t)__retail_stage_bss_end-first;
     uint32_t tuple=NATIVE_LOW_HEAP_ORIGINAL+UINT32_C(0x20000000)+16u;
-    if(native_preclear.slot!=UINT32_C(0x8c0102d0) ||
-       native_preclear.target!=UINT32_C(0x8c01c6e8) ||
-       native_preclear.return_pr!=UINT32_C(0x8c010230) ||
-       native_preclear.begin!=UINT32_C(0x8c3b0000) ||
-       native_preclear.bytes!=UINT32_C(0x00c50000) ||
+    bool owner=native_preclear.slot==UINT32_C(0x8c0102d0) &&
+        native_preclear.target==UINT32_C(0x8c01c6e8) &&
+        native_preclear.return_pr==UINT32_C(0x8c010230) &&
+        native_preclear.begin==UINT32_C(0x8c3b0000) &&
+        native_preclear.bytes==UINT32_C(0x00c50000);
+#if KUI_NATIVE_VPOINT
+    const struct kui_native_vpoint *vp=kui_native_vpoint_image(exec_bytes,native_driver.image_sha256);
+    if(vp)owner=native_preclear.slot==0x8c08b820u && native_preclear.target==vp->clear &&
+        native_preclear.return_pr==0x8c08b734u && native_preclear.begin==0x8c900000u &&
+        native_preclear.bytes==0x006f0000u && native_heap.initializer_slot==0x8c08b828u &&
+        native_heap.initializer==vp->initializer && native_call.return_pr==0x8c08b73cu;
+#endif
+    if(!owner ||
        native_preclear_begin!=first || native_preclear_bytes!=bytes ||
        kui_native_preclear_deferred!=tuple ||
        (sr&UINT32_C(0x100000f0))!=UINT32_C(0x100000f0) ||

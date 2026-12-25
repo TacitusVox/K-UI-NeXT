@@ -15,6 +15,7 @@
 #include "kui/game_metadata.h"
 #include "kui/smash_native_child.h"
 #include "kui/native_direct_start.h"
+#include "kui/native_short_start.h"
 #include "kui/smash_menu_loader.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_menu_return.h"
@@ -39,6 +40,7 @@ extern bool kui_update_runtime_absent(const char *logical) __attribute__((weak))
 #include "kui/native_standard_route.h"
 #include "kui/native_background_route.h"
 #include "kui/native_cart_lease.h"
+#include "kui/native_exp_lease.h"
 #include "kui/native_vmu_standard.h"
 #include "kui/vmu_emulation_settings.h"
 #include "kui/native_session_prepare.h"
@@ -339,7 +341,15 @@ static bool zso_path(const char *path) {
 #define LEGACY_MAP_SLOTS 160u
 #define LINK_MAP_WORDS (2u+2u*(LEGACY_MAP_SLOTS+1u))
 #define CDDA_LINK_MAP_MAX_WORDS (2u+2u*8192u)
-static DWORD link_map[LINK_MAP_WORDS]; /* One I/O worker prepares at a time. */
+/* One I/O worker prepares at a time. Give the long map room for one
+ * run more than its limit. Unchanged readers keep their old table limit. */
+#if KUI_GUI_LONG_MAP
+_Static_assert(KUI_RETAIL_MANIFEST_SLOTS>=KUI_NATIVE_LONG_MAP_SLOTS,
+    "The long-map GUI needs the extended launch workspace");
+static DWORD link_map[2u+2u*(KUI_NATIVE_LONG_MAP_SLOTS+1u)];
+#else
+static DWORD link_map[LINK_MAP_WORDS];
+#endif
 enum map_result {MAP_OK,MAP_FULL,MAP_FAILED};
 enum map_reason {MAP_REASON_NONE,MAP_REASON_FILE,MAP_REASON_CANCEL,
     MAP_REASON_LINK_LIMIT,MAP_REASON_MEMORY,MAP_REASON_CHAIN,
@@ -399,6 +409,9 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
     uint32_t total=(uint32_t)total64;
     DWORD *table=link_map,*allocated=NULL;
     uint32_t table_words=LINK_MAP_WORDS;
+#if KUI_GUI_LONG_MAP
+    if(capacity==KUI_NATIVE_LONG_MAP_SLOTS)table_words=sizeof(link_map)/sizeof(link_map[0]);
+#endif
     table[0]=table_words;file.cltbl=table;
     if(result==MAP_OK) {
         FRESULT seek=f_lseek(&file,CREATE_LINKMAP);
@@ -483,18 +496,23 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
     free(allocated);
     return result;
 }
-/* Count only data runs after both mapping attempts have failed. Every track
- * still needs a TOC entry, including audio omitted in the second attempt.
+/* Count the pieces after both mapping attempts have failed, or after the CD
+ * music reader's map held the data files alone. Every track needs a TOC
+ * entry. A reader that plays the audio files needs their pieces too
+ * (every); for any other, audio is omitted in the second attempt. K-UI
+ * chooses that reader, so where no copy makes the audio files fit, the way
+ * on is without it: a fresh copy, whose data files fit in the 160 places of
+ * the Standard reader too, and both settings Off.
  * A failed walk cannot establish the total, even if earlier tracks were read. */
-static const char *background_map_refusal(const char *reader,unsigned slots,struct files *files,
+static const char *background_map_refusal(const char *reader,unsigned slots,bool every,struct files *files,
     FATFS *fs,const struct kui_volume *volume,const struct kui_game_image *image,
     struct kui_retail_manifest *map,kui_log_fn log) {
-    static char text[160]; /* The storage worker owns the launch problem until cleanup. */
-    unsigned data_tracks=0u,pieces=0u,largest=0u,track=0u;
+    static char text[192]; /* The storage worker owns the launch problem until cleanup. */
+    unsigned counted=0u,pieces=0u,largest=0u,track=0u;
     bool complete=true;
     for(unsigned i=0;i<image->count && !stopped(files);++i) {
-        if(!image->tracks[i].control)continue;
-        ++data_tracks;
+        if(!every && !image->tracks[i].control)continue;
+        ++counted;
         struct map_stats stats={.complete=true};
         if(map_track(files,fs,volume,&image->tracks[i],map,i,0u,true,&stats)==MAP_FAILED) {
             complete=false;continue;
@@ -504,13 +522,18 @@ static const char *background_map_refusal(const char *reader,unsigned slots,stru
     }
     if(largest>1u)log("Retail boot: track %u is in %u pieces on the card",track,largest);
     if(complete && !stopped(files)) {
-        const char *action=image->count+data_tracks<=slots && largest>1u?
-            "A fresh copy may reduce fragmentation.":"Use a reader with more map slots.";
-        snprintf(text,sizeof(text),"%s map exceeds %u slots: %u tracks + %u data pieces need %u. %s",
-            reader,slots,image->count,pieces,image->count+pieces,action);
+        const bool fits=image->count+counted<=slots && largest>1u;
+        int n=snprintf(text,sizeof(text),"%s map exceeds %u slots: %u tracks + %u %spieces need %u. ",
+            reader,slots,image->count,pieces,every?"":"data ",image->count+pieces);
+        if(every && fits)
+            snprintf(text+n,sizeof(text)-(size_t)n,"Track %u is in %u pieces: copy its file again, then delete the old one.",track,largest);
+        else snprintf(text+n,sizeof(text)-(size_t)n,"%s",fits?
+            "A fresh copy may reduce fragmentation.":every?
+            "Copy the game again, then delete the old copy. Set CD music Off and Background loading Off":
+            "Use a reader with more map slots.");
     } else {
-        snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all data pieces",
-            reader,slots,image->count);
+        snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all %spieces",
+            reader,slots,image->count,every?"":"data ");
     }
     return text;
 }
@@ -805,6 +828,7 @@ static bool fill_ram_patches(struct kui_runtime_image *package,
     return found!=SIZE_MAX && kui_game_ram_patch_seed_encode((uint8_t *)package->data+found,
         KUI_GAME_RAM_PATCH_SEED_BYTES,patches,exec_bytes);
 }
+#include "games_cdda_trials.inc"
 #include "games_native_cache.inc"
 #include "games_native_cache_hint.inc"
 #if KUI_VMU_GAME_CARDS
@@ -1113,7 +1137,16 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     const struct kui_vmu_game_selection *selection,const struct kui_native_session_request *session,
     bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child,bool allow_vga,bool *selected_vga) {
     last_refusal[0]=0;
-    native_cache_cart_route=false;
+    native_cache_cart_route=native_cache_exp_route=false;
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    native_cache_b1_route=false;
+#endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    native_cache_pd202_route=false;
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    native_cache_early_rows_route=false;
+#endif
     if(!package) return false;
     *package=(struct kui_runtime_image){0};
     if(!log || !cancel) return false;
@@ -1167,10 +1200,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     /* CD music with Background New (X): the CD music reader, decided once the
      * executable is known. Toy Commander and MDK2 keep their adapters. */
     bool cdda_reader=false,cdda_adapter_kept=false;
-    /* The title route: the CD music reader's setting, for CART Flag to Flag
-     * (U) and Super Speed Racing only, with the CART lease reader
-     * (kui/native_cart_lease.h). */
-    bool cdda_cart=false;
+    /* The title routes share a lease size, but use different readers. */
+    bool cdda_cart=false,cdda_exp=false;
+    /* C-L batch 1: a listed pressing takes its own trial reader. */
+    const struct cdda_trial *trial=NULL;
     struct extent_crc_proof cdda_binding_proof={0};
     /* The admitted CD music reader, named again last in the log, where the
      * Diagnostics page shows it beside the result. */
@@ -1294,21 +1327,66 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 " Set CD music Off, or Virtual VMU Off; saves then need a real VMU";goto done;
         } else {
             cdda_reader=true;
-            /* The title route: the size first; the CRC only where the size
-             * is one of the two programs'. */
-            if(kui_native_cart_lease_size(metadata.boot_bytes)) {
+            trial=cdda_trial_find(&metadata);
+            if(trial && trial->bytes!=metadata.boot_bytes) {
+                problem="This copy's program is not the size its CD music reader was made for."
+                    " Set CD music Off to play it";goto done;
+            }
+            /* The two small-lease readers each take listed programs only, by
+             * size and then CRC-32: CART's, and Expendable US and PAL's
+             * (docs/cdda-r3-merge-spec.md). Every other program takes the
+             * standard reader. */
+            if(!trial && (kui_native_exp_lease_size(metadata.boot_bytes) || kui_native_cart_lease_size(metadata.boot_bytes))) {
                 uint32_t crc=0u,failed=metadata.boot_lba;
                 r=extent_crc(image,metadata.boot_lba,metadata.boot_bytes,&crc,&failed);
                 if(r==KUI_GAME_MODE) log_bad_sector(image,failed,log);
                 if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
-                cdda_cart=kui_native_cart_lease_program(metadata.boot_bytes,crc);
+                cdda_exp=kui_native_exp_lease_program(metadata.boot_bytes,crc);
+                cdda_cart=!cdda_exp && kui_native_cart_lease_program(metadata.boot_bytes,crc);
+                if(cdda_exp) {
+                    native_cache_exp_route=true;
+                    log("CD music: this program takes the Expendable lease reader");
+                }
                 if(cdda_cart) {
                     native_cache_cart_route=true;
                     log("CD music: this program takes the CART lease reader");
                 }
             }
-            if(!cdda_cart)
-            log("CD music: New (X) with Virtual VMU Off takes the CD music reader");
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+            if(trial && trial->reader==&trial_b1) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes the B1 arena reader");
+            }
+#endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+            /* Its record is round B1's kind (docs/cdda-rogue-spear-study.md 6.3). */
+            if(trial && trial->reader==&trial_r) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes Rogue Spear's reader");
+            }
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+            /* Their records are round B1's kind (docs/cdda-v-rally-study.md 7.3). */
+            if(trial && trial->reader==&trial_vr) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes the V-Rally reader");
+            }
+#endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+            if(trial && trial->reader==&trial_pd202) {
+                native_cache_pd202_route=true;
+                log("CD music: this program takes the pd 2.02 reader");
+            }
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+            if(trial && trial->reader==&trial_w) {
+                native_cache_early_rows_route=true;
+                log("CD music: this program takes the early rows reader");
+            }
+#endif
+            if(trial)log("CD music C-L trial: %s %s",metadata.product,trial->reader->build);
+            else if(!cdda_cart && !cdda_exp)
+                log("CD music: New (X) with Virtual VMU Off takes the CD music reader");
             log("CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only");
             /* The owner's images have raw tracks; cooked ones are untested. */
             for(unsigned i=0;i<image->count;i++)
@@ -1333,7 +1411,8 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
      * takes the A2 module and its unchanged reader. */
     const bool dual_a1=native_dual && virtual_a1 && emulation_enabled;
     if(native_dual)launch_package=kui_native_background_package(reader,dual_a1);
-    if(cdda_reader)launch_package=cdda_cart?KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE:KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE;
+    if(cdda_reader)launch_package=trial?trial->reader->path:cdda_exp?KUI_GAMES_RETAIL_NATIVE_CDDA_EXP_PACKAGE:
+        cdda_cart?KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE:KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE;
     if(dual_a1) log("Virtual card in A1 for this game: %s",launch_package);
 #if KUI_VMU_GAME_CARDS
     if(native_standard) launch_package=smash_native?KUI_SMASH_NATIVE_CHILD_PACKAGE:kui_native_standard_package(emulation_enabled);
@@ -1360,8 +1439,15 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         " Copy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off";
     static const char cdda_cart_refused[]="The file at the CART lease reader's path is not one K-UI can use."
         " Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off";
-    const char *const cdda_file_problem=cdda_cart?cdda_cart_file:cdda_reader_file;
-    const char *const cdda_refused_problem=cdda_cart?cdda_cart_refused:cdda_reader_refused;
+    static const char cdda_exp_file[]="Expendable reader missing or unreadable."
+        " Copy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
+    static const char cdda_exp_refused[]="Expendable reader does not match this K-UI."
+        " Recopy KUI/apps/games/retail-native-cdda-exp.kui, or set CD music Off";
+    /* A game with a reader of its own: only a hand-copied file brings it. */
+    const char *const cdda_file_problem=trial?cdda_trial_problem(trial->reader,false):
+        cdda_exp?cdda_exp_file:cdda_cart?cdda_cart_file:cdda_reader_file;
+    const char *const cdda_refused_problem=trial?cdda_trial_problem(trial->reader,true):
+        cdda_exp?cdda_exp_refused:cdda_cart?cdda_cart_refused:cdda_reader_refused;
     if((!cdda || cdda_reader) && !ce_excerpt && !ce) {
         if(!close_reader(&files)) {problem="cannot close metadata reader";goto done;}
         kui_smash_launch_timing_phase(KUI_SMASH_UI_MODULE_LOAD);
@@ -1373,6 +1459,11 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             problem=cdda_reader?cdda_file_problem:
                 native_dual?"Background module missing or unreadable; install the matching update":
                 kui_runtime_result_name(rr);goto done;
+        }
+        if(trial && !cdda_reader_id_is(&package->info,trial->reader->build,trial->reader->bytes,trial->reader->crc)) {
+            const char *runs=cdda_trial_runs_build(trial->reader,&package->info);
+            if(!runs) {problem=cdda_refused_problem;goto done;}
+            log("CD music C-L trial: its reader with runs, %s",runs);
         }
         kui_smash_launch_timing_phase(KUI_SMASH_UI_MODULE_VERIFY);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_CRC32,package->info.crc32);
@@ -1424,16 +1515,19 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
 #endif
         /* The CD music reader is admitted as the combined New module is, with
          * Virtual VMU Off, and has no in-game session controls to prepare. */
-        if(cdda_reader && cdda_cart) {
+        if(cdda_reader && (cdda_cart || cdda_exp)) {
 #if KUI_VMU_GAME_CARDS
-            /* The title route: the title descriptor and its lease, reviewed
-             * here only; the rest as the CD music reader is admitted. */
-            if(kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,NULL)!=1 ||
+            /* CART and Expendable share the title descriptor. Refuse swapped
+             * files and bind this route to the reviewed Expendable payload. */
+            const unsigned exp_reader=cdda_exp_reader(&package->info);
+            if((exp_reader!=0u)!=cdda_exp || (cdda_exp && (exp_reader!=2u ||
+               !kui_native_direct_tail_allowed(package->data,package->info.payload_bytes,true))) ||
+               kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,NULL)!=1 ||
                kui_native_session_descriptor_find(package->data,package->info.payload_bytes,NULL)!=0 ||
                !(background_slots=native_background_map_slots(package)) ||
                !kui_native_cart_module_matches(reader,package->data,package->info.payload_bytes) ||
                !games_card_emulation_mode_lease(package,false,&problem,KUI_NATIVE_DUAL_CART_LEASE_BYTES)) {
-                problem=cdda_cart_refused;goto done;
+                problem=cdda_refused_problem;goto done;
             }
             cdda_reader_module=package->info;cdda_reader_admitted=true;
 #else
@@ -1445,7 +1539,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                kui_native_session_descriptor_find(package->data,package->info.payload_bytes,NULL)!=0 ||
                !(background_slots=native_background_map_slots(package)) ||
                !kui_native_background_module_matches(reader,package->data,package->info.payload_bytes) ||
-               !games_card_emulation_mode(package,false,&problem)) {problem=cdda_reader_refused;goto done;}
+               !games_card_emulation_mode(package,false,&problem)) {problem=cdda_refused_problem;goto done;}
             cdda_reader_module=package->info;cdda_reader_admitted=true;
 #else
             problem="VMU Off needs the matching toggle-capable Games UI and native module";goto done;
@@ -1769,6 +1863,27 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         }
     }
 #endif
+#if KUI_NATIVE_SHORT_START
+    /* Short start (docs/cdda-4-wheel-thunder-study.md, section 5): with the
+     * CD music reader, a reviewed boot file starts without the unused bytes
+     * at its end. From here on the boot CRC, the record, the launch check and
+     * the launch map all see the program alone, from the same sector. */
+    const struct kui_native_short_start *shorter=NULL;
+    static const char short_text[]="This disc's game program is not the reviewed one, so CD music cannot"
+        " start it. Set CD music Off";
+    if(cdda_reader && !smash_native && !patched
+#if KUI_NATIVE_DIRECT_START
+       && !direct
+#endif
+      ) {
+        shorter=kui_native_short_start_candidate(&metadata,map->ip_crc32);
+        if(shorter) {
+            metadata.boot_bytes=map->boot_bytes=shorter->program_bytes;
+            log("CD music: this disc's program starts without its unused last %u bytes",
+                shorter->file_bytes-shorter->program_bytes);
+        }
+    }
+#endif
     r=kui_game_image_check(image,map->boot_lba,(map->boot_bytes+2047u)/2048u,KUI_GAME_SECTOR_MODE1);
     if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
     const uint32_t boot_end=map->boot_lba+(map->boot_bytes+2047u)/2048u;
@@ -1859,7 +1974,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(mapped==MAP_FULL) {
             if(ce || native_dual || cdda_reader) {
                 problem=background_map_refusal(ce?"Windows CE background":cdda_reader?"CD music reader":"Background",slots,
-                    &files,&fs,&volume,image,map,log);
+                    cdda_reader,&files,&fs,&volume,image,map,log);
                 goto done;
             }
             log("Retail boot: the map needs more than the background reader's %u slots; using the standard reader",
@@ -1904,7 +2019,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
      * larger (64 slots as shipped): only Background loading Off as well
      * starts a game this map cannot hold. */
     if(!audio && cdda_reader) {
-        problem="This CD music reader's map cannot hold this game's audio files."
+        /* In one piece each, this disc's files would fit: name the file to
+         * copy again. Written while the old one still stands, it cannot land
+         * in the same places. Else no copy of the disc fits this reader. */
+        problem=2u*image->count<=background_slots?
+            background_map_refusal("CD music reader",background_slots,true,&files,&fs,&volume,image,map,log):
+            "This CD music reader's map cannot hold this game's audio files."
             " Set CD music Off and Background loading Off";goto done;
     }
     if(!audio)
@@ -2076,6 +2196,36 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         problem=direct_text_b;goto done;
     }
 #endif
+#if KUI_NATIVE_SHORT_START
+    /* The shortened program's hash, from the same read of the program. */
+    if(shorter && source_proof.complete &&
+       !kui_native_short_start_program(shorter,map->boot_bytes,source_proof.sha256)) {
+        log("CD music: the shortened program is not the reviewed one");
+        problem=short_text;goto done;
+    }
+#endif
+    /* A C-L trial reader runs only its listed pressing, checked whole. */
+    if(trial && cache!=NATIVE_CACHE_CANCELLED) {
+        if(source_proof.complete && (source_proof.crc32!=trial->crc ||
+           memcmp(source_proof.sha256,trial->sha256,32u))) {
+            problem="This copy's program is not the one its CD music reader was made for."
+                " Set CD music Off to play it";goto done;
+        }
+        if(!source_proof.complete || cache!=NATIVE_CACHE_READY) {
+            problem="K-UI could not check this game's whole program for CD music."
+                " Try again, or set CD music Off";goto done;
+        }
+    }
+    /* The Expendable reader runs only its two programs, checked whole: their
+     * whole-file SHA-256 is pinned by the direct-tail rows the check needs. */
+    if(cdda_exp && cache!=NATIVE_CACHE_CANCELLED) {
+        if(source_proof.complete && !kui_native_exp_lease_program(metadata.boot_bytes,source_proof.crc32)) {
+            problem="Expendable reader: game checksum mismatch. Check the original disc revision.";goto done;
+        }
+        if(!source_proof.complete || cache!=NATIVE_CACHE_READY) {
+            problem="Expendable reader: SDK check incomplete. Check the source and free memory.";goto done;
+        }
+    }
     if(smash_native && (cache!=NATIVE_CACHE_READY || !source_proof.complete ||
        source_proof.crc32!=KUI_SMASH_NATIVE_ENGINE_CRC32 ||
        !kui_smash_native_child_engine_owner(map->boot_bytes,source_proof.sha256))) {
@@ -2101,6 +2251,13 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(direct && !source_proof.complete) {
             log("CD music: %s was not hashed in full",direct->target);
             problem=direct_text_b;goto done;
+        }
+#endif
+#if KUI_NATIVE_SHORT_START
+        /* Nor does a short start. */
+        if(shorter && !source_proof.complete) {
+            log("CD music: the shortened program was not hashed in full");
+            problem=short_text;goto done;
         }
 #endif
     }
@@ -2163,7 +2320,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 if(remapped!=MAP_OK) {
                     kui_runtime_free(&candidate);
                     problem=remapped==MAP_FULL?
-                        background_map_refusal("Standalone New",background_slots,&files,&fs,&volume,image,map,log):
+                        background_map_refusal("Standalone New",background_slots,false,&files,&fs,&volume,image,map,log):
                         "standalone New track map failed: changed file, I/O or bounds";
                     goto done;
                 }
@@ -2299,7 +2456,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             log("Launch report unavailable; continuing without a new saved report");
     }
     if(cdda_reader_admitted)
-        log("%s %s CRC32 %08X %u bytes",cdda_cart?"CART lease reader":"CD music reader",cdda_reader_module.build,
+        log("%s %s CRC32 %08X %u bytes",cdda_exp?"Expendable lease reader":cdda_cart?"CART lease reader":"CD music reader",cdda_reader_module.build,
             (unsigned)cdda_reader_module.crc32,(unsigned)cdda_reader_module.payload_bytes);
     log("%s prepared: %u tracks, %u extents; IP CRC32=%08x, %s=%u bytes checked at load",
         ce_excerpt?(all_on?"Armada all-on":"Windows CE CD music"):ce?"Windows CE boot test":"Retail boot",
@@ -2316,13 +2473,22 @@ done:
     if(pending_repeat && ok && !stopped(&files) && native_repeat_session_safe(session))
         native_repeat_publish(pending_repeat,log,cancel);
     free(pending_repeat);
-    native_cache_cart_route=false;
+    native_cache_cart_route=native_cache_exp_route=false;
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    native_cache_b1_route=false;
+#endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    native_cache_pd202_route=false;
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    native_cache_early_rows_route=false;
+#endif
     if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="cannot release filesystem";}
     kui_sd_disconnect();free(zso_map);free(gdi);free(image);free(map);
     if(stopped(&files)) {ok=false;problem="cancelled before retail handoff";}
     if(!ok) {
         if(cdda_reader_admitted)
-            log("%s %s CRC32 %08X %u bytes",cdda_cart?"CART lease reader":"CD music reader",cdda_reader_module.build,
+            log("%s %s CRC32 %08X %u bytes",cdda_exp?"Expendable lease reader":cdda_cart?"CART lease reader":"CD music reader",cdda_reader_module.build,
                 (unsigned)cdda_reader_module.crc32,(unsigned)cdda_reader_module.payload_bytes);
         kui_runtime_free(package);log("Retail boot: %s",problem);
         snprintf(last_refusal,sizeof(last_refusal),"%s",problem);

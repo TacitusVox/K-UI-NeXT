@@ -1,0 +1,76 @@
+Prototype only, not applied to the tree: the reader's switch and row (docs/cdda-jet-coaster-dream-2-study.md 8.2).
+Made against 8f2bfe5d, after reader Y's (0849b06e).
+
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -154,6 +154,9 @@
+ # docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
+ # row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
+ TOY_YAMAZAKI_FIT ?= 0
++# docs/cdda-jet-coaster-dream-2-study.md: Jet Coaster Dream 2 (Japan): its
++# memory-fit row, the game's 3D vertex table 320 KiB smaller.
++TOY_COASTER2_FIT ?= 0
+ # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
+ # is too small for a lease: the stage takes only their six reviewed arenas.
+ TOY_B1_ARENA ?= 0
+@@ -1772,6 +1775,18 @@
+ else ifneq ($(TOY_YAMAZAKI_FIT),0)
+ $(error TOY_YAMAZAKI_FIT must be 0 or 1)
+ endif
++ifeq ($(TOY_COASTER2_FIT),1)
++# docs/cdda-jet-coaster-dream-2-study.md 8.2: Jet Coaster Dream 2 (Japan)'s
++# row in the memory-fit catalog, identified and applied by the stage like the
++# others.
++ifneq ($(TOY_MEMORY_FIT),1)
++$(error TOY_COASTER2_FIT adds a memory-fit row: it needs TOY_MEMORY_FIT=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_COASTER2_FIT=1
++$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
++else ifneq ($(TOY_COASTER2_FIT),0)
++$(error TOY_COASTER2_FIT must be 0 or 1)
++endif
+ ifeq ($(TOY_B1_ARENA),1)
+ # docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
+ # worker and both low readers keep the standard reader's bytes.
+@@ -1880,6 +1895,9 @@
+ ifeq ($(TOY_YAMAZAKI_FIT),1)
+ 	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
+ endif
++ifeq ($(TOY_COASTER2_FIT),1)
++	@printf '%s\n' 'TOY_COASTER2_FIT=1' >> $@.tmp
++endif
+ ifeq ($(TOY_B1_ARENA),1)
+ 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+ endif
+--- a/include/kui/game_memory_fit_catalog.inc
++++ b/include/kui/game_memory_fit_catalog.inc
+@@ -98,6 +98,18 @@
+ };
+ #endif
+ 
++#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
++/* Jet Coaster Dream 2 (Japan) with CD music On:
++ * docs/cdda-jet-coaster-dream-2-study.md. One halfword: the literal at
++ * 8C01022C (one load reads it), the 3D vertex table's size, from 0x3A9800 to
++ * 0x359800 bytes, so that the vertex buffer asked for after it fits beside
++ * the reader's lease. The game's 3D library reaches at most 54,611 entries
++ * of 64 bytes, 0x3554C0 bytes. */
++static const struct kui_game_vga_edit kui_memory_fit_jet_coaster_dream_2_jp[] = {
++    {0x00022e, 0x003a, 0x0035},
++};
++#endif
++
+ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
+     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
+         kui_memory_fit_speed_devils_us,
+@@ -143,4 +155,10 @@
+         sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
+         NULL, 0, NULL, 0},
+ #endif
++#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
++    {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
++        kui_memory_fit_jet_coaster_dream_2_jp,
++        sizeof(kui_memory_fit_jet_coaster_dream_2_jp) / sizeof(kui_memory_fit_jet_coaster_dream_2_jp[0]),
++        NULL, 0, NULL, 0},
++#endif
+ };

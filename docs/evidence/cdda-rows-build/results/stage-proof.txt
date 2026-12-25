@@ -1,0 +1,37 @@
+581 stage end 8CED8408 {"source":11448614,"extent":11448608,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":10,"call":["8C050220","8C05022C","8C050230"],"pool":["8CAFB120",5263072],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C4","stack_today":true,"stack_reserve":false,"fit_row":false}
+581 stage end 8CEF0000 {"source":11448614,"extent":11448608,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":10,"call":["8C050220","8C05022C","8C050230"],"pool":["8CAFB120",5263072],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C4","stack_today":true,"stack_reserve":false,"fit_row":false}
+582 stage end 8CED8408 {"source":11454022,"extent":11454016,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":10,"call":["8C05031C","8C050328","8C05032C"],"pool":["8CAFC640",5257664],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C4","stack_today":true,"stack_reserve":false,"fit_row":false}
+582 stage end 8CEF0000 {"source":11454022,"extent":11454016,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":10,"call":["8C05031C","8C050328","8C05032C"],"pool":["8CAFC640",5257664],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C4","stack_today":true,"stack_reserve":false,"fit_row":false}
+662 stage end 8CED8408 {"source":5502328,"extent":5502328,"direct_tail":false,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C010284","8C010290","8C010294"],"pool":["8C54F580",2296448],"pool_end":"8C780000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3A0","stack_today":true,"stack_reserve":false,"fit_row":false}
+662 stage end 8CEF0000 {"source":5502328,"extent":5502328,"direct_tail":false,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C010284","8C010290","8C010294"],"pool":["8C54F580",2296448],"pool_end":"8C780000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3A0","stack_today":true,"stack_reserve":false,"fit_row":false}
+1098 stage end 8CED8408 {"source":4932582,"extent":4932576,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C01493A","8C014946","8C01494A"],"pool":["8C4C43E0",11779104],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C4","stack_today":true,"stack_reserve":false,"fit_row":true,"expected":true,"applied_with_cut_size":false,"untouched":true,"applied_with_its_own_size":true,"halfwords_changed":2}
+1098 stage end 8CEF0000 {"source":4932582,"extent":4932576,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":7,"call":["8C01493A","8C014946","8C01494A"],"pool":["8C4C43E0",11779104],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3C4","stack_today":true,"stack_reserve":false,"fit_row":true,"expected":true,"applied_with_cut_size":false,"untouched":true,"applied_with_its_own_size":true,"halfwords_changed":2}
+424 stage end 8CED8408 {"source":4936230,"extent":4936224,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":10,"call":["8C0149E6","8C0149F2","8C0149F6"],"pool":["8C4C5220",11775456],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3BC","stack_today":true,"stack_reserve":false,"fit_row":false}
+424 stage end 8CEF0000 {"source":4936230,"extent":4936224,"direct_tail":true,"zero_tail":false,"replay":true,"driver":2,"heap":"3/2","exit":10,"call":["8C0149E6","8C0149F2","8C0149F6"],"pool":["8C4C5220",11775456],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3BC","stack_today":true,"stack_reserve":false,"fit_row":false}
+
+== Stunt GP: ../cdda-stunt-gp-study/{model,build}.sh and stage_proof on this tree
+1. at the launch, on the program as the disc has it
+  the pinned record replays                                                                yes
+  the controller library's entry is the reviewed one                                       yes
+  so is the way its wrapper calls it, and the call's literal lies clear of the record's ranges yes
+  the stage's check says yes                                                               yes
+  library entry 8C0C9C30, wrapper 8C0BA4DC, the literal that will be redirected 8C0BA5BC
+2. at the pool's start-up, with the rows applied (memory from the model)
+  the pool's own words name the record's pool, one free block                              yes
+  the caller's stack is where the reader accepts one                                       yes
+  the free block takes the reader's memory                                                 yes
+  no private-pool plan applies, and none is half matched                                   yes
+  the allocator's code is the reviewed one                                                 yes
+  stack 8C00F3B8, borrowed 8C28C480, reader's memory 8C245460
+  after the first allocation (the borrowed rest)                                           yes
+  after the second (the reader's memory)                                                   yes
+  the borrowed rest may be given back                                                      yes
+  after it is given back                                                                   yes
+3. the reader's start
+  its protected ranges are accepted                                                        yes
+  and none of them lies in the game's pool                                                 yes
+  ranges 60, of them in the pool 0
+  it prepares the library's entry                                                          yes
+  the stage redirects it                                                                   yes
+  one word of the program changes, that literal                                            yes
+every check passed

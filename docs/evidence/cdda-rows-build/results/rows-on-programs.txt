@@ -1,0 +1,45 @@
+063     559616 971D106C | sound ports T38702M, 6 halfwords | then C1AD863B
+066     564160 C987EA8C | sound ports T7011D  50, 6 halfwords | then 7C20DFD3
+067     564160 9AFC1E31 | sound ports T40217N, 6 halfwords | then 44356F0B
+095    1492928 95B30DF7 | sound ports T41202M, 3 halfwords | then B3FD0C89
+1098   4932582 D1F8F4F2 | memory fit T15003M, 2 halfwords | then C271F099 | six-byte row taken
+1218   3565030 18EB83DA | memory fit T17702D 50, 20 halfwords | then 881337C4 | on a TV cable, console not European: 60 Hz T17702D 50, 1 halfwords, then 82AF08F5
+1219   3564678 6D8D7037 | memory fit T17702M, 20 halfwords | then 3E5490C7
+1220   3564486 5CC79176 | memory fit T17702N, 20 halfwords | then 0537D641
+1252   2290668 350C57B6 | memory fit T22904D 50, 6 halfwords | sound ports T22904D 50, 1 halfwords | then 84F349E3
+160    1135424 08724EB5 | sound ports T44903D 50, 3 halfwords | then 52CD9A47
+161    1028672 DD2A8B75 | sound ports T15128N, 3 halfwords | then 543D00B1
+424    4936230 593BB9E7 | six-byte row taken
+464     849824 E3BBD1F1 | low area T40214D 50, 2 halfwords | then BE07CB0E
+495    1551232 F9217D1D | on a TV cable, console not European: 60 Hz T7008D  50, 2 halfwords, then C8975479
+581   11448614 03BAB3EF | six-byte row taken
+582   11454022 2BDD1F10 | six-byte row taken
+607    2162400 9CAE595A | memory fit T41201M, 1 halfwords | sound ports T41201M, 3 halfwords | then 50D83A50
+698     535880 FF1143D5 | sound ports T40208N, 2 halfwords | then 8368F7C1
+715    1650382 0C19FAEA | sound ports T2204M, 1 halfwords | then FC5AF112
+742    4936198 BE13080C | six-byte row taken
+951    2092772 1679BBC1 | on a TV cable, console not European: 60 Hz T-45006D50, 3 halfwords, then 8A9714FA
+426 programs; 21 with a list or a six-byte row; 1 lists of another program whose old halfwords happen to be there; 0 wrong
+K-UI's own readers for named discs: 26 discs before the routes, 35 with them, of 426.
+Every disc whose choice changed (a disc without a named reader takes the everyday one, or the CART or Expendable one by its size and CRC-32):
+< 1098 T15003M V1.001 J - -
+> 1098 T15003M V1.001 J retail-native-cdda-rows.kui 4f931ddd3515
+< 1218 T17702D 50 V1.004 E - -
+< 1219 T17702M V1.005 J - -
+< 1220 T17702N V1.004 U - -
+> 1218 T17702D 50 V1.004 E retail-native-cdda-rows.kui 4f931ddd3515
+> 1219 T17702M V1.005 J retail-native-cdda-rows.kui 4f931ddd3515
+> 1220 T17702N V1.004 U retail-native-cdda-rows.kui 4f931ddd3515
+< 1252 T22904D 50 V1.001 E - -
+> 1252 T22904D 50 V1.001 E retail-native-cdda-rows.kui 4f931ddd3515
+< 464 T40214D 50 V1.000 E - -
+> 464 T40214D 50 V1.000 E retail-native-cdda-rows.kui 4f931ddd3515
+< 581 T40701D-50 V1.002 E - -
+< 582 T12503N V1.000 U - -
+> 581 T40701D-50 V1.002 E retail-native-cdda-rows.kui 4f931ddd3515
+> 582 T12503N V1.000 U retail-native-cdda-rows.kui 4f931ddd3515
+< 607 T41201M V1.003 J - -
+> 607 T41201M V1.003 J retail-native-cdda-rows.kui 4f931ddd3515
+Jet Coaster Dream and L.O.L.:
+606 T40902M V1.001 J - -
+662 T2106M V1.001 J - -

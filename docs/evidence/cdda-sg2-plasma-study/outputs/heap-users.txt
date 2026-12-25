@@ -1,0 +1,37 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+allocate entry 8c8c5c6e and 8c8c5c72 (the vertex-buffer request at 8c8c8a52 calls the first)
+code sites that load it: 6
+  load 8c85f74e (8c8c5c72), jsr 8c85f752, R4 constant 0x2000
+  load 8c8b24ee (8c8c5c72), jsr 8c8b24f2, R4 constant 0x2000
+  load 8c8b335a (8c8c5c6e), jsr 8c8b3360, R4 constant 0x30
+  load 8c8c8a4e (8c8c5c6e), jsr 8c8c8a52, R4 computed
+  load 8c8cfc82 (8c8c5c6e), jsr 8c8cfc8a, R4 computed
+  load 8c8cfd98 (8c8c5c6e), jsr 8c8cfd9a, R4 computed
+######## 1231-T1204M-STAR-GLADIATOR-2
+allocate entry 8c8c5d6e and 8c8c5d72 (the vertex-buffer request at 8c8c8b52 calls the first)
+code sites that load it: 6
+  load 8c85f7ee (8c8c5d72), jsr 8c85f7f2, R4 constant 0x2000
+  load 8c8b280e (8c8c5d72), jsr 8c8b2812, R4 constant 0x2000
+  load 8c8b345a (8c8c5d6e), jsr 8c8b3460, R4 constant 0x30
+  load 8c8c8b4e (8c8c5d6e), jsr 8c8c8b52, R4 computed
+  load 8c8cfd82 (8c8c5d6e), jsr 8c8cfd8a, R4 computed
+  load 8c8cfe98 (8c8c5d6e), jsr 8c8cfe9a, R4 computed
+######## 890-T7005D-50-PLASMA-SWORD
+allocate entry 8c8c6fae and 8c8c6fb2 (the vertex-buffer request at 8c8c9d92 calls the first)
+code sites that load it: 7
+  load 8c85fe8e (8c8c6fb2), jsr 8c85fe92, R4 constant 0x2000
+  load 8c8b2f0e (8c8c6fb2), jsr 8c8b2f12, R4 constant 0x2000
+  load 8c8b3c3a (8c8c6fae), jsr 8c8b3c40, R4 constant 0x30
+  load 8c8b414e (8c8c6fb2), jsr 8c8b4152, R4 constant 0x300800
+  load 8c8c9d8e (8c8c6fae), jsr 8c8c9d92, R4 computed
+  load 8c8d106e (8c8c6fae), jsr 8c8d1076, R4 computed
+  load 8c8d1184 (8c8c6fae), jsr 8c8d1186, R4 computed
+######## 891-T1207N-PLASMA-SWORD
+allocate entry 8c8c5d8e and 8c8c5d92 (the vertex-buffer request at 8c8c8b72 calls the first)
+code sites that load it: 6
+  load 8c85f7ce (8c8c5d92), jsr 8c85f7d2, R4 constant 0x2000
+  load 8c8b274e (8c8c5d92), jsr 8c8b2752, R4 constant 0x2000
+  load 8c8b347a (8c8c5d8e), jsr 8c8b3480, R4 constant 0x30
+  load 8c8c8b6e (8c8c5d8e), jsr 8c8c8b72, R4 computed
+  load 8c8cfda2 (8c8c5d8e), jsr 8c8cfdaa, R4 computed
+  load 8c8cfeb8 (8c8c5d8e), jsr 8c8cfeba, R4 computed

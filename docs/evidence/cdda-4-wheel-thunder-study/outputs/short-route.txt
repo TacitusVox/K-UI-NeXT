@@ -1,0 +1,9 @@
+CD music On, the row fits: prepared; the reader gets 21000 of 30000 bytes from the same sector, with their CRC-32; sectors read once: the first 11 of 15, the rest never
+  log: ["CD music: this disc's program starts without its unused last 9000 bytes"] report: 21000
+CD music On, without the change: refused, "executable extent not proved", as the two real discs are today; the player reads "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off"
+CD music Off: the same answer, log, reads and staged bytes as without the change (prepared: False)
+one byte of the unused end changed: prepared, the same
+one byte of the program changed: refused: "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off"
+other boot sectors: no row; the same answer, log, reads and staged bytes as without the change
+a disc without a row: the same answer, log, reads and staged bytes as without the change
+the test's usual disc, no row: prepared; the same log, reads and staged bytes as without the change

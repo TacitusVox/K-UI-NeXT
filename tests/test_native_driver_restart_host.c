@@ -225,7 +225,12 @@ static void heap_start_witness(void) {
     memset(&kui_native_heap_restart_block,0,sizeof(kui_native_heap_restart_block));
 }
 #endif
+#ifdef KUI_DRIVER_RESTART_TEST_MAIN
+int KUI_DRIVER_RESTART_TEST_MAIN(void);
+int KUI_DRIVER_RESTART_TEST_MAIN(void) {
+#else
 int main(void) {
+#endif
     setvbuf(stdout,NULL,_IONBF,0);
     ordinary_digest();
 #if KUI_NATIVE_DRIVER_RESTART

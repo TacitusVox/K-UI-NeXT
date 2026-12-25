@@ -1,0 +1,26 @@
+SPACERACE.BIN bytes 2217196 crc32 BDDED551 sha256 9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10
+IP.BIN bytes 32768 crc32 E52F29A4 sha256 e26862388defffd37e75ea5a992c843720392f1570fb55062f043c9dc9b62f14
+music id -> direct-route track (map 8C151FB4): 5:5 6:6 7:7 8:13 9:14 10:10 11:11 12:12 13:8 14:9 15:15 16:16
+direct-route tracks [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] ; launcher route (+1): [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+IP bytes F0..FF 20202020202020202020202020202020
+IP literals into 8C008000..8C0080FF: 3 58FC:8C008024 593C:8C008000 5B30:8C008000
+bootstrap 2 literals below 8C010000: 12 600C:AC00E100 601C:AC00E020 6040:AC00E0DC 604C:AC00F400 6070:AC00E0D0 6074:AC00FC00 6078:AC00E13C 60B8:AC00E004 60BC:8C00F400 60C8:8C00F400 6108:8C0000E0 610C:AC00E110
+of them into 8C008000..8C0080FF: 0
+gdi tracks 17
+  track 1 lba 0 type 4
+  track 2 lba 721 type 0
+  track 3 lba 45000 type 4
+  track 4 lba 251487 type 0
+  track 5 lba 257437 type 0
+  track 6 lba 269138 type 0
+  track 7 lba 280862 type 0
+  track 8 lba 294594 type 0
+  track 9 lba 308412 type 0
+  track 10 lba 322305 type 0
+  track 11 lba 336338 type 0
+  track 12 lba 350300 type 0
+  track 13 lba 365023 type 0
+  track 14 lba 378908 type 0
+  track 15 lba 392685 type 0
+  track 16 lba 406526 type 0
+  track 17 lba 420544 type 4

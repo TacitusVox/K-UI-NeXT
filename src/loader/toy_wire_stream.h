@@ -4,6 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "kui/toy_wire_report.h"
+#ifndef KUI_TOY_CDDA_RUN
+#define KUI_TOY_CDDA_RUN 0
+#endif
 
 /* Toy Commander Test 68: the card's open CMD18 stream received continuously
  * in the background, as Test 67 measured it beside the running decoder.
@@ -252,5 +255,13 @@ bool kui_wire_stop(struct kui_wire_stream *);
  * is the low reader's, called always, once, last. The record is kept in
  * report->timers.lost[0], bits 18..31 (toy_wire_report.h). */
 void kui_wire_route_hook(struct kui_toy_wire_report *report, const void *region, void (*hook)(void));
+#endif
+#if KUI_TOY_CDDA_RUN
+/* A run's reception (docs/cdda-run-spec.md, section 5): the card's bytes as
+ * sent, straight into physical memory, while no wire stream runs. */
+bool kui_wire_run_arm(uint32_t to, uint32_t bytes, uint32_t sptr, uint32_t *saved);
+uint32_t kui_wire_run_stored(uint32_t to, uint32_t bytes, bool *running);
+int kui_wire_run_end(struct kui_wire_stream *w, uint32_t to, uint32_t bytes, uint32_t sptr,
+                     const uint32_t *saved, uint32_t *left);
 #endif
 #endif

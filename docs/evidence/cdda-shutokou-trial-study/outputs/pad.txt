@@ -1,0 +1,9 @@
+driver: submit 8c048e5a resume 8c048e66, completion call 8c046648 slot 8c046710, consumer 8c048f64, manager cell 8c198bfc -> 8c197b08, lock cell 8c0d00f4, tx ac133780 rx ac127760, family 4, gate 8c048ee4 ready 8c048f4e init 8c048a88
+first copy: result 0; heap, graphics 1, graphics 2, gdFsInit; frame timer 0x8c0ba012
+8 frames: {'submitted': 8, 'completed': 8, 'pending': 0, 'error': 0, 'restarts': 0} gates [0, 0, 0, 0, 0, 0, 0, 0]
+restart, no transfer pending,                               fix S on : 5 restarts, submitted 23 completed 23 pending 0 error 0, DRIVER RESTARTS 0, late ends' gates [None, None, None, None, None]
+restart, no transfer pending,                               fix S off: 5 restarts, submitted 23 completed 23 pending 0 error 0, DRIVER RESTARTS 0, late ends' gates [None, None, None, None, None]
+restart, a transfer running (cut),                          fix S on : 5 restarts, submitted 28 completed 28 pending 0 error 0, DRIVER RESTARTS 5, late ends' gates [None, None, None, None, None]
+restart, a transfer running (cut),                          fix S off: stop 1, result 0x0
+restart, a transfer ended, its interrupt not taken,         fix S on : 5 restarts, submitted 28 completed 28 pending 0 error 0, DRIVER RESTARTS 5, late ends' gates [None, None, None, None, None]
+restart, a transfer ended, its interrupt not taken,         fix S off: stop 1, result 0x0

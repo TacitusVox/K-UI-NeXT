@@ -16,6 +16,9 @@
  * carries the 0x37000 lease and the title flag, which K-UI reviews on this
  * route only. A manual copy, as the CD music reader is. */
 #define KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE "0:/KUI/apps/games/retail-native-cdda-cart.kui"
+/* Private A trial. Only the US and PAL Expendable programs can take this
+ * copy. It shares CART's lease but requires the DIRECT32 suffix proof. */
+#define KUI_GAMES_RETAIL_NATIVE_CDDA_EXP_PACKAGE "0:/KUI/apps/games/retail-native-cdda-exp.kui"
 /* Both readers use the accepted compact dual module. Optional session
  * controls may be installed explicitly at that same path; merely leaving
  * a separate session file on the card must never change the default. */

@@ -1,0 +1,5 @@
+program 849824 bytes, CRC-32 E3BBD1F1
+today's list: matched, 1 edit
+today's edit: 2 bytes changed, CRC-32 29B345E5
+both edits:   4 bytes changed, CRC-32 BE07CB0E
+one wrong halfword, or another program's check sum: nothing written

@@ -1,0 +1,13 @@
+cell 8C0D45E4 holds 8C0D45E8 in the file; words naming the cell 11 (unaligned 0), naming the byte 8C0D45E4
+   28 TAS.B through the pointer
+   28 MOV.B to the byte through the pointer
+cell 8C14D75C holds 8C14D760 in the file; words naming the cell 12 (unaligned 0), naming the byte 8C14D75C
+   28 TAS.B through the pointer
+   28 MOV.B to the byte through the pointer
+    2 ORs the pointer and stores it back
+  of these, not a lock or a release: 8C1247C8, 8C124826
+cell 8C158278 holds 8C15827C in the file; words naming the cell 12 (unaligned 0), naming the byte 8C158278
+   28 TAS.B through the pointer
+   28 MOV.B to the byte through the pointer
+    2 ORs the pointer and stores it back
+  of these, not a lock or a release: 8C155374, 8C1553D2

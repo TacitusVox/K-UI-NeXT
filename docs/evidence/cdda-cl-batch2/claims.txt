@@ -1,0 +1,83 @@
+== C 663 size 1113092 sha256 b50f1740cb9db3c2bf6dd8afc37e9ee38a9e06f9a4d2297e365192af27626e46
+   call 8c010808 jsr @r2 : True
+   delay slot mov #0,r4 : True
+   index array : [0, 1, 2, 5, 7, 8, 13, 14, 19, 20, 6, 12, 18]
+   inputs 8c148844+i*0x820 : True
+   inputs end at tx 8c14f1e4 : True
+   tx+0x6820 = 8c155a04 = 2*13*1024+32 past tx : True
+   load : 8c0107dc mov.l @(8c0108c8),r2
+   slot value : 8c0a1f3c
+   jsr same reg at 8c0107e8 : True
+   D-loads of slot : ['8c010594', '8c0107dc']
+   words naming slot : []
+   other D-load 8c0104e6 literal : 8c010594 = 8c0bd7cc
+   word at 8c010594 : 8c0bd7cc
+   bra at 8c010522 : aecb
+   pool cell 8c1063b0 file value : 8c2bc060
+== J 032 size 1641376 sha256 523d8fd7ef31eea70e3e978c93a4059a5428c755d9427f935679807aa03b05da
+   17 root words at call-124 : True
+   literal r6 = 292f0 : True
+   literal r12 = 8c0c5320 : True
+   literal r2 = 112b0 : True
+   literal r3 = 1d2d0 : True
+   api literal r1 : 8c0b299c
+   cell file value = arena 8c250180 : True
+   arena in BSS, 32-aligned : True
+   load : 8c01ff42 mov.l @(8c020040),r3
+   slot value : 8c106c88
+   jsr same reg at 8c01ff4e : True
+   D-loads of slot : ['8c01ff42']
+   words naming slot : []
+   pool 8c988a00+677600 ends at 8d000000 : True
+== J 033 size 1639040 sha256 edfd6a069157e57a71966da014e6d2749257a26d160580d3d17773aa5acbdd74
+   17 root words at call-124 : True
+   literal r6 = 292f0 : True
+   literal r12 = 8c0c4a90 : True
+   literal r2 = 112b0 : True
+   literal r3 = 1d2d0 : True
+   api literal r1 : 8c0b210c
+   cell file value = arena 8c24f860 : True
+   arena in BSS, 32-aligned : True
+   load : 8c01fef6 mov.l @(8c01fff4),r3
+   slot value : 8c106368
+   jsr same reg at 8c01ff02 : True
+   D-loads of slot : ['8c01fef6']
+   words naming slot : []
+   pool 8c986f00+679100 ends at 8d000000 : True
+== J 220 size 1864896 sha256 d620708a911c5abf470febfc1992efe6cec56eb4eb45b3d95b8e176d12a82cbc
+   17 root words at call-124 : True
+   literal r6 = 292f0 : True
+   literal r12 = 8c0c8470 : True
+   literal r2 = 112b0 : True
+   literal r3 = 1d2d0 : True
+   api literal r1 : 8c0b5af0
+   cell file value = arena 8c27af20 : True
+   arena in BSS, 32-aligned : True
+   load : 8c01fefe mov.l @(8c01fffc),r3
+   slot value : 8c13d5a8
+   jsr same reg at 8c01ff0a : True
+   D-loads of slot : ['8c01fefe']
+   words naming slot : []
+   pool 8c9b4fa0+64b060 ends at 8d000000 : True
+== L 987 size 901280 sha256 ad84bc99530a38689fb6013ecc7b8325e7027c3e68587b5a65066c473880ef85
+   8c097f20 sts.l pr : True
+   tail lds.l; rts; mov #1,r0 : True
+   load : 8c097f22 mov.l @(8c098000),r3
+   slot value : 8c0d2e14
+   jsr same reg at 8c097f24 : True
+   D-loads of slot : ['8c097f22']
+   words naming slot : []
+== K 573 size 1922582 sha256 5749211daa4bb371e4d9da4f600bcda38fb5b4c1b1450762f72a58ef337fb1dc
+   load : 8c0a8970 mov.l @(8c0a89e0),r3
+   slot value : 8c1d9e04
+   jsr same reg at 8c0a897c : True
+   D-loads of slot : ['8c0a8970']
+   words naming slot : []
+   8c0a8a78 jsr @r3; mov #0,r5 : True
+   layout call r2/r5/r6 : ['8c0ab914', '8c2a19d0', '8c2ad9f0']
+   8c0a8a82 jsr @r2; mov #0,r4 : True
+   sound size = 001f4000 - (base + 5f800000) : True
+== AUDIO64.DRV 573 sha256 6596544102985d53994fa1c86c4d2cbf92b2ca07d0c56401dca39410e36d1df4
+    ['120 ldr r0,=802800', '12c ldr r0,=802040', '144 ldr r0,=30040', '148 ldr r1,=b408']
+== AUDIO64.DRV 571 sha256 5ea0bf6de4b765925b0f97e86149d547c95e6ac5e9fae0f8d12439ec75be197e
+    ['120 ldr r0,=802800', '12c ldr r0,=802040', '144 ldr r0,=30040', '148 ldr r1,=b408']

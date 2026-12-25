@@ -76,7 +76,7 @@ static struct {
     const uint8_t *open_ogg,*open_adpcm;size_t open_size;
     unsigned connects,disconnects,opens,reads,closes,unmounts,init,shutdown,alloc,destroy,polls,starts;
     bool cancel,missing,short_read,close_error,unmount_error,init_error,alloc_error,poll_error,queued,active;
-    unsigned cancel_after_reads,volume;size_t advertised_size;
+    unsigned cancel_after_reads,volume,seeks;size_t advertised_size;
     bool adpcm,stereo;
     /* KOS's one command-queue lock (snd_iface.c queue_proc_mutex). A queued
      * start keeps it until snd_stream_queue_go; snd_stream_volume takes it for
@@ -235,6 +235,7 @@ FRESULT f_read(FIL *file,void *out,UINT requested,UINT *got) {
     if(fake.active) kui_music_service();
     return FR_OK;
 }
+FRESULT f_lseek(FIL *file,FSIZE_t at) {(void)file;assert(at<=fake.open_size);++fake.seeks;fake.pos=(size_t)at;return FR_OK;}
 FRESULT f_close(FIL *file) {(void)file;++fake.closes;return fake.close_error?FR_DISK_ERR:FR_OK;}
 uint32_t snd_mem_available(void) {return fake.preview.low_spu_ram?8191u:2097152u;}
 int snd_stream_init_ex(int channels,size_t size) {
@@ -1068,6 +1069,50 @@ static void late_preload(void) {
     play_boundary(0,1,oracle.start_ms+48000u);
     kui_music_shutdown();
 }
+/* A foreground action cancels the first song's read. The bytes read so far
+ * stay held, and the next preload of the same song continues from them; a
+ * different song, a cache release or a failed read frees them. */
+static void resume_cancelled_read(void) {
+    reset(1);fake.bundled_adpcm=true;init_classic();kui_music_set_config(true,50);
+    const unsigned chunks=(unsigned)((tracks[0].size+32767u)/32768u);
+    assert(chunks>=4u);
+    unsigned reads=fake.reads,opens=fake.opens;
+    fake.cancel_after_reads=reads+2u;
+    assert(!kui_music_cache_menu(0,cancel));fake.cancel_after_reads=0;
+    assert(fake.reads==reads+2u && state().loading_bytes==tracks[0].size && !state().cached_mask);
+    allocations_match();
+    unsigned allocations=state().file_allocations;
+    fake.cancel_after_reads=fake.reads+1u;
+    assert(!kui_music_cache_menu(0,cancel));fake.cancel_after_reads=0;
+    assert(fake.reads==reads+3u && fake.seeks==1u && state().loading_bytes==tracks[0].size);
+    oracle.next=0;
+    assert(kui_music_load(0,cancel) && state().adpcm && state().current_index==0);
+    /* Only the remaining chunks were read; no second buffer was taken. */
+    assert(fake.reads==reads+chunks && fake.seeks==2u && fake.opens==opens+3u);
+    assert(state().file_allocations==allocations && !state().loading_bytes);
+    allocations_match();
+    /* Another song's load frees a held partial read. */
+    fake.cancel_after_reads=fake.reads+1u;
+    assert(!kui_music_cache_menu(1,cancel));fake.cancel_after_reads=0;
+    assert(state().loading_bytes==tracks[1].size);
+    assert(kui_music_cache_menu(2,cancel) && !state().loading_bytes);allocations_match();
+    /* A failed read frees it; the next load starts from the beginning. */
+    fake.cancel_after_reads=fake.reads+1u;
+    assert(!kui_music_cache_menu(1,cancel));fake.cancel_after_reads=0;
+    fake.short_read=true;assert(!kui_music_cache_menu(1,cancel));fake.short_read=false;
+    assert(!state().loading_bytes);allocations_match();
+    unsigned seeks=fake.seeks;assert(kui_music_cache_menu(1,cancel) && fake.seeks==seeks);
+    /* A launch's cache release frees it too. */
+    fake.cancel_after_reads=fake.reads+1u;
+    assert(!kui_music_cache_menu(3,cancel));fake.cancel_after_reads=0;
+    assert(state().loading_bytes==tracks[3].size);
+    kui_music_clear_cache();assert(!state().loading_bytes && !state().cache_bytes);allocations_match();
+    /* A held partial read is freed at shutdown. */
+    fake.cancel_after_reads=fake.reads+1u;
+    assert(!kui_music_cache_menu(4,cancel));fake.cancel_after_reads=0;
+    kui_music_shutdown();
+    puts("PASS a cancelled song read continues from its bytes, and is freed by another song, a failure, release and shutdown");
+}
 static void protect_queued_song(void) {
     reset(1);fake.bundled_adpcm=true;kui_music_init(log_line);kui_music_set_config(true,50);
     unsigned current=KUI_MUSIC_CLASSIC;
@@ -1201,7 +1246,7 @@ static void folder_song(void) {
     kui_music_shutdown();
 }
 int main(void) {
-    bundled_adpcm();automatic_playlist();late_preload();protect_queued_song();stereo_and_native();old_card_and_silence();
+    bundled_adpcm();automatic_playlist();late_preload();resume_cancelled_read();protect_queued_song();stereo_and_native();old_card_and_silence();
 #if KUI_SCI2_STORAGE_GUI
     capture_playback();
 #endif

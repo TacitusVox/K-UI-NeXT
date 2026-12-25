@@ -1,0 +1,9 @@
+python3 tests/test_toy_test_switches.py
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfdiag/wt-base/tests/test_toy_test_switches.py", line 110, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfdiag/wt-base/tests/test_toy_test_switches.py", line 104, in main
+    raise AssertionError('Production text changed with the Toy test switches off: ' + ', '.join(wrong))
+AssertionError: Production text changed with the Toy test switches off: include/kui/native_readahead_layout.h, include/kui/vmu_native_passive.h, src/core/hash.c, src/loader/native_readahead_aux.c, src/loader/retail_async.c, src/loader/retail_resident.S, src/loader/retail_stage.c, src/loader/sci_sd_bus.c, src/loader/sci_sd_bus.h, src/loader/vmu_native_background_resident.c, src/loader/vmu_native_heap_probe_stage.c, src/loader/vmu_native_passive.c, src/loader/vmu_native_passive_stage.inc, src/loader/vmu_native_reader_capture.inc
+make: *** [Makefile:231: test-toy-test-switches] Error 1

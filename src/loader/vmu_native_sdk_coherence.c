@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+#include "kui/native_airforce.h"
+#endif
 #include "vmu_native_sdk_coherence.h"
 
 volatile uint32_t kui_vmu_native_sdk_coherence_state[12];
@@ -18,7 +21,11 @@ int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_con
        !kui_vmu_native_family_valid(c->driver.family) ||
        c->driver.requirements!=KUI_VMU_NATIVE_REQUIREMENTS ||
        (c->layout.version!=KUI_VMU_NATIVE_LAYOUT_VERSION &&
-        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION) || c->layout.bytes!=sizeof(c->layout) ||
+        c->layout.version!=KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+        && !kui_native_airforce_pair(&c->layout,&c->driver)
+#endif
+       ) || c->layout.bytes!=sizeof(c->layout) ||
        c->layout.rx_layout>KUI_VMU_NATIVE_RX_EXPLICIT48 ||
        !ram(c->driver.load_address,c->driver.image_bytes,4u) ||
        !ram(c->driver.lock_cell,5u,4u) || !ram(c->driver.manager_cell,4u,4u) ||
@@ -40,6 +47,11 @@ int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_con
     if(kui_vmu_native_cached_lock(c->driver.family)) return 1;
     if(c->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        c->layout.rx_layout!=KUI_VMU_NATIVE_RX_UNIFORM48) return 0;
+#if KUI_NATIVE_PD202
+    /* Its third gate has the variable gate's place, so that form is refused. */
+    bool pd202=kui_vmu_native_pd202(c->driver.family);
+    if(c->layout.rx_layout!=KUI_VMU_NATIVE_RX_UNIFORM48) return 0;
+#endif
     uint32_t lock=(c->driver.lock_cell&UINT32_C(0x1fffffff))|UINT32_C(0x80000000);
     kui_vmu_native_sdk_coherence_state[0]=lock;
     kui_vmu_native_sdk_coherence_state[1]=c->driver.manager_cell;
@@ -47,7 +59,11 @@ int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_con
     kui_vmu_native_sdk_coherence_state[3]=c->layout.initializer+12u;
     for(unsigned i=4u;i<12u;i++) kui_vmu_native_sdk_coherence_state[i]=0u;
     kui_vmu_native_sdk_coherence_state[8]=(lock+4u)|UINT32_C(0xa0000000);
+#if KUI_NATIVE_PD202
+    kui_vmu_native_sdk_coherence_state[9]=pd202?KUI_VMU_NATIVE_SDK_COHERENCE_PD202:c->layout.rx_layout;
+#else
     kui_vmu_native_sdk_coherence_state[9]=c->layout.rx_layout;
+#endif
     kui_vmu_native_sdk_coherence_state[10]=c->layout.initializer;
     kui_vmu_native_sdk_coherence_state[7]=KUI_VMU_NATIVE_SDK_COHERENCE_READY;
     return 1;

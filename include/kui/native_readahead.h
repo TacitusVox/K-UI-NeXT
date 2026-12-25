@@ -96,6 +96,54 @@ typedef uint32_t (*kui_toy_cdda_player)(uint32_t event,uint32_t arg,
     kui_retail_async_region_type *region,const struct kui_native_ra_low_ops *ops);
 uint32_t kui_toy_cdda_player_visit(uint32_t event,uint32_t arg,
     kui_retail_async_region_type *region,const struct kui_native_ra_low_ops *ops);
+#ifndef KUI_TOY_CDDA_RUN
+#define KUI_TOY_CDDA_RUN 0
+#endif
+#if KUI_TOY_CDDA_RUN
+/* docs/cdda-run-spec.md 7: runs. Two more calls of the player, both from a
+ * delivery visit and both with a struct kui_toy_cdda_run_call of the
+ * visit's own in arg: HARVEST before anything else of the visit may want
+ * the card, BEGIN where the visit would hand the read to the low reader.
+ * Not zero: the visit is done. */
+#define KUI_TOY_CDDA_RUN_HARVEST UINT32_C(0x102)
+#define KUI_TOY_CDDA_RUN_BEGIN UINT32_C(0x103)
+/* A run's reception, the auxiliary's to read and write, kept where its
+ * user says (the player's memory). base: the region, at the game's cached
+ * address; lines: its length in cache lines; have: bytes of it that may be
+ * read; parsed: bytes sorted out; lba: the card block the next token
+ * opens; state: idle, live (the channel stores) or ended (blocks may be
+ * left to take). */
+struct kui_toy_cdda_run {
+    uint32_t base, have, parsed, lba;
+    uint16_t lines;
+    uint8_t state, bad, still;
+};
+/* The auxiliary's receiver for a run (src/loader/toy_cdda_run_aux.inc):
+ * the only functions of the auxiliary the player calls. arm: into bytes
+ * (whole cache lines) at base, from the low reader's stream paused in
+ * front of card block lba; more than zero: armed; zero: the stream is not
+ * paused there, nothing was touched; less: the channel or the port
+ * refused, nothing is armed. next: the next checked
+ * block, in place, with its card block; NULL with PENDING (not all stored
+ * yet, the reception still going), OVERRUN (the reception has ended and no
+ * whole block is left) or CRC (a bad block or token: nothing past it is
+ * used). stop: the reception ended where it stands and the run idle. */
+struct kui_toy_cdda_run_port {
+    int (*arm)(struct kui_toy_cdda_run *run,kui_retail_async_region_type *region,
+        uint32_t base,uint32_t bytes,uint32_t lba);
+    const uint8_t *(*next)(struct kui_toy_cdda_run *run,kui_retail_async_region_type *region,
+        uint32_t *lba,enum kui_sci_stream_result *result);
+    void (*stop)(struct kui_toy_cdda_run *run,kui_retail_async_region_type *region);
+};
+/* wait: the blocks the visit still waits for, in and out. */
+struct kui_toy_cdda_run_call {
+    uint32_t wait;
+    struct kui_toy_cdda_run_port port;
+};
+/* The report's row: runs armed, runs that brought fewer than four blocks,
+ * blocks taken from runs, runs that ended on a block that failed its check. */
+const uint32_t *kui_toy_cdda_run_counts(void);
+#endif
 #endif
 #if KUI_TOY_CDDA_CARD
 struct kui_toy_cdda_mail;

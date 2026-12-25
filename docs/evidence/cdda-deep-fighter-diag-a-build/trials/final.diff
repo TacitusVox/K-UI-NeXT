@@ -1,0 +1,275 @@
+diff --git a/Makefile.native-standalone-general b/Makefile.native-standalone-general
+index 25ba814b..2759a375 100644
+--- a/Makefile.native-standalone-general
++++ b/Makefile.native-standalone-general
+@@ -14,6 +14,14 @@ FLAGS += -DKUI_RETAIL_NATIVE_DISC_HEADER=1
+ else ifneq ($(STANDALONE_DISC_HEADER),0)
+ $(error STANDALONE_DISC_HEADER must be 0 or 1)
+ endif
++# Deep Fighter diag A: the stop page names the step that ended a failed
++# image read and shows the card stream's totals. Off unless asked for.
++STANDALONE_STOP_STEP ?= 0
++ifeq ($(STANDALONE_STOP_STEP),1)
++FLAGS += -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1
++else ifneq ($(STANDALONE_STOP_STEP),0)
++$(error STANDALONE_STOP_STEP must be 0 or 1)
++endif
+ # Only the ordinary no-lease structural module uses the larger firmware
+ # reservation. Foreground/experimental descendants retain their own layouts.
+ KUI_NATIVE_STANDALONE_MAP128 ?= $(if $(filter Makefile.native-standalone-general,$(notdir $(firstword $(MAKEFILE_LIST)))),1,0)
+@@ -35,7 +43,8 @@ $(BUILD)/retail-native-standalone.kui: $(BUILD)/entry.elf
+ -include $(FAMILY_OBJ:.o=.d)
+ 
+ HOST_CC ?= cc
+-.PHONY: standalone-relay-publication-test standalone-structural-host-tests standalone-disc-header-test
++.PHONY: standalone-relay-publication-test standalone-structural-host-tests standalone-disc-header-test \
++ standalone-stop-step-test
+ standalone-relay-publication-test: $(BUILD)/retail-native-standalone.kui
+ 	python3 tests/test_native_standalone_relay_publication.py $(BUILD)
+ 
+@@ -45,6 +54,27 @@ standalone-disc-header-test: $(BUILD)/resident-sci.elf
+ 	python3 tests/test_native_disc_header.py hook $<
+ 	python3 tests/test_native_disc_header.py guards $(CC) $(RESIDENT_FLAGS)
+ 
++# Diag A's host tests (docs/cdda-deep-fighter-diag-a-spec.md 7): the STEP cases on the
++# card/SCI/DMA model, built with this recipe's resident flags except the 128-slot map
++# (128 slots leave out the manifest encoder the fixture uses), in both sanitizer modes;
++# the switch's guards; and the linked stop page on the SH model.
++STOP_STEP_HARNESS_FLAGS = $(filter-out -DKUI_NATIVE_STANDALONE_MAP128=% -DKUI_RETAIL_MANIFEST_SLOTS=% \
++ -DKUI_BUILD_ID=%,$(filter -D%,$(RESIDENT_FLAGS))) -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1
++STOP_STEP_HARNESS = $(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer \
++ -fno-pie -no-pie -fno-sanitize-recover=all -ffunction-sections -fdata-sections \
++ -Iinclude -Isrc/loader -Itests $(STOP_STEP_HARNESS_FLAGS) tests/test_native_stop_step.c \
++ src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c \
++ src/core/retail_image.c src/core/retail_gd.c -Wl,--gc-sections
++standalone-stop-step-test: $(BUILD)/resident-sci.elf
++	$(if $(filter 1,$(STANDALONE_STOP_STEP)),,$(error standalone-stop-step-test needs STANDALONE_STOP_STEP=1))
++	@mkdir -p $(BUILD)/stop-step
++	$(STOP_STEP_HARNESS) -fsanitize=undefined -o $(BUILD)/stop-step/ubsan
++	UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/stop-step/ubsan
++	$(STOP_STEP_HARNESS) -fsanitize=address,undefined -DKUI_STANDALONE_DEMAND_ASAN=1 -o $(BUILD)/stop-step/asan
++	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(BUILD)/stop-step/asan
++	python3 tests/test_native_stop_step.py guards $(CC) $(RESIDENT_FLAGS)
++	python3 tools/check_native_stop_step_page.py $<
++
+ standalone-structural-host-tests:
+ 	@mkdir -p $(BUILD)
+ 	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
+diff --git a/include/kui/native_stop_step.h b/include/kui/native_stop_step.h
+new file mode 100644
+index 00000000..ae5f70f5
+--- /dev/null
++++ b/include/kui/native_stop_step.h
+@@ -0,0 +1,32 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_STOP_STEP_H
++#define KUI_NATIVE_STOP_STEP_H
++
++/* docs/cdda-deep-fighter-diag-a-spec.md (Deep Fighter diag A): when a read
++ * of the disc image ends with KUI_GD_ERROR_IO, the standalone reader keeps
++ * one word, STEP, naming the step that ended it, and its GD STOP page shows
++ * STEP and the card stream's totals. Standalone native reader only. */
++#include "kui/toy_test_build.h"
++#ifndef KUI_NATIVE_STOP_STEP
++#define KUI_NATIVE_STOP_STEP 0
++#endif
++#if KUI_NATIVE_STOP_STEP != 0 && KUI_NATIVE_STOP_STEP != 1
++#error "KUI_NATIVE_STOP_STEP must be 0 or 1"
++#endif
++#if KUI_NATIVE_STOP_STEP && !defined(KUI_RETAIL_ASYNC_TEST) && \
++    (!defined(KUI_RETAIL_ASYNC) || !defined(KUI_RETAIL_GD_ASYNC) || defined(KUI_RETAIL_CE) || \
++     !KUI_NATIVE_STANDALONE_READER || !KUI_NATIVE_STANDALONE_STRUCTURAL || \
++     !KUI_NATIVE_STANDALONE_MAP128 || !KUI_NATIVE_STREAM_REPORT || \
++     KUI_VMU_NATIVE_BACKGROUND || KUI_NATIVE_STANDALONE_FOREGROUND || \
++     KUI_NATIVE_RAM_MAP || KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_TOY_TEST_BUILD || \
++     KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_LEGACY_STREAM || KUI_NATIVE_GD_VRAM_DMA || \
++     KUI_RETAIL_GD_REJECTION_DETAILS || KUI_NATIVE_GD_SOUND_READ)
++#error "The stop step page is for the standalone native reader only"
++#endif
++/* STEP's S digit (bits 4-7); R (bits 0-3) is the step's result. */
++#define KUI_STOP_STEP_OPEN    0x10u
++#define KUI_STOP_STEP_LOCATE  0x20u
++#define KUI_STOP_STEP_FAILURE 0x30u
++#define KUI_STOP_STEP_FEED    0x40u
++
++#endif
+diff --git a/src/core/retail_gd.c b/src/core/retail_gd.c
+index cd1e676d..e3e993ad 100644
+--- a/src/core/retail_gd.c
++++ b/src/core/retail_gd.c
+@@ -967,7 +967,9 @@ void kui_retail_gd_progress(struct kui_retail_gd *s, uint32_t sectors, uint32_t
+     if(sectors > s->count) sectors = s->count;
+     if(sectors > done) {
+         s->completed_bytes = sectors * s->sector_bytes;
++#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
+         DIAG_OBSERVE(s->diag.sectors_read += sectors - done; ++s->diag.read_steps);
++#endif
+         s->position_lba = s->lba + sectors - 1u; s->drive_status = 1;
+     }
+     if(error) s->error = error;
+@@ -1098,8 +1100,15 @@ static int32_t legacy_dma_check(struct kui_retail_gd *s,uint32_t token,uint32_t
+ int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
+                               uint32_t r5, uint32_t r6, uint32_t r7) {
+     if(!s || !s->initialized) return -1;
++#if KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC)
++    /* Diag A: the stop page shows none of the dropped counters, and
++     * diag.rejected holds the reader's STEP word. */
++    DIAG_OBSERVE(s->diag.last_function = r7;
++        if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
++#else
+     DIAG_OBSERVE(++s->diag.calls; s->diag.last_function = r7;
+         if(r7 == KUI_GD_REQUEST) s->diag.last_command = r4);
++#endif
+     int32_t result = -1;
+     if(r6) {
+         if(r7 == KUI_GD_REQUEST) {
+@@ -1201,6 +1210,8 @@ int32_t kui_retail_gd_dispatch(struct kui_retail_gd *s, uint32_t r4,
+     }
+ done:
+     s->diag.last_result = result;
++#if !(KUI_NATIVE_STOP_STEP && defined(KUI_RETAIL_GD_ASYNC))
+     DIAG_OBSERVE(if(result < 0 || (r7 == KUI_GD_REQUEST && result == 0)) ++s->diag.rejected);
++#endif
+     return result;
+ }
+diff --git a/src/loader/retail_async.c b/src/loader/retail_async.c
+index 8f3398af..0e4db397 100644
+--- a/src/loader/retail_async.c
++++ b/src/loader/retail_async.c
+@@ -77,6 +77,7 @@ __asm__(".global __kui_native_timed_resident\n.set __kui_native_timed_resident,1
+ #endif
+ #endif
+ #endif
++#include "kui/native_stop_step.h"
+ #include "sci_sd_bus.h"
+ #include "kui/retail_loader_layout.h"
+ #include <string.h>
+@@ -445,6 +446,17 @@ const struct kui_armada_ce_stream_bus kui_retail_ce_stream_bus={
+     kui_sci_stream_token_budget
+ };
+ #endif
++#if KUI_NATIVE_STOP_STEP
++/* Stop page only: the step that ended this read (docs/cdda-deep-fighter-diag-a-spec.md).
++ * Runs only where a read ends with KUI_GD_ERROR_IO. */
++static void __attribute__((noinline)) stop_step(uint32_t code) {
++    code |= e.in_irq << 8 | (uint32_t)R.shared.port.fault << 12;
++#ifndef KUI_RETAIL_ASYNC_TEST
++    code |= (uint32_t)*(volatile uint8_t *)UINT32_C(0xffe00010) << 16;
++#endif
++    R.shared.service.diag.rejected = code;
++}
++#endif
+ /* CRC errors, overruns, token waits and a busy channel are retried at the
+  * same block. A latched bus fault or an SCI that did not come back (RESET)
+  * ends the read, as it does for the ordinary reader. */
+@@ -461,6 +473,9 @@ static void failure(enum kui_sci_stream_result result) {
+       ) e.early_polled = 1;
+ #endif
+     if(++e.retries > RETRIES || result == KUI_SCI_STREAM_RESET) e.failed = KUI_GD_ERROR_IO;
++#if KUI_NATIVE_STOP_STEP
++    if(e.failed) stop_step(KUI_STOP_STEP_FAILURE | result);
++#endif
+ }
+ #ifdef KUI_RETAIL_CE
+ static bool retry_polled(void) { return e.early_polled || e.retries >= POLLED; }
+@@ -952,7 +967,17 @@ deliver_work(uint32_t wait) {
+ #ifdef KUI_RETAIL_CE
+             e.early_polled = 0;
+ #endif
++#if KUI_NATIVE_STOP_STEP
++            {
++                enum kui_game_result fed = kui_retail_cursor_feed(&e.cursor, block);
++                if(fed != KUI_GAME_OK) {
++                    e.failed = KUI_GD_ERROR_IO;
++                    stop_step(KUI_STOP_STEP_FEED | (uint32_t)fed);
++                }
++            }
++#else
+             if(kui_retail_cursor_feed(&e.cursor, block) != KUI_GAME_OK) e.failed = KUI_GD_ERROR_IO;
++#endif
+             ++delivered;
+             ++e.since;
+             /* The MMU profile's terminal page shows assembly/service state.
+@@ -1142,6 +1167,9 @@ static void start(void) {
+     e.stats.hooks=rd32(UINT32_C(0xffd8000c));
+ #endif
+     e.failed = 0; e.retries = 0; e.active = 0;
++#if KUI_NATIVE_STOP_STEP
++    R.shared.service.diag.rejected = 0;
++#endif
+ #if KUI_TOY_SUITE_MODE == 34
+     /* The old command's recovery cannot carry into a new request. */
+     R.shared.stream.toy_suite_pio_retry=0u;
+@@ -1203,6 +1231,9 @@ static void start(void) {
+            s->sector_bytes == KUI_GAME_RAW_BYTES ? KUI_GAME_SECTOR_RAW : KUI_GAME_SECTOR_MODE1,
+            write_out, context) != KUI_GAME_OK) {
+         e.failed = KUI_GD_ERROR_IO;
++#if KUI_NATIVE_STOP_STEP
++        stop_step(e.opened ? KUI_STOP_STEP_LOCATE | KUI_GAME_RANGE : KUI_STOP_STEP_OPEN);
++#endif
+         return;
+     }
+     e.active = 1;
+diff --git a/src/loader/retail_display.c b/src/loader/retail_display.c
+index b984ff0e..63100c40 100644
+--- a/src/loader/retail_display.c
++++ b/src/loader/retail_display.c
+@@ -152,7 +152,7 @@ void retail_display_line(const char *text) {
+ #if !(KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC))
+     if(row>444) row=124;
+ #endif
+-#if !(KUI_NATIVE_GD_DMA_STREAM && defined(KUI_RETAIL_ASYNC)) && !KUI_TOY_LOW_TERMINAL
++#if !((KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)) && !KUI_TOY_LOW_TERMINAL
+     for(unsigned y=row;y<row+RETAIL_LINE_PITCH;y++)
+         for(unsigned a=16;a<624;a++) frame[y*stride+a]=0x0864;
+ #endif
+@@ -198,7 +198,7 @@ void retail_display_line(const char *text) {
+                         frame[(row+y*2+dy)*stride+x+a*2+dx]=0xffff;
+ #endif
+ #else
+-#if KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC)
++#if (KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
+         /* This terminal's fixed labels and hex rows contain only ASCII
+          * letters, digits and spaces; no title or external string is drawn. */
+         if(c>='a')c-=32;
+@@ -209,7 +209,7 @@ void retail_display_line(const char *text) {
+ #endif
+         for(unsigned y=0;y<7;y++) {
+             unsigned bits=n>=0?glyph_row((unsigned)n,y):
+-#if KUI_NATIVE_GD_VRAM_DMA && defined(KUI_RETAIL_ASYNC)
++#if (KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
+                 /* This stopped profile prints only letters, digits and
+                  * spaces. Keep its fixed diagnostic pixels unchanged. */
+                 0;
+@@ -219,7 +219,7 @@ void retail_display_line(const char *text) {
+                 c=='/'?1u<<(y<5?y:4):0;
+ #endif
+             for(unsigned a=0;a<5;a++) if(bits&(16u>>a))
+-#if KUI_NATIVE_GD_DMA_STREAM && defined(KUI_RETAIL_ASYNC)
++#if (KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_STOP_STEP) && defined(KUI_RETAIL_ASYNC)
+             {
+                 /* x starts at20 and advances12; every doubled glyph column
+                  * is a naturally aligned pair of RGB565 pixels. Preserve
+diff --git a/src/loader/retail_resident.c b/src/loader/retail_resident.c
+index 891c0ee5..d453c73b 100644
+--- a/src/loader/retail_resident.c
++++ b/src/loader/retail_resident.c
+@@ -23,6 +23,7 @@ __asm__(".global __kui_retail_ce_vram_dma\n"
+ #endif
+ #include "kui/retail_image.h"
+ #include "kui/native_standalone_foreground.h"
++#include "kui/native_stop_step.h"
+ #include "kui/retail_ocram.h"
+ #include "kui/native_ocram_diagnostic.h"
+ #if KUI_NATIVE_OCRAM_BOOTSTRAP
+@@ -788,6 +789,10 @@ _Static_assert(sizeof(struct kui_sci_stream_stats)==11u*sizeof(uint32_t) &&
+     "Terminal stream rows require the original eleven native counters");
+ static void __attribute__((noinline)) native_stream_report(void) {
+     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
++#if KUI_NATIVE_STOP_STEP
++    /* The step that ended the last image read (docs/cdda-deep-fighter-diag-a-spec.md 2.2). */
++    retail_display_values("STEP",&service.diag.rejected,1u);
++#endif
+     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
+     retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
+     retail_display_values("SD FIX AHEAD DEFER",st+8u,3u);

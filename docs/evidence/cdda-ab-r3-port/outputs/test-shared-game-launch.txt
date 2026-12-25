@@ -1,0 +1,2344 @@
+./build/test-sha256-prefix
+PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache   
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written
+Native launcher cache: 150093 checks passed
+ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hint 
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1688 checks passed
+python3 tests/test_games_native_route.py
+{
+  "schema": "kui.gui.native-route.v1",
+  "result": "PASS",
+  "cases": [
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "small",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "small",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "small",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": true,
+      "reader_only_module": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "small",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "small",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "small",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "small",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's memory pool is too small for the Background worker. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": true,
+      "reader_only_module": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "held whole",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, no Maple witness",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "Background loading cannot recognize this game's system library. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-report",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-absent",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-nofamily",
+      "sdk_answer": "unresolved",
+      "card": "other-game",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "installed": "native-dual-standalone-y",
+      "sdk_answer": "unresolved",
+      "card": "empty",
+      "virtual_vmu": "on",
+      "program": "read in pieces, Maple witness present",
+      "prepared": false,
+      "reader_only_module": false,
+      "refusal": "This game's program is too large for the Background reader yet. Set Background loading Off and Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true
+    }
+  ],
+  "sdk_check": "authored answer after the actual check refuses the synthetic executable; the launcher, FatFs, module admission and messages are the production code"
+}
+PASS native Background routes: 38 launches on FAT32 and exFAT; each refusal names its setting and leaves the card unchanged; another game's saved record is never taken; a program too large to hold is read once in pieces and refused, with the SDK message where the Maple code is not in it and as too large where it is
+python3 tests/test_games_native_cdda_route.py  
+{
+  "schema": "kui.gui.native-cdda-route.v1",
+  "result": "PASS",
+  "cases": [
+    {
+      "filesystem": "fat32",
+      "case": "READY 0x801 Virtual VMU Off",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000",
+      "staged_mode": 7,
+      "seed_filled": true,
+      "map_reader": 1,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "READY with a cooked data track",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music reader: cooked data tracks found; only raw ones are tested"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "40 tracks, module with KUINMP01 (160 slots)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "40 tracks, module without KUINMP01 (64 slots)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "EQUALITY 0x801 (CD music reader path) = 0x1 (dual path)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_bytes": 9424,
+      "staged_sha256": "7158bd40094db4c1e0fe2e6861e69ee9c58e0f761fe014c9a0cd1a4ef0ad8572",
+      "equal": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "REPEAT 0x801 after 0x801 on the same card: GMCACHE proof reused",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_equal": true,
+      "sdk_checks": {
+        "first": 1,
+        "repeat": 0
+      },
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R1 Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "NOT SCI (SCIF) Virtual VMU Off",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "NOT SCI (SCIF) Virtual VMU On",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R2 module absent",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R2 corrupt",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 Standard package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 session-control dual package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 session-control dual package with the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 dual package without the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 general lease without session controls",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 malformed map capability",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE CART Flag to Flag (U): the CART lease reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000",
+      "staged_mode": 7
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE Super Speed Racing: the CART lease reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000",
+      "staged_mode": 7
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE near miss, one-bit CRC change: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE near miss, the right CRC with the wrong size: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE file missing",
+      "prepared": false,
+      "refusal": "The CART lease reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE file without the title flag",
+      "prepared": false,
+      "refusal": "The file at the CART lease reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE-flagged module at the CD music reader's path",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "TITLE program, CD music Off: the combined module",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R6 pool too small",
+      "prepared": false,
+      "refusal": "This game's pool is too small for the CD music reader's worker. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R7 SDK unresolved, no family",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R7 program too large, no Maple witness",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R10 pool over the program",
+      "prepared": false,
+      "refusal": "This game's SDK pool covers its program; no lease for CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R9 proof this reader cannot admit",
+      "prepared": false,
+      "refusal": "This CD music reader is too old for this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R8 program too large, Maple witness present",
+      "prepared": false,
+      "refusal": "This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (small), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (small), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "This game's memory pool is too small for the Background worker. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (unresolved), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (unresolved), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "Background loading cannot recognize this game's system library. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R4 audio files cannot be mapped (99 tracks)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R5 data pieces exceed the map (99 tracks, fragmented data track)",
+      "prepared": false,
+      "refusal": "CD music reader map exceeds 160 slots: 99 tracks + 589 data pieces need 688. A fresh copy may reduce fragmentation.",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "0x802 Legacy (Y) with CD music: early refusal",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "logged": "CDDA launch: unsupported profile; use native GDI, standard reader and original boot encoding"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "0x800 without a binding, Virtual VMU Off",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "0x800 without a binding, Virtual VMU On",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "not native GD (IP names CD-ROM), module installed: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "not native GD (IP names CD-ROM), module absent: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "748,444 bytes, another CRC: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "executable_sector_reads": [
+        2
+      ],
+      "note": "read twice: the binding check, then the SDK preflight"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander all adapters, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-toy-raw.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander exact adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander checked adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander all adapters, SCIF, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "outcome": "unsupported CDDA profile; supported SCI/native GDI required",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          0
+        ],
+        "0x801": [
+          0
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 all adapters, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 exact adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 checked adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "runtime file I/O failed or file missing",
+      "card_unchanged": true,
+      "outcome": "runtime file I/O failed or file missing",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START 0x801 Virtual VMU Off: the game file is the boot program",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music: this disc's launcher is skipped; starting GAME.BIN",
+      "map_boot_bytes": 6001,
+      "report_bootfile": "GAME.BIN",
+      "executable_sector_reads": {
+        "launcher": [
+          1
+        ],
+        "game": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START not allowed: CD music Off, New (X)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "same_as_switch_0": true,
+      "outcome": "prepared with the launcher"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START not allowed: Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "same_as_switch_0": true,
+      "outcome": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START not allowed: Background loading Legacy (Y)",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "same_as_switch_0": true,
+      "outcome": "early refusal"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START not allowed: Background loading Off (Standard)",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true,
+      "same_as_switch_0": true,
+      "outcome": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START switch 0: the launcher starts as today",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "map_boot_bytes": 4096
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START launcher not the row's: the launcher starts",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music: this launcher is not the reviewed one; it starts as it is",
+      "staged_equal_to_switch_0": true,
+      "launcher_sector_reads": {
+        "switch 1": [
+          2
+        ],
+        "switch 0": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START boot sectors not the row's: the launcher starts",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music: this launcher is not the reviewed one; it starts as it is",
+      "staged_equal_to_switch_0": true,
+      "launcher_sector_reads": {
+        "switch 1": [
+          2
+        ],
+        "switch 0": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START game file absent: text B",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START game file larger: text B",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START game file smaller: text B",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START game file with one changed byte: text B after the launch check",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true,
+      "gmcache_writes": 0
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START RAM patches on: refused by today's earlier rule (text A not reached)",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "logged": "RAM patches require a native game with CD music Off",
+      "spec_expected": "text A"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "DIRECT START no candidate: today's reads",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "same_as_switch_0": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander owner's layout, exact adapter installed: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander owner's layout, exact adapter absent: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 owner's layout, exact adapter installed: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-cdda-mdk2.kui",
+      "fell_back": false,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 owner's layout, exact adapter absent: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "fell_back": true,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "READY 0x801 Virtual VMU Off",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000",
+      "staged_mode": 7,
+      "seed_filled": true,
+      "map_reader": 1,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "READY with a cooked data track",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music reader: cooked data tracks found; only raw ones are tested"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "40 tracks, module with KUINMP01 (160 slots)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "40 tracks, module without KUINMP01 (64 slots)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "EQUALITY 0x801 (CD music reader path) = 0x1 (dual path)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_bytes": 9424,
+      "staged_sha256": "1dc4ef614741e618b0f0ff1515556e64c3321bcf83196873aa03515d2384559b",
+      "equal": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "REPEAT 0x801 after 0x801 on the same card: GMCACHE proof reused",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_equal": true,
+      "sdk_checks": {
+        "first": 1,
+        "repeat": 0
+      },
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R1 Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "NOT SCI (SCIF) Virtual VMU Off",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "NOT SCI (SCIF) Virtual VMU On",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R2 module absent",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R2 corrupt",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 Standard package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 session-control dual package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 session-control dual package with the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 dual package without the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 general lease without session controls",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 malformed map capability",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE CART Flag to Flag (U): the CART lease reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000",
+      "staged_mode": 7
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE Super Speed Racing: the CART lease reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000",
+      "staged_mode": 7
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE near miss, one-bit CRC change: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE near miss, the right CRC with the wrong size: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c0dda0091000"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE file missing",
+      "prepared": false,
+      "refusal": "The CART lease reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE file without the title flag",
+      "prepared": false,
+      "refusal": "The file at the CART lease reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE-flagged module at the CD music reader's path",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "TITLE program, CD music Off: the combined module",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R6 pool too small",
+      "prepared": false,
+      "refusal": "This game's pool is too small for the CD music reader's worker. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R7 SDK unresolved, no family",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R7 program too large, no Maple witness",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R10 pool over the program",
+      "prepared": false,
+      "refusal": "This game's SDK pool covers its program; no lease for CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R9 proof this reader cannot admit",
+      "prepared": false,
+      "refusal": "This CD music reader is too old for this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R8 program too large, Maple witness present",
+      "prepared": false,
+      "refusal": "This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (small), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (small), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "This game's memory pool is too small for the Background worker. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (unresolved), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (unresolved), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "Background loading cannot recognize this game's system library. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R4 audio files cannot be mapped (99 tracks)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R5 data pieces exceed the map (99 tracks, fragmented data track)",
+      "prepared": false,
+      "refusal": "CD music reader map exceeds 160 slots: 99 tracks + 75 data pieces need 174. A fresh copy may reduce fragmentation.",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "0x802 Legacy (Y) with CD music: early refusal",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "logged": "CDDA launch: unsupported profile; use native GDI, standard reader and original boot encoding"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "0x800 without a binding, Virtual VMU Off",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "0x800 without a binding, Virtual VMU On",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "not native GD (IP names CD-ROM), module installed: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "not native GD (IP names CD-ROM), module absent: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "748,444 bytes, another CRC: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "executable_sector_reads": [
+        2
+      ],
+      "note": "read twice: the binding check, then the SDK preflight"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander all adapters, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-toy-raw.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander exact adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander checked adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander all adapters, SCIF, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "outcome": "unsupported CDDA profile; supported SCI/native GDI required",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          0
+        ],
+        "0x801": [
+          0
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 all adapters, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 exact adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 checked adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "runtime file I/O failed or file missing",
+      "card_unchanged": true,
+      "outcome": "runtime file I/O failed or file missing",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START 0x801 Virtual VMU Off: the game file is the boot program",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music: this disc's launcher is skipped; starting GAME.BIN",
+      "map_boot_bytes": 6001,
+      "report_bootfile": "GAME.BIN",
+      "executable_sector_reads": {
+        "launcher": [
+          1
+        ],
+        "game": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START not allowed: CD music Off, New (X)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "same_as_switch_0": true,
+      "outcome": "prepared with the launcher"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START not allowed: Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "same_as_switch_0": true,
+      "outcome": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START not allowed: Background loading Legacy (Y)",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "same_as_switch_0": true,
+      "outcome": "early refusal"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START not allowed: Background loading Off (Standard)",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true,
+      "same_as_switch_0": true,
+      "outcome": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START switch 0: the launcher starts as today",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "map_boot_bytes": 4096
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START launcher not the row's: the launcher starts",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music: this launcher is not the reviewed one; it starts as it is",
+      "staged_equal_to_switch_0": true,
+      "launcher_sector_reads": {
+        "switch 1": [
+          2
+        ],
+        "switch 0": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START boot sectors not the row's: the launcher starts",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music: this launcher is not the reviewed one; it starts as it is",
+      "staged_equal_to_switch_0": true,
+      "launcher_sector_reads": {
+        "switch 1": [
+          2
+        ],
+        "switch 0": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START game file absent: text B",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START game file larger: text B",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START game file smaller: text B",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START game file with one changed byte: text B after the launch check",
+      "prepared": false,
+      "refusal": "This disc's game program is not the reviewed one, so CD music cannot start it. Set CD music Off",
+      "card_unchanged": true,
+      "gmcache_writes": 0
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START RAM patches on: refused by today's earlier rule (text A not reached)",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "logged": "RAM patches require a native game with CD music Off",
+      "spec_expected": "text A"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "DIRECT START no candidate: today's reads",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "same_as_switch_0": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander owner's layout, exact adapter installed: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander owner's layout, exact adapter absent: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 owner's layout, exact adapter installed: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-cdda-mdk2.kui",
+      "fell_back": false,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 owner's layout, exact adapter absent: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "fell_back": true,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    }
+  ],
+  "module": {
+    "source": "synthetic",
+    "build": "c0dda0091000",
+    "payload_crc32": "22AAD195",
+    "payload_bytes": 9424,
+    "sha256": "87dce33dad2bb32b359a1100f5ac2c1bb51c764f258283469c7a0ce19ba94438"
+  },
+  "cart_module": {
+    "source": "synthetic",
+    "build": "c0dda0091000",
+    "payload_crc32": "19190629",
+    "payload_bytes": 9424,
+    "sha256": "be681f522fcf0870cc6c4a7181ee3afb1aa8f2a3afa427470c5f536637fffe49"
+  },
+  "adapters": {
+    "cdda-toy-raw.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "0F2775EB",
+      "payload_bytes": 85312,
+      "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2"
+    },
+    "cdda-toy-cooked.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "4A77A2C6",
+      "payload_bytes": 85344,
+      "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105"
+    },
+    "retail-cdda-mdk2.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "AF320CFD",
+      "payload_bytes": 67332,
+      "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56"
+    },
+    "cdda-native-toy-raw.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "0F2775EB",
+      "payload_bytes": 85312,
+      "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2"
+    },
+    "cdda-native-toy-cooked.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "4A77A2C6",
+      "payload_bytes": 85344,
+      "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105"
+    },
+    "cdda-native-mdk2.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "AF320CFD",
+      "payload_bytes": 67332,
+      "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56"
+    }
+  },
+  "sdk_check": "authored answer after the actual check refuses each synthetic executable; the launcher, FatFs, module admission, maps and messages are the production code",
+  "exact_layouts": "the owner's Toy Commander (raw) and MDK2 layouts are rebuilt as sparse track files from src/core/games_cdda_profile.h, with the IP and GDI CRC32s forged to the owner's; only the IP, volume descriptor, root directory and executable sectors hold data",
+  "not_covered": [
+    "Toy Commander's cooked layout (cdda-toy-cooked.kui and its cdda-native-toy-cooked.kui fallback): the raw layouts take the same branch",
+    "any console, game or music behavior"
+  ]
+}
+PASS CD music reader routes: 142 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+python3 tests/test_games_native_witness.py
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/test_native_direct_start.c -o build/test-native-direct-start
+./build/test-native-direct-start
+Direct start table: 92 checks passed; the row is found for its product, version, area, boot file name and size only; the launcher and target checks take exactly the row's CRC, size and hash
+python3 tests/test_wince_kernel_read_reuse.py
+PASS old-source control: real preparation counts two full kernel reads across four profiles/raw/cooked; the one-read regression rejects that behavior
+python3 tests/test_game_reader_provenance.py
+PASS final reader source provenance: 10 production preparations; 2 old-source CRC failures
+python3 tests/test_native_cold_discovery.py
+PASS exact original miss chain: 96 successes,16288 refusals, outputs and predicate order identical
+PASS exact original miss chain: 24 successes,16360 refusals, outputs and predicate order identical
+PASS exact original miss chain: 12 successes,16372 refusals, outputs and predicate order identical
+PASS exact original miss chain: 384 successes,16000 refusals, outputs and predicate order identical
+PASS exact original miss chain: 240 successes,16144 refusals, outputs and predicate order identical
+PASS exact original miss chain: 120 successes,16264 refusals, outputs and predicate order identical
+PASS4 unsafe shortcut controls rejected: exit, allocation, early role and live coherence
+python3 tests/test_native_sdk_coherence_reuse.py
+PASS12 production coherence cases: identical complete admission/refusals; EARLY_P2 immutable roles2->1 and every live slot check retained
+PASS2 unsafe omission controls rejected; later live-install source exact
+python3 tests/test_cold_handoff_policy.py
+{
+  "schema": "kui.cold-handoff-policy.v1",
+  "status": "PASS",
+  "profiles": [
+    {
+      "profile": "ordinary-native",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "ordinary-ce",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 64,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 64,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "compressed-lz4",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "compressed-lzo",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "foreground-no-vmu",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "standalone-no-vmu",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "standard-a2",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "background-a2",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "background-a1",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "smash-menu",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "smash-native",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "vc2",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "swirl",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "smash-vc2-child",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "smash-swirl-child",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "ce-cdda-armada",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 64,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 64,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "ce-cdda-bam4",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 64,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 64,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "ce-cdda-worms",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 64,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 64,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "ce-cdda-wwp",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 64,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 64,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "native-cdda-toy-raw",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "native-cdda-toy-cooked",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    },
+    {
+      "profile": "native-cdda-mdk2",
+      "normal": {
+        "photo_hold_frames": 0,
+        "entry_patch_bytes": 128,
+        "pause_calls": 0
+      },
+      "explicit_photo": {
+        "photo_hold_frames": 30,
+        "entry_patch_bytes": 128,
+        "pause_calls": 2
+      }
+    }
+  ],
+  "old_CE_120_frame_control_refused": true,
+  "changed_shared_default_refused": true,
+  "linked": {},
+  "source_sha256": {
+    "src/loader/retail_stage.c": "85b81efce8728e8705e5ef4a136c4f00c2861f4f8769d6c1f16154279b7b3a0d",
+    "tests/test_cold_handoff_policy.py": "b04c514f31f9d917ddf73a99017f54e59951a4b0fe068222703b7df66eadb1be"
+  },
+  "console_timing_measured": false
+}
+python3 tests/test_disc_stage_launch_policy.py
+{
+  "schema": "kui.disc-stage-launch-policy.v1",
+  "status": "PASS",
+  "normal": {
+    "photo_hold_frames": 0,
+    "pause_calls": 0
+  },
+  "explicit_photo_diagnostic": {
+    "photo_hold_frames": 30,
+    "pause_calls": 1
+  },
+  "old_unconditional_hold_refused": true,
+  "hardware_timing_measured": false,
+  "source_sha256": {
+    "src/loader/disc_stage.c": "fe4de3dc26ddc37060eec35f526976e5208d6266a9dcb09fd14e4df0e8b3ade9",
+    "Makefile.disc-native": "a1a16219a89a106b35c47925187fa8d92ab9bf0469537daf2c236f565ac4c31e",
+    "tests/test_disc_stage_launch_policy.py": "f4592c20e16295e595ac0985dc56ec3bf6470483bf9f8465ab68337a9b5d87c0"
+  }
+}

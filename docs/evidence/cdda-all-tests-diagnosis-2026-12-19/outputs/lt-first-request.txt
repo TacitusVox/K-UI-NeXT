@@ -1,0 +1,237 @@
+== identity
+SPACERACE.BIN bytes 2217196 CRC-32 BDDED551 SHA-256 9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10
+
+== main 8C02F4C4: calls in order
+  8c02f4d6 jsr 8c01cdcc
+  8c02f4dc jsr 8c078e78
+  8c02f4ee jsr 8c0789a4
+  8c02f4f6 jsr 8c0789a4
+  8c02f4fc jsr 8c078ef0
+  8c02f50c jsr 8c076bf4
+  8c02f51a jsr 8c0179d8
+  8c02f528 jsr 8c0179d8
+  8c02f52e jsr 8c078808
+  8c02f542 jsr 8c085b54
+  8c02f54c jsr 8c01795c
+  8c02f556 jsr 8c01795c
+  8c02f55c jsr 8c011de4
+  8c02f562 jsr 8c01397c
+  8c02f568 jsr 8c0136f8
+  8c02f570 jsr 8c085da8
+  8c02f576 jsr 8c076c68
+  8c02f57c jsr 8c078ec0
+  8c02f582 jsr 8c1b5c3c
+
+== start-up 8C078E78 (main's second call): calls in order
+  8c078e7c jsr 8c078c54
+  8c078e82 jsr 8c078c9c
+  8c078e88 jsr 8c078dcc
+  8c078e8e jsr 8c078a8c
+  8c078e94 jsr 8c078ae8
+  8c078e9a jsr 8c078b78
+  (8C078C9C is the pool set-up; 8C078DCC, the next call, reads the cable and sets the display [inference from its calls])
+
+== pool set-up 8C078C9C: the SDK initializer call and what follows
+  8c078cb6: mov.l @(8c078d28),r0  ; 8c1bef94
+  8c078cb8: mov #-32,r1
+  8c078cba: mov.l @r0,r5
+  8c078cbc: mov.l @(8c078d2c),r0  ; 80000000
+  8c078cbe: mov r5,r4
+  8c078cc0: or r0,r4
+  8c078cc2: mov.l @(8c078d30),r0  ; e0000000
+  8c078cc4: and r1,r4
+  8c078cc6: add #32,r4
+  8c078cc8: and r0,r5
+  8c078cca: mov.l @(8c078d34),r0  ; 0d000000
+  8c078ccc: or r0,r5
+  8c078cce: mov.l @(8c078d38),r0  ; 8c09f100
+  8c078cd0: jsr @r0
+  8c078cd2: sub r4,r5
+  8c078cd4: mov.l @r15,r0
+  8c078cd6: stc sr,r3
+  8c078cd8: mov.l @(8c078d20),r1  ; ffffff0f
+  8c078cda: and #15,r0
+  8c078cdc: shll2 r0
+  8c078cde: and r1,r3
+  8c078ce0: shll2 r0
+  8c078ce2: or r0,r3
+  8c078ce4: ldc r3,sr
+  8c078ce6: mov.l @(8c078d28),r0  ; 8c1bef94
+  8c078ce8: mov.l @(8c078d30),r3  ; e0000000
+  8c078cea: mov.l @r0,r4
+  8c078cec: mov r4,r1
+  8c078cee: mov.l @(8c078d2c),r0  ; 80000000
+  8c078cf0: and r3,r1
+  8c078cf2: mov.l @(8c078d3c),r3  ; 8c225538
+  8c078cf4: or r0,r4
+  8c078cf6: mov #-32,r0
+  8c078cf8: and r0,r4
+  8c078cfa: mov.l @(8c078d34),r0  ; 0d000000
+  8c078cfc: add #32,r4
+  8c078cfe: or r0,r1
+  8c078d00: mov.l @(8c078d40),r0  ; 8c225540
+  8c078d02: sub r4,r1
+  8c078d04: mov.l r1,@r3
+  8c078d06: mov.l r4,@r0
+  8c078d08: add r1,r4
+  8c078d0a: mov.l @(8c078d44),r1  ; 8c225548
+  8c078d0c: mov.l @(8c078d48),r0  ; 8c0788e0
+  8c078d0e: jsr @r0
+  8c078d10: mov.l r4,@r1
+  8c078d12: mov.l @(8c078d4c),r0  ; 8c078a40
+  8c078d14: jsr @r0
+  8c078d16: nop
+  BSS end word 8c23f164 -> pool begin 8c23f180, bytes 0xdc0e80 (14421632)
+  the initializer 8C09F100 is called at 8C078CD0; the stage takes control at its return (COLD 20) and takes its lease before 8C078CD4 runs [code]
+
+== 8C0788E0, called at 8C078D0E: the game's first request
+  8c0788e0: mov.l r14,@-r15
+  8c0788e2: mov.l @(8c078950),r0  ; 8c225538
+  8c0788e4: sts.l pr,@-r15
+  8c0788e6: mov.l @(8c078954),r1  ; ffff8800
+  8c0788e8: mov.l @r0,r14
+  8c0788ea: add r1,r14
+  8c0788ec: mov.l @(8c078958),r0  ; 8c09f1d0
+  8c0788ee: jsr @r0
+  8c0788f0: mov r14,r4
+  8c0788f2: mov r0,r4
+  8c0788f4: mov.l @(8c07895c),r0  ; 8c0cd0bc
+  8c0788f6: jsr @r0
+  8c0788f8: mov r14,r5
+  8c0788fa: mov.l @(8c078960),r1  ; 8c1c4ec8
+  8c0788fc: mov #0,r7
+  8c0788fe: mov #1,r4
+  8c078900: mov.l r7,@r1
+  8c078902: mov.l @(8c078964),r0  ; 00300000
+  8c078904: mov.l r0,@(8,r1)
+  8c078906: mov.l @(8c078968),r6  ; 8c1c4ed8
+  8c078908: mov.l r0,@(4,r1)
+  8c07890a: mov.l @(8c07896c),r3  ; 8c1c4ef0
+  8c07890c: mov.l @(8c078970),r1  ; 8c1c4ee0
+  8c07890e: mov.l @(8c078974),r5  ; 8c1c4ee8
+  8c078910: mov.l @(8c078978),r0  ; 8c078874
+  8c078912: mov.b r7,@r6
+  8c078914: mov.b r4,@r5
+  8c078916: mov.l r7,@r3
+  8c078918: jsr @r0
+  8c07891a: mov.l r7,@r1
+  8c07891c: mov.l @(8c07897c),r7  ; 8c1c4f18
+  8c07891e: mov #0,r6
+  8c078920: mov.l @(8c078980),r5  ; 8c1c4f20
+  8c078922: mov #-1,r3
+  8c078924: mov.l @(8c078984),r1  ; 8c1c4f10
+  8c078926: mov.l @(8c078988),r4  ; 8c1c4f08
+  8c078928: mov.l @(8c07898c),r0  ; 8c0787d0
+  8c07892a: mov.l r3,@r4
+  8c07892c: mov.l r6,@r1
+  8c07892e: mov.l r6,@r7
+  8c078930: jsr @r0
+  8c078932: mov.l r6,@r5
+  8c078934: mov.l @(8c078990),r0  ; 8c078898
+  8c078936: jsr @r0
+  8c078938: nop
+  8c07893a: extu.b r0,r0
+  8c07893c: tst r0,r0
+  8c07893e: bf 8c078946
+  8c078940: mov.l @(8c078994),r0  ; 8c078e4c
+  8c078942: jsr @r0
+  8c078944: nop
+  8c078946: mov #1,r0
+  8c078948: lds.l @r15+,pr
+  8c07894a: rts
+  8c07894c: mov.l @r15+,r14
+  literal 8C078954 = ffff8800 (-30720); words equal to it in the image: 8c078954
+  request = pool bytes -30720 = 0xdb9680 (14390912)
+  8C09F1D0 jumps through the table cell 8C218CC0; the initializer sets it to 8c15c9c4: allocate 8c09f1e4, release 8c09f2b0
+  the returned address goes to 8C0CD0BC as the game's own heap base with no zero check (8C0788F2..8C0788F8)
+  words naming the pool size word 8c225538: 2 (8c078950 8c078d3c)
+  words naming the heap base word 8c21fdf0: 5 (8c0cd078 8c0cd0b4 8c0cd110 8c0cd208 8c0cd2c0)
+  words naming the heap size word 8c21fdf8: 1 (8c0cd114)
+  words naming the request routine 8c0788e0: 1 (8c078d48)
+
+== allocate 8C09F1E4: units and the zero return
+  8c09f1fe: mov r4,r5
+  8c09f200: add #31,r5
+  8c09f202: mov.w @r15,r7
+  8c09f204: mov.l @r14,r1
+  8c09f206: shlr2 r5
+  8c09f208: shlr2 r5
+  8c09f20a: mov r1,r6
+  8c09f20c: mov.l @r6,r4
+  8c09f20e: shlr r5
+  8c09f210: extu.w r7,r7
+  8c09f212: add #1,r5
+  8c09f214: mov.l @(4,r4),r3
+  8c09f216: cmp/hs r5,r3
+  8c09f272: cmp/eq r1,r4
+  8c09f274: bf 8c09f290
+  8c09f276: stc sr,r3
+  8c09f278: mov r7,r0
+  8c09f27a: mov.w @(8c09f364),r2  ; ff0f
+  8c09f27c: and #15,r0
+  8c09f27e: shll2 r0
+  8c09f280: and r2,r3
+  8c09f282: shll2 r0
+  8c09f284: or r3,r0
+  8c09f286: ldc r0,sr
+  8c09f288: mov #0,r0
+  8c09f28a: add #4,r15
+  8c09f28c: rts
+  8c09f28e: mov.l @r15+,r14
+
+== the game's own heap 8C0CD0BC: the base it is given is stored at 8C21FDF0
+  8c0cd0bc: mov.l r14,@-r15
+  8c0cd0be: mov.l @(8c0cd110),r1  ; 8c21fdf0
+  8c0cd0c0: mov #0,r6
+  8c0cd0c2: mov.l r4,@r1
+  8c0cd0c4: mov.l @(8c0cd114),r7  ; 8c21fdf8
+  8c0cd0c6: add r5,r4
+  8c0cd0c8: add #-8,r4
+  8c0cd0ca: mov.l r5,@r7
+  8c0cd0cc: mov.l r4,@r4
+
+== after the heap: self-test 8C078898 and its failure path 8C078E4C
+  8c0788a4 jsr 8c0cd070
+  8c0788ac jsr 8c078808
+  8c0788b4 jsr 8c0cd070
+  8c0788bc jsr 8c078838
+  flag byte 8c17f830 = 1; words naming it: 8c078e70
+  8c078e4c: mov.l @(8c078e70),r0  ; 8c17f830
+  8c078e4e: sts.l pr,@-r15
+  8c078e50: mov.b @r0,r0
+  8c078e52: extu.b r0,r0
+  8c078e54: extu.b r0,r0
+  8c078e56: tst r0,r0
+  8c078e58: bt 8c078e64
+  8c078e5a: mov.l @(8c078e74),r0  ; 8c1b5c3c
+  8c078e5c: jsr @r0
+  8c078e5e: nop
+  8c078e60: bra 8c078e68
+  8c078e62: nop
+  8c078e64: bra 8c078e64
+  8c078e66: nop
+  8c078e68: lds.l @r15+,pr
+  8c078e6a: rts
+  8C1B5C3C is exit entry 1 of family 19 (the reader hooks it) [record]
+
+== the out-of-memory routine 8C078790 (called by the game's allocate wrapper 8C078808)
+  8c0787aa: mov.l @(8c0787c8),r4  ; ffff0000
+  8c0787ac: mov.l @(8c0787cc),r0  ; 8c078a58
+  8c0787ae: jsr @r0
+  8c0787b0: nop
+  8c0787b2: .word 0000
+  8c0787b4: nop
+  8c0787b6: .word 003b
+  8c0787b8: bra 8c0787b8
+  8c0787ba: nop
+
+== arithmetic [count]
+pool units 450676 (14421632 bytes)
+request needs 449717 units (14390944 bytes)
+without a lease: 959 units spare (30688 bytes)
+with the lease (290880 bytes, 9090 units): 441586 units free; short by 8131 units (260192 bytes)
+largest lease with headers that this request leaves room for: 30688 bytes
+edit, exact cut (the lease with its headers): literal ffff8800 -> fffb17c0; halfwords at file offsets 0x68954: 8800 -> 17c0, 0x68956: ffff -> fffb
+  request 0xd72640 (14100032) needs 440627 units; beside the lease 959 units spare (30688 bytes); the game's own heap is 290880 bytes (2.0%) smaller
+edit, one halfword (high half ffff to fffa): literal ffff8800 -> fffa8800; halfwords at file offsets 0x68954: 8800 -> 8800, 0x68956: ffff -> fffa
+  request 0xd69680 (14063232) needs 439477 units; beside the lease 2109 units spare (67488 bytes); the game's own heap is 327680 bytes (2.3%) smaller

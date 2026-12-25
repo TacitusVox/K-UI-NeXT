@@ -1,0 +1,5 @@
+4a7ef2a29cde5d0365a224119593f18e0161d16b505207e3c2b84efccc489d22  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3m/out/g/base/kui-runtime.elf
+
+real	0m50.856s
+user	2m7.396s
+sys	0m9.475s

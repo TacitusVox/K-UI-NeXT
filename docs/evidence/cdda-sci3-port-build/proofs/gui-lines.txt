@@ -1,0 +1,3 @@
+PASS the installed K-UI 8132389774cc contains 3b9385f0698b (exit 0)
+PASS the installed K-UI 8132389774cc contains 618a538c14e8 (exit 0)
+PASS the installed K-UI 8132389774cc contains 6a3aecb173cf (exit 0)

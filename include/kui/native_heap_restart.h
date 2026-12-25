@@ -24,6 +24,9 @@
 #if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_HEAP_RESTART_ROUTINE
 #error "KUI_NATIVE_HEAP_RESTART_DIRECT needs KUI_NATIVE_HEAP_RESTART_ROUTINE (docs/cdda-f1-later-round-2b-spec.md 3.4)"
 #endif
+#if KUI_NATIVE_HEAP_RESTART_CALLERS && !KUI_NATIVE_HEAP_RESTART_DIRECT
+#error "KUI_NATIVE_HEAP_RESTART_CALLERS needs KUI_NATIVE_HEAP_RESTART_DIRECT (docs/cdda-hidden-start-study.md)"
+#endif
 #if KUI_NATIVE_HEAP_RESTART_ROUTINE
 /* docs/cdda-d1-spec-s-h1.md 3.4 (fix H1): a second return address, which
  * step 2 accepts as well as the first. For UT's rows it is the first again. */
@@ -35,7 +38,13 @@
  * DIRECT32 restart row). */
 #define KUI_NATIVE_HEAP_RESTART_BYTES_CELL 40
 #define KUI_NATIVE_HEAP_RESTART_PR3 44
+#if KUI_NATIVE_HEAP_RESTART_CALLERS
+/* docs/cdda-hidden-start-study.md: a fourth and a fifth return address (the
+ * first again for every other row). */
+#define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 56
+#else
 #define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 48
+#endif
 #else
 #define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 40
 #endif
@@ -51,6 +60,9 @@ struct kui_native_heap_restart_block {
 #endif
 #if KUI_NATIVE_HEAP_RESTART_DIRECT
     uint32_t bytes_cell,pr3;
+#endif
+#if KUI_NATIVE_HEAP_RESTART_CALLERS
+    uint32_t pr4,pr5;
 #endif
 };
 _Static_assert(sizeof(struct kui_native_heap_restart_block)==KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES,
@@ -76,10 +88,29 @@ static const struct kui_native_heap_restart_row kui_native_heap_restart_rows[2]=
  * through its own word. That word is the slot; the stage points it at the
  * handler. Keyed by size and SHA-256 as UT's rows. Spec Ops has one caller;
  * its second is its first again. */
+#if KUI_NATIVE_HEAP_RESTART_CALLERS
+#define KUI_NATIVE_HEAP_ROUTINE_ROWS 1u
+#define KUI_NATIVE_HEAP_ROUTINE_CALLERS 5u
+#else
+#define KUI_NATIVE_HEAP_ROUTINE_ROWS 2u
+#define KUI_NATIVE_HEAP_ROUTINE_CALLERS 2u
+#endif
 struct kui_native_heap_routine_row {
-    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,routine,cell,load[2],pr[2];
+    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,routine,cell,
+        load[KUI_NATIVE_HEAP_ROUTINE_CALLERS],pr[KUI_NATIVE_HEAP_ROUTINE_CALLERS];
 };
-static const struct kui_native_heap_routine_row kui_native_heap_routine_rows[2]={
+static const struct kui_native_heap_routine_row kui_native_heap_routine_rows[KUI_NATIVE_HEAP_ROUTINE_ROWS]={
+#if KUI_NATIVE_HEAP_RESTART_CALLERS
+    /* docs/cdda-hidden-start-study.md: Marionette Handler J (T2201M). The
+     * same 26 instructions on a DIRECT32 initializer, from five callers: the
+     * main loop, before every mode, and four mode functions. Two of them load
+     * the routine into R2. */
+    {1194948u,{0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
+               0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02},
+     UINT32_C(0x8c015d5c),UINT32_C(0x8c018d18),UINT32_C(0x8c018cb0),UINT32_C(0x8c11ab28),
+     {UINT32_C(0x8c0154d6),UINT32_C(0x8c02409c),UINT32_C(0x8c02b2d2),UINT32_C(0x8c050716),UINT32_C(0x8c053d88)},
+     {UINT32_C(0x8c0154dc),UINT32_C(0x8c0240a2),UINT32_C(0x8c02b2d8),UINT32_C(0x8c050720),UINT32_C(0x8c053d8e)}},
+#else
     {1806532u,{0x13,0x8d,0xcd,0xe3,0x0b,0x20,0x38,0x80,0x12,0x60,0x73,0xf7,0xd5,0x52,0x5e,0x1b,
                0x45,0x5c,0x14,0x3c,0x02,0x68,0xee,0x5c,0x63,0x4a,0x5a,0x9d,0x77,0x6d,0x71,0x49},
      UINT32_C(0x8c010774),UINT32_C(0x8c014fd0),UINT32_C(0x8c014f4c),UINT32_C(0x8c1a4a54),
@@ -88,6 +119,7 @@ static const struct kui_native_heap_routine_row kui_native_heap_routine_rows[2]=
               0x90,0x4c,0x99,0x1b,0xdc,0x3c,0x13,0xab,0xcd,0x82,0x8f,0x32,0x1b,0xfa,0xe5,0x37},
      UINT32_C(0x8c0249ec),UINT32_C(0x8c024ab4),UINT32_C(0x8c024a56),UINT32_C(0x8c0d1a80),
      {UINT32_C(0x8c02270c),UINT32_C(0x8c02270c)},{UINT32_C(0x8c022712),UINT32_C(0x8c022712)}},
+#endif
 };
 /* The routine's 26 instructions, the same in both programs. A PC-relative
  * load (Dnxx) is compared by opcode and register only. The first call's
@@ -108,7 +140,12 @@ static const uint16_t kui_native_heap_routine_ops[26]={
 struct kui_native_heap_start_row {
     uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,load,pr,reg;
 };
-static const struct kui_native_heap_start_row kui_native_heap_start_rows[4]={
+#if KUI_NATIVE_PLASMA_E
+#define KUI_NATIVE_HEAP_START_ROWS 5u
+#else
+#define KUI_NATIVE_HEAP_START_ROWS 4u
+#endif
+static const struct kui_native_heap_start_row kui_native_heap_start_rows[KUI_NATIVE_HEAP_START_ROWS]={
     {978148u,{0x0f,0xe2,0x6e,0x03,0x43,0x48,0xae,0x5b,0x70,0xa9,0xc0,0xcb,0x4b,0xe9,0x03,0x66,
               0x92,0x7a,0xeb,0x52,0x0e,0xf9,0x3c,0xf5,0x15,0x39,0x40,0xa9,0x69,0x84,0xf5,0xb1},
      UINT32_C(0x8c010504),UINT32_C(0x8c0104b4),UINT32_C(0x8c0104ba),3u},
@@ -121,6 +158,13 @@ static const struct kui_native_heap_start_row kui_native_heap_start_rows[4]={
     {390788u,{0xab,0x82,0xe4,0x06,0xc7,0x24,0x86,0x71,0x77,0x8e,0xd4,0x83,0x83,0xb4,0xb7,0x85,
               0xec,0xb5,0x32,0x8f,0x62,0xf6,0x22,0x8e,0xeb,0xb6,0xe4,0xd0,0x64,0xb4,0x1d,0x7d},
      UINT32_C(0x8c011c5c),UINT32_C(0x8c011b8e),UINT32_C(0x8c011b9e),2u},
+#if KUI_NATIVE_PLASMA_E
+    /* Plasma Sword (E, T7005D 50): the same call form on a DIRECT32
+     * initializer (docs/cdda-plasma-sword-e-read.md 3.2). */
+    {9518936u,{0xec,0xe7,0xc3,0x53,0x2e,0x3e,0x8b,0xf7,0x53,0xbb,0x87,0x0e,0x1b,0x17,0xec,0x97,
+               0xc3,0x0c,0x5c,0x64,0x78,0x32,0xcb,0x94,0xcc,0x44,0x11,0xf4,0xdd,0xfb,0xde,0x11},
+     UINT32_C(0x8c8636b8),UINT32_C(0x8c86361c),UINT32_C(0x8c86362c),2u},
+#endif
 };
 /* The R2 form (Sengoku): the five instructions between its load and its
  * jsr, the last ADD #-32,R5; ADD #32,R4 is in the delay slot. */
@@ -138,7 +182,9 @@ static const uint16_t kui_native_heap_start_r2[5]={0x20e9,0x3508,0x6403,0x1f03,0
 struct kui_native_heap_call_row {
     uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,load,pr,reg,delay;
 };
-#if KUI_NATIVE_HEAP_RESTART_DIRECT
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && KUI_NATIVE_HEAP_RESTART_TWIN && !KUI_NATIVE_PLASMA_E
+#define KUI_NATIVE_HEAP_CALL_ROWS 5u
+#elif KUI_NATIVE_HEAP_RESTART_DIRECT && (KUI_NATIVE_HEAP_RESTART_TWIN || !KUI_NATIVE_PLASMA_E)
 #define KUI_NATIVE_HEAP_CALL_ROWS 4u
 #else
 #define KUI_NATIVE_HEAP_CALL_ROWS 3u
@@ -156,12 +202,24 @@ static const struct kui_native_heap_call_row kui_native_heap_call_rows[KUI_NATIV
     {1004180u,{0xc8,0x56,0x46,0x2f,0x6c,0xa3,0xc0,0xf4,0x19,0x7b,0x8b,0x6f,0xff,0xd0,0x3b,0xca,
           0xe9,0x8a,0xef,0xfa,0xff,0x4a,0xf1,0xd3,0x34,0x59,0xf2,0x3d,0x94,0x6a,0xf1,0x3f},
      UINT32_C(0x8c04f2f0),UINT32_C(0x8c04f3f0),UINT32_C(0x8c04f3ce),UINT32_C(0x8c04f3d4),0u,0x0009u},
-#if KUI_NATIVE_HEAP_RESTART_DIRECT
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && KUI_NATIVE_BURRRN
+    /* Cool Boarders Burrrn (J, T36901M), the full game's own R3 call. */
+    {1360672u,{0xd6,0xc9,0x86,0x2b,0x8d,0x8c,0x65,0x70,0x8f,0x4d,0xd6,0x91,0x28,0xa9,0xd6,0x56,
+          0x73,0xf0,0x29,0x3f,0x4e,0xf6,0x7f,0xa6,0x4c,0xb7,0xbc,0x81,0x64,0x2f,0x7d,0x06},
+     UINT32_C(0x8c07bb58),UINT32_C(0x8c07bc64),UINT32_C(0x8c07bc08),UINT32_C(0x8c07bc16),3u,0x7420u},
+#elif KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_PLASMA_E
     /* docs/cdda-f1-later-round-2b-spec.md 3.4: the same call form on a
      * DIRECT32 initializer. Cool Boarders Burrrn (J, 6107174) */
     {1232256u,{0x09,0x22,0x39,0xf9,0x49,0xfd,0x0a,0x31,0x33,0xe9,0x0b,0x0a,0xc4,0x43,0x6d,0x2e,
           0xab,0x64,0x33,0xa2,0x36,0x59,0x0a,0x68,0x0e,0x3c,0xfe,0x5a,0x4d,0xef,0x1a,0x85},
      UINT32_C(0x8c063298),UINT32_C(0x8c0633a4),UINT32_C(0x8c063348),UINT32_C(0x8c063356),3u,0x7420u},
+#endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && KUI_NATIVE_HEAP_RESTART_TWIN
+    /* docs/cdda-shutokou-trial-study.md: the second copy of the whole system
+     * start-up, in the R2 form. Shutokou Battle (J trial, 6107134) */
+    {1089504u,{0xe7,0xd6,0x1e,0x11,0xa1,0xe9,0x17,0xc7,0x65,0x2d,0xce,0x94,0x4e,0x75,0x33,0x81,
+          0x73,0xff,0x0b,0x82,0x9c,0xa0,0xeb,0x04,0x62,0x5f,0x0b,0x9b,0xad,0xa7,0xea,0x41},
+     UINT32_C(0x8c010278),UINT32_C(0x8c010418),UINT32_C(0x8c01037c),UINT32_C(0x8c01038c),2u,0x7420u},
 #endif
 };
 /* The R3 form: the four instructions between its load and its JSR. */

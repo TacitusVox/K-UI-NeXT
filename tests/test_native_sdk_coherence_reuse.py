@@ -63,11 +63,24 @@ int main(void){
 }
 '''
 
+def without(source,switch):
+    """The text that a build without `switch` compiles."""
+    out,state=[],None
+    for line in source.split('\n'):
+        word=line.split()
+        if state is None and word==['#if',switch]:state='skip';continue
+        if state is not None and word and word[0] in ('#else','#endif'):
+            state='keep' if word[0]=='#else' else None;continue
+        assert state is None or not line.startswith('#'),line
+        if state!='skip':out.append(line)
+    return '\n'.join(out)
+
 def audit():
     source=(ROOT/'src/loader/vmu_native_sdk_coherence_stage.inc').read_text()
     checked=function(source,'native_sdk_coherence_after_image_proof')
     complete=function(source,'native_sdk_coherence_cached_admit')
-    assert hashlib.sha256(function(source,'native_sdk_coherence_install').encode()).hexdigest()==\
+    # The pd 2.02 reader's own lines are its switch's: tests/test_native_pd202_lock_gate.py.
+    assert hashlib.sha256(without(function(source,'native_sdk_coherence_install'),'KUI_NATIVE_PD202').encode()).hexdigest()==\
         '16b3473ce0937f12df8c936224d7a07f9f19363a5934ecd189d47f283e937379',\
         'The independently fresh live SDK installation predicate changed'
     original=(ROOT/'tests/fixtures/native-sdk-coherence-admit-original.inc').read_text()

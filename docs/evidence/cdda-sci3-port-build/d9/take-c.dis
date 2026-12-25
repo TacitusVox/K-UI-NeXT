@@ -1,0 +1,177 @@
+
+wt-c/build/sci3-c/resident-sci.elf:     file format elf32-shl
+
+
+Disassembly of section .text:
+
+8c004f30 <_kui_sci_stream_take>:
+8c004f30:	86 2f       	mov.l	r8,@-r15
+8c004f32:	96 2f       	mov.l	r9,@-r15
+8c004f34:	a6 2f       	mov.l	r10,@-r15
+8c004f36:	b6 2f       	mov.l	r11,@-r15
+8c004f38:	c6 2f       	mov.l	r12,@-r15
+8c004f3a:	43 6b       	mov	r4,r11
+8c004f3c:	d6 2f       	mov.l	r13,@-r15
+8c004f3e:	53 6d       	mov	r5,r13
+8c004f40:	e6 2f       	mov.l	r14,@-r15
+8c004f42:	22 4f       	sts.l	pr,@-r15
+8c004f44:	3f d1       	mov.l	8c005044 <.LM1504+0x1c>,r1	! 8c0077f4 <_kui_retail_async_region_storage>
+8c004f46:	f4 7f       	add	#-12,r15
+8c004f48:	79 90       	mov.w	8c00503e <.LM1504+0x16>,r0	! 464
+8c004f4a:	12 68       	mov.l	@r1,r8
+8c004f4c:	0c 38       	add	r0,r8
+8c004f4e:	83 61       	mov	r8,r1
+8c004f50:	30 71       	add	#48,r1
+
+8c004f52 <.LM1409>:
+8c004f52:	1c 84       	mov.b	@(12,r1),r0
+8c004f54:	08 20       	tst	r0,r0
+8c004f56:	02 89       	bt	8c004f5e <.LM1415>
+
+8c004f58 <.LM1410>:
+8c004f58:	86 52       	mov.l	@(24,r8),r2
+8c004f5a:	20 34       	cmp/eq	r2,r4
+8c004f5c:	0e 89       	bt	8c004f7c <.LM1422+0x8>
+
+8c004f5e <.LM1415>:
+8c004f5e:	1d 84       	mov.b	@(13,r1),r0
+8c004f60:	08 20       	tst	r0,r0
+8c004f62:	03 89       	bt	8c004f6c <.LM1416+0x8>
+
+8c004f64 <.LM1416>:
+8c004f64:	87 51       	mov.l	@(28,r8),r1
+8c004f66:	10 3b       	cmp/eq	r1,r11
+8c004f68:	09 8d       	bt.s	8c004f7e <.LM1422+0xa>
+8c004f6a:	01 e1       	mov	#1,r1
+8c004f6c:	83 61       	mov	r8,r1
+8c004f6e:	40 71       	add	#64,r1
+8c004f70:	16 84       	mov.b	@(6,r1),r0
+8c004f72:	0c 60       	extu.b	r0,r0
+
+8c004f74 <.LM1422>:
+8c004f74:	08 20       	tst	r0,r0
+8c004f76:	57 8b       	bf	8c005028 <.LM1504>
+8c004f78:	44 a0       	bra	8c005004 <.LM1484+0x10>
+8c004f7a:	01 e1       	mov	#1,r1
+8c004f7c:	00 e1       	mov	#0,r1
+8c004f7e:	83 66       	mov	r8,r6
+8c004f80:	1c 36       	add	r1,r6
+8c004f82:	00 e3       	mov	#0,r3
+8c004f84:	63 62       	mov	r6,r2
+8c004f86:	01 71       	add	#1,r1
+8c004f88:	5a 97       	mov.w	8c005040 <.LM1504+0x18>,r7	! 200
+8c004f8a:	3c 72       	add	#60,r2
+8c004f8c:	13 60       	mov	r1,r0
+8c004f8e:	30 22       	mov.b	r3,@r2
+8c004f90:	08 40       	shll2	r0
+8c004f92:	8e 0a       	mov.l	@(r0,r8),r10
+8c004f94:	00 e9       	mov	#0,r9
+8c004f96:	ac 37       	add	r10,r7
+8c004f98:	61 1f       	mov.l	r6,@(4,r15)
+8c004f9a:	12 1f       	mov.l	r1,@(8,r15)
+8c004f9c:	72 2f       	mov.l	r7,@r15
+8c004f9e:	a3 6c       	mov	r10,r12
+
+8c004fa0 <.LBB375>:
+8c004fa0:	04 ee       	mov	#4,r14
+8c004fa2:	3f bb       	bsr	8c004624 <_reverse>
+8c004fa4:	c6 64       	mov.l	@r12+,r4
+8c004fa6:	c3 61       	mov	r12,r1
+8c004fa8:	c0 71       	add	#-64,r1
+8c004faa:	04 e3       	mov	#4,r3
+8c004fac:	0f 11       	mov.l	r0,@(60,r1)
+8c004fae:	03 62       	mov	r0,r2
+
+8c004fb0 <.LBB376>:
+8c004fb0:	2c 61       	extu.b	r2,r1
+8c004fb2:	93 67       	mov	r9,r7
+8c004fb4:	19 47       	shlr8	r7
+8c004fb6:	7a 21       	xor	r7,r1
+8c004fb8:	13 67       	mov	r1,r7
+8c004fba:	09 47       	shlr2	r7
+8c004fbc:	09 47       	shlr2	r7
+8c004fbe:	7a 21       	xor	r7,r1
+8c004fc0:	18 49       	shll8	r9
+8c004fc2:	13 67       	mov	r1,r7
+8c004fc4:	0c e6       	mov	#12,r6
+8c004fc6:	1a 29       	xor	r1,r9
+8c004fc8:	6d 47       	shld	r6,r7
+8c004fca:	7a 29       	xor	r7,r9
+8c004fcc:	05 e7       	mov	#5,r7
+8c004fce:	7d 41       	shld	r7,r1
+8c004fd0:	1a 29       	xor	r1,r9
+8c004fd2:	10 43       	dt	r3
+8c004fd4:	9d 69       	extu.w	r9,r9
+8c004fd6:	19 42       	shlr8	r2
+
+8c004fd8 <.LM1473>:
+8c004fd8:	ea 8f       	bf.s	8c004fb0 <.LBB376>
+8c004fda:	ff 7e       	add	#-1,r14
+
+8c004fdc <.LM1475>:
+8c004fdc:	f2 60       	mov.l	@r15,r0
+8c004fde:	c0 30       	cmp/eq	r12,r0
+8c004fe0:	de 8f       	bf.s	8c004fa0 <.LBB375>
+8c004fe2:	f1 52       	mov.l	@(4,r15),r2
+8c004fe4:	00 61       	mov.b	@r0,r1
+8c004fe6:	40 72       	add	#64,r2
+8c004fe8:	20 64       	mov.b	@r2,r4
+8c004fea:	1c 61       	extu.b	r1,r1
+8c004fec:	18 61       	swap.b	r1,r1
+8c004fee:	4c 64       	extu.b	r4,r4
+8c004ff0:	18 bb       	bsr	8c004624 <_reverse>
+8c004ff2:	1b 24       	or	r1,r4
+
+8c004ff4 <.LM1484>:
+8c004ff4:	90 30       	cmp/eq	r9,r0
+8c004ff6:	83 61       	mov	r8,r1
+8c004ff8:	07 8d       	bt.s	8c00500a <.LM1491+0x4>
+8c004ffa:	40 71       	add	#64,r1
+8c004ffc:	18 52       	mov.l	@(32,r1),r2
+8c004ffe:	01 72       	add	#1,r2
+8c005000:	28 11       	mov.l	r2,@(32,r1)
+8c005002:	05 e1       	mov	#5,r1
+8c005004:	12 2d       	mov.l	r1,@r13
+
+8c005006 <.LM1491>:
+8c005006:	04 a0       	bra	8c005012 <.LM1491+0xc>
+8c005008:	00 ea       	mov	#0,r10
+8c00500a:	f2 50       	mov.l	@(8,r15),r0
+8c00500c:	16 80       	mov.b	r0,@(6,r1)
+8c00500e:	b8 18       	mov.l	r11,@(32,r8)
+8c005010:	e2 2d       	mov.l	r14,@r13
+8c005012:	a3 60       	mov	r10,r0
+8c005014:	0c 7f       	add	#12,r15
+8c005016:	26 4f       	lds.l	@r15+,pr
+8c005018:	f6 6e       	mov.l	@r15+,r14
+8c00501a:	f6 6d       	mov.l	@r15+,r13
+8c00501c:	f6 6c       	mov.l	@r15+,r12
+8c00501e:	f6 6b       	mov.l	@r15+,r11
+8c005020:	f6 6a       	mov.l	@r15+,r10
+8c005022:	f6 69       	mov.l	@r15+,r9
+8c005024:	0b 00       	rts	
+8c005026:	f6 68       	mov.l	@r15+,r8
+
+8c005028 <.LM1504>:
+8c005028:	88 52       	mov.l	@(32,r8),r2
+8c00502a:	b0 32       	cmp/eq	r11,r2
+8c00502c:	a4 8b       	bf	8c004f78 <.LM1422+0x4>
+8c00502e:	16 52       	mov.l	@(24,r1),r2
+8c005030:	08 40       	shll2	r0
+8c005032:	8e 0a       	mov.l	@(r0,r8),r10
+8c005034:	01 72       	add	#1,r2
+8c005036:	26 11       	mov.l	r2,@(24,r1)
+8c005038:	00 e1       	mov	#0,r1
+8c00503a:	ea af       	bra	8c005012 <.LM1491+0xc>
+8c00503c:	12 2d       	mov.l	r1,@r13
+8c00503e:	64 04       	mov.b	r6,@(r0,r4)
+8c005040:	00 02       	.word 0x0200
+8c005042:	09 00       	nop	
+8c005044:	f4 77       	add	#-12,r7
+8c005046:	00 8c       	.word 0x8c00
+
+8c005048 <_kui_sci_stream_discard>:
+8c005048:	07 d1       	mov.l	8c005068 <_kui_sci_stream_discard+0x20>,r1	! 8c0077f4 <_kui_retail_async_region_storage>
+8c00504a:	00 e2       	mov	#0,r2
+8c00504c:	0a 90       	mov.w	8c005064 <_kui_sci_stream_discard+0x1c>,r0	! 464
+8c00504e:	12 61       	mov.l	@r1,r1

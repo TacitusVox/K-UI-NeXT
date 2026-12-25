@@ -140,9 +140,24 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/ce-probe.kui","0:/KUI/apps/games/ce-cdda-armada.kui",
         "0:/KUI/apps/games/ce-cdda-bam4.kui","0:/KUI/apps/games/ce-cdda-worms.kui",
         "0:/KUI/apps/games/ce-cdda-wwp.kui","0:/KUI/apps/games/retail-physical.kui",
-        "0:/KUI/apps/games/retail-native-cdda.kui"
+        "0:/KUI/apps/games/retail-native-cdda.kui",
+        /* The CD music readers made for listed games: the two of
+         * native_background_route.h, then games_cdda_trials.inc's. */
+        "0:/KUI/apps/games/retail-native-cdda-cart.kui","0:/KUI/apps/games/retail-native-cdda-exp.kui",
+        "0:/KUI/apps/games/retail-native-cdda-c.kui","0:/KUI/apps/games/retail-native-cdda-f.kui",
+        "0:/KUI/apps/games/retail-native-cdda-g.kui","0:/KUI/apps/games/retail-native-cdda-h.kui",
+        "0:/KUI/apps/games/retail-native-cdda-i.kui","0:/KUI/apps/games/retail-native-cdda-j.kui",
+        "0:/KUI/apps/games/retail-native-cdda-l.kui","0:/KUI/apps/games/retail-native-cdda-m.kui",
+        "0:/KUI/apps/games/retail-native-cdda-r.kui","0:/KUI/apps/games/retail-native-cdda-s.kui",
+        "0:/KUI/apps/games/retail-native-cdda-t.kui","0:/KUI/apps/games/retail-native-cdda-v.kui",
+        "0:/KUI/apps/games/retail-native-cdda-w.kui","0:/KUI/apps/games/retail-native-cdda-y.kui",
+        "0:/KUI/apps/games/retail-native-cdda-b1.kui","0:/KUI/apps/games/retail-native-cdda-pd202.kui",
+        "0:/KUI/apps/games/retail-native-cdda-rows.kui","0:/KUI/apps/games/retail-native-cdda-sm.kui",
+        "0:/KUI/apps/games/retail-native-cdda-vr.kui"
     };
     char text[4096];size_t used=0u;
+    /* A line is at most 118 bytes: a path of 44 and its header's fields. */
+    _Static_assert(sizeof(paths)/sizeof(paths[0])*120u+80u<=sizeof(text),"module header lines");
     if(!append(text,sizeof(text),&used,"K-UI module headers\nHeader checks only; payloads are not reread.\n"))return false;
     for(unsigned i=0u;i<sizeof(paths)/sizeof(paths[0]);++i) {
         if(stopped(b))return false;

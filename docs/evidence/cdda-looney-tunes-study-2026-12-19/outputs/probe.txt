@@ -1,0 +1,91 @@
+##### LT-LAUNCHER
+examined bytes 108344
+driver 1 family 1 initializer 8c01ab6c submit 8c01b0a8 completion_call 8c019d6e manager_cell 8c0503ac lock_cell 8c01c7bc
+layout found rule 0 initializer_call 8c010138 wrapper 8c0199bc rx ac02a740 tx ac036760 gun 8c04f160 t1 8c050950 t2 8c050958
+== layout refusals (layout file lines)
+  line 72 words: 788
+  line 391 variable_from_bound: 1
+  line 486 uniform_root_registers: 389
+  line 527 uniform_root_registers: 441
+  line 529 uniform_root_registers: 81
+  line 818 lake_layout: 1
+  line 1347 main_ram_object: 3
+exit_bare found family 9 entries 8c01d250 8c01d280 8c020346 cleanup 8c01e4d4
+== exit refusals (exit file lines)
+  line 65 words: 1
+  line 335 exec_loader: 1
+  line 462 crt_prologue: 27068
+  line 572 aliases_overlap: 1
+exit_rules refused
+== exit rules refusals (exit file lines)
+  line 65 words: 180
+  line 335 exec_loader: 178
+  line 366 exec_compact: 2
+  line 462 crt_prologue: 54136
+  line 572 aliases_overlap: 1
+  line 593 exit_rule_family: 1
+  line 986 exit_discover: 1
+##### LT-FMV
+examined bytes 497980
+driver 1 family 1 initializer 8c046f14 submit 8c047450 completion_call 8c046116 manager_cell 8c0e0e24 lock_cell 8c048b64
+layout found rule 0 initializer_call 8c014606 wrapper 8c045d64 rx ac08df00 tx ac099f20 gun 8c0dfbd8 t1 8c0e13d0 t2 8c0e13d8
+== layout refusals (layout file lines)
+  line 72 words: 3806
+  line 391 variable_from_bound: 1
+  line 486 uniform_root_registers: 912
+  line 527 uniform_root_registers: 2446
+  line 529 uniform_root_registers: 305
+  line 818 lake_layout: 1
+  line 1347 main_ram_object: 3
+exit_bare found family 9 entries 8c0495f8 8c049628 8c07cd8e cleanup 8c04adc4
+== exit refusals (exit file lines)
+  line 65 words: 13
+  line 335 exec_loader: 12
+  line 462 crt_prologue: 124477
+  line 572 aliases_overlap: 1
+exit_rules refused
+== exit rules refusals (exit file lines)
+  line 65 words: 775
+  line 152 exit_pd107_pair: 5
+  line 335 exec_loader: 753
+  line 366 exec_compact: 16
+  line 462 crt_prologue: 248954
+  line 572 aliases_overlap: 1
+  line 593 exit_rule_family: 1
+  line 986 exit_discover: 1
+##### LT-SPACERACE
+examined bytes 2217196
+driver 1 family 1 initializer 8c1b2724 submit 8c1b2c60 completion_call 8c1b1716 manager_cell 8c23301c lock_cell 8c1b4374
+layout refused rule 0
+== layout refusals (layout file lines)
+  line 72 words: 406809
+  line 81 literal: 1
+  line 253 variable_leaf_root: 1108586
+  line 269 variable_after_call_root: 1108589
+  line 391 variable_from_bound: 4
+  line 481 uniform_root_registers: 1068899
+  line 486 uniform_root_registers: 61170
+  line 527 uniform_root_registers: 337364
+  line 529 uniform_root_registers: 38100
+  line 579 uniform_entry_root: 39694
+  line 614 uniform_tail_root: 1108594
+  line 776 uniform_from_bound: 8
+  line 933 layout_from_bound: 1
+  line 1347 main_ram_object: 3
+  line 1423 kui_vmu_native_discover_layout_rules: 1
+exit_bare refused
+== exit refusals (exit file lines)
+  line 65 words: 9
+  line 335 exec_loader: 7
+  line 572 aliases_overlap: 1
+  line 890 exit_discover: 1
+exit_rules refused
+== exit rules refusals (exit file lines)
+  line 65 words: 3998
+  line 152 exit_pd107_pair: 8
+  line 335 exec_loader: 3940
+  line 366 exec_compact: 48
+  line 462 crt_prologue: 554280
+  line 495 crt_bootstrap: 1
+  line 572 aliases_overlap: 1
+  line 885 exit_discover: 1

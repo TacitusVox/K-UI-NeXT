@@ -1,0 +1,96 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-R3-merge-18DEC2026-1817-CST-a95d29752500.zip",
+  "prepared": "2026-12-18 18:17 CST (America/Chicago)",
+  "round": "CD music: the three A+B R3 trial readers merged into the maintained readers (docs/cdda-r3-merge-spec.md)",
+  "source_commit": "a95d29752500a198baba93971cf6f0574a267e5c",
+  "source_commits": "78b9fec6 (reader switches), 0ac24002 (relay pin), d2f05a9b (K-UI route by reader), a95d2975 (reader-inputs record)",
+  "packaged_at": "a95d29752500a198baba93971cf6f0574a267e5c",
+  "decisions": "the owner, 19 December: spec and build the merge of the three R3 trial readers into one maintained reader",
+  "gui": {
+    "build": "a95d29752500",
+    "replaced": true,
+    "status": "changed: K-UI a95d29752500 replaces K-UI 05328bcd4355",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at a95d29752500: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4021924,
+      "sha256": "1265e22a075fe1b5b02a9addb5fdfc802bf06472e120f01e2ad0deaf7a10773f",
+      "runtime": {
+        "format": 1,
+        "build": "a95d29752500",
+        "payload_bytes": 4021860,
+        "memory_bytes": 8039140,
+        "crc32": "c634826a"
+      },
+      "status": "changed: K-UI a95d29752500; identical to KUI/runtime.kui",
+      "recipe": "build ID a95d29752500 = the source commit a95d29752500a198baba93971cf6f0574a267e5c (K-UI 05328bcd4355 plus the merge: the reader switches 78b9fec6, the relay pin 0ac24002, CD music routed by reader instead of by trial file d2f05a9b, the reader-inputs record a95d2975), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4021924,
+      "sha256": "1265e22a075fe1b5b02a9addb5fdfc802bf06472e120f01e2ad0deaf7a10773f",
+      "runtime": {
+        "format": 1,
+        "build": "a95d29752500",
+        "payload_bytes": 4021860,
+        "memory_bytes": 8039140,
+        "crc32": "c634826a"
+      },
+      "status": "changed: K-UI a95d29752500; identical to KUI/boot.kui",
+      "recipe": "build ID a95d29752500 = the source commit a95d29752500a198baba93971cf6f0574a267e5c (K-UI 05328bcd4355 plus the merge: the reader switches 78b9fec6, the relay pin 0ac24002, CD music routed by reader instead of by trial file d2f05a9b, the reader-inputs record a95d2975), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 380096,
+      "sha256": "3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4",
+      "runtime": {
+        "format": 1,
+        "build": "78b9fec622e6",
+        "payload_bytes": 380032,
+        "memory_bytes": 380032,
+        "crc32": "cba66e0a"
+      },
+      "status": "changed: the CD music reader 78b9fec622e6 replaces d485bb93f67b",
+      "recipe": "build label 78b9fec622e6 = the reader commit 78b9fec622e644b8bfc3582d1c78c2ce9203303d, built in a clean worktree with docs/evidence/cdda-stream-ports-round-1/build.sh, the E1b line (TOY_CDDA_SHARE TOY_PORT_SPLIT TOY_EARLY_SDK TOY_PD107 TOY_PD107_RAM_END TOY_ZERO_TAIL TOY_HEAP_CALL TOY_EARLY_P2_FORM2 TOY_LATE_ROUTE TOY_DISC_CHECK_PASS TOY_ZERO_TAIL_CACHED TOY_ROUTE_BIND_CACHED TOY_EARLY_P2_FORM3, all 1) plus TOY_EXIT_J=1 TOY_R3_ROWS=1; published word 0xFFA407FF"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda-exp.kui",
+      "bytes": 378784,
+      "sha256": "4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36",
+      "runtime": {
+        "format": 1,
+        "build": "1ad3ccc4bb61",
+        "payload_bytes": 378720,
+        "memory_bytes": 378720,
+        "crc32": "87521bd2"
+      },
+      "status": "added: the Expendable reader 1ad3ccc4bb61 at the path K-UI a95d29752500 routes to (the same bytes as retail-native-cdda-exp3.kui)",
+      "recipe": "build label 1ad3ccc4bb61, built at 78b9fec622e644b8bfc3582d1c78c2ce9203303d with the same build.sh, the E1b line plus TOY_DIRECT_TAIL=1 TOY_CART_LEASE=1 TOY_EXP_LEASE=1; byte for byte the compact trial reader (cdda-r3/A-compact) delivered as retail-native-cdda-exp3.kui; published word 0xFFA803FF"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "c0ac936be485a09e7842910378bf2129b149829feab6915c81f74ef62c1656d8",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID D12816641FD6C2192A3EDCEF3D5D715F; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec; not in this archive and not touched",
+    "KUI/apps/games/retail-native-cdda-a3.kui, -b3.kui, -exp3.kui": "the R3 trial readers; K-UI a95d29752500 does not read them; kept on the card until this round is accepted, for the way back to K-UI 05328bcd4355",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "a CONTROL K-UI (the owner keeps a backup of the card's K-UI and reader), updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build a95d29752500",
+  "report_file": {
+    "id": "D12816641FD6C2192A3EDCEF3D5D715F",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "runs": "Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off; one launch each: 1 Marionette Handler 2 (J, T2204M, 0C19FAEA); 2 UEFA Dream Soccer (EU, MK-5109505, 8F9E3F5F); 3 Rush 2049 (EU beta, 9D-0800-50, 4567201C); 4 Expendable (US, T15104N, 593BB9E7); C Re-Volt (US, T-8109N, 070F7850), the control; bring back KUI/SURVEY/STREAM.TXT and KUI/apps/games/launch-timing.txt",
+  "controls": "C Re-Volt US, the one control; its reason is in README.txt"
+}

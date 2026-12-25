@@ -5,6 +5,13 @@
 
 #define KUI_VMU_NATIVE_RUNTIME_VERSION 1u
 #define KUI_VMU_NATIVE_TX_BANK_BYTES 0x3000u
+/* Only a validated explicit layout can carry thirteen inputs. Uniform
+ * layouts use the fixed twelve-KiB stride whatever their pointer count. */
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+#define KUI_NATIVE_TX_STRIDE(inputs) ((inputs)==13u?0x3400u:KUI_VMU_NATIVE_TX_BANK_BYTES)
+#else
+#define KUI_NATIVE_TX_STRIDE(inputs) KUI_VMU_NATIVE_TX_BANK_BYTES
+#endif
 #define KUI_VMU_NATIVE_RX_SLOTS 48u
 #define KUI_VMU_NATIVE_RX_SLOT_BYTES 1024u
 enum kui_vmu_native_rx_layout {

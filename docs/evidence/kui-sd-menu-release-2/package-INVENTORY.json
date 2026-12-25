@@ -1,0 +1,66 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-SD-menu-release-2-18DEC2026-1751-CST-05328bcd4355.zip",
+  "prepared": "2026-12-18 17:51 CST (America/Chicago)",
+  "round": "K-UI: an SD game launch frees the cached menu songs only when its program does not fit, so the menu music plays on through every other launch (docs/cdda-ab-r3-port.md)",
+  "source_commit": "05328bcd435546120e8dd1fd787a085b3dd35bdc",
+  "packaged_at": "05328bcd435546120e8dd1fd787a085b3dd35bdc",
+  "decisions": "the owner, 18 December: build the narrower fix",
+  "gui": {
+    "build": "05328bcd4355",
+    "replaced": true,
+    "status": "changed: K-UI 05328bcd4355 replaces K-UI 7a8042b1d4e0",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 05328bcd4355: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4022628,
+      "sha256": "81436b17867bed311cf4ced4fddc7431faa6ecf0e49ff8a28c2c8d2f58cd1d92",
+      "runtime": {
+        "format": 1,
+        "build": "05328bcd4355",
+        "payload_bytes": 4022564,
+        "memory_bytes": 8039844,
+        "crc32": "02df1dd2"
+      },
+      "status": "changed: K-UI 05328bcd4355; identical to KUI/runtime.kui",
+      "recipe": "build ID 05328bcd4355 = the source commit 05328bcd435546120e8dd1fd787a085b3dd35bdc (K-UI 7a8042b1d4e0 plus one change, 05328bcd: an SD game launch frees the cached menu songs only when its program does not fit), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4022628,
+      "sha256": "81436b17867bed311cf4ced4fddc7431faa6ecf0e49ff8a28c2c8d2f58cd1d92",
+      "runtime": {
+        "format": 1,
+        "build": "05328bcd4355",
+        "payload_bytes": 4022564,
+        "memory_bytes": 8039844,
+        "crc32": "02df1dd2"
+      },
+      "status": "changed: K-UI 05328bcd4355; identical to KUI/boot.kui",
+      "recipe": "build ID 05328bcd4355 = the source commit 05328bcd435546120e8dd1fd787a085b3dd35bdc (K-UI 7a8042b1d4e0 plus one change, 05328bcd: an SD game launch frees the cached menu songs only when its program does not fit), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "d07b581e17dfd0b46300f1fe1660b6acf524c10c3af7831418189a884571f798",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 535FCC48E464B6DB114AEAE2E8C9F1C5; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda*.kui": "the CD music reader d485bb93f67b, the CART reader and the three A+B R3 trial readers (a3, b3, exp3) delivered with K-UI 85eb1c0e71b1; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "every reader module, updater packages, activation records, banks, settings, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 05328bcd4355",
+  "report_file": {
+    "id": "535FCC48E464B6DB114AEAE2E8C9F1C5",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "runs": "Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off, menu music On; one launch each: A2 Expendable (US, T15104N, 593BB9E7), the change; C1 Re-Volt (US, T-8109N, 070F7850), the control",
+  "controls": "C1 Re-Volt US, the one control; its reason is in README.txt"
+}

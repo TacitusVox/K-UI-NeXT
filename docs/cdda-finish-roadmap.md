@@ -70,6 +70,103 @@ The tables in [Where it stands](#where-it-stands-count-console),
 [Out of reach](#out-of-reach) carry these counts, with the 9 December
 figures beside them. The text of 9 December otherwise stands as written.
 
+**Update, 18 December 2026: the counts.** Written on Opus at medium
+effort; documentation only. Nothing was built, run or measured for it.
+It recounts every console result since the 12 December update, from
+[accepted-progress.md](accepted-progress.md) (12 to 15 December) and the
+records it links. Soundtrack disc: 4 or more HD audio tracks in
+`docs/evidence/cd-audio-corpus-2026-11-20/games.json` [count]. It agrees
+with the recount in
+[Every soundtrack disc, by lever](#every-soundtrack-disc-by-lever-count)
+(69 heard, 17 by evidence) [count]. Of the 183 soundtrack discs:
+- **69 heard** [console]: 68 on the CD music readers, and the US MDK2 on
+  its own adapter. Was 41.
+- **17 should play by evidence** [inference]: regional copies and trials
+  of games heard, not run. Was 14. They are not counted as heard.
+- **5 run and ask for no CD track** [console]. Was 5.
+- **42 within reach by a shared lever** (a rule or a design) [count].
+  Was 76.
+- **23 within reach by work for each title** [count, record]. Was 23.
+- **27 out of reach or shelved** [record]. Was 24. The 24 of 12 December
+  stand. The 3 added are shelved by the owner, not found out of reach:
+  Jet Coaster Dream 2 (J) on 12 December (music plays, no picture) and
+  Roadsters (PAL, US) on 15 December. The 12 December count already put
+  the shelved Speed Devils discs here.
+
+The 28 discs heard since 12 December, and the round that admitted each
+[console; record: accepted-progress.md]:
+- Stream ports round 1 (12 December, reader `87b0cf7e4123`): Coaster
+  Works (US), Boku no Tennis Jinsei (J), Bangai-O (US), Bangai-O (PAL).
+- Early SDK round 1 (12 December, reader `2e92c839c1aa`): Wetrix+ (US).
+- The CART lease reader (13 December, `be05b52800ec`): CART Flag to Flag
+  (US), Super Speed Racing (J).
+- pd 1.07 round 2 (13 December, K-UI `3ec361b0fabb`): PenPen TriIcelon
+  (J, T17001M, two programs) and PenPen Trial Version (J).
+- pd 1.07 round 3 (13 December, K-UI `98e7183e1f40`): Incoming (J), Puyo
+  Puyoon (J, retail and Taikenban), Seventh Cross (J). Tetris 4D also
+  played; it has 2 HD tracks, so it is not a soundtrack disc. Seventh
+  Cross is counted by its report: the game paused its CD track after 5.9
+  s, and the owner did not hear it [console].
+- pd 1.07 round 4 (14 December, K-UI `fb41effd8238`): Godzilla
+  Generations (J), Monaco Grand Prix Racing Simulation 2 (J).
+- F-1 later kinds round 1 (14 December, K-UI `e3690f642191`): Star Wars
+  Demolition (PAL, US).
+- F-1 later kinds round 2 (14 December, K-UI `31305dc93085`): Rippin'
+  Riders (US), Snow Surfers (PAL), Spec Ops II (PAL).
+- F-1 later kinds round 1b (14 December, K-UI `8eec1e9b3db7`): Vigilante
+  8: Second Offense (PAL, US).
+- F-1 later kinds round 3 (14 December, K-UI `24e67e824a4c`): Suzuki
+  Alstare Extreme Racing (PAL, US), F1 Racing Championship (PAL).
+- Fix A1 (15 December, reader `75805fbde542`): Dave Mirra Freestyle BMX
+  (PAL, US).
+
+Fixes S1, S2 and S5 and the launch-preparation speed-up (14 and 15
+December) shortened launches. They admitted no disc [record]. Round 2b
+(14 December) admitted Cool Boarders Burrrn (J, 6107174), which played;
+it has 1 HD track, so it is not a soundtrack disc [console, count].
+
+The 3 copies added to "should play by evidence" [record]:
+- Coaster Works (PAL) and Bakuretsu Muteki Bangaioh (J): they take the
+  same port-split rows as their heard copies
+  ([record](cdda-stream-ports-round-1-delivery.md#accepted-12-december-2026)).
+- Wetrix+ (PAL): a copy by evidence of Wetrix+ (US), as the early SDK
+  round 1 acceptance records.
+
+Left out, with the reason [record]:
+- Vigilante 8: Second Battle (J): round 1b refuses it
+  ([record](cdda-f1-later-round-1b-delivery.md)).
+- Incoming (PAL, US): C's short tail, too large; no record shows them
+  admitted.
+  *Corrected 25 December 2026:* they are not too large. The reader has room
+  beside them, and K-UI can check them in pieces
+  ([study](cdda-large-programs-study.md)).
+- Seventh Cross Evolution (US): group D's W, work for its own title.
+- Jet Coaster Dream (J): it needs no row, but it has not been run. No
+  record says it passes the same rule as a heard disc. It is counted
+  within reach (one launch), not by evidence.
+
+Pending, not counted as heard:
+- Re-Volt (PAL, US, J) ×3: group E round 1 is built and delivered
+  (K-UI `2dd9a4d6d048`, reader `713ffc33dbcf` unchanged,
+  [record](cdda-group-e-round-1-delivery.md)). Its console run is
+  awaited [record].
+- The A/B R3 candidates on branch `codex/cdda-ab-r3`: Marionette Handler
+  2 (J), MagForce Racing (US), UEFA Dream Soccer (E), Expendable (US),
+  Millennium Soldier (E), Rush 2049 EU beta. They are host-checked only
+  and not on Main, so they are not counted. Each stays in its 12
+  December row. The corpus lists every Rush 2049 disc with 1 HD track;
+  whether the beta is a soundtrack disc is not settled by the records.
+- Viva Rock Vegas (E): on hold. It reached its menus with music, then
+  reset entering a race [record: the branch's
+  `docs/evidence/cdda-ab-r3/history/R2.md`]. It stays in group E; which
+  E row is not settled by the records.
+
+The tables in [Where it stands](#where-it-stands-count-console),
+[Every soundtrack disc, by lever](#every-soundtrack-disc-by-lever-count),
+[Phase 3](#phase-3-opus-builds-and-console-rounds) and
+[Out of reach](#out-of-reach) carry these counts, with the 12 December
+figures beside them.
+
 It builds on the [coverage plan](cdda-coverage-plan.md) and the studies it
 names. Where the two differ, the order here is the newer one.
 
@@ -163,6 +260,8 @@ Labels: [console] a console result; [count] a host count over the owner's
    music Off too, or run on their own modules. Speed Devils' 3 and Speed
    Devils Online are shelved. L.O.L.'s program is too large. 1 has no allocator K-UI knows,
    and 1 has no card-interrupt family ([Out of reach](#out-of-reach)).
+   *Corrected 25 December 2026:* L.O.L. is not too large. K-UI can check it
+   in pieces ([study](cdda-large-programs-study.md)).
 7. **Before the reset (Opus only),** four steps:
    - one launch by the owner (POD SpeedZone), with no build (done);
    - reading its report;
@@ -250,6 +349,47 @@ Group A's 70 soundtrack discs, as written 9 December:
 | Restarts: its launcher copies the game over the lease (Unreal Tournament US) | 1 |
 | A disc of several programs (Sengoku Turb) | 1 |
 | | 70 |
+
+**Update, 18 December 2026** [count, record]. The soundtrack column
+moves the 26 soundtrack discs admitted since 12 December into A: 13
+from E (F-1 later kinds' 11 heard and Roadsters ×2, now shelved) and 13
+from F (the early SDK's 12 heard and Wetrix+ PAL). B, C and D did not
+move. The program column (all 426) is not recounted here.
+
+| Group | Soundtrack, 18 December | 12 December |
+|---|---:|---:|
+| A | 113 | 87 |
+| B | 9 | 9 |
+| C | 12 | 12 |
+| D | 7 | 7 |
+| E | 31 | 44 |
+| F | 11 | 24 |
+| | 183 | 183 |
+
+- The launch check gives a slightly different figure. The recount of 13
+  to 15 December finds 109 soundtrack discs READY on K-UI
+  `24e67e824a4c` [count]. Round 2b's K-UI adds Roadsters ×2 [record:
+  [delivery](cdda-f1-later-round-2b-delivery.md), READY 195 to 198 of
+  the 426]. A is a group, not the launch check: L.O.L., for one, is in
+  A and refused before launch. What makes up the rest of the gap is not
+  settled by the records.
+
+Group A's 113 soundtrack discs, 18 December 2026:
+
+| Standing | Discs | 12 December |
+|---|---:|---:|
+| Heard [console]: the 41 of 12 December and the 28 since (listed in the 18 December update above) | 69 | 41 |
+| Asked for no CD track [console] | 5 | 5 |
+| Should play by evidence, not run [inference]: the 14 of 12 December, Coaster Works (PAL), Bakuretsu Muteki Bangaioh (J), Wetrix+ (PAL) | 17 | 14 |
+| Not tried, with a known risk: Looney Tunes | 1 | 1 |
+| Not tried, needs no row: Jet Coaster Dream (J) | 1 | — |
+| Silent ports | 0 | 8 |
+| Stop: Hydro Thunder (PAL) [console]. F1 Racing Championship is now heard | 1 | 2 |
+| Fail with CD music Off too, or run on their own modules | 8 | 8 |
+| Refused before launch by other checks (L.O.L., Yamazaki, Rogue Spear) | 3 | 3 |
+| Shelved: Speed Devils ×3, Speed Devils Online, Jet Coaster Dream 2, Roadsters ×2 | 7 | 4 |
+| A disc menu (Sengoku Turb) | 1 | 1 |
+| | 113 | 87 |
 
 ### Evidence levels
 
@@ -353,6 +493,8 @@ three minutes, and save the report while the music plays.
   (PAL, T12501D 50), Speed Devils Online (PAL) and Aqua GT (PAL), each
   with a known risk ([Evidence levels](#evidence-levels)). The US MDK2
   needs no launch: it keeps its own adapter.
+  *Corrected 25 December 2026:* the Speed Devils Online disc that ran on 9
+  December was the US one ([study](cdda-speed-devils-online-study.md)).
 - **No launch needed:** the 10 regional copies, which are expected to
   play by their tested copies, and the discs with nothing to play.
 - **Reading the report:** Opus, medium. A stop: Opus, max. Fable only after
@@ -490,6 +632,36 @@ the next. The order is by reach and readiness:
 - The lower bound still holds as a caution: AUDIO64 took eight rounds
   where two or three were planned [record].
 
+**Update, 18 December 2026: rounds run** [record, count]:
+- **Run since the 12 December update: 15 console rounds for CD music**
+  [record]. Was 7 by 12 December. Stream ports round 1 and early SDK
+  round 1 (12 December); the CART fix, the CART stop page and the CART
+  lease (12 and 13 December); pd 1.07 rounds 2, 3 and 4 (13 and 14
+  December); F-1 later kinds rounds 1, 2, 1b and 3 (14 December); fix
+  A1 (15 December); round 2b (14 December); the sound-memory read (15
+  December).
+- **Also run: 4 speed rounds** that admitted no disc: fixes S1, S2 and
+  S5 (14 December) and K-UI's launch-preparation speed-up (15
+  December) [record].
+- **Done, by row** [record]:
+  - Row 3: F1 Racing Championship is heard (by row 8's late route bind).
+  - Row 4: 4 heard, 2 copies by evidence, Jet Coaster Dream 2 shelved.
+    Jet Coaster Dream (J) is still to be tried.
+  - Row 7: all ten pd 1.07 programs play; of pd 1.09, Wetrix+ (US), CART
+    and Super Speed Racing are heard. Star Gladiator 2 ×2 and Plasma
+    Sword ×2 are still refused at the pd 1.09 driver.
+  - Row 8: F-1 later kinds' 13: 11 heard, Roadsters ×2 shelved. Group E
+    round 1 (Re-Volt ×3) is delivered; its console run is awaited.
+  - Row 10: the CART fix, the CART stop page and fix A1 were stops of
+    rows 7 and 8.
+- **Soundtrack discs left in the rows** [count]: row 4, 1 (Jet Coaster
+  Dream J); row 7, 10 (F's early SDK; 4 of them named above, the rest
+  not named by the records read); row 8, E's 14 with another check;
+  rows 9, 11 and 12 as on 12 December.
+- **Rounds left are not re-estimated here.** The 12 December estimate
+  was about 10 to 27; 15 have run against it. How many remain is not
+  settled by the records.
+
 Work for single titles, at the owner's choice: one map of the console's
 RAM, then a memory plan and a round, for each title [estimate: two rounds
 a title]:
@@ -583,6 +755,59 @@ reader does not play), Hydro Thunder (PAL), the shelved six, the out
 rows. The step rows are by refusal reason and the 12 December groups;
 the split of group E's two rows is not recounted per program.
 
+**18 December 2026** [count, record, console]. The 12 December table
+below, with each row moved for the results since. Heard discs that left
+B to F are counted in A, as on 12 December:
+
+| Group | Class | Soundtrack discs | 12 December | Lever, if changed |
+|---|---|---:|---:|---|
+| A | Heard, or asked for none [console] | 74 | 46 | Done. The 28 new: the 18 December update |
+| A | Copies of games heard [inference] | 17 | 14 | Coaster Works (PAL), Bakuretsu Muteki Bangaioh (J), Wetrix+ (PAL) added |
+| A | Not tried, with a known risk (Looney Tunes) | 1 | 1 | — |
+| A | Not tried, needs no row: Jet Coaster Dream (J) | 1 | — | One launch |
+| A | Silent ports | 0 | 8 | Done: 4 heard, 2 copies, Jet Coaster Dream 2 shelved, Jet Coaster Dream (J) above |
+| A | Track map | 2 | 2 | — |
+| A | F1 Racing Championship | 0 | 1 | Heard: round 3, the late route bind |
+| A | Hydro Thunder (PAL) | 1 | 1 | — |
+| A | Sengoku Turb: a disc menu | 1 | 1 | Out |
+| A | Out | 13 | 13 | — |
+| A | Shelved since 12 December: Jet Coaster Dream 2, Roadsters ×2 | 3 | — | Shelved ([shelved.md](shelved.md)) |
+| B | MagForce Racing (U), Virtual-On (U) | 2 | 2 | MagForce (U) is an A/B R3 candidate, host-checked only, not counted |
+| B | Magazine, demo and launcher discs | 7 | 7 | Out |
+| C | Short tail | 5 | 5 | Expendable (US) and Millennium Soldier (E) are A/B R3 candidates, not counted |
+| C | Start-up stack | 3 | 3 | — |
+| C | Small pools | 4 | 4 | Per title |
+| D | UEFA Dream Soccer | 1 | 1 | An A/B R3 candidate, not counted |
+| D | D6 (Guilty Gear X ×2) | 2 | 2 | — |
+| D | W, S | 3 | 3 | Per title |
+| D | D5 (DreamOn 1) | 1 | 1 | Out |
+| E | Lack only the pool | 0 | 13 | Done: 11 heard (F-1 later kinds rounds 1, 2, 1b, 3 and fix A1), Roadsters ×2 shelved |
+| E | The pool and another check | 14 | 14 | Round 1 (Re-Volt ×3) delivered 18 December, console run awaited |
+| E | Never start the SDK's allocator (E2) | 16 | 16 | Per title |
+| E | No allocator found (E1x) | 1 | 1 | Out |
+| F | Early SDK | 10 | 23 | 12 heard (early SDK round 1, the CART lease, pd 1.07 rounds 2 to 4), Wetrix+ (PAL) by evidence. Left: Star Gladiator 2 ×2, Plasma Sword ×2, and 6 not named by the records read |
+| F | No family (What's Shenmue) | 1 | 1 | Out |
+| | | **183** | **183** | |
+
+In sum, 18 December [count]:
+
+| Standing | Soundtrack discs | 12 December | 9 December |
+|---|---:|---:|---:|
+| Heard [console] | 69 | 41 | 29 |
+| Should play by evidence: copies of games heard, not run [inference] | 17 | 14 | 10 |
+| Run, and ask for no CD track [console] | 5 | 5 | 5 |
+| Within reach by a shared lever (a rule or a design) | 42 | 76 | 96 |
+| Within reach by work for each title | 23 | 23 | 19 |
+| Out of reach or shelved (the 24, and 3 shelved since) | 27 | 24 | 24 |
+| | 183 | 183 | 183 |
+
+- The 13 December recount above puts C's start-up stack with work for
+  each title (26). This table keeps the 12 December split, where it is
+  a shared design (F-3) [record].
+- Not counted as heard: Re-Volt ×3 (delivered, not run), the A/B R3
+  candidates (host-checked only, not on Main) and Viva Rock Vegas (on
+  hold) [record].
+
 **12 December 2026** [count, record, console]:
 
 | Group | Class | Soundtrack discs | Lever | Who |
@@ -602,11 +827,11 @@ the split of group E's two rows is not recounted per program.
 | C | Start-up stack | 3 | The lease above the stack | Fable F-3, then Opus |
 | C | Small pools: the 3 of 9 December and Virtual-On (J) | 4 | Per title | Opus |
 | D | UEFA Dream Soccer (E1's one) | 1 | A register root rule, then exit rule j | Opus |
-| D | D6 (Guilty Gear X ×2) | 2 | A layout rule. AICADRV, which the reader does not play, so they would stay silent | Opus, low value |
-| D | W (Seventh Cross Evolution, Marionette Handler), S (Stunt GP) | 3 | None shared: study 1.3 found no route to W's start-up, and S's pool takes program data | Per title |
+| D | D6 (Guilty Gear X ×2) | 2 | A layout rule. AICADRV, which the reader does not play, so they would stay silent<br>*Corrected 25 December 2026:* a layout rule alone would not leave the game merely silent. The game would wipe the reader's memory right after the start ([study](cdda-unknown-sound-driver-study.md)). | Opus, low value |
+| D | W (Seventh Cross Evolution, Marionette Handler), S (Stunt GP) | 3 | None shared: study 1.3 found no route to W's start-up, and S's pool takes program data<br>*Corrected 25 December 2026:* both W games openly call their start-up; what was traced is an unused twin ([study](cdda-hidden-start-study.md)). The bytes in S's pool are code that never runs again, not data ([study](cdda-stunt-gp-study.md)). | Per title |
 | D | D5 (DreamOn 1) | 1 | None: a disc menu (F-2, 8) | Out |
 | E | Lack only the pool, after F-1's round 1 | 13 | F-1's later kinds: the late route bind (Suzuki ×2; Dave Mirra ×2 also the zero tail), the zero tail with the top stack (Vigilante 8 Second Offense ×2, Star Wars Demolition ×2), restart rows (Roadsters ×2, Rippin' Riders, Snow Surfers, Spec Ops II) | Opus; the late route bind's study first |
-| E | The pool and another check | 14 | F-1's rows, then rules as in 1.3 | Opus |
+| E | The pool and another check | 14 | F-1's rows, then rules as in 1.3. Round 1 (Re-Volt PAL, US, J): built and delivered 18 December (K-UI `2dd9a4d6d048`, reader `713ffc33dbcf` unchanged, [record](cdda-group-e-round-1-delivery.md)), console run pending | Opus |
 | E | Never start the SDK's allocator (E2) | 16 | Per title | Opus |
 | E | No allocator found (E1x) | 1 | — | Out |
 | F | Early SDK | 23 | Two families, then layout and exits | Opus; some then need F-1 |
@@ -688,6 +913,8 @@ F's one, it makes the 15 below.
 - **Shelved (4):** Speed Devils US, PAL and J, and Speed Devils Online. Sakatsuku 1 and 2 are
   shelved too, but they have one track each.
 - **Too large (1):** L.O.L.'s 5.5 MB program.
+  *Corrected 25 December 2026:* it is not too large. K-UI can check it in
+  pieces ([study](cdda-large-programs-study.md)).
 - **No allocator or family K-UI knows (2):** Idol Janshi (E1x) and What's
   Shenmue (F0).
 
@@ -710,6 +937,32 @@ F's one, it makes the 15 below.
   as out of reach [record]. Whether a memory plan can reach Seventh Cross
   and Marionette Handler, whose start-up K-UI cannot find by any visible
   route, is not established.
+  *Corrected 25 December 2026:* K-UI can find the start-up of the first two.
+  It is called openly, and each game needs one row in K-UI and one in a reader
+  file ([study](cdda-hidden-start-study.md)).
+
+**Update, 18 December 2026** [console, record]:
+- **27 soundtrack discs are out of reach or shelved.** Was 24. The 24
+  above stand; no disc left them.
+- **Shelved since 12 December (3)** ([shelved.md](shelved.md)):
+  - Jet Coaster Dream 2 (J), 12 December: its music plays, with no
+    picture on the owner's composite cable; "almost done".
+  - Roadsters (PAL, US), 15 December: both pass the bootstrap on the
+    sound-memory read reader, then hard reboot near the main menu; not
+    diagnosed.
+  - They are shelved by the owner, not found out of reach. They are
+    counted here as the shelved Speed Devils discs were.
+- **Freestyle Scooter** stays shelved and in the 8 above.
+- **Not added:**
+  - Hydro Thunder (PAL): as on 12 December, within reach as Phase 3's
+    row 12.
+  - Viva Rock Vegas (E): on hold after it reset entering a race [record:
+    the `codex/cdda-ab-r3` branch]. Not shelved; it stays in group E.
+- **F1 Racing Championship** left the stops: it is heard (round 3).
+
+*Update, 18 December 2026* [console, inference]: 86 soundtrack discs are
+expected to play today (69 heard, 17 copies), against 55 on 12 December
+and 39 on 9 December. That is above the "45 to 60" below.
 
 [estimate] **Where it could end:**
 - Opus's work alone could take the soundtrack discs expected to play

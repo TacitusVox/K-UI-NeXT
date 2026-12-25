@@ -20,7 +20,13 @@
  * and the prefix's digest is exact for any prefix length (zero-tail files
  * whose prefix is any 32-byte multiple, on either side of a 64-byte block and
  * of a 64 KiB mark, and the resumed digest itself for every length in
- * windows around those marks). */
+ * windows around those marks). With the entry root (KUI_NATIVE_ENTRY_ROOT,
+ * docs/cdda-group-e-round-1-spec.md 3.3) Re-Volt's three zero-tail rows hold
+ * the spec's values and each passes lines 1 to 8 and the extent on an
+ * authored file of its shape. With the pool buffers (KUI_NATIVE_POOL_BUFFERS,
+ * docs/cdda-4-wheel-thunder-study.md 2.3 and 5) 4 Wheel Thunder's two rows
+ * hold the page's values, each passes on an authored file of its shape, and
+ * each part of the wrapped heap start broken alone refuses. */
 #include "../src/core/vmu_native_heap.c"
 #include <assert.h>
 #include <stdio.h>
@@ -38,6 +44,31 @@ enum {LATE_ROWS=2u,LATE_TAILS=0u};
 #endif
 #else
 enum {LATE_ROWS=0u,LATE_TAILS=0u};
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+enum {ENTRY_ROWS=3u};
+#else
+enum {ENTRY_ROWS=0u};
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+enum {VPOINT_ROWS=2u};
+#else
+enum {VPOINT_ROWS=0u};
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+enum {POOL_ROWS=2u};
+#else
+enum {POOL_ROWS=0u};
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+enum {PD202_ROWS=1u};
+#else
+enum {PD202_ROWS=0u};
+#endif
+#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
+enum {HYDRO_US_ROWS=1u};
+#else
+enum {HYDRO_US_ROWS=0u};
 #endif
 static unsigned checks;
 #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
@@ -176,7 +207,8 @@ static void zero_tail_extent(void) {
     }
     kui_sha256_prefix_free(&marks);
 #endif
-    /* The table: four zero-tail rows, each tail 131,044 bytes and its pool
+    /* The table: four zero-tail rows (and Re-Volt's three with the entry
+     * root), each tail 131,044 bytes and its pool
      * 32-byte aligned; every other row whole 0. */
     unsigned tails=0u;
     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++) {
@@ -184,7 +216,7 @@ static void zero_tail_extent(void) {
         ++tails;
         CHECK(start_rows[i].whole-start_rows[i].bytes==131044u && !(start_rows[i].begin&31u));
     }
-    CHECK(tails==4u+LATE_TAILS);
+    CHECK(tails==4u+LATE_TAILS+ENTRY_ROWS);
     puts("Start-up pool row: the zero-tail extent takes the authored file and refuses each named change");
 }
 #if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
@@ -319,6 +351,171 @@ static void late_rows(void) {
     }
     printf("Start-up pool row: the late table's %u start rows hold the spec's values; F1 Racing Championship has "
         "none; %u originals\n",LATE_ROWS,originals);
+}
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+/* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.3): Re-Volt's three
+ * zero-tail rows hold the spec's values, and each passes the eight lines and
+ * the extent on an authored file of its shape: the row's whole size, loaded
+ * at 0x8c010000; the authored allocator at 0x800 (the program above, its own
+ * start-up call and slot word removed); the slot's word in the literal pool
+ * after the row's call; at the row's load MOV.L @(disp,PC),R1 of the slot, at
+ * its call (8 bytes on) JSR @R1; the prefix ending where the row's pool
+ * begins; and a tail of the row's zeros ending in the stack's marker, which
+ * MOV.L @(disp,PC),R15 loads. Only the prefix digest is the authored file's. */
+static const struct {uint32_t bytes,load,call,begin,pool_bytes,whole;const char *sha256,*name;} entry_values[3]={
+    {2809024u,UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bdcc0),UINT32_C(0x00d42340),2940068u,
+     "353d70be96a54bac7d27de0e8cf4a3249604f8b9608754999ede5be89584e679","962"},
+    {2809440u,UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bde60),UINT32_C(0x00d421a0),2940484u,
+     "f64ae148d8ed2d507d5ced9fced7b4017f40da924d2d57c309d8af4fc7fc9e94","963"},
+    {2806112u,UINT32_C(0x8c0785d8),UINT32_C(0x8c0785e0),UINT32_C(0x8c2bd160),UINT32_C(0x00d42ea0),2937156u,
+     "cd3cee4b22383c218dffad0afdabdb03a8f46403ff4f62ce01a453964b0d6a21","964"}};
+static void file_put16(uint8_t *f,size_t at,uint16_t v) {f[at]=(uint8_t)v;f[at+1]=(uint8_t)(v>>8);}
+static void file_put32(uint8_t *f,size_t at,uint32_t v) {file_put16(f,at,(uint16_t)v);file_put16(f,at+2u,(uint16_t)(v>>16));}
+static unsigned hex_nibble(char c) {return c<='9'?(unsigned)(c-'0'):(unsigned)(c-'a'+10);}
+static void entry_rows(void) {
+    unsigned passed=0u;
+    for(unsigned i=0;i<3u;i++) {
+        uint8_t sha[32];
+        for(unsigned b=0;b<32u;b++)sha[b]=(uint8_t)(hex_nibble(entry_values[i].sha256[2u*b])<<4|hex_nibble(entry_values[i].sha256[2u*b+1u]));
+        const struct start_row *row=start_row_for(sha,entry_values[i].bytes);
+        CHECK(row && row->load==entry_values[i].load && row->call==entry_values[i].call &&
+            row->begin==entry_values[i].begin && row->pool_bytes==entry_values[i].pool_bytes &&
+            row->whole==entry_values[i].whole);
+        /* The shape: the plain form 8 bytes apart, the prefix ending at the
+         * 32-aligned pool, the pool ending at main RAM's end, the tail 131,044. */
+        CHECK(row->call-row->load==8u && base+row->bytes==row->begin && !(row->begin&31u) &&
+            row->begin+row->pool_bytes==UINT32_C(0x8d000000) && row->whole-row->bytes==131044u);
+        const size_t whole=row->whole,prefix=row->bytes,at=row->load-base,call=row->call-base;
+        uint8_t *file=calloc(whole,1u);CHECK(file!=NULL);
+        (void)program();memcpy(file,image,sizeof(image));
+        memset(file+0x404u,0,6u);memset(file+0x700u,0,4u);
+        const size_t slot=(call+4u+3u)&~(size_t)3u;
+        file_put16(file,at,(uint16_t)(0xd100u|(slot-((at+4u)&~(size_t)3u))/4u));
+        for(size_t k=at+2u;k<call;k+=2u)file_put16(file,k,0x0009u);
+        file_put16(file,call,0x410bu);file_put16(file,call+2u,0x0009u);
+        file_put32(file,slot,0x8c010800u);
+        file_put32(file,whole-4u,UINT32_C(0xdeaddead));
+        file_put32(file,ZT_WORD,base+(uint32_t)whole-4u);
+        file_put16(file,ZT_LOAD,(uint16_t)(0xdf00u|(ZT_WORD-((ZT_LOAD+4u)&~3u))/4u));
+        struct start_row authored_row=*row;
+        {struct kui_sha256 s;kui_sha256_init(&s);kui_sha256_update(&s,file,prefix);kui_sha256_digest(&s,authored_row.sha256);}
+        /* The extent: the authored row passes; the table's row (another
+         * digest), a changed prefix byte and a tail byte refuse. */
+        CHECK(row_extent(&authored_row,file,whole,base));
+        CHECK(!row_extent(row,file,whole,base));
+        file[0x10u]^=1u;CHECK(!row_extent(&authored_row,file,whole,base));file[0x10u]^=1u;
+        file[prefix+0x40u]=1u;CHECK(!row_extent(&authored_row,file,whole,base));file[prefix+0x40u]=0u;
+        /* The eight lines on the prefix: the row's record exactly. */
+        struct kui_vmu_native_heap h;
+        CHECK(kui_vmu_native_heap_discover(file,prefix,base,&h)==KUI_VMU_NATIVE_HEAP_FOUND);
+        CHECK(h.initializer_slot==base+(uint32_t)slot && h.initializer_target==0x8c010800u);
+        struct kui_vmu_native_heap_call ordinary,given;
+        CHECK(call_discover(file,prefix,&h,&ordinary REVIEWED_SKIP(0u))==0);
+        CHECK(start_row_call(file,prefix,&h,&authored_row,&given));
+        CHECK(given.load==row->load && given.call==row->call && given.return_pr==row->call+4u &&
+            given.entry_begin==row->begin && given.entry_bytes==row->pool_bytes);
+        /* The public entry takes only a listed digest. */
+        CHECK(!kui_vmu_native_heap_start_row(file,prefix,authored_row.sha256,&h,&given));
+        /* Line 6: JSR through another register refuses. */
+        file_put16(file,call,0x420bu);CHECK(!start_row_call(file,prefix,&h,&authored_row,&given));
+        file_put16(file,call,0x410bu);CHECK(start_row_call(file,prefix,&h,&authored_row,&given));
+        free(file);++passed;
+    }
+    printf("Start-up pool row: Re-Volt's %u zero-tail rows hold the spec's values; each passed lines 1 to 8 and the "
+        "extent on an authored file of its shape\n",passed);
+}
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* 4 Wheel Thunder's two rows (docs/cdda-4-wheel-thunder-study.md 2.3), on an
+ * authored file of the row's size: the authored allocator at 0x800, its
+ * pointer in the row's inner slot; at the row's load MOV.L @(disp,PC),R1 of
+ * the first jump's address and at its call JSR @R1; the first jump: MOV.L
+ * @(disp,PC),R1 of the second routine, NOP, JMP @R1; the second routine:
+ * MOV.L @(disp,PC),R3 of the slot, 8 bytes on JMP @R3. */
+enum {POOL_FILE_LITERALS=0x100u};
+static const struct {uint32_t bytes,load,call,begin,pool_bytes,relay,relay_load,routine,slot_load,slot;const char *name;}
+pool_values[2]={
+    {3629280u,0x8c015d80u,0x8c015d82u,0x8c3a6100u,0x00c41860u,0x8c015eb8u,0x8c015ebeu,0x8c01a9e0u,0x8c01a9eeu,0x8c01aa58u,"Europe"},
+    {3629088u,0x8c015d80u,0x8c015d82u,0x8c3a6040u,0x00c41920u,0x8c015eb8u,0x8c015ebeu,0x8c01a9c8u,0x8c01a9d6u,0x8c01aa40u,"US"}};
+static void pool_load(uint8_t *f,size_t op,unsigned reg,size_t at) {
+    const size_t pc=(op+4u)&~(size_t)3u;CHECK(at>=pc && !(at&3u) && at-pc<=1020u);
+    file_put16(f,op,(uint16_t)(0xd000u|(reg<<8)|((at-pc)/4u)));
+}
+static void pool_rows(void) {
+    unsigned refusals=0u;
+    for(unsigned i=0;i<2u;i++) {
+        const uint32_t n=pool_values[i].bytes;const struct start_row *row=NULL;
+        for(size_t k=0;k<sizeof(start_rows)/sizeof(start_rows[0]);k++)if(start_rows[k].bytes==n)row=&start_rows[k];
+        CHECK(row && row->load==pool_values[i].load && row->call==pool_values[i].call &&
+            row->begin==pool_values[i].begin && row->pool_bytes==pool_values[i].pool_bytes &&
+            row->begin+row->pool_bytes==UINT32_C(0x8cfe7960));
+        const struct kui_native_pool_buffers *inner=kui_native_pool_buffers_image(n,row->sha256);
+        CHECK(inner && inner->relay==pool_values[i].relay && inner->relay_load==pool_values[i].relay_load &&
+            inner->routine==pool_values[i].routine && inner->slot_load==pool_values[i].slot_load &&
+            inner->slot==pool_values[i].slot);
+        CHECK(!kui_native_pool_buffers_image(n+1u,row->sha256) && !kui_native_pool_buffers_image(n,NULL));
+        uint8_t *f=calloc(n,1u);CHECK(f!=NULL);
+        (void)program();memcpy(f,image,sizeof(image));memset(f+0x404u,0,6u);memset(f+0x700u,0,4u);
+        const size_t at=row->load-base,call=row->call-base,outer=(call+POOL_FILE_LITERALS)&~(size_t)3u,
+            relay_load=inner->relay_load-base,second=(relay_load+POOL_FILE_LITERALS)&~(size_t)3u,
+            slot_load=inner->slot_load-base,slot=inner->slot-base,spare=0x6000u;
+        pool_load(f,at,1u,outer);file_put32(f,outer,inner->relay);
+        file_put16(f,call,0x410bu);file_put16(f,call+2u,0x0009u);
+        pool_load(f,relay_load,1u,second);file_put32(f,second,inner->routine);
+        file_put16(f,relay_load+2u,0x0009u);file_put16(f,relay_load+4u,0x412bu);
+        pool_load(f,slot_load,3u,slot);file_put32(f,slot,0x8c010800u);file_put16(f,slot_load+8u,0x432bu);
+        struct kui_vmu_native_heap h;struct kui_vmu_native_heap_call given,ordinary;
+        CHECK(kui_vmu_native_heap_discover(f,n,base,&h)==KUI_VMU_NATIVE_HEAP_FOUND && h.initializer_slot==inner->slot &&
+            h.family==KUI_VMU_NATIVE_HEAP_TAIL32);
+        CHECK(call_discover(f,n,&h,&ordinary REVIEWED_SKIP(0u))==0);
+        /* The public entry with the row's digest: exactly the row's record. */
+        CHECK(kui_vmu_native_heap_start_row(f,n,row->sha256,&h,&given));
+        CHECK(given.load==row->load && given.call==row->call && given.return_pr==row->call+4u &&
+            given.entry_begin==row->begin && given.entry_bytes==row->pool_bytes);
+        /* Another program of this size with the same call gets no wrapped form. */
+        struct start_row other=*row;other.sha256[31]^=1u;CHECK(!start_row_call(f,n,&h,&other,&given));
+        /* One halfword or word changed at a time; each alone refuses. */
+        const struct {size_t at;uint16_t value;} words[]={
+            {at,(uint16_t)(h16(f+at)^0x0100u)},                 /* the caller's load: another register */
+            {at,(uint16_t)(h16(f+at)+1u)},                      /* another literal */
+            {at,0x0009u},{call,0x420bu},{call,0x0009u},         /* no load; JSR @R2; no call */
+            {relay_load,(uint16_t)(h16(f+relay_load)^0x0100u)}, /* the first jump's load */
+            {relay_load,(uint16_t)(h16(f+relay_load)+1u)},{relay_load,0x0009u},
+            {relay_load+4u,0x422bu},{relay_load+4u,0x410bu},    /* JMP @R2; a call that changes PR */
+            {slot_load,(uint16_t)(h16(f+slot_load)^0x0100u)},   /* the slot's load */
+            {slot_load,(uint16_t)(h16(f+slot_load)+1u)},{slot_load,0x0009u},
+            {slot_load+8u,0x422bu},{slot_load+8u,0x430bu},      /* JMP @R2; a call that changes PR */
+            {slot-0x20u,0xd307u},                               /* a second PC-relative load of the slot */
+            {outer-0x20u,0xd107u}};                             /* and of the outer literal */
+        for(size_t k=0;k<sizeof(words)/sizeof(words[0]);k++) {
+            const uint16_t saved=h16(f+words[k].at);CHECK(saved!=words[k].value);
+            file_put16(f,words[k].at,words[k].value);
+            CHECK(!start_row_call(f,n,&h,row,&given));++refusals;
+            file_put16(f,words[k].at,saved);
+        }
+        const struct {size_t at;uint32_t value;} longs[]={
+            {outer,inner->relay+2u},{second,inner->routine+2u},{slot,0x8c010802u}, /* each literal */
+            {spare,inner->slot},{spare,inner->slot^UINT32_C(0x20000000)},          /* a word that names the slot */
+            {spare,base+(uint32_t)outer}};                                         /* and the outer literal */
+        for(size_t k=0;k<sizeof(longs)/sizeof(longs[0]);k++) {
+            const uint32_t saved=h32(f+longs[k].at);file_put32(f,longs[k].at,longs[k].value);
+            CHECK(!start_row_call(f,n,&h,row,&given));++refusals;
+            file_put32(f,longs[k].at,saved);
+        }
+        /* A load that names a copy of the initializer's address beside the slot. */
+        file_put32(f,slot+4u,0x8c010800u);file_put16(f,slot_load,(uint16_t)(h16(f+slot_load)+1u));
+        CHECK(!start_row_call(f,n,&h,row,&given));++refusals;
+        file_put32(f,slot+4u,0u);file_put16(f,slot_load,(uint16_t)(h16(f+slot_load)-1u));
+        /* A heap with another slot, target or family. */
+        struct kui_vmu_native_heap bad=h;bad.initializer_slot+=4u;CHECK(!start_row_call(f,n,&bad,row,&given));
+        bad=h;bad.initializer_target=0u;CHECK(!start_row_call(f,n,&bad,row,&given));
+        bad=h;bad.family=KUI_VMU_NATIVE_HEAP_DIRECT32;CHECK(!start_row_call(f,n,&bad,row,&given));refusals+=3u;
+        CHECK(start_row_call(f,n,&h,row,&given));
+        free(f);
+    }
+    printf("Start-up pool row: 4 Wheel Thunder's 2 rows hold the page's values and pass on authored files of their "
+        "shape; %u changes, each alone, refused\n",refusals);
 }
 #endif
 int main(void) {
@@ -481,9 +678,9 @@ int main(void) {
     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
      * zero tail, its four rows after them. */
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+LATE_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+POOL_ROWS+LATE_ROWS+ENTRY_ROWS+PD202_ROWS+HYDRO_US_ROWS);
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+LATE_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+POOL_ROWS+LATE_ROWS+PD202_ROWS+HYDRO_US_ROWS);
 #endif
     {
         static const uint8_t monaco_j[32]={
@@ -494,7 +691,30 @@ int main(void) {
             row->pool_bytes==0x00b5d7a0u && row->begin+row->pool_bytes==0x8d000000u);
     }
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u+VPOINT_ROWS+POOL_ROWS+HYDRO_US_ROWS);
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+    /* Cleopatra Fortune (Japan): the pool ends at the end of RAM. */
+    {
+        static const uint8_t cleopatra[32]={
+            0x84,0x8f,0xee,0xfa,0xa1,0x77,0xdf,0x2f,0xdf,0xb0,0x82,0xc2,0xd9,0xbe,0xcb,0x53,
+            0xf4,0xcf,0xd2,0xc2,0x77,0x91,0xba,0x5d,0xf1,0x10,0xf6,0xcc,0xdf,0x16,0x65,0x8d};
+        const struct start_row *row=start_row_for(cleopatra,558756u);
+        CHECK(row && row->load==0x8c03b4ceu && row->call==0x8c03b4dau && row->begin==0x8c18c940u &&
+            row->pool_bytes==0x00e736c0u && row->begin+row->pool_bytes==0x8d000000u);
+    }
+#endif
+#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
+    /* Hydro Thunder (US): the pool ends at the end of RAM, like the European
+     * disc's. */
+    {
+        static const uint8_t hydro_us[32]={
+            0x57,0x49,0x21,0x1d,0xaa,0x4b,0xb3,0x71,0xe4,0xd9,0xda,0x4f,0x60,0x0b,0xcd,0xa3,
+            0x8f,0xb5,0xb4,0xc1,0xb1,0x45,0x07,0x62,0xf7,0x2a,0x58,0xef,0x33,0x7f,0xb1,0xdc};
+        const struct start_row *row=start_row_for(hydro_us,1922582u);
+        CHECK(row && row->load==0x8c0a8970u && row->call==0x8c0a897cu && row->begin==0x8c3f1d00u &&
+            row->pool_bytes==0x00c0e300u && row->begin+row->pool_bytes==0x8d000000u);
+    }
 #endif
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
@@ -505,6 +725,12 @@ int main(void) {
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     late_rows();
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    entry_rows();
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    pool_rows();
 #endif
     printf("Start-up pool row: %u checks passed; the authored row gives its record, each of the eight lines refuses, "
         "the listed-image test takes exactly the listed size and hash\n",checks);

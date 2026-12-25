@@ -2,7 +2,10 @@
 /* docs/pal-60hz-tv-catalog.md, check 1. Synthetic cases always run. With
  * the four optional arguments (Giga Wing 1ST_READ.BIN and IP.BIN, Monaco
  * 1ST_READ.BIN and IP.BIN; the owner's files, never committed) it also runs
- * the original-backed cases. */
+ * the original-backed cases.
+ * Built with -DKUI_NATIVE_SPEED_DEVILS_FIT=1 (docs/cdda-speed-devils-music-study.md
+ * 7.3) the catalog also holds Speed Devils PAL's row; the arguments are then
+ * six: the four above, then its 1ST_READ.BIN and IP.BIN. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,11 +22,18 @@ struct spec_entry {
 static const struct spec_edit spec_giga[] = {{0x01D400, 0xE43A, 0xE438}, {0x01D402, 0xE33A, 0xE338}};
 static const struct spec_edit spec_monaco[] = {
     {0x0BED7E, 0x8832, 0x88FF}, {0x0FCE5A, 0x8B51, 0x0009}, {0x0F61E6, 0x8B02, 0x0009}};
+#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
+static const struct spec_edit spec_speed_devils[] = {{0x06DF7E, 0x6430, 0xE401}};
+#endif
 static const struct spec_entry spec[] = {
     {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
         "c100cf78ffbad77407fd1a29f0d002f0c9827f2d5fc7828dcc203c651b04c240", spec_giga, 2},
     {"T-45006D50", "V1.002", 'E', 2092772u, 0x1679bbc1u,
         "daa1baecf40a2358b79934a050615ec5601ef0c708c68f196d3749cb020e63ad", spec_monaco, 3},
+#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
+    {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
+        "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a", spec_speed_devils, 1},
+#endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 

@@ -45,7 +45,7 @@ Evidence: [evidence/low-area-sweep-2026-12-09](evidence/low-area-sweep-2026-12-0
 
 | Class | Programs | What it means |
 |---|---:|---|
-| Clears the area | 4 | Freestyle Scooter (known) and Rush 2049 ×3 |
+| Clears the area | 4 | Freestyle Scooter (known) and Rush 2049 ×3<br>*Corrected 25 December 2026:* Freestyle has a second write into the area, with an address it works out. No other disc has one of that kind there ([study](cdda-freestyle-study.md)). |
 | Runs its own code there | 13 | the Shenmue programs |
 | Calls `AC004000` only in skipped or dead SDK stubs | 229 | the call is jumped over by a `bra`, or sits after an `rte` |
 | Calls `AC004000` in functions nothing calls | 6 | Ready 2 Rumble Boxing ×6 |

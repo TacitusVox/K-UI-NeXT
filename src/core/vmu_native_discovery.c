@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#include "kui/native_v8j.h"
+#include "kui/vmu_native_patch.h"
+#endif
 #include "kui/vmu_native_discovery.h"
 #include "kui/hash.h"
 #include "kui/native_scan_index.h"
@@ -169,6 +173,30 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
     *lo=begin;*hi=end;
     return mask==(1u<<POINTERS)-1u && dec==1u && inc==1u;
 }
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+/* One program's second P2 form has an apparent BSR to startup+0x80.
+ * The instruction is the low half of JSR's literal after RTS/NOP, in
+ * an island proved in the GUI. The stage already has the verified prefix
+ * digest. Fresh discovery has no driver digest yet. */
+static bool v8j_startup_literal(const uint8_t *p,size_t n,uint32_t base,size_t at,
+    const struct kui_vmu_native_discovery *driver) {
+    if(n!=V8J_PROGRAM_BYTES || base!=0x8c010000u || at!=0x4b564u ||
+       u16(p+0x4b54cu)!=0xd305u || u16(p+0x4b54eu)!=0x430bu ||
+       u16(p+0x4b550u)!=9u || u16(p+0x4b55eu)!=0x000bu ||
+       u16(p+0x4b560u)!=9u || u16(p+0x4b562u)!=0u ||
+       u32(p+0x4b564u)!=0x8c05b11cu) return false;
+    if(driver->image_bytes==n) return kui_native_v8j_owner(driver->image_sha256);
+#if KUI_VMU_NATIVE_PATCH_ISLANDS
+    if(!kui_vmu_native_patch_island_data(p,n,base,(uint32_t)at))return false;
+#endif
+    uint8_t digest[32];
+    hash(p,n,digest);
+    return kui_native_v8j_owner(digest);
+}
+#define V8J_DRIVER(arg) ,arg
+#else
+#define V8J_DRIVER(arg)
+#endif
 /* No bypass of the lock normalization on the way to the borrowed heap call.
  * The deferred layout also proves through the later Maple call. Both heads
  * have no internal branches or literal pools. Only syntactic branches from
@@ -178,7 +206,8 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
 /* With the second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2)
  * the head's length is the caller's: 86 or 130 bytes for the first form,
  * 0x96 for the second, which passes deferred false (no frame-pool data). */
-static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred,uint32_t bytes) {
+static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred,uint32_t bytes
+    V8J_DRIVER(const struct kui_vmu_native_discovery *driver)) {
     uint32_t first=physical(base)+(uint32_t)head,last=first+bytes;
 #else
 static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size_t head,bool deferred) {
@@ -200,6 +229,10 @@ static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size
         } else if((op&0xff00u)==0xc700u) {
             target=((physical(base)+(uint32_t)at+4u)&~3u)+4u*(op&255u);transport=true;
         }
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        if(transport && head==0x4b720u && bytes==0x96u && !deferred &&
+           target==first+0x80u && v8j_startup_literal(p,n,base,at,driver)) transport=false;
+#endif
         if(transport && target>first && target<last) {
             if(!deferred || (op&0xff00u)==0xc700u) return false;
             if(!(at>=pool_begin && at<pool_end) &&
@@ -268,7 +301,7 @@ static bool startup_p2_at(const uint8_t *p,size_t n,uint32_t base,size_t s,
        !pc_literal(p,n,base,tail_base+104u,5u,&rx) || !ram(rx) ||
        !pc_literal(p,n,base,tail_base+106u,6u,&tx) || !ram(tx)) return false;
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
-    return startup_head_no_entries(p,n,base,s,deferred,deferred?130u:86u);
+    return startup_head_no_entries(p,n,base,s,deferred,deferred?130u:86u V8J_DRIVER(driver));
 #else
     return startup_head_no_entries(p,n,base,s,deferred);
 #endif
@@ -332,7 +365,7 @@ static bool startup_p2_form2_at(const uint8_t *p,size_t n,uint32_t base,size_t s
                    kind==FORM2_END?!index_of(value,base,n,4u,&end) || !ram(u32(p+end)):
                    kind==FORM2_CODE?!source_code(value,base,n):!ram(value))) return false;
     }
-    return startup_head_no_entries(p,n,base,s,false,0x96u);
+    return startup_head_no_entries(p,n,base,s,false,0x96u V8J_DRIVER(driver));
 }
 #endif
 static const uint16_t startup_p2_prologue[]={
@@ -394,8 +427,97 @@ static int startup_p2(const uint8_t *p,size_t n,uint32_t base,
     }
     return found?1:0;
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+/* Only full, freshly hashed prefix identities give this interpretation to
+ * two non-adjacent calls. See docs/cdda-group-e-round-1b-spec.md. */
+const struct kui_native_split_start *kui_native_split_start(const struct kui_vmu_native_discovery *d) {
+    static const struct kui_native_split_start rows[]={
+        {2809024u,0x8c0b8ca0u,0x8c078660u,0x8c06ed60u,{
+            0x35,0x3d,0x70,0xbe,0x96,0xa5,0x4b,0xac,0x7d,0x27,0xde,0x0e,0x8c,0xf4,0xa3,0x24,
+            0x96,0x04,0xf8,0xb9,0x60,0x87,0x54,0x99,0x9e,0xde,0x5b,0xe8,0x95,0x84,0xe6,0x79}},
+        {2809440u,0x8c0b8cc0u,0x8c078660u,0x8c06ed60u,{
+            0xf6,0x4a,0xe1,0x48,0xd8,0xed,0x2d,0x50,0x7d,0x5c,0xed,0x9f,0xce,0xd7,0xb4,0x01,
+            0x7f,0x40,0xda,0x92,0x4d,0x2d,0x57,0xc3,0x09,0xd8,0xaf,0x4f,0xc7,0xfc,0x9e,0x94}},
+        {2806112u,0x8c0b8ac0u,0x8c0785c0u,0x8c06ed80u,{
+            0xcd,0x3c,0xee,0x4b,0x22,0x38,0x3c,0x21,0x8d,0xff,0xad,0x0a,0xfd,0xab,0xdb,0x03,
+            0xa8,0xf4,0x64,0x03,0xff,0x4f,0x62,0xce,0x01,0xa4,0x53,0x96,0x4b,0x0d,0x6a,0x21}}
+    };
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(rows[i].bytes==d->image_bytes && !memcmp(rows[i].sha256,d->image_sha256,32u)) return rows+i;
+    return NULL;
+}
+/* The caller owns an immutable verified prefix. All offsets are within the
+ * shortest row. The digest covers the complete instructions, literal pools
+ * and the unique incoming links, including data resembling branches. Check
+ * the live role literals separately before either hook has been installed. */
+static bool split_roles(const uint8_t *p,const struct kui_vmu_native_discovery *d,
+    const struct kui_native_split_start *row) {
+    const uint32_t base=0x8c010000u;
+    const uint8_t *s=p+(row->start-base),*h=p+(row->heap-base),*m=p+(row->maple-base);
+    return d->load_address==base && d->lock_cell==0x8c012124u &&
+        d->initializer==0x8c01d06cu && d->submit==0x8c01d5a8u &&
+        u32(p+0x2124u)==d->lock_cell+4u && u32(s+0x134u)==d->lock_cell &&
+        u32(s+0x138u)==0xa0000000u && u16(s+0x14u)==0x2312u &&
+        u32(s+0x140u)==row->heap && u32(s+0x168u)==row->maple &&
+        u32(h+0x4cu)==0x8c014bc8u && u32(m+0x20u)==0x8c012644u &&
+        u32(p+0x2700u)==0x8c01be3cu && u32(p+0xbf04u)==d->initializer;
+}
+#endif
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+/* An ordinary heap call follows an in-place normalization of the
+ * controller lock. Only these reviewed executable prefixes qualify. */
+const struct kui_native_f3_start *kui_native_f3_start(const struct kui_vmu_native_discovery *d) {
+    static const struct kui_native_f3_start rows[]={
+        {3201376u,0x8c021c64u,0x8c02c8d0u,0x8c02ce0cu,0x8c02b6a0u,
+            0x8c066c44u,0x8c066d9cu,0x8c066c6eu,0x8c066db8u,0x8c02442cu,0x8c066cbeu,{
+            0xdb,0x71,0x88,0xb8,0x52,0xd0,0xdd,0x9c,0xee,0x7d,0x1f,0xd5,0x2a,0x03,0xac,0x30,
+            0x1b,0x38,0xe1,0xf0,0xc8,0x9e,0xb3,0x77,0x90,0xf4,0x44,0x78,0xcc,0x19,0xa1,0xb1}},
+        {2379424u,0x8c04631cu,0x8c0519e4u,0x8c051f20u,0x8c0507b4u,
+            0x8c0670beu,0x8c0671c0u,0x8c0670ecu,0x8c0671dcu,0x8c049540u,0x8c06711cu,{
+            0xb2,0xa6,0xf8,0x92,0x9e,0x7d,0x83,0x49,0x37,0xbc,0xeb,0xb1,0x8f,0x3b,0x8f,0xe1,
+            0x6e,0x76,0xeb,0xbc,0x2f,0x00,0xe7,0xb8,0xee,0x2b,0x4c,0x5c,0x0d,0xbb,0x99,0x17}},
+        {2379296u,0x8c04631cu,0x8c0519e4u,0x8c051f20u,0x8c0507b4u,
+            0x8c0670feu,0x8c067200u,0x8c06712cu,0x8c06721cu,0x8c049540u,0x8c06715cu,{
+            0x3e,0xb8,0x4a,0x4b,0x43,0xbb,0x2e,0xe7,0x34,0x4b,0xe1,0x88,0xd4,0x3a,0x04,0xd7,
+            0x6b,0xb2,0x5b,0x92,0xd2,0xf1,0xfb,0x26,0xff,0x7e,0xc3,0x5c,0x7d,0x6b,0x5d,0x56}}
+    };
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].digest,32u))
+            return rows+i;
+    return NULL;
+}
+static bool f3_roles(const uint8_t *p,const struct kui_vmu_native_discovery *d,
+    const struct kui_native_f3_start *r) {
+    const uint32_t base=0x8c010000u;
+    return d->load_address==base && d->lock_cell==r->cell && d->initializer==r->init &&
+        d->submit==r->submit && u32(p+(r->cell-base))==r->cell+4u &&
+        u32(p+(r->literals-base))==r->cell && u32(p+(r->literals-base)+4u)==0xa0000000u &&
+        u16(p+(r->store-base))==0x2312u && u32(p+(r->slot-base))==r->allocator &&
+        u16(p+(r->heap-base))==0x410bu && u16(p+(r->controller-base))==0x410bu;
+}
+#endif
 static bool early_p2_call_sites(const void *image,size_t n,
     const struct kui_vmu_native_discovery *driver,uint32_t *heap,uint32_t *maple) {
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    if(driver && driver->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+        const struct kui_native_f3_start *f3=kui_native_f3_start(driver);
+        if(f3) {
+            if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
+               n!=f3->bytes || !valid(image,n,driver->load_address) || !f3_roles(image,driver,f3))return false;
+            *heap=f3->heap;*maple=f3->controller;
+            return true;
+        }
+#endif
+        const struct kui_native_split_start *row=kui_native_split_start(driver);
+        if(row) {
+            if(driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
+               n!=row->bytes || !valid(image,n,driver->load_address) || !split_roles(image,driver,row)) return false;
+            *heap=row->heap+0x20u;*maple=row->maple+12u;
+            return true;
+        }
+    }
+#endif
     size_t startup=0;
     if(!driver || driver->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 ||
        driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
@@ -483,6 +605,24 @@ static bool early_server(const uint8_t *p,size_t n,uint32_t base,const struct ku
         pc_word(p,n,base,h+2u,0u,0xfc0u) && pc_word(p,n,base,h+20u,0u,0x10f4u) &&
         pc_literal(p,n,base,h+36u,3u,&lock) && lock==r->lock_cell;
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+static bool split_finish(const uint8_t *p,struct kui_vmu_native_discovery *r) {
+#if defined(KUI_NATIVE_F3_TAILS) && KUI_NATIVE_F3_TAILS
+    const struct kui_native_f3_start *f3=kui_native_f3_start(r);
+    if(f3) {
+        if(r->family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1 || !f3_roles(p,r,f3))return false;
+        r->family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+        return true;
+    }
+#endif
+    const struct kui_native_split_start *row=kui_native_split_start(r);
+    if(!row) return true;
+    /* Never override a different complete startup or a prior ambiguity. */
+    if(r->family!=KUI_VMU_NATIVE_FAMILY_EARLY_V1 || !split_roles(p,r,row)) return false;
+    r->family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+    return true;
+}
+#endif
 static bool finish(struct kui_vmu_native_discovery *r,const void *p,size_t n,uint32_t base,
     const struct kui_sha256_prefix *source) {
     r->version=KUI_VMU_NATIVE_DISCOVERY_VERSION;r->bytes=sizeof(*r);
@@ -499,13 +639,21 @@ static bool finish(struct kui_vmu_native_discovery *r,const void *p,size_t n,uin
         if(p!=source->source || n>source->bytes)return false;
         if(n==source->bytes)memcpy(r->image_sha256,source->whole,sizeof(r->image_sha256));
         else if(!kui_sha256_prefix_digest(source,p,n,r->image_sha256,NULL))return false;
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+        return split_finish(p,r);
+#else
         return true;
+#endif
     }
 #else
     (void)source;
 #endif
     hash(p,n,r->image_sha256);
+#if defined(KUI_NATIVE_EARLY_P2_FORM3) && KUI_NATIVE_EARLY_P2_FORM3
+    return split_finish(p,r);
+#else
     return true;
+#endif
 }
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 enum kui_vmu_native_discovery_result kui_vmu_native_discover_prefixed(

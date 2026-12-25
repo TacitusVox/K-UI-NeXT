@@ -4,10 +4,17 @@
 #include "kui/vmu_native_runtime.h"
 #define KUI_VMU_NATIVE_LAYOUT_VERSION 1u
 #define KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION 2u
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+/* Version 3 is a pd 1.09 uniform pair outside the executable. input_array
+ * is the in-file arena pointer cell and index_array the literal naming the
+ * cell, followed at +0x34/+0x38 by the TX/RX offsets. The two raw bases
+ * and the 48 slots retain their ordinary meanings. */
+#define KUI_VMU_NATIVE_LAYOUT_COMPUTED_VERSION 3u
+#endif
 #define KUI_VMU_NATIVE_LAYOUT_INPUTS 24u
 /* Immutable provenance for the reviewed SDK initializers. Explicit mode's
  * raw pointer array and indices are both in the preloaded executable.
- * Uniform mode has inputs==1: input_array/index_array name the immutable
+ * Uniform versions 1 and 2 have inputs==1: input_array/index_array name the immutable
  * RX/TX literal slots, and input_values[0]/indices[0] hold their raw bases.
  * Binding checks their exact admitted values, reproduces the initializer's
  * align/P2/two-bank assignment and validates every live manager entry.
@@ -53,6 +60,45 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 /* Commit 9: layout rule D4, D3's pass where a second uniform root with the
  * same two raw buffers as the first is not counted as a second root. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D4 4u
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+/* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.2): layout rule
+ * D9, the uniform root as a function's whole entry: R14 and PR pushed
+ * between the three literal loads, mode zero before the call. K-UI only
+ * (KUI_NATIVE_ENTRY_ROOT), never a reader's recipe. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D9 5u
+#if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D13 9u
+#endif
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+#define KUI_VMU_NATIVE_LAYOUT_RULE_R14 7u
+#endif
+#endif
+#if KUI_NATIVE_MH2_LAYOUT
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D11 6u
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+/* Vanishing Point's uniform call after JSR @R1 / MOV #8,R8. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D10 8u
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* Two exact programs with the early server (driver family 2) under a
+ * library K-UI has no table for (docs/cdda-hidden-start-study.md):
+ * D17 Marionette Handler (J), D18 Seventh Cross Evolution (US). Values 10
+ * and 11 are left to docs/cdda-b2-seven-games-study.md's D14 and D15. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D17 13u
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D18 14u
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* D16 (docs/cdda-4-wheel-thunder-study.md, section 5): two cells that the
+ * program fills from its own heap, for the programs of
+ * native_pool_buffers.h only. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D16 12u
+#endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+/* D19 (docs/cdda-speed-devils-online-study.md, 9.3): D2's root with the
+ * three literal loads in the other order. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D19 15u
+#endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment). */
 #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
@@ -84,6 +130,15 @@ bool kui_vmu_native_discover_layout_pd109(const void *image,size_t bytes,uint32_
 bool kui_vmu_native_discover_layout_pd107(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_discovery *,struct kui_vmu_native_layout *,
     const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule);
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+/* docs/cdda-cleopatra-study.md 4.4: the pd 2.02 driver (family 6) and its
+ * layout, K-UI's record builder and host tests only: the uniform form with a
+ * light-gun flag, and the one root form that rounds both buffers down.
+ * Fills nothing on failure. */
+bool kui_vmu_native_discover_layout_pd202(const void *image,size_t bytes,uint32_t load,
+    struct kui_vmu_native_discovery *,struct kui_vmu_native_layout *,
+    const struct kui_sha256_prefix *source);
 #endif
 /* Layout must be freshly resolved from the immutable executable. An installed
  * hook/lifetime adapter remains independently necessary. Out is modified only

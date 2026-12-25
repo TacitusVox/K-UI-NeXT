@@ -1,0 +1,7 @@
+## python3 tools/build_standalone_stop_step.py <new folder> --revision a23c0014c59d402e6355bbb40710e99d5954c2a8  (in 0c3dccf39d6a513da176b77b5fa218795ad7c0c4, changes 0)
+Context reduced to (0/0) to apply fragment at 429
+
+real	0m7.899s
+user	0m12.711s
+sys	0m1.395s
+exit 0

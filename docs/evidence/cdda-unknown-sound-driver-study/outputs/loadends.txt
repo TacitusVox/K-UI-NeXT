@@ -1,0 +1,32 @@
+title2.bin     -> 0c373800    342148 ends 0c3c7800
+cockpit.bin    -> 0c300000    192032 ends 0c32f000
+efcmnpac.bin   -> 0c32f000    280240 ends 0c373800
+SELECT.BIN     -> 0ce40800    749136 ends 0cef7800
+STGSEL.BIN     -> 0ce40800    597136 ends 0ced2800
+VS.BIN         -> 0ce39000    672608 ends 0cedd800
+PROFILE.BIN    -> 0ce40800   1248608 ends 0cf71800
+winner.bin     -> 0ce40800    945824 ends 0cf27800
+STD.BIN        -> 0ce39000    487020 ends 0ceb0000
+AICADRV.BIN    -> 0ce40800     59336 ends 0ce4f000
+title.bin      -> 0c373800   2185568 ends 0c589800
+ENDING.BIN     -> 0c373800    836564 ends 0c440000
+TITLE.BIN      -> 0c83e000   2185568 ends 0ca54000
+EDFONT.BIN     -> 0ce39000      7680 ends 0ce3b000
+TITLE.BIN      -> 0c373800   2185568 ends 0c589800
+EMESS.BIN      -> 0c83e000     15968 ends 0c842000
+VMICON01.ICO   -> 8c129ae4      1056 ends 8c12a2e4
+VMICON01.ICO   -> 8c129ae4      1056 ends 8c12a2e4
+title.bin      -> 0c373800   2185568 ends 0c589800
+DCFONT.BIN     -> 0ce39000     30016 ends 0ce40800
+VMEM.BIN       -> 0c373800      3360 ends 0c374800
+MESSAGE.BIN    -> 0cc00000     10368 ends 0cc03000
+table 8c0b7854 character select, left: 16 names, largest (74624, 'PC2.BIN') -> 0ceec800 ends 0ceff000
+table 8c0b7854 character select, right: 16 names, largest (74624, 'PC2.BIN') -> 0ceff000 ends 0cf11800
+table 8c0b1e1c player 1: 42 names, largest (5023584, 'POPAC2.BIN') -> 0c373800 ends 0c83e000
+table 8c0b1e1c player 2: 42 names, largest (5023584, 'POPAC2.BIN') -> 0c83e000 ends 0cd08800
+table 8c0b1e9c stage: 10 names, largest (1247120, 'BG_DZPAC.BIN') -> 0cd08800 ends 0ce39000
+tune BGM30.BIN    336384 bytes: to 0ce39000 ends 0ce8b800; to 0c190020 ends 0c1e2820
+tune BGM29.BIN   1154688 bytes: to 0ce39000 ends 0cf53000; to 0c190020 ends 0c2aa020
+tune BGM24.BIN   1283584 bytes: to 0ce39000 ends 0cf72800; to 0c190020 ends 0c2c9820
+tune BGM23.BIN   1398144 bytes: to 0ce39000 ends 0cf8e800; to 0c190020 ends 0c2e5820
+tune BGM27.BIN   1431168 bytes: to 0ce39000 ends 0cf96800; to 0c190020 ends 0c2ed820

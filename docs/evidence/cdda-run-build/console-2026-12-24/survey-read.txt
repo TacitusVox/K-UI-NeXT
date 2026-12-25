@@ -1,0 +1,4 @@
+docs/evidence/cdda-run-build/console-2026-12-24/STREAM.TXT: ID 985EA4B7A8D8743C13F08928258C8EDD, 3 of 100 slots used
+slot 000: report saved: MK-57020 TOY COMMANDER (build 5feb45896865; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 11 VB
+slot 001: report saved: T40902M JETCOASTER DREAM (build 5feb45896865; source 1; tracks 17, CD music tracks 13); cleared 8C10CB80-8CE00000 in 10 VB
+slot 002: report saved: T40207D 50 MAGFORCE RACING (build 5feb45896865; source 1; tracks 13, CD music tracks 9); cleared 8C093320-8CE00000 in 11 VB
