@@ -1,0 +1,49 @@
+1230-6107181-STAR-GLADIATOR-2: entry 8C8E4728, 57 pushes
+  interrupt over the main program: PC 8C806AD0 PR 8C861388 SR 40008001 SP 8C00F0CC: as made
+  nested interrupts: PC 8C806AD0 PR 8C861388 SR 40008001 SP 8C00F0CC: as made
+  an old store above: PC 8C806AD0 PR 8C861388 SR 40008001 SP 8C00EFE8: as made
+  on the way back from a disc call: PC 8C007018 PR 8C861388 SR 40008001 SP 8C00F0CC: as made
+  the same, in the worker: PC AC930000 PR 8C861388 SR 40008001 SP 8C00F0CC: as made
+  the main program itself: PC 8C8B65FA PR 00000000 SR 40008001 SP 8C00F0A8: as made
+  A PC PR SR SP N LBA: 8C806AD0 8C861388 40008001 8C00F0CC 0 0
+  B PC PR SR SP N LBA: 8C806AD0 8C861388 40008001 8C00F0CC 0 0
+  S C C C C C C: 8C8615EC 8C86158E 8C861510 8C8613B0 8C861388
+  Q F CMD CNT RES ERR HB: 0 0 0 0 0 1234
+  S row lists the five return addresses, the nearest first: yes; 217 bytes for the four rows
+1231-T1204M-STAR-GLADIATOR-2: entry 8C8E4828, 57 pushes
+  interrupt over the main program: PC 8C806AD0 PR 8C861032 SR 40008001 SP 8C00F0CC: as made
+  nested interrupts: PC 8C806AD0 PR 8C861032 SR 40008001 SP 8C00F0CC: as made
+  an old store above: PC 8C806AD0 PR 8C861032 SR 40008001 SP 8C00EFE8: as made
+  on the way back from a disc call: PC 8C007018 PR 8C861032 SR 40008001 SP 8C00F0CC: as made
+  the same, in the worker: PC AC930000 PR 8C861032 SR 40008001 SP 8C00F0CC: as made
+  the main program itself: PC 8C8B65FA PR 00000000 SR 40008001 SP 8C00F0A8: as made
+  A PC PR SR SP N LBA: 8C806AD0 8C861032 40008001 8C00F0CC 0 0
+  B PC PR SR SP N LBA: 8C806AD0 8C861032 40008001 8C00F0CC 0 0
+  S C C C C C C: 8C86105C 8C86104E 8C86103E 8C861038 8C861032
+  Q F CMD CNT RES ERR HB: 0 0 0 0 0 1234
+  S row lists the five return addresses, the nearest first: yes; 217 bytes for the four rows
+891-T1207N-PLASMA-SWORD: entry 8C8E4848, 57 pushes
+  interrupt over the main program: PC 8C806AB0 PR 8C861012 SR 40008001 SP 8C00F0CC: as made
+  nested interrupts: PC 8C806AB0 PR 8C861012 SR 40008001 SP 8C00F0CC: as made
+  an old store above: PC 8C806AB0 PR 8C861012 SR 40008001 SP 8C00EFE8: as made
+  on the way back from a disc call: PC 8C007018 PR 8C861012 SR 40008001 SP 8C00F0CC: as made
+  the same, in the worker: PC AC930000 PR 8C861012 SR 40008001 SP 8C00F0CC: as made
+  the main program itself: PC 8C8B65FA PR 00000000 SR 40008001 SP 8C00F0A8: as made
+  A PC PR SR SP N LBA: 8C806AB0 8C861012 40008001 8C00F0CC 0 0
+  B PC PR SR SP N LBA: 8C806AB0 8C861012 40008001 8C00F0CC 0 0
+  S C C C C C C: 8C86103C 8C86102E 8C86101E 8C861018 8C861012
+  Q F CMD CNT RES ERR HB: 0 0 0 0 0 1234
+  S row lists the five return addresses, the nearest first: yes; 217 bytes for the four rows
+890-T7005D-50-PLASMA-SWORD: entry 8C8E5B28, 57 pushes
+  interrupt over the main program: PC 8C807190 PR 8C861026 SR 40008001 SP 8C00F0CC: as made
+  nested interrupts: PC 8C807190 PR 8C861026 SR 40008001 SP 8C00F0CC: as made
+  an old store above: PC 8C807190 PR 8C861026 SR 40008001 SP 8C00EFE8: as made
+  on the way back from a disc call: PC 8C007018 PR 8C861026 SR 40008001 SP 8C00F0CC: as made
+  the same, in the worker: PC AC930000 PR 8C861026 SR 40008001 SP 8C00F0CC: as made
+  the main program itself: PC 8C8B65FA PR 00000000 SR 40008001 SP 8C00F0A8: as made
+  A PC PR SR SP N LBA: 8C807190 8C861026 40008001 8C00F0CC 0 0
+  B PC PR SR SP N LBA: 8C807190 8C861026 40008001 8C00F0CC 0 0
+  S C C C C C C: 8C86111C 8C861116 8C8610B8 8C861032 8C861026
+  Q F CMD CNT RES ERR HB: 0 0 0 0 0 1234
+  S row lists the five return addresses, the nearest first: yes; 217 bytes for the four rows
+all as made
