@@ -534,11 +534,11 @@ test-games-native-cache: build/test-games-native-cache build/test-sha256-prefix
 build/test-vmu-launch-package: tests/test_vmu_launch_package.c src/core/vmu_launch_package.c src/core/retail_image.c src/core/hash.c include/kui/vmu_launch_package.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -ffunction-sections -fdata-sections tests/test_vmu_launch_package.c src/core/vmu_launch_package.c src/core/retail_image.c src/core/hash.c -Wl,--gc-sections -o $@
-build/test-armada-ce-excerpt-prepare: tests/test_armada_ce_excerpt_prepare.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/armada_ce_excerpt_pool.h include/kui/game_ram_patches.h include/kui/retail_zso.h include/kui/zso.h include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
+build/test-armada-ce-excerpt-prepare: tests/test_armada_ce_excerpt_prepare.c tests/retail_image_map96.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/armada_ce_excerpt_pool.h include/kui/game_ram_patches.h include/kui/retail_zso.h include/kui/zso.h include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
 build/test-armada-ce-excerpt-prepare: src/apps/games_native_cache.inc src/apps/games_native_witness.inc
 
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -ffunction-sections -fdata-sections tests/test_armada_ce_excerpt_prepare.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -DKUI_RETAIL_EXTENDED_MAP=1 -ffunction-sections -fdata-sections tests/test_armada_ce_excerpt_prepare.c tests/retail_image_map96.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
 build/test-armada-ce-excerpt-entry: tests/test_armada_ce_excerpt_entry.c src/loader/armada_ce_excerpt_entry.c include/kui/armada_ce_excerpt_entry.h src/loader/armada_ce_audio_observe.inc
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer $(INCLUDES) $< -o $@
@@ -2187,10 +2187,10 @@ build/test-armada-ce-play-timing: tests/test_armada_ce_play_timing.c include/kui
 .PHONY: test-check-relaxed-calls
 test-check-relaxed-calls:
 	python3 tests/test_check_relaxed_calls.py
-build/test-wince-packaged-prepare: tests/test_wince_packaged_prepare.c tests/test_armada_ce_excerpt_prepare.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
+build/test-wince-packaged-prepare: tests/test_wince_packaged_prepare.c tests/test_armada_ce_excerpt_prepare.c tests/retail_image_map96.c src/apps/games_retail.c $(ARMADA_PREPARE_TEST_SOURCES) include/kui/wince_cdda_profiles.h include/kui/armada_ce_stream_seed.h include/kui/games_retail.h include/kui/wince_cdda_wwp_kernel.h
 build/test-wince-packaged-prepare: src/apps/games_native_cache.inc src/apps/games_native_witness.inc
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -ffunction-sections -fdata-sections tests/test_wince_packaged_prepare.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -DKUI_RETAIL_MANIFEST_CAPACITY=1 -DKUI_RETAIL_EXTENDED_MAP=1 -ffunction-sections -fdata-sections tests/test_wince_packaged_prepare.c tests/retail_image_map96.c $(ARMADA_PREPARE_TEST_SOURCES) -Wl,--gc-sections -o $@
 
 test-retail-map-diagnostic: build/test-retail-map-diagnostic build/test-retail-map-diagnostic-extended build/test-retail-map-stage-native build/test-retail-map-stage-ce build/test-retail-map-stage-worms
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-retail-map-diagnostic

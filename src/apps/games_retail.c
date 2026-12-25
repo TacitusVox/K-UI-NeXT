@@ -223,7 +223,8 @@ static uint32_t le32(const uint8_t *p) {
 /* Armada's IP.BIN (src/core/game_profile.c). Its Windows CE routes below admit
  * that exact disc, its known layout and its kernel; nothing is chosen by title. */
 #define KUI_ARMADA_IP_CRC32 UINT32_C(0x684f8040)
-/* Record of the generic Windows CE module (src/loader/retail_entry.S). */
+/* Record of the generic Windows CE module, and of a CD music module for one
+ * kernel, whose background reader has the larger map (src/loader/retail_entry.S). */
 #define KUI_CE_MAP_RECORD_OFFSET 0x140u
 /* Record of the Armada all-on module: KUIAVM01, version 1, its profile slot. */
 #define KUI_CE_ARMADA_ALL_ON_RECORD_OFFSET 0x150u
@@ -278,6 +279,16 @@ static bool layout_codec(const struct kui_runtime_image *image,bool ce,bool zso,
     return true;
 }
 static bool layout(const struct kui_runtime_image *image,bool ce) {return layout_codec(image,ce,false,KUI_ZSO_LZ4);}
+/* Slots of a Windows CE module's background map. Blank: the 64-slot reader.
+ * KUICEM01, version 1, 96: the 96-slot reader. Zero for any other record: it
+ * names a reader this GUI cannot map. */
+static uint32_t ce_background_map_slots(const struct kui_runtime_image *package) {
+    static const uint8_t blank[16];
+    const uint8_t *record=(const uint8_t *)package->data+KUI_CE_MAP_RECORD_OFFSET;
+    if(!memcmp(record,blank,sizeof(blank))) return KUI_RETAIL_ASYNC_SLOTS;
+    return !memcmp(record,"KUICEM01",8u) && le32(record+8u)==1u &&
+        le32(record+12u)==KUI_RETAIL_CE_MAP_SLOTS?KUI_RETAIL_CE_MAP_SLOTS:0u;
+}
 /* A session-control module also copies maps into its disc-switch worker.
  * Its existing descriptor proves only the 64-slot session ABI. */
 static unsigned native_background_map_slots(const struct kui_runtime_image *package) {
@@ -1630,15 +1641,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_CRC32,package->info.crc32);
         kui_smash_launch_timing_metric(KUI_SMASH_UI_MODULE_BYTES,package->info.payload_bytes);
         if(!layout_codec(package,ce,zso,codec)) {problem="unsupported game-launch package layout";goto done;}
-        if(!strcmp(launch_package,KUI_GAMES_RETAIL_CE_PACKAGE)) {
-            /* Blank: the 64-slot reader. KUICEM01, version 1, 96: the 96-slot
-             * reader. Any other record names a reader this GUI cannot map. */
-            static const uint8_t blank[16];
-            const uint8_t *record=(const uint8_t *)package->data+KUI_CE_MAP_RECORD_OFFSET;
-            if(!memcmp(record,blank,sizeof(blank))) background_slots=KUI_RETAIL_ASYNC_SLOTS;
-            else if(!memcmp(record,"KUICEM01",8u) && le32(record+8u)==1u &&
-                    le32(record+12u)==KUI_RETAIL_CE_MAP_SLOTS) background_slots=KUI_RETAIL_CE_MAP_SLOTS;
-            else {problem="unsupported ordinary Windows CE map descriptor";goto done;}
+        if(!strcmp(launch_package,KUI_GAMES_RETAIL_CE_PACKAGE) &&
+           !(background_slots=ce_background_map_slots(package))) {
+            problem="unsupported ordinary Windows CE map descriptor";goto done;
         }
     }
     if(ce_excerpt) {
@@ -1673,6 +1678,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             if(music_profile==KUI_WINCE_CDDA_NONE) {
                 problem="CD music module record does not name this WinCE runtime";
                 log("Replace %s with the module built for this kernel",launch_package+2);goto done;
+            }
+            if(!(background_slots=ce_background_map_slots(package))) {
+                problem="unsupported CD music module map descriptor";goto done;
             }
             char hex[65];kui_hex(ce_kernel_sha,32u,hex);
             snprintf(ce_kernel_label,sizeof(ce_kernel_label),"%s sound, kernel %.12s",

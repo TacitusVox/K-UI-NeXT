@@ -39,6 +39,9 @@ static void (*fixture_sector_source)(const char *,uint64_t,void *,size_t);
 static uint64_t fixture_media_epoch;
 uint64_t kui_media_mutation_epoch(void) {return fixture_media_epoch;}
 #define CHECK(value) do {++checks;assert(value);} while(0)
+/* tests/retail_image_map96.c: the decoder of a module with the 96-slot map. */
+enum kui_game_result kui_map96_manifest_decode(const uint8_t [KUI_RETAIL_IMAGE_WIRE_BYTES],
+    struct kui_retail_manifest *);
 
 static uint8_t generated_byte(uint64_t at) {
     return (uint8_t)(at*17u+(at>>8)*5u+73u);
@@ -412,6 +415,7 @@ static struct {
     bool group_installed,group_directory,group_record_set;
     char group_name[32];
     uint8_t group_record[64];
+    uint8_t map_record[16]; /* The module's background map record; blank: 64 slots. */
     unsigned kernel_hashes;
     bool count_kernel_reads;
     bool kernel_epoch_during_read,kernel_epoch_after_hash;
@@ -640,6 +644,7 @@ enum kui_runtime_result kui_runtime_read(const char *path,struct kui_runtime_ima
     if(group && launch.group_record_set) {
         CHECK(bytes>=KUI_CE_CDDA_KERNEL_RECORD_OFFSET+sizeof(launch.group_record));
         memcpy(data+KUI_CE_CDDA_KERNEL_RECORD_OFFSET,launch.group_record,sizeof(launch.group_record));
+        memcpy(data+KUI_CE_MAP_RECORD_OFFSET,launch.map_record,sizeof(launch.map_record));
     }
     return KUI_RUNTIME_OK;
 }
@@ -1089,6 +1094,71 @@ static void kernel_module_route(void) {
     }
     puts("PASS WinCE CD music for another kernel of a sound group (World Party's and Bust-A-Move 4's): its SHA-named module is admitted only by its exact record (11 record and installation faults and a missing seed refuse); a reviewed kernel keeps its module; the size-based check agrees with every reviewed profile");
 }
+/* A disc with many short audio tracks: three DATA tracks, the last at the end. */
+static void many_tracks(unsigned count) {
+    CHECK(count>=6u && count<=KUI_GAME_TRACK_MAX);
+    unfamiliar_profile();image.count=count;
+    for(unsigned i=0;i<count;i++) {
+        struct kui_game_image_track *t=&image.tracks[i];
+        memset(t,0,sizeof(*t));t->number=i+1u;
+        t->start_lba=i<3u?(uint32_t[]){0u,600u,45000u}[i]:90000u+1000u*(i-3u);
+        t->end_lba=i==0u?600u:i==1u?1200u:i==2u?90000u:t->start_lba+1000u;
+        t->control=i==0u || i==2u || i+1u==count?4u:0u;t->sector_bytes=2352u;
+        t->sector_mode=t->control?1u:0u;t->data_offset=t->control?16u:0u;
+        t->file_bytes=(uint64_t)(t->end_lba-t->start_lba)*2352u;
+        snprintf(t->name,sizeof(t->name),"track%02u.raw",i+1u);
+    }
+}
+/* A kernel's module may have the larger background map, named by the generic
+ * module's record. Only the map of the DATA reader depends on it: the complete
+ * map that the music plays from holds every track's file either way. */
+static void kernel_module_map_record(void) {
+    const uint32_t request=KUI_GAMES_RETAIL_CE_PROBE|KUI_GAMES_RETAIL_CE_EXCERPT|KUI_RETAIL_READER_ASYNC;
+    uint8_t sha[32];for(unsigned i=0;i<32u;i++) sha[i]=(uint8_t)(0x5au+7u*i);
+    const uint32_t bytes=1116160u;
+    char hex[65];kui_hex(sha,32u,hex);
+    static const struct {unsigned tracks;const char *magic;uint32_t version,slots;bool admitted;} cases[]={
+        {6u,"",0u,0u,true},{61u,"",0u,0u,true},{62u,"",0u,0u,false},{89u,"",0u,0u,false},
+        {6u,"KUICEM01",1u,96u,true},{89u,"KUICEM01",1u,96u,true},{93u,"KUICEM01",1u,96u,true},
+        {94u,"KUICEM01",1u,96u,false},{99u,"KUICEM01",1u,96u,false},
+        {6u,"KUICEM01",1u,95u,false},{6u,"KUICEM01",1u,64u,false},{6u,"KUICEM01",1u,160u,false},
+        {6u,"KUICEM01",2u,96u,false},{6u,"KUICEM02",1u,96u,false},{6u,"",1u,96u,false}};
+    for(unsigned n=0;n<sizeof(cases)/sizeof(*cases);n++) {
+        const unsigned tracks=cases[n].tracks;
+        launch_setup();many_tracks(tracks);launch.stream=launch.variant=true;
+        metadata.boot_bytes=bytes;
+        launch.group_sha=sha;launch.group_bytes=bytes;launch.group_installed=launch.group_record_set=true;
+        snprintf(launch.group_name,sizeof(launch.group_name),"ce-cdda-%.12s.kui",hex);
+        group_record_make(launch.group_record,KUI_WINCE_CDDA_WORMS_WORLD_PARTY,bytes,0x8cf50000u,sha);
+        memcpy(launch.map_record,cases[n].magic,strlen(cases[n].magic));
+        put32(launch.map_record+8u,cases[n].version);put32(launch.map_record+12u,cases[n].slots);
+        group_descriptor();
+        struct kui_runtime_image prepared;
+        bool ok=kui_games_retail_prepare_reader("/Games/ARMADA/ARMADA.gdi",request,&prepared,record_log,launch_cancel);
+        CHECK(ok==cases[n].admitted);
+        CHECK(!launch.preloads && !launch.connected && !launch.mounted && launch.opens==launch.closes);
+        CHECK(launch.kernel_hashes==1u && launch.package_reads==1u);
+        if(!ok) {CHECK(!prepared.data && !prepared.info.payload_bytes);continue;}
+        CHECK(!memcmp((uint8_t *)prepared.data+KUI_CE_MAP_RECORD_OFFSET,launch.map_record,16u));
+        struct kui_retail_manifest data,full;
+        const uint8_t *wire=(const uint8_t *)prepared.data+KUI_RETAIL_MAP_OFFSET;
+        const struct kui_armada_ce_stream_seed *seed=(const void *)((const uint8_t *)prepared.data+SEED_AT);
+        CHECK(kui_map96_manifest_decode(wire,&data)==KUI_GAME_OK);
+        CHECK(data.reader==KUI_RETAIL_READER_ASYNC && data.track_count==tracks);
+        const uint32_t used=data.track_count+data.extent_count;
+        CHECK(used<=(cases[n].slots?96u:64u));
+        /* A stage with the 64-slot map refuses a map that needs more. */
+        struct kui_retail_manifest small;
+        CHECK(kui_retail_manifest_decode(wire,&small)==(used<=64u?KUI_GAME_OK:KUI_GAME_INVALID));
+        CHECK(kui_retail_manifest_decode(seed->wire,&full)==KUI_GAME_OK);
+        CHECK(full.track_count==tracks && full.extent_count==tracks);
+        CHECK(kui_wince_cdda_runtime_kernel_manifest_valid(&full,bytes));
+        CHECK(kui_wince_cdda_runtime_kernel_tracks_valid(&data,bytes,KUI_RETAIL_READER_ASYNC,false));
+        CHECK(kui_armada_ce_stream_maps_match(&full,&data));
+        kui_runtime_free(&prepared);
+    }
+    puts("PASS WinCE CD music map record of a kernel's module: blank, 64 slots; KUICEM01 96, 96 slots (89 tracks); a disc over the map and every other record refuse");
+}
 static void kernel_read_reuse(void) {
     /* The optional runner executes an old-source mutation with two passes,
      * then verifies that this same one-pass expectation rejects it. */
@@ -1201,7 +1271,7 @@ int main(void) {
     stream_launcher_paths();
     converted_ce_launcher_paths();
     experimental_ce_launcher_paths();
-    kernel_module_route();
+    kernel_module_route();kernel_module_map_record();
     kernel_read_reuse();
     printf("WinCE music preparation: %u checks; complete real SHA hashing, fingerprint routing, experimental synthetic layouts, exact raw/cooked DATA fixtures, raw AUDIO, source maps, generated preload, seed bounds, package isolation and failed/cancelled reads passed\n",checks);
     return 0;

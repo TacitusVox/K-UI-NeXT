@@ -12,8 +12,11 @@ static enum kui_wince_cdda_profile packaged_profile=KUI_WINCE_CDDA_WORMS_ARMAGED
 /* --kernel SHA256 BYTES (or --bam4-kernel or --worms-kernel SHA256 BYTES): a
  * module for another kernel of World Party's group (or of Bust-A-Move 4's or
  * Worms Armageddon's),
- * ce-cdda-<first 12 hex digits>.kui, on that profile's synthetic disc layout. */
-static bool kernel_mode;
+ * ce-cdda-<first 12 hex digits>.kui, on that profile's synthetic disc layout.
+ * --tracks N first: that layout with N tracks, its last audio track cut into as
+ * many as that takes. */
+static bool kernel_mode,blank_map_record;
+static unsigned disc_tracks;
 static uint8_t group_kernel_sha[32];
 static uint32_t group_kernel_bytes;
 static char group_package[96];
@@ -48,6 +51,7 @@ static enum kui_runtime_result shipped_runtime(const char *path,struct kui_runti
     const struct kui_armada_ce_stream_seed *blank=(const void *)((const uint8_t *)out->data+seed_at);
     CHECK(!blank->words[KUI_ARMADA_CE_STREAM_MAP_CRC_WORD]);
     for(size_t i=0;i<sizeof(blank->wire);i++) CHECK(!blank->wire[i]);
+    if(blank_map_record) memset((uint8_t *)out->data+KUI_CE_MAP_RECORD_OFFSET,0,16u);
     return KUI_RUNTIME_OK;
 }
 static void owner_sector(const char *name,uint64_t offset,void *out,size_t bytes) {
@@ -62,6 +66,11 @@ static void owner_sector(const char *name,uint64_t offset,void *out,size_t bytes
         size_t take=owner_bytes-at;if(take>2048u)take=2048u;
         memcpy((uint8_t *)out+n*track->sector_bytes+track->data_offset,owner_kernel+at,take);
     }
+}
+static uint32_t packaged_start(const struct kui_wince_cdda_disc *disc,unsigned i,uint32_t last_start) {
+    const unsigned cut=disc->track_count-2u,parts=image.count-disc->track_count+1u;
+    if(i+1u==image.count) return last_start;
+    return i<=cut?disc->starts[i]:disc->starts[cut]+(last_start-disc->starts[cut])/parts*(i-cut);
 }
 static void packaged_disc(bool cooked) {
     launch_setup();launch.stream=launch.variant=true;launch.kernel_profile=packaged_profile;
@@ -83,12 +92,15 @@ static void packaged_disc(bool cooked) {
         CHECK(last_start>disc->starts[disc->track_count-2u]);
     }
     strcpy(metadata.product,disc->product);
-    size_t at=(size_t)snprintf(launch.descriptor,sizeof(launch.descriptor),"%u\n",disc->track_count);
+    if(disc_tracks) image.count=disc_tracks;
+    CHECK(image.count>=disc->track_count && image.count<=KUI_GAME_TRACK_MAX);
+    size_t at=(size_t)snprintf(launch.descriptor,sizeof(launch.descriptor),"%u\n",image.count);
     for(unsigned i=0;i<image.count;i++) {
-        uint32_t control=kui_wince_cdda_track_control(launch.kernel_profile,i);
+        uint32_t control=i+1u<disc->track_count?kui_wince_cdda_track_control(launch.kernel_profile,i):
+            i+1u<image.count?0u:4u;
         uint32_t stride=cooked && control?2048u:2352u;
-        uint32_t start=i+1u<image.count?disc->starts[i]:last_start;
-        uint32_t end=i+2u<image.count?disc->starts[i+1u]:i+1u<image.count?last_start:549150u;
+        uint32_t start=packaged_start(disc,i,last_start);
+        uint32_t end=i+1u<image.count?packaged_start(disc,i+1u,last_start):549150u;
         struct kui_game_image_track *t=&image.tracks[i];
         *t=(struct kui_game_image_track){.number=i+1u,.start_lba=start,.end_lba=end,
             .control=control,.sector_bytes=stride,.sector_mode=control?1u:0u,
@@ -180,31 +192,43 @@ static void packaged_case(bool cooked) {
     const uint8_t *wire=ram+ram_offset(map_address,4096u);
     CHECK(!memcmp(wire,payload+KUI_RETAIL_MAP_OFFSET,4096u));
     struct kui_retail_manifest decoded,source;
-    CHECK(kui_retail_manifest_decode(wire,&decoded)==KUI_GAME_OK);
-    CHECK(decoded.reader==KUI_RETAIL_READER_ASYNC && decoded.track_count==disc->track_count);
+    /* The stage decodes with the slots of its own module's map. */
+    const uint32_t slots=ce_background_map_slots(&prepared);
+    CHECK(slots==KUI_RETAIL_ASYNC_SLOTS || (kernel_mode && slots==KUI_RETAIL_CE_MAP_SLOTS));
+    CHECK((slots==KUI_RETAIL_ASYNC_SLOTS?kui_retail_manifest_decode(wire,&decoded):
+           kui_map96_manifest_decode(wire,&decoded))==KUI_GAME_OK);
+    CHECK(decoded.reader==KUI_RETAIL_READER_ASYNC && decoded.track_count==image.count);
     CHECK(decoded.flags==(cooked?KUI_RETAIL_IMAGE_BOOT_CRC:0u));
-    for(unsigned i=0;i<disc->track_count;i++) CHECK(decoded.slots[i].track.control==
-        (kui_wince_cdda_track_control(packaged_profile,i)|(cooked && image.tracks[i].control?KUI_RETAIL_TRACK_COOKED:0u)));
+    for(unsigned i=0;i<image.count;i++) CHECK(decoded.slots[i].track.control==
+        (image.tracks[i].control|(cooked && image.tracks[i].control?KUI_RETAIL_TRACK_COOKED:0u)));
     if(kernel_mode) {
         CHECK(!memcmp(payload+KUI_CE_CDDA_KERNEL_RECORD_OFFSET,"KUICDK01",8u));
         CHECK(le32(payload+KUI_CE_CDDA_KERNEL_RECORD_OFFSET+16u)==(uint32_t)packaged_profile);
         CHECK(!memcmp(payload+KUI_CE_CDDA_KERNEL_RECORD_OFFSET+32u,group_kernel_sha,32u));
-        CHECK(decoded.track_count<=KUI_RETAIL_ASYNC_SLOTS &&
-              decoded.extent_count<=KUI_RETAIL_ASYNC_SLOTS-decoded.track_count &&
+        CHECK(decoded.track_count<=slots && decoded.extent_count<=slots-decoded.track_count &&
               kui_wince_cdda_runtime_kernel_tracks_valid(&decoded,group_kernel_bytes,KUI_RETAIL_READER_ASYNC,false));
     } else CHECK(kui_wince_cdda_runtime_data_manifest_valid(&decoded,packaged_profile));
     struct kui_armada_ce_stream_seed *seed=(void *)(payload+seed_at);
     CHECK(kui_retail_manifest_decode(seed->wire,&source)==KUI_GAME_OK);
-    CHECK(source.track_count==disc->track_count && source.extent_count==disc->track_count);
+    CHECK(source.track_count==image.count && source.extent_count==image.count);
     CHECK(kernel_mode?kui_wince_cdda_runtime_kernel_manifest_valid(&source,group_kernel_bytes):
           kui_wince_cdda_runtime_manifest_valid(&source,packaged_profile));
     CHECK(kui_armada_ce_stream_maps_match(&source,&decoded));
+    const uint32_t used=decoded.track_count+decoded.extent_count;
     uint8_t broken[4096]={0};CHECK(kui_retail_manifest_decode(broken,&decoded)==KUI_GAME_INVALID);
     memcpy(broken,wire,sizeof(broken));broken[16]^=1u;
     CHECK(kui_retail_manifest_decode(broken,&decoded)==KUI_GAME_INVALID);
     printf("PASS real package %s %s %s: blank CEX2 accepted and only map/seed changed; actual SH entry copy/cache/BSS preamble preserves map; production decode/raw/cooked flags pass; %s\n",
         prepared.info.build,kernel_mode?group_package+18:disc->name,cooked?"2048 DATA":"raw DATA",owner_kernel?"owner kernel SHA computed without substitution":"explicit synthetic fingerprint orchestration fixture");
+    if(disc_tracks) printf("     %u tracks, %u of %u map slots\n",image.count,used,slots);
     free(ram);kui_runtime_free(&prepared);
+    if(used<=KUI_RETAIL_ASYNC_SLOTS) return;
+    /* The same module without its record offers 64 slots: this disc is refused. */
+    packaged_disc(cooked);blank_map_record=true;
+    CHECK(!kui_games_retail_prepare_reader("/Games/ARMADA/ARMADA.gdi",request,&prepared,record_log,launch_cancel));
+    blank_map_record=false;
+    CHECK(!prepared.data && !prepared.info.payload_bytes && launch.package_reads==1u);
+    CHECK(!launch.connected && !launch.mounted && launch.opens==launch.closes);
 }
 static void packaged_kernel_rejections(bool cooked) {
     if(!owner_kernel) return;
@@ -243,6 +267,9 @@ int main(int argc,char **argv) {
         return 0;
     }
     int first=1;
+    if(argc>3 && !strcmp(argv[1],"--tracks")) {
+        disc_tracks=(unsigned)strtoul(argv[2],NULL,10);argc-=2;argv+=2;
+    }
     if(argc>1 && !strcmp(argv[1],"--wwp")) {packaged_profile=KUI_WINCE_CDDA_WORMS_WORLD_PARTY;++first;}
     else if(argc>3 && (!strcmp(argv[1],"--kernel") || !strcmp(argv[1],"--bam4-kernel") ||
             !strcmp(argv[1],"--worms-kernel"))) {
