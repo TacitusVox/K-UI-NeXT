@@ -45,7 +45,7 @@
 enum {
     KUI_GAMES_OPTION_LIBRARY, KUI_GAMES_OPTION_BROWSE, KUI_GAMES_OPTION_MEDIA, KUI_GAMES_OPTION_TESTS,
     KUI_GAMES_OPTION_REFRESH, KUI_GAMES_OPTION_LAYOUT, KUI_GAMES_OPTION_QUERY, KUI_GAMES_OPTION_EDIT,
-    KUI_GAMES_OPTION_IDENTITY, KUI_GAMES_OPTION_ART_SOURCE, KUI_GAMES_OPTION_COUNT
+    KUI_GAMES_OPTION_IDENTITY, KUI_GAMES_OPTION_DELETE, KUI_GAMES_OPTION_ART_SOURCE, KUI_GAMES_OPTION_COUNT
 };
 enum {
     KUI_GAMES_MEDIA_ROW_START, KUI_GAMES_MEDIA_ROW_RESULTS, KUI_GAMES_MEDIA_ROW_RETRY, KUI_GAMES_MEDIA_ROW_SCOPE,
@@ -596,6 +596,9 @@ struct kui_shell {
     /* 0 = tools menu, 1 = inventory, 2 = scroll to warnings and result. */
     uint8_t system_detail_page;
     char system_compare_path[KUI_FILES_PATH_CAP];
+    /* Library options opened the File Manager's page, so B returns there.
+     * files_game_done: that game's delete has ended and its result shows. */
+    bool files_from_games, files_game_done;
     /* Diagnostics' storage tests use worker-published copies only. The last
      * request stays independent of whichever historical result is displayed. */
     struct kui_storage_test_request storage_test_request, storage_test_last_request;

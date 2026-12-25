@@ -1933,7 +1933,7 @@ static void settings_scroll_rendering(void) {
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(pixels[1+164*640+602]==thumb && pixels[1+377*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
-    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"10 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
+    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"11 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
     reset(KUI_SHELL_GAMES_EXTRA_OPTIONS);render(&view);
     assert(pixels[1+174*640+602]==thumb && pixels[1+347*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
@@ -4724,7 +4724,7 @@ static void games_disc_group_controls(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
     s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
     render(&view);
-    assert(strstr(drawn,"10 options") && strstr(drawn,"Refresh library"));
+    assert(strstr(drawn,"11 options") && strstr(drawn,"Refresh library"));
     assert(!strstr(drawn,"Rebuild library") && !strstr(drawn,"Scan for changes"));
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
@@ -5952,6 +5952,129 @@ static void files_saves_controls(void) {
     files_saves_checked(KUI_FILES_SAVES_NONE);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed);
     puts("PASS File Manager saves: second question, safe default, different button");
+}
+/* Library options, "Delete this game": the game's one folder, on File
+ * Manager's own page, and back to Games afterwards. */
+static enum kui_shell_action game_delete_press(const char *root,const char *path,const char *second,const char *group) {
+    reset(KUI_SHELL_GAMES);s.games_view=KUI_GAMES_VIEW_LIST;
+    struct kui_games_page page={.count=3,.view=KUI_GAMES_VIEW_LIST,.total=3};
+    snprintf(s.games_path,sizeof(s.games_path),"%s",root);snprintf(page.root,sizeof(page.root),"%s",root);
+    for(unsigned i=0;i<3;i++) {
+        snprintf(page.entries[i].name,sizeof(page.entries[i].name),"Game %u",i);
+        snprintf(page.entries[i].path,sizeof(page.entries[i].path),"%.40s%sGame %u/disc.gdi",root,root[1]?"/":"",i);
+    }
+    page.entries[2].directory=true;
+    kui_shell_set_games_listing(&s,&page);
+    struct kui_games_entry *e=&s.games_listing.entries[1];
+    if(path) {memset(e->path,0,sizeof(e->path));memcpy(e->path,path,strlen(path));}
+    snprintf(e->variant_2048_path,sizeof(e->variant_2048_path),"%s",second?second:"");
+    snprintf(e->group,sizeof(e->group),"%s",group?group:"");
+    s.games_selected=1;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    s.games_advanced_selected=KUI_GAMES_OPTION_DELETE;
+    return press(KUI_SHELL_A,false);
+}
+static void game_delete_refused(const char *root,const char *path,const char *second,const char *group,const char *text) {
+    struct kui_shell_view v={0};
+    assert(game_delete_press(root,path,second,group)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    assert(!s.files_from_games && !s.files_job.source[0] && !strcmp(s.games_activity_notice,text));
+    char line[160];snprintf(line,sizeof(line),"%s\n",text);
+    render(&v);assert(strstr(drawn,line));
+}
+static void game_delete_checked(bool ready,const char *message) {
+    struct kui_files_preview preview={0};
+    preview.job=s.files_job;preview.ready=ready;preview.status.complete=true;preview.status.passed=ready;
+    preview.directory=ready;preview.files=31;preview.bytes=UINT64_C(1181116006);
+    snprintf(preview.status.message,sizeof(preview.status.message),"%s",message);
+    kui_shell_set_files_preview(&s,&preview);assert(kui_shell_files_ready(&s)==ready);
+}
+static void games_delete_controls(void) {
+    static const char unusable[]="K-UI cannot use this name; rename it on a computer.";
+    struct kui_shell_view v={0};
+    char path[KUI_GAMES_FILE_CAP];
+    /* Rows: the new one is the last that acts on the highlighted game. */
+    assert(KUI_GAMES_OPTION_DELETE==KUI_GAMES_OPTION_IDENTITY+1 && KUI_GAMES_OPTION_ART_SOURCE==KUI_GAMES_OPTION_DELETE+1);
+    /* A folder row or a disabled row is no game. */
+    game_delete_press("/Games",NULL,NULL,NULL);press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_ADVANCED);
+    s.games_selected=2;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.games_activity_notice,"Select a game first."));
+    s.games_selected=1;s.games_listing.entries[1].disabled=true;s.games_activity_notice[0]=0;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.games_activity_notice,"Select a game first."));
+    game_delete_refused("/Games",NULL,NULL,"0123456789abcdef0123456789abcdef","This is a set of discs. Open it and choose a disc.");
+    game_delete_refused("/Games","/Games/loose.cdi",NULL,NULL,"This game has no folder of its own. Use File Manager.");
+    game_delete_refused("/Games",NULL,"/Games/Game 1-2048/disc.gdi",NULL,
+        "This game has a second copy in another folder. Use File Manager.");
+    game_delete_refused("/","/KUI/apps/games/disc.gdi",NULL,NULL,"K-UI needs this to start; it cannot be deleted.");
+    game_delete_refused("/Games","/Other/Game 1/disc.gdi",NULL,NULL,unusable);
+    game_delete_refused("/Games","/Games",NULL,NULL,unusable);
+    memset(path,0,sizeof(path));memcpy(path,"/Games/",7);memset(path+7,'x',KUI_FILES_NAME_CAP);strcat(path,"/disc.gdi");
+    game_delete_refused("/Games",path,NULL,NULL,unusable);
+    /* The game's own folder is checked, whatever lies between it and the image. */
+    assert(game_delete_press("/","/Game 1/disc.gdi",NULL,NULL)==KUI_SHELL_FILES_CHECK && !strcmp(s.files_job.source,"/Game 1"));
+    assert(game_delete_press("/Games/RPG","/Games/RPG/Game 1/extracted/disc.gdi",
+        "/Games/RPG/Game 1/extracted-2048/disc.gdi",NULL)==KUI_SHELL_FILES_CHECK);
+    assert(!strcmp(s.files_job.source,"/Games/RPG/Game 1") && !strcmp(s.games_edit_path,"/Games/RPG/Game 1/extracted/disc.gdi"));
+    s.files_free_known=true;
+    assert(game_delete_press("/Games",NULL,NULL,NULL)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_CONFIRM);
+    assert(s.files_from_games && s.files_job.op==KUI_FILES_OP_DELETE && !strcmp(s.files_job.source,"/Games/Game 1"));
+    assert(!strcmp(s.files_path,"/Games") && !s.files_free_known && !strcmp(s.games_edit_path,"/Games/Game 1/disc.gdi"));
+    v.busy=true;render(&v);assert(strstr(drawn,"CHECKING..."));
+    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && press(KUI_SHELL_B,true)==KUI_SHELL_STOP);v.busy=false;
+    /* More than this game in the folder: only B, back to Library options. */
+    game_delete_checked(false,"This folder holds more than this game. Use File Manager.");
+    render(&v);assert(strstr(drawn,"CANNOT DELETE THIS ITEM") && strstr(drawn,"holds more than this game. Use File Manager.\n"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
+    assert(s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games && s.games_advanced_selected==KUI_GAMES_OPTION_DELETE);
+    /* The question. */
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK);game_delete_checked(true,"Ready to confirm");
+    render(&v);
+    assert(strstr(drawn,"DELETE THIS GAME?") && strstr(drawn,"Game 1\n") && strstr(drawn,"Holds 31 files and 0 folders, 1.1 GB"));
+    assert(strstr(drawn,"This cannot be undone.") && strstr(drawn,"Its saves, box art and settings stay on the card."));
+    assert(strstr(drawn,"B stops part way. Items already deleted stay deleted.") && !strstr(drawn,"read-only"));
+    s.files_preview.read_only=2;render(&v);
+    assert(strstr(drawn,"2 read-only items inside.") && strstr(drawn,"box art and settings stay") && !strstr(drawn,"Deleting may clear"));
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    /* A runs it on this page; the result waits for A or B. */
+    for(unsigned round=0;round<2;round++) {
+        assert(game_delete_press("/Games",NULL,NULL,NULL)==KUI_SHELL_FILES_CHECK);game_delete_checked(true,"Ready to confirm");
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES_CONFIRM && s.files_running);
+        assert(s.files_request.measure && s.files_request.seek==KUI_FILES_SEEK_FIRST && !strcmp(s.files_request.path,"/Games"));
+        struct kui_app_status live={.done=12,.total=32};
+        snprintf(live.message,sizeof(live.message),"Deleting: 12 of 32 items");
+        v.busy=true;v.app_status=&live;render(&v);
+        assert(strstr(drawn,"Deleting: 12 of 32 items") && strstr(drawn,"items already deleted stay deleted") && !strstr(drawn,"DELETE THIS"));
+        assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.files_from_games);
+        v.busy=false;v.app_status=NULL;
+        struct kui_app_status status={.complete=true,.passed=!round,.line_count=round};
+        snprintf(status.message,sizeof(status.message),"%s",round?"12 files and 0 folders deleted. Failed at track03.bin":"Deleted Game 1");
+        snprintf(status.lines[0],sizeof(status.lines[0]),"Cannot delete file (FatFs 1)");
+        kui_shell_set_files_status(&s,&status);
+        struct kui_files_page page=files_result("/Games",false,1,0,1,root_names,root_directories);
+        page.free_known=true;page.free_bytes=UINT64_C(21474836480);page.total_bytes=UINT64_C(63864569856);
+        kui_shell_set_files_listing(&s,&page);
+        assert(s.files_game_done && !s.files_running && s.page==KUI_SHELL_FILES_CONFIRM);
+        render(&v);
+        assert(strstr(drawn,status.message) && strstr(drawn,"20.0 GB free of 59.5 GB") && strstr(drawn,"A or B: back to Games"));
+        assert((strstr(drawn,"Cannot delete file (FatFs 1)")!=NULL)==(round!=0) && !strstr(drawn,"DELETE THIS") && !strstr(drawn,"A Delete"));
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.files_game_done);
+        assert(press(round?KUI_SHELL_B:KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+        assert(!s.files_from_games && !s.files_game_done && !s.files_notice[0] && s.games_loading);
+        assert(s.games_seek && !strcmp(s.games_seek_name,"Game 1") && !s.games_shown_known);
+    }
+    /* Saves inside still ask the second question, and keeping them leads back. */
+    game_delete_press("/Games",NULL,NULL,NULL);game_delete_checked(true,"Ready to confirm");
+    s.files_preview.saves=KUI_FILES_SAVES_BACKUPS;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.files_saves_asked);
+    render(&v);assert(strstr(drawn,"THIS HOLDS SAVES. ARE YOU SURE?"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    /* File Manager's own delete is as it was. */
+    reset(KUI_SHELL_FILES);files_root();files_select("Pictures");press(KUI_SHELL_X,false);s.files_action_selected=4;
+    s.files_from_games=true;assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && !s.files_from_games);
+    game_delete_checked(true,"Ready to confirm");render(&v);
+    assert(strstr(drawn,"DELETE THIS FOLDER?") && !strstr(drawn,"box art"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES);
+    struct kui_app_status status={.complete=true,.passed=true};
+    kui_shell_set_files_status(&s,&status);assert(!s.files_game_done);
+    puts("PASS Games delete: refusals, own folder, question, run, result, and Games read again");
 }
 /* Free space is asked for once a visit, on Refresh and after a run, and is
  * not shown while it is unknown or about to change. */
@@ -9228,7 +9351,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_page_keys();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();games_delete_controls();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9294,7 +9417,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_page_keys(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); games_delete_controls(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

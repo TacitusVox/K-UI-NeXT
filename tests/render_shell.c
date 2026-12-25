@@ -18,6 +18,7 @@
  * games-retail-cd-plain, games-retail-cd-scrambled, games-retail-checking, games-retail-cards-failed,
  * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-detail-art, home-files, home-ripper,
+ * games-delete, games-deleted,
  * files, files-free, files-root, files-actions, files-actions-locked, files-pick,
  * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
@@ -412,6 +413,13 @@ int main(int argc,char **argv) {
         files_folder(&shell,true);shell.page=KUI_SHELL_FILES_ACTIONS;shell.files_action_selected=1;
         if(!strcmp(argv[1],"files-actions-locked")) {shell.files_selected=1;shell.files_action_selected=4;}
         else shell.files_selected=0;
+    } else if(!strcmp(argv[1],"games-delete") || !strcmp(argv[1],"games-deleted")) {
+        files_preview(&shell,KUI_FILES_OP_DELETE,true);shell.files_from_games=true;
+        if(!strcmp(argv[1],"games-deleted")) {
+            shell.files_game_done=shell.files_free_known=true;
+            snprintf(shell.files_notice,sizeof(shell.files_notice),"Deleted Dead or Alive 2");
+            shell.files_free_bytes=UINT64_C(21474836480);shell.files_total_bytes=UINT64_C(63864569856);
+        }
     } else if(!strcmp(argv[1],"files-pick")) {
         files_folder(&shell,false);shell.page=KUI_SHELL_FILES_PICK;
         shell.files_job.op=KUI_FILES_OP_COPY;

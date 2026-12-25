@@ -423,6 +423,14 @@ static enum single_result folder_image(const char *root,char selected[KUI_GAMES_
 bool kui_games_single_image(const char *root,char selected[KUI_GAMES_FILE_CAP],kui_cancel_fn cancel) {
     return folder_image(root,selected,NULL,cancel)==SINGLE_FOUND;
 }
+bool kui_games_folder_owns(const char *folder,const char *image,kui_cancel_fn cancel) {
+    char selected[KUI_GAMES_FILE_CAP],other[KUI_GAMES_FILE_CAP];
+    if(folder_image(folder,selected,NULL,cancel)!=SINGLE_FOUND || !same_component(selected,image))return false;
+    /* folder_image lets a game with other folders beside its image pass. */
+    struct source_folders top={0};
+    enum single_result direct=immediate_image(folder,other,&top,cancel);
+    return (direct==SINGLE_FOUND || direct==SINGLE_NONE) && !top.other;
+}
 static bool cached_page_needs_io(unsigned offset) {
     for(unsigned i=offset;i<listing_cache.count && i-offset<KUI_GAMES_ROWS;i++) {
         const struct cached_entry *e=&listing_cache.entries[i];

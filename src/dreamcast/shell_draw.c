@@ -579,7 +579,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
             "B Up   START Home   UP/DOWN Row   LEFT/RIGHT Page") :
         s->page==KUI_SHELL_FILES_ACTIONS ? "D-pad Select   A Choose   B Files" :
         s->page==KUI_SHELL_FILES_PICK ? "B Up   START Cancel   UP/DOWN Scroll" :
-        s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
+        s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_game_done?"A or B: back to Games":s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
             "A Copy   B Cancel":s->files_job.op==KUI_FILES_OP_MOVE?"A Move   B Cancel":"A Delete   B Cancel"):"B Back") :
         s->page==KUI_SHELL_FILES_INFO || s->page==KUI_SHELL_FILES_VIEW ? "B Files" :
         s->page==KUI_SHELL_FTP ? (v->ftp && v->ftp->power_off ? "B Network" : "A Start again   B Network") :
@@ -3804,11 +3804,11 @@ static void profile_page(struct paint *p,const struct kui_shell *s) {
 }
 
 static void games_advanced(struct paint *p,const struct kui_shell *s) {
-    title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"10 options");
+    title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"11 options");
     const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?&s->games_listing.entries[s->games_selected]:NULL;
     words(p,40,138,608,CYAN,entry?entry_text(entry):"Source: SD card",false);
     const char *names[]={"Game library","Browse SD folders","Scan games","Developer tests",
-        "Refresh library","Change layout","Search and filters","Edit display choices","Verify stable identity","Artwork source"};
+        "Refresh library","Change layout","Search and filters","Edit display choices","Verify stable identity","Delete this game","Artwork source"};
     const char *details[]={"Open every game in /Games","Find a disc image elsewhere on the card",
         "Box art, titles, manuals and previews for your games","Image and loader read tests",
         "Rebuild the saved list and keep your game settings",
@@ -3816,6 +3816,7 @@ static void games_advanced(struct paint *p,const struct kui_shell *s) {
         "Search titles, filter region/disc, or jump to a letter",
         "Set a display name and cover without renaming files",
         "Read the complete image to verify its content identity",
+        "Remove this game's folder from the card; saves and box art stay",
         "Uses the other source when the first has no cover."};
     _Static_assert(sizeof(names)/sizeof(*names)==KUI_GAMES_OPTION_COUNT,"Library options");
     _Static_assert(sizeof(details)/sizeof(*details)==KUI_GAMES_OPTION_COUNT,"Library hints");
@@ -4451,6 +4452,24 @@ static void files_saves_question(struct paint *p,const struct kui_shell *s) {
 }
 static void files_confirm(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     if(s->files_saves_asked) {files_saves_question(p,s);return;}
+    bool game=s->files_from_games;
+    if(game && v->busy && s->files_running) {
+        title(p,40,108,"Delete");files_progress(p,s,v,136);return;
+    }
+    if(game && s->files_game_done) {
+        title(p,40,108,"Delete");
+        box(p,32,136,576,272,NAVY);panel(p,48,142,544,258,PANEL);box(p,52,146,536,4,PINK);
+        words(p,72,166,568,s->files_notice_error?AMBER:WHITE,s->files_notice,false);
+        words(p,72,196,568,MUTED,s->files_notice_detail,false);
+        if(s->files_free_known) {
+            char spare[16],all[16],room[48];
+            kui_files_size_text(spare,s->files_free_bytes);kui_files_size_text(all,s->files_total_bytes);
+            snprintf(room,sizeof(room),"%s free of %s",spare,all);
+            label(p,72,250,MUTED,room);
+        }
+        label(p,72,352,CYAN,"A or B: back to Games");
+        return;
+    }
     const struct kui_files_preview *pv=&s->files_preview;
     enum kui_files_op op=s->files_job.op;
     const char *verb=op==KUI_FILES_OP_COPY?"COPY":op==KUI_FILES_OP_MOVE?"MOVE":"DELETE";
@@ -4471,13 +4490,14 @@ static void files_confirm(struct paint *p,const struct kui_shell *s,const struct
         label(p,384,352,WHITE,"B Back");
         return;
     }
-    snprintf(line,sizeof(line),"%s THIS %s?",verb,pv->directory?"FOLDER":"FILE");
+    snprintf(line,sizeof(line),"%s THIS %s?",verb,game?"GAME":pv->directory?"FOLDER":"FILE");
     label(p,72,166,WHITE,line);
     if(op==KUI_FILES_OP_MOVE && pv->directory) snprintf(summary,sizeof(summary),"The folder and everything in it");
     else files_summary(summary,pv);
     label(p,72,222,MUTED,summary);
     if(op==KUI_FILES_OP_DELETE) {
         label(p,72,250,AMBER,"This cannot be undone.");
+        if(game) label(p,72,274,MUTED,"Its saves, box art and settings stay on the card.");
         if(pv->read_only) {
             bool folder_read_only=pv->directory && (pv->attributes&AM_RDO);
             unsigned inside=pv->read_only-(folder_read_only?1u:0u);
@@ -4485,8 +4505,8 @@ static void files_confirm(struct paint *p,const struct kui_shell *s,const struct
             else if(!inside) snprintf(line,sizeof(line),"This folder is read-only.");
             else snprintf(line,sizeof(line),"%s%u read-only item%s inside.",
                 folder_read_only?"Read-only folder. ":"",inside,inside==1?"":"s");
-            label(p,72,274,AMBER,line);
-            label(p,72,295,MUTED,"Deleting may clear read-only flags.");
+            label(p,72,game?295:274,AMBER,line);
+            if(!game) label(p,72,295,MUTED,"Deleting may clear read-only flags.");
         }
         label(p,72,318,MUTED,"B stops part way. Items already deleted stay deleted.");
         label(p,72,352,CYAN,"A Delete");

@@ -2525,6 +2525,7 @@ static enum kui_shell_action files_open(struct kui_shell *s) {
 }
 /* Actions menu: Open, Copy, Move, Rename, Delete, Details, New folder. */
 static enum kui_shell_action files_action(struct kui_shell *s) {
+    s->files_from_games=false;
     unsigned item=s->files_action_selected;
     if(item==6) return files_keyboard(s,KUI_FILES_OP_MKDIR);
     if(item==7) {
@@ -2580,7 +2581,15 @@ static enum kui_shell_action files_input(struct kui_shell *s,unsigned buttons) {
 }
 static enum kui_shell_action files_confirmed(struct kui_shell *s) {
     enum kui_files_op op=s->files_job.op;
-    s->page=KUI_SHELL_FILES;s->files_free_known=false;
+    s->files_free_known=false;
+    if(s->files_from_games) {
+        /* The listing brings the new free space; the page stays for the result. */
+        list_files(s,false,KUI_FILES_SEEK_FIRST,NULL,false);
+        files_say(s,false,"Deleting...");
+        s->files_running=true;
+        return KUI_SHELL_FILES_RUN;
+    }
+    s->page=KUI_SHELL_FILES;
     /* The browser's folder is listed again in place afterwards. */
     files_refresh(s);
     files_say(s,false,op==KUI_FILES_OP_COPY?"Copying...":op==KUI_FILES_OP_MOVE?"Moving...":"Deleting...");
@@ -2589,11 +2598,23 @@ static enum kui_shell_action files_confirmed(struct kui_shell *s) {
 }
 static void files_confirm_leave(struct kui_shell *s) {
     s->files_saves_asked=false;
+    if(s->files_from_games) {s->files_from_games=false;s->page=KUI_SHELL_GAMES_ADVANCED;return;}
     s->page=s->files_job.op==KUI_FILES_OP_COPY || s->files_job.op==KUI_FILES_OP_MOVE?
         KUI_SHELL_FILES_PICK:KUI_SHELL_FILES;
 }
+/* Lists Games again as after an edit; with the name gone, the row that took
+ * its place is highlighted. */
+static enum kui_shell_action games_after_delete(struct kui_shell *s) {
+    s->files_from_games=s->files_game_done=false;files_quiet(s);
+    clear_game_choice(s);s->page=KUI_SHELL_GAMES;
+    s->games_rows_stale=true;
+    s->games_seek=true;s->games_seek_name[0]=0;
+    if(s->games_selected<s->games_listing.count)snprintf(s->games_seek_name,sizeof(s->games_seek_name),"%s",s->games_listing.entries[s->games_selected].name);
+    return list_games(s,false);
+}
 static enum kui_shell_action files_confirm_input(struct kui_shell *s,unsigned buttons) {
     enum kui_files_op op=s->files_job.op;
+    if(s->files_game_done)return buttons==KUI_SHELL_A?games_after_delete(s):KUI_SHELL_NONE;
     if(s->files_saves_asked) {
         /* The button that got here must not also pass: A keeps the saves. */
         if(buttons&KUI_SHELL_A) files_confirm_leave(s);
@@ -2772,6 +2793,7 @@ void kui_shell_set_files_status(struct kui_shell *s,const struct kui_app_status 
     memcpy(message,status->message,sizeof(message));message[sizeof(message)-1]=0;
     files_say(s,!status->passed && !status->stopped,message);
     s->files_running=false;
+    if(s->files_from_games && s->page==KUI_SHELL_FILES_CONFIRM)s->files_game_done=true;
     if(status->line_count && status->line_count<=KUI_APP_LINES) {
         memcpy(s->files_notice_detail,status->lines[0],sizeof(s->files_notice_detail));
         s->files_notice_detail[sizeof(s->files_notice_detail)-1]=0;
@@ -3179,6 +3201,40 @@ static bool games_edit_target(struct kui_shell *s) {
     snprintf(s->games_edit_root,sizeof(s->games_edit_root),"%s",s->games_path);
     snprintf(s->games_edit_group,sizeof(s->games_edit_group),"%s",s->games_group[0]?s->games_group:e->group);
     snprintf(s->games_edit_path,sizeof(s->games_edit_path),"%s",e->path);return true;
+}
+/* The game's own folder is the one directly in the listed folder that holds
+ * its image. The worker proves on the card that it holds nothing else. */
+static enum kui_shell_action games_delete_begin(struct kui_shell *s) {
+    static const char unusable[]="K-UI cannot use this name; rename it on a computer.";
+    const struct kui_games_entry *e=&s->games_listing.entries[s->games_selected];
+    const char *root=s->games_path,*problem=NULL;
+    char folder[KUI_FILES_PATH_CAP]="",name[KUI_FILES_NAME_CAP];
+    size_t skip=strlen(root)+(root[0] && root[1]?1u:0u);
+    if(e->group[0] && !s->games_group[0])problem="This is a set of discs. Open it and choose a disc.";
+    else if(!kui_files_path_valid(root) || !kui_files_path_valid(e->path) ||
+            !kui_files_within(e->path,root) || strlen(e->path)<=skip)problem=unusable;
+    else {
+        const char *rest=e->path+skip;
+        size_t n=strcspn(rest,"/");
+        if(!rest[n])problem="This game has no folder of its own. Use File Manager.";
+        else if(n>=sizeof(name))problem=unusable;
+        else {
+            memcpy(name,rest,n);name[n]=0;
+            if(!kui_files_join(folder,root,name))problem=unusable;
+            else if(kui_files_protected(folder))problem="K-UI needs this to start; it cannot be deleted.";
+            else if(e->variant_2048_path[0] && !kui_files_within(e->variant_2048_path,folder))
+                problem="This game has a second copy in another folder. Use File Manager.";
+        }
+    }
+    if(problem) {
+        snprintf(s->games_activity_notice,sizeof(s->games_activity_notice),"%s",problem);
+        return KUI_SHELL_NONE;
+    }
+    files_begin(s,KUI_FILES_OP_DELETE,folder);
+    snprintf(s->files_path,sizeof(s->files_path),"%s",root);
+    s->files_screenshots=s->files_free_known=s->files_game_done=false;s->files_from_games=true;
+    files_quiet(s);
+    return files_check(s);
 }
 void kui_shell_problem_report_status(struct kui_shell *s,const struct kui_problem_report_view *view) {
     if(!s || !view)return;
@@ -3833,6 +3889,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         if(s->page==KUI_SHELL_FILES_VIEW || s->page==KUI_SHELL_FILES_INFO || s->page==KUI_SHELL_FILES_ACTIONS) {
             s->page=KUI_SHELL_FILES;return KUI_SHELL_NONE;
         }
+        if(s->page==KUI_SHELL_FILES_CONFIRM && s->files_game_done) return games_after_delete(s);
         if(s->page==KUI_SHELL_FILES_CONFIRM) {files_confirm_leave(s);return KUI_SHELL_NONE;}
         if(s->page==KUI_SHELL_FILES_PICK) {
             char parent[KUI_FILES_PATH_CAP];
@@ -4332,6 +4389,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             if(s->games_advanced_selected>=KUI_GAMES_OPTION_EDIT) {
                 if(!games_edit_target(s)) {snprintf(s->games_activity_notice,sizeof(s->games_activity_notice),"Select a game first.");break;}
                 if(s->games_advanced_selected==KUI_GAMES_OPTION_IDENTITY) {s->confirm_games_identity=true;return KUI_SHELL_NONE;}
+                if(s->games_advanced_selected==KUI_GAMES_OPTION_DELETE) return games_delete_begin(s);
                 s->page=KUI_SHELL_GAMES_EDIT;s->games_edit_selected=0;s->games_edit_known=false;memset(&s->games_edit,0,sizeof(s->games_edit));
                 return games_edit_request(s,false);
             }

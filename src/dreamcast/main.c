@@ -493,6 +493,9 @@ static struct kui_files_request files_request_pending;
 static struct kui_files_job files_job_pending;
 static struct kui_files_preview files_totals_pending;
 static char files_picture_pending[KUI_FILES_PATH_CAP];
+/* "Delete this game": the image Games listed, whose own folder the job
+ * deletes. Empty for every other File Manager job. */
+static char files_game_pending[KUI_FILES_PATH_CAP];
 static struct kui_files_page files_listing_result;
 static struct kui_files_preview files_preview_result;
 static struct kui_app_status files_status,files_result;
@@ -3686,6 +3689,18 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     }
     return !kui_files_join(made,folder,job->name) || kui_files_within(made,root) || files_item_reaches(made,saved,empty);
 }
+/* "Delete this game" only: NULL when the card itself shows that the job's
+ * folder holds this game and nothing else. Worker, before the check and again
+ * before the delete, each of which then connects to the card for itself. */
+static const char *files_game_problem(void) {
+    if(!files_game_pending[0])return NULL;
+    if(kui_games_storage_open(kui_log)!=KUI_GAMES_STORAGE_OK)return "Cannot read the SD card";
+    const char *problem=kui_games_folder_owns(files_job_pending.source,files_game_pending,kui_cancelled)?NULL:
+        kui_cancelled()?"Stopped":"This folder holds more than this game. Use File Manager.";
+    (void)kui_games_storage_done(true);
+    (void)kui_games_storage_release();
+    return problem;
+}
 static bool games_idle_blocked_locked(void) {
     return busy || pending || video_preview || cancel_requested || games_cache_clear_pending ||
         sci_video_quiet.requested || !startup_finished || splash_active || boot_ready || probe_launch_ready;
@@ -5278,13 +5293,21 @@ static void *worker(void *unused) {
             if(action==61) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_files_preview preview;
-                kui_files_preview(&files_job_pending,&preview,kui_log,kui_cancelled,files_progress);
+                const char *problem=files_game_problem();
+                if(problem) {
+                    memset(&preview,0,sizeof(preview));
+                    preview.job=files_job_pending;preview.status.complete=true;
+                    snprintf(preview.status.message,sizeof(preview.status.message),"%s",problem);
+                } else kui_files_preview(&files_job_pending,&preview,kui_log,kui_cancelled,files_progress);
                 mutex_lock(&lock);files_preview_result=preview;++files_preview_generation;mutex_unlock(&lock);
             }
             if(action==62) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status status;
-                kui_files_commit(&files_job_pending,&files_totals_pending,&status,kui_log,kui_cancelled,files_progress);
+                if(files_game_problem()) {
+                    status=(struct kui_app_status){.complete=true,.errors=1};
+                    snprintf(status.message,sizeof(status.message),"The item or card changed. Review it again.");
+                } else kui_files_commit(&files_job_pending,&files_totals_pending,&status,kui_log,kui_cancelled,files_progress);
                 /* The folder is listed again even after Stop, which ended the run itself. */
                 struct kui_files_page page;
                 kui_files_list(&files_request_pending,&page,kui_log,NULL);
@@ -7582,6 +7605,9 @@ int main(void) {
             if(action>=60 && action<=63) {
                 files_request_pending=shell.files_request;
                 files_job_pending=shell.files_job;
+                files_game_pending[0]=0;
+                if(shell.files_from_games && files_job_pending.op==KUI_FILES_OP_DELETE)
+                    snprintf(files_game_pending,sizeof(files_game_pending),"%s",shell.games_edit_path);
                 if(action==62) files_totals_pending=shell.files_preview;
                 if(action==63) memcpy(files_picture_pending,shell.files_picture.path,sizeof(files_picture_pending));
                 files_status=(struct kui_app_status){0};
