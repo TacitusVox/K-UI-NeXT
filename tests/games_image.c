@@ -485,6 +485,11 @@ static void seed_owned(const char *host) {
     write_file("0:/Games/Two/a.gdi","1\n",2);write_file("0:/Games/Two/b.gdi","1\n",2);
     assert(f_mkdir("0:/Games/Deep")==FR_OK);seed_fixture(host,"0:/Games/Deep/extracted",false);
     assert(f_mkdir("0:/Games/Deep/extracted/Another Game")==FR_OK);
+    /* Folders that Games itself passes over: a dot name, the hidden attribute. */
+    seed_fixture(host,"0:/Games/Dot",false);assert(f_mkdir("0:/Games/Dot/.stash")==FR_OK);
+    seed_fixture(host,"0:/Games/Hid",false);assert(f_mkdir("0:/Games/Hid/Hidden Folder")==FR_OK);
+    assert(f_mkdir("0:/Games/DotDeep")==FR_OK);seed_fixture(host,"0:/Games/DotDeep/extracted",false);
+    assert(f_mkdir("0:/Games/DotDeep/extracted/.stash")==FR_OK);
 }
 static void seed(const char *host) {
     if(!strcmp(test.fault,"folder-owns")) {seed_owned(host);return;}
@@ -1041,7 +1046,9 @@ static void check_owned(void) {
         {"/Games/Pair And More","/Games/Pair And More/extracted/disc.gdi"},
         {"/Games/Two","/Games/Two/a.gdi"},{"/Games/Two","/Games/Two/b.gdi"},
         {"/Games/Deep","/Games/Deep/extracted/disc.gdi"},{"/Games","/Games/One/disc.gdi"},
-        {"/Games/Gone","/Games/Gone/disc.gdi"}};
+        {"/Games/Gone","/Games/Gone/disc.gdi"},
+        {"/Games/Dot","/Games/Dot/disc.gdi"},{"/Games/Hid","/Games/Hid/disc.gdi"},
+        {"/Games/DotDeep","/Games/DotDeep/extracted/disc.gdi"}};
     for(unsigned i=0;i<sizeof(refused)/sizeof(refused[0]);i++)
         assert(!kui_games_folder_owns(refused[i][0],refused[i][1],cancel));
     test.cancelled=true;assert(!kui_games_folder_owns("/Games/One","/Games/One/disc.gdi",cancel));test.cancelled=false;
