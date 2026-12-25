@@ -1,11 +1,13 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step A: proof of the hand-over hook (spec)
 
-Status: **built on 25 December 2026, not reviewed, not delivered, no console
-run.** Checks 1 to 7 are in [section 17](#17-build-record-25-december-2026).
-The review (check 8) and the delivery (section 9) are open. Sections 1 to 16
-are the spec as written on 11 December 2026, when nothing was built and one
-existing check was run for the baseline:
+Status: **built and reviewed on 25 December 2026, not delivered, no console
+run.** Checks 1 to 7, the later merge of the Windows CE line and the review
+(check 8, no defect found) are in
+[section 17](#17-build-record-25-december-2026). The delivery (section 9) is
+open, and the test on the owner's transfer file (6.4) must run before it.
+Sections 1 to 16 are the spec as written on 11 December 2026, when nothing
+was built and one existing check was run for the baseline:
 `python3 tools/check_gui_lines.py`.
 
 The owner, 11 December 2026: "Yes, write the spec for step A on Fable at
@@ -894,7 +896,7 @@ place behind their own switches, and kept both sides:
 
 | Check | Result |
 |---|---|
-| 1. Lines | `check_gui_lines.py` passed at the merge. **It fails since:** the Windows CE line pushed 68 more commits, up to `314d063a`: K-UI's menus, covers and file pages, and no file under `src/loader`. They were not merged. A K-UI for delivery needs that merge first |
+| 1. Lines | `check_gui_lines.py` passed at the merge. **It fails since:** the Windows CE line pushed 68 more commits, up to `314d063a`: K-UI's menus, covers and file pages, and no file under `src/loader`. They were not merged in this pass; 17.4 is that merge |
 | 1. Modules rebuilt from the merge | **All the same bytes.** This line's reader `9e2427c951f6`; the 12 CD music readers with runs and the 15 without; `9b45e89e94cc`; the stand-alone `8ba142e721b5`; Deep Fighter `f6419bb24044`; reader Y `091554d03891`; Cleopatra's `2109d2a0ef78`. The 24 Windows CE recipes give the payloads recorded in `evidence/cdda-cleopatra-build/results/wince-readers.txt`. The Standard reader `9209cc9e1e42` was not rebuilt: its tool replays recorded commits, not the merge |
 | 2. `make test-pack-hook` | Passed: 36,730 checks of the preparation, 28 tests of the stub |
 | 2. The owner's transfer file (6.4) | **Not run: the file was not in the build session.** The test's comparison ran only on an authored stand-in, to see that it works |
@@ -928,3 +930,69 @@ build's date.
 - `tests/pack_hook_model.py` is a new file: 6.3 and 6.4 share the model of
   the reader.
 - `tests/test_games_native_cdda_route.py` links the new module.
+
+### 17.4 The merge of the Windows CE line
+
+The owner approved this merge on 25 December 2026. It is `51230789`:
+`claude/great-darwin-yjmgfi` at `314d063a`, 68 commits, all of them K-UI's
+menus, music, reports and card work with their host tests. It brings no
+reader source, no recipe, no delivered module and no change to
+`docs/gui-lines.json`.
+
+One conflict, in `src/dreamcast/main.c`: the CD music line had put the
+functions that free the menu songs for a launch, and the Windows CE line
+`music_silent_reason()`, at the same place. Both are kept, one after the
+other. This line's own changes do not touch that file.
+
+| Check | Result |
+|---|---|
+| 1. Lines | `check_gui_lines.py` **passes** at `51230789`. `claude/project-thread-f3qmr9` has two documents-only commits that are not contained, as before |
+| 1. Modules rebuilt from the merge | **All the same bytes**: the same list as in 17.2, the 24 Windows CE recipes included. The Standard reader `9209cc9e1e42` was again not rebuilt, for the same reason |
+| 2. `make test-pack-hook` | Passed: 36,730 checks, 28 tests; the stub is still 496 bytes |
+| 2. The owner's transfer file (6.4) | **Still not run: the file has not arrived** |
+| 3. `make -k test` | The same three targets fail as in 17.2, with the same messages. No new one |
+| 4. Reader inputs | `89a0bd5b...02b5b9`, the recorded value: no input file changed, so the record needed no edit |
+| 5. K-UI | **`51230789b2be`**: 4,081,824 bytes, SHA-256 `0a09795346f73863cbc5b9bf5ab3fc56e9f59753cdf67500d4c1f6e3798c9adc`. It takes the place of `b0cb56ea381d` for the delivery |
+
+The K-UI recorded as `installed` is still `805766aa1783` (delivered 24
+December 2026). It is the control K-UI of section 9. Against it, the new
+K-UI has the hook and also the Windows CE line's 68 commits, so a
+difference in the menus between the two does not come from the hook.
+
+### 17.5 The review (check 8)
+
+One independent pass read `a65a0848..9acdffb9`, the build before the merge
+in 17.4. It found **no defect** in the stub, in `pack_hook.c` or in the
+wiring. Its four points:
+
+1. **6.4 is still open, and nothing else covers what it checks.** The stub's
+   tests rest on section 2.1's reading of the transfer file: what
+   `header[16]` and `header[20]` hold, and that the file reads no register
+   but PR. If that reading is wrong, these tests are wrong with it and still
+   pass. 6.4 must run on the owner's file before the ZIP goes out.
+2. **The part that writes the hook file has no host test**
+   (`src/apps/games_pack_hook.inc`). The reviewer read it line by line
+   against the code it calls and found it correct. A mistake there would
+   show in the report as `hook off: cannot write the hook file` or as
+   `read-back differs`, and the game would start as it does today.
+3. **An old hook file in three or more pieces blocks the hook** until it is
+   deleted. `pack-hook-session.bin` can end up like that when a PC copies
+   the card. The delivery's README gets this line: if the report says
+   `cannot write the hook file`, delete
+   `KUI/apps/games/pack-hook-session.bin`.
+4. **Stub code 03 is practically unreachable on the console.** A card read
+   error there shows the reader's own page, "IMAGE READ FAILED", with the
+   spare LBA, the count and DEST `8C010000` or `8C010800`; the first number
+   of its FN CMD row can be 0, 1 or 2. The Python model of
+   the reader reports such an error differently: there the stub sees it.
+
+Two experiments of the reviewer's own, built with the compiler's memory
+checks. They are not tests in this repository:
+
+- 193,586 random block maps: every result was valid.
+- 300,000 altered ISO volumes: no crash, no hang, no read or write outside
+  a buffer.
+
+The reviewer could not check: anything on hardware, the launchers'
+routines, and the owner's `GINXFER.BIN`. Neither the launchers nor that
+file were available.
