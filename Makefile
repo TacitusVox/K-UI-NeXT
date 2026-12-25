@@ -2125,6 +2125,16 @@ build/bam4-group/native-%: tests/test_armada_ce_stream_native.c src/loader/armad
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
 
+# The CD music of a game that plays all its sound through Sega's MANATEE driver
+# (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md): the output on a model
+# of the sound chip, the driver's records and a game that uses them.
+.PHONY: test-wince-cdda-manatee
+test-wince-cdda-manatee: build/test-armada-ce-stream-manatee
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-armada-ce-stream-manatee
+build/test-armada-ce-stream-manatee: tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_manatee.c include/kui/armada_ce_stream_manatee.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_CE_MANATEE_HOST_TEST=1 tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_manatee.c -o $@
+
 # The kernels of Worms Armageddon's CD music group (include/kui/wince_cdda_worms_kernels.h):
 # the same three tests with each record, and the derivation tool on authored images.
 WORMS_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WORMS_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_worms_kernels.h)
@@ -2263,7 +2273,7 @@ build/test-retail-map-stage-native build/test-retail-map-stage-ce build/test-ret
 	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer $(INCLUDES) -Isrc/loader -ffunction-sections -fdata-sections -fno-pie -no-pie $(MAP_STAGE_FLAGS) tests/test_retail_map_stage_diagnostic.c src/core/retail_image.c -Wl,--gc-sections -o $@
 
 # Broader CD music admission and linked-reader regression coverage.
-test: test-games-cdda-status test-games-cdda-identity-io test-native-cdda-compat test-wince-runtime-families test-wwp-ce-stream test-retail-map-diagnostic test-wince-cdda-wwp-group test-wince-cdda-bam4-group test-wince-cdda-armada-group
+test: test-games-cdda-status test-games-cdda-identity-io test-native-cdda-compat test-wince-runtime-families test-wwp-ce-stream test-retail-map-diagnostic test-wince-cdda-wwp-group test-wince-cdda-bam4-group test-wince-cdda-armada-group test-wince-cdda-manatee
 
 .PHONY: test-vmu-lcd
 test-vmu-lcd: build/test-vmu-lcd
