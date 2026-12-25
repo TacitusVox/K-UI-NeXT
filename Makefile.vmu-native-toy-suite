@@ -1821,7 +1821,7 @@ ifneq ($(TOY_B1_ARENA)$(TOY_LONG_MAP)$(TOY_MEMORY_FIT),111)
 $(error TOY_ROGUE_SPEAR is reader R's: it needs TOY_B1_ARENA=1, TOY_LONG_MAP=1 and TOY_MEMORY_FIT=1)
 endif
 $(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
-$(STAGE_OBJ): $(BUILD)/toy-suite-config
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 # The borrowed call's literal goes back to its own target (R2): the worker's
 # check of it as well.
 NATIVE_FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
