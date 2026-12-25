@@ -1,0 +1,11 @@
+== one piece per track and 8 more
+K-UI: the file's map has 224 slots; 99 tracks + 107 pieces = 206; encode at 160: refused; at 224: OK
+Y        reader (map of 224 slots): decode OK; 206 slots equal the layout, 46 of them past slot 159; 214 sectors read right
+standard reader (map of 160 slots): decode refused
+== one piece per track and 26 more
+K-UI: the file's map has 224 slots; 99 tracks + 125 pieces = 224; encode at 160: refused; at 224: OK
+Y        reader (map of 224 slots): decode OK; 224 slots equal the layout, 64 of them past slot 159; 250 sectors read right
+standard reader (map of 160 slots): decode refused
+== one piece per track and 27 more
+K-UI: the file's map has 224 slots; 99 tracks + 126 pieces = 225; encode at 160: refused; at 224: refused
+no map written
