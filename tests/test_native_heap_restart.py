@@ -89,11 +89,17 @@ if CALL:
 # block has the family word and a third return (12 words); its harness has
 # the direct rows and the DIRECT32 replay's return.
 DIRECT = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_DIRECT=1" in _CONFIG.read_text())
+# docs/cdda-hidden-start-study.md 7.2: a TOY_HEAP_CALLERS build has the
+# DIRECT32 replay as well, and a fourth and a fifth return (14 words).
+CALLERS = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_CALLERS=1" in _CONFIG.read_text())
+if CALLERS:
+    DIRECT = True
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
 if DIRECT:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1")
 V201_STARTUP = os.environ.get("KUI_V201_STARTUP")          # Ms. Pac-Man Maze Madness (US)
 V201_CONTROL = os.environ.get("KUI_V201_CONTROL_BUILD")    # the same recipe without TOY_HEAP_V201
-BLOCK_WORDS = 12 if DIRECT else 10 if ROUTINE else 9
+BLOCK_WORDS = 14 if CALLERS else 12 if DIRECT else 10 if ROUTINE else 9
 U32 = ctypes.c_uint32
 READ = ctypes.CFUNCTYPE(ctypes.c_bool, U32, ctypes.POINTER(U32))
 CALL = ctypes.CFUNCTYPE(U32, U32, U32)
@@ -365,11 +371,14 @@ class Game:
         pr3 = getattr(self, "pr3", self.pr)
         if DIRECT:
             extra += ([block + 40] if family else []) + [block + 44]
+        # The fourth and the fifth return: the first again for every row here.
+        if CALLERS:
+            extra += [block + 48, block + 52]
         self.t.assertEqual(sorted(changed), sorted([slot] + [block + 4 * i for i in range(7)] + extra))
         words = [int.from_bytes(after[block + 4 * i:block + 4 * i + 4], "little") for i in range(BLOCK_WORDS)]
         self.t.assertEqual(words, [self.row[2], self.pr, self.begin_cell, self.copy_cell, self.init + 12,
                                    self.allocate, self.release, 0, 0] + ([self.pr2] if ROUTINE else []) +
-                           ([family, pr3] if DIRECT else []))
+                           ([family, pr3] if DIRECT else []) + ([self.pr, self.pr] if CALLERS else []))
         self.t.assertEqual(int.from_bytes(after[slot:slot + 4], "little"), self.entry)
         self.model.write(self.row[2], self.entry)
         for i, w in enumerate(words):

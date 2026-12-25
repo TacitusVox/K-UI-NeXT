@@ -214,6 +214,10 @@ TOY_ROUTE_BIND_CACHED ?= 0
 # the call rows' reader.
 TOY_HEAP_DIRECT ?= 0
 TOY_BURRRN ?= 0
+# docs/cdda-hidden-start-study.md: Marionette Handler (Japan) starts its
+# heap again before every mode: one heap routine row with five callers on a
+# DIRECT32 initializer. Stage and worker; bit 22 stays off, as in TOY_BURRRN.
+TOY_HEAP_CALLERS ?= 0
 # docs/cdda-sound-memory-read-spec.md 4.5: the CD music reader delivers a
 # game's disc read into sound memory (the low resident's three edits, the
 # worker's sound map, the stage's bind); needs TOY_CDDA_SPARE=1 and
@@ -1655,6 +1659,19 @@ NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 else ifneq ($(TOY_BURRRN),0)
 $(error TOY_BURRRN must be 0 or 1)
 endif
+ifeq ($(TOY_HEAP_CALLERS),1)
+# docs/cdda-hidden-start-study.md 7.2: the DIRECT32 replay, and Marionette
+# Handler's row in place of Spec Ops' and Heisei's. K-UI sends no other
+# program with a DIRECT32 second start here, so bit 22 is not published.
+ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)
+$(error TOY_HEAP_CALLERS needs TOY_HEAP_ROUTINE=1 and TOY_HEAP_CALL=1, without TOY_HEAP_DIRECT, TOY_BURRRN or TOY_GD_SOUND_READ)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1
+$(STAGE_OBJ): include/kui/native_heap_restart.h
+NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1
+else ifneq ($(TOY_HEAP_CALLERS),0)
+$(error TOY_HEAP_CALLERS must be 0 or 1)
+endif
 # Paired pd 1.09 computed-layout reader, separate from the restart and GD sound experiments.
 ifeq ($(TOY_AIRFORCE),1)
 ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_EARLY_SDK)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),111100)
@@ -1886,6 +1903,9 @@ ifeq ($(TOY_R3_ROWS),1)
 endif
 ifeq ($(TOY_LONG_MAP),1)
 	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
+endif
+ifeq ($(TOY_HEAP_CALLERS),1)
+	@printf '%s\n' 'TOY_HEAP_CALLERS=1' >> $@.tmp
 endif
 ifeq ($(TOY_LAKE13),1)
 	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp

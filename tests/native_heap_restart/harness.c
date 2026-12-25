@@ -202,12 +202,12 @@ unsigned harness_rows(uint32_t out[][5],uint8_t sha[][32]) {
 #if KUI_NATIVE_HEAP_RESTART_ROUTINE
 /* docs/cdda-d1-spec-s-h1.md 3.2: the routine rows, for the H1 tests. */
 unsigned harness_routine_rows(uint32_t out[][9],uint8_t sha[][32]) {
-    for(unsigned i=0;i<2u;i++) {
+    for(unsigned i=0;i<KUI_NATIVE_HEAP_ROUTINE_ROWS;i++) {
         const struct kui_native_heap_routine_row *r=&kui_native_heap_routine_rows[i];
         const uint32_t w[9]={r->bytes,r->startup_slot,r->slot,r->routine,r->cell,r->load[0],r->load[1],r->pr[0],r->pr[1]};
         memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
     }
-    return 2u;
+    return KUI_NATIVE_HEAP_ROUTINE_ROWS;
 }
 unsigned harness_routine_ops(uint16_t out[26]) {memcpy(out,kui_native_heap_routine_ops,52);return 26u;}
 #endif

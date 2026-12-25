@@ -60,6 +60,9 @@ def need():
         raise unittest.SkipTest("Not run: supply " + ", ".join(missing))
     if not T.ROUTINE:
         raise unittest.SkipTest("Not run: the build is not a TOY_HEAP_ROUTINE=1 build")
+    if T.CALLERS:
+        raise unittest.SkipTest("Not run: a TOY_HEAP_CALLERS=1 build has Marionette Handler's row in place of "
+                                "these two (tests/test_native_heap_callers.py)")
     return (("Heisei", HEISEI), ("SpecOps", SPECOPS))
 
 
