@@ -31,6 +31,12 @@ docs/wince-cdda-manatee.md); the record has mapledev.dll's ROM table entry in
 place of the two sound DLLs', which only the game's process loads
 (game_module in tools/wince_cdda_bam4_kernels.py).
 
+The kernels in OWN_BUILDS carry their own link of nk.exe and of every DLL
+(docs/evidence/wince-cdda-worms-sega-rally-2-jpn-2026-12-25.md). Their nk.exe
+must have Worms Armageddon's functions but for the reviewed ones, which are named
+by the SHA-256 of their code, and every address in them must move as reviewed
+(compare_own_nk). Each defines its DLL builds itself, as OWN_SOUND's.
+
 For every kernel the values of include/kui/wince_cdda_worms_dlls.h are read
 back from its own DLLs (check_sound, check_core).
 
@@ -42,6 +48,7 @@ derived values are written. Usage:
 """
 import argparse
 import collections
+import difflib
 import hashlib
 import json
 from pathlib import Path
@@ -75,6 +82,7 @@ CANDIDATES = {
     'SUPER_PRODUCERS': '45ffe778a6d07b8b66e45f94bfd777ba8f070a640136d1e3324c23c877ff993f',
     'QUARTERBACK_CLUB_2000': '3bc1b35610c9a5f8d7bf8fca79832a8f8158c9a9d97ac3e2171843f2961adfdc',
     'UNDERCOVER': 'de89652550181482a1edc13f69d05e30fa234b3028360ea5a4a583c5de98a6d4',
+    'SEGA_RALLY_2_JPN': '26fd1b380981588989473e3c6ad32d6778b7f39c292d6376bf022790867fd67a',
 }
 # No DirectSound: the CD music plays through the game's own MANATEE driver.
 MANATEE_NAMES = ('UNDERCOVER',)
@@ -93,6 +101,20 @@ SOUND_DLLS = ('sndcore.dll', 'dsound.dll')
 # Its sound DLLs as files, the same on the discs of all three games.
 DISC_DLLS = {'dsound.dll': 'f396a9238dd4e9c86bb135dcc88feff89072d85e542ec8e80abc8e3917a96e18',
              'sndcore.dll': '7f2a90b8495f1ca759aa032106689d8f206964453059758d5a591d9418d55949'}
+# The kernels with their own link of nk.exe. 'functions' are its functions that
+# are not Worms Armageddon's: address and the SHA-256 of the code. 'gone' are
+# Worms Armageddon's that it lacks or has changed. 'moved' are the ranges of Worms
+# Armageddon's data with a shift of their own, not the data block's; none of them
+# holds a word that the player or the loader reads.
+OWN_BUILDS = {'SEGA_RALLY_2_JPN': {
+    'functions': {0x8c02d874: '4d423a3e4ab9683365f4d6b74cce8f7647c9d11d394721e4b4c9c089ccb504b9',
+                  0x8c02e060: '10eced58f78df66113ff9df6f5d5de247a98120264cb48c4fdd1aa426f2af746',
+                  0x8c02e528: '5d451cbe503f82349a86cf6e272777acfc56fbabe6d03afbd7968fe82948e817'},
+    'gone': (0x8c02d5d8, 0x8c02dda8, 0x8c02e56c, 0x8c02e5b4, 0x8c02e91c, 0x8c02e970),
+    'moved': ((0x8c121ea4, 0x8c1220e0, 0x54010), (0x8c1220e0, 0x8c122104, 0x53dc4),
+              (0x8c128c64, 0x8c128c68, 0x53ffc)),
+    'disc_dlls': {'dsound.dll': '3f8561542297ed3285e4bdb5e02c19202d782692bb971d09d752f037c1d7c1e8',
+                  'sndcore.dll': '669ebfd50c29418a8dd9416f18b2bd4c6f1ec2e49a7dfdf58e131f2342f52933'}}}
 RAM_END = 0x8cef0000
 OEM = (0x8cef0000, 0x110000)
 WIN32_RECORD, CALLBACK_SENTINEL = 0x8c011b7c, 0x8c011b00
@@ -190,6 +212,125 @@ def compare_older_nk(reference, rom):
                 moved_text=count['text'], metadata=count['metadata'])
 
 
+def nk_functions(rom):
+    """nk.exe's functions by its .pdata: address, bytes, and their code with the literals
+    apart: (code, [(offset, value)]). Calls and branches out of a function are literals."""
+    module = rom.modules['nk.exe']
+    text = module['sections'][0]
+    low, high = text['data_address'], text['data_address'] + text['virtual_bytes']
+    table = next(s for s in module['sections'] if s['virtual_bytes'] == module['directories'][3][1])
+    words = loaded(rom, table)
+    out = []
+    for at in range(0, len(words) - 1, 2):
+        start, size = words[at], ((words[at + 1] >> 8) & 0x3fffff) * 2
+        if not start:
+            continue
+        if not low <= start < start + size <= high:
+            raise ValueError("nk.exe's function table has %#x" % start)
+        code = struct.unpack('<%dH' % (size // 2), rom.address_read(start, size))
+        plain, literals, pool = [], [], set()
+        for i, word in enumerate(code):
+            if i in pool:
+                continue
+            address, kind = start + 2 * i, word >> 12
+            if kind == 0xd:
+                place = (address & ~3) + 4 + (word & 0xff) * 4
+                pool |= {(place - start) // 2, (place - start) // 2 + 1}
+                literals.append((2 * i, struct.unpack('<I', rom.address_read(place, 4))[0]))
+                plain.append((kind, word >> 8 & 15))
+            elif kind == 9:
+                place = address + 4 + (word & 0xff) * 2
+                pool.add((place - start) // 2)
+                plain.append((kind, word >> 8 & 15, struct.unpack('<H', rom.address_read(place, 2))[0]))
+            elif kind in (10, 11):
+                target = address + 4 + 2 * ((word & 0xfff) - ((word & 0x800) << 1))
+                if start <= target < start + size:
+                    plain.append((kind, target - start))
+                else:
+                    literals.append((2 * i, target))
+                    plain.append((kind,))
+            else:
+                plain.append(word)
+        out.append((start, size, tuple(plain), literals))
+    return sorted(out)
+
+
+def nk_globals():
+    """The words of nk.exe that the player and the loader use, at Worms Armageddon's places."""
+    text = (ROOT / 'include/kui/wince_cdda_worms_kernel.h').read_text()
+    return {name: int(value, 16) for name, value in re.findall(
+        r'^#define KUI_WORMS_CE_(\w+) \(UINT32_C\((0x[0-9a-f]+)\)\+KUI_WORMS_CE_SHIFT\)$', text, re.M)}
+
+
+def compare_own_nk(reference, rom, reviewed):
+    """nk.exe is Worms Armageddon's in another link: every function of either is the same
+    code in the other or is named in reviewed. Every address in the common ones maps to one
+    address: a function's to its pair's, one of the data by the data block's shift or by
+    that of its reviewed range. The counts are of different addresses, not of words."""
+    r_copy, k_copy = reference.copies, rom.copies
+    if len(r_copy) != 1 or len(k_copy) != 1:
+        raise ValueError('Expected one kernel data copy record')
+    shift = (k_copy[0]['destination'] - r_copy[0]['destination']) & 0xffffffff
+    r_functions, k_functions = nk_functions(reference), nk_functions(rom)
+    pairs, left = [], []
+    for tag, i, j, k, l in difflib.SequenceMatcher(None, [f[2] for f in r_functions],
+                                                   [f[2] for f in k_functions], autojunk=False).get_opcodes():
+        if tag == 'equal':
+            pairs += list(zip(r_functions[i:j], k_functions[k:l]))
+        else:
+            left.append((r_functions[i:j], k_functions[k:l]))
+    # Functions that moved past others, and those whose literals another function loads.
+    r_left = [f for r, _ in left for f in r]
+    k_left = [f for _, k in left for f in k]
+    image = range(BODY_BASE, RAM_END)
+
+    def words(source, f):
+        start, end = f[0] + 3 & ~3, f[0] + f[1] & ~3
+        return struct.unpack('<%dI' % ((end - start) // 4), source.address_read(start, end - start))
+    for f in list(r_left):
+        for g in k_left:
+            if g[2] == f[2]:
+                pairs.append((f, g))
+            elif g[1] == f[1] and not (g[0] - f[0]) & 3:
+                both = list(zip(words(reference, f), words(rom, g)))
+                addresses = [w for w in both if w[0] in image and w[1] in image]
+                if any(w[0] != w[1] and w not in addresses for w in both):
+                    continue
+                pairs.append(tuple((*h[:3], [(0, w[side]) for w in addresses]) for side, h in enumerate((f, g))))
+            else:
+                continue
+            r_left.remove(f)
+            k_left.remove(g)
+            break
+    found = {f[0]: hashlib.sha256(rom.address_read(f[0], f[1])).hexdigest() for f in k_left}
+    if tuple(f[0] for f in r_left) != tuple(reviewed['gone']) or found != reviewed['functions']:
+        raise ValueError("nk.exe's functions that are not %s are not the reviewed ones: %s and %s" % (
+            LABEL, [hex(f[0]) for f in r_left], {hex(at): digest for at, digest in found.items()}))
+    moved = {}
+    for f, g in pairs:
+        for (at, wa), (_, wb) in zip(f[3], g[3]):
+            if moved.setdefault(wa, wb) != wb:
+                raise ValueError('nk.exe has two places for %#x: %#x, %#x' % (wa, moved[wa], wb))
+    ram, count = range(reference.header['ram_start'], RAM_END), collections.Counter()
+    starts = {f[0]: g[0] for f, g in pairs}
+
+    def shift_at(address):
+        return next((own for low, high, own in reviewed['moved'] if low <= address < high), shift)
+    for wa, wb in moved.items():
+        if wa in ram and (wb - wa) & 0xffffffff != shift_at(wa) or starts.get(wa, wb) != wb:
+            raise ValueError('nk.exe has %#x where %#x moved elsewhere' % (wb, wa))
+        count['data' if wa in ram else 'other'] += wa != wb
+    for name, place in nk_globals().items():
+        if shift_at(place) != shift:
+            raise ValueError('%s lies in a range that moved elsewhere' % name)
+    for source in (reference, rom):
+        held = [word for section in source.modules['nk.exe']['sections'] for word in loaded(source, section)]
+        if held.count(source.header_address) != 1:
+            raise ValueError('nk.exe must hold one ROM header pointer')
+    return dict(shift=shift if shift < 0x80000000 else shift - (1 << 32), differing=sum(count.values()),
+                moved=count['data'], functions=len(pairs))
+
+
 def rom_dll(rom, name):
     """A DLL in the kernel ROM: nominal base, section places and sizes, reader, imports."""
     module = rom.modules[name]
@@ -198,13 +339,13 @@ def rom_dll(rom, name):
                 read=lambda rva, count: rom.rva_read(module, rva, count), imports=rom.imports(module))
 
 
-def disc_dll(path, name):
+def disc_dll(path, name, known=None):
     """The same of a DLL file on a disc, known by its SHA-256."""
     file = next((f for f in Path(path).iterdir() if f.name.lower() == name), None)
     if file is None:
         raise ValueError('No %s in %s' % (name, path))
     pe = PE(file)
-    if hashlib.sha256(pe.data).hexdigest() != DISC_DLLS[name]:
+    if hashlib.sha256(pe.data).hexdigest() != (known or DISC_DLLS)[name]:
         raise ValueError('%s is not the reviewed file' % file)
     return dict(base=pe.image_base, span=pe.image_bytes, reloc=True,
                 sections=[(s['rva'], s['virtual_bytes']) for s in pe.sections],
@@ -230,8 +371,8 @@ CORE_FUNCTIONS = {
     'wait_single': (0x8358, 32, 0xddf88da0), 'close_handle': (0x8110, 8, 0x4dcea5a7),
     'virtual_alloc': (0x848c, 8, 0x3a94fd2a), 'virtual_free': (0x8494, 8, 0x08a29fa8),
     'set_kmode': (0x8824, 20, 0x7ae32575), 'flush_cache': (0x88b8, 8, 0x914c763f),
-    'tick_count': (0x84ec, 8, 0xdce3a077), 'enter': (0x8a78, 32, 0x12d156c9),
-    'leave': (0x8adc, 32, 0x661d8023)}
+    'tick_count': (0x84ec, 8, 0xdce3a077), 'enter': (0x8a78, 32, None),
+    'leave': (0x8adc, 32, None)}  # None: the header's, as each build has its own
 
 
 def check_core(reference, rom, c):
@@ -246,10 +387,9 @@ def check_core(reference, rom, c):
     places = {e['ordinal']: e['rva'] for e in rom.exports(module)}
     for name, (rva, count, crc) in CORE_FUNCTIONS.items():
         at = c['coredll_%s_rva' % name]
+        crc = c['coredll_%s_crc' % name] if crc is None else crc
         if places.get(ordinals[rva]) != at or crc32(rom.rva_read(module, at, count)) != crc:
             raise ValueError("coredll.dll's %s is not the header's" % name)
-    if (c['coredll_enter_crc'], c['coredll_leave_crc']) != (CORE_FUNCTIONS['enter'][2], CORE_FUNCTIONS['leave'][2]):
-        raise ValueError('The header has another critical section code')
     return {name: ordinals[CORE_FUNCTIONS[name][0]] for name in ('enter', 'leave')}
 
 
@@ -259,7 +399,7 @@ def check_sound(dsound, sndcore, c, critical):
     for dll, name, want in (
             (dsound, 'dsound.dll', [(0x1000, c['dsound_text_bytes']), (0x9000, 0x400),
                                     (0xa000, c['dsound_pdata_bytes']), (0xb000, c['dsound_reloc_bytes'])]),
-            (sndcore, 'sndcore.dll', [(0x1000, c['sndcore_text_bytes']), (0x5000, 0x1184),
+            (sndcore, 'sndcore.dll', [(0x1000, c['sndcore_text_bytes']), (0x5000, c['sndcore_data_bytes']),
                                       (0x7000, c['sndcore_pdata_bytes']), (0x8000, c['sndcore_reloc_bytes'])])):
         if dll['sections'] != want[:4 if dll['reloc'] else 3] or dll['span'] != {'dsound.dll': 0xc000}.get(name, 0x9000):
             raise ValueError("%s's layout is not the header's" % name)
@@ -279,6 +419,15 @@ def check_sound(dsound, sndcore, c, critical):
             raise ValueError("dsound.dll's import of %sCriticalSection is not at the header's place" % name.title())
     if struct.pack('<I', dsound['base'] + c['dsound_singleton_rva']) not in dsound['read'](c['dsound_create_rva'], 0x120):
         raise ValueError("dsound.dll's DirectSoundCreate does not use the header's object holder")
+    # The sound restart's places: the user's close loads the count, the memory's
+    # code its object, whose method 4 is the free.
+    table = struct.unpack('<5I', sndcore['read'](c['sndcore_memory_table_rva'], 20))
+    for word, start, count in (('users', c['sndcore_release_rva'], 0x80),
+                               ('memory', 0x1000, c['sndcore_text_bytes'])):
+        if struct.pack('<I', sndcore['base'] + c['sndcore_%s_rva' % word]) not in sndcore['read'](start, count):
+            raise ValueError("sndcore.dll's %s word is not at the header's place" % word)
+    if table[4] != sndcore['base'] + c['sndcore_memory_free_rva']:
+        raise ValueError("sndcore.dll's sound memory method is not at the header's place")
     for dll, prefix, names in ((dsound, 'dsound_', ('create', 'create_buffer', 'play', 'position')),
                                (sndcore, 'sndcore_', ('entry', 'init', 'release'))):
         for name in names:
@@ -289,13 +438,14 @@ def check_sound(dsound, sndcore, c, critical):
 def needed_kernels(name):
     """The reviewed kernels, by name, that this one's DLLs are compared with besides the reference."""
     return ({OLDER, OLDER_KERNELS[name]} if name in OLDER_KERNELS else
-            {OWN_SOUND[name]} if name in OWN_SOUND else set())
+            {OWN_SOUND[name]} if name in OWN_SOUND else {name} if name in OWN_BUILDS else set())
 
 
 def derive(reference, rom, raw, name=REFERENCE_NAME, references=None):
     """references: the kernels of needed_kernels, by name."""
-    older = name in OLDER_KERNELS
-    nk = compare_older_nk(reference, rom) if older else compare_nk(reference, rom, LABEL)
+    older, own = name in OLDER_KERNELS, name in OWN_BUILDS
+    nk = (compare_older_nk(reference, rom) if older else
+          compare_own_nk(reference, rom, OWN_BUILDS[name]) if own else compare_nk(reference, rom, LABEL))
     shift = nk['shift']
     for address, count in ((WIN32_RECORD, 3), (CALLBACK_SENTINEL, 1)):
         if rom.address_read(address, 4 * count) != reference.address_read(address, 4 * count):
@@ -314,7 +464,7 @@ def derive(reference, rom, raw, name=REFERENCE_NAME, references=None):
     for dll in held:
         build, moved, label = reference, shift, LABEL
         other = (OLDER_KERNELS[name] if older and dll == 'coredll.dll' else OLDER if older else
-                 OWN_SOUND.get(name) if dll == 'dsound.dll' else None)
+                 name if own else OWN_SOUND.get(name) if dll == 'dsound.dll' else None)
         if other:
             if other not in (references or {}):
                 raise ValueError("%s's %s needs the kernel of %s" % (name, dll, other))
@@ -334,11 +484,13 @@ def derive(reference, rom, raw, name=REFERENCE_NAME, references=None):
         dll_words_compared={dll: dlls[dll]['words_compared'] for dll in held},
         dll_words_straddled={dll: dlls[dll]['straddled'] for dll in held},
         **({'sound': OWN_SOUND[name]} if name in OWN_SOUND else {}),
+        **({'sound': name, 'core': name, 'nk_functions_common': nk['functions'],
+            'nk_functions_own': len(OWN_BUILDS[name]['functions'])} if own else {}),
         **({'sound': OLDER, 'core': OLDER_KERNELS[name], 'nk_words_moved_text': nk['moved_text'],
             'nk_link_metadata_words': nk['metadata']} if older else {}))
 
 
-BUILD_KEYS = ('sound', 'core')  # in the records of OLDER_KERNELS and OWN_SOUND only
+BUILD_KEYS = ('sound', 'core')  # in the records of OLDER_KERNELS, OWN_SOUND and OWN_BUILDS only
 
 
 def emit(name, values):
@@ -388,6 +540,8 @@ def main():
     parser.add_argument('--reference', type=Path, required=True, help='Worms Armageddon US 0WINCEOS.BIN')
     parser.add_argument('kernels', nargs='*', help='NAME=PATH, NAME one of ' + ', '.join(CANDIDATES))
     parser.add_argument('--disc-dlls', type=Path, help="directory with the older build's DSOUND.DLL and SNDCORE.DLL")
+    parser.add_argument('--own-disc-dlls', action='append', default=[], metavar='NAME=DIRECTORY',
+                        help='the same of a kernel with its own builds')
     parser.add_argument('--emit', action='store_true', help="print each kernel's header block")
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check-header', action='store_true')
@@ -396,6 +550,8 @@ def main():
     report = {'schema': 'kui.wince.cdda-worms-kernels.v1', 'reference': REFERENCE_NAME,
               'reference_sha256': REFERENCE_SHA256, 'kernels': {}}
     disc = {dll: disc_dll(args.disc_dlls, dll) for dll in SOUND_DLLS} if args.disc_dlls else {}
+    own_disc = {name: {dll: disc_dll(path, dll, OWN_BUILDS[name]['disc_dlls']) for dll in SOUND_DLLS}
+                for name, path in (i.split('=', 1) for i in args.own_disc_dlls)}
     roms = {}
     for name, path in [(REFERENCE_NAME, args.reference)] + [tuple(i.split('=', 1)) for i in args.kernels]:
         raw = Path(path).read_bytes()
@@ -415,13 +571,15 @@ def main():
         sources = [('kernel', {dll: rom_dll(rom, dll) for dll in SOUND_DLLS})] if values['dsound_toc'] else []
         if name in OLDER_KERNELS and disc:
             sources.append(('disc', disc))
+        if name in own_disc:
+            sources.append(('disc', own_disc[name]))
         if not sources and not manatee:
             parser.error("%s's kernel holds no sound DLL: give the disc's with --disc-dlls" % name)
         for _, dlls in sources:
             check_sound(dlls['dsound.dll'], dlls['sndcore.dll'], places, critical)
         values['dll_values_checked'] = ['coredll.dll'] + ["%s's sound DLLs" % where for where, _ in sources]
-        if ('disc', disc) in sources:
-            values['disc_dll_sha256'] = DISC_DLLS
+        if any(where == 'disc' for where, _ in sources):
+            values['disc_dll_sha256'] = OWN_BUILDS[name]['disc_dlls'] if name in own_disc else DISC_DLLS
         report['kernels'][name] = values
         print('%-20s %s shift %+#8x  ROMHDR %08x crc %08x  TOCs %08x %08x %08x  nk.exe words moved %d of %d'
               % (name, digest[:12], values['data_shift'], values['romhdr'], values['romhdr_crc'],
@@ -430,6 +588,9 @@ def main():
         if name in OLDER_KERNELS:
             print('  older nk.exe: %d more words moved with its text, %d of link metadata; sound DLLs read from: %s'
                   % (values['nk_words_moved_text'], values['nk_link_metadata_words'], ', '.join(w for w, _ in sources)))
+        if name in OWN_BUILDS:
+            print('  own nk.exe: %d functions as in Worms Armageddon, %d reviewed ones; sound DLLs read from: %s'
+                  % (values['nk_functions_common'], values['nk_functions_own'], ', '.join(w for w, _ in sources)))
         # A 64 KiB move also explains a word that differs by one in its low
         # byte, so a nonzero count here needs a look at those words.
         if any(values['dll_words_straddled'].values()):

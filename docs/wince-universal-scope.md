@@ -119,7 +119,7 @@ In practice that means one test game per family and per group (section 4), not o
 | KISS | new contract, RAM end 0x8cff0000 | 2 (1) | KISS Psycho Circus US/PAL |
 | Sno-Cross | new; WWP's code with moved vtables | 2 (1) | Sno-Cross US/PAL |
 | QBC 2000 | new; close to Worms' | 2 (1) | NFL Quarterback Club 2000 US/PAL |
-| Sega Rally 2 JPN | compared 25 Dec 2026: an older link still; DirectSound's stop differs ([record](evidence/wince-cdda-worms-older-build-2026-12-25.md)) | 1 (1) | Sega Rally 2 JPN |
+| Sega Rally 2 JPN | module built and host checked 25 Dec 2026, console not run: an older link still, and a player change for its DirectSound's stop ([record](evidence/wince-cdda-worms-sega-rally-2-jpn-2026-12-25.md)) | 1 (1) | Sega Rally 2 JPN |
 | No DirectSound (`MANATEE.DRV`) | no adapter type exists | 9 (7) | Resident Evil 2 US/PAL (4 discs), Biohazard 2 Value Plus (2), Hundred Swords x2, Undercover AD2025 Kei |
 
 Two of the 8 new groups, NC2-PAL and Sno-Cross, look like constant-level variants of WWP's contract. A stricter grouping, which also splits on `sndcore`/`coredll` class, gives 13 compiled groups.

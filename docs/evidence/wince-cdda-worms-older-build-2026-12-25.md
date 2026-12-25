@@ -158,5 +158,5 @@ To fit, it needs:
 3. an admission rule in the kernel tool as strict as the one above, with each of the
    changed kernel functions named by its SHA-256.
 
-It is part of roadmap step S15, and the player change is a behaviour change of its
-own.
+It is part of roadmap step S15. All three were added on 25 Dec 2026
+([record](wince-cdda-worms-sega-rally-2-jpn-2026-12-25.md)).

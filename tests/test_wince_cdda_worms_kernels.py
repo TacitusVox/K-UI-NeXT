@@ -197,6 +197,41 @@ class Nk:
         self.memory[base] = bytes(data)
 
 
+class OwnNk:
+    """An authored nk.exe of functions in a given order: (name, number, literals). A literal is
+    a function's name, or an address of the data block at no shift."""
+    TEXT, TABLE, DATA = 0x8c011000, 0x8c030000, 0x8c031000
+
+    def __init__(self, functions, shift, moved={}):
+        self.header = {'ram_start': 0x8c11f000 + shift}
+        self.header_address = 0x8c100000 + shift
+        # Numbered moves, a load and a nop for each literal, the return, the literals.
+        self.at, at = {}, self.TEXT + 0x40
+        for name, number, literals in functions:
+            self.at[name] = at
+            at += 4 * (4 + 2 * len(literals))
+        text, records = bytearray(at - self.TEXT), b''
+        for name, number, literals in functions:
+            start, count = self.at[name] - self.TEXT, len(literals)
+            loads = [0xd100 | (16 + 4 * count + 4 * i - (8 + 2 * i & ~3) - 4) // 4 for i in range(count)]
+            code = [0xe000 | number] * 4 + loads + [0x0009] * count + [0x000b, 0x0009, 0x0009, 0x0009]
+            pool = [self.at.get(v) or v + moved.get(v, shift) for v in literals]
+            struct.pack_into('<%dH%dI' % (len(code), count), text, start, *code, *pool)
+            size = 2 * len(code) + 4 * count
+            records += struct.pack('<2I', self.at[name], (size // 2) << 8 | 0x40000003)
+        data = struct.pack('<2I', self.header_address, 5)
+        self.memory = {self.TEXT: bytes(text), self.TABLE: records, self.DATA: data}
+        directories = [(0, 0)] * 16
+        directories[3] = (0x20000, len(records))
+        self.modules = {'nk.exe': dict(directories=directories, sections=[
+            dict(rva=rva, virtual_bytes=len(self.memory[address]), stored_bytes=len(self.memory[address]),
+                 flags=0x60000020, data_address=address, compressed=False)
+            for rva, address in ((0x1000, self.TEXT), (0x20000, self.TABLE), (0x22000, self.DATA))])}
+        self.copies = [dict(source=self.DATA, copied_bytes=8, total_bytes=8, destination=0x8c121c00 + shift)]
+
+    address_read, flip = Nk.address_read, Nk.flip
+
+
 class OtherBuilds(unittest.TestCase):
     """The rule for the older nk.exe build, and the places in each build's DLLs."""
 
@@ -228,6 +263,44 @@ class OtherBuilds(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'layout'):
             worms.compare_older_nk(reference, changed)
 
+    HEAP, TAIL = 0x8c126410, 0x8c128c64
+
+    def own(self, order='ACBE', shift=0x54000, moved={0x8c128c64: 0x53ffc}):
+        functions = dict(A=(1, ['B', self.HEAP]), B=(2, [self.HEAP, self.TAIL]), C=(3, ['A']), D=(4, ['C']),
+                         E=(5, ['A', self.HEAP]))
+        return OwnNk([(name, *functions[name]) for name in order], shift, moved)
+
+    def test_own_nk(self):
+        reference, rom = self.own('ABCD', 0, {}), self.own()
+        code = {name: rom.address_read(rom.at[name], 32 if name == 'E' else 0) for name in 'E'}
+        reviewed = dict(functions={rom.at['E']: hashlib.sha256(code['E']).hexdigest()}, gone=(reference.at['D'],),
+                        moved=((self.TAIL, self.TAIL + 4, 0x53ffc),))
+        self.assertEqual(worms.compare_own_nk(reference, rom, reviewed),
+                         dict(shift=0x54000, differing=3, moved=2, functions=3))
+        # Any other instruction, address or function is refused.
+        for at in range(rom.TEXT + 0x40, rom.TEXT + len(rom.memory[rom.TEXT]), 4):
+            changed = copy.deepcopy(rom)
+            changed.flip(at)
+            with self.subTest(hex(at)), self.assertRaises(ValueError):
+                worms.compare_own_nk(reference, changed, reviewed)
+        for name, value in (('functions', {}), ('gone', ()), ('moved', ()),
+                            ('moved', reviewed['moved'] + ((self.HEAP + 4, self.HEAP + 8, 0x54010),))):
+            with self.subTest(name), self.assertRaises(ValueError):
+                worms.compare_own_nk(reference, rom, dict(reviewed, **{name: value}))
+        with self.assertRaises(ValueError):
+            worms.compare_own_nk(reference, self.own('AACBE'), reviewed)
+        rom.memory[rom.DATA] = bytes(8)
+        with self.assertRaisesRegex(ValueError, 'ROM header pointer'):
+            worms.compare_own_nk(reference, rom, reviewed)
+
+    def test_own_build(self):
+        name = 'SEGA_RALLY_2_JPN'
+        self.assertEqual(worms.needed_kernels(name), {name})
+        # The words the player and the loader use move with the data block.
+        self.assertEqual(len(worms.nk_globals()), 10)
+        for low, high, shift in worms.OWN_BUILDS[name]['moved']:
+            self.assertFalse([word for word, at in worms.nk_globals().items() if low <= at < high])
+
     @staticmethod
     def code(crc):
         """32 authored bytes with this CRC32."""
@@ -250,7 +323,11 @@ class OtherBuilds(unittest.TestCase):
                 rva = c[key[:-4] + '_rva']
                 memory[key.startswith('sndcore_')][rva:rva + 32] = self.code(value)
         layouts = ([(0x1000, c['dsound_text_bytes']), (0x9000, 0x400), (0xa000, 0x610), (0xb000, c['dsound_reloc_bytes'])],
-                   [(0x1000, 0x3885), (0x5000, 0x1184), (0x7000, 0x378), (0x8000, 0x494)])
+                   [(0x1000, c['sndcore_text_bytes']), (0x5000, c['sndcore_data_bytes']),
+                    (0x7000, c['sndcore_pdata_bytes']), (0x8000, c['sndcore_reloc_bytes'])])
+        for place, value in ((c['sndcore_release_rva'] + 0x60, c['sndcore_users_rva']), (0x2b58, c['sndcore_memory_rva']),
+                             (c['sndcore_memory_table_rva'] + 16, c['sndcore_memory_free_rva'])):
+            struct.pack_into('<I', memory[1], place, base + value)
         symbols = [dict(iat_rva=0x9000 + 4 * i, ordinal=100 + i) for i in range(8)]
         for name, ordinal in (('enter', 4), ('leave', 5)):
             symbols[(c['dsound_%s_iat_rva' % name] - 0x9000) // 4]['ordinal'] = ordinal
@@ -261,8 +338,9 @@ class OtherBuilds(unittest.TestCase):
 
     def test_sound_places(self):
         builds = [worms.contract(), worms.contract('KITAHEI_GOLD', 'KITAHEI_GOLD'),
-                  worms.contract('KITAHEI_GOLD', 'EISEI_MEIJIN_III'), worms.contract('QUARTERBACK_CLUB_2000')]
-        self.assertEqual([c['coredll_text_bytes'] for c in builds], [0x1a0ef, 0x2153f, 0x1a04f, 0x1a0ef])
+                  worms.contract('KITAHEI_GOLD', 'EISEI_MEIJIN_III'), worms.contract('QUARTERBACK_CLUB_2000'),
+                  worms.contract('SEGA_RALLY_2_JPN', 'SEGA_RALLY_2_JPN')]
+        self.assertEqual([c['coredll_text_bytes'] for c in builds], [0x1a0ef, 0x2153f, 0x1a04f, 0x1a0ef, 0x12d46])
         critical = dict(enter=4, leave=5)
         for c in builds:
             for reloc in (False, True):
@@ -272,7 +350,7 @@ class OtherBuilds(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             worms.check_sound(*self.sound(c, reloc), other, critical)
         # Each value of the header is one that the check reads.
-        for c in builds[1], builds[3]:
+        for c in builds[1], builds[3], builds[4]:
             for key in c:
                 if key.startswith(('dsound_', 'sndcore_')) and key not in ('dsound_toc', 'sndcore_toc'):
                     with self.subTest(key), self.assertRaises(ValueError):
@@ -286,7 +364,10 @@ class OtherBuilds(unittest.TestCase):
             self.assertEqual(records[name]['dsound_toc'] == 0, records[name]['sndcore_toc'] == 0)
         for name, sound in worms.OWN_SOUND.items():
             self.assertEqual((records[name]['sound'], 'core' in records[name]), (sound, False))
-        for name in set(records) - set(worms.OLDER_KERNELS) - set(worms.OWN_SOUND):
+        for name in worms.OWN_BUILDS:
+            self.assertEqual((records[name]['sound'], records[name]['core']), (name, name))
+            self.assertEqual(records[name]['kernel_sha256'], worms.CANDIDATES[name])
+        for name in set(records) - set(worms.OLDER_KERNELS) - set(worms.OWN_SOUND) - set(worms.OWN_BUILDS):
             self.assertNotIn('sound', records[name])
 
 

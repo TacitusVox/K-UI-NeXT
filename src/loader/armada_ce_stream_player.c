@@ -56,6 +56,16 @@ _Static_assert(!(KUI_ARMADA_CE_STREAM_STAGE_BYTES%32u) && !(RAW_BYTES%32u) && !(
 #define DEVICE_VOICES 16u
 #define DEVICE_OWNER_OFFSET 24u
 #define DEVICE_CS_OFFSET 88u
+/* A DSOUND build whose finished buffers keep their two entries in the device's
+ * owner table (kui/wince_cdda_worms_dlls.h): the buffer's state word is then 1,
+ * voices but none playing. */
+#if KUI_WINCE_CDDA_WORMS && KUI_WORMS_CE_DSOUND_KEEPS_VOICES
+#define KEEPS_VOICES 1
+#define BUFFER_STATE_OFFSET 180u
+#define BUFFER_STATE_IDLE 1u
+#else
+#define KEEPS_VOICES 0
+#endif
 #define WORKER_TOKEN UINT32_C(0x5354524d)
 #define STEP_MS 20u
 #define SOUNDING_STEP_MS 10u /* The ring in sound memory lasts 184 ms. */
@@ -766,6 +776,15 @@ static bool worms_stop_voices(uint32_t *owned,uint32_t *pending) {
     }
     *owned=own;
     *pending=valid?active.value&(own|(player.stop_voice_mask&possible)):0u;
+#if KEEPS_VOICES
+    /* The sweep that follows the end of both voices leaves the buffer its
+     * entries and says so in its state: no voice is owned by a sound then. */
+    struct kui_armada_ce_ram_binding state;
+    if(valid && own) {
+        if(!mapped_word(player.stats.buffer+BUFFER_STATE_OFFSET,&state)) valid=false;
+        else if(state.value==BUFFER_STATE_IDLE) *owned=0u;
+    }
+#endif
     mask_end(saved);
 #if KUI_WINCE_CDDA_WWP
     (void)call(player.binding.leave_cs,player.binding.device+108u,0,0,0);
@@ -793,7 +812,8 @@ static bool stopped(void) {
     }
     /* Stop requests cleanup. Callback1c58 clears active+112 only after its
      * final host read; it deliberately retains the owner-table entries.
-     * GetStatus2980 then sweeps those finished owners through1d44/42b0.
+     * GetStatus2980 then sweeps those finished owners through1d44/42b0 (a
+     * build that keeps the entries marks the buffer idle there instead).
      * World Party's callback49c4 clears active+132 after its final host read;
      * GetStatus2e98 sweeps through1ff0/47a0/48a4/20a4. A stereo sweep may need
      * another worker visit. Its Stop return/status bits alone prove neither
@@ -1268,6 +1288,13 @@ static bool start(void) {
         struct kui_armada_ce_ram_binding owner;
         if(!mapped_word(player.binding.device+DEVICE_OWNER_OFFSET+i*4u,&owner)) {owners_valid=false;break;}
         if(!owner.value) ++player.stats.free_voices;
+#if KEEPS_VOICES
+        /* Play takes the entries of an idle buffer too, this one's first. A
+         * buffer whose state cannot be read counts as playing. */
+        struct kui_armada_ce_ram_binding state;
+        if(owner.value && mapped_word(owner.value+BUFFER_STATE_OFFSET,&state) &&
+           state.value==BUFFER_STATE_IDLE) ++player.stats.free_voices;
+#endif
     }
     bool admitted=owners_valid && player.stats.free_voices>=2u && mail_current();
     if(admitted) player.stats.last_hresult=call(player.binding.play,player.stats.buffer,0,0,1u);

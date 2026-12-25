@@ -51,3 +51,30 @@ has very little memory. Both have a record and a module since 25 Dec 2026
   Hits 2's games are DLLs that its menu loads, so one process owns the sound.
 - **Not run:** the console, and the games' own executables. None of the four was
   in the data session of 19 Nov 2026.
+
+## Five Japanese games with short CD audio (25 Dec 2026)
+
+**Status: modules built and host checked at `886c84416886`, not delivered. Console:
+not run.** Part of roadmap step S15 (the Giant Killers group's kernels at hand).
+
+All five kernels have World Party's `nk.exe` and `coredll.dll` with exactly Bang!
+Gunship Elite's sound build. Derived values:
+[evidence](evidence/wince-cdda-wwp-short-audio-kernels-2026-12-25.json).
+
+| Module (`886c84416886`, 137,716 bytes each) | Game | Tracks (seconds) | Payload CRC | SHA-256 |
+|---|---|---|---|---|
+| `ce-cdda-984f72230b9a.kui` | Yukigatari (T37909M) | 5 (8.5 to 11.8) | `B88457A7` | `ff47db9d5a4846d6...` |
+| `ce-cdda-5699fcb655cc.kui` | Princess Maker Collection (T44801M) | 1 (11.6) | `1B17439F` | `d0b86fd8112658aa...` |
+| `ce-cdda-dc2f24752b00.kui` | Yoshia no Oka de Nekoronde (T18704M) | 1 (27.7) | `D91DBCB4` | `1fe9d669f11b2ace...` |
+| `ce-cdda-7e3b1ca3c85b.kui` | Evangelion Type C (T35102M) | 1 (10.8) | `4FB549DE` | `49475f2e79bdc321...` |
+| `ce-cdda-8a9eda461202.kui` | Evangelion Type E (T35101M) | 1 (10.8) | `F736FF09` | `8e8a5b90933390df...` |
+
+**Only Yukigatari's program plays CD audio.** The other four never send a play request
+([record](evidence/wince-cd-audio-requests-2026-12-25.md)), so their modules have nothing
+to play and need no console test. The same reading covers some games of the earlier
+rounds (Urban Chaos, StarLancer, Miss Moonlight and others).
+
+Their bootstrap 2 has no play-history recorder, and run on the host it writes only its
+own last kilobyte. The modules pass the linked checks, and `test-wince-packaged-prepare`
+passes with each module and its real kernel under this source and the installed K-UI's
+(930,759 to 931,353 checks). The group's tests run for all 31 kernels.

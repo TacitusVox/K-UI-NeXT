@@ -156,7 +156,7 @@
 #define KUI_ARMADA_CE_LIVE_COREDLL_SPAN ((uint32_t)KUI_WORMS_CE_COREDLL_SPAN)
 /* COREDLL's ROM .data (Worms Armageddon's at 0x1c000) has its basename/table
  * after the original bytes (0xec). Its .text ends in the page before. */
-#define KUI_ARMADA_CE_LIVE_TABLE_RVAS {0x940cu,0x6190u,KUI_WORMS_CE_COREDLL_DATA_RVA+KUI_WORMS_CE_COREDLL_DATA_BYTES+12u}
+#define KUI_ARMADA_CE_LIVE_TABLE_RVAS {0x940cu,0x500cu+KUI_WORMS_CE_SNDCORE_DATA_BYTES,KUI_WORMS_CE_COREDLL_DATA_RVA+KUI_WORMS_CE_COREDLL_DATA_BYTES+12u}
 #define KUI_ARMADA_CE_LIVE_SINGLETON_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_SINGLETON_RVA)
 #define KUI_ARMADA_CE_LIVE_CREATE_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_CREATE_RVA)
 #define KUI_ARMADA_CE_LIVE_ADDREF_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_ADDREF_RVA)
@@ -429,7 +429,7 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sections(
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     static const uint32_t ds_rva[3]={0x1000u,0x9000u,0xa000u},sn_rva[3]={0x1000u,0x5000u,0x7000u};
     static const uint32_t ds_size[3]={KUI_WORMS_CE_DSOUND_TEXT_BYTES,0x460u,KUI_WORMS_CE_DSOUND_PDATA_BYTES},
-        sn_size[3]={KUI_WORMS_CE_SNDCORE_TEXT_BYTES,0x11e4u,KUI_WORMS_CE_SNDCORE_PDATA_BYTES};
+        sn_size[3]={KUI_WORMS_CE_SNDCORE_TEXT_BYTES,KUI_WORMS_CE_SNDCORE_DATA_BYTES+96u,KUI_WORMS_CE_SNDCORE_PDATA_BYTES};
     static const uint32_t flags[3]={0x60000020u,0xc0002040u,0x40002040u};
     static const uint32_t co_rva[4]={0x1000u,KUI_WORMS_CE_COREDLL_DATA_RVA,KUI_WORMS_CE_COREDLL_PDATA_RVA,KUI_WORMS_CE_COREDLL_RSRC_RVA};
     /* .data with the basename (12 bytes) and the four 28-byte records. */
@@ -439,7 +439,7 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sections(
     static const uint32_t disk_ds_rva[4]={0x1000u,0x9000u,0xa000u,0xb000u};
     static const uint32_t disk_sn_rva[4]={0x1000u,0x5000u,0x7000u,0x8000u};
     static const uint32_t disk_ds_size[4]={KUI_WORMS_CE_DSOUND_TEXT_BYTES,0x47cu,KUI_WORMS_CE_DSOUND_PDATA_BYTES,KUI_WORMS_CE_DSOUND_RELOC_BYTES};
-    static const uint32_t disk_sn_size[4]={KUI_WORMS_CE_SNDCORE_TEXT_BYTES,0x1200u,KUI_WORMS_CE_SNDCORE_PDATA_BYTES,KUI_WORMS_CE_SNDCORE_RELOC_BYTES};
+    static const uint32_t disk_sn_size[4]={KUI_WORMS_CE_SNDCORE_TEXT_BYTES,KUI_WORMS_CE_SNDCORE_DATA_BYTES+124u,KUI_WORMS_CE_SNDCORE_PDATA_BYTES,KUI_WORMS_CE_SNDCORE_RELOC_BYTES};
     static const uint32_t disk_flags[4]={0x60000020u,0xc0000040u,0x40000040u,0x42000040u};
 #else
     static const uint32_t ds_rva[3]={0x1000u,0x8000u,0x9000u},sn_rva[3]={0x1000u,0x5000u,0x7000u};

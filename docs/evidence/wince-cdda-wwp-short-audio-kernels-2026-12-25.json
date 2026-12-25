@@ -1,0 +1,216 @@
+{
+  "schema": "kui.wince.cdda-wwp-kernels.v1",
+  "reference": "WORMS_WORLD_PARTY",
+  "reference_sha256": "189719d8d3763284f74c5e66704710b9f9968118cb58aeb0a0844bd121a629ab",
+  "kernels": {
+    "WORMS_WORLD_PARTY": {
+      "kernel_bytes": 1828864,
+      "prefix_crc": 2116664320,
+      "body_crc": 318146449,
+      "data_shift": 0,
+      "nk_words_differing": 0,
+      "nk_words_moved": 0,
+      "romhdr": 2350700052,
+      "romhdr_crc": 2472208754,
+      "ram_start": 2350702592,
+      "ram_free": 2350759936,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350700168,
+      "sndcore_toc": 2350700680,
+      "dsound_toc": 2350700712,
+      "dll_bases": {
+        "coredll.dll": 30801920,
+        "sndcore.dll": 29687808,
+        "dsound.dll": 29622272,
+        "wsegacd.dll": 30343168
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6901,
+        "wsegacd.dll": 4996
+      },
+      "kernel_sha256": "189719d8d3763284f74c5e66704710b9f9968118cb58aeb0a0844bd121a629ab"
+    },
+    "GUNSHIP_ELITE": {
+      "kernel_bytes": 1355776,
+      "prefix_crc": 3451797651,
+      "body_crc": 824788595,
+      "data_shift": -475136,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350227244,
+      "romhdr_crc": 2928680424,
+      "ram_start": 2350231552,
+      "ram_free": 2350284800,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350227360,
+      "sndcore_toc": 2350227936,
+      "dsound_toc": 2350227968,
+      "dll_bases": {
+        "coredll.dll": 31522816,
+        "sndcore.dll": 30343168,
+        "dsound.dll": 30277632,
+        "wsegacd.dll": 30998528
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "e6f4e1b3830e72767b5aa359ef888b1b52ec54c4bc02ec489428a22fad32f727"
+    },
+    "PRINCESS_MAKER_COLLECTION": {
+      "kernel_bytes": 1918976,
+      "prefix_crc": 3641131958,
+      "body_crc": 1253941555,
+      "data_shift": 81920,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350789912,
+      "romhdr_crc": 3491924969,
+      "ram_start": 2350792704,
+      "ram_free": 2350841856,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350790028,
+      "sndcore_toc": 2350790540,
+      "dsound_toc": 2350790572,
+      "dll_bases": {
+        "coredll.dll": 30605312,
+        "sndcore.dll": 29491200,
+        "dsound.dll": 29425664,
+        "wsegacd.dll": 30146560
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "5699fcb655cc0551bb1f131f8db651437a93196ea69e076d038d95a98e1c4d14"
+    },
+    "YUKIGATARI": {
+      "kernel_bytes": 2396160,
+      "prefix_crc": 2291822801,
+      "body_crc": 1874983062,
+      "data_shift": 573440,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351267616,
+      "romhdr_crc": 3229072090,
+      "ram_start": 2351271936,
+      "ram_free": 2351333376,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351267732,
+      "sndcore_toc": 2351268308,
+      "dsound_toc": 2351268340,
+      "dll_bases": {
+        "coredll.dll": 29753344,
+        "sndcore.dll": 28573696,
+        "dsound.dll": 28508160,
+        "wsegacd.dll": 29229056
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "984f72230b9ad0f7859bc7b22c63f71000723f0c580df822043183aa814d3b02"
+    },
+    "NEKORONDE": {
+      "kernel_bytes": 2985984,
+      "prefix_crc": 1073069848,
+      "body_crc": 1099355650,
+      "data_shift": 1163264,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351856964,
+      "romhdr_crc": 2921235525,
+      "ram_start": 2351861760,
+      "ram_free": 2351923200,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351857080,
+      "sndcore_toc": 2351857592,
+      "dsound_toc": 2351857624,
+      "dll_bases": {
+        "coredll.dll": 31588352,
+        "sndcore.dll": 30474240,
+        "dsound.dll": 30408704,
+        "wsegacd.dll": 31129600
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "dc2f24752b00ed1b4cb230e1cabf723df6886e5b9dec4ec8f7225e3ec00df784"
+    },
+    "EVANGELION_TYPE_E": {
+      "kernel_bytes": 2119680,
+      "prefix_crc": 1608036273,
+      "body_crc": 3196226720,
+      "data_shift": 294912,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350991844,
+      "romhdr_crc": 460757917,
+      "ram_start": 2350993408,
+      "ram_free": 2351054848,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350991960,
+      "sndcore_toc": 2350992504,
+      "dsound_toc": 2350992536,
+      "dll_bases": {
+        "coredll.dll": 30343168,
+        "sndcore.dll": 28966912,
+        "dsound.dll": 28901376,
+        "wsegacd.dll": 29884416
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "8a9eda46120272b439c4a630a904317b7c69396f3b210c0c4888460977f811e4"
+    },
+    "EVANGELION_TYPE_C": {
+      "kernel_bytes": 2119680,
+      "prefix_crc": 1608036273,
+      "body_crc": 4199761809,
+      "data_shift": 294912,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350991844,
+      "romhdr_crc": 460757917,
+      "ram_start": 2350993408,
+      "ram_free": 2351054848,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350991960,
+      "sndcore_toc": 2350992504,
+      "dsound_toc": 2350992536,
+      "dll_bases": {
+        "coredll.dll": 30343168,
+        "sndcore.dll": 28966912,
+        "dsound.dll": 28901376,
+        "wsegacd.dll": 29884416
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "7e3b1ca3c85bb62923caf50835533195fef53dcbc415acbe644881c09a1aa1b9"
+    }
+  }
+}

@@ -17,7 +17,8 @@ Armageddon's CD music adapter on its other kernels, in the pattern of
 | `3bc1b35610c9` | NFL Quarterback Club 2000 (US, T-8101N) | record since 25 Dec 2026, with a [DirectSound build](evidence/wince-cdda-worms-sound-build-2026-12-24.md) of its own; [module](wince-cdda-four-us-games-test.md), host checked |
 | `bbea2717ffdb`, `085f114ce0c7` | Sega Rally 2 (PAL) | kernels not at hand; CHD images |
 
-Sega Rally 2 (JPN) has another `nk.exe` and DirectSound build (S15).
+Sega Rally 2 (JPN) has another `nk.exe` and DirectSound build (S15,
+[below](#sega-rally-2-japan-25-dec-2026)).
 
 ## What admits a kernel
 
@@ -141,6 +142,23 @@ the game, does it stop and change with the scene, and are the voices right? Supe
 Producers first: its movies are the ones the slow window was tuned on
 ([record](wince-slow-window-test.md)), so say whether they still run without a hang.
 
-Sega Rally 2 (JPN) is an earlier link still. It fits but for one thing: its
-DirectSound keeps a stopped buffer's voices, and the player waits for them to be
-given back ([record](evidence/wince-cdda-worms-older-build-2026-12-25.md#sega-rally-2-jpn-an-earlier-link-not-only-a-matter-of-values)).
+## Sega Rally 2 (Japan) (25 Dec 2026)
+
+**Status: module built and host checked at `886c84416886`, not delivered. Console:
+not run.** Roadmap step S15 ([record](evidence/wince-cdda-worms-sega-rally-2-jpn-2026-12-25.md)).
+
+Kernel `26fd1b380981`, disc HDR-0010, 19 CD audio tracks (4 to 22): an earlier link of
+the same system, sound profile 3. Two things were needed besides its record: its
+DirectSound leaves a stopped buffer its voices, so the player's stop and start read
+the buffer's state there, and it needs [the sound restart](wince-sound-restart.md) like
+the US game. Its bootstrap 2 has the play-history recorder, which writes only above
+this group's pool.
+
+| Module (`886c84416886`) | Bytes | Payload CRC | SHA-256 |
+|---|---|---|---|
+| `ce-cdda-26fd1b380981.kui` | 139,444 | `3154027C` | `8a5e018ad04addf4...` |
+
+**Questions for the console test,** CD music On: is there music at the title, the
+menus and in a race, does it change when the scene does, and do the engine, the
+co-driver and the menu sounds go on after the first race is loaded? In
+[data session 1](wince-data-session-1.md) the game ran on the generic reader.

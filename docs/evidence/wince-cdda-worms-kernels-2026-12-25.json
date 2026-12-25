@@ -296,6 +296,55 @@
         "dsound.dll": "f396a9238dd4e9c86bb135dcc88feff89072d85e542ec8e80abc8e3917a96e18",
         "sndcore.dll": "7f2a90b8495f1ca759aa032106689d8f206964453059758d5a591d9418d55949"
       }
+    },
+    "SEGA_RALLY_2_JPN": {
+      "kernel_bytes": 1447936,
+      "prefix_crc": 698233445,
+      "body_crc": 189618931,
+      "data_shift": 344064,
+      "nk_words_differing": 622,
+      "nk_words_moved": 204,
+      "romhdr": 2350320128,
+      "romhdr_crc": 96464253,
+      "ram_start": 2350321664,
+      "ram_free": 2350370816,
+      "ram_end": 2364473344,
+      "coredll_toc": 2350320244,
+      "sndcore_toc": 2350320532,
+      "dsound_toc": 2350320500,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 31391744,
+        "sndcore.dll": 30605312,
+        "dsound.dll": 30670848,
+        "wsegacd.dll": 29556736
+      },
+      "dll_words_compared": {
+        "coredll.dll": 19417,
+        "sndcore.dll": 3541,
+        "dsound.dll": 7361,
+        "wsegacd.dll": 4864
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "sndcore.dll": 0,
+        "dsound.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "sound": "SEGA_RALLY_2_JPN",
+      "core": "SEGA_RALLY_2_JPN",
+      "nk_functions_common": 537,
+      "nk_functions_own": 3,
+      "kernel_sha256": "26fd1b380981588989473e3c6ad32d6778b7f39c292d6376bf022790867fd67a",
+      "dll_values_checked": [
+        "coredll.dll",
+        "kernel's sound DLLs",
+        "disc's sound DLLs"
+      ],
+      "disc_dll_sha256": {
+        "dsound.dll": "3f8561542297ed3285e4bdb5e02c19202d782692bb971d09d752f037c1d7c1e8",
+        "sndcore.dll": "669ebfd50c29418a8dd9416f18b2bd4c6f1ec2e49a7dfdf58e131f2342f52933"
+      }
     }
   }
 }
