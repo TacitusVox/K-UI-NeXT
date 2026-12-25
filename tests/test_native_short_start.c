@@ -9,6 +9,11 @@
 
 static unsigned checks;
 #define CHECK(x) do {assert(x);++checks;} while(0)
+#include "sha256_text.h"
+/* The shortened programs' whole SHA-256, copied from the evidence folder
+ * (cdda-4-wheel-thunder-study/outputs/scan.txt) and not from the table. */
+#define EU_PROGRAM "fdde6198901e5ad7a01969d4705bb09d42e2f86bfe2bb051bd8ad4ec9e90509d"
+#define US_PROGRAM "0f5136a1634def8045b2e28b6f6273d7d05e351ed1273aaf1371bddfa6bfb25f"
 
 static struct kui_game_metadata disc(const struct kui_native_short_start *row) {
     struct kui_game_metadata m;memset(&m,0,sizeof(m));
@@ -59,10 +64,10 @@ int main(void) {
     /* The page's rows, as compiled. */
     CHECK(!strcmp(eu->product,"T-9706D-50") && !strcmp(eu->version,"V1.002") && !strcmp(eu->region,"E"));
     CHECK(!strcmp(eu->bootfile,"4WT.BIN") && eu->ip_crc32==UINT32_C(0x409c7928));
-    CHECK(eu->file_bytes==3662048u && eu->program_bytes==3629280u);
+    CHECK(eu->file_bytes==3662048u && eu->program_bytes==3629280u && sha256_is(eu->program_sha256,EU_PROGRAM));
     CHECK(!strcmp(us->product,"T-9708N") && !strcmp(us->version,"V1.002") && !strcmp(us->region,"U"));
     CHECK(!strcmp(us->bootfile,"4WT.BIN") && us->ip_crc32==UINT32_C(0x2674e3cf));
-    CHECK(us->file_bytes==3661856u && us->program_bytes==3629088u);
+    CHECK(us->file_bytes==3661856u && us->program_bytes==3629088u && sha256_is(us->program_sha256,US_PROGRAM));
     CHECK(!kui_native_short_start_candidate(NULL,eu->ip_crc32));
     row_checks(eu,us);row_checks(us,eu);
     printf("Short start table: %u checks passed; each of the 2 rows is found for its product, version, area, boot "

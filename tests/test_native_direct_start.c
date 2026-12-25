@@ -12,6 +12,19 @@
 
 static unsigned checks;
 #define CHECK(x) do {assert(x);++checks;} while(0)
+#include "sha256_text.h"
+/* The files' whole SHA-256, copied from the evidence folders and not from the
+ * table: cdda-unreal-study/README.md, cdda-looney-tunes-study-2026-12-19/
+ * README.md, cdda-b1-lease-home-study/README.md (Rogue Spear) and
+ * cdda-speed-devils-online-study/outputs/facts.txt. */
+#define UT_LAUNCHER "3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90"
+#define UT_TARGET "7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3"
+#define LT_LAUNCHER "b1948018c9df00e05816278f49a34480bb38e54c0da85354bf094bbe8090fbc7"
+#define LT_TARGET "9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10"
+#define RS_LAUNCHER "0854775733e5b0e5824c382291d8e34c1abf95c6cda482fc2594d1897ee322cc"
+#define RS_TARGET "d9211e593ed376aa9f655b22069fffdeb884e29223afba2e0180bd07e881121d"
+#define SDO_LAUNCHER "6c71116a39ce475d3082f05191fb7aaf454e1ac9afff6b18a2d31e48ce4cfbfb"
+#define SDO_TARGET "af48ce1ff6d7c982c5d628bf7e9a81a4ac25e8e4a87001f58102fe8aa7c808d5"
 #define ROWS (sizeof(rows)/sizeof(rows[0]))
 
 static struct kui_game_metadata disc(const struct kui_native_direct_start *row) {
@@ -73,8 +86,7 @@ int main(void) {
     CHECK(!strcmp(rs->product,"T45002D-05") && !strcmp(rs->version,"V1.001") && !strcmp(rs->region,"E"));
     CHECK(rs->ip_crc32==UINT32_C(0x61798ecf) && rs->launcher_bytes==169120u);
     CHECK(!strcmp(rs->target,"RELEASE.BIN") && rs->target_bytes==3215524u);
-    CHECK(rs->launcher_sha256[0]==0x08u && rs->launcher_sha256[31]==0xccu);
-    CHECK(rs->target_sha256[0]==0xd9u && rs->target_sha256[31]==0x1du);
+    CHECK(sha256_is(rs->launcher_sha256,RS_LAUNCHER) && sha256_is(rs->target_sha256,RS_TARGET));
     row_checks(rs,&rows[0],"T45002N","V1.000","U");
     row_checks(rs,&rows[1],"T45002D","V1.002","J");
     row_checks(&rows[0],rs,"T45002D-05","V1.001","E");
@@ -91,15 +103,15 @@ int main(void) {
     CHECK(!strcmp(ut->product,"T15125N") && !strcmp(ut->version,"V1.000") && !strcmp(ut->region,"U"));
     CHECK(ut->ip_crc32==UINT32_C(0xfe2b9b73) && ut->launcher_bytes==170208u);
     CHECK(!strcmp(ut->target,"UTDC.BIN") && ut->target_bytes==2609020u);
+    CHECK(sha256_is(ut->launcher_sha256,UT_LAUNCHER) && sha256_is(ut->target_sha256,UT_TARGET));
     CHECK(!strcmp(lt->product,"T15108D") && !strcmp(lt->version,"V1.001") && !strcmp(lt->region,"E"));
     CHECK(lt->ip_crc32==UINT32_C(0xe52f29a4) && lt->launcher_bytes==108344u);
     CHECK(!strcmp(lt->target,"SPACERACE.BIN") && lt->target_bytes==2217196u);
+    CHECK(sha256_is(lt->launcher_sha256,LT_LAUNCHER) && sha256_is(lt->target_sha256,LT_TARGET));
     CHECK(!strcmp(sdo->product,"T17718N") && !strcmp(sdo->version,"V1.002") && !strcmp(sdo->region,"U"));
     CHECK(sdo->ip_crc32==UINT32_C(0xa42e7ba7) && sdo->launcher_bytes==506932u);
     CHECK(!strcmp(sdo->target,"SDO.BIN") && sdo->target_bytes==1523980u);
-    static const uint8_t sdo_launcher[8]={0x6c,0x71,0x11,0x6a,0x39,0xce,0x47,0x5d},
-        sdo_target[8]={0xaf,0x48,0xce,0x1f,0xf6,0xd7,0xc9,0x82};
-    CHECK(!memcmp(sdo->launcher_sha256,sdo_launcher,8u) && !memcmp(sdo->target_sha256,sdo_target,8u));
+    CHECK(sha256_is(sdo->launcher_sha256,SDO_LAUNCHER) && sha256_is(sdo->target_sha256,SDO_TARGET));
     CHECK(!kui_native_direct_start_candidate(NULL));
     row_checks(ut,lt,"T15125D","V1.001","E");
     row_checks(lt,ut,"T15108N","V1.000","U");

@@ -575,21 +575,22 @@ test-games-native-cdda-route:
 test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
 	./build/test-native-direct-start
 	./build/test-native-direct-start-rogue-spear
-build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h
+build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
-build/test-native-direct-start-rogue-spear: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h
+build/test-native-direct-start-rogue-spear: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-native-short-start
 test-native-short-start: build/test-native-short-start
 	./build/test-native-short-start
-build/test-native-short-start: tests/test_native_short_start.c src/core/native_short_start.c include/kui/native_short_start.h
+build/test-native-short-start: tests/test_native_short_start.c src/core/native_short_start.c include/kui/native_short_start.h tests/sha256_text.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-games-native-witness
 test-games-native-witness:
 	python3 tests/test_games_native_witness.py
+	python3 tests/test_gui_game_switches.py
 .PHONY: test-games-native-cache-hint
 test-games-native-cache-hint: build/test-games-native-cache-hint
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hint $(if $(STARTUP),'$(STARTUP)',)
