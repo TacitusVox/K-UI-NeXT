@@ -98,6 +98,27 @@ static const struct kui_game_vga_edit kui_memory_fit_yamazaki_jp[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+/* Stunt GP (Europe) with CD music On: docs/cdda-stunt-gp-study.md. Six
+ * halfwords:
+ * - the first two point the start-up's end-word literal (8C03C7E8, both its
+ *   loads are the pool's; crt0 keeps its own) at a word of the maths module
+ *   that lies behind the zero-filled memory and is dead once the pool starts;
+ * - the next two put the new end there: 8C245420, so the pool starts at
+ *   8C245440 instead of 32 bytes into that module;
+ * - the last two move the controllers' send buffer into the room this
+ *   leaves (8C23F400): the library's receive room runs over the game's own
+ *   send buffer, and the reader refuses two that overlap. */
+static const struct kui_game_vga_edit kui_memory_fit_stunt_gp_eu[] = {
+    {0x02c7e8, 0x500c, 0xf0bc},
+    {0x02c7ea, 0x8c0d, 0x8c23},
+    {0x22f0bc, 0xf3e4, 0x5420},
+    {0x22f0be, 0x8c23, 0x8c24},
+    {0x02eb04, 0xe64c, 0xf400},
+    {0x02eb06, 0x8c19, 0x8c23},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -141,6 +162,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"HDR-0050", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
         kui_memory_fit_yamazaki_jp,
         sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        kui_memory_fit_stunt_gp_eu,
+        sizeof(kui_memory_fit_stunt_gp_eu) / sizeof(kui_memory_fit_stunt_gp_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 };

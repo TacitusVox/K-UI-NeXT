@@ -40,6 +40,8 @@ OPTIONS = {
     # --seventh-cross
     # --coaster2
     # --stunt-gp
+    # docs/cdda-stunt-gp-study.md 6.2
+    "--stunt-gp": "KUI_NATIVE_STUNT_GP",
     # --large-fit
     # --speed-devils
 }

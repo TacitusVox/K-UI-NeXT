@@ -174,6 +174,10 @@ TOY_REDLINE ?= 0
 # pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
 # stage and entry only.
 TOY_SG2 ?= 0
+# docs/cdda-stunt-gp-study.md 6.2: Stunt GP (Europe): its memory-fit and
+# port-split rows, and extension bit 2 for its reviewed record; stage and
+# entry only.
+TOY_STUNT_GP ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1778,6 +1782,20 @@ $(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SG2),0)
 $(error TOY_SG2 must be 0 or 1)
 endif
+ifeq ($(TOY_STUNT_GP),1)
+# docs/cdda-stunt-gp-study.md 6.2: Stunt GP (Europe)'s rows, identified and
+# applied by the stage like the others, and the extension word with bit 2.
+# Kit J's word keeps its own bit, so the two never share a build.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_PORT_SPLIT)$(TOY_AIRFORCE),110)
+$(error TOY_STUNT_GP needs TOY_MEMORY_FIT=1, TOY_PORT_SPLIT=1 and TOY_AIRFORCE=0)
+endif
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_STUNT_GP=1
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: include/kui/native_extension_capability.h
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc include/kui/game_port_split_catalog.inc
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_STUNT_GP),0)
+$(error TOY_STUNT_GP must be 0 or 1)
+endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 # docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
 # the memory-fit catalog, identified and applied by the stage like the others.
@@ -1901,6 +1919,9 @@ ifeq ($(TOY_MEMORY_FIT_OWN_SIZE),1)
 endif
 ifeq ($(TOY_SG2),1)
 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
+endif
+ifeq ($(TOY_STUNT_GP),1)
+	@printf '%s\n' 'TOY_STUNT_GP=1' >> $@.tmp
 endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp

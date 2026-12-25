@@ -97,6 +97,12 @@ OPTIONS = [
     # --seventh-cross
     # --coaster2
     # --stunt-gp
+    # docs/cdda-stunt-gp-study.md 6.2: Stunt GP (E); its record needs bit 2.
+    Option('--stunt-gp', 'TOY_STUNT_GP', [
+        ('T22904D 50', 'V1.001', 'E', 2290668, 0x350C57B6, '_kui_memory_fit_stunt_gp_eu',
+         [(0x02C7E8, 0x500C, 0xF0BC), (0x02C7EA, 0x8C0D, 0x8C23), (0x22F0BC, 0xF3E4, 0x5420),
+          (0x22F0BE, 0x8C23, 0x8C24), (0x02EB04, 0xE64C, 0xF400), (0x02EB06, 0x8C19, 0x8C23)]),
+    ], extension=0x4, says="Stunt GP's row"),
     # --large-fit
     # --speed-devils
 ]
