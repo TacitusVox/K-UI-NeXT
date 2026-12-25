@@ -23,6 +23,9 @@
 #define kui_vmu_native_discover_layout_pd107 fake_layout_pd107
 #define kui_vmu_native_heap_discover_v101 fake_v101
 #endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+#define kui_vmu_native_discover_layout_pd202 fake_layout_pd202
+#endif
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
@@ -136,6 +139,20 @@ bool fake_layout_pd107(const void *image,size_t n,uint32_t address,struct kui_vm
     d->family=KUI_VMU_NATIVE_FAMILY_PD107_V1;return true;
 }
 #endif
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+/* pd 2.02 (docs/cdda-cleopatra-study.md 4.4): how often its discovery was
+ * called, and whether it finds the driver, whose submit is at 2 mod 4. */
+static bool pd202_finds;static unsigned pd202_calls;
+bool fake_layout_pd202(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source) {
+    ++pd202_calls;
+    if(!pd202_finds || !fake_layout(image,n,address,d,l,source))return false;
+    d->family=KUI_VMU_NATIVE_FAMILY_PD202_V1;d->submit=submit+2u;d->gate_register=3u;return true;
+}
+#define SUBMIT (submit+(pd202_calls && pd202_finds?2u:0u))
+#else
+#define SUBMIT submit
 #endif
 static unsigned heap_calls;
 enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t address,
@@ -269,8 +286,8 @@ bool fake_pool(const void *image,size_t n,const struct kui_vmu_native_exit *e) {
 static void exits(struct kui_vmu_native_exit *out,size_t n,uint32_t family) {
     *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),.family=family,
         .load=load,.image_bytes=(uint32_t)n,.count=3u,
-        .entries={load+0x400u,load+0x400u+(family==12u?54u:48u),load+0x500u,0u},.exec_thunk=load+0x500u+106u};
-    if(family==12u) {out->count=2u;out->entries[2]=out->exec_thunk=0u;}
+        .entries={load+0x400u,load+0x400u+(family==12u?54u:family==26u?58u:48u),load+0x500u,0u},.exec_thunk=load+0x500u+106u};
+    if(family==12u || family==26u) {out->count=2u;out->entries[2]=out->exec_thunk=0u;}
 }
 /* syMalloc 1.01's release (pd 1.07), at 2 mod 4; no other heap has it. */
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
@@ -279,8 +296,8 @@ static void exits(struct kui_vmu_native_exit *out,size_t n,uint32_t family) {
 #define RELEASE_V101 release_at
 #endif
 static void windows_checked(const struct kui_vmu_native_patch_window *w,size_t count) {
-    if(count==1u) {CHECK(w[0].begin==submit && w[0].bytes==12u);return;}
-    CHECK(count==3u && w[0].begin==submit && w[0].bytes==12u && w[1].begin==initializer && w[1].bytes==12u &&
+    if(count==1u) {CHECK(w[0].begin==SUBMIT && w[0].bytes==12u);return;}
+    CHECK(count==3u && w[0].begin==SUBMIT && w[0].bytes==12u && w[1].begin==initializer && w[1].bytes==12u &&
         (w[2].begin==release_at || w[2].begin==RELEASE_V101) && w[2].bytes==20u);
 }
 bool fake_first(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
@@ -816,6 +833,42 @@ int main(void) {
     }
     puts("Exit rule builder: the syMalloc 1.01 scan only with the pd 1.07 flag and no allocator found, only its "
         "FOUND taken, with release's save 6503 at 2 mod 4");
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+    /* pd 2.02's driver: its discovery runs only with its flag and only where
+     * the layout proof and the older drivers' (when asked) find nothing. The
+     * flag is no rule bit. Its record needs its own exit pair, family 26. */
+    {
+        const uint32_t E=KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK,F=KUI_VMU_NATIVE_RESOLUTION_PD107,
+            G=KUI_VMU_NATIVE_RESOLUTION_PD202;
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        memset(&io,0,sizeof(io));io.heap=KUI_VMU_NATIVE_HEAP_FOUND;
+        for(unsigned c=0;c<256u;c++) {
+            const bool flag=c&1u,none=(c>>1)&1u,older=(c>>2)&1u,finds109=(c>>3)&1u,finds107=(c>>4)&1u,finds=(c>>5)&1u,
+                pair=(c>>6)&1u,rules=(c>>7)&1u;
+            layout_finds_none=none;pd109_finds=finds109;pd107_finds=finds107;pd202_finds=finds;
+            pd109_calls=pd107_calls=pd202_calls=0u;
+            io.first_passes=false;io.second_family=pair?26u:12u;
+            io.first_calls=io.second_calls=io.third_calls=0u;io.second_rules=99u;
+            uint32_t rule=99u;bool proof=true;
+            const bool built=kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),
+                &out,&marks,(rules?5u:0u)|(older?E|F:0u)|(flag?G:0u),&proof,&rule);
+            const bool before=!none || (older && (finds109 || finds107));
+            CHECK(pd202_calls==(flag && !before?1u:0u));
+            const bool ours=flag && !before && finds,found=before || ours;
+            /* The pair and the driver come together or not at all. */
+            CHECK(built==(found && rules && ours==pair));
+            CHECK(io.first_calls==(found?1u:0u) && io.second_calls==(found && rules?1u:0u));
+            /* Rule 26's bit goes with that driver alone, beside the caller's. */
+            if(io.second_calls)CHECK(io.second_rules==(ours?5u|KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD202_PAIR):5u));
+            if(built)CHECK((out.driver.family==KUI_VMU_NATIVE_FAMILY_PD202_V1)==ours && out.exits.family==(ours?26u:12u));
+        }
+        layout_finds_none=pd109_finds=pd107_finds=pd202_finds=false;pd202_calls=0u;memset(&io,0,sizeof(io));
+        kui_sha256_prefix_free(&marks);
+    }
+    puts("Exit rule builder: pd 2.02's discovery only with its flag where every older driver's finds nothing; its record "
+        "only with exit family 26, and that family only with it");
 #endif
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
     /* Round B1 (docs/cdda-b1-build-spec.md 4): flag off, the table is never

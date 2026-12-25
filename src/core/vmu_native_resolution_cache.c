@@ -69,6 +69,12 @@
 #if KUI_NATIVE_PD107_DISCOVERY && (!KUI_NATIVE_EARLY_SDK_DISCOVERY || !KUI_NATIVE_HEAP_V201)
 #error "The pd 1.07 discovery runs beside the pd 1.09 discovery and syMalloc2.01 in K-UI's record builder"
 #endif
+#ifndef KUI_NATIVE_PD202_DISCOVERY
+#define KUI_NATIVE_PD202_DISCOVERY 0
+#endif
+#if KUI_NATIVE_PD202_DISCOVERY && !KUI_NATIVE_PD107_DISCOVERY
+#error "The pd 2.02 discovery runs beside the pd 1.07 discovery in K-UI's record builder"
+#endif
 
 #define CACHE_HEADER_BYTES 64u
 #define CACHE_PAYLOAD_END 752u
@@ -349,7 +355,11 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
     return d->version==KUI_VMU_NATIVE_DISCOVERY_VERSION && d->bytes==sizeof(*d) &&
         kui_vmu_native_family_valid(d->family) && d->requirements==KUI_VMU_NATIVE_REQUIREMENTS &&
         d->image_bytes>=0x300u && d->image_bytes<=UINT32_C(0xc00000) &&
-        (d->gate_register==12u || d->gate_register==13u) &&
+        kui_vmu_native_gate_register_valid(d) &&
+#if KUI_NATIVE_PD202
+        /* pd 2.02 and its exit pair are one reviewed combination, both ways. */
+        (d->family==KUI_VMU_NATIVE_FAMILY_PD202_V1)==(r->exits.family==KUI_VMU_NATIVE_EXIT_PD202_PAIR) &&
+#endif
         (r->layout.version==KUI_VMU_NATIVE_LAYOUT_VERSION ||
          r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
 #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
@@ -583,6 +593,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     const bool pd107=(rules&KUI_VMU_NATIVE_RESOLUTION_PD107)!=0u;
     rules&=~KUI_VMU_NATIVE_RESOLUTION_PD107;
 #endif
+#if KUI_NATIVE_PD202_DISCOVERY
+    /* Nor is the pd 2.02 flag (docs/cdda-cleopatra-study.md 4.4). */
+    const bool pd202=(rules&KUI_VMU_NATIVE_RESOLUTION_PD202)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_PD202;
+#endif
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
     /* The start-up pool rows' flag (docs/cdda-f1-pool-table.md, 7.3) is no
      * rule bit: taken off before any use. */
@@ -612,6 +627,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         * asked (docs/cdda-early-sdk-pd107-round-4-spec.md 3.5). */
        && !(pd107 && kui_vmu_native_discover_layout_pd107(image,n,load,&r->driver,&r->layout,source,
             layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12:0u,layout_rule))
+#endif
+#if KUI_NATIVE_PD202_DISCOVERY
+       /* Only where all of them find nothing, and only when asked: the
+        * pd 2.02 driver and its layout. */
+       && !(pd202 && kui_vmu_native_discover_layout_pd202(image,n,load,&r->driver,&r->layout,source))
 #endif
        )
         return false;
@@ -760,6 +780,12 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
      * rule bit, the second pass. A program whose controller start-up is the
      * deferred form gets none: a stage replays its record by running today's
      * check again, and would stop the launch after the bootstrap. */
+#if KUI_NATIVE_PD202_DISCOVERY
+    /* The pd 2.02 driver's own exit pair (rule 26), beside another rule bit
+     * and for that driver alone: no reader's capability names it. */
+    if(kui_vmu_native_pd202(r->driver.family) && (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF))
+        rules|=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD202_PAIR);
+#endif
     const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
 #if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
     if(routine && proof) *proof=true;

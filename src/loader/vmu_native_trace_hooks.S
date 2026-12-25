@@ -167,6 +167,13 @@ C(kui_vmu_native_trace_wait_after):
 .Lafter_r3: .long 0x8c304830
 .Lafter_resume: .long 0x8c166460
     .size C(kui_vmu_native_trace_wait_after),.-C(kui_vmu_native_trace_wait_after)
+/* A pd 2.02 reader (docs/cdda-cleopatra-study.md 4.3) has that driver's gate
+ * where the others have the variable form's, which it then refuses. */
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+#define SDK_SECOND_GATE kui_vmu_native_sdk_coherence_pd202_gate
+#else
+#define SDK_SECOND_GATE kui_vmu_native_sdk_coherence_variable_gate
+#endif
     .section .rodata.native_trace_exports,"a"
     .align 2
     .global C(kui_vmu_native_trace_exports)
@@ -177,9 +184,9 @@ C(kui_vmu_native_trace_exports):
     .long C(kui_vmu_native_trace_wait_before),C(kui_vmu_native_trace_wait_after)
 #if KUI_VMU_NATIVE_CACHED_CODE
     .long C(kui_vmu_native_sdk_coherence_uniform_gate)+0x20000000
-    .long C(kui_vmu_native_sdk_coherence_variable_gate)+0x20000000
+    .long C(SDK_SECOND_GATE)+0x20000000
 #else
-    .long C(kui_vmu_native_sdk_coherence_uniform_gate),C(kui_vmu_native_sdk_coherence_variable_gate)
+    .long C(kui_vmu_native_sdk_coherence_uniform_gate),C(SDK_SECOND_GATE)
 #endif
     .long C(kui_vmu_native_sdk_coherence_state)
     .size C(kui_vmu_native_trace_exports),.-C(kui_vmu_native_trace_exports)

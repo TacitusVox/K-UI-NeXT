@@ -542,7 +542,7 @@ ARMADA_PREPARE_TEST_SOURCES := src/core/smash_native_child.c src/core/vmu_launch
 NATIVE_CACHE_SOURCES := src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c \
     src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c \
     src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c \
-    src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c
+    src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c
 ARMADA_PREPARE_TEST_SOURCES += $(NATIVE_CACHE_SOURCES)
 build/test-games-native-cache build/test-games-native-owner-cache build/test-armada-ce-excerpt-prepare \
 build/test-wince-packaged-prepare build/games-retail: src/apps/games_native_repeat.inc include/kui/sha256_prefix.h

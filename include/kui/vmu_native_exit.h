@@ -68,7 +68,15 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
  * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
 #define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
-#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+/* docs/cdda-cleopatra-study.md 1.4: Cleopatra Fortune's exit pair. The
+ * second entry 58 bytes after the first; no loader. Bit 14 is a rule bit of
+ * the record builder only: in a module's capability word that bit is Lake
+ * Masters', so no module publishes this family. */
+#define KUI_VMU_NATIVE_EXIT_PD202_PAIR 26u
+#endif
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J) || \
+    (defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202)
 #if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
 /* Rule j. Ordinary pair with the compact loader and firmware check. */
 #define KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE 22u
@@ -79,6 +87,10 @@
 #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
 /* Early pair and two post-initialization restart entries. Bit 13. */
 #define KUI_VMU_NATIVE_EXIT_V8J 25u
+#endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PD202_PAIR
+#elif defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_V8J
 #elif KUI_NATIVE_BURRRN
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_BURRRN
@@ -117,6 +129,13 @@ struct kui_vmu_native_exit {
  * Unused entries must be zero; the fourth entry is never an inferred hook. */
 static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_exit *e) {
     if(!e || e->version!=KUI_VMU_NATIVE_EXIT_VERSION || e->bytes!=sizeof(*e)) return false;
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    /* The table's word is 16 bits and every bit is in use: family 26 has its
+     * own line. A pair, 58 bytes apart, and no other word. */
+    if(e->family==KUI_VMU_NATIVE_EXIT_PD202_PAIR)
+        return e->count==2u && e->entries[0] && e->entries[1]==e->entries[0]+58u &&
+            !e->entries[2] && !e->entries[3] && !e->exec_thunk;
+#endif
     /* This immutable policy table factors the repeated count/unused-word
      * checks. It is not a discovery table: every admitted code body, literal
      * consumer and patch window is still independently proved in the image.

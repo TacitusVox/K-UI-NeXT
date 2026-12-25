@@ -57,6 +57,12 @@ static bool uefa_image(const struct kui_vmu_native_discovery *d) {
 #if KUI_NATIVE_PD107_DISCOVERY && !KUI_NATIVE_PD107
 #error "Family 5's layout needs the family-5 record form (KUI_NATIVE_PD107)"
 #endif
+#ifndef KUI_NATIVE_PD202_DISCOVERY
+#define KUI_NATIVE_PD202_DISCOVERY 0
+#endif
+#if KUI_NATIVE_PD202_DISCOVERY && (!KUI_NATIVE_PD202 || !KUI_NATIVE_PD107_DISCOVERY)
+#error "The pd 2.02 layout needs the family-6 record form and runs beside the pd 1.07 discovery"
+#endif
 
 struct witness {uint16_t at,word;};
 static uint16_t u16(const uint8_t *p) {return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
@@ -889,12 +895,18 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
         if(l->indices[i]>=24u) return false;
         rings[count++]=(struct span){l->rx_slots[l->indices[i]],0x800u};
     }
+#if KUI_NATIVE_PD202
+    /* pd 2.02's wrapper is 104 bytes long (docs/cdda-cleopatra-study.md 4.3). */
+    const uint32_t wrapper_bytes=kui_vmu_native_pd202(d->family)?104u:uniform?52u:56u;
+#else
+#define wrapper_bytes (uniform?52u:56u)
+#endif
     const struct span protected[]={
         {d->manager_initial,0x1100u},{d->manager_cell,4u},{d->lock_cell,5u},
         {l->gun_flag,kui_vmu_native_has_gun(d->family)?4u:0u},{l->timer1_callback,8u},{l->timer2_callback,8u},
         {l->input_array,l->inputs*4u},{l->index_array,(uniform?1u:l->inputs)*4u},
         {d->submit,12u},{d->initializer,12u},{l->initializer,12u},
-        {l->initializer_wrapper,uniform?52u:56u},{l->initializer_call,4u},
+        {l->initializer_wrapper,wrapper_bytes},{l->initializer_call,4u},
         {d->completion_call,4u},{d->consumer,2u},{d->gate,2u},{d->ready,2u}};
     for(unsigned i=0;i<count;i++) {
         bool inside;
@@ -907,6 +919,9 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
     }
     return true;
 }
+#if !KUI_NATIVE_PD202
+#undef wrapper_bytes
+#endif
 static bool layout_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out
     LAYOUT_RULES_ARG(uint32_t rules) LAYOUT_RULES_ARG(uint32_t *rule)) {
@@ -1402,6 +1417,9 @@ static bool pd107_from_bound(const void *image,size_t n,
     *out=r;return true;
 }
 #endif
+#if KUI_NATIVE_PD202_DISCOVERY
+#include "vmu_native_layout_pd202.inc"
+#endif
 static bool main_ram_object(uintptr_t address,size_t bytes,uint32_t *physical) {
 #if UINTPTR_MAX > UINT32_MAX
     if(address>UINT32_MAX) return false;
@@ -1446,6 +1464,18 @@ bool kui_vmu_native_discover_layout_pd107(const void *image,size_t n,uint32_t lo
     if(kui_vmu_native_discover_pd107(image,n,load,&fresh,source)!=KUI_VMU_NATIVE_RESOLVED ||
        !pd107_from_bound(image,n,&fresh,&layout,(rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12)!=0u,&applied)) return false;
     if(rule) *rule=applied;
+    *driver=fresh;*out=layout;return true;
+}
+#endif
+#if KUI_NATIVE_PD202_DISCOVERY
+bool kui_vmu_native_discover_layout_pd202(const void *image,size_t n,uint32_t load,
+    struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
+    const struct kui_sha256_prefix *source) {
+    if(!layout_arguments(image,n,driver,out) || object_overlap(image,n,driver,sizeof(*driver))) return false;
+    struct kui_vmu_native_discovery fresh;
+    struct kui_vmu_native_layout layout;
+    if(kui_vmu_native_discover_pd202(image,n,load,&fresh,source)!=KUI_VMU_NATIVE_RESOLVED ||
+       !pd202_from_bound(image,n,&fresh,&layout)) return false;
     *driver=fresh;*out=layout;return true;
 }
 #endif
@@ -1505,6 +1535,10 @@ static bool bind_failure(struct kui_vmu_native_layout_diagnostic *diag,uint32_t 
     if(diag) *diag=(struct kui_vmu_native_layout_diagnostic){code,address,value,expected};
     return false;
 }
+/* What a program adds to a raw buffer pointer before it masks it with ~31:
+ * 31, so up; pd 2.02's root masks alone, so down (docs/cdda-cleopatra-study.md
+ * 1.2: MOV #-32, then AND). */
+#define RAW_ROUND(d) (kui_vmu_native_pd202((d)->family)?0u:31u)
 #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
 /* Repeat the same four reads after checking the manager and all 48 slots.
  * The first pass admits only exact matches, so no mutable snapshot is needed. */
@@ -1559,11 +1593,11 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
         SCHEMA(l->input_values[0],0x8c1b4504u);SCHEMA(l->indices[0],0xc040u);
         tx+=rx;rx+=32u;
     }
-    SCHEMA(l->rx_base,(((uniform?rx:l->input_array)+31u)&~31u)|0xa0000000u);
-    if(uniform) {SCHEMA(l->tx_base,((tx+31u)&~31u)|0xa0000000u);}
+    SCHEMA(l->rx_base,(((uniform?rx:l->input_array)+RAW_ROUND(d))&~31u)|0xa0000000u);
+    if(uniform) {SCHEMA(l->tx_base,((tx+RAW_ROUND(d))&~31u)|0xa0000000u);}
 #else
-    SCHEMA(l->rx_base,(((uniform?l->input_values[0]:l->input_array)+31u)&~31u)|0xa0000000u);
-    if(uniform) {SCHEMA(l->tx_base,((l->indices[0]+31u)&~31u)|0xa0000000u);}
+    SCHEMA(l->rx_base,(((uniform?l->input_values[0]:l->input_array)+RAW_ROUND(d))&~31u)|0xa0000000u);
+    if(uniform) {SCHEMA(l->tx_base,((l->indices[0]+RAW_ROUND(d))&~31u)|0xa0000000u);}
 #endif
     SPAN(d->load_address,d->image_bytes,4u);SPAN(d->manager_cell,4u,4u);SPAN(d->lock_cell,5u,4u);
     SPAN(out->lease_address,out->lease_bytes,32u);

@@ -22,7 +22,7 @@ flags() { grep -E " $1( |$)" "$ML" | head -1 | tr ' ' '\n' | grep -E '^-D' | gre
 SRC="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c
  src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c src/core/vmu_native_exit.c
  src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c src/core/vmu_native_discovery_pd109.c
- src/core/vmu_native_discovery_pd107.c src/core/native_scan_index.c src/core/hash.c src/core/data.c"
+ src/core/vmu_native_discovery_pd107.c src/core/vmu_native_discovery_pd202.c src/core/native_scan_index.c src/core/hash.c src/core/data.c"
 cd "$TREE"
 objs=""
 for f in $SRC; do

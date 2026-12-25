@@ -77,6 +77,20 @@ native-exit-shape-host-tests:
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_HEAP_V201=1 \
 	 -DKUI_NATIVE_PD107=1 tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape-pd107
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape-pd107
+	# docs/cdda-cleopatra-study.md 1.4: the same with family 26.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD202_HOST_FLAGS) \
+	 tests/test_vmu_native_exit_shape.c -o $(BUILD)/test-exit-shape-pd202
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-exit-shape-pd202
+# docs/cdda-cleopatra-study.md 4.3, commit 1: the pd 2.02 record in the
+# reader's checks, and its refusal by the same reader without the switch.
+.PHONY: native-pd202-record-host-tests
+native-pd202-record-host-tests:
+	@mkdir -p $(BUILD)
+	for d in 1 0; do \
+	 $(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD202=$$d tests/test_vmu_native_pd202_record.c \
+	  src/core/vmu_native_cache.c $(COMPAT_CACHE_HOST_SRC) -o $(BUILD)/test-pd202-record-$$d && \
+	 ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-pd202-record-$$d || exit 1; \
+	done
 
 native-firmware-exit-host-tests:
 	@mkdir -p $(BUILD)
@@ -117,6 +131,8 @@ native-exception-capture-host-tests:
 # built with TOY_EARLY_SDK=1 (EARLY_SDK_WORKER=<build>/native-worker.elf).
 # The switches a pd 1.07 host build needs (docs/cdda-early-sdk-pd107-spec.md 3).
 PD107_HOST_FLAGS := -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_PD107=1
+# The switches a pd 2.02 host build needs (docs/cdda-cleopatra-study.md 4.2).
+PD202_HOST_FLAGS := $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD202=1
 .PHONY: native-early-sdk-host-tests
 native-early-sdk-host-tests:
 	@mkdir -p $(BUILD)

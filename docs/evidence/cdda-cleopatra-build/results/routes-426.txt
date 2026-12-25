@@ -1,0 +1,10 @@
+426 programs on the standard reader, 25 disc rows on their own readers; before and after
+before: standard reader {'READY': 203, 'UNSUPPORTED': 156, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15}; own readers {'READY': 22, 'POOL_OVERLAP': 3}
+after: standard reader {'READY': 203, 'UNSUPPORTED': 156, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15}; own readers {'READY': 22, 'POOL_OVERLAP': 3}
+1 answers differ in any field: [('standard', '156-T16603M-CLEOPATRA-FORTUNE')]
+Cleopatra Fortune on the standard reader, first: UNSUPPORTED -> UNSUPPORTED; fields that differ: {'asked': (13, 6), 'asked_digest': ('e7762a07355eddb3', '58ce2df949c9184f'), 'gmcache_skipped': (13, 6)}
+Cleopatra Fortune on the standard reader, repeat: UNSUPPORTED -> UNSUPPORTED; fields that differ: {'asked': (13, 6), 'asked_digest': ('e7762a07355eddb3', '58ce2df949c9184f'), 'gmcache_skipped': (13, 6)}
+Cleopatra Fortune on its own reader, first: READY; record 68ae3a0481f9b72148f6fc71bb91537e4e5905707f0750980754b9de9f18a87e; taken from the card: False; ['Native reader: exit rule family 26', 'Native reader: reviewed start-up pool', 'Native reader: controller pd 2.02']
+Cleopatra Fortune on its own reader, repeat: READY; record 68ae3a0481f9b72148f6fc71bb91537e4e5905707f0750980754b9de9f18a87e; taken from the card: True; ['Native reader: exit rule family 26', 'Native reader: reviewed start-up pool', 'Native reader: controller pd 2.02']
+the other 14 pd 2.02 programs, after: {'UNSUPPORTED': 14}
+PASS

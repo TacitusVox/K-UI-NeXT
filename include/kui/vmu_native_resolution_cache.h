@@ -147,6 +147,10 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * a rule bit: the builder takes it off first. K-UI passes it only for the B1
  * reader's own trial rows, and only a build with KUI_NATIVE_B1_ARENA knows it. */
 #define KUI_VMU_NATIVE_RESOLUTION_B1_ARENA UINT32_C(0x02000000)
+/* The pd 2.02 driver of docs/cdda-cleopatra-study.md 4.4 (family 6): asked
+ * only where the layout rules, pd 1.09 and pd 1.07 find nothing. No rule bit
+ * either; K-UI asks for it on Cleopatra Fortune's route alone. */
+#define KUI_VMU_NATIVE_RESOLUTION_PD202 UINT32_C(0x01000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

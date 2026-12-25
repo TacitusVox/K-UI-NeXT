@@ -8,8 +8,10 @@
  * saved R2/R3/SR, ready; flag P2, layout kind, initializer, success count.
  * Configuration is prepared only after ordinary launch admission. The gate
  * owns the mutable scratch while IMASK15 excludes other SDK callers. */
+#define KUI_VMU_NATIVE_SDK_COHERENCE_PD202 2u /* the layout word of pd 2.02's gate */
 extern volatile uint32_t kui_vmu_native_sdk_coherence_state[12];
 int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_config *);
 void kui_vmu_native_sdk_coherence_uniform_gate(void);
 void kui_vmu_native_sdk_coherence_variable_gate(void);
+void kui_vmu_native_sdk_coherence_pd202_gate(void); /* KUI_NATIVE_PD202, in the variable gate's place */
 #endif

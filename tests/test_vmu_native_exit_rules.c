@@ -20,7 +20,12 @@ static enum kui_vmu_native_heap_result rules_heap_discover(const void *,size_t,u
 #include "test_vmu_native_exit.c"
 #undef main
 
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+/* The rules of this build: bits 0 to 9, and rule 26's (bit 14). */
+static const uint32_t all_rules=0x43ffu;
+#else
 static const uint32_t all_rules=(UINT32_C(1)<<(KUI_VMU_NATIVE_EXIT_RULE_LAST-KUI_VMU_NATIVE_EXIT_RULE_FIRST+1u))-1u;
+#endif
 static const uint32_t aliases[]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
 static bool heap_known;static uint32_t heap_initializer,heap_table;
 static enum kui_vmu_native_heap_result rules_heap_discover(const void *p,size_t n,uint32_t address,
@@ -49,7 +54,7 @@ static void is_rule(const unsigned char *data,size_t bytes,uint32_t family,struc
     struct kui_vmu_native_exit out,first;bool have=false;
     memset(&out,0xa5,sizeof(out));
     CHECK(!kui_vmu_native_exit_discover(data,bytes,load,&out));
-    for(uint32_t rules=0u;rules<=all_rules;++rules) {
+    for(uint32_t rules=0u;rules<=all_rules;++rules) if(!(rules&~all_rules)) {
         bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(family))!=0u;
         CHECK(rules_pass(data,bytes,load,NULL,0u,rules,&out)==expected);
         if(!expected) continue;
@@ -62,7 +67,7 @@ static void is_rule(const unsigned char *data,size_t bytes,uint32_t family,struc
 /* No rule takes the program, whatever today's check says of it. */
 static void no_rule(const unsigned char *data,size_t bytes) {
     struct kui_vmu_native_exit out;
-    for(uint32_t rules=0u;rules<=all_rules;++rules) CHECK(!rules_pass(data,bytes,load,NULL,0u,rules,&out));
+    for(uint32_t rules=0u;rules<=all_rules;++rules) if(!(rules&~all_rules)) CHECK(!rules_pass(data,bytes,load,NULL,0u,rules,&out));
 }
 static bool today(const unsigned char *data,size_t bytes,struct kui_vmu_native_exit *out) {
     memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover(data,bytes,load,out);
@@ -830,7 +835,7 @@ static void proof_tests(void) {
         KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY),&rule));
     island_into_pair();no_rule(image,sizeof(image));
     CHECK(!proof_pass(image,sizeof(image),0u,&proved));
-    for(uint32_t rules=1u;rules<=all_rules;++rules) {
+    for(uint32_t rules=1u;rules<=all_rules;++rules) if(!(rules&~all_rules)) {
         bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY))!=0u;
         CHECK(proof_pass(image,sizeof(image),rules,&proved)==expected);
         if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
@@ -918,7 +923,7 @@ static void census_tests(void) {
     filled_loader();CHECK(rules_pass(image,sizeof(image),load,NULL,0u,
         KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_FAMILY_FILL),&rule));
     census_island(values[0],0xffffu);no_rule(image,sizeof(image));
-    for(uint32_t rules=0u;rules<=all_rules;++rules) {
+    for(uint32_t rules=0u;rules<=all_rules;++rules) if(!(rules&~all_rules)) {
         bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_FAMILY_FILL))!=0u;
         CHECK(proof_pass(image,sizeof(image),rules,&proved)==expected);
         if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
@@ -943,7 +948,7 @@ static void pd107_fixture(void) {
 static void rule_pd107_tests(void) {
     struct kui_vmu_native_exit out;
     const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD107_PAIR);
-    CHECK(bit==0x200u && all_rules==0x3ffu);
+    CHECK(bit==0x200u && (all_rules&0x3fffu)==0x3ffu);
     pd107_fixture();is_rule(pd107_image,sizeof(pd107_image),KUI_VMU_NATIVE_EXIT_PD107_PAIR,&out);
     CHECK(out.count==2u && out.entries[0]==load+pd107_pair && out.entries[1]==load+pd107_pair+18u &&
         !out.entries[2] && !out.entries[3] && !out.exec_thunk);
@@ -991,6 +996,94 @@ static void rule_pd107_tests(void) {
     CHECK(!rules_pass(pd107_image,sizeof(pd107_image),load,NULL,0u,all_rules&~bit,&out));
 }
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+/* Rule 26 (docs/cdda-cleopatra-study.md 1.4), the pd 2.02 pair, assembled
+ * from its own words: the two routines, 58 bytes apart, and their 14 pool
+ * words at + 0x4e; the cleanup routine at 0x300, the global's cell in RAM. */
+static unsigned char pd202_image[2048];
+static const unsigned pd202_pair=0x200u;
+static void pd202_fixture(void) {
+    static const uint16_t code[40]={
+        0xd313,0x6332,0xd114,0x9222,0xd312,0x2322,0x6010,0x600c,0x8801,0x8b0e,0xd211,0x6020,0x600c,0x8801,0x8b02,
+        0xd310,0x432b,0x0009,0xd010,0xd30f,0x2032,0xd310,0x6132,0x412b,0xe403,0xd20e,0x6022,0x402b,0xe401,
+        0x4f22,0xd20c,0xd304,0x420b,0x6332,0xd309,0xe402,0x6032,0x402b,0x4f26,0x00ff};
+    static const uint32_t pool[9]={UINT32_C(0x8c0c1234),UINT32_C(0xa05f811c),UINT32_C(0x8c0080fc),UINT32_C(0x8c0080fe),
+        UINT32_C(0x8c008300),UINT32_C(0x8c008000),UINT32_C(0x8c000064),UINT32_C(0x8c0000e0),UINT32_C(0x8c010300)};
+    memset(pd202_image,0,sizeof(pd202_image));
+    for(unsigned i=0;i<40u;i++)halfword(pd202_image+pd202_pair+2u*i,code[i]);
+    for(unsigned i=0;i<9u;i++)word(pd202_image+pd202_pair+0x50u+4u*i,pool[i]);
+    halfword(pd202_image+0x300u,0x000bu);halfword(pd202_image+0x302u,0x0009u);
+}
+static void rule_pd202_tests(void) {
+    struct kui_vmu_native_exit out;
+    const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD202_PAIR);
+    CHECK(bit==0x4000u && load==UINT32_C(0x8c010000));
+    pd202_fixture();is_rule(pd202_image,sizeof(pd202_image),KUI_VMU_NATIVE_EXIT_PD202_PAIR,&out);
+    CHECK(out.count==2u && out.entries[0]==load+pd202_pair && out.entries[1]==load+pd202_pair+58u &&
+        !out.entries[2] && !out.entries[3] && !out.exec_thunk);
+    CHECK(out.bios_vector_literal==load+pd202_pair+0x6cu && out.cleanup==load+0x300u);
+    for(unsigned i=0u;i<2u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    for(unsigned a=0u;a<3u;a++) {
+        uint32_t base=(load&UINT32_C(0x1fffffff))|aliases[a];
+        CHECK(rules_pass(pd202_image,sizeof(pd202_image),base,NULL,0u,bit,&out));
+        CHECK(out.entries[0]==base+pd202_pair && out.entries[1]==base+pd202_pair+58u);
+    }
+    /* Every bit of the two routines, and of each pool word but the global's
+     * cell, changed alone refuses; the cell may be any aligned RAM word. */
+    for(unsigned i=0;i<0x74u*8u;i++) {
+        const unsigned at=i/8u;
+        if(at>=0x50u && at<0x54u) continue;
+        if(at>=0x70u) continue;                    /* the cleanup, below */
+        pd202_fixture();pd202_image[pd202_pair+at]^=(unsigned char)(1u<<(i%8u));
+        CHECK(!rules_pass(pd202_image,sizeof(pd202_image),load,NULL,0u,bit,&out));
+    }
+    pd202_fixture();word(pd202_image+pd202_pair+0x50u,UINT32_C(0x8c0d0000));
+    CHECK(rules_pass(pd202_image,sizeof(pd202_image),load,NULL,0u,bit,&out));
+    pd202_fixture();word(pd202_image+pd202_pair+0x50u,UINT32_C(0x8c0d0002));no_rule(pd202_image,sizeof(pd202_image));
+    pd202_fixture();word(pd202_image+pd202_pair+0x50u,UINT32_C(0xa05f8000));no_rule(pd202_image,sizeof(pd202_image));
+    pd202_fixture();word(pd202_image+pd202_pair+0x70u,load+0x301u);no_rule(pd202_image,sizeof(pd202_image));
+    pd202_fixture();word(pd202_image+pd202_pair+0x70u,load+0x10000u);no_rule(pd202_image,sizeof(pd202_image));
+    /* The pair at 2 mod 4, twice, or cut off by the image's end. */
+    pd202_fixture();memmove(pd202_image+pd202_pair+2u,pd202_image+pd202_pair,0x74u);
+    halfword(pd202_image+pd202_pair,0u);no_rule(pd202_image,sizeof(pd202_image));
+    pd202_fixture();memcpy(pd202_image+0x400u,pd202_image+pd202_pair,0x74u);no_rule(pd202_image,sizeof(pd202_image));
+    pd202_fixture();memcpy(pd202_image+0x100u,pd202_image+0x300u,4u);word(pd202_image+pd202_pair+0x70u,load+0x100u);
+    CHECK(rules_pass(pd202_image,pd202_pair+0x74u,load,NULL,0u,bit,&out));
+    CHECK(!rules_pass(pd202_image,pd202_pair+0x70u,load,NULL,0u,bit,&out));
+    /* A fourth load of the vector, a second one of the boot entry. */
+    pd202_fixture();word(pd202_image+0x140u,UINT32_C(0x8c0000e0));halfword(pd202_image+0x100u,0xd10fu);
+    no_rule(pd202_image,sizeof(pd202_image));
+    pd202_fixture();word(pd202_image+0x140u,UINT32_C(0x8c008300));halfword(pd202_image+0x100u,0xd10fu);
+    no_rule(pd202_image,sizeof(pd202_image));
+    /* A firmware check's first four words, a loader's prologue or a restart
+     * routine's, each beside the pair. */
+    for(unsigned at=0x100u;at<0x104u;at+=2u) {
+        static const uint16_t check[4]={0xd30a,0x6430,0x654e,0x6053};
+        pd202_fixture();for(unsigned i=0;i<4u;i++)halfword(pd202_image+at+2u*i,check[i]);
+        no_rule(pd202_image,sizeof(pd202_image));
+    }
+    {
+        static const uint16_t loader[12]={0x2fe6,0x4f22,0x7ff4,0x1f42,0xd300,0xd400,0x430b,0x1f51,0xd300,0xe500,0x430b,0x0009},
+            restart[5]={0x006a,0xc906,0x406a,0xc700,0x6f02};
+        pd202_fixture();for(unsigned i=0;i<12u;i++)halfword(pd202_image+0x400u+2u*i,loader[i]);
+        no_rule(pd202_image,sizeof(pd202_image));
+        pd202_fixture();for(unsigned i=0;i<5u;i++)halfword(pd202_image+0x400u+2u*i,restart[i]);
+        no_rule(pd202_image,sizeof(pd202_image));
+    }
+    /* The caller's window is scanned with the pair's; a data word that reads
+     * as a branch into a window refuses here and may pass the proof pass. */
+    {
+        const struct kui_vmu_native_patch_window extra[]={{load+0x6a0u,12u}};
+        pd202_fixture();CHECK(rules_pass(pd202_image,sizeof(pd202_image),load,extra,1u,bit,&out));
+        word(pd202_image+0x10u,load+0x6a2u);
+        CHECK(!rules_pass(pd202_image,sizeof(pd202_image),load,extra,1u,bit,&out));
+        pd202_fixture();word(pd202_image+0x10u,load+pd202_pair+60u);no_rule(pd202_image,sizeof(pd202_image));
+        CHECK(!proof_pass(pd202_image,sizeof(pd202_image),bit,&out));
+        pd202_fixture();CHECK(proof_pass(pd202_image,sizeof(pd202_image),bit,&out) && out.family==KUI_VMU_NATIVE_EXIT_PD202_PAIR);
+        CHECK(!proof_pass(pd202_image,sizeof(pd202_image),0u,&out));
+    }
+}
+#endif
 int main(void) {
     checks=0u;
     proof_tests();
@@ -1009,6 +1102,9 @@ int main(void) {
 #endif
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
     rule_pd107_tests();
+#endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    rule_pd202_tests();
 #endif
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;

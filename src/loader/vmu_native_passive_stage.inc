@@ -540,7 +540,7 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
     if(bytes<sizeof(struct kui_vmu_native_passive_exports) || bytes>=span-KUI_VMU_NATIVE_PASSIVE_STACK_BYTES ||
 #if KUI_NATIVE_EARLY_SDK
        /* docs/cdda-early-sdk-spec.md 3.6: pd 1.09's submit sits at 2 mod 4. */
-       (native_driver.submit&3u)!=(kui_vmu_native_pd109(native_driver.family)?2u:0u) ||
+       (native_driver.submit&3u)!=kui_vmu_native_submit_phase(native_driver.family) ||
 #else
        (native_driver.submit&3u) ||
 #endif
@@ -722,6 +722,18 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
            w[0xa6u/2u]!=0x10ecu || w[0xb0u/2u]!=0x0fd0u) native_report(9u,3u);
     } else
 #endif
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 1.1: pd 2.02's window, whose tail makes
+     * R0 to R3 again, with its two literals: the MMIO pointer's place in the
+     * manager at S+0x76 and the manager cell at S+0x8E. */
+    if(kui_vmu_native_pd202(native_driver.family)) {
+        static const uint16_t pd202[6]={0xd223u,0x6322u,0x9037u,0x013eu,0xe301u,0x1136u};
+        const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
+        if(memcmp((const void *)(uintptr_t)native_driver.submit,pd202,sizeof(pd202)) ||
+           w[0x76u/2u]!=0x10f4u || native_word(native_driver.submit+0x8eu)!=native_driver.manager_cell)
+            native_report(9u,3u);
+    } else
+#endif
     if(kui_vmu_native_pd109(native_driver.family)) {
         const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
         if(memcmp((const void *)(uintptr_t)native_driver.submit,pd109,sizeof(pd109)) ||
@@ -780,7 +792,7 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
      * D001 402B 0009 lo hi 0009; families 1 to 3 keep today's array. */
     uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
         (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};
-    if(kui_vmu_native_pd109(native_driver.family) &&
+    if(kui_vmu_native_submit_phase(native_driver.family) &&
        !kui_vmu_native_patch_encode(native_driver.submit,e->submit_hook,patch)) native_report(9u,4u);
 #else
     const uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,

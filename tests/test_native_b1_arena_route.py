@@ -17,7 +17,7 @@ import test_native_b1_arena as b1  # noqa: E402
 
 CORE = ('vmu_native_program vmu_native_cache_seed vmu_native_resolution_cache vmu_native_discovery vmu_native_layout '
         'vmu_native_heap vmu_native_exit vmu_native_patch native_sdk_sci_family vmu_native_discovery_pd109 '
-        'vmu_native_discovery_pd107 vmu_native_stage_placement vmu_native_lifetime hash data native_scan_index').split()
+        'vmu_native_discovery_pd107 vmu_native_discovery_pd202 vmu_native_stage_placement vmu_native_lifetime hash data native_scan_index').split()
 
 
 def switches(text, kind):

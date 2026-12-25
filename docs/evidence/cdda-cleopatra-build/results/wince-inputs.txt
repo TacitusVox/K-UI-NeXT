@@ -1,0 +1,26 @@
+changed outside docs/: Makefile Makefile.dc Makefile.vmu-native-compat Makefile.vmu-native-toy-suite include/kui/native_exit_rule_capability.h include/kui/native_sdk_proof_capability.h include/kui/vmu_native_discovery.h include/kui/vmu_native_exit.h include/kui/vmu_native_layout.h include/kui/vmu_native_resolution_cache.h src/apps/games_cdda_trials.inc src/apps/games_native_cache.inc src/apps/games_native_repeat.inc src/apps/games_retail.c src/core/vmu_native_cache.c src/core/vmu_native_discovery_pd202.c src/core/vmu_native_exit.c src/core/vmu_native_heap.c src/core/vmu_native_layout.c src/core/vmu_native_layout_pd202.inc src/core/vmu_native_resolution_cache.c src/loader/vmu_native_passive.c src/loader/vmu_native_passive_hooks.S src/loader/vmu_native_passive_stage.inc src/loader/vmu_native_sdk_coherence.S src/loader/vmu_native_sdk_coherence.c src/loader/vmu_native_sdk_coherence.h src/loader/vmu_native_sdk_coherence_stage.inc src/loader/vmu_native_split_controller.inc src/loader/vmu_native_trace_hooks.S tests/run_native_exit_rules.sh tests/test_games_native_b1_route.py tests/test_games_native_cache.c tests/test_games_native_pd202_route.c tests/test_games_native_pd202_route.py tests/test_games_native_witness.py tests/test_native_b1_arena_route.py tests/test_native_driver_restart_host.c tests/test_native_pd202_hook_tail.py tests/test_native_pd202_lock_gate.py tests/test_native_pd202_recipe.py tests/test_native_pd202_worker_host.c tests/test_native_sdk_coherence_reuse.py tests/test_vmu_native_discovery_pd202.c tests/test_vmu_native_exit_rule_builder.c tests/test_vmu_native_exit_rules.c tests/test_vmu_native_exit_shape.c tests/test_vmu_native_heap_start_row.c tests/test_vmu_native_layout_pd202.c tests/test_vmu_native_pd202_record.c tools/check_vmu_native_sdk_coherence.py tools/native_large_rows.sh
+READS Makefile.dc  ce-armada-all-on.kui  602 makefiles, 96 compile lines, 204 files of the tree
+READS Makefile.dc  ce-boot.kui  506 makefiles, 51 compile lines, 94 files of the tree
+READS Makefile.dc  ce-cdda-04f9b8cd872e.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-0974f36c0dfe.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-24b52a5953d2.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-25e68cedcd08.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-28ed98cbb3b9.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-3408e1ee7e3f.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-3b2dd28facb6.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-3c7b808ed105.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-41b0fe340c3a.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-4a6246a5f39b.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-5a02ed6b8ad7.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-6c09543a5680.kui  572 makefiles, 63 compile lines, 133 files of the tree
+READS Makefile.dc  ce-cdda-76e49e9f4cb7.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-774e2e170096.kui  572 makefiles, 63 compile lines, 134 files of the tree
+READS Makefile.dc  ce-cdda-877c91cd3930.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-8cbfba9fc5e4.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-9d0ea356bd66.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-ae7b13b52064.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-armada.kui  571 makefiles, 63 compile lines, 130 files of the tree
+READS Makefile.dc  ce-cdda-bam4.kui  572 makefiles, 63 compile lines, 132 files of the tree
+READS Makefile.dc  ce-cdda-worms.kui  572 makefiles, 63 compile lines, 131 files of the tree
+READS Makefile.dc  ce-cdda-wwp.kui  572 makefiles, 63 compile lines, 134 files of the tree
+24 recipes read a changed file or gave no compile line
