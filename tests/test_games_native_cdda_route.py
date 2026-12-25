@@ -112,7 +112,7 @@ EXTRA_SOURCES = (
     "src/core/vmu_description.c", "src/core/game_cover.c", "src/core/native_vmu_standard.c",
     "src/core/native_source_owner.c", "src/core/smash_menu_return.c", "src/core/smash_native_menu.c",
     "src/core/smash_menu_capsule.c", "src/core/smash_genesis_save_header.c", "src/core/smash_card_session.c",
-    "src/loader/smash_fat_read_cache.c",
+    "src/loader/smash_fat_read_cache.c", "src/core/pack_hook.c",
     "src/apps/smash_launch_timing.c", "src/core/smash_phase_clock.c", "src/core/smash_phase_video.c",
     "src/core/smash_phase_trace.c")
 
