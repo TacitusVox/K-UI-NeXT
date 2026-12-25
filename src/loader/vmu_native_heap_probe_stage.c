@@ -647,6 +647,14 @@ static uint32_t __attribute__((noipa)) native_game_stack_low(uint32_t clear_begi
 static uint32_t __attribute__((noipa)) native_game_stack_high(uint32_t clear_end,uint32_t pool,uint32_t bytes) {
     return kui_native_game_stack_high(clear_end,pool,bytes);
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* docs/cdda-b1-build-spec.md 4, commit 3: TrickStyle moves its stack into its
+ * own heap before the borrowed call, so an arena launch gets the window, up
+ * to its arena's start. A fixed plan's launch still gets none. */
+#define NATIVE_GAME_WINDOW_PLAN (native_fixed && !native_arena)
+#else
+#define NATIVE_GAME_WINDOW_PLAN (native_fixed!=0u)
+#endif
 /* This launch's window from the stage's facts: the leftover clear's recorded
  * bounds and the record's pool (checked by the stage, then required by the
  * hook in R4/R5). None on the other low reader and for a launch bound to a
@@ -656,13 +664,13 @@ static struct kui_native_stack_window __attribute__((noipa)) native_game_window(
     struct kui_native_stack_window game=kui_native_game_stack_window(
         native_game_stack_low(leftover_clear_begin,leftover_clear_end),
         native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
-        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+        kui_native_reader_uses_sdk(manifest.reader),NATIVE_GAME_WINDOW_PLAN);
     return kui_native_f3_window(game,&native_driver,&native_call,leftover_clear_begin,leftover_clear_end,
-        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+        kui_native_reader_uses_sdk(manifest.reader),NATIVE_GAME_WINDOW_PLAN);
 #else
     return kui_native_game_stack_window(native_game_stack_low(leftover_clear_begin,leftover_clear_end),
         native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
-        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+        kui_native_reader_uses_sdk(manifest.reader),NATIVE_GAME_WINDOW_PLAN);
 #endif
 }
 /* The put-back's C part, for a caller's stack in the game window, after the
@@ -792,7 +800,14 @@ static void __attribute__((noipa)) native_arena_install(volatile struct kui_vmu_
        !kui_vmu_native_heap_arena_lease(&native_heap,c->heap_begin,c->heap_bytes,
            KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES,&lease))
         native_report(4u,c->heap_begin);
-#if KUI_NATIVE_TOP_STACK
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    /* docs/cdda-b1-build-spec.md 4, commit 3: as the pool installer. */
+    struct kui_native_stack_window game=native_game_window();
+    bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
+    uint32_t pr=c->original_pr&0x1fffffffu;
+    if((c->original_pr&1u) || pr!=native_hook_return() ||
+       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes)))
+#elif KUI_NATIVE_TOP_STACK
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
        !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes))
@@ -802,6 +817,9 @@ static void __attribute__((noipa)) native_arena_install(volatile struct kui_vmu_
        (sp&3u) || sp<KUI_VMU_NATIVE_OWNER_STACK_LOW || sp>KUI_VMU_NATIVE_OWNER_STACK_HIGH)
 #endif
         native_report(5u,c->entry_sp);
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    if(in_game) native_game_stack_unset(game.low,game.high);
+#endif
     c->lease=lease.payload;c->status=KUI_VMU_OBS_BOOT_LEASED;
 #if KUI_VMU_NATIVE_PASSIVE_PROBE
     native_passive_run(&lease);
