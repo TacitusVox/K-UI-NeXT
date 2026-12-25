@@ -21,8 +21,10 @@ static struct {
     DIR *lazy_dir,*root_dir;
     unsigned writes, connects, disconnects, files, dirs, read_calls;
     unsigned dir_calls,stat_calls,track_stats,block_reads,variant_summaries,variant_failures,callbacks,root_rewinds,child_opens;
+    unsigned owns_calls, owns_fail; /* Folder and file reads of one proof; the one that fails. */
     bool active, connected, injected, cancelled;
 } test;
+static bool owns_fault(void) { return test.active && test.owns_fail && ++test.owns_calls==test.owns_fail; }
 static FATFS fs;
 static const char *const folder = "0:/Games/Reader Test";
 static const char *const selected = "/Games/Reader Test/disc.gdi";
@@ -83,6 +85,7 @@ FRESULT __wrap_f_stat(const TCHAR *path,FILINFO *info) {
 
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
+    if(owns_fault()) return FR_DISK_ERR;
     if(test.active) {
         assert(!(flags & (FA_WRITE | FA_CREATE_NEW | FA_CREATE_ALWAYS | FA_OPEN_ALWAYS | FA_OPEN_APPEND)));
         if(fault("open-fail")) { test.injected = true; return FR_DISK_ERR; }
@@ -96,6 +99,7 @@ FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
 }
 FRESULT __real_f_read(FIL *file, void *buffer, UINT bytes, UINT *read);
 FRESULT __wrap_f_read(FIL *file, void *buffer, UINT bytes, UINT *read) {
+    if(owns_fault()) return FR_DISK_ERR;
     FRESULT result = __real_f_read(file, buffer, bytes, read);
     if(test.active) {
         ++test.read_calls; test.read_bytes += *read;
@@ -132,6 +136,7 @@ FRESULT __wrap_f_close(FIL *file) {
 }
 FRESULT __real_f_opendir(DIR *dir, const TCHAR *path);
 FRESULT __wrap_f_opendir(DIR *dir, const TCHAR *path) {
+    if(owns_fault()) return FR_DISK_ERR;
     FRESULT result = __real_f_opendir(dir, path);
     if(test.active && result == FR_OK) ++test.dirs;
     if(test.active && result==FR_OK && strncmp(path,"0:/Games/",9)==0) ++test.child_opens;
@@ -141,6 +146,7 @@ FRESULT __wrap_f_opendir(DIR *dir, const TCHAR *path) {
 }
 FRESULT __real_f_readdir(DIR *dir, FILINFO *info);
 FRESULT __wrap_f_readdir(DIR *dir, FILINFO *info) {
+    if(owns_fault()) return FR_DISK_ERR;
     if(test.active) ++test.dir_calls;
     if(dir==test.root_dir && !info) ++test.root_rewinds;
     if(dir==test.root_dir && info && test.root_rewinds==1u && fault("cache-index-read-once") && !test.injected) {test.injected=true;return FR_DISK_ERR;}
@@ -1052,6 +1058,27 @@ static void check_owned(void) {
     for(unsigned i=0;i<sizeof(refused)/sizeof(refused[0]);i++)
         assert(!kui_games_folder_owns(refused[i][0],refused[i][1],cancel));
     test.cancelled=true;assert(!kui_games_folder_owns("/Games/One","/Games/One/disc.gdi",cancel));test.cancelled=false;
+    /* No because of what the folder holds, or because the card did not say. */
+    assert(kui_games_folder_unread());
+    for(unsigned i=0;i<sizeof(refused)/sizeof(refused[0]);i++) {
+        if(!strcmp(refused[i][0],"/Games/Gone"))continue; /* It cannot be opened. */
+        assert(!kui_games_folder_owns(refused[i][0],refused[i][1],cancel) && !kui_games_folder_unread());
+    }
+    assert(kui_games_folder_owns("/Games/One","/Games/One/disc.gdi",cancel) && !kui_games_folder_unread());
+    static const char *const owned[][2]={{"/Games/One","/Games/One/disc.gdi"},{"/Games/Pair","/Games/Pair/extracted/disc.gdi"}};
+    for(unsigned i=0;i<2;i++) {
+        unsigned n=1;
+        for(;;n++) {
+            test.owns_calls=0;test.owns_fail=n;
+            bool owns=kui_games_folder_owns(owned[i][0],owned[i][1],cancel),failed=test.owns_calls>=n;
+            test.owns_fail=0;
+            if(!failed) {assert(owns && !kui_games_folder_unread());break;}
+            if(owns || !kui_games_folder_unread())fprintf(stderr,"%s read %u: owns %d unread %d\n",owned[i][0],n,owns,kui_games_folder_unread());
+            assert(!owns && kui_games_folder_unread());
+        }
+        printf("%s: %u reads, each failed once\n",owned[i][0],n-1u);
+        assert(n>8u);
+    }
     assert(kui_games_storage_done(true) && kui_games_storage_release());
 }
 static void check(void) {

@@ -1938,7 +1938,7 @@ static void settings_scroll_rendering(void) {
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(pixels[1+164*640+602]==thumb && pixels[1+377*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
-    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"11 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
+    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"12 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
     reset(KUI_SHELL_GAMES_EXTRA_OPTIONS);render(&view);
     assert(pixels[1+174*640+602]==thumb && pixels[1+347*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
@@ -4729,7 +4729,7 @@ static void games_disc_group_controls(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
     s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
     render(&view);
-    assert(strstr(drawn,"11 options") && strstr(drawn,"Refresh library"));
+    assert(strstr(drawn,"12 options") && strstr(drawn,"Refresh library"));
     assert(!strstr(drawn,"Rebuild library") && !strstr(drawn,"Scan for changes"));
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
@@ -5958,6 +5958,199 @@ static void files_saves_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed);
     puts("PASS File Manager saves: second question, safe default, different button");
 }
+/* Card space: the table the worker would give, 12 items of /Pictures or so. */
+static struct kui_files_sizes space_table;
+static void space_fill(unsigned count) {
+    memset(&space_table,0,sizeof(space_table));
+    snprintf(space_table.path,sizeof(space_table.path),"%s",s.files_path);
+    for(unsigned i=0;i<count;i++) {
+        struct kui_files_sized *r=&space_table.rows[i];
+        snprintf(r->name,sizeof(r->name),"Item %02u",i);r->bytes=(uint64_t)(100u-i)<<20;r->directory=!(i&1u);
+    }
+    space_table.count=space_table.items=count;
+    space_table.free_known=true;space_table.free_bytes=UINT64_C(21474836480);space_table.total_bytes=UINT64_C(63864569856);
+}
+static void space_measured(bool ready,const char *message) {
+    struct kui_files_preview preview={0};
+    preview.job=s.files_job;preview.ready=ready;preview.status.complete=true;preview.status.passed=ready;
+    snprintf(preview.status.message,sizeof(preview.status.message),"%s",message);
+    s.space_want=false;kui_shell_set_files_preview(&s,&preview);
+    assert(s.space_want && s.space_ready==ready && s.page==KUI_SHELL_FILES_SPACE);
+}
+static void space_open(void) {
+    reset(KUI_SHELL_FILES);files_root();files_select("Games");
+    press(KUI_SHELL_X,false);assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.files_action_selected==8);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_SPACE);
+    assert(s.files_job.op==KUI_FILES_OP_SIZES && !strcmp(s.files_job.source,s.files_path) && !s.files_from_games);
+}
+static void space_rows(void) {
+    struct kui_shell_view v={0};
+    reset(KUI_SHELL_FILES);files_root();press(KUI_SHELL_X,false);s.files_action_selected=8;render(&v);
+    assert(strstr(drawn,"Card space\n") && strstr(drawn,"Screenshot gallery\n"));
+    assert(strstr(drawn,"Measure this folder, largest first; mark items and delete them.\n"));
+    space_open();
+    struct kui_app_status live={0};snprintf(live.message,sizeof(live.message),"Measuring: 640 items, 12.4 GB");
+    v.busy=true;v.app_status=&live;render(&v);
+    assert(strstr(drawn,"Measuring: 640 items, 12.4 GB") && strstr(drawn,"B stops the measuring.") && !strstr(drawn,"Items "));
+    static const unsigned keys[]={KUI_SHELL_UP,KUI_SHELL_DOWN,KUI_SHELL_LEFT,KUI_SHELL_RIGHT,KUI_SHELL_A,KUI_SHELL_X,KUI_SHELL_R,KUI_SHELL_START};
+    for(unsigned i=0;i<8;i++) assert(press(keys[i],true)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_SPACE);
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);v.busy=false;v.app_status=NULL;
+    /* Stopped: only R and B act. */
+    space_measured(false,"Stopped while measuring");kui_shell_set_space(&s,NULL,1);
+    assert(!s.space_want);render(&v);assert(strstr(drawn,"Stopped while measuring") && !strstr(drawn,"Measuring..."));
+    for(unsigned i=0;i<6;i++) {assert(press(keys[i],false)==KUI_SHELL_NONE);assert(!s.space_want && !s.space_selected);}
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && s.files_job.op==KUI_FILES_OP_SIZES && !s.files_preview.status.complete);
+    /* Twelve rows in pages of eight. */
+    space_measured(true,"Measured 12 items");space_fill(12);space_table.unknown=2;space_table.rows[1].keep=KUI_FILES_KEEP_NEEDED;
+    kui_shell_set_space(&s,&space_table,2);render(&v);
+    assert(s.files_free_known && strstr(drawn,"20.0 GB free of 59.5 GB") && strstr(drawn,"Items 1-8 of 12   2 not measured"));
+    assert(strstr(drawn,"Item 00") && strstr(drawn,"Item 07") && !strstr(drawn,"Item 08") && strstr(drawn,"KEEP") && strstr(drawn,"100 MB"));
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && !s.space_selected);
+    for(unsigned i=0;i<7;i++) {press(KUI_SHELL_DOWN,false);assert(s.space_selected==i+1 && !s.space_want);}
+    press(KUI_SHELL_DOWN,false);assert(s.space_selected==8 && s.space_want);
+    kui_shell_set_space(&s,&space_table,2);assert(!s.space_want && s.space_selected==8 && s.space.first==8 && s.space.count==4);
+    render(&v);assert(strstr(drawn,"Items 9-12 of 12") && strstr(drawn,"Item 11") && !strstr(drawn,"Item 07"));
+    press(KUI_SHELL_RIGHT,false);assert(s.space_selected==11 && !s.space_want);
+    press(KUI_SHELL_RIGHT,false);press(KUI_SHELL_DOWN,false);assert(s.space_selected==11 && !s.space_want);
+    press(KUI_SHELL_LEFT,false);assert(s.space_selected==3 && s.space_want);
+    press(KUI_SHELL_LEFT,false);assert(!s.space_selected);
+    /* The largest 64 of more; a new table starts at its first row. */
+    space_fill(64);space_table.items=70;s.space_selected=60;s.space_want=true;
+    kui_shell_set_space(&s,&space_table,2);assert(s.space_selected==60 && s.space.first==56);
+    render(&v);assert(strstr(drawn,"Items 57-64 of 64   Largest 64 of 70"));
+    kui_shell_set_space(&s,&space_table,3);assert(!s.space_selected && !s.space.first && s.space_generation==3);
+    s.space_selected=60;space_fill(3);kui_shell_set_space(&s,&space_table,3);assert(s.space_selected==2 && s.space.count==3);
+    /* Empty folder, and a table that is gone. */
+    space_fill(0);kui_shell_set_space(&s,&space_table,4);render(&v);assert(strstr(drawn,"This folder is empty."));
+    /* No row to show, but the folder is not empty. */
+    space_table.unknown=2;kui_shell_set_space(&s,&space_table,4);render(&v);
+    assert(strstr(drawn,"The items here could not be measured.\n") && !strstr(drawn,"This folder is empty."));
+    space_table.items=6;kui_shell_set_space(&s,&space_table,4);render(&v);
+    assert(strstr(drawn,"Press R to measure this folder again.\n") && !strstr(drawn,"This folder is empty.") && !strstr(drawn,"could not be"));
+    kui_shell_set_space(&s,NULL,5);render(&v);assert(strstr(drawn,"Press R to measure this folder again."));
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_SPACE);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES && !strcmp(s.files_path,"/"));
+    /* A result that comes after leaving changes nothing. */
+    struct kui_files_preview late={.job=s.files_job,.ready=true};
+    s.space_want=false;kui_shell_set_files_preview(&s,&late);assert(!s.space_want);
+    memset(&s.space,0,sizeof(s.space));space_fill(4);kui_shell_set_space(&s,&space_table,6);assert(!s.space.count);
+    puts("PASS Card space: door, measuring, rows, pages, empty, stopped and gone");
+}
+static void space_mark(void) {
+    struct kui_shell_view v={0};
+    /* Nothing in the top folder of the card. */
+    space_open();space_measured(true,"Measured 12 items");space_fill(12);kui_shell_set_space(&s,&space_table,20);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.space_marked && s.files_notice_error);
+    render(&v);assert(strstr(drawn,"Top of the card: open a folder to mark items.\n"));
+    space_open();snprintf(s.files_path,sizeof(s.files_path),"/Games");press(KUI_SHELL_R,false);
+    space_measured(true,"Measured 20 items");space_fill(20);
+    space_table.rows[1].keep=KUI_FILES_KEEP_NEEDED;space_table.rows[2].keep=KUI_FILES_KEEP_SAVES;space_table.rows[3].keep=KUI_FILES_KEEP_NAME;
+    kui_shell_set_space(&s,&space_table,21);
+    render(&v);assert(strstr(drawn,"A Mark   X Delete marked   R Measure again") && !strstr(drawn,"DEL\n"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && !s.space_review && !strcmp(s.files_notice,"Mark items with A first."));
+    static const char *const kept[]={"K-UI needs this to start; it cannot be deleted.",
+        "This holds saves. Delete it in File Manager, which asks twice.","K-UI cannot use this name; rename it on a computer."};
+    for(unsigned i=0;i<3;i++) {
+        press(KUI_SHELL_DOWN,false);press(KUI_SHELL_A,false);
+        char line[96];snprintf(line,sizeof(line),"%s\n",kept[i]);render(&v);assert(strstr(drawn,line) && !s.space_marked);
+    }
+    /* Mark, unmark, and marks on two pages. */
+    press(KUI_SHELL_DOWN,false);press(KUI_SHELL_A,false);
+    assert(s.space_marked==1 && s.space_marks[0]==1u<<4 && s.space_marked_bytes==UINT64_C(96)<<20 && !s.files_notice[0]);
+    render(&v);assert(strstr(drawn,"1 marked, 96.0 MB") && strstr(drawn,"DEL\n"));
+    press(KUI_SHELL_A,false);assert(!s.space_marked && !s.space_marks[0] && !s.space_marked_bytes);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_RIGHT,false);
+    press(KUI_SHELL_A,false);assert(s.space_marked==1); /* The row is not here yet. */
+    kui_shell_set_space(&s,&space_table,21);press(KUI_SHELL_A,false);
+    assert(s.space_marked==2 && s.space_marks[0]==(1u<<4|1u<<12) && s.space_marked_bytes==UINT64_C(184)<<20);
+    /* The question: only the marked rows; X does not answer it; B keeps the marks. */
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.space_review && s.space_want && !s.space_selected);
+    kui_shell_set_space(&s,&space_table,21);assert(s.space.count==2 && s.space.total==2);
+    render(&v);assert(strstr(drawn,"DELETE THESE 2 ITEMS? 184 MB") && strstr(drawn,"This cannot be undone.   A Delete   B Cancel"));
+    assert(strstr(drawn,"Item 04") && strstr(drawn,"Item 12") && !strstr(drawn,"Item 05") && strstr(drawn,"A Delete   B Cancel   UP/DOWN Row"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_R,false)==KUI_SHELL_NONE && press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.space_review);
+    press(KUI_SHELL_DOWN,false);assert(s.space_selected==1);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.space_review && s.space_marked==2 && s.page==KUI_SHELL_FILES_SPACE && s.space_want);
+    kui_shell_set_space(&s,&space_table,21);assert(s.space.total==20 && s.space_marks[0]==(1u<<4|1u<<12));
+    /* A deletes: the marks, the table's number, and the folder go with the job. */
+    press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,21);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES_SPACE && s.files_running);
+    assert(s.files_job.op==KUI_FILES_OP_DELETE_MARKED && !strcmp(s.files_job.source,"/Games") && s.files_request.measure);
+    assert(s.space_marks[0]==(1u<<4|1u<<12) && s.space_generation==21);
+    struct kui_app_status live={.done=3,.total=40};snprintf(live.message,sizeof(live.message),"Deleting: 3 of 40 items");
+    v.busy=true;v.app_status=&live;render(&v);v.busy=false;v.app_status=NULL;
+    assert(strstr(drawn,"Deleting\n") && strstr(drawn,"Deleting: 3 of 40 items") && strstr(drawn,"B stops; items already deleted stay deleted."));
+    struct kui_app_status status={.complete=true,.errors=1,.line_count=1};
+    snprintf(status.message,sizeof(status.message),"Deleted 1 item, 96.0 MB");
+    snprintf(status.lines[0],sizeof(status.lines[0]),"1 changed or protected item kept; measure again.");
+    s.space_want=false;kui_shell_set_files_status(&s,&status);assert(s.space_want && !s.files_running);
+    uint32_t gone[2]={1u<<4,0};kui_files_sizes_drop(&space_table,gone);
+    /* The worker puts the free space of the listing after the delete into the table, or that it is unknown. */
+    space_table.free_known=false;kui_shell_set_space(&s,&space_table,22);
+    render(&v);assert(!strstr(drawn,"free of"));
+    space_table.free_known=true;space_table.free_bytes+=UINT64_C(10)<<30;kui_shell_set_space(&s,&space_table,22);
+    render(&v);assert(strstr(drawn,"30.0 GB free of 59.5 GB") && !strstr(drawn,"20.0 GB"));
+    assert(!s.space_marked && !s.space_marks[0] && !s.space_marked_bytes && !s.space_review && s.space.total==19);
+    render(&v);assert(strstr(drawn,"Deleted 1 item, 96.0 MB") && strstr(drawn,"1 changed or protected item kept; measure again.") && !strstr(drawn,"Item 04"));
+    press(KUI_SHELL_DOWN,false);render(&v);assert(strstr(drawn,"Items 1-8 of 19\n"));press(KUI_SHELL_UP,false);
+    kui_shell_set_files_status(&s,&status);
+    /* The last item of the folder is gone; the result still shows. */
+    space_fill(0);kui_shell_set_space(&s,&space_table,23);render(&v);
+    assert(strstr(drawn,"This folder is empty.") && strstr(drawn,"Deleted 1 item, 96.0 MB"));
+    /* One item, and measuring again drops the marks. */
+    space_fill(2);kui_shell_set_space(&s,&space_table,24);press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);
+    kui_shell_set_space(&s,&space_table,24);render(&v);assert(strstr(drawn,"DELETE THIS ITEM? 100 MB"));
+    press(KUI_SHELL_B,false);assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && !s.space_marked && !s.space_marks[0]);
+    /* A review whose table went away ends. */
+    space_measured(true,"Measured 2 items");kui_shell_set_space(&s,&space_table,24);press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);
+    kui_shell_set_space(&s,NULL,24);assert(!s.space_review && !s.space.present);
+    /* Stop before the worker began: nothing changed, and File Manager says that its rows were not read. */
+    press(KUI_SHELL_R,false);space_measured(true,"Measured 2 items");kui_shell_set_space(&s,&space_table,25);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,25);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN);
+    struct kui_files_page unread={0};
+    snprintf(unread.path,sizeof(unread.path),"%s",s.files_request.path);
+    snprintf(unread.message,sizeof(unread.message),"Stopped before listing; press R to list this folder again.");
+    kui_shell_set_files_listing(&s,&unread);
+    struct kui_app_status early={.complete=true,.stopped=true};
+    snprintf(early.message,sizeof(early.message),"Stopped before starting; nothing changed.");
+    kui_shell_set_files_status(&s,&early);kui_shell_set_space(&s,&space_table,25);
+    render(&v);assert(strstr(drawn,"Stopped before starting; nothing changed.") && s.space.total==2 && s.space_marked==1);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES);
+    render(&v);assert(strstr(drawn,"Stopped before listing; press R to list this folder again.") && !strstr(drawn,"Reading folder..."));
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.path,"/Games"));
+    puts("PASS Card space: marks, refusals, the question, the delete and its result");
+}
+/* Card space for the folder Games shows; B leads back to Library options. */
+static void games_space(void) {
+    struct kui_shell_view v={0};
+    assert(KUI_GAMES_OPTION_SPACE==KUI_GAMES_OPTION_QUERY+1 && KUI_GAMES_OPTION_EDIT==KUI_GAMES_OPTION_SPACE+1);
+    reset(KUI_SHELL_GAMES);snprintf(s.games_path,sizeof(s.games_path),"/Games/RPG");
+    s.page=KUI_SHELL_GAMES_ADVANCED;s.games_advanced_selected=KUI_GAMES_OPTION_SPACE;s.games_rows_stale=false;s.files_free_known=true;
+    render(&v);assert(strstr(drawn,"Card space\n") && strstr(drawn,"The largest folders here; mark several and delete them"));
+    /* A folder without games works too: no row is needed. */
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_SPACE);
+    assert(s.files_from_games && !s.files_free_known && s.files_job.op==KUI_FILES_OP_SIZES && !strcmp(s.files_job.source,"/Games/RPG"));
+    space_measured(true,"Measured 3 items");space_fill(3);kui_shell_set_space(&s,&space_table,40);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games && !s.games_rows_stale);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    /* After a delete B reads the Games list again. */
+    s.page=KUI_SHELL_GAMES_ADVANCED;press(KUI_SHELL_A,false);
+    space_measured(true,"Measured 3 items");kui_shell_set_space(&s,&space_table,41);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,41);
+    assert(!s.games_rows_stale && press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.games_rows_stale);
+    struct kui_app_status status={.complete=true,.passed=true};
+    kui_shell_set_files_status(&s,&status);kui_shell_set_space(&s,&space_table,42);
+    assert(s.page==KUI_SHELL_FILES_SPACE && s.files_from_games && !s.files_game_done);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && s.files_from_games);space_measured(true,"Measured 2 items");
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+    /* A path File Manager cannot take. */
+    s.page=KUI_SHELL_GAMES_ADVANCED;s.games_advanced_selected=KUI_GAMES_OPTION_SPACE;snprintf(s.games_path,sizeof(s.games_path),"/Games/bad:name");
+    s.games_loading=false;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    assert(!strcmp(s.games_activity_notice,"K-UI cannot use this name; rename it on a computer."));
+    puts("PASS Card space from Games: door, way back, list read again after a delete");
+}
 /* Library options, "Delete this game": the game's one folder, on File
  * Manager's own page, and back to Games afterwards. */
 static enum kui_shell_action game_delete_press(const char *root,const char *path,const char *second,const char *group) {
@@ -6007,7 +6200,7 @@ static void games_delete_controls(void) {
     game_delete_refused("/Games",NULL,NULL,"0123456789abcdef0123456789abcdef","This is a set of discs. Open it and choose a disc.");
     game_delete_refused("/Games","/Games/loose.cdi",NULL,NULL,"This game has no folder of its own. Use File Manager.");
     game_delete_refused("/Games",NULL,"/Games/Game 1-2048/disc.gdi",NULL,
-        "This game has a second copy in another folder. Use File Manager.");
+        "This game has a second copy in another folder. Use Card space.");
     game_delete_refused("/","/KUI/apps/games/disc.gdi",NULL,NULL,"K-UI needs this to start; it cannot be deleted.");
     game_delete_refused("/Games","/Other/Game 1/disc.gdi",NULL,NULL,unusable);
     game_delete_refused("/Games","/Games",NULL,NULL,unusable);
@@ -9356,7 +9549,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_page_keys();games_delete_controls();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();games_delete_controls();space_rows();space_mark();games_space();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9422,7 +9615,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_page_keys(); games_delete_controls(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); space_mark(); games_space(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

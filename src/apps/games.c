@@ -438,19 +438,30 @@ static int other_folder(const char *root,const char *first,const char *second,ku
     if(f_closedir(&dir)!=FR_OK) found=-1;
     return found;
 }
+/* The last kui_games_folder_owns said no because a read failed or was
+ * stopped, not because of what the folder holds. Storage worker only. */
+static bool folder_owns_unread;
+static bool owns_other_folder(const char *root,const char *first,const char *second,kui_cancel_fn cancel) {
+    int found=other_folder(root,first,second,cancel);
+    if(found<0)folder_owns_unread=true;
+    return found!=0;
+}
 bool kui_games_folder_owns(const char *folder,const char *image,kui_cancel_fn cancel) {
     char selected[KUI_GAMES_FILE_CAP],other[KUI_GAMES_FILE_CAP],child[KUI_DEST_ROOT_CAP];
-    if(folder_image(folder,selected,NULL,cancel)!=SINGLE_FOUND || !same_component(selected,image))return false;
+    folder_owns_unread=false;
+    enum single_result one=folder_image(folder,selected,NULL,cancel);
+    if(one!=SINGLE_FOUND || !same_component(selected,image)) {folder_owns_unread=one==SINGLE_FAILED;return false;}
     /* folder_image lets a game with other folders beside its image pass. */
     struct source_folders top={0};
     enum single_result direct=immediate_image(folder,other,&top,cancel);
-    if((direct!=SINGLE_FOUND && direct!=SINGLE_NONE) || top.other)return false;
+    if((direct!=SINGLE_FOUND && direct!=SINGLE_NONE) || top.other) {folder_owns_unread=direct==SINGLE_FAILED;return false;}
     /* Games passes over hidden and dot-named folders. A delete must not. */
-    if(other_folder(folder,top.raw,top.cooked,cancel))return false;
-    if(top.raw[0] && (!kui_destination_join(child,folder,top.raw) || other_folder(child,"","",cancel)))return false;
-    if(top.cooked[0] && (!kui_destination_join(child,folder,top.cooked) || other_folder(child,"","",cancel)))return false;
+    if(owns_other_folder(folder,top.raw,top.cooked,cancel))return false;
+    if(top.raw[0] && (!kui_destination_join(child,folder,top.raw) || owns_other_folder(child,"","",cancel)))return false;
+    if(top.cooked[0] && (!kui_destination_join(child,folder,top.cooked) || owns_other_folder(child,"","",cancel)))return false;
     return true;
 }
+bool kui_games_folder_unread(void) {return folder_owns_unread;}
 static bool cached_page_needs_io(unsigned offset) {
     for(unsigned i=offset;i<listing_cache.count && i-offset<KUI_GAMES_ROWS;i++) {
         const struct cached_entry *e=&listing_cache.entries[i];

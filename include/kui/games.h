@@ -138,6 +138,9 @@ bool kui_games_single_image(const char *root, char selected[KUI_GAMES_FILE_CAP],
 /* True only if folder holds the one game whose image this is, and no folder
  * except K-UI's own extracted / extracted-2048. Reads the mounted card. */
 bool kui_games_folder_owns(const char *folder, const char *image, kui_cancel_fn cancel);
+/* After it returned false: a read failed or was stopped, so the card did not
+ * say what the folder holds. */
+bool kui_games_folder_unread(void);
 /* Read-only storage-worker visitor while the card is already mounted. Visits
  * immediate visible directories and image selectors using the listing's
  * descriptor-payload filter. Returning false stops and closes the directory. */

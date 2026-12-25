@@ -18,7 +18,8 @@
  * games-retail-cd-plain, games-retail-cd-scrambled, games-retail-checking, games-retail-cards-failed,
  * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-detail-art, home-files, home-ripper,
- * games-delete, games-deleted,
+ * games-delete, games-deleted, files-space,
+ * files-space-marked, files-space-review,
  * files, files-free, files-root, files-actions, files-actions-locked, files-pick,
  * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
@@ -285,6 +286,28 @@ static void storage_tests(struct kui_shell *s,struct kui_shell_view *v,const cha
     }
     if(!strcmp(mode,"storage-test-mismatch")) s->storage_test_history.baseline.metadata.cluster_bytes=65536;
 }
+/* Card space over a folder of games, as the worker measures it. */
+static void files_space(struct kui_shell *s) {
+    static struct kui_files_sizes table;
+    static const struct { const char *name; uint64_t bytes; bool directory; enum kui_files_keep keep; } rows[]={
+        {"Skies of Arcadia",UINT64_C(2255485747),true,KUI_FILES_KEEP_NO},{"Shenmue (USA) (Disc 1)",UINT64_C(1288490188),true,KUI_FILES_KEEP_NO},
+        {"Dead or Alive 2",UINT64_C(1181116006),true,KUI_FILES_KEEP_NO},{"Crazy Taxi",UINT64_C(1073741824),true,KUI_FILES_KEEP_NO},
+        {"backup of games.zip",UINT64_C(734003200),false,KUI_FILES_KEEP_NO},{"Old saves",UINT64_C(262144),true,KUI_FILES_KEEP_SAVES},
+        {"notes for the games on this card, with a rather long file name.txt",4096,false,KUI_FILES_KEEP_NO},
+        {"[Name too long]",2048,false,KUI_FILES_KEEP_NAME},{"Empty folder",0,true,KUI_FILES_KEEP_NO}};
+    memset(&table,0,sizeof(table));
+    snprintf(table.path,sizeof(table.path),"/Games");snprintf(s->files_path,sizeof(s->files_path),"/Games");
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) {
+        struct kui_files_sized *r=&table.rows[table.count++];
+        snprintf(r->name,sizeof(r->name),"%s",rows[i].name);
+        r->bytes=rows[i].bytes;r->directory=rows[i].directory;r->keep=(uint8_t)rows[i].keep;r->files=1;
+    }
+    table.items=71;table.unknown=1;
+    table.free_known=true;table.free_bytes=UINT64_C(21474836480);table.total_bytes=UINT64_C(63864569856);
+    s->page=KUI_SHELL_FILES_SPACE;s->files_job.op=KUI_FILES_OP_SIZES;
+    s->files_preview.status.complete=s->space_ready=true;
+    kui_shell_set_space(s,&table,1);
+}
 int main(int argc,char **argv) {
     if(argc!=3) return 2;
     /* Press previews use the production renderer with clearly labelled sample
@@ -413,6 +436,19 @@ int main(int argc,char **argv) {
         files_folder(&shell,true);shell.page=KUI_SHELL_FILES_ACTIONS;shell.files_action_selected=1;
         if(!strcmp(argv[1],"files-actions-locked")) {shell.files_selected=1;shell.files_action_selected=4;}
         else shell.files_selected=0;
+    } else if(!strcmp(argv[1],"files-space") || !strcmp(argv[1],"files-space-marked") || !strcmp(argv[1],"files-space-review")) {
+        files_space(&shell);
+        if(strcmp(argv[1],"files-space")) {
+            shell.space_marks[0]=0x0bu;shell.space_marked=3;shell.space_marked_bytes=UINT64_C(4617717759);
+            shell.space_selected=4;
+        }
+        if(!strcmp(argv[1],"files-space-review")) {
+            static struct kui_files_sizes marked;
+            snprintf(marked.path,sizeof(marked.path),"/Games");
+            for(unsigned i=0;i<4;i++) if(i!=2) marked.rows[marked.count++]=shell.space.rows[i];
+            marked.items=71;marked.unknown=1;
+            kui_files_sizes_view(&marked,NULL,0,&shell.space);shell.space.listed=9;shell.space_review=true;shell.space_selected=0;
+        }
     } else if(!strcmp(argv[1],"games-delete") || !strcmp(argv[1],"games-deleted")) {
         files_preview(&shell,KUI_FILES_OP_DELETE,true);shell.files_from_games=true;
         if(!strcmp(argv[1],"games-deleted")) {

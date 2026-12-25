@@ -44,7 +44,7 @@
 #define KUI_SHELL_SYSTEM_ROWS 14u
 enum {
     KUI_GAMES_OPTION_LIBRARY, KUI_GAMES_OPTION_BROWSE, KUI_GAMES_OPTION_MEDIA, KUI_GAMES_OPTION_TESTS,
-    KUI_GAMES_OPTION_REFRESH, KUI_GAMES_OPTION_LAYOUT, KUI_GAMES_OPTION_QUERY, KUI_GAMES_OPTION_EDIT,
+    KUI_GAMES_OPTION_REFRESH, KUI_GAMES_OPTION_LAYOUT, KUI_GAMES_OPTION_QUERY, KUI_GAMES_OPTION_SPACE, KUI_GAMES_OPTION_EDIT,
     KUI_GAMES_OPTION_IDENTITY, KUI_GAMES_OPTION_DELETE, KUI_GAMES_OPTION_ART_SOURCE, KUI_GAMES_OPTION_COUNT
 };
 enum {
@@ -175,7 +175,7 @@ enum kui_shell_page { KUI_SHELL_HOME, KUI_SHELL_RIPPER,
     KUI_SHELL_SALVAGE_OPTIONS, KUI_SHELL_GAMES_VMU_CARD, KUI_SHELL_GD_OPTIONS, KUI_SHELL_CONTROLS, KUI_SHELL_BROWSER, KUI_SHELL_VMU_HISTORY, KUI_SHELL_GAMES_QUERY, KUI_SHELL_GAMES_EDIT, KUI_SHELL_REPORT, KUI_SHELL_GAME_PROFILE,
     KUI_SHELL_DISC_CARDS,KUI_SHELL_UPDATES,KUI_SHELL_GAMES_MEDIA,
     KUI_SHELL_APPEARANCE,KUI_SHELL_THEME_COLORS,KUI_SHELL_THEME_SPLASH_PREVIEW,KUI_SHELL_THEME_MENU_PREVIEW,
-    KUI_SHELL_THEME_PICKER, KUI_SHELL_SCI2_CHECK };
+    KUI_SHELL_THEME_PICKER, KUI_SHELL_SCI2_CHECK, KUI_SHELL_FILES_SPACE };
 enum kui_shell_recovery_row {
     KUI_SHELL_RECOVERY_CONTINUE, KUI_SHELL_RECOVERY_NEW, KUI_SHELL_RECOVERY_OPTIONS,
     KUI_SHELL_RECOVERY_DIAGNOSTICS, KUI_SHELL_RECOVERY_COUNT
@@ -599,6 +599,18 @@ struct kui_shell {
     /* Library options opened the File Manager's page, so B returns there.
      * files_game_done: that game's delete has ended and its result shows. */
     bool files_from_games, files_game_done;
+    /* Card space: eight rows of the worker's size table. space_want: ask the
+     * main loop for them; space_generation: the table they are from;
+     * space_ready: the last measuring gave a table. */
+    struct kui_files_sizes_view space;
+    unsigned space_selected, space_generation;
+    bool space_want, space_ready;
+    /* Marks are positions in one generation of the table and end with it.
+     * space_review: the question, which shows only the marked rows. */
+    uint32_t space_marks[2];
+    unsigned space_marked;
+    uint64_t space_marked_bytes;
+    bool space_review;
     /* Diagnostics' storage tests use worker-published copies only. The last
      * request stays independent of whichever historical result is displayed. */
     struct kui_storage_test_request storage_test_request, storage_test_last_request;
@@ -847,6 +859,8 @@ const struct kui_files_page *kui_shell_files_page(const struct kui_shell *shell,
 const struct kui_files_entry *kui_shell_files_row(const struct kui_shell *shell, bool picker, unsigned absolute);
 void kui_shell_set_files_listing(struct kui_shell *shell, const struct kui_files_page *page);
 void kui_shell_set_files_preview(struct kui_shell *shell, const struct kui_files_preview *preview);
+/* The rows Card space shows, from the worker's table; NULL: there is none. */
+void kui_shell_set_space(struct kui_shell *s, const struct kui_files_sizes *table, unsigned generation);
 void kui_shell_set_files_status(struct kui_shell *shell, const struct kui_app_status *status);
 void kui_shell_set_files_picture(struct kui_shell *shell, const struct kui_files_picture *picture);
 /* TEST_RUN consumes storage_test_request; TEST_BASELINE consumes the selected
