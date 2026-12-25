@@ -51,6 +51,10 @@ struct kui_games_cover_result {
 bool kui_games_selected_cover(const struct kui_games_entry *entry, enum kui_cover_size size,
     uint16_t pixels[KUI_COVER_PIXELS], struct kui_games_cover_result *out,
     kui_log_fn log, kui_cancel_fn cancel);
+/* RAM only. True when the cache holds this game's result at this size (a
+ * cover or the knowledge that it has none); that also counts as a use, so it
+ * is among the last to be dropped. Worker only, like the cache itself. */
+bool kui_games_cover_cached(const struct kui_games_entry *entry, enum kui_cover_size size);
 /* Titles of a page's rows from their box-art record headers alone (no
  * pixels), for rows with no cached title or artwork; a later listing of
  * those rows shows them without I/O. True if it read any. Worker only. */

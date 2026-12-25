@@ -46,6 +46,17 @@ static inline uint64_t kui_ui_menu_frame_timestamp(bool busy,bool motion,
 static inline unsigned kui_ui_menu_poll_delay(bool busy) {
     return busy?33u:8u;
 }
+/* A job that usually ends within a few polls (a Games page turn whose rows
+ * are in RAM) is not shown as an operation at once: painting its start frame
+ * and then sleeping the busy interval took longer than the job. For
+ * KUI_UI_QUIET_JOB_MS after started_ms the loop paints nothing for it and
+ * polls at the idle interval; a job that lasts longer is then shown as any
+ * other. started_ms is zero for every job that is not of this kind. */
+#define KUI_UI_QUIET_JOB_MS 120u
+#define KUI_UI_QUIET_JOB_POLL_MS 8u
+static inline bool kui_ui_quiet_job(bool busy,uint64_t started_ms,uint64_t now_ms) {
+    return busy && started_ms && now_ms>=started_ms && now_ms-started_ms<KUI_UI_QUIET_JOB_MS;
+}
 /* A completed idle frame has already spent time drawing and waiting for
  * vertical blank. Yield so other threads run, then sample controls again;
  * do not add another 8 ms before observing a press that arrived during draw.

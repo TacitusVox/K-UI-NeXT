@@ -126,6 +126,11 @@ bool kui_games_cache_complete(const char *root) {
     }
     return false;
 }
+bool kui_games_cache_listed(const char *root) {
+    if(!root)return false;
+    for(unsigned i=0;i<CATALOG_ROOTS;i++)if(catalogues[i].valid && !strcmp(catalogues[i].root,root))return true;
+    return false;
+}
 static void catalogue_select(const char *root) {
     unsigned chosen=CATALOG_ROOTS;
     for(unsigned i=0;i<CATALOG_ROOTS;i++) if(!strcmp(catalogues[i].root,root)) {chosen=i;break;}
@@ -169,7 +174,9 @@ struct selector_index {
 };
 struct descriptor_names {char names[SELECTOR_DESCRIPTORS][KUI_DEST_NAME_CAP];unsigned count;};
 struct source_folders {char raw[sizeof("extracted")],cooked[sizeof("extracted-2048")];bool other;};
-struct selector_names {char (*names)[KUI_DEST_NAME_CAP];unsigned count,capacity;bool complete;struct source_folders folders;};
+/* crowded: the folder holds more items than the budget. long_name: one of its
+ * image files has a name too long to hold. Neither changes on a retry. */
+struct selector_names {char (*names)[KUI_DEST_NAME_CAP];unsigned count,capacity;bool complete,crowded,long_name;struct source_folders folders;};
 static void descriptor_payloads(const char *root,const struct descriptor_names *sources,
     struct selector_index *index,kui_cancel_fn cancel);
 static bool selected_image(const char *name,const struct selector_index *index) {
@@ -206,7 +213,7 @@ static bool index_selectors(DIR *dir,const char *root,unsigned budget,struct sel
         }
         if(!strcmp(info.fname,"manifest.json")) index->manifest=true;
         if(saved && !internal && image_name(info.fname)) {
-            if(strlen(info.fname)>=KUI_DEST_NAME_CAP) {free(sources);return false;}
+            if(strlen(info.fname)>=KUI_DEST_NAME_CAP) {saved->long_name=true;free(sources);return false;}
             if(saved->count==saved->capacity) {
                 unsigned capacity=saved->capacity?saved->capacity*2u:8u;
                 char (*names)[KUI_DEST_NAME_CAP]=realloc(saved->names,capacity*sizeof(*names));
@@ -226,14 +233,19 @@ static bool index_selectors(DIR *dir,const char *root,unsigned budget,struct sel
     else if(sources && !overflow && (payloads || sources->count>1u)) descriptor_payloads(root,sources,index,cancel);
     free(sources);
     if(stopped(cancel)) return false;
-    if(saved) {saved->complete=complete;return complete;}
+    /* A read error sets retry and an allocation failure returned above, so
+     * an incomplete pass without retry is the budget running out. */
+    if(saved) {saved->complete=complete;saved->crowded=!complete && !index->retry;return complete;}
     return f_readdir(dir,NULL)==FR_OK;
 }
 bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void *ctx,kui_cancel_fn cancel) {
     char normalized[KUI_DEST_ROOT_CAP],path[KUI_DEST_ROOT_CAP+3];
     if(!visit || !kui_destination_normalize(normalized,root) || stopped(cancel)) return false;
     snprintf(path,sizeof(path),"0:%s",normalized);
-    DIR dir;if(f_opendir(&dir,path)!=FR_OK) return false;
+    /* Opening this folder, reading its descriptors and whatever the visitor
+     * resolves beneath it all search the same parent folders. */
+    kui_games_storage_lookup_begin();
+    DIR dir;if(f_opendir(&dir,path)!=FR_OK) {kui_games_storage_lookup_end();return false;}
     struct selector_index *index=calloc(1,sizeof(*index));bool complete=false;
     bool ok=index && index_selectors(&dir,normalized,32768u,index,NULL,cancel) && !index->retry;
     for(unsigned scanned=0;ok && scanned<32768u;scanned++) {
@@ -248,6 +260,7 @@ bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void
     }
     free(index);
     if(f_closedir(&dir)!=FR_OK) ok=false;
+    kui_games_storage_lookup_end();
     return ok && complete && !stopped(cancel);
 }
 struct variant {
@@ -305,7 +318,9 @@ static bool index_variants(DIR *dir,const char *root,struct variant **out,unsign
     unsigned paired=0,reported=0;
     for(unsigned i=0;i<used;i++) {
         const char *reason="layout check failed";
+        kui_games_storage_lookup_begin();
         pairs[i].paired=variant_pair(root,&pairs[i],cancel,&reason,retry);
+        kui_games_storage_lookup_end();
         if(pairs[i].paired) ++paired;
         else if(log && reported++<8u) log("Games variant %.72s: %s",pairs[i].cooked,reason);
         if(stopped(cancel)) {free(pairs);return false;}
@@ -315,26 +330,32 @@ static bool index_variants(DIR *dir,const char *root,struct variant **out,unsign
     *out=pairs;*count=used;return true;
 }
 /* Resolve only an unambiguous immediate GDI. A folder with too many entries
- * remains browsable; reaching the budget never establishes uniqueness. */
-enum single_result {SINGLE_FOUND,SINGLE_NONE,SINGLE_AMBIGUOUS,SINGLE_FAILED};
+ * remains browsable; reaching the budget never establishes uniqueness.
+ * FAILED may succeed when asked again. CROWDED and LONG_NAME describe the
+ * folder itself and will not: it is settled as a plain folder. */
+enum single_result {SINGLE_FOUND,SINGLE_NONE,SINGLE_AMBIGUOUS,SINGLE_FAILED,SINGLE_CROWDED,SINGLE_LONG_NAME};
 static enum single_result single_gdi(const char *root,char selected[KUI_GAMES_FILE_CAP],kui_cancel_fn cancel) {
     DIR dir;char path[KUI_GAMES_FILE_CAP+3];
     snprintf(path,sizeof(path),"0:%s",root);
     if(f_opendir(&dir,path)!=FR_OK) return SINGLE_FAILED;
-    unsigned matches=0;bool complete=false,ok=true;
+    unsigned matches=0;bool complete=false,ok=true,long_name=false;
     for(unsigned i=0;i<512;i++) {
         if(stopped(cancel)) {ok=false;break;}
         FILINFO info;FRESULT r=f_readdir(&dir,&info);
         if(r!=FR_OK) {ok=false;break;}
         if(!info.fname[0]) {complete=true;break;}
         if(info.fname[0]=='.' || (info.fattrib&(AM_DIR|AM_HID|AM_SYS)) || !gdi_name(info.fname)) continue;
+        if(strlen(info.fname)>=KUI_DEST_NAME_CAP) {long_name=true;break;}
         if(++matches>1) break;
         if(!file_join(selected,root,info.fname)) {ok=false;break;}
     }
     if(f_closedir(&dir)!=FR_OK) ok=false;
     if(!ok) return SINGLE_FAILED;
+    /* A name too long to hold, or the budget running out with every entry
+     * read, is the same on any retry. */
+    if(long_name) return SINGLE_LONG_NAME;
     if(matches>1) return SINGLE_AMBIGUOUS;
-    if(!complete) return SINGLE_FAILED;
+    if(!complete) return SINGLE_CROWDED;
     return matches?SINGLE_FOUND:SINGLE_NONE;
 }
 bool kui_games_single_gdi(const char *root,char selected[KUI_GAMES_FILE_CAP],kui_cancel_fn cancel) {
@@ -354,9 +375,11 @@ static enum single_result immediate_image(const char *root,char selected[KUI_GAM
         if(!file_join(selected,root,names.names[i])) {ok=false;break;}
     }
     if(index && index->retry) ok=false;
+    enum single_result failed=SINGLE_FAILED;
+    if(index && !index->retry) failed=names.crowded?SINGLE_CROWDED:names.long_name?SINGLE_LONG_NAME:SINGLE_FAILED;
     free(index);free(names.names);
-    if(f_closedir(&dir)!=FR_OK) ok=false;
-    if(!ok) return SINGLE_FAILED;
+    if(f_closedir(&dir)!=FR_OK) return SINGLE_FAILED;
+    if(!ok) return failed;
     if(folders)*folders=names.folders;
     if(matches>1) return SINGLE_AMBIGUOUS;
     if(!names.complete) return SINGLE_FAILED;
@@ -382,10 +405,10 @@ static enum single_result folder_image(const char *root,char selected[KUI_GAMES_
     if(direct==SINGLE_NONE && (folders.other || !folders.raw[0]))return SINGLE_NONE;
     char alternate[KUI_GAMES_FILE_CAP];
     enum single_result raw=source_image(root,folders.raw,direct==SINGLE_FOUND?alternate:selected,cancel);
-    if(raw==SINGLE_FAILED || raw==SINGLE_AMBIGUOUS)return raw;
+    if(raw!=SINGLE_NONE && raw!=SINGLE_FOUND)return raw;
     if(direct==SINGLE_FOUND && raw==SINGLE_FOUND)return SINGLE_AMBIGUOUS;
     enum single_result cooked=source_image(root,folders.cooked,alternate,cancel);
-    if(cooked==SINGLE_FAILED || cooked==SINGLE_AMBIGUOUS)return cooked;
+    if(cooked!=SINGLE_NONE && cooked!=SINGLE_FOUND)return cooked;
     if(direct==SINGLE_FOUND)return cooked==SINGLE_NONE?SINGLE_FOUND:SINGLE_AMBIGUOUS;
     if(raw!=SINGLE_FOUND)return SINGLE_NONE;
     if(cooked==SINGLE_FOUND) {
@@ -408,7 +431,7 @@ static bool cached_page_needs_io(unsigned offset) {
     return false;
 }
 static bool entry_page(struct cached_entry *entries,unsigned count,unsigned offset,
-    struct kui_games_page *out,kui_cancel_fn cancel) {
+    struct kui_games_page *out,kui_log_fn log,kui_cancel_fn cancel) {
     for(unsigned i=offset;i<count && i-offset<KUI_GAMES_ROWS;i++) {
         if(stopped(cancel)) return false;
         struct cached_entry *saved=&entries[i];
@@ -424,12 +447,24 @@ static bool entry_page(struct cached_entry *entries,unsigned count,unsigned offs
             }
             if(!saved->resolved) {
                 char selected[KUI_GAMES_FILE_CAP];
+                /* Opening the folder, then the stat and the open of each
+                 * descriptor in it, search the listed folder from its first
+                 * sector every time. This row and the next share those sectors. */
+                kui_games_storage_lookup_begin();
                 enum single_result result=folder_image(child,selected,saved,cancel);
+                kui_games_storage_lookup_end();
                 if(stopped(cancel)) return false;
                 if(result==SINGLE_FOUND) strcpy(saved->gdi,strrchr(selected,'/')+1);
-                /* A transient IO/budget failure is still a browsable folder,
-                 * but must not become a permanent cached absence of a GDI. */
+                /* A transient IO failure is still a browsable folder, but
+                 * must not become a permanent cached absence of a GDI. Too
+                 * many items, or an image name too long to hold, will be the
+                 * same on every retry: that folder is settled as a plain
+                 * folder, so it cannot keep the whole library from being
+                 * saved. Inside it the usual limits and messages apply. */
                 saved->resolved=result!=SINGLE_FAILED;
+                if(log && (result==SINGLE_CROWDED || result==SINGLE_LONG_NAME))
+                    log("Games folder %.72s: shown as a folder; %s",saved->name,result==SINGLE_CROWDED?
+                        "it holds 512 or more items":"an image file name in it is too long");
             }
             char nested[KUI_DEST_ROOT_CAP];const char *cooked_root=out->root;
             if(saved->extracted[0]) {
@@ -446,9 +481,9 @@ static bool entry_page(struct cached_entry *entries,unsigned count,unsigned offs
     }
     return !stopped(cancel);
 }
-static bool cached_page(unsigned offset,struct kui_games_page *out,kui_cancel_fn cancel) {
+static bool cached_page(unsigned offset,struct kui_games_page *out,kui_log_fn log,kui_cancel_fn cancel) {
     out->total=listing_cache.count;
-    bool ok=entry_page(listing_cache.entries,listing_cache.count,offset,out,cancel);
+    bool ok=entry_page(listing_cache.entries,listing_cache.count,offset,out,log,cancel);
     out->has_more=offset<listing_cache.count && listing_cache.count-offset>out->count;
     return ok;
 }
@@ -474,14 +509,14 @@ static bool list_with(const char *root,unsigned offset,struct kui_games_page *ou
     bool cached=listing_cache.valid;
     if(cached && find) return find_entry(listing_cache.entries,listing_cache.count,find,position);
     if(cached && !mounted && !cached_page_needs_io(offset)) {
-        bool ok=cached_page(offset,out,cancel);
+        bool ok=cached_page(offset,out,log,cancel);
         snprintf(out->message,sizeof(out->message),"%s",ok?"Select an image to inspect.":"Games browse stopped");
         if(!ok) {out->count=0;out->has_more=false;}
         return ok;
     }
     enum kui_games_storage_result storage=kui_games_storage_open(log);
     if(storage==KUI_GAMES_STORAGE_NO_CARD) {kui_games_cache_clear();snprintf(out->message,sizeof(out->message),"SD card unavailable");return false;}
-    DIR dir;bool opened=false,ok=false;
+    DIR dir;bool opened=false,ok=false,scoped=false;
     struct variant *pairs=NULL;unsigned pair_count=0;
     struct selector_index *selectors=NULL;
     struct cached_entry *draft=NULL;unsigned draft_capacity=0,draft_count=0;bool bounded=false,retry=false;
@@ -492,9 +527,13 @@ static bool list_with(const char *root,unsigned offset,struct kui_games_page *ou
     char path[KUI_DEST_ROOT_CAP+3];snprintf(path,sizeof(path),"0:%s",out->root);
     if(storage!=KUI_GAMES_STORAGE_OK) goto done;
     if(cached) {
-        if(!cached_page(offset,out,cancel)) {problem="Games browse stopped";goto done;}
+        if(!cached_page(offset,out,log,cancel)) {problem="Games browse stopped";goto done;}
         ok=true;goto done;
     }
+    /* The passes below each read the listed folder from its first sector to
+     * its last, and resolving a row searches it again. They share one memo;
+     * the scopes opened further in count as part of this one. */
+    kui_games_storage_lookup_begin();scoped=true;
     FRESULT r=f_opendir(&dir,path);
     if(r!=FR_OK) {
         problem=(r==FR_NO_PATH || r==FR_NO_FILE) && !strcmp(out->root,"/Games")?
@@ -591,7 +630,7 @@ next_window:
             goto next_window;
         }
     }
-    if(!find && !entry_page(draft,draft_count,offset,out,cancel)) {problem="Games browse stopped";goto done;}
+    if(!find && !entry_page(draft,draft_count,offset,out,log,cancel)) {problem="Games browse stopped";goto done;}
     out->total=listed;
     out->has_more=requested<listed && listed-requested>out->count;
     ok=true;
@@ -600,6 +639,7 @@ done:
     free(pairs);
     if(stopped(cancel)) {ok=false;problem="Games browse stopped";}
     if(opened && f_closedir(&dir)!=FR_OK) {ok=false;problem="Cannot close Games folder";}
+    if(scoped) kui_games_storage_lookup_end();
     if(ok && mounted) mounted(ctx,log,cancel);
     if(stopped(cancel)) {ok=false;problem="Games browse stopped";}
     /* A stop leaves the filesystem consistent; any other failure reconnects. */
@@ -663,7 +703,12 @@ static enum kui_game_result image_stat(void *ctx,const char *name,uint64_t *byte
     if(stopped(files->cancel)) return files->last=KUI_GAME_CANCELLED;
     char path[KUI_GAMES_FILE_CAP+3];
     if(!fs_path(files,name,path)) return files->last=KUI_GAME_INVALID;
+    /* One search of the parent folders per track, and per file opened
+     * below: let them share the folder's sectors. Only the search is inside
+     * the scope; what is read from the file comes from the card. */
+    kui_games_storage_lookup_begin();
     FILINFO info;FRESULT r=f_stat(path,&info);
+    kui_games_storage_lookup_end();
     if(r!=FR_OK) return fs_problem(files,r,name);
     if(info.fattrib&AM_DIR) return files->last=KUI_GAME_FILE_SIZE;
     *bytes=(uint64_t)info.fsize;return files->last=KUI_GAME_OK;
@@ -681,7 +726,9 @@ static enum kui_game_result image_read(void *ctx,const char *name,uint64_t offse
         if(r!=FR_OK) return fs_problem(files,r,name);
     }
     if(!files->identity_reader || !files->identity_open) {
+        kui_games_storage_lookup_begin();
         r=f_open(file,path,FA_READ);
+        kui_games_storage_lookup_end();
         if(r==FR_OK && files->identity_reader) {
             files->identity_open=true;
             snprintf(files->identity_name,sizeof(files->identity_name),"%s",name);

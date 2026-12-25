@@ -619,6 +619,61 @@ static void check_scan(const char *host) {
     assert(entry(&page,"Twiddled Game",&row)->cover);
     check_split(pixels[row],KUI_COVER_LARGE);
 }
+/* The RAM-only lookup, and what it is for: covers it was asked about are the
+ * last to go when one more is stored. Uses the records "Cache 00" to "32". */
+static void cache_name(struct kui_games_entry *e,unsigned n) {
+    snprintf(e->name,sizeof(e->name),n<40u?"Cache %02u":"Missing %02u",n);
+}
+static void check_cached_lookup(const struct kui_games_entry *base) {
+    struct kui_games_cover_result result;
+    struct kui_games_entry game=*base,other;
+    kui_games_covers_cache_clear();cache_name(&game,0);
+    unsigned reads=test.block_reads,opened=test.opened,connects=test.connects;
+    assert(!kui_games_cover_cached(&game,KUI_COVER_SIZE_LARGE) && !kui_games_cover_cached(NULL,KUI_COVER_SIZE_LARGE));
+    assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) && result.cover);
+    assert(test.block_reads>reads && test.opened>opened);
+    other=game;cache_name(&other,50);
+    assert(kui_games_selected_cover(&other,KUI_COVER_SIZE_SMALL,pixels[0],&result,log_line,cancel) && !result.cover);
+    reads=test.block_reads;opened=test.opened;connects=test.connects;
+    assert(kui_games_cover_cached(&game,KUI_COVER_SIZE_LARGE) && !kui_games_cover_cached(&game,KUI_COVER_SIZE_MEDIUM));
+    assert(kui_games_cover_cached(&other,KUI_COVER_SIZE_SMALL) && !kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    for(unsigned kind=0;kind<2u;kind++) {
+        other=game;cache_name(&other,1);other.directory=!kind;other.disabled=kind;
+        assert(kui_games_selected_cover(&other,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel));
+        assert(!kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    }
+    other=game;memset(other.name,'n',sizeof(other.name));assert(!kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    other=game;memset(other.path,'p',sizeof(other.path));assert(!kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    other=game;memset(other.group,'g',sizeof(other.group));assert(!kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    other=game;memset(other.cover_path,'c',sizeof(other.cover_path));assert(!kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    other=game;other.custom_title=true;memset(other.title,'t',sizeof(other.title));
+    assert(!kui_games_cover_cached(&other,KUI_COVER_SIZE_LARGE));
+    assert(test.block_reads==reads && test.opened==opened && test.connects==connects);
+    /* Eight covers on screen, then a full cache of others, then one more. The
+     * last case mixes sizes and games without a cover. */
+    for(unsigned kind=0;kind<4u;kind++) for(unsigned marked=0;marked<2u;marked++) {
+        static const unsigned full[]={10u,24u,32u,26u};
+        enum kui_cover_size size=kind<3u?(enum kui_cover_size)kind:KUI_COVER_SIZE_MEDIUM;
+        kui_games_covers_cache_clear();
+        for(unsigned i=0;i<=full[kind];i++) {
+            enum kui_cover_size with=size;
+            unsigned n=i;
+            if(kind==3u && i>=8u && i<full[kind]) {
+                if(i%3u==0) n=40u+i;
+                with=i%3u==1u?KUI_COVER_SIZE_SMALL:KUI_COVER_SIZE_LARGE;
+            }
+            if(marked && i==full[kind]) for(unsigned k=0;k<8u;k++) {
+                cache_name(&game,k);assert(kui_games_cover_cached(&game,size));
+            }
+            cache_name(&game,n);
+            assert(kui_games_selected_cover(&game,with,pixels[0],&result,log_line,cancel) && result.cover==(n<40u));
+        }
+        unsigned kept=0;
+        for(unsigned k=0;k<8u;k++) {cache_name(&game,k);kept+=kui_games_cover_cached(&game,size);}
+        assert(marked?kept==8u:kept<8u);
+    }
+    puts("PASS cached-cover lookup: no card access, exact size, missing covers known, eight covers in use are kept");
+}
 static void check_selected_cache(void) {
     struct kui_games_scan_counts counts;scan(&counts,true);
     struct kui_games_page page;list(KUI_GAMES_VIEW_SAVED,&page);
@@ -654,7 +709,7 @@ static void check_selected_cache(void) {
     assert(f_open(&file,KUI_GAMES_COVERS_FOLDER "/Twiddled Game.kcv",FA_READ)==FR_OK);
     assert(f_read(&file,data,KUI_COVER_FILE_BYTES,&got)==FR_OK && got==KUI_COVER_FILE_BYTES);
     assert(f_close(&file)==FR_OK);
-    for(unsigned i=0;i<15;i++) {
+    for(unsigned i=0;i<33;i++) {
         char path[128];snprintf(path,sizeof(path),KUI_GAMES_COVERS_FOLDER "/Cache %02u.kcv",i);
         write_file(path,data,KUI_COVER_FILE_BYTES);
     }
@@ -682,6 +737,7 @@ static void check_selected_cache(void) {
     strcpy(chosen.name,"Missing 00");
     assert(kui_games_selected_cover(&chosen,KUI_COVER_SIZE_SMALL,pixels[0],&result,log_line,cancel) && !result.cover);
     assert(test.record_opens==opens+1u);
+    check_cached_lookup(base);
     puts("PASS selected artwork failures/cancellation, negative refresh and bounded positive eviction");
 }
 

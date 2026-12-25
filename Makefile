@@ -1795,6 +1795,7 @@ test-v3-medium: build/test-shell build/test-shell-font build/test-ui-rate build/
 	python3 tests/test_games_letter_step.py
 	python3 tests/test_browser_images.py
 	python3 tests/test_games_library_images.py
+	python3 tests/test_games_scan_reads.py
 	python3 tests/test_games_identity_images.py
 	python3 tests/test_games_covers_images.py
 	python3 tests/test_system_settings_images.py
