@@ -29,13 +29,21 @@ class GameDelete(unittest.TestCase):
         run = function("if(action==62) {\n                kui_sd_set_params")
         for block, call, proof in (
                 (check, "kui_files_preview(", "const char *problem=files_game_problem();\n                if(problem) {"),
-                (run, "kui_files_commit(", "if(files_game_problem()) {")):
+                (run, "kui_files_commit(", "if((game_problem=files_game_problem())) {")):
             self.assertEqual(main.count(call), 1)
             self.assertEqual(block.count(call), 1)
             self.assertLess(block.index(proof), block.index(call))
             # The operation is the else of the refusal.
             self.assertRegex(block, r"\} else " + call.replace("(", r"\("))
         self.assertIn('"The item or card changed. Review it again."', run)
+        # Before the delete as before the check: a card that could not be
+        # read is named as that, not as a folder that changed.
+        proof = function("static const char *files_game_problem(void) {")
+        self.assertEqual(main.count('static const char files_game_unread[]="Cannot read the SD card";'), 1)
+        self.assertEqual(proof.count("files_game_unread"), 2)
+        self.assertNotIn('"Cannot read the SD card"', proof)
+        self.assertRegex(run, r'"%s",game_problem==files_game_unread\?game_problem:\s*'
+                         r'"The item or card changed\. Review it again\."')
 
     def test_proof_reads_the_job_and_the_listed_image(self):
         proof = function("static const char *files_game_problem(void) {")
@@ -44,6 +52,9 @@ class GameDelete(unittest.TestCase):
         steps = [proof.index(step) for step in ("kui_games_storage_open(", "kui_games_folder_owns(",
                  "kui_games_storage_done(true)", "kui_games_storage_release()", "return problem;")]
         self.assertEqual(steps, sorted(steps))
+        # A folder that could not be read is not one that holds more.
+        self.assertRegex(proof, r'kui_cancelled\(\)\?"Stopped":kui_games_folder_unread\(\)\?files_game_unread:\s*'
+                         r'"This folder holds more than this game\. Use File Manager\."')
 
     def test_only_library_options_names_a_game(self):
         self.assertIn("files_job_pending=shell.files_job;\n"

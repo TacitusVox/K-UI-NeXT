@@ -3859,14 +3859,18 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     }
     return !kui_files_join(made,folder,job->name) || kui_files_within(made,root) || files_item_reaches(made,saved,empty);
 }
+/* What files_game_problem returns when the card did not answer. The delete
+ * tells it from a folder that changed by this address. */
+static const char files_game_unread[]="Cannot read the SD card";
 /* "Delete this game" only: NULL when the card itself shows that the job's
  * folder holds this game and nothing else. Worker, before the check and again
  * before the delete, each of which then connects to the card for itself. */
 static const char *files_game_problem(void) {
     if(!files_game_pending[0])return NULL;
-    if(kui_games_storage_open(kui_log)!=KUI_GAMES_STORAGE_OK)return "Cannot read the SD card";
+    if(kui_games_storage_open(kui_log)!=KUI_GAMES_STORAGE_OK)return files_game_unread;
     const char *problem=kui_games_folder_owns(files_job_pending.source,files_game_pending,kui_cancelled)?NULL:
-        kui_cancelled()?"Stopped":"This folder holds more than this game. Use File Manager.";
+        kui_cancelled()?"Stopped":kui_games_folder_unread()?files_game_unread:
+        "This folder holds more than this game. Use File Manager.";
     (void)kui_games_storage_done(true);
     (void)kui_games_storage_release();
     return problem;
@@ -5489,6 +5493,7 @@ static void *worker(void *unused) {
             if(action==62) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status status;
+                const char *game_problem;
                 if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED) {
                     uint32_t gone[2]={0};
                     if(space_table && space_generation==space_generation_pending &&
@@ -5502,9 +5507,11 @@ static void *worker(void *unused) {
                     if(space_table) kui_files_sizes_drop(space_table,gone);
                     ++space_generation;
                     mutex_unlock(&lock);
-                } else if(files_game_problem()) {
+                } else if((game_problem=files_game_problem())) {
+                    /* A card that did not answer has not shown a change. */
                     status=(struct kui_app_status){.complete=true,.errors=1};
-                    snprintf(status.message,sizeof(status.message),"The item or card changed. Review it again.");
+                    snprintf(status.message,sizeof(status.message),"%s",game_problem==files_game_unread?game_problem:
+                        "The item or card changed. Review it again.");
                 } else kui_files_commit(&files_job_pending,&files_totals_pending,&status,kui_log,kui_cancelled,files_progress);
                 /* The folder is listed again even after Stop, which ended the run itself. */
                 struct kui_files_page page;
