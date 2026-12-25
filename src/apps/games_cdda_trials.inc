@@ -2,7 +2,7 @@
 /* C-L trial readers, batches 1 and 2 (docs/cdda-cl-batch1-port.md,
  * docs/cdda-cl-batch2-review.md), group E round 3's reader V
  * (docs/cdda-group-e-round-3-spec.md), trial reader M for Star
- * Gladiator 2 and Plasma Sword (US) (docs/cdda-sg2-plasma-study.md; their
+ * Gladiator 2 and Plasma Sword (docs/cdda-sg2-plasma-study.md; their
  * programs are read in pieces and admitted through N1), and trial reader S
  * for Looney Tunes Space Race (Europe) (docs/cdda-looney-tunes-l1-spec.md;
  * its row names the launcher's size and the game program's checksums).
@@ -48,8 +48,13 @@ static const struct cdda_trial_reader trial_v={
 static const struct cdda_trial_reader trial_v={
     "0:/KUI/apps/games/retail-native-cdda-v.kui","eefb4ae97ab7",380320u,0x7b390bdcu};
 #endif
+/* Star Gladiator 2 (J, and its trial) and Plasma Sword (US, E)
+ * (docs/cdda-nine-mb-programs-study.md 7): the standard reader with SCI3,
+ * runs and their fixes, the 224-slot track map, the four memory-fit rows and
+ * the report's four lines. It took the place of build 914a28b493c2, which
+ * was never accepted. */
 static const struct cdda_trial_reader trial_m={
-    "0:/KUI/apps/games/retail-native-cdda-m.kui","914a28b493c2",380308u,0x53b8770eu};
+    "0:/KUI/apps/games/retail-native-cdda-m.kui","9279b5b7d51b",376916u,0x7ffe63d9u};
 static const struct cdda_trial_reader trial_s={
     "0:/KUI/apps/games/retail-native-cdda-s.kui","08d46058a9ed",380100u,0x8ea2f36eu};
 #if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
@@ -204,6 +209,10 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T1207N","V1.001","U",9514104u,0x0b9bd71cu,
             {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
              0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d},&trial_m},
+        /* Plasma Sword, Europe */
+        {"T7005D  50","V1.001","E",9518936u,0xf28415d1u,
+            {0xec,0xe7,0xc3,0x53,0x2e,0x3e,0x8b,0xf7,0x53,0xbb,0x87,0x0e,0x1b,0x17,0xec,0x97,
+             0xc3,0x0c,0x5c,0x64,0x78,0x32,0xcb,0x94,0xcc,0x44,0x11,0xf4,0xdd,0xfb,0xde,0x11},&trial_m},
         /* Looney Tunes Space Race, Europe (docs/cdda-looney-tunes-l1-spec.md).
          * The size is the launcher's (1ST_READ.BIN): the selector runs before
          * the direct start. The CRC-32 and SHA-256 are SPACERACE.BIN's: the

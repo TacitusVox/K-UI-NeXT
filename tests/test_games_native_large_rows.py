@@ -100,7 +100,8 @@ def main():
         subprocess.run([CC, "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic",
                         "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
                         "-Wl,--wrap=kui_sha256_update", "-Wl,--wrap=kui_sha256_digest", "-Iinclude", "-Itests"] + FIXTURE +
-                       ["-DKUI_NATIVE_LARGE_ROWS=1", "-DKUI_NATIVE_SG2=1", "-DKUI_NATIVE_STUNT_GP=1",
+                       ["-DKUI_NATIVE_LARGE_ROWS=1", "-DKUI_NATIVE_SG2=1", "-DKUI_NATIVE_PLASMA_E=1",
+                        "-DKUI_NATIVE_STUNT_GP=1",
                         "tests/test_games_native_large_rows.c"] +
                        SOURCES + ["-o", binary], cwd=ROOT, check=True)
         env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")

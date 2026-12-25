@@ -495,18 +495,20 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
     free(allocated);
     return result;
 }
-/* Count only data runs after both mapping attempts have failed. Every track
- * still needs a TOC entry, including audio omitted in the second attempt.
+/* Count the pieces after both mapping attempts have failed, or after the CD
+ * music reader's map held the data files alone. Every track needs a TOC
+ * entry. A reader that plays the audio files needs their pieces too
+ * (every); for any other, audio is omitted in the second attempt.
  * A failed walk cannot establish the total, even if earlier tracks were read. */
-static const char *background_map_refusal(const char *reader,unsigned slots,struct files *files,
+static const char *background_map_refusal(const char *reader,unsigned slots,bool every,struct files *files,
     FATFS *fs,const struct kui_volume *volume,const struct kui_game_image *image,
     struct kui_retail_manifest *map,kui_log_fn log) {
     static char text[160]; /* The storage worker owns the launch problem until cleanup. */
-    unsigned data_tracks=0u,pieces=0u,largest=0u,track=0u;
+    unsigned counted=0u,pieces=0u,largest=0u,track=0u;
     bool complete=true;
     for(unsigned i=0;i<image->count && !stopped(files);++i) {
-        if(!image->tracks[i].control)continue;
-        ++data_tracks;
+        if(!every && !image->tracks[i].control)continue;
+        ++counted;
         struct map_stats stats={.complete=true};
         if(map_track(files,fs,volume,&image->tracks[i],map,i,0u,true,&stats)==MAP_FAILED) {
             complete=false;continue;
@@ -516,13 +518,16 @@ static const char *background_map_refusal(const char *reader,unsigned slots,stru
     }
     if(largest>1u)log("Retail boot: track %u is in %u pieces on the card",track,largest);
     if(complete && !stopped(files)) {
-        const char *action=image->count+data_tracks<=slots && largest>1u?
-            "A fresh copy may reduce fragmentation.":"Use a reader with more map slots.";
-        snprintf(text,sizeof(text),"%s map exceeds %u slots: %u tracks + %u data pieces need %u. %s",
-            reader,slots,image->count,pieces,image->count+pieces,action);
+        const bool fits=image->count+counted<=slots && largest>1u;
+        int n=snprintf(text,sizeof(text),"%s map exceeds %u slots: %u tracks + %u %spieces need %u. ",
+            reader,slots,image->count,pieces,every?"":"data ",image->count+pieces);
+        if(every && fits)
+            snprintf(text+n,sizeof(text)-(size_t)n,"Track %u is in %u pieces: copy its file again, then delete the old one.",track,largest);
+        else snprintf(text+n,sizeof(text)-(size_t)n,"%s",fits?
+            "A fresh copy may reduce fragmentation.":"Use a reader with more map slots.");
     } else {
-        snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all data pieces",
-            reader,slots,image->count);
+        snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all %spieces",
+            reader,slots,image->count,every?"":"data ");
     }
     return text;
 }
@@ -1923,7 +1928,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(mapped==MAP_FULL) {
             if(ce || native_dual || cdda_reader) {
                 problem=background_map_refusal(ce?"Windows CE background":cdda_reader?"CD music reader":"Background",slots,
-                    &files,&fs,&volume,image,map,log);
+                    cdda_reader,&files,&fs,&volume,image,map,log);
                 goto done;
             }
             log("Retail boot: the map needs more than the background reader's %u slots; using the standard reader",
@@ -1968,7 +1973,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
      * larger (64 slots as shipped): only Background loading Off as well
      * starts a game this map cannot hold. */
     if(!audio && cdda_reader) {
-        problem="This CD music reader's map cannot hold this game's audio files."
+        /* In one piece each, this disc's files would fit: name the file to
+         * copy again. Written while the old one still stands, it cannot land
+         * in the same places. Else no copy of the disc fits this reader. */
+        problem=2u*image->count<=background_slots?
+            background_map_refusal("CD music reader",background_slots,true,&files,&fs,&volume,image,map,log):
+            "This CD music reader's map cannot hold this game's audio files."
             " Set CD music Off and Background loading Off";goto done;
     }
     if(!audio)
@@ -2249,7 +2259,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 if(remapped!=MAP_OK) {
                     kui_runtime_free(&candidate);
                     problem=remapped==MAP_FULL?
-                        background_map_refusal("Standalone New",background_slots,&files,&fs,&volume,image,map,log):
+                        background_map_refusal("Standalone New",background_slots,false,&files,&fs,&volume,image,map,log):
                         "standalone New track map failed: changed file, I/O or bounds";
                     goto done;
                 }

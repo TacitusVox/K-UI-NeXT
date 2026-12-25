@@ -143,6 +143,16 @@ static const struct spec_entry spec[] = {
         EDITS({0x002182, 0x0040, 0x003C}), LITERALS({0x002180, 0x00400000u, 0x003c0000u})},
 #endif
     /* --plasma-e */
+#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
+    /* docs/cdda-nine-mb-programs-study.md 7.2: design M's six halfwords at
+     * Plasma Sword (Europe)'s places. */
+    {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u,
+        "ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11",
+        EDITS({0x7F6FA0, 0x7000, 0x5000}, {0x7F6FA2, 0x0017, 0x0016}, {0x85368C, 0x0900, 0x3F40},
+              {0x85368E, 0x0900, 0x8C92}, {0x8536AC, 0x06B4, 0x368C}, {0x8536AE, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F6FA0, 0x00177000u, 0x00165000u}, {0x85368C, 0x09000900u, 0x8c923f40u},
+                 {0x8536AC, 0x8c0a06b4u, 0x8c86368cu}), .pad = 0x85368C},
+#endif
     /* --sound-rows */
 #if defined(KUI_NATIVE_SOUND_ROWS) && KUI_NATIVE_SOUND_ROWS
     /* docs/cdda-sound-memory-games-study.md 8.3: our own code in the game's

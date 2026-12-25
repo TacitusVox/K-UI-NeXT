@@ -190,6 +190,13 @@ TOY_SG2 ?= 0
 # port-split rows, and extension bit 2 for its reviewed record; stage and
 # entry only.
 TOY_STUNT_GP ?= 0
+# docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe) in reader M:
+# its memory-fit row, its second heap start's row and DIRECT32's replay; none
+# of Cool Boarders Burrrn's or Roadsters' DIRECT32 rows; stage and worker.
+TOY_PLASMA_E ?= 0
+# docs/cdda-nine-mb-programs-study.md 6 and 7.2: the saved report's four lines
+# on where the game stood when the report was asked for; worker only.
+TOY_FREEZE_ROWS ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1836,6 +1843,28 @@ $(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_STUNT_GP),0)
 $(error TOY_STUNT_GP must be 0 or 1)
 endif
+ifeq ($(TOY_PLASMA_E),1)
+# docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe)'s row in the
+# memory-fit catalog, beside design M's three, and the row of its second heap
+# start, whose initializer is DIRECT32. The entry does not publish bit 22:
+# this reader has none of TOY_HEAP_DIRECT's rows.
+ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)
+$(error TOY_PLASMA_E is reader M's: it needs TOY_SG2=1, TOY_HEAP_CALL=1, TOY_BURRRN=0 and TOY_HEAP_DIRECT=0)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc include/kui/native_heap_restart.h $(BUILD)/toy-suite-config
+NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+else ifneq ($(TOY_PLASMA_E),0)
+$(error TOY_PLASMA_E must be 0 or 1)
+endif
+ifeq ($(TOY_FREEZE_ROWS),1)
+ifneq ($(TOY_WIRE_SHUT)$(TOY_SUITE_MODE),166)
+$(error TOY_FREEZE_ROWS is built on the CD music reader's saved report: it needs TOY_WIRE_SHUT=1 and TOY_SUITE_MODE=66)
+endif
+NATIVE_FLAGS += -DKUI_TOY_FREEZE_ROWS=1
+else ifneq ($(TOY_FREEZE_ROWS),0)
+$(error TOY_FREEZE_ROWS must be 0 or 1)
+endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 # docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
 # the memory-fit catalog, identified and applied by the stage like the others.
@@ -2015,6 +2044,12 @@ ifeq ($(TOY_SG2),1)
 endif
 ifeq ($(TOY_STUNT_GP),1)
 	@printf '%s\n' 'TOY_STUNT_GP=1' >> $@.tmp
+endif
+ifeq ($(TOY_PLASMA_E),1)
+	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
+endif
+ifeq ($(TOY_FREEZE_ROWS),1)
+	@printf '%s\n' 'TOY_FREEZE_ROWS=1' >> $@.tmp
 endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp

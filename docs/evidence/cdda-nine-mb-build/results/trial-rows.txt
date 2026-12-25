@@ -1,0 +1,4 @@
+"6107181" V1.000 J: 0:/KUI/apps/games/retail-native-cdda-m.kui, by its size and CRC-32 too
+"T1204M" V1.002 J: 0:/KUI/apps/games/retail-native-cdda-m.kui, by its size and CRC-32 too
+"T1207N" V1.001 U: 0:/KUI/apps/games/retail-native-cdda-m.kui, by its size and CRC-32 too
+"T7005D  50" V1.001 E: 0:/KUI/apps/games/retail-native-cdda-m.kui, by its size and CRC-32 too

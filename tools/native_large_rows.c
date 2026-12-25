@@ -255,6 +255,7 @@ static const struct listed {uint32_t bytes,crc;const char *name,*kind;
     {9513816u,0x780dcabau,"6107181 V1.000 J","NATIVE_LARGE_M",1,raised_pool},
     {9514072u,0x3235bbf6u,"T1204M V1.002 J","NATIVE_LARGE_M",1,raised_pool},
     {9514104u,0x0b9bd71cu,"T1207N V1.001 U","NATIVE_LARGE_M",1,raised_pool},
+    {9518936u,0xf28415d1u,"T7005D  50 V1.001 E","NATIVE_LARGE_M",1,raised_pool},
     {2290668u,0x350c57b6u,"T22904D 50 V1.001 E","NATIVE_LARGE_M",1,stunt_gp},
     {11448614u,0x03bab3efu,"T40701D-50 V1.002 E","NATIVE_LARGE_TAIL",2,whole},
     {11454022u,0x2bdd1f10u,"T12503N V1.000 U","NATIVE_LARGE_TAIL",2,whole},
