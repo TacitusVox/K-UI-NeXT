@@ -18,6 +18,13 @@
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
 #include "kui/native_sdk_sci_late.h"
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+/* Cleopatra Fortune's reader (docs/cdda-cleopatra-study.md 4.4, commit 7),
+ * set and cleared where the CART route's flag below is. The capability
+ * check admits a pd 2.02 record on this route alone. */
+static bool native_cache_pd202_route;
+#define KUI_NATIVE_PD202_ROUTE native_cache_pd202_route
+#endif
 #include "kui/native_sdk_proof_capability.h"
 #include "kui/hash.h"
 #include "kui/sha256_prefix.h"
@@ -965,6 +972,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
              * allocator scan (docs/cdda-b1-build-spec.md 4). */
             |(native_cache_b1_route?KUI_VMU_NATIVE_RESOLUTION_B1_ARENA:0u)
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+            /* And on the pd 2.02 reader's route its driver, where every one
+             * above finds none (docs/cdda-cleopatra-study.md 4.4). */
+            |(native_cache_pd202_route?KUI_VMU_NATIVE_RESOLUTION_PD202:0u)
+#endif
             ,&proof,&layout_rule,heap_v201);
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_layout(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
@@ -1206,6 +1218,11 @@ admit:
     /* And for a pd 1.07 record, fresh or stored. */
     if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_PD107_V1)
         log("Native reader: controller pd 1.07");
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    /* And for a pd 2.02 record, fresh or stored. */
+    if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_PD202_V1)
+        log("Native reader: controller pd 2.02");
+#endif
     /* And for a syMalloc 1.01 start-up call through the wrapper form
      * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.7), fresh or stored. */
     if(log && kui_vmu_native_heap_call_is_wrapper(&work->resolution.heap,&work->resolution.call))

@@ -52,6 +52,11 @@ enum {VPOINT_ROWS=2u};
 #else
 enum {VPOINT_ROWS=0u};
 #endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+enum {PD202_ROWS=1u};
+#else
+enum {PD202_ROWS=0u};
+#endif
 static unsigned checks;
 #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
 enum {BYTES=0x3001};
@@ -568,9 +573,9 @@ int main(void) {
     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
      * zero tail, its four rows after them. */
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+LATE_ROWS+ENTRY_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+VPOINT_ROWS+LATE_ROWS+ENTRY_ROWS+PD202_ROWS);
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+LATE_ROWS);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+VPOINT_ROWS+LATE_ROWS+PD202_ROWS);
 #endif
     {
         static const uint8_t monaco_j[32]={
@@ -582,6 +587,17 @@ int main(void) {
     }
 #else
     CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u+VPOINT_ROWS);
+#endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+    /* Cleopatra Fortune (Japan): the pool ends at the end of RAM. */
+    {
+        static const uint8_t cleopatra[32]={
+            0x84,0x8f,0xee,0xfa,0xa1,0x77,0xdf,0x2f,0xdf,0xb0,0x82,0xc2,0xd9,0xbe,0xcb,0x53,
+            0xf4,0xcf,0xd2,0xc2,0x77,0x91,0xba,0x5d,0xf1,0x10,0xf6,0xcc,0xdf,0x16,0x65,0x8d};
+        const struct start_row *row=start_row_for(cleopatra,558756u);
+        CHECK(row && row->load==0x8c03b4ceu && row->call==0x8c03b4dau && row->begin==0x8c18c940u &&
+            row->pool_bytes==0x00e736c0u && row->begin+row->pool_bytes==0x8d000000u);
+    }
 #endif
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL

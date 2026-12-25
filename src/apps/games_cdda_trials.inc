@@ -60,6 +60,14 @@ static const struct cdda_trial_reader trial_s={
 static const struct cdda_trial_reader trial_b1={
     "0:/KUI/apps/games/retail-native-cdda-b1.kui","9b45e89e94cc",375628u,0x75b6a64fu};
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+/* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
+ * reader with SCI3, runs and their fixes, and the pd 2.02 controller driver.
+ * It runs no other program. GUI_PD202=0 withdraws it: the game is then
+ * refused, as before. */
+static const struct cdda_trial_reader trial_pd202={
+    "0:/KUI/apps/games/retail-native-cdda-pd202.kui","2109d2a0ef78",376328u,0xaab37cdcu};
+#endif
 /* The same readers with SCI3 and runs (docs/cdda-run-readers.md), and then
  * with the runs' three fixes (docs/cdda-run-fix.md): the same path takes
  * each of these files, so an earlier reader goes back on the card
@@ -219,6 +227,12 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T18805M","V1.002","J",1653248u,0xba71a856u,
             {0xd5,0x5f,0xa6,0x57,0x4c,0xef,0x56,0xce,0xa4,0xc3,0x11,0xab,0x23,0x4c,0x3a,0xbb,
              0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},&trial_b1},
+#endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+        /* Cleopatra Fortune, Japan (docs/cdda-cleopatra-study.md) */
+        {"T16603M","V2.001","J",558756u,0x07c9deefu,
+            {0x84,0x8f,0xee,0xfa,0xa1,0x77,0xdf,0x2f,0xdf,0xb0,0x82,0xc2,0xd9,0xbe,0xcb,0x53,
+             0xf4,0xcf,0xd2,0xc2,0x77,0x91,0xba,0x5d,0xf1,0x10,0xf6,0xcc,0xdf,0x16,0x65,0x8d},&trial_pd202},
 #endif
     };
     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {

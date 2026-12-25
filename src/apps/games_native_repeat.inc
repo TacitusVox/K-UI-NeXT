@@ -182,6 +182,10 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     static const char b1_route_text[]="B1 arena route 1";
     if(native_cache_b1_route)kui_sha256_update(&hash,b1_route_text,sizeof(b1_route_text));
 #endif
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    static const char pd202_route_text[]="pd 2.02 route 1";
+    if(native_cache_pd202_route)kui_sha256_update(&hash,pd202_route_text,sizeof(pd202_route_text));
+#endif
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));
     for(unsigned i=0u;i<sizeof(identity)/sizeof(identity[0]);++i) {

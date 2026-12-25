@@ -1666,6 +1666,14 @@ static const struct start_row start_rows[]={
      UINT32_C(0x8c0785d8),UINT32_C(0x8c0785e0),UINT32_C(0x8c2bd160),UINT32_C(0x00d42ea0),2937156u},
 #endif
 #endif
+#if defined(KUI_NATIVE_PD202_DISCOVERY) && KUI_NATIVE_PD202_DISCOVERY
+    /* Cleopatra Fortune (Japan, T16603M; docs/cdda-cleopatra-study.md 1.3).
+     * The pool's size comes through a NEG, which the call proof does not
+     * follow. K-UI's builder alone; its own trial reader. */
+    {558756u,{0x84,0x8f,0xee,0xfa,0xa1,0x77,0xdf,0x2f,0xdf,0xb0,0x82,0xc2,0xd9,0xbe,0xcb,0x53,
+              0xf4,0xcf,0xd2,0xc2,0x77,0x91,0xba,0x5d,0xf1,0x10,0xf6,0xcc,0xdf,0x16,0x65,0x8d},
+     UINT32_C(0x8c03b4ce),UINT32_C(0x8c03b4da),UINT32_C(0x8c18c940),UINT32_C(0x00e736c0)START_ROW_WHOLE(0u)},
+#endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's
      * record builder only; each is also listed in
