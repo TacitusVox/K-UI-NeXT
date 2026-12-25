@@ -705,10 +705,14 @@ static int format_fixture(const char *kind,const char *cluster_text,const char *
 /* Built with --wrap=malloc: refuse only the allocation made for the scan. */
 static bool refuse_large;
 static unsigned refused;
+static size_t largest_refused;
 void *__real_malloc(size_t bytes);
 void *__wrap_malloc(size_t bytes);
 void *__wrap_malloc(size_t bytes) {
-    if(refuse_large && bytes>200u*1024u) {++refused;return NULL;}
+    if(refuse_large && bytes>200u*1024u) {
+        ++refused;if(bytes>largest_refused)largest_refused=bytes;
+        return NULL;
+    }
     return __real_malloc(bytes);
 }
 static unsigned title_page(bool browse,struct kui_vmu_backup_view *view) {
@@ -749,6 +753,8 @@ static int title_scan(const char *file) {
         fs.fs_type==FS_EXFAT?"exFAT":"FAT32",(unsigned)COVERS,calls[0],calls[1],small[0],small[1]);
     /* Two reads per record at most, and the cards. */
     CHECK(calls[1]<=2u*COVERS && calls[0]<=2u*COVERS+1100u && refused==2u);
+    /* The lookup asks for the 512 sectors a memo can use, and no more. */
+    CHECK(largest_refused==512u*(512u+sizeof(uint32_t)));
     free(image_sectors);image_sectors=NULL;image_never_memoized=false;
     FIL cover;CHECK(f_open(&cover,"0:/KUI/covers/An Ordinary Dreamcast Game Name (USA) [0400].kcv",FA_READ)==FR_OK);
     metadata_watch_lba=(uint64_t)volume.start+fs.database+(uint64_t)(cover.obj.sclust-2u)*fs.csize;

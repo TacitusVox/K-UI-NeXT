@@ -27,10 +27,11 @@
 #define NAME_LIMIT 48u
 #define CATALOG_BITMAP_BYTES 1250u
 #define TITLE_SCAN_LIMIT 2000u
-/* Sectors remembered while card titles are looked up: enough for a covers
- * folder of 1,500 ordinary names. A memo smaller than the folder it walks
- * loses each sector before it is wanted again. Held only for that lookup. */
-#define TITLE_MEMO_BYTES (640u*(512u+sizeof(uint32_t)))
+/* Sectors remembered while card titles are looked up: the most diskio.c
+ * takes, enough for a covers folder of about 1,700 ordinary names. A memo
+ * smaller than the folder it walks loses each sector before it is wanted
+ * again. Held only for that lookup. */
+#define TITLE_MEMO_BYTES (512u*(512u+sizeof(uint32_t)))
 enum { OK=KUI_VMU_LIBRARY_OK, ARG=KUI_VMU_LIBRARY_ARGUMENT,
        IO=KUI_VMU_LIBRARY_IO, BAD=KUI_VMU_LIBRARY_INVALID,
        STOP=KUI_VMU_LIBRARY_CANCELLED };
