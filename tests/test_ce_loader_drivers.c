@@ -16,6 +16,10 @@
  *   The work of the interrupts and of the GD calls, which CE spends with
  *   interrupts masked, goes to stderr in one line for each fault: programmed
  *   bytes, receptions started and blocks delivered.
+ * SCI3 alone then plays both faults that met in no life above: a CRC error
+ * from a card whose tokens come later than one visit waits. Every such
+ * read must end, once in full and, where the error stays, in a read error
+ * (sci_stream.c asks for the wrong block for ever; its bytes are kept).
  * A host test on a model: no SH-4 timing, no G1 or PVR bus, no console. */
 #define kui_retail_async_irq measured_irq
 #define kui_retail_async_call measured_call
@@ -31,12 +35,14 @@ void kui_retail_async_call(uint32_t function);
 void kui_retail_async_after(uint32_t function, int32_t result);
 
 enum fault {NONE, CRC_ONCE, CRC_TWICE, CRC_ALWAYS, LOST_ONCE, LOST_TWICE, LOST_EVERY, BAD_TOKEN, LATE_TOKEN,
-    CHANNEL_BUSY, CANCEL, CARD_GONE, PORT_FAULT, FAULTS};
-static const char *const fault_name[FAULTS] = {"none", "crc once", "crc twice", "crc always", "lost once",
-    "lost twice", "lost every", "bad token", "late token", "channel busy", "cancel", "card gone", "port fault"};
+    CHANNEL_BUSY, CANCEL, CARD_GONE, PORT_FAULT, FAULTS, LATE_CRC_ONCE = FAULTS, LATE_CRC_ALWAYS, ALL_FAULTS};
+static const char *const fault_name[ALL_FAULTS] = {"none", "crc once", "crc twice", "crc always", "lost once",
+    "lost twice", "lost every", "bad token", "late token", "channel busy", "cancel", "card gone", "port fault",
+    "late, crc once", "late, crc always"};
 /* Interrupts, then calls: how many, the most in one, and all their programmed bytes. */
-static struct work { unsigned entries, bytes, starts, blocks, all_bytes; } work[FAULTS][2];
-static enum fault now;
+static struct work { unsigned entries, bytes, starts, blocks, all_bytes; } work[ALL_FAULTS][2];
+static enum fault now, wanted = ALL_FAULTS;
+static FILE *lines;
 static struct { unsigned bytes, starts, blocks; } from;
 static unsigned delivered(void) { return R.engine.stats.irq_blocks + R.engine.stats.call_blocks; }
 static void begin_work(void) { from.bytes = bus_bytes; from.starts = m.dma_starts; from.blocks = delivered(); }
@@ -91,6 +97,7 @@ static bool one(unsigned seed, unsigned round) {
     if(kind == STREAM_VRAM) kind = STREAM_RAM;
 #endif
     now = (enum fault)any(FAULTS);
+    if(wanted != ALL_FAULTS) now = wanted;
     const unsigned position = 1u + any(512), at = 1u + any(12);
     const uint32_t first = lba - 45000u, header = sector == 2048u ? 16u : 0u;
     /* The first card block of the read, for faults that belong to a block. */
@@ -102,6 +109,9 @@ static bool one(unsigned seed, unsigned round) {
     }
     CHECK(bad);
     switch(now) {
+    case LATE_CRC_ONCE: case LATE_CRC_ALWAYS:
+        card.nac = 257u + any(1500); card.nac_first = 257u + any(1500); card.corrupt_lba = bad;
+        card.corrupt_count = now == LATE_CRC_ONCE ? 1u : 1000000u; break;
     case CRC_ONCE: case CRC_TWICE: case CRC_ALWAYS:
         card.corrupt_lba = bad; card.corrupt_count = now == CRC_ONCE ? 1u : now == CRC_TWICE ? 2u : 1000000u; break;
     case LOST_ONCE: m.overrun_after = position; m.in_flight = any(2); break;
@@ -155,6 +165,8 @@ static bool one(unsigned seed, unsigned round) {
         result = status(token);
         if(result != KUI_GD_PROCESSING && result != KUI_RETAIL_GD_STREAMING) break;
     }
+    CHECK(now != LATE_CRC_ONCE || result == KUI_GD_COMPLETED);
+    CHECK(now != LATE_CRC_ALWAYS || result == KUI_GD_FAILED);
     const char *data = "-";
     if(cancelled) {
         CHECK(!kui_sci_stream_busy() && !R.engine.piece_set && hw.iprb == 0x5a0f);
@@ -170,19 +182,20 @@ static bool one(unsigned seed, unsigned round) {
         for(uint32_t i = 0; i < total; ++i) CHECK(out[i] == expected[i] || out[i] == 0xa5);
     }
     for(unsigned i = 0; i < 64u; ++i) CHECK(out[-1 - (int)i] == 0xa5 && out[total + i] == 0xa5);
-    printf("%u.%u %s lba %u sectors %u of %u, %s", seed, round, kind_name[kind], lba, count, sector, fault_name[now]);
-    if(now == LOST_ONCE || now == LOST_TWICE || now == LOST_EVERY) printf(" at %u", position);
-    if(cancelled) printf(": cancelled\n");
-    else printf(": %s, bytes %s %08x\n", result == KUI_GD_COMPLETED ? "completed" : "failed", data,
+    fprintf(lines, "%u.%u %s lba %u sectors %u of %u, %s", seed, round, kind_name[kind], lba, count, sector, fault_name[now]);
+    if(now == LOST_ONCE || now == LOST_TWICE || now == LOST_EVERY) fprintf(lines, " at %u", position);
+    if(cancelled) fprintf(lines, ": cancelled\n");
+    else fprintf(lines, ": %s, bytes %s %08x\n", result == KUI_GD_COMPLETED ? "completed" : "failed", data,
         result == KUI_GD_COMPLETED ? sum(out, total) : 0u);
     m.chcr = 0; m.overrun_after = m.overrun_again = m.overrun_every = 0; m.in_flight = m.overrun_fast_only = false;
-    card.corrupt_count = card.bad_token_count = 0; card.nac = 1;
+    card.corrupt_count = card.bad_token_count = 0; card.nac = 1; card.nac_first = 30;
     return now != CARD_GONE && now != PORT_FAULT;
 }
 int main(int argc, char **argv) {
     const unsigned seeds = argc > 1 ? (unsigned)strtoul(argv[1], NULL, 10) : 300u;
     unsigned requests = 0;
     setvbuf(stdout, NULL, _IOLBF, 0);
+    lines = stdout;
     for(unsigned seed = 1; seed <= seeds; ++seed) {
         state = seed * 2654435761u | 1u;
         static const unsigned take[3] = {20u, 48u, 2000u}; /* 76, 36 and 8 of the 96 map slots */
@@ -193,10 +206,21 @@ int main(int argc, char **argv) {
             if(!one(seed, round)) break;
         }
     }
-    fprintf(stderr, "%-13s| %-35s| %s\n%-13s|", "", "interrupts: the most in one, and all", "GD calls: the same", "fault");
+#if KUI_SCI3
+    lines = tmpfile(); CHECK(lines);
+    for(unsigned seed = 1; seed <= 120u; ++seed) {
+        state = seed * 2654435761u | 1u;
+        setup(seed % 3u ? 20u : 2000u, true);
+        mode(seed % 4u ? 2048 : 2352);
+        wanted = seed & 1u ? LATE_CRC_ONCE : LATE_CRC_ALWAYS;
+        CHECK(one(seed, 1u));
+    }
+    fclose(lines);
+#endif
+    fprintf(stderr, "%-16s| %-35s| %s\n%-16s|", "", "interrupts: the most in one, and all", "GD calls: the same", "fault");
     for(unsigned i = 0; i < 2u; ++i) fprintf(stderr, " %7s %5s %5s %6s %8s%s", "entries", "bytes", "start", "blocks", "all", i ? "\n" : " |");
-    for(unsigned f = 0; f < FAULTS; ++f) {
-        fprintf(stderr, "%-13s|", fault_name[f]);
+    for(unsigned f = 0; f < ALL_FAULTS; ++f) {
+        fprintf(stderr, "%-16s|", fault_name[f]);
         for(unsigned i = 0; i < 2u; ++i)
             fprintf(stderr, " %7u %5u %5u %6u %8u%s", work[f][i].entries, work[f][i].bytes, work[f][i].starts,
                 work[f][i].blocks, work[f][i].all_bytes, i ? "\n" : " |");

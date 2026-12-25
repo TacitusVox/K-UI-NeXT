@@ -1654,6 +1654,13 @@ const uint8_t *kui_sci_stream_take(uint32_t lba, enum kui_sci_stream_result *res
 #endif
         if(crc != reverse((uint32_t)area[512] << 8 | s->rdr[i])) {
             ++s->stats.crc_errors;
+#if CE_FORM
+            /* The block is gone. Its reader must not take it for one that
+             * waits here and ask for the block after it first: that would use
+             * up the visit's wait for the token of this block's own reread,
+             * at every visit, for as long as the card answers late. */
+            if(s->arrived == lba + 1u) s->arrived = 0;
+#endif
             *result = KUI_SCI_STREAM_CRC;
             return NULL;
         }
