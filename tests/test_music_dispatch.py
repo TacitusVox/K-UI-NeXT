@@ -118,6 +118,11 @@ static char system_note[128];
 static bool system_ok,system_loaded,startup_finished=true,write_failed,cd_owned;
 static unsigned system_generation,config_calls,cd_volume,connections;
 static void publish_music(void) {music_snapshot=live;}
+/* The folder of the owner's songs has its own test, test_music_folder.py. */
+static struct {unsigned generation;} music_folder;
+static bool music_folder_on(void) {return false;}
+static bool music_folder_waiting(void) {return false;}
+static bool music_folder_work(const struct kui_music_status *status) {(void)status;return false;}
 void kui_music_set_config(bool enabled,unsigned volume) {
     assert(!locked);++config_calls;live.enabled=enabled;live.volume=volume;if(!enabled) live.playing=false;
 }

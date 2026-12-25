@@ -139,6 +139,14 @@ int main(void) {
      * no longer waits for EOF or requires a Stop action. */
     kui_music_player_run("/Music/test.ogg",30,&out,log_line,cancel,progress);
     assert(out.passed && fake.loads==2 && fake.volume==30);
+    /* A song of the owner's own is followed by its folder, except with Repeat one. */
+    fake.status.current_index=KUI_MUSIC_CUSTOM_INDEX;
+    kui_music_player_run("/Music/test.ogg",30,&out,log_line,cancel,progress);
+    assert(out.passed && strstr(out.message,"This folder's songs follow"));
+    fake.status.mode=KUI_MUSIC_REPEAT;
+    kui_music_player_run("/Music/test.ogg",30,&out,log_line,cancel,progress);
+    assert(out.passed && strstr(out.message,"Background song selected"));
+    fake.status.mode=fake.status.current_index=0;
     kui_music_player_run("/Music/test.ogg",0,&out,log_line,cancel,progress);
     assert(out.passed && !fake.status.playing && strstr(out.message,"volume"));
     fake.volume=75;fake.status.playing=true;

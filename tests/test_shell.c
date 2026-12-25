@@ -1891,6 +1891,11 @@ static void music_and_boot_rendering(void) {
     v.music_playing=false;v.music_paused=true;
     v.music_elapsed_seconds=UINT_MAX;render(&v);
     assert(strstr(drawn,"Paused\nMidnight Express") && strstr(drawn,"2:05 / 2:05"));
+    /* Between two songs of a folder the next one is read. */
+    v.music_paused=false;v.music_change_pending=true;v.music_title="Harbor.ogg";
+    v.music_duration_seconds=v.music_elapsed_seconds=0;render(&v);
+    assert(strstr(drawn,"Loading\nHarbor.ogg\n"));
+    v.music_change_pending=false;render(&v);assert(strstr(drawn,"Stopped\nHarbor.ogg\n"));
 }
 static void settings_context(void) {
     struct kui_shell_view view={0};

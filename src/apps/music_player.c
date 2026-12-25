@@ -217,7 +217,8 @@ void kui_music_player_run(const char *path,unsigned volume,struct kui_app_status
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"%u Hz | %s | cached in RAM",(unsigned)status.sample_rate,status.adpcm?"AICA ADPCM":status.compressed?"Ogg Vorbis":"PCM16");
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Playback continues in other apps, including the ripper.");
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Home Y changes volume/off. Triggers include your selected song.");
-        problem=volume?"Background song selected; continue browsing or press Start for Home":
+        problem=volume && status.current_index==KUI_MUSIC_CUSTOM_INDEX && status.mode!=KUI_MUSIC_REPEAT?
+            "Playing. This folder's songs follow. START for Home.":volume?"Background song selected; continue browsing or press Start for Home":
             "Song selected. Use Home Y to raise the volume.";
     } else {
         struct kui_music_status status;kui_music_status_copy(&status);

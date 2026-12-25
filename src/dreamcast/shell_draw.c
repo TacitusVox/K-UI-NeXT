@@ -3338,7 +3338,8 @@ static void music_player(struct paint *p,const struct kui_shell *s,const struct 
     snprintf(line,sizeof(line),"%s  /  %s",collection_name(v->music_collection),playback_name(v->music_mode));
     label(p,346,112,CYAN,line);
     const char *song=song_line(v);
-    label(p,40,135,MUTED,v->music_playing?"Now playing":v->music_paused?"Paused":"Stopped");
+    label(p,40,135,MUTED,v->music_playing?"Now playing":v->music_paused?"Paused":
+        v->music_change_pending?"Loading":"Stopped");
     words(p,166,135,449,WHITE,song,false);
     label(p,40,155,MUTED,"Next");
     words(p,166,155,449,CYAN,v->music_next_title[0]?v->music_next_title:"-",false);

@@ -358,6 +358,21 @@ static unsigned music_request_generation;
  * Zero again after a success, a new request, a playlist change or Clear cache. */
 static unsigned music_cache_attempted;
 static uint64_t music_retry_at;
+/* The owner's folder whose songs play one after another. Requires lock; only
+ * the worker writes the names. It lasts as long as no other song is asked for
+ * and nothing stops the music: each of those moves music_request_generation. */
+static struct {
+    char root[KUI_DEST_ROOT_CAP],name[KUI_DEST_NAME_CAP]; /* The song now, or the one to load. */
+    char next[KUI_DEST_NAME_CAP];   /* Once known; empty if there is no other. */
+    uint32_t seed;                  /* Of the shuffled order. */
+    unsigned generation,loops,songs,skipped;
+    int step;                       /* Songs to go on, or back, before the load. */
+    bool load,known,shuffled,back;
+} music_folder;
+static bool music_folder_on(void) {
+    return music_folder.root[0] && music_folder.generation==music_request_generation;
+}
+static bool music_folder_waiting(void) {return music_folder_on() && (music_folder.load || music_folder.step);}
 static struct kui_music_player_page music_listing;
 static struct kui_app_status player_status;
 static unsigned music_listing_generation,music_offset_pending;
@@ -1062,13 +1077,17 @@ static void configure_music(struct kui_system_settings value,bool volume_only,bo
      * boot defaults to silence. A gain edit must not change that choice. */
     if(volume_only) value.music_enabled=status.enabled;
     if(!value.music_enabled || !value.music_volume) {
-        mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
+        /* Y on Home passes through Off, so a folder waits for the next level. */
+        mutex_lock(&lock);bool folder=music_folder_on();
+        music_requested=-1;++music_request_generation;
+        if(folder) music_folder.generation=music_request_generation;
+        mutex_unlock(&lock);
     }
     kui_music_set_config(value.music_enabled,value.music_volume);
     if(value.music_enabled && value.music_volume && (!volume_only || !status.volume) &&
        !status.loaded && !kui_cd_audio_owns_drive()) {
         mutex_lock(&lock);
-        if(music_requested<0 && status.next_index<KUI_MUSIC_TRACKS) {
+        if(music_requested<0 && !music_folder_waiting() && status.next_index<KUI_MUSIC_TRACKS) {
             music_requested=(int)status.next_index;
             ++music_request_generation;
         }
@@ -1135,6 +1154,127 @@ static bool music_cache(unsigned index) {
     (void)kui_games_storage_release();
     return kui_music_cache_menu(index,music_preload_cancelled);
 }
+/* A song that was chosen has started: its folder follows it. */
+static void music_folder_begin(void) {
+    struct kui_music_status status;
+    kui_music_status_copy(&status);
+    mutex_lock(&lock);
+    memset(&music_folder,0,sizeof(music_folder));
+    const char *slash=strrchr(music_path_pending,'/');
+    if(status.current_index==KUI_MUSIC_CUSTOM_INDEX && music_requested<0 && slash) {
+        snprintf(music_folder.root,sizeof(music_folder.root),"%.*s",
+            slash==music_path_pending?1:(int)(slash-music_path_pending),music_path_pending);
+        snprintf(music_folder.name,sizeof(music_folder.name),"%.*s",KUI_DEST_NAME_CAP-1,slash+1);
+        music_folder.seed=(uint32_t)timer_ms_gettime64();
+        music_folder.generation=music_request_generation;
+    }
+    mutex_unlock(&lock);
+}
+/* One read of the folder: a step to another song, or the name of the next. */
+static bool music_folder_look(bool shuffle) {
+    char found[KUI_DEST_NAME_CAP];unsigned songs;
+    mutex_lock(&lock);int step=music_folder.step;mutex_unlock(&lock);
+    bool ok=kui_music_folder_next(music_folder.root,music_folder.name,step<0,shuffle,music_folder.seed,
+        found,&songs,music_preload_cancelled);
+    mutex_lock(&lock);
+    if(ok) {
+        music_folder.songs=songs;
+        if(!step) {strcpy(music_folder.next,found);music_folder.known=true;}
+        else if(found[0]) {
+            strcpy(music_folder.name,found);
+            music_folder.back=step<0;music_folder.load=true;music_folder.known=false;
+            music_folder.step-=step<0?-1:1;
+        } else {
+            music_folder.step=0;music_folder.load=false;
+            music_folder.next[0]=0;music_folder.known=true;
+        }
+    }
+    mutex_unlock(&lock);
+    return ok;
+}
+static bool music_folder_cancelled(void) {
+    mutex_lock(&lock);
+    bool stop=busy || pending || video_preview || cancel_requested || !music_folder_on() || music_folder.step;
+    mutex_unlock(&lock);
+    return stop;
+}
+/* False only for a fault of the card or the RAM. */
+static bool music_folder_load(void) {
+    char path[KUI_DEST_ROOT_CAP];bool unplayable=false;
+    bool ok=kui_destination_join(path,music_folder.root,music_folder.name) &&
+        kui_music_load_alone(path,music_folder.name,music_folder_cancelled,&unplayable);
+    bool stopped=!ok && music_folder_cancelled();
+    struct kui_music_status status;kui_music_status_copy(&status);
+    mutex_lock(&lock);
+    bool on=music_folder_on();
+    if(ok) {
+        music_folder.load=music_folder.known=false;
+        music_folder.loops=music_folder.skipped=0;music_cache_attempted=0;
+    } else if(!stopped && unplayable) {
+        /* Say why on the Music page and go on in the same direction. */
+        player_status=(struct kui_app_status){.complete=true};
+        snprintf(player_status.message,sizeof(player_status.message),"%.*s. Skipped %.60s",
+            (int)strcspn(status.message,";:"),status.message,music_folder.name);
+        if(++music_folder.skipped<music_folder.songs) music_folder.step=music_folder.back?-1:1;
+        else {
+            music_folder.root[0]=0;
+            snprintf(player_status.message,sizeof(player_status.message),"No other song in this folder can be played.");
+        }
+    }
+    mutex_unlock(&lock);
+    /* Stop, or another choice, came while the last bytes were read. */
+    if(ok && !on) kui_music_pause();
+    return ok || stopped || unplayable;
+}
+/* The card did not answer, or the RAM is short. While the old song still
+ * plays, the end of its next round is soon enough to ask again. With no song
+ * left, the rule for K-UI's own songs holds. Three tries pass over a song. */
+static void music_folder_failed(void) {
+    struct kui_music_status status;kui_music_status_copy(&status);
+    mutex_lock(&lock);
+    bool loading=music_folder.load && !music_folder.step;
+    if(loading || !status.loaded) ++music_cache_attempted;
+    if(loading && !(music_cache_attempted%MUSIC_SONG_TRIES)) music_folder.step=music_folder.back?-1:1;
+    else if(status.loaded) {
+        strcpy(music_folder.next,loading?music_folder.name:"");
+        music_folder.load=false;music_folder.step=0;music_folder.known=true;
+    } else if(music_cache_attempted<MUSIC_SONG_TRIES)
+        music_retry_at=timer_ms_gettime64()+(music_cache_attempted==1u?5000u:15000u);
+    else music_folder.root[0]=0;
+    mutex_unlock(&lock);
+}
+/* A song changes only as it ends. If the worker is busy just then, the song
+ * plays once more and the change waits for its next end. */
+#define MUSIC_FOLDER_END_MS 3000u
+/* Returns true while a folder plays. */
+static bool music_folder_work(const struct kui_music_status *status) {
+    bool shuffle=status->mode==KUI_MUSIC_SHUFFLE;
+    mutex_lock(&lock);
+    if(!music_folder_on()) {mutex_unlock(&lock);return false;}
+    if(music_folder.shuffled!=shuffle) {music_folder.shuffled=shuffle;music_folder.known=false;}
+    if(!music_folder_waiting() && status->mode!=KUI_MUSIC_REPEAT && status->playing &&
+       status->loops!=music_folder.loops && status->elapsed_ms<MUSIC_FOLDER_END_MS) {
+        music_folder.loops=status->loops;music_folder.back=false;
+        /* With no other song, look for one that has been added since. */
+        if(music_folder.next[0]) {strcpy(music_folder.name,music_folder.next);music_folder.load=true;}
+        else music_folder.known=false;
+    }
+    bool work=music_folder_waiting() || !music_folder.known;
+    mutex_unlock(&lock);
+    if(!work) return true;
+    /* One card session, Games' own if it is open, for the song and the look
+     * at what follows it. */
+    kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    bool ok=kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK;
+    while(ok && music_folder.step && !music_preload_cancelled()) ok=music_folder_look(shuffle);
+    if(ok && music_folder.load) ok=music_folder_load();
+    if(ok && !music_folder.known && !music_folder.load && !music_folder.step) ok=music_folder_look(shuffle);
+    bool stopped=music_preload_cancelled();
+    if(!kui_games_storage_done(ok || stopped)) ok=false;
+    if(!ok && !stopped) music_folder_failed();
+    publish_music();
+    return true;
+}
 static void music_idle_work(void) {
     if(kui_cd_audio_owns_drive() || music_preload_cancelled()) return;
     struct kui_music_status status;
@@ -1146,7 +1286,7 @@ static void music_idle_work(void) {
     if(!status.enabled || !status.volume) return;
     static unsigned seen_generation;
     if(seen_generation!=generation) {seen_generation=generation;music_cache_attempted=0;}
-    if(music_retry_waiting()) return;
+    if(music_retry_waiting() || music_folder_work(&status)) return;
     if(wanted>=0) {
         /* A retained custom selection is RAM-only. Never feed it into
          * the bundled filename lookup, even if the mailbox is still pending. */
@@ -5178,6 +5318,7 @@ static void *worker(void *unused) {
                     music_requested=-1;++music_request_generation;music_cache_attempted=0;
                 }
                 mutex_unlock(&lock);
+                if(result.passed) music_folder_begin();
                 publish_music();
             }
             if(action==54 || action==109 || action==114) {
@@ -6262,14 +6403,16 @@ static bool draw_shell_frame(bool force) {
 #endif
     snprintf(inserted,sizeof(inserted),"%s",disc_snapshot.state==KUI_DISC_IDENTITY_READY?
         disc_snapshot.title:kui_disc_identity_text(disc_snapshot.state));
-    snprintf(music_title,sizeof(music_title),"%s",music_snapshot.title);
+    bool folder_waiting=music_folder_waiting();
+    snprintf(music_title,sizeof(music_title),"%.39s",
+        folder_waiting && !music_snapshot.loaded?music_folder.name:music_snapshot.title);
     music_silent_reason(music_notice,sizeof(music_notice));
     view.music_adpcm=!cd_drive_owned && music_snapshot.adpcm;
     view.music_enabled=music_snapshot.enabled;
     view.music_playing=music_snapshot.playing;
     view.music_paused=music_snapshot.paused;
     view.music_volume=music_snapshot.volume;
-    view.music_change_pending=music_requested>=0;
+    view.music_change_pending=music_requested>=0 || folder_waiting;
     view.music_cache_bytes=music_snapshot.cache_bytes;
     view.music_loading_bytes=music_snapshot.loading_bytes;
     view.music_peak_file_bytes=music_snapshot.peak_file_bytes;
@@ -6278,7 +6421,10 @@ static bool draw_shell_frame(bool force) {
         view.music_mode=music_snapshot.mode;
         view.music_elapsed_seconds=music_snapshot.elapsed_ms/1000u;
         view.music_duration_seconds=(music_snapshot.duration_ms+999u)/1000u;
-        snprintf(view.music_next_title,sizeof(view.music_next_title),"%s",music_snapshot.next_title);
+        bool follows=music_folder_on() && !folder_waiting && music_folder.next[0] &&
+            music_snapshot.mode!=KUI_MUSIC_REPEAT;
+        snprintf(view.music_next_title,sizeof(view.music_next_title),"%.39s",
+            follows?music_folder.next:music_snapshot.next_title);
     }
     if(cd_drive_owned) {
         snprintf(music_title,sizeof(music_title),"Audio CD - Track %u",cd_audio_snapshot.current);

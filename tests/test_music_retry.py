@@ -121,6 +121,8 @@ bool kui_cd_audio_owns_drive(void) {return false;}
 bool kui_games_storage_active(void) {return false;}
 enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {(void)log;return KUI_GAMES_STORAGE_NO_CARD;}
 bool kui_games_storage_release(void) {return true;}
+/* The folder of the owner's songs has its own test, test_music_folder.py. */
+static bool music_folder_work(const struct kui_music_status *status) {(void)status;return false;}
 '''
 TESTS = r'''
 static struct kui_music_status state(void) {struct kui_music_status s;kui_music_status_copy(&s);return s;}
