@@ -3525,6 +3525,7 @@ static void early_rows_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*37u+5u);
     static const struct {uint32_t rule;const char *line;} rows[]={
         {KUI_VMU_NATIVE_LAYOUT_RULE_D17,"Native reader: layout rule D17"},
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D18,"Native reader: layout rule D18"},
     };
     const uint32_t all=63u;
     test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;

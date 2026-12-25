@@ -60,8 +60,9 @@
 #   earlyrows the pd202 state and KUI_NATIVE_EARLY_ROWS: K-UI's layout rules
 #          for single programs (docs/cdda-hidden-start-study.md 7.5); every
 #          test the pd202 state runs, it runs. With KUI_MARIONETTE_STARTUP
-#          (the path to the original's 1ST_READ.BIN) the layout-rule test
-#          reads it in this state, and in the pd202 state, which refuses it
+#          and KUI_SEVENTH_CROSS_STARTUP (the paths to the originals'
+#          1ST_READ.BIN) the layout-rule test reads them in this state, and
+#          in the pd202 state, which refuses them
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -254,7 +255,9 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
             -o "$out/test-layout-rules"
         set --
         if [ $state = pd202 ] || [ $state = earlyrows ]; then
-            if [ -n "${KUI_MARIONETTE_STARTUP:-}" ]; then set -- "$KUI_MARIONETTE_STARTUP"; fi
+            if [ -n "${KUI_MARIONETTE_STARTUP:-}" ] && [ -n "${KUI_SEVENTH_CROSS_STARTUP:-}" ]; then
+                set -- "$KUI_MARIONETTE_STARTUP" "$KUI_SEVENTH_CROSS_STARTUP"
+            fi
         fi
         "$out/test-layout-rules" "$@"
     fi

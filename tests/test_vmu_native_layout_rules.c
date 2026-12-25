@@ -556,6 +556,9 @@ static const struct {uint32_t rule,value,bytes;uint8_t sha256[32];} early_rows[]
     {KUI_VMU_NATIVE_LAYOUT_RULE_D17,13u,1194948u,{
         0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
         0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02}},
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D18,14u,1709892u,{
+        0x87,0x6e,0x05,0x89,0x32,0x0d,0xa3,0xde,0x94,0xd6,0xf5,0xe0,0x22,0xe5,0x6a,0xba,
+        0xb5,0x13,0x6a,0x5a,0xfb,0x9d,0xf8,0x8c,0x48,0xef,0xd5,0xc2,0x26,0xcf,0xfc,0x26}},
 };
 enum {EARLY_ROWS=sizeof(early_rows)/sizeof(early_rows[0])};
 static void early_row_tests(void) {
@@ -577,13 +580,15 @@ static void early_row_tests(void) {
     puts("Layout rules: each single program's rule asks for its own size, load address, driver family and SHA-256");
 }
 #endif
-/* The owner's programs (KUI_MARIONETTE_STARTUP), read in place: found by
+/* The owner's programs (KUI_MARIONETTE_STARTUP, then
+ * KUI_SEVENTH_CROSS_STARTUP), read in place: found by
  * their own rule and only where the rule passes are asked for; one changed
  * byte or a changed size refuses. Without KUI_NATIVE_EARLY_ROWS they are
  * refused, as before it. */
 static void early_program_tests(int count,char **paths) {
     static const struct {uint32_t rule,initializer,wrapper,call;} want[]={
         {13u,UINT32_C(0x8c0d2abc),UINT32_C(0x8c0b1f76),UINT32_C(0x8c015c9c)},
+        {14u,UINT32_C(0x8c14bb20),UINT32_C(0x8c1247ac),UINT32_C(0x8c0100e2)},
     };
     CHECK(count<=(int)(sizeof(want)/sizeof(want[0])));
     for(int i=0;i<count;i++) {

@@ -622,9 +622,10 @@ build/dc/pd202.config: force-pd202-config
 	@printf 'pd202=%s\n' '$(GUI_PD202)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
-# Layout rule D17 (docs/cdda-hidden-start-study.md): one exact program with
-# the early server under a library K-UI has no table for. It launches only
-# through its own reader's route. GUI_EARLY_ROWS=0 withdraws it.
+# Layout rules D17 and D18 (docs/cdda-hidden-start-study.md): two exact
+# programs with the early server under a library K-UI has no table for. They
+# launch only through their own reader's route. GUI_EARLY_ROWS=0 withdraws
+# both.
 GUI_EARLY_ROWS ?= 1
 ifeq ($(GUI_EARLY_ROWS),1)
 $(GUI_LAYOUT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_ROWS=1

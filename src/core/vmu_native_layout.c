@@ -66,15 +66,20 @@ static bool uefa_image(const struct kui_vmu_native_discovery *d) {
 
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
 #if !(defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES)
-#error "The early row is a layout rule (KUI_NATIVE_LAYOUT_RULES)"
+#error "The early rows are layout rules (KUI_NATIVE_LAYOUT_RULES)"
 #endif
-/* Rule D17's program, by size, load address, driver family and SHA-256. */
+/* The two programs of rules D17 and D18, by size, load address, driver
+ * family and SHA-256. */
 static bool early_row_image(const struct kui_vmu_native_discovery *d,uint32_t rule) {
     static const struct {uint32_t rule,bytes;uint8_t sha256[32];} rows[]={
         /* 714-T2201M-MARIONETTE-HANDLER */
         {KUI_VMU_NATIVE_LAYOUT_RULE_D17,1194948u,{
             0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
-            0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02}}};
+            0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02}},
+        /* 1108-T41301N-SEVENTH-CROSS-EVOLUTION */
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D18,1709892u,{
+            0x87,0x6e,0x05,0x89,0x32,0x0d,0xa3,0xde,0x94,0xd6,0xf5,0xe0,0x22,0xe5,0x6a,0xba,
+            0xb5,0x13,0x6a,0x5a,0xfb,0x9d,0xf8,0x8c,0x48,0xef,0xd5,0xc2,0x26,0xcf,0xfc,0x26}}};
     for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) if(rows[i].rule==rule)
         return d->family==KUI_VMU_NATIVE_FAMILY_EARLY_V1 && d->load_address==0x8c010000u &&
             d->image_bytes==rows[i].bytes && !memcmp(d->image_sha256,rows[i].sha256,32u);
@@ -705,7 +710,16 @@ static bool uniform_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool tail,bool r1,bool r5
     LAYOUT_RULES_ARG(bool store) LAYOUT_RULES_ARG(uint32_t unaligned)) {
     const uint8_t *p=image;uint32_t base=d->load_address;
-    if(!uniform_initializer(p,n,base,d)) return false;
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    /* D18's program has the early server under the pd 1.50 library: read
+     * its initializer, constructor and wrapper with pd 1.50's tables. */
+    struct kui_vmu_native_discovery library=*d;
+    if(unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D18) library.family=KUI_VMU_NATIVE_FAMILY_UNIFORM_V1;
+    const struct kui_vmu_native_discovery *const tables=&library;
+#else
+    const struct kui_vmu_native_discovery *const tables=d;
+#endif
+    if(!uniform_initializer(p,n,base,tables)) return false;
     static const struct witness wrap[]={
         {0,0x4f22},{2,0x7ff4},{4,0x0002},{8,0x2f42},{10,0x4009},{12,0x1f51},{14,0x4009},
         {16,0xc90f},{18,0x1f02},{20,0x0002},{22,0x2039},{24,0xcbf0},{26,0x400e},
@@ -719,7 +733,7 @@ static bool uniform_from_bound(const void *image,size_t n,
         {16,0xc90f},{18,0x1f02},{20,0x0002},{22,0x2039},{24,0xcbf0},{26,0x400e},{30,0x0009},
         {36,0x66f2},{38,0x6573},{40,0x430b},{42,0x54f1}
     };
-    const bool early=kui_vmu_native_early_server(d->family);
+    const bool early=kui_vmu_native_early_server(tables->family);
     unsigned found=0;size_t wrapper=0;
     KUI_SCAN_FOR(size_t,s,0,early && s<n && n-s>=44u,2u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) {
         uint32_t capacity;
@@ -1034,11 +1048,16 @@ static bool layout_from_bound(const void *image,size_t n,
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D10;
 #endif
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
-    /* Last of all, one exact program (docs/cdda-hidden-start-study.md). */
+    /* Last of all, two exact programs (docs/cdda-hidden-start-study.md). */
     if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
        early_row_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D17) &&
        (variable_found=variable_from_bound(image,n,d,&variable_layout,false,false,KUI_VMU_NATIVE_LAYOUT_RULE_D17)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D17;
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
+       early_row_image(d,KUI_VMU_NATIVE_LAYOUT_RULE_D18) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D18)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D18;
 #endif
 #endif
     if(variable_found==uniform_found) return false;
