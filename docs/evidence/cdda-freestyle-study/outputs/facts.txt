@@ -1,0 +1,73 @@
+program 849824 bytes, CRC-32 E3BBD1F1, SHA-256 b93aa97ddd23016fa8b9b9d59e14792e10f38ffa36747e86b381abac4aabec9c
+
+THE BYTE AT EVERY V-BLANK (TSVsync.c)
+store at 8C0AA350: 0194, file offset 09A350; its base literal 8C000001, its mask 3FFF
+so it writes at 8C004000 to 8C007FFF
+its switch, 8C0DEE9C: 1 in the file (offset 0CEE9C); uses 2: 8C0AA330 8C0AA7C0
+its hold, 8C11D274: uses 3: 8C0AA33A 8C0AA580 8C0AA5A0; who calls its two setters, 8C0AA580 and 8C0AA5A0: 0, 0
+the record 8C0DE134: +0 8C0AA7C0, +4 "NUCLEAR", +12 8C0A4760; uses 1: 8C0A47A2
+the switch-off routine 8C0AA7C0: uses 1: table 8C0DE134
+the callback 8C0AA320: uses 1: 8C0AA418; its registration 8C0AA400: uses 1: 8C0A47AE
+the clear at start 8C0A4760: its call at 8C0A476C 410B, file offset 09476C
+
+EVERY ADDRESS IN 0C000000-0C00FFFF (any area) LOADED FROM A LITERAL
+  0C000000 at 2: 8C047C90 8C0480A4
+  8C000000 at 1: 8C047D8E
+  8C000001 at 1: 8C0AA34A
+  8C000064 at 1: 8C04539E
+  8C00007D at 1: 8C045506
+  8C00007E at 2: 8C045438 8C04547C
+  8C0000B0 at 3: 8C04EF56 8C04EF6A 8C04EF7E
+  8C0000B8 at 4: 8C0524E6 8C0524FA 8C05250E 8C052522
+  8C0000BC at 13: 8C04E72C 8C04E740 8C04E754 8C04E768 8C04E77C 8C04E790 8C04E7A4 8C04E7B8 8C04E7CC 8C04E7E0 8C04E7F4 8C04E808 8C04E81C
+  8C0000E0 at 3: 8C0453A4 8C0453AC 8C0453BC
+  8C004020 at 1: 8C0ADA00
+  8C004100 at 1: 8C0A4766
+  8C008000 at 1: 8C0453A0
+  8C0080F0 at 1: 8C0433E8
+  8C0080FC at 1: 8C045384
+  8C0080FE at 1: 8C04538E
+  8C008300 at 1: 8C045398
+  8C00C000 at 1: 8C01008C
+  8C00F3FC at 1: 8C060880
+  8C00F400 at 1: 8C010088
+  8C00FC00 at 1: 8C0443E4
+  8C00FFF0 at 3: 8C0443DA 8C0443EC 8C044492
+  8C00FFF4 at 2: 8C0443EA 8C044494
+  AC000000 at 1: 8C0A2746
+  AC003FF9 at 1: 8C0A2750
+  AC004000 at 3: 8C0478DE 8C047932 table 8C0478C0
+
+THE DISC LIBRARY: every request, its command and who uses the routine around it
+  request at 8C04E414 in 8C04E3D6: command 16/17; uses 1: table 8C056B2C
+  request at 8C04E45E in 8C04E456: command 28; uses 1: table 8C056B30
+  request at 8C04E592 in 8C04E584: command 27; uses 1: table 8C056B3C
+  request at 8C04E5AA in 8C04E5A8: command 24; uses 1: table 8C056B44
+  request at 8C04E610 in 8C04E606: command from its caller; uses 1: table 8C056B50
+  request at 8C04E632 in 8C04E628: command from its caller; uses 1: table 8C056B54
+  request at 8C04E64C in 8C04E64A: command 22; uses 1: table 8C056B58
+  request at 8C04E662 in 8C04E65A: command 23; uses 1: table 8C056B5C
+  request at 8C04E680 in 8C04E678: command 19; uses 1: table 8C056B60
+  request at 8C04E69E in 8C04E694: command from its caller; uses 1: table 8C056B64
+  request at 8C04E6D2 in 8C04E6C4: command from its caller; uses 1: table 8C056B6C
+  request at 8C04E6F2 in 8C04E6EA: command 40; uses 1: table 8C056B74
+  the file library's routine for command 28, 8C04279E: uses 0
+  and its hand-over of the data, function 6, 8C04287C: uses 0
+
+CALLED ONCE OR MORE
+  heap start 8C0B11A0: 1: 8C0A4DEA
+  heap: get 8C0B1270: 4: 8C066F6A 8C0A3FC2 8C0A51FC 8C0A68E4
+  heap: give back 8C0B133C: 2: 8C0A4044 8C0A5244
+  heap: how much is free 8C0B1200: 2: 8C0A5386 8C0A53C6
+  hardware start 8C047488: 1: 8C0A4DD0
+  controller start 8C0446E4: 1: 8C0A4E24
+  disc start 8C0A4C00: 1: 8C0A4E40
+  sound driver load 8C0A5180: 1: 8C0A4E4C
+  system start 8C0A4CC0: 1: 8C06B662
+  game pool: from the top 8C067020: 1: 8C086A68
+  game pool: from the bottom 8C0670C0: 6: 8C06AE1E 8C07F68A 8C080742 8C086590 8C0988AC 8C09C4FE
+  game pool: for a while 8C067220: 13: 8C06A2F4 8C06A32C 8C06ADDC 8C06AEFE 8C08CDBC 8C08CF74 8C08CFFA 8C08E288 8C090ECC 8C098AB0 8C099488 8C0996C8 8C09CF4C
+  movie 8C0A5580: 1: 8C0AA150
+  CD track play 8C0A9E20: 1: 8C0911FA
+  sound effect play 8C0A90C0: 2: 8C09065A 8C09083A
+  the drawing buffer: 200000 bytes asked for (constant at 8C0A6A3C), 200000 in its record (8C0DE1F4)

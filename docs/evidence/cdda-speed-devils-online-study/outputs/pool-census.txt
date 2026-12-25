@@ -1,0 +1,12 @@
+the pool request 8C010150 is called from 2 places: 8C06417E 8C178016
+the allocate-and-clear wrapper 8C064174 is called from 10 places: 8C0191FE 8C019270 8C022CA0 8C05C970 8C063B46 8C063E72 8C0A6AC6 8C0F0140 8C0F024E 8C0F03B4
+the sound engine's block request 8C0F00F4 is called from 14 places: 8C0ED3C4 8C0ED4D4 8C0EE0AE 8C0EE19E 8C0EE26E 8C0EE32A 8C0EE3F2 8C0EE4CC 8C0EE61C 8C0EE748 8C0EE912 8C0EE9B4 8C0EEF34 8C0EEFB2
+pool 13590112; the three channels [419840, 8388608, 1048576] = 9857120 with their headers
+picture mode 1 and 2  work area  3077120; left   655840 alone,   364960 beside the reader (290880)
+picture mode 3        work area  1600000; left  2132960 alone,  1842080 beside the reader (290880)
+picture mode 5 and 7  work area   800000; left  2932960 alone,  2642080 beside the reader (290880)
+picture mode 4 and 6  work area        0; left  3732992 alone,  3442112 beside the reader (290880)
+sound tables BNK_*.DAT: 56 files, the six biggest [48068, 47404, 47208, 46256, 6072, 3768] = 198776
+sound banks *.OSB: 50 files, the biggest 867968
+picture files *.CHB: 548 files, over 131,072 bytes 397, over 262,144 186, over 524,288 51, the biggest 2181493
+beside the reader in mode 1: 364960; less small sound blocks (about 33500, as Speed Devils) and the six biggest tables: 132684; a 256 x 256 picture at 2 bytes: 131072

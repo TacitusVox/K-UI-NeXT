@@ -1,0 +1,73 @@
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -154,6 +154,9 @@
+ # docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
+ # row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
+ TOY_YAMAZAKI_FIT ?= 0
++# docs/cdda-hidden-start-study.md: Seventh Cross Evolution (US): its
++# memory-fit row, the controller library's lock pointer as family 2 has it.
++TOY_SEVENTH_CROSS_FIT ?= 0
+ # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
+ # is too small for a lease: the stage takes only their six reviewed arenas.
+ TOY_B1_ARENA ?= 0
+@@ -1789,6 +1792,17 @@
+ else ifneq ($(TOY_YAMAZAKI_FIT),0)
+ $(error TOY_YAMAZAKI_FIT must be 0 or 1)
+ endif
++ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
++# docs/cdda-hidden-start-study.md 7.3: Seventh Cross Evolution (US)'s row in
++# the memory-fit catalog, identified and applied by the stage like the others.
++ifneq ($(TOY_MEMORY_FIT),1)
++$(error TOY_SEVENTH_CROSS_FIT adds a memory-fit row: it needs TOY_MEMORY_FIT=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SEVENTH_CROSS_FIT=1
++$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
++else ifneq ($(TOY_SEVENTH_CROSS_FIT),0)
++$(error TOY_SEVENTH_CROSS_FIT must be 0 or 1)
++endif
+ ifeq ($(TOY_B1_ARENA),1)
+ # docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
+ # worker and both low readers keep the standard reader's bytes.
+@@ -1899,6 +1913,9 @@
+ endif
+ ifeq ($(TOY_YAMAZAKI_FIT),1)
+ 	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
++endif
++ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
++	@printf '%s\n' 'TOY_SEVENTH_CROSS_FIT=1' >> $@.tmp
+ endif
+ ifeq ($(TOY_B1_ARENA),1)
+ 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+--- a/include/kui/game_memory_fit_catalog.inc
++++ b/include/kui/game_memory_fit_catalog.inc
+@@ -98,6 +98,19 @@
+ };
+ #endif
+ 
++#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
++/* Seventh Cross Evolution (US) with CD music On:
++ * docs/cdda-hidden-start-study.md. No memory moves. One halfword: the high
++ * half of the mask at 8C124884, from 0xA0000000 to 0. The controller
++ * library's two start-up routines (8C1247CA and 8C124828, the only loads)
++ * OR it into the address of their one-byte lock; without it they store the
++ * cached address, as the 126 other programs with this interrupt routine
++ * do, and the reader's check of that address holds. */
++static const struct kui_game_vga_edit kui_memory_fit_seventh_cross_us[] = {
++    {0x114886, 0xa000, 0x0000},
++};
++#endif
++
+ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
+     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
+         kui_memory_fit_speed_devils_us,
+@@ -143,4 +156,10 @@
+         sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
+         NULL, 0, NULL, 0},
+ #endif
++#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
++    {"T41301N", "V1.000", 'U', 1709892u, 0x84379c0cu,
++        kui_memory_fit_seventh_cross_us,
++        sizeof(kui_memory_fit_seventh_cross_us) / sizeof(kui_memory_fit_seventh_cross_us[0]),
++        NULL, 0, NULL, 0},
++#endif
+ };

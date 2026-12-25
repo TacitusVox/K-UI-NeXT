@@ -1,0 +1,19 @@
+TOY_HEAP_CALLERS=2: refused, TOY_HEAP_CALLERS must be 0 or 1.  Stop
+TOY_SEVENTH_CROSS_FIT=2: refused, TOY_SEVENTH_CROSS_FIT must be 0 or 1.  Stop
+TOY_HEAP_CALLERS=1 TOY_BURRRN=1: refused, TOY_HEAP_CALLERS needs TOY_HEAP_ROUTINE=1 and TOY_HEAP_CALL=1, without TOY_HEAP_DIRECT, TOY_BURRRN or TOY_GD_SOUND_READ.  Stop
+TOY_HEAP_CALLERS=1 TOY_HEAP_DIRECT=1: refused, TOY_HEAP_CALLERS needs TOY_HEAP_ROUTINE=1 and TOY_HEAP_CALL=1, without TOY_HEAP_DIRECT, TOY_BURRRN or TOY_GD_SOUND_READ.  Stop
+commands: 283 without the patches, 283 with them; switches off, the same but for 0 line(s) of the switch record: yes
+switches on: 46 objects get NATIVE_HEAP_RESTART_DIRECT and NATIVE_HEAP_RESTART_CALLERS (native, native_fault_capture_hooks.o, native_passive_exports.o, native_passive_hooks.o, native_ra_aux_entry.o, native_sdk_coherence_hooks.o, native_trace_hooks.o, ra, toy_return_hardware.o)
+switches on: 45 objects get NATIVE_HEAP_RESTART_DIRECT and NATIVE_HEAP_RESTART_CALLERS and NATIVE_SEVENTH_CROSS_FIT (leftover_clear_asm.o, native_worker_call.o, preclear_tail_asm.o, stage, stage_asm.o)
+switches on: 29 objects get nothing
+switches off: the same code and data in all 9 compiled objects as without the patches
+object, then text data bss: without the switches, with them
+./entry_asm.o: 376120 0 0, 376120 0 0
+./native/src/core/vmu_native_heap.o: 14730 0 0, 14730 0 0
+./native/src/core/vmu_native_layout.o: 16676 0 0, 16676 0 0
+./native/src/loader/vmu_native_passive.o: 22941 0 9300, 23017 0 9316   <- changes
+./native_passive_hooks.o: 764 16 0, 788 16 0   <- changes
+./stage/src/core/vmu_native_heap.o: 15424 0 0, 15424 0 0
+./stage/src/core/vmu_native_layout.o: 16640 0 0, 16640 0 0
+./stage/src/core/vmu_native_resolution_cache.o: 5440 0 0, 5440 0 0
+./stage/src/loader/vmu_native_heap_probe_stage.o: 162688 0 516335, 163646 0 516335   <- changes

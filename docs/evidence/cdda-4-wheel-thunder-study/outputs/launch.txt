@@ -1,0 +1,89 @@
+== the trial rows, on the whole files
+007: 3662048 bytes, program end NOT PROVED
+008: 3661856 bytes, program end NOT PROVED
+== the trial rows, on the short start's programs
+007-cut: 3629280 bytes, program end proved, the whole file
+  a record: layout rule 10, through the proof pass yes, kind 1, encoded yes, replayed equal here yes
+  driver family 1, submit 8C0DCBB4, start-up call 8C01B1B4, buffers' cells 8C186108 8C18610C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B8170, slot 8C01AA58, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6100 + C41860, tail form no
+  exits family 4, count 2, first 8C0BA630, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+008-cut: 3629088 bytes, program end proved, the whole file
+  a record: layout rule 10, through the proof pass yes, kind 1, encoded yes, replayed equal here yes
+  driver family 1, submit 8C0DCAF4, start-up call 8C01B19C, buffers' cells 8C186048 8C18604C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B80B0, slot 8C01AA40, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6040 + C41920, tail form no
+  exits family 4, count 2, first 8C0BA570, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+== the same, with one wrong cell address in the European row
+007-cut: 3629280 bytes, program end proved, the whole file
+  no record
+008-cut: 3629088 bytes, program end proved, the whole file
+  a record: layout rule 10, through the proof pass yes, kind 1, encoded yes, replayed equal here yes
+  driver family 1, submit 8C0DCAF4, start-up call 8C01B19C, buffers' cells 8C186048 8C18604C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B80B0, slot 8C01AA40, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6040 + C41920, tail form no
+  exits family 4, count 2, first 8C0BA570, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+== the same records, today's K-UI code
+007-cut: 3629280 bytes, program end proved, the whole file
+  the record replayed by this code: yes
+  driver family 1, submit 8C0DCBB4, start-up call 8C01B1B4, buffers' cells 8C186108 8C18610C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B8170, slot 8C01AA58, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6100 + C41860, tail form no
+  exits family 4, count 2, first 8C0BA630, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+  reader ending at 8CED7E48: lease place safe yes, start-up stack 8C00F23C accepted yes, budget plan 0 (0 none, below 0 refused), card-interrupt family 1
+  card-interrupt vector 8C0DBF98
+008-cut: 3629088 bytes, program end proved, the whole file
+  the record replayed by this code: yes
+  driver family 1, submit 8C0DCAF4, start-up call 8C01B19C, buffers' cells 8C186048 8C18604C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B80B0, slot 8C01AA40, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6040 + C41920, tail form no
+  exits family 4, count 2, first 8C0BA570, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+  reader ending at 8CED7E48: lease place safe yes, start-up stack 8C00F23C accepted yes, budget plan 0 (0 none, below 0 refused), card-interrupt family 1
+  card-interrupt vector 8C0DBED8
+== the same records, the everyday reader's switches
+007-cut: 3629280 bytes, program end proved, the whole file
+  the record replayed by this code: yes
+  driver family 1, submit 8C0DCBB4, start-up call 8C01B1B4, buffers' cells 8C186108 8C18610C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B8170, slot 8C01AA58, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6100 + C41860, tail form no
+  exits family 4, count 2, first 8C0BA630, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+  reader ending at 8CED7E48: lease place safe yes, start-up stack 8C00F23C accepted yes, budget plan 0 (0 none, below 0 refused), card-interrupt family 1
+  card-interrupt vector 8C0DBF98
+008-cut: 3629088 bytes, program end proved, the whole file
+  the record replayed by this code: yes
+  driver family 1, submit 8C0DCAF4, start-up call 8C01B19C, buffers' cells 8C186048 8C18604C, receive 8CE486A0 send 8CE3C680
+  heap family 1, initializer 8C0B80B0, slot 8C01AA40, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C3A6040 + C41920, tail form no
+  exits family 4, count 2, first 8C0BA570, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+  reader ending at 8CED7E48: lease place safe yes, start-up stack 8C00F23C accepted yes, budget plan 0 (0 none, below 0 refused), card-interrupt family 1
+  card-interrupt vector 8C0DBED8
+== option B's full form: the rows with the larger pool and the moved buffers
+007-cut: 3629280 bytes, program end proved, the whole file
+  a record: layout rule 10, through the proof pass yes, kind 1, encoded yes, replayed equal here yes
+  driver family 1, submit 8C0DCBB4, start-up call 8C01B1B4, buffers' cells 8C186108 8C18610C, receive 8CE606A0 send 8CE54680
+  heap family 1, initializer 8C0B8170, slot 8C01AA58, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C386100 + C79860, tail form no
+  exits family 4, count 2, first 8C0BA630, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+008-cut: 3629088 bytes, program end proved, the whole file
+  a record: layout rule 10, through the proof pass yes, kind 1, encoded yes, replayed equal here yes
+  driver family 1, submit 8C0DCAF4, start-up call 8C01B19C, buffers' cells 8C186048 8C18604C, receive 8CE606A0 send 8CE54680
+  heap family 1, initializer 8C0B80B0, slot 8C01AA40, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C386040 + C79920, tail form no
+  exits family 4, count 2, first 8C0BA570, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+== the same, the everyday reader's switches
+007-cut: 3629280 bytes, program end proved, the whole file
+  the record replayed by this code: yes
+  driver family 1, submit 8C0DCBB4, start-up call 8C01B1B4, buffers' cells 8C186108 8C18610C, receive 8CE606A0 send 8CE54680
+  heap family 1, initializer 8C0B8170, slot 8C01AA58, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C386100 + C79860, tail form no
+  exits family 4, count 2, first 8C0BA630, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+  reader ending at 8CED7E48: lease place safe yes, start-up stack 8C00F23C accepted yes, budget plan 0 (0 none, below 0 refused), card-interrupt family 1
+  card-interrupt vector 8C0DBF98
+008-cut: 3629088 bytes, program end proved, the whole file
+  the record replayed by this code: yes
+  driver family 1, submit 8C0DCAF4, start-up call 8C01B19C, buffers' cells 8C186048 8C18604C, receive 8CE606A0 send 8CE54680
+  heap family 1, initializer 8C0B80B0, slot 8C01AA40, call: load 8C015D80 JSR 8C015D82 return 8C015D86, pool 8C386040 + C79920, tail form no
+  exits family 4, count 2, first 8C0BA570, needs an extended reader no
+  pool over the program no, in the reader's window no, under four leases no
+  reader ending at 8CED7E48: lease place safe yes, start-up stack 8C00F23C accepted yes, budget plan 0 (0 none, below 0 refused), card-interrupt family 1
+  card-interrupt vector 8C0DBED8

@@ -1,0 +1,120 @@
+emulator sha256 (before EMU_POKE) 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63
+607-T41201M-JETCOASTER-DREAM2 1ST_READ.BIN sha256 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad
+606-T40902M-JETCOASTER-DREAM 1ST_READ.BIN sha256 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65
+
+== Jet Coaster Dream 2, no reader
+break 8c1a3c0c at step 4707185: r4 8c4c07a0 r5 00b3f860 pr 8c02e3d0
+break 8c010136 at step 38370032: r4 8c010080 r5 00000000 pr 8c010136
+break 8c1a7bf6 at step 38370248: r4 8c503660 r5 0003a98c pr 8c1a7bf6
+break 8c010158 at step 38638377: r4 00000000 r5 8c00f38c pr 8c010158
+hit 8c1a3c0c at step 4707185: r0 8c4c0780
+hit 8c010136 at step 38370032: r0 8c010220
+hit 8c1a7bf6 at step 38370248: r0 8c503680
+hit 8c010158 at step 38638377: r0 00400000
+release 8c4c07c0 from 8c02e3d0 (step 4707234)
+release 00000000 from 8c02e470 (step 38367179)
+allocate 003a9800 from 8c010140 -> 8cc56800 (step 38370042)
+allocate 00753160 from 8c1a7bf6 -> 8c503680 (step 38370195)
+allocate 00000400 from 8c010160 -> 8c503260 (step 38638386)
+end: step limit at pc 8c01bf0a after 44707185 steps; jumps taken [0]
+
+== Jet Coaster Dream 2, lease 47000, the program as it is
+break 8c1a3c0c at step 4707185: r4 8c4c07a0 r5 00b3f860 pr 8c02e3d0
+break 8c010136 at step 38370191: r4 8c010080 r5 00000000 pr 8c010136
+break 8c1a7bf6 at step 38370404: r4 8c47058c r5 0003a98c pr 8c1a7bf6
+break 8c010158 at step 38638533: r4 00000000 r5 8c00f38c pr 8c010158
+hit 8c1a3c0c at step 4707185: r0 8c4c0780
+lease calls at step 4707451: placeholder -> 8c5077e0, lease -> 8c4c07c0, release
+hit 8c010136 at step 38370191: r0 8c010220
+hit 8c1a7bf6 at step 38370404: r0 00000000
+hit 8c010158 at step 38638533: r0 00400000
+release 8c4c07c0 from 8c02e3d0 (step 4707234)
+allocate 00af8820 from 8c02e3d0 -> 8c5077e0 (step 4707292)
+allocate 00047000 from 8c02e3d0 -> 8c4c07c0 (step 4707345)
+release 8c5077e0 from 8c02e3d0 (step 4707393)
+release 00000000 from 8c02e470 (step 38367338)
+allocate 003a9800 from 8c010140 -> 8cc56800 (step 38370201)
+allocate 00753160 from 8c1a7bf6 -> 00000000 (step 38370354)
+allocate 00000400 from 8c010160 -> 8cc563e0 (step 38638542)
+end: step limit at pc 8c01bf0a after 44707185 steps; jumps taken [0]
+
+== Jet Coaster Dream 2, lease 47000, halfword 8C01022E 003A -> 0035
+break 8c1a3c0c at step 4707185: r4 8c4c07a0 r5 00b3f860 pr 8c02e3d0
+break 8c010136 at step 38370191: r4 8c010080 r5 00000000 pr 8c010136
+break 8c1a7bf6 at step 38370407: r4 8c553660 r5 0003a98c pr 8c1a7bf6
+break 8c010158 at step 38638536: r4 00000000 r5 8c00f38c pr 8c010158
+hit 8c1a3c0c at step 4707185: r0 8c4c0780
+lease calls at step 4707451: placeholder -> 8c5077e0, lease -> 8c4c07c0, release
+hit 8c010136 at step 38370191: r0 8c010220
+hit 8c1a7bf6 at step 38370407: r0 8c553680
+hit 8c010158 at step 38638536: r0 00400000
+release 8c4c07c0 from 8c02e3d0 (step 4707234)
+allocate 00af8820 from 8c02e3d0 -> 8c5077e0 (step 4707292)
+allocate 00047000 from 8c02e3d0 -> 8c4c07c0 (step 4707345)
+release 8c5077e0 from 8c02e3d0 (step 4707393)
+release 00000000 from 8c02e470 (step 38367338)
+allocate 00359800 from 8c010140 -> 8cca6800 (step 38370201)
+allocate 00753160 from 8c1a7bf6 -> 8c553680 (step 38370354)
+allocate 00000400 from 8c010160 -> 8c553260 (step 38638545)
+end: step limit at pc 8c01bf04 after 44707185 steps; jumps taken [0]
+
+== Jet Coaster Dream 2, lease 37000, the program as it is
+break 8c1a3c0c at step 4707185: r4 8c4c07a0 r5 00b3f860 pr 8c02e3d0
+break 8c010136 at step 38370191: r4 8c010080 r5 00000000 pr 8c010136
+break 8c1a7bf6 at step 38370407: r4 8c503660 r5 0003a98c pr 8c1a7bf6
+break 8c010158 at step 38638536: r4 00000000 r5 8c00f38c pr 8c010158
+hit 8c1a3c0c at step 4707185: r0 8c4c0780
+lease calls at step 4707451: placeholder -> 8c4f77e0, lease -> 8c4c07c0, release
+hit 8c010136 at step 38370191: r0 8c010220
+hit 8c1a7bf6 at step 38370407: r0 8c503680
+hit 8c010158 at step 38638536: r0 00400000
+release 8c4c07c0 from 8c02e3d0 (step 4707234)
+allocate 00b08820 from 8c02e3d0 -> 8c4f77e0 (step 4707292)
+allocate 00037000 from 8c02e3d0 -> 8c4c07c0 (step 4707345)
+release 8c4f77e0 from 8c02e3d0 (step 4707393)
+release 00000000 from 8c02e470 (step 38367338)
+allocate 003a9800 from 8c010140 -> 8cc56800 (step 38370201)
+allocate 00753160 from 8c1a7bf6 -> 8c503680 (step 38370354)
+allocate 00000400 from 8c010160 -> 8c503260 (step 38638545)
+end: step limit at pc 8c01bf04 after 44707185 steps; jumps taken [0]
+
+== Jet Coaster Dream, no reader
+break 8c073934 at step 3855543: r4 8c3232c0 r5 00cdcd40 pr 8c024fbc
+break 8c010128 at step 37516318: r4 8c010080 r5 00000000 pr 8c010128
+break 8c0771fe at step 37516534: r4 8c503660 r5 0003a98c pr 8c0771fe
+break 8c01014a at step 37784663: r4 00000000 r5 8c00f38c pr 8c01014a
+hit 8c073934 at step 3855543: r0 8c3232a0
+hit 8c010128 at step 37516318: r0 8c010228
+hit 8c0771fe at step 37516534: r0 8c503680
+hit 8c01014a at step 37784663: r0 00400000
+release 8c3232e0 from 8c024fbc (step 3855592)
+release 00000000 from 8c02505c (step 37513538)
+allocate 003a9800 from 8c010132 -> 8cc56800 (step 37516328)
+allocate 00753160 from 8c0771fe -> 8c503680 (step 37516481)
+allocate 00000400 from 8c010152 -> 8c503260 (step 37784672)
+end: step limit at pc 8c0b0160 after 43855543 steps; jumps taken [0]
+
+== Jet Coaster Dream, lease 47000, the program as it is
+break 8c073934 at step 3855543: r4 8c3232c0 r5 00cdcd40 pr 8c024fbc
+break 8c010128 at step 37516477: r4 8c010080 r5 00000000 pr 8c010128
+break 8c0771fe at step 37516693: r4 8c503660 r5 0003a98c pr 8c0771fe
+break 8c01014a at step 37784822: r4 00000000 r5 8c00f38c pr 8c01014a
+hit 8c073934 at step 3855543: r0 8c3232a0
+lease calls at step 3855809: placeholder -> 8c36a300, lease -> 8c3232e0, release
+hit 8c010128 at step 37516477: r0 8c010228
+hit 8c0771fe at step 37516693: r0 8c503680
+hit 8c01014a at step 37784822: r0 00400000
+release 8c3232e0 from 8c024fbc (step 3855592)
+allocate 00c95d00 from 8c024fbc -> 8c36a300 (step 3855650)
+allocate 00047000 from 8c024fbc -> 8c3232e0 (step 3855703)
+release 8c36a300 from 8c024fbc (step 3855751)
+release 00000000 from 8c02505c (step 37513697)
+allocate 003a9800 from 8c010132 -> 8cc56800 (step 37516487)
+allocate 00753160 from 8c0771fe -> 8c503680 (step 37516640)
+allocate 00000400 from 8c010152 -> 8c503260 (step 37784831)
+end: step limit at pc 8c0b0162 after 43855543 steps; jumps taken [0]
+
+== Jet Coaster Dream 2: where the drawing lists go after the vertex buffer's set-up
+no reader:                                 buffer AC503680, first frame AC503680, second frame AC8ACF00
+lease 47000, the program as it is:         buffer 20000000, first frame 20000000, second frame 203A9880
+lease 47000, halfword 003A -> 0035:        buffer AC553680, first frame AC553680, second frame AC8FCF00

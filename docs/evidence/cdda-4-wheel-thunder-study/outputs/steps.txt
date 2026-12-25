@@ -1,0 +1,144 @@
+== admit 37ff, the whole files
+007	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C0B8170 slot 8C01AA58 allocate 8C0B8252 release 8C0B8320 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record
+008	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C0B80B0 slot 8C01AA40 allocate 8C0B8192 release 8C0B8260 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record
+== admit 37ff, without the last 32,768 bytes
+007-cut	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C0B8170 slot 8C01AA58 allocate 8C0B8252 release 8C0B8320 | start-up call proved no
+  exits, submit alone guarded: today's pass yes (family 4, count 2), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+008-cut	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C0B80B0 slot 8C01AA40 allocate 8C0B8192 release 8C0B8260 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+== layout_steps, the whole files
+007: driver answer 1 family 1 submit 8C0DCBB4 initializer 8C0DC678 manager 8C36C744 cell 8C36D840 lock 8C0DE2B4 completion 8C0C109E
+  variable initializer yes, uniform initializer yes, gun flag yes 8C33E550, timers yes 8C31F464 8C31F46C
+  variable pass: refused, line 397, upper wrapper 8C0B6DCC over wrapper 8C0C0D46
+    words holding 8C0B6DCC: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C0B6CF4 over wrapper 8C0C0CEC
+    words holding 8C0B6CF4: 1; loads: 8C01B1AE into R1 (JSR at 8C01B1B4)
+  with every rule: refused, rule 0
+008: driver answer 1 family 1 submit 8C0DCAF4 initializer 8C0DC5B8 manager 8C36C684 cell 8C36D780 lock 8C0DE1F4 completion 8C0C0FDE
+  variable initializer yes, uniform initializer yes, gun flag yes 8C33E490, timers yes 8C31F3A4 8C31F3AC
+  variable pass: refused, line 397, upper wrapper 8C0B6D0C over wrapper 8C0C0C86
+    words holding 8C0B6D0C: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C0B6C34 over wrapper 8C0C0C2C
+    words holding 8C0B6C34: 1; loads: 8C01B196 into R1 (JSR at 8C01B19C)
+  with every rule: refused, rule 0
+== layout_steps, without the last 32,768 bytes
+007-cut: driver answer 1 family 1 submit 8C0DCBB4 initializer 8C0DC678 manager 8C36C744 cell 8C36D840 lock 8C0DE2B4 completion 8C0C109E
+  variable initializer yes, uniform initializer yes, gun flag yes 8C33E550, timers yes 8C31F464 8C31F46C
+  variable pass: refused, line 397, upper wrapper 8C0B6DCC over wrapper 8C0C0D46
+    words holding 8C0B6DCC: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C0B6CF4 over wrapper 8C0C0CEC
+    words holding 8C0B6CF4: 1; loads: 8C01B1AE into R1 (JSR at 8C01B1B4)
+  with every rule: refused, rule 0
+008-cut: driver answer 1 family 1 submit 8C0DCAF4 initializer 8C0DC5B8 manager 8C36C684 cell 8C36D780 lock 8C0DE1F4 completion 8C0C0FDE
+  variable initializer yes, uniform initializer yes, gun flag yes 8C33E490, timers yes 8C31F3A4 8C31F3AC
+  variable pass: refused, line 397, upper wrapper 8C0B6D0C over wrapper 8C0C0C86
+    words holding 8C0B6D0C: 0; loads:
+  uniform pass: refused, line 830, upper wrapper 8C0B6C34 over wrapper 8C0C0C2C
+    words holding 8C0B6C34: 1; loads: 8C01B196 into R1 (JSR at 8C01B19C)
+  with every rule: refused, rule 0
+== exit_steps 37ff, the whole files
+007
+  today's pass: no, refused at line 910
+  rule bit 1 (family 12): no, line 910
+  rule bit 2 (family 13): no, line 910
+  rule bit 4 (family 14): no, line 910
+  rule bit 8 (family 15): no, line 910
+  rule bit 10 (family 16): no, line 910
+  rule bit 20 (family 17): no, line 910
+  rule bit 40 (family 18): no, line 910
+  rule bit 80 (family 19): no, line 910
+  rule bit 100 (family 20): no, line 910
+  rule bit 200 (family 21): no, line 910
+  rule bit 400 (family 22): no, line 910
+  rule bit 1000 (family 24): no, line 910
+  rule bit 2000 (family 25): no, line 910
+  data-word pass: no, line 910
+  ordinary pair at 8C0BA630
+  8C0BA644 loads 8C008300 from 8C0BA67C
+  8C0BA650 loads 8C0000E0 from 8C0BA688
+  8C0BA658 loads 8C0000E0 from 8C0BA688
+  8C0BA668 loads 8C0000E0 from 8C0BA688
+  8C3865FE loads AC0000E0 from 8C386618
+  8C38B98C loads 8C0000E0 from 8C38B994
+  8C38C1E0 loads 8C0000E0 from 8C38C1E8
+008
+  today's pass: no, refused at line 910
+  rule bit 1 (family 12): no, line 910
+  rule bit 2 (family 13): no, line 910
+  rule bit 4 (family 14): no, line 910
+  rule bit 8 (family 15): no, line 910
+  rule bit 10 (family 16): no, line 910
+  rule bit 20 (family 17): no, line 910
+  rule bit 40 (family 18): no, line 910
+  rule bit 80 (family 19): no, line 910
+  rule bit 100 (family 20): no, line 910
+  rule bit 200 (family 21): no, line 910
+  rule bit 400 (family 22): no, line 910
+  rule bit 1000 (family 24): no, line 910
+  rule bit 2000 (family 25): no, line 910
+  data-word pass: no, line 910
+  ordinary pair at 8C0BA570
+  8C0BA584 loads 8C008300 from 8C0BA5BC
+  8C0BA590 loads 8C0000E0 from 8C0BA5C8
+  8C0BA598 loads 8C0000E0 from 8C0BA5C8
+  8C0BA5A8 loads 8C0000E0 from 8C0BA5C8
+  8C38653E loads AC0000E0 from 8C386558
+  8C38B8CC loads 8C0000E0 from 8C38B8D4
+  8C38C120 loads 8C0000E0 from 8C38C128
+== exit_steps 37ff, without the last 32,768 bytes
+007-cut
+  today's pass: yes, refused at line 0
+  rule bit 1 (family 12): no, line 1006
+  rule bit 2 (family 13): no, line 1006
+  rule bit 4 (family 14): no, line 1006
+  rule bit 8 (family 15): no, line 1006
+  rule bit 10 (family 16): no, line 1006
+  rule bit 20 (family 17): no, line 1006
+  rule bit 40 (family 18): no, line 1006
+  rule bit 80 (family 19): no, line 1006
+  rule bit 100 (family 20): no, line 1006
+  rule bit 200 (family 21): no, line 1006
+  rule bit 400 (family 22): no, line 1006
+  rule bit 1000 (family 24): no, line 1006
+  rule bit 2000 (family 25): no, line 1006
+  data-word pass: yes, line 0
+  ordinary pair at 8C0BA630
+  8C0BA644 loads 8C008300 from 8C0BA67C
+  8C0BA650 loads 8C0000E0 from 8C0BA688
+  8C0BA658 loads 8C0000E0 from 8C0BA688
+  8C0BA668 loads 8C0000E0 from 8C0BA688
+008-cut
+  today's pass: no, refused at line 1004
+  rule bit 1 (family 12): no, line 1004
+  rule bit 2 (family 13): no, line 1004
+  rule bit 4 (family 14): no, line 1004
+  rule bit 8 (family 15): no, line 1004
+  rule bit 10 (family 16): no, line 1004
+  rule bit 20 (family 17): no, line 1004
+  rule bit 40 (family 18): no, line 1004
+  rule bit 80 (family 19): no, line 1004
+  rule bit 100 (family 20): no, line 1004
+  rule bit 200 (family 21): no, line 1004
+  rule bit 400 (family 22): no, line 1004
+  rule bit 1000 (family 24): no, line 1004
+  rule bit 2000 (family 25): no, line 1004
+  data-word pass: yes, line 0
+  ordinary pair at 8C0BA570
+  8C0BA584 loads 8C008300 from 8C0BA5BC
+  8C0BA590 loads 8C0000E0 from 8C0BA5C8
+  8C0BA598 loads 8C0000E0 from 8C0BA5C8
+  8C0BA5A8 loads 8C0000E0 from 8C0BA5C8

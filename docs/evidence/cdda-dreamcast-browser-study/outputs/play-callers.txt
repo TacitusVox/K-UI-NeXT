@@ -1,0 +1,215 @@
+== 1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62
+program of 3604480 bytes at 8C010000
+  1. request call: 8C1C8B08, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C1C1922, named at 8C21AEF0
+  2. command 21, play by sector: driver routine 8C1C1944, named at 8C21AEF4
+  2. command 22, pause: driver routine 8C1C1966, named at 8C21AEF8
+  2. command 23, carry on: driver routine 8C1C1976, named at 8C21AEFC
+  3. command 20 is sent at 8C1A4C52 in library routine 8C1A4BF0, named at 8C21990C
+  3. command 20 is sent at 8C1A4FDE in library routine 8C1A4F5A, named at 8C21991C
+  3. command 21 is sent at 8C1A4D48 in library routine 8C1A4CFC, named at 8C219910
+  3. command 21 is sent at 8C1A4FDE in library routine 8C1A4F5A, named at 8C21991C
+  3. command 22 is sent at 8C1A4E2E in library routine 8C1A4DF4, named at 8C219914
+  3. command 22 is sent at 8C1A4ED8 in library routine 8C1A4E9E, named at 8C219918
+  3. command 23 is sent at 8C1A5028 in library routine 8C1A4F5A, named at 8C21991C
+  4. interface table 8C2198B0, held in cell 8C21F624
+     offset +5C (command 20), entry point 8C19F808: used at none
+     offset +6C (command 20), entry point 8C19F872: used at none
+     offset +60 (command 21), entry point 8C19F820: used at none
+     offset +6C (command 21), entry point 8C19F872: used at none
+     offset +64 (command 22), entry point 8C19F838: used at none
+     offset +68 (command 22), entry point 8C19F850: used at none
+     offset +6C (command 23), entry point 8C19F872: used at none
+     control: 23 other entry points go through the same table; 8 of them are used, at 26 places
+     the cell is loaded outside the entry points at: 8C19F6A8
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 0, by sector 0; that pause one: 0; that carry on: 0
+== 1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET
+program of 3604480 bytes at 8C010000
+  1. request call: 8C18E728, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C187542, named at 8C1E1D78
+  2. command 21, play by sector: driver routine 8C187564, named at 8C1E1D7C
+  2. command 22, pause: driver routine 8C187586, named at 8C1E1D80
+  2. command 23, carry on: driver routine 8C187596, named at 8C1E1D84
+  3. command 20 is sent at 8C16D0C2 in library routine 8C16D060, named at 8C1E0960
+  3. command 20 is sent at 8C16D44E in library routine 8C16D3CA, named at 8C1E0970
+  3. command 21 is sent at 8C16D1B8 in library routine 8C16D16C, named at 8C1E0964
+  3. command 21 is sent at 8C16D44E in library routine 8C16D3CA, named at 8C1E0970
+  3. command 22 is sent at 8C16D29E in library routine 8C16D264, named at 8C1E0968
+  3. command 22 is sent at 8C16D348 in library routine 8C16D30E, named at 8C1E096C
+  3. command 23 is sent at 8C16D498 in library routine 8C16D3CA, named at 8C1E0970
+  4. interface table 8C1E0904, held in cell 8C1E6524
+     offset +5C (command 20), entry point 8C168AA8: used at none
+     offset +6C (command 20), entry point 8C168B12: used at none
+     offset +60 (command 21), entry point 8C168AC0: used at none
+     offset +6C (command 21), entry point 8C168B12: used at none
+     offset +64 (command 22), entry point 8C168AD8: used at none
+     offset +68 (command 22), entry point 8C168AF0: used at none
+     offset +6C (command 23), entry point 8C168B12: used at none
+     control: 23 other entry points go through the same table; 8 of them are used, at 25 places
+     the cell is loaded outside the entry points at: 8C168948
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 0, by sector 0; that pause one: 0; that carry on: 0
+== 1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0
+program of 3604480 bytes at 8C010000
+  1. request call: 8C1842E4, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C17D4E2, named at 8C1D7938
+  2. command 21, play by sector: driver routine 8C17D504, named at 8C1D793C
+  2. command 22, pause: driver routine 8C17D526, named at 8C1D7940
+  2. command 23, carry on: driver routine 8C17D536, named at 8C1D7944
+  3. command 20 is sent at 8C163062 in library routine 8C163000, named at 8C1D6520
+  3. command 20 is sent at 8C1633EE in library routine 8C16336A, named at 8C1D6530
+  3. command 21 is sent at 8C163158 in library routine 8C16310C, named at 8C1D6524
+  3. command 21 is sent at 8C1633EE in library routine 8C16336A, named at 8C1D6530
+  3. command 22 is sent at 8C16323E in library routine 8C163204, named at 8C1D6528
+  3. command 22 is sent at 8C1632E8 in library routine 8C1632AE, named at 8C1D652C
+  3. command 23 is sent at 8C163438 in library routine 8C16336A, named at 8C1D6530
+  4. interface table 8C1D64C4, held in cell 8C1DC0E4
+     offset +5C (command 20), entry point 8C15EA48: used at none
+     offset +6C (command 20), entry point 8C15EAB2: used at none
+     offset +60 (command 21), entry point 8C15EA60: used at none
+     offset +6C (command 21), entry point 8C15EAB2: used at none
+     offset +64 (command 22), entry point 8C15EA78: used at none
+     offset +68 (command 22), entry point 8C15EA90: used at none
+     offset +6C (command 23), entry point 8C15EAB2: used at none
+     control: 23 other entry points go through the same table; 8 of them are used, at 26 places
+     the cell is loaded outside the entry points at: 8C15E8E8
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 0, by sector 0; that pause one: 0; that carry on: 0
+== 1437-MK-51027-SEGA-DREAMCAST-BROWSER
+program of 1490180 bytes at 8C010000
+  1. request call: 8C0A0478, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C107A46, named at 8C158F00
+  2. command 21, play by sector: driver routine 8C107A68, named at 8C158F04
+  2. command 22, pause: driver routine 8C107A8A, named at 8C158F08
+  2. command 23, carry on: driver routine 8C107A9A, named at 8C158F0C
+  3. command 20 is sent at 8C0F94D0 in library routine 8C0F9484, named at 8C1586F0
+  3. command 20 is sent at 8C0F984C in library routine 8C0F97CE, named at 8C158700
+  3. command 21 is sent at 8C0F95C0 in library routine 8C0F9574, named at 8C1586F4
+  3. command 21 is sent at 8C0F984C in library routine 8C0F97CE, named at 8C158700
+  3. command 22 is sent at 8C0F96A6 in library routine 8C0F966C, named at 8C1586F8
+  3. command 22 is sent at 8C0F974E in library routine 8C0F9714, named at 8C1586FC
+  3. command 23 is sent at 8C0F9894 in library routine 8C0F97CE, named at 8C158700
+  4. interface table 8C158694, held in cell 8C16A864
+     offset +5C (command 20), entry point 8C0F6786: used at none
+     offset +6C (command 20), entry point 8C0F6800: used at none
+     offset +60 (command 21), entry point 8C0F67B8: used at none
+     offset +6C (command 21), entry point 8C0F6800: used at none
+     offset +64 (command 22), entry point 8C0F67D0: used at none
+     offset +68 (command 22), entry point 8C0F67E8: used at none
+     offset +6C (command 23), entry point 8C0F6800: used at none
+     control: 23 other entry points go through the same table; 12 of them are used, at 38 places
+     the cell is loaded outside the entry points at: 8C0F65D4 8C0F6622
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 0, by sector 0; that pause one: 0; that carry on: 0
+== 1436-MK-51027A-SEGA-DREAMCAST-BROWSER
+program of 1490724 bytes at 8C010000
+  1. request call: 8C0A0644, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C107C66, named at 8C159120
+  2. command 21, play by sector: driver routine 8C107C88, named at 8C159124
+  2. command 22, pause: driver routine 8C107CAA, named at 8C159128
+  2. command 23, carry on: driver routine 8C107CBA, named at 8C15912C
+  3. command 20 is sent at 8C0F96F0 in library routine 8C0F96A4, named at 8C158910
+  3. command 20 is sent at 8C0F9A6C in library routine 8C0F99EE, named at 8C158920
+  3. command 21 is sent at 8C0F97E0 in library routine 8C0F9794, named at 8C158914
+  3. command 21 is sent at 8C0F9A6C in library routine 8C0F99EE, named at 8C158920
+  3. command 22 is sent at 8C0F98C6 in library routine 8C0F988C, named at 8C158918
+  3. command 22 is sent at 8C0F996E in library routine 8C0F9934, named at 8C15891C
+  3. command 23 is sent at 8C0F9AB4 in library routine 8C0F99EE, named at 8C158920
+  4. interface table 8C1588B4, held in cell 8C16AA84
+     offset +5C (command 20), entry point 8C0F69A6: used at none
+     offset +6C (command 20), entry point 8C0F6A20: used at none
+     offset +60 (command 21), entry point 8C0F69D8: used at none
+     offset +6C (command 21), entry point 8C0F6A20: used at none
+     offset +64 (command 22), entry point 8C0F69F0: used at none
+     offset +68 (command 22), entry point 8C0F6A08: used at none
+     offset +6C (command 23), entry point 8C0F6A20: used at none
+     control: 23 other entry points go through the same table; 12 of them are used, at 38 places
+     the cell is loaded outside the entry points at: 8C0F67F4 8C0F6842
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 0, by sector 0; that pause one: 0; that carry on: 0
+== 859-T-17713N-POD-SPEEDZONE
+program of 1758340 bytes at 8C010000
+  1. request call: 8C15E7F0, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C157066, named at 8C1AF0A8
+  2. command 21, play by sector: driver routine 8C157088, named at 8C1AF0AC
+  2. command 22, pause: driver routine 8C1570AA, named at 8C1AF0B0
+  2. command 23, carry on: driver routine 8C1570BA, named at 8C1AF0B4
+  3. command 20 is sent at 8C0D367C in library routine 8C0D35B0, named at 8C0D33D8
+  3. command 20 is sent at 8C14791E in library routine 8C1478BC, named at 8C1AE004
+  3. command 20 is sent at 8C147CAA in library routine 8C147C26, named at 8C1AE014
+  3. command 21 is sent at 8C147A14 in library routine 8C1479C8, named at 8C1AE008
+  3. command 21 is sent at 8C147CAA in library routine 8C147C26, named at 8C1AE014
+  3. command 22 is sent at 8C147AFA in library routine 8C147AC0, named at 8C1AE00C
+  3. command 22 is sent at 8C147BA4 in library routine 8C147B6A, named at 8C1AE010
+  3. command 23 is sent at 8C147CF4 in library routine 8C147C26, named at 8C1AE014
+  4. interface table 8C1ADFA8, held in cell 8C1B3F10
+     offset +5C (command 20), entry point 8C1488E8: used at 8C04D8D4 8C092E14 8C11FC2E
+     offset +6C (command 20), entry point 8C148952: used at none
+     offset +60 (command 21), entry point 8C148900: used at none
+     offset +6C (command 21), entry point 8C148952: used at none
+     offset +64 (command 22), entry point 8C148918: used at 8C0E0DC8 8C11FC50
+     offset +68 (command 22), entry point 8C148930: used at none
+     offset +6C (command 23), entry point 8C148952: used at none
+     control: 23 other entry points go through the same table; 12 of them are used, at 39 places
+     the cell is loaded outside the entry points at: 8C148788
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 3, by sector 0; that pause one: 2; that carry on: 0
+== 941-HDR-0014-PUYOPUYO4
+program of 1811552 bytes at 8C010000
+  1. request call: 8C0F4E58, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C194936, named at 8C1B8124
+  2. command 21, play by sector: driver routine 8C194958, named at 8C1B8128
+  2. command 22, pause: driver routine 8C19497A, named at 8C1B812C
+  2. command 23, carry on: driver routine 8C19498A, named at 8C1B8130
+  3. command 20 is sent at 8C183450 in library routine 8C183404, named at 8C1B7328
+  3. command 20 is sent at 8C1837CC in library routine 8C18374E, named at 8C1B7338
+  3. command 21 is sent at 8C183540 in library routine 8C1834F4, named at 8C1B732C
+  3. command 21 is sent at 8C1837CC in library routine 8C18374E, named at 8C1B7338
+  3. command 22 is sent at 8C183626 in library routine 8C1835EC, named at 8C1B7330
+  3. command 22 is sent at 8C1836CE in library routine 8C183694, named at 8C1B7334
+  3. command 23 is sent at 8C183814 in library routine 8C18374E, named at 8C1B7338
+  4. interface table 8C1B72CC, held in cell 8C1B99AC
+     offset +5C (command 20), entry point 8C184446: used at 8C01529A 8C015352
+     offset +6C (command 20), entry point 8C1844C0: used at 8C01562A 8C0CB94A
+     offset +60 (command 21), entry point 8C184478: used at 8C0153E0
+     offset +6C (command 21), entry point 8C1844C0: used at 8C01562A 8C0CB94A
+     offset +64 (command 22), entry point 8C184490: used at 8C01547A
+     offset +68 (command 22), entry point 8C1844A8: used at 8C015526 8C0CB928
+     offset +6C (command 23), entry point 8C1844C0: used at 8C01562A 8C0CB94A
+     control: 23 other entry points go through the same table; 15 of them are used, at 69 places
+     the cell is loaded outside the entry points at: 8C184294 8C1842E8
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 2, by sector 1; that pause one: 3; that carry on: 2
+== Speed Devils Online (US, T17718N), SDO.BIN, from the owner's bundle of 25 December 2026 (UTC)
+program of 1523980 bytes at 8C010000
+  1. request call: 8C131890, with commands 16 19 20 21 22 23 24 27 28 34 36 40; with a command that is not a constant: 0 place(s)
+  2. command 20, play by track: driver routine 8C13176E, named at 8C17F7E0
+  2. command 21, play by sector: driver routine 8C131790, named at 8C17F7E4
+  2. command 22, pause: driver routine 8C1317B2, named at 8C17F7E8
+  2. command 23, carry on: driver routine 8C1317C2, named at 8C17F7EC
+  3. command 20 is sent at 8C028A04 in library routine 8C0289E0, named at 8C025244
+  3. command 20 is sent at 8C0C45CA in library routine 8C0C4554, named at 8C11C33C 8C11C4F0 8C11C5A4
+  3. command 20 is sent at 8C133A76 in library routine 8C133A14, named at 8C17FA70
+  3. command 20 is sent at 8C133E02 in library routine 8C133D7E, named at 8C17FA80
+  3. command 21 is sent at 8C0BB43E in library routine 8C0BB398, named at 8C11C284
+  3. command 21 is sent at 8C133B6C in library routine 8C133B20, named at 8C17FA74
+  3. command 21 is sent at 8C133E02 in library routine 8C133D7E, named at 8C17FA80
+  3. command 22 is sent at 8C0BB456 in library routine 8C0BB398, named at 8C11C284
+  3. command 22 is sent at 8C133C52 in library routine 8C133C18, named at 8C17FA78
+  3. command 22 is sent at 8C133CFC in library routine 8C133CC2, named at 8C17FA7C
+  3. command 23 is sent at 8C0BB512 in library routine 8C0BB50C, named at 8C11C28C
+  3. command 23 is sent at 8C0BB522 in library routine 8C0BB51C, named at 8C11C290
+  3. command 23 is sent at 8C133E4C in library routine 8C133D7E, named at 8C17FA80
+  4. interface table 8C17FA14, held in cell 8C182ED8
+     offset +5C (command 20), entry point 8C132B88: used at 8C07D066 8C0ED04C
+     offset +6C (command 20), entry point 8C132BF2: used at none
+     offset +60 (command 21), entry point 8C132BA0: used at none
+     offset +6C (command 21), entry point 8C132BF2: used at none
+     offset +64 (command 22), entry point 8C132BB8: used at 8C0ED084
+     offset +68 (command 22), entry point 8C132BD0: used at none
+     offset +6C (command 23), entry point 8C132BF2: used at none
+     control: 23 other entry points go through the same table; 6 of them are used, at 13 places
+     the cell is loaded outside the entry points at: 8C132A28
+  computed jumps that land on one of these routines: 0
+  RESULT: places that start a CD track: by track 2, by sector 0; that pause one: 1; that carry on: 0
