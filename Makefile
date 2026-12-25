@@ -228,7 +228,7 @@ test-native-twin-start:
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-twin-start
 
 .PHONY: test-shared-game-launch
-test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start test-native-short-start
+test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start test-native-short-start test-games-native-large-rows
 	python3 tests/test_wince_kernel_read_reuse.py
 	python3 tests/test_game_reader_provenance.py
 	python3 tests/test_native_cold_discovery.py
@@ -591,6 +591,11 @@ build/test-native-short-start: tests/test_native_short_start.c src/core/native_s
 test-games-native-witness:
 	python3 tests/test_games_native_witness.py
 	python3 tests/test_gui_game_switches.py
+# The reviewed launch records without the owner's programs: which program and
+# which reader may take one, and what refuses it.
+.PHONY: test-games-native-large-rows
+test-games-native-large-rows:
+	python3 tests/test_games_native_large_rows.py
 .PHONY: test-games-native-cache-hint
 test-games-native-cache-hint: build/test-games-native-cache-hint
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-hint $(if $(STARTUP),'$(STARTUP)',)
