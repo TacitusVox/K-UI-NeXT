@@ -125,7 +125,8 @@ STREAM_RESTART_NATIVE_CALLERS = {("call", "armada_ce_stream_restart.c"): 1}
 # no native object, so its own bridge calls and its owner reader are gone. One
 # unit more plays the music through the sound chip, and it alone names the
 # chip's registers and memory.
-MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2', 'UNDERCOVER')
+MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2', 'UNDERCOVER',
+                   'HUNDRED_SWORDS', 'HUNDRED_SWORDS_KEY_VERSION')
 MANATEE_UNIT = 'armada_ce_stream_manatee.c'
 STREAM_MANATEE_NATIVE_CALLERS = {("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
                                  ("native_call", "armada_ce_stream_native.c"): 1}
@@ -1372,7 +1373,8 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
                 region(payload, start - STREAM_BASE, count, "_mask_begin") != STREAM_OWNER_BODIES["_mask_begin"]):
             raise ValueError("The worker's interrupt mask changed")
         return {"complete_owner_reader_bodies_pinned": 1,
-                "kernel_profile": worms_profile_name() if worms else bam4_profile_name(),
+                "kernel_profile": worms_profile_name() if worms else
+                                  wwp_profile_name() if wwp else bam4_profile_name(),
                 "native_owner_reader_absent": True}
     bodies = stream_owner_bodies(bam4=bam4, worms=worms, wwp=wwp)
     for name, expected in bodies.items():
@@ -1678,7 +1680,7 @@ def recorded_reader_fixes(directory):
     return fields['READER_FIXES'] == '1'
 
 
-# The bootstrap 2 of Virtua Cop 2 (JPN) and of four other Japanese discs, the
+# The bootstrap 2 of Virtua Cop 2 (JPN) and of six other Japanese discs, the
 # same code, uses the map and work pages at the top of the pool as scratch
 # (include/kui/armada_ce_boot2_scratch.h). Only their modules carry the
 # stage's repair, and their resume path calls it exactly once: after the cache
@@ -1686,6 +1688,7 @@ def recorded_reader_fixes(directory):
 # calls the relay alone.
 BOOT2_SCRATCH_KERNELS = (('bam4', 'VIRTUA_COP_2'), ('bam4', 'GET_COLONY'),
                          ('bam4', 'HELLO_KITTY_MAGICAL_BLOCK'), ('wwp', 'HELLO_KITTY_COOKIES'),
+                         ('wwp', 'HUNDRED_SWORDS'), ('wwp', 'HUNDRED_SWORDS_KEY_VERSION'),
                          ('armada', 'HELLO_KITTY_LOVELY_FRUIT_PARK'))
 BOOT2_SCRATCH_SYMBOL = '_kui_retail_stage_boot2_scratch'
 RESUME_SYMBOL, RELAY_SYMBOL = '_kui_retail_game_resume', '_kui_retail_stage_relay'
@@ -1903,7 +1906,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     controller_locals = local_spans(elf)
     restart = recorded_sound_restart(directory)
     manatee = recorded_manatee(directory)
-    group = BAM4_KERNEL if bam4 else WORMS_KERNEL if worms else None
+    group = BAM4_KERNEL if bam4 else WORMS_KERNEL if worms else WWP_KERNEL if wwp else None
     if manatee != bool(stream and group and group['name'] in MANATEE_KERNELS):
         raise ValueError("The output through the game's MANATEE driver belongs to the kernels without "
                          "DirectSound, and to all of them")

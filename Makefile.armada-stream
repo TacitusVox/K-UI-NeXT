@@ -312,16 +312,16 @@ endif
 # Some games play all sound through Sega's MANATEE.DRV and never open
 # DirectSound; their kernels do not even carry it. The CD music then goes
 # through free sound memory beside that driver (docs/wince-cdda-manatee.md,
-# src/loader/armada_ce_stream_manatee.c). Controller only. The five kernels
+# src/loader/armada_ce_stream_manatee.c). Controller only. The seven kernels
 # below have no other way, so for them it is the default, and no other kernel
 # may ask for it. Its builds have their own directory.
 WINCE_CDDA_MANATEE_KERNEL := $(filter SUPER_RUNABOUT SUPER_RUNABOUT_JPN RESIDENT_EVIL_2 BIOHAZARD_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)) \
-	$(filter UNDERCOVER,$(KUI_WINCE_CDDA_WORMS_KERNEL))
+	$(filter UNDERCOVER,$(KUI_WINCE_CDDA_WORMS_KERNEL)) $(filter HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION,$(KUI_WINCE_CDDA_WWP_KERNEL))
 WINCE_CDDA_MANATEE_KERNEL := $(strip $(WINCE_CDDA_MANATEE_KERNEL))
 KUI_CE_CDDA_OUTPUT ?= $(if $(WINCE_CDDA_MANATEE_KERNEL),manatee,dsound)
 ifeq ($(KUI_CE_CDDA_OUTPUT),manatee)
 ifeq ($(WINCE_CDDA_MANATEE_KERNEL),)
-$(error KUI_CE_CDDA_OUTPUT=manatee belongs only to the kernels without DirectSound: Super Runabout, Resident Evil 2, Biohazard 2 and Undercover)
+$(error KUI_CE_CDDA_OUTPUT=manatee belongs only to the kernels without DirectSound: Super Runabout, Resident Evil 2, Biohazard 2, Undercover and Hundred Swords)
 endif
 ifneq ($(KUI_CE_CDDA_RUNS),1)
 $(error KUI_CE_CDDA_OUTPUT=manatee needs KUI_CE_CDDA_RUNS=1)
@@ -365,16 +365,16 @@ override ARMADA_AUDIO_EXTRA_LINK_FLAGS := -Wl,--defsym,_kui_armada_ce_bind_probe
 # top of the pool as scratch (include/kui/armada_ce_boot2_scratch.h): after it
 # has finished, the stage reinstalls them from its proven copy, for that exact
 # IP.BIN, before the relay checks the pool. Stage only. On by default only in
-# Virtua Cop 2's kernel module and in those of the four other discs whose
+# Virtua Cop 2's kernel module and in those of the six other discs whose
 # bootstrap 2 is the same code, so every other module stays byte-identical; 0,
 # with KUI_CE_CDDA_SMALL_STACK=0 and KUI_CE_CDDA_VRAM_DMA=0, rebuilds Virtua
 # Cop 2's module as test build 9e89e778370f, and 0 alone the shipped modules of
 # Get!! Colonies, Magical Block and Waku Waku Cookies.
-WINCE_CDDA_BOOT2_SCRATCH_KERNEL := $(filter VIRTUA_COP_2 GET_COLONY HELLO_KITTY_MAGICAL_BLOCK,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter HELLO_KITTY_COOKIES,$(KUI_WINCE_CDDA_WWP_KERNEL))$(filter HELLO_KITTY_LOVELY_FRUIT_PARK,$(KUI_WINCE_CDDA_ARMADA_KERNEL))
+WINCE_CDDA_BOOT2_SCRATCH_KERNEL := $(filter VIRTUA_COP_2 GET_COLONY HELLO_KITTY_MAGICAL_BLOCK,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter HELLO_KITTY_COOKIES HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION,$(KUI_WINCE_CDDA_WWP_KERNEL))$(filter HELLO_KITTY_LOVELY_FRUIT_PARK,$(KUI_WINCE_CDDA_ARMADA_KERNEL))
 KUI_CE_CDDA_BOOT2_SCRATCH ?= $(if $(WINCE_CDDA_BOOT2_SCRATCH_KERNEL),1,0)
 ifeq ($(KUI_CE_CDDA_BOOT2_SCRATCH),1)
 ifeq ($(WINCE_CDDA_BOOT2_SCRATCH_KERNEL),)
-$(error KUI_CE_CDDA_BOOT2_SCRATCH=1 belongs only to the modules of the discs whose bootstrap 2 uses the pool as scratch: Virtua Cop 2, Get!! Colonies and Hello Kitty: Magical Block (KUI_WINCE_CDDA_BAM4_KERNEL), Hello Kitty no Waku Waku Cookies (KUI_WINCE_CDDA_WWP_KERNEL) and Hello Kitty Lovely Fruit Park (KUI_WINCE_CDDA_ARMADA_KERNEL))
+$(error KUI_CE_CDDA_BOOT2_SCRATCH=1 belongs only to the modules of the discs whose bootstrap 2 uses the pool as scratch: Virtua Cop 2, Get!! Colonies and Hello Kitty: Magical Block (KUI_WINCE_CDDA_BAM4_KERNEL), Hello Kitty no Waku Waku Cookies and Hundred Swords (KUI_WINCE_CDDA_WWP_KERNEL) and Hello Kitty Lovely Fruit Park (KUI_WINCE_CDDA_ARMADA_KERNEL))
 endif
 override ARMADA_AUDIO_EXTRA_STAGE_FLAGS += -DKUI_ARMADA_CE_BOOT2_SCRATCH=1
 override ARMADA_AUDIO_EXTRA_ASM_FLAGS += -DKUI_ARMADA_CE_BOOT2_SCRATCH=1

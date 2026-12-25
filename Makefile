@@ -2065,34 +2065,44 @@ build/test-native-cdda-compat: tests/test_native_cdda_compat.c include/kui/nativ
 # runtime admission, generic sound binder and native lease tests with each
 # kernel's record, and the derivation tool's reading of the header.
 WWP_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WWP_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_wwp_kernels.h)
-WWP_GROUP_TESTS := $(foreach k,$(WWP_GROUP_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/sound-$(k) build/wwp-group/native-$(k) build/wwp-group/pool-$(k))
+# Two of them have no DirectSound: the binder of their CD music's other output
+# (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md) in the sound binder's place.
+WWP_MANATEE_KERNELS := HUNDRED_SWORDS HUNDRED_SWORDS_KEY_VERSION
+WWP_DSOUND_KERNELS := $(filter-out $(WWP_MANATEE_KERNELS),$(WWP_GROUP_KERNELS))
+WWP_GROUP_TESTS := $(foreach k,$(WWP_GROUP_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/native-$(k) build/wwp-group/pool-$(k)) \
+	$(foreach k,$(WWP_DSOUND_KERNELS),build/wwp-group/sound-$(k)) $(foreach k,$(WWP_MANATEE_KERNELS),build/wwp-group/manatee-$(k))
+$(foreach k,$(WWP_MANATEE_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/native-$(k) build/wwp-group/pool-$(k) build/wwp-group/boot2-scratch-$(k)): WWP_GROUP_FLAGS := -DKUI_ARMADA_CE_STREAM_MANATEE=1
+WWP_GROUP_BOOT2_TESTS := $(foreach k,HELLO_KITTY_COOKIES $(WWP_MANATEE_KERNELS),build/wwp-group/boot2-scratch-$(k))
 .PHONY: test-wince-cdda-wwp-group
-test-wince-cdda-wwp-group: $(WWP_GROUP_TESTS) build/wwp-group/boot2-scratch-HELLO_KITTY_COOKIES
-	@test $(words $(WWP_GROUP_KERNELS)) -ge 26
+test-wince-cdda-wwp-group: $(WWP_GROUP_TESTS) $(WWP_GROUP_BOOT2_TESTS)
+	@test $(words $(WWP_GROUP_KERNELS)) -ge 28
 	@for t in $(WWP_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
-	ASAN_OPTIONS=detect_leaks=0 ./build/wwp-group/boot2-scratch-HELLO_KITTY_COOKIES
+	@for t in $(WWP_GROUP_BOOT2_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t || { echo "FAIL $$t"; exit 1; }; done
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_wwp_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['WORMS_WORLD_PARTY']['kernel_sha256'] == w.REFERENCE_SHA256 and r['WORMS_WORLD_PARTY']['data_shift'] == 0"
 	@echo "PASS World Party CD music group: $(words $(WWP_GROUP_KERNELS)) kernels, runtime admission, sound binder, native lease and stream pool"
-# Waku Waku Cookies' disc uses the map and work pages as scratch, as Virtua Cop 2's does.
+# Waku Waku Cookies' disc and Hundred Swords' two use the map and work pages as scratch, as Virtua Cop 2's does.
 build/wwp-group/boot2-scratch-%: tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c include/kui/armada_ce_boot2_scratch.h include/kui/armada_ce_stream_seed.h include/kui/armada_ce_excerpt_pool.h \
 		include/kui/retail_image.h include/kui/wince_cdda_profiles.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 $(WWP_GROUP_FLAGS) -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
 # The kernels whose readers have the larger background map (KUI_CE_CDDA_MAP_SLOTS,
 # Makefile.armada-stream) check their admission with it.
 build/wwp-group/runtime-NIGHTMARE_CREATURES_2: WWP_GROUP_MAP_FLAGS := -DKUI_RETAIL_ASYNC_SLOTS=96u
 build/wwp-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(WWP_GROUP_MAP_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(WWP_GROUP_MAP_FLAGS) $(WWP_GROUP_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
 build/wwp-group/pool-%: tests/test_wince_cdda_moved_pool.c include/kui/armada_ce_excerpt_pool.h include/kui/armada_ce_stream_seed.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/core/data.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 $(WWP_GROUP_FLAGS) -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/core/data.c -o $@
 build/wwp-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< -o $@
 build/wwp-group/native-%: tests/test_wwp_ce_stream_native.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 $(WWP_GROUP_FLAGS) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+build/wwp-group/manatee-%: tests/test_armada_ce_manatee_bind.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_manatee_bind.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h include/kui/wince_cdda_wwp_kernel.h include/kui/wince_cdda_wwp_kernels.h include/kui/wince_cdda_wwp_sound.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WWP=1 -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WWP_KERNEL=KUI_WINCE_CDDA_WWP_KERNEL_$* $< -o $@
 
 # The kernels of Bust-A-Move 4's CD music group (include/kui/wince_cdda_bam4_kernels.h):
 # the runtime admission, the generic sound binder and the native lease with each
