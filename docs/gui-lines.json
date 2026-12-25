@@ -15,6 +15,10 @@
       "thread": "Windows CE: CD music, the generic reader, CE routes"
     },
     {
+      "branch": "claude/project-thread-eulyl2",
+      "thread": "Windows CE: CD music on SCI3 with the music by runs, new kernels, the 96-slot map for CD music modules; continues from main"
+    },
+    {
       "branch": "codex/gui-priority-fixes",
       "thread": "Physical VMUs, File Manager deletion, repair review, Verify reporting and settings feedback"
     },
@@ -32,12 +36,12 @@
     }
   ],
   "installed": {
-    "build": "805766aa1783",
-    "source": "805766aa1783141510ab4dad365f928f4f34f226",
-    "line": "claude/hopeful-franklin-iw92h9",
-    "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "24 December 2026 (CST). KUI-CD-Music-Yamazaki-24DEC2026-1927-CST-805766aa1783.zip: K-UI 24bbf42dda98 plus one route (docs/cdda-yamazaki-delivery.md): Yamazaki (Japan) goes to a CD music reader of its own, retail-native-cdda-y.kui (091554d03891), in place of kit D's. The ZIP also holds the six-game reader 9b45e89e94cc unchanged. Every other game keeps its reader file and its route. Host verified. Console: not run yet; 24bbf42dda98 has not run there either.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 805766aa with build ID 805766aa1783 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "build": "bfebfd03014a",
+    "source": "bfebfd03014a6b49cb51e24d1680b90a12879df0",
+    "line": "claude/project-thread-eulyl2",
+    "source_branch": "claude/project-thread-eulyl2",
+    "delivered": "24 December 2026 (CST). KUI-WinCE-CD-Music-All-24DEC2026-2127-CST-0119c52c0d89.zip (docs/wince-cdda-all-games-test.md): K-UI 805766aa1783 plus the 96-slot map for CD music modules that carry the KUICEM01 record (465e0a39), for Nightmare Creatures II. Every other game keeps its reader file and its route. Host verified (docs/wince-main-merge-2026-12-25.md). Console: not run yet; 24bbf42dda98 and 805766aa1783 have not run there either as far as this line knows.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at bfebfd03 with build ID bfebfd03014a and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -63,14 +67,15 @@
       "The runs' three fixes' reader pins and the reworded refusals (docs/cdda-run-fix.md).",
       "Round B1 (docs/cdda-b1-delivery.md): the second arena table 4def9fa8, the builder's arena question 8113004c, the exit rules for an arena fda80770, the route trial_b1 d1615790 (GUI_B1_ARENA); the reader-inputs record 5198a20b; merged as 8481403e.",
       "Deep Fighter's reader recipe and tests f6419bb2 (no K-UI change).",
-      "Yamazaki (docs/cdda-yamazaki-delivery.md): reader Y's switch and row 0849b06e, its recipe 091554d0, K-UI's route trial_y 56dcaa41, the reader-inputs record 805766aa; merged as 6e21c0e4."
+      "Yamazaki (docs/cdda-yamazaki-delivery.md): reader Y's switch and row 0849b06e, its recipe 091554d0, K-UI's route trial_y 56dcaa41, the reader-inputs record 805766aa; merged as 6e21c0e4.",
+      "The Windows CE CD music line (claude/project-thread-eulyl2): a CD music module that carries the KUICEM01 record gets a background map of 96 slots 465e0a39; merged with main 5bd21d38 as c13970dd and with claude/hopeful-franklin-iw92h9 (8f2bfe5d) as eda6f410; the reader-inputs record bfebfd03."
     ],
-    "check_gui_lines": "Passes at 805766aa1783: every active line is contained (claude/project-thread-f3qmr9 lacks two docs commits only); docs/evidence/cdda-yamazaki-build/results/check-gui-lines.txt.",
+    "check_gui_lines": "Not conclusive in the shallow clone it was built in: it reports commits of codex/gui-priority-fixes that main has. GitHub's comparison shows that branch 0 commits ahead of main; every other line is contained.",
     "previous": {
-      "build": "24bbf42dda98",
-      "source": "24bbf42dda98b8724310bb9fd7439badbab8784d",
+      "build": "805766aa1783",
+      "source": "805766aa1783141510ab4dad365f928f4f34f226",
       "line": "claude/hopeful-franklin-iw92h9",
-      "history": "24 December 2026 (CST). KUI-CD-Music-Six-Games-24DEC2026-1859-CST-24bbf42dda98.zip: K-UI 9697e21d4a05 plus round B1 (docs/cdda-b1-delivery.md), which sends six refused games to a CD music reader of their own, retail-native-cdda-b1.kui (9b45e89e94cc). Every other game keeps its reader file and its route. Host verified. Console: not run yet."
+      "history": "24 December 2026 (CST). KUI-CD-Music-Yamazaki-24DEC2026-1927-CST-805766aa1783.zip: K-UI 24bbf42dda98 plus one route (docs/cdda-yamazaki-delivery.md): Yamazaki (Japan) goes to a CD music reader of its own, retail-native-cdda-y.kui (091554d03891), in place of kit D's. The ZIP also holds the six-game reader 9b45e89e94cc unchanged. Every other game keeps its reader file and its route. Host verified. Console: not run yet; 24bbf42dda98 has not run there either."
     }
   },
   "test_builds": [

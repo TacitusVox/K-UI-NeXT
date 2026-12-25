@@ -105,7 +105,7 @@ scope; it adds the order and the prerequisites.
 
 | ID | Question | Depends on |
 |---|---|---|
-| R1 | CD music without DirectSound (`MANATEE.DRV`: Resident Evil 2, Biohazard 2 VP, Hundred Swords, Undercover AD2025 Kei; 9 images) | D2 (their dumps show the sound driver's state) |
+| R1 | CD music without DirectSound (`MANATEE.DRV`: Super Runabout, Resident Evil 2, Biohazard 2 VP, Hundred Swords, Undercover AD2025 Kei). Answered 25 Dec 2026: the music plays through the game's own driver, in sound memory that driver leaves free; seven modules built and host checked, console not run ([record](wince-cdda-manatee.md)) | D2 (their dumps show the sound driver's state) |
 | R2 | In-game disc swaps (6 multi-disc images) | D2, G0 |
 | R3 | PAL and 50 Hz (38 PAL images, all CHD) | B2, D1 on PAL images |
 | R4 | Disc bootstraps that use the top of RAM as scratch before the game entry. Virtua Cop 2 (JPN)'s writes `0x8cfbfd08..0x8cfc003c` and `0x8cfd0000..0x8cff6360` ([record](wince-cdda-bam4-group-test.md#virtua-cop-2s-bootstrap-2-uses-the-pools-top-as-scratch)). On its kernel (RAM end `0x8cfd0000`), F8's pool of 64 KiB or more and the CD music and VMU spill at `0x8cfc0000` would contain it, and its buffers cover the VMU worker area at `0x8cfd0000`. Its CD music module repairs only the map and work pages. A per-disc scratch policy is unresolved. The same recorder is on 15 more Japanese disc images at hand ([list](wince-cdda-armada-group-test.md#its-bootstrap-2-writes-into-the-stream-pool)); the accepted CD music modules of Get!! Colonies and Hello Kitty: Magical Block have no repair for it; the ones built since `6cf1ee1`, and Waku Waku Cookies', have. | D2 (the discs' IP.BIN files) |

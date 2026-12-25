@@ -4,7 +4,8 @@
 **Result: 84 of 84 discs pass the launch with both modules, as far as a PC can show.** They are every GDI image of
 [the scope's 127](wince-universal-scope.md) (48 Japanese discs, 36 US) and carry 75 of its 94 kernels. No game program
 sends a disc request that this loader refuses. The audit proves the way to Windows CE's first instruction, not that a
-game runs: Greatest Arcade Hits 2 passes here and still stops at its picture on the console.
+game runs: Greatest Arcade Hits 2 passed here too, and on the console it stopped at its first picture until its cause was
+found there ([record](wince-vram-stream.md)); that fix is in both modules and has not run on a console yet.
 
 Modules: the delivered `ce-boot.kui` `4273cae13c8c` and the SCI3 module `166d782cb06c`
 ([record](wince-loader-sci3.md)). Both gave the same results. CD music is Off in all of it.
