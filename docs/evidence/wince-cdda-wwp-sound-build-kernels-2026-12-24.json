@@ -332,6 +332,38 @@
       },
       "sound": "ARCADE_HITS_2",
       "kernel_sha256": "f9fc0db1cda92e2aaa424b108bb49043699bd2bd9ad7accf5c13c6d700686727"
+    },
+    "KISS_PSYCHO_CIRCUS": {
+      "kernel_bytes": 1202176,
+      "prefix_crc": 199033985,
+      "body_crc": 2664042708,
+      "data_shift": -622592,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350074636,
+      "romhdr_crc": 741685138,
+      "ram_start": 2350075904,
+      "ram_free": 2350137344,
+      "ram_end": 2365521920,
+      "oem_bytes": 65536,
+      "pool_end": 2365390848,
+      "coredll_toc": 2350074752,
+      "sndcore_toc": 2350075264,
+      "dsound_toc": 2350075296,
+      "dll_bases": {
+        "coredll.dll": 31588352,
+        "sndcore.dll": 30474240,
+        "dsound.dll": 30408704,
+        "wsegacd.dll": 31129600
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6897,
+        "wsegacd.dll": 4956
+      },
+      "sound": "KISS_PSYCHO_CIRCUS",
+      "kernel_sha256": "0fe894cfd69748d1f6e63c5800815cd2cda000a899fc6bb3c49f60d9cd96bfb4"
     }
   }
 }

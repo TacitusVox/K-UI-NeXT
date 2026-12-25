@@ -27,7 +27,8 @@ checks that, and derives what include/kui/wince_cdda_wwp_kernels.h records:
 - the ROM header: its address, the CRC32 of its 84 bytes, RAM start and free,
   RAM end and the OEM globals. These are World Party's, so the pool and
   controller placements below RAM end hold unchanged, except for the kernels in
-  OTHER_RAM_ENDS: their pool lies below their own RAM end, clear of K-UI's stage;
+  OTHER_RAM_ENDS: their pool lies below their own RAM end, clear of K-UI's stage,
+  or keeps World Party's place where that RAM end is higher (POOL_ENDS);
 - the Win32 record and the callback sentinel, unchanged;
 - the load prefix's and the body's CRC32 (the stage's admission), the size and
   the SHA-256.
@@ -56,13 +57,17 @@ NAMES = ('WORMS_WORLD_PARTY', 'DUCATI_WORLD', 'CHAMPIONSHIP_SURFER', 'NEXT_TETRI
          'HIDDEN_AND_DANGEROUS_PAL', 'ATARI_ANNIVERSARY', 'HOYLE_CASINO', 'BEAT_UP_A_MILLIONAIRE',
          'QBERT', 'TOMB_RAIDER_CHRONICLES', 'ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001',
          'URBAN_CHAOS', 'SPIRIT_OF_SPEED_1937', 'HELLO_KITTY_COOKIES', 'NET_DE_PARA',
-         'GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'SNO_CROSS', 'RAINBOW_SIX')
+         'GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'SNO_CROSS', 'RAINBOW_SIX', 'KISS_PSYCHO_CIRCUS')
 DLLS = ('coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
 RAM_END = 0x8cfd0000
 OEM = (0x8cfd0000, 0x30000)
 # RAM end and the OEM globals' bytes of the kernels that have their own.
 OTHER_RAM_ENDS = {'QBERT': (0x8cad0000, 0x40000), 'TOMB_RAIDER_CHRONICLES': (0x8cdd0000, 0x30000),
-                  'RAINBOW_SIX': (0x8c500000, 0x30000)}
+                  'RAINBOW_SIX': (0x8c500000, 0x30000), 'KISS_PSYCHO_CIRCUS': (0x8cff0000, 0x10000)}
+# The pool ends at RAM end, except where that lies above World Party's: K-UI's
+# stage has its own end and its stack there, so the pool stays World Party's and
+# Windows CE gives up the memory between the two as well.
+POOL_ENDS = {'KISS_PSYCHO_CIRCUS': RAM_END}
 # The sound builds other than World Party's: the reviewed kernel whose sound DLLs
 # define each, its SHA-256, and the kernels that carry them.
 SOUND_HEADER = ROOT / 'include/kui/wince_cdda_wwp_sound.h'
@@ -75,6 +80,7 @@ SOUND_BUILDS = {
     'NET_DE_PARA': ('6f6a72907071088aff4be2db799c5f3ce06a36d2dd1e077780426f9637d4cc8c', ('NET_DE_PARA',)),
     'GUNSHIP_ELITE': ('e6f4e1b3830e72767b5aa359ef888b1b52ec54c4bc02ec489428a22fad32f727', ('GUNSHIP_ELITE', 'MISS_MOONLIGHT')),
     'SNO_CROSS': ('b68a732a30ce51452873455cd546d7fdb978ab2f1e09f88542a97e039d4dd5a7', ('SNO_CROSS',)),
+    'KISS_PSYCHO_CIRCUS': ('0fe894cfd69748d1f6e63c5800815cd2cda000a899fc6bb3c49f60d9cd96bfb4', ('KISS_PSYCHO_CIRCUS',)),
 }
 POOL_BYTES, CONTROLLER_OFFSET, STAGE_BEGIN = 0x80000, 0x57000, 0x8ce00000
 WIN32_RECORD, CALLBACK_SENTINEL = 0x8c011b20, 0x8c011aa4
@@ -211,8 +217,12 @@ def ram_layout(name):
     return OTHER_RAM_ENDS.get(name, (RAM_END, OEM[1]))
 
 
+def pool_end(name):
+    return POOL_ENDS.get(name, ram_layout(name)[0])
+
+
 def pool_begin(name):
-    return ram_layout(name)[0] - POOL_BYTES
+    return pool_end(name) - POOL_BYTES
 
 
 def sound_build(name):
@@ -291,7 +301,8 @@ def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
     ram_end, oem_bytes = ram_layout(name)
     if (h['ram_end'], h['driver_globals_address'], h['driver_globals_bytes']) != (ram_end, ram_end, oem_bytes):
         raise ValueError("RAM end or OEM globals differ from World Party's: other pool placement")
-    if ram_end != RAM_END and not h['ram_free'] < ram_end - POOL_BYTES < ram_end <= STAGE_BEGIN:
+    end = pool_end(name)
+    if not h['ram_free'] < end - POOL_BYTES < end <= ram_end or end != RAM_END and end > STAGE_BEGIN:
         raise ValueError("The stream pool below this RAM end is not clear of the kernel and K-UI's stage")
     build = sound_build(name)
     if build == 'WORLD_PARTY':
@@ -310,6 +321,7 @@ def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
         romhdr=rom.header_address, romhdr_crc=crc32(rom.address_read(rom.header_address, 84)),
         ram_start=h['ram_start'], ram_free=h['ram_free'], ram_end=h['ram_end'],
         **({'oem_bytes': oem_bytes} if ram_end != RAM_END else {}),
+        **({'pool_end': end} if name in POOL_ENDS else {}),
         coredll_toc=dlls['coredll.dll']['toc'], sndcore_toc=dlls['sndcore.dll']['toc'],
         dsound_toc=dlls['dsound.dll']['toc'],
         dll_bases={name: dlls[name]['base'] for name in DLLS},
@@ -320,6 +332,7 @@ def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
 HEADER_KEYS = ('data_shift', 'romhdr', 'romhdr_crc', 'ram_start', 'ram_free', 'coredll_toc',
                'sndcore_toc', 'dsound_toc', 'kernel_bytes', 'prefix_crc', 'body_crc')
 RAM_END_KEYS = ('ram_end', 'oem_bytes')  # in the records of OTHER_RAM_ENDS only
+POOL_END_KEYS = ('pool_end',)  # in the records of POOL_ENDS only
 
 
 def header_values(text=None):
@@ -390,7 +403,8 @@ def main():
     if args.check_header:
         recorded = header_values()
         for name, values in report['kernels'].items():
-            want = {key: values[key] for key in HEADER_KEYS + (RAM_END_KEYS if name in OTHER_RAM_ENDS else ())}
+            want = {key: values[key] for key in HEADER_KEYS + (RAM_END_KEYS if name in OTHER_RAM_ENDS else ()) +
+                    (POOL_END_KEYS if name in POOL_ENDS else ())}
             want['kernel_sha256'] = values['kernel_sha256']
             if 'sound' in values:
                 want['sound'] = values['sound']

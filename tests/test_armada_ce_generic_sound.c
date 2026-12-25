@@ -70,6 +70,17 @@ static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u
 #define WWP_INIT_CRC 0x8303faf9u
 _Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1194u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x11dcu,
     "Bang! Gunship Elite's method tables");
+#elif KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_KISS_PSYCHO_CIRCUS
+static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3b08u,
+    0x30c0u,0x39f4u,0x2e98u,0x2cb0u};
+static const uint32_t wwp_sizes[2][4]={{0x6bc6u,0x460u,0x5a8u,0x806u},{0x3da0u,0x118cu,0x3e0u,0x4bcu}};
+static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12b8u}};
+#define WWP_INIT_CRC 0x69fe7f3fu
+_Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1194u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x11dcu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x810cu && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x3380u,
+    "KISS Psycho Circus's method tables, object holder and SetCurrentPosition");
+/* No copy of this build is known from a disc, so one is refused. */
+#define GENERIC_DISC_COPY 0
 #else
 static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3afcu,
     0x30c0u,0x39e8u,0x2e98u,0x2cb0u};

@@ -13,9 +13,10 @@
  * Another kernel of World Party's group (kui/wince_cdda_wwp_kernels.h,
  * selected by KUI_WINCE_CDDA_WWP_KERNEL) carries this nk.exe build: its NK
  * globals below move by its data block's shift; its ROM header, RAM start and
- * free and the sound DLLs' ROM table entries are its own, and so is RAM end,
- * which the stream pool lies below, where its record names one. World Party's own
- * record has shift 0 and exactly the values reviewed here.
+ * free and the sound DLLs' ROM table entries are its own, and so are RAM end,
+ * which the stream pool lies below, where its record names one, and the pool's
+ * own end where that is lower. World Party's own record has shift 0 and
+ * exactly the values reviewed here.
  */
 #define KUI_WWP_CE_SHIFT ((uint32_t)(KUI_WINCE_CDDA_WWP_DATA_SHIFT))
 #define KUI_WWP_CE_ROMHDR ((uint32_t)KUI_WINCE_CDDA_WWP_ROMHDR)
@@ -24,8 +25,8 @@
 #define KUI_WWP_CE_RAM_FREE ((uint32_t)KUI_WINCE_CDDA_WWP_RAM_FREE)
 #define KUI_WWP_CE_RAM_END ((uint32_t)KUI_WINCE_CDDA_WWP_RAM_END)
 #define KUI_WWP_CE_OEM_BYTES ((uint32_t)KUI_WINCE_CDDA_WWP_OEM_BYTES)
-#define KUI_WWP_CE_POOL_BEGIN (KUI_WWP_CE_RAM_END-KUI_WINCE_CDDA_WWP_POOL_BYTES)
-#define KUI_WWP_CE_POOL_END KUI_WWP_CE_RAM_END
+#define KUI_WWP_CE_POOL_END ((uint32_t)KUI_WINCE_CDDA_WWP_POOL_END)
+#define KUI_WWP_CE_POOL_BEGIN (KUI_WWP_CE_POOL_END-KUI_WINCE_CDDA_WWP_POOL_BYTES)
 
 #define KUI_WWP_CE_KDATA (UINT32_C(0x8c1d1800)+KUI_WWP_CE_SHIFT)
 #define KUI_WWP_CE_CURRENT_PROCESS (UINT32_C(0x8c1d1890)+KUI_WWP_CE_SHIFT)
@@ -72,6 +73,8 @@ _Static_assert(KUI_WWP_CE_IRQ_TABLE==KUI_WWP_CE_IRQ_PENDING+0xc4u,
     "reviewed WWP interrupt table geometry");
 _Static_assert(KUI_WWP_CE_POOL_END-KUI_WWP_CE_POOL_BEGIN==0x80000u &&
     !(KUI_WWP_CE_RAM_END&0xffffu) && KUI_WWP_CE_POOL_BEGIN>KUI_WWP_CE_RAM_FREE &&
+    (KUI_WWP_CE_POOL_END==KUI_WWP_CE_RAM_END ||
+     (KUI_WWP_CE_POOL_END==0x8cfd0000u && KUI_WWP_CE_RAM_END>KUI_WWP_CE_POOL_END)) &&
     KUI_WWP_CE_RAM_END+KUI_WWP_CE_OEM_BYTES<=0x8d000000u,
     "WWP group RAM and OEM reservation");
 #if KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY

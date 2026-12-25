@@ -28,11 +28,11 @@ struct kui_armada_ce_stream_seed {
 };
 /* The pool whose addresses the packaged blank seed carries. K-UI recognises
  * the seed by its sound profile's (kui_wince_cdda_seed_pool). A kernel of World
- * Party's group with another RAM end has its pool elsewhere: its stage moves
+ * Party's group with a lower RAM end has its pool elsewhere: its stage moves
  * the two addresses there before it checks and copies the seed. */
 #if defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
 #define KUI_ARMADA_CE_STREAM_BLANK_POOL ((uint32_t)KUI_WINCE_CDDA_WWP_POOL_BEGIN)
-#if KUI_WINCE_CDDA_WWP_RAM_END-KUI_WINCE_CDDA_WWP_POOL_BYTES != KUI_WINCE_CDDA_WWP_POOL_BEGIN
+#if KUI_WINCE_CDDA_WWP_POOL_END-KUI_WINCE_CDDA_WWP_POOL_BYTES != KUI_WINCE_CDDA_WWP_POOL_BEGIN
 #define KUI_ARMADA_CE_STREAM_MOVED_POOL 1
 #endif
 #else

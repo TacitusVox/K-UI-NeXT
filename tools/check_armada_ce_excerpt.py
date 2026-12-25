@@ -43,8 +43,10 @@ def stream_layout(*, worms=False):
 
 
 def wwp_pool_move():
-    """How far the selected kernel's own RAM end moves World Party's pool (0 for most)."""
-    return WWP_KERNEL["ram_end"] - POOL_END if WWP_KERNEL and "ram_end" in WWP_KERNEL else 0
+    """How far the selected kernel's own RAM end moves World Party's pool (0 for most,
+    and for one whose record keeps the pool's end below a higher RAM end)."""
+    record = WWP_KERNEL or {}
+    return record.get("pool_end", record.get("ram_end", POOL_END)) - POOL_END
 
 
 def moved_startup_literals(pool):

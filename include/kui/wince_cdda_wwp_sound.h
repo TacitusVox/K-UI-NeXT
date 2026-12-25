@@ -11,7 +11,10 @@
  * method the CD music player calls, the stop and voice sweep it waits for and
  * the device and buffer fields it reads are instruction for instruction World
  * Party's, at the places given here: only a helper, two small wrappers and the
- * order of the constant tables differ. Reviews:
+ * order of the constant tables differ. Two builds have more, read to its end:
+ * the volume routine that Play ends in has one more case, for a buffer with a
+ * 3D interface, which the player's never has (Bang! Gunship Elite's and KISS
+ * Psycho Circus's), and one wait is gone from Play (KISS's). Reviews:
  * docs/evidence/world-party-sound-contracts-2026-10-15.md (World Party) and
  * docs/evidence/wince-cdda-wwp-sound-builds-2026-12-24.md (the others).
  * tools/wince_cdda_wwp_kernels.py checks these values against each kernel.
@@ -24,6 +27,7 @@
 #define KUI_WINCE_CDDA_WWP_SOUND_NET_DE_PARA 3
 #define KUI_WINCE_CDDA_WWP_SOUND_GUNSHIP_ELITE 4
 #define KUI_WINCE_CDDA_WWP_SOUND_SNO_CROSS 5
+#define KUI_WINCE_CDDA_WWP_SOUND_KISS_PSYCHO_CIRCUS 6
 
 #define KUI_WWP_CE_DSOUND_CREATE_CRC 0xa2f5e2c9
 #define KUI_WWP_CE_DSOUND_CREATE_BUFFER_CRC 0x34718dd9
@@ -160,6 +164,30 @@
 #define KUI_WWP_CE_DSOUND_UNLOCK_RVA 0x3afc
 #define KUI_WWP_CE_SNDCORE_TEXT_BYTES 0x3da0
 #define KUI_WWP_CE_SNDCORE_RELOC_BYTES 0x4bc
+#define KUI_WWP_CE_SNDCORE_INIT_CRC 0x69fe7f3f
+#define KUI_WWP_CE_SNDCORE_RELEASE_RVA 0x12b8
+#elif KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_KISS_PSYCHO_CIRCUS
+/* KISS Psycho Circus: The Nightmare Child (US): Bang! Gunship Elite's
+ * dsound.dll, but Play returns without waiting for the sound processor to start
+ * the voice, as Worms Armageddon's Play always does. The disc has no copy of
+ * the sound DLLs, so the .reloc size of one is not known: 0 admits none. */
+#define KUI_WWP_CE_DSOUND_TEXT_BYTES 0x6bc6
+#define KUI_WWP_CE_DSOUND_PDATA_BYTES 0x5a8
+#define KUI_WWP_CE_DSOUND_RELOC_BYTES 0x0
+#define KUI_WWP_CE_DSOUND_SINGLETON_RVA 0x810c
+#define KUI_WWP_CE_DSOUND_DEVICE_VTABLE_RVA 0x1194
+#define KUI_WWP_CE_DSOUND_BUFFER_VTABLE_RVA 0x11dc
+#define KUI_WWP_CE_DSOUND_RELEASE_RVA 0x2b7c
+#define KUI_WWP_CE_DSOUND_GET_CAPS_RVA 0x2c68
+#define KUI_WWP_CE_DSOUND_GET_POSITION_RVA 0x2cb0
+#define KUI_WWP_CE_DSOUND_GET_STATUS_RVA 0x2e98
+#define KUI_WWP_CE_DSOUND_LOCK_RVA 0x2f28
+#define KUI_WWP_CE_DSOUND_PLAY_RVA 0x30c0
+#define KUI_WWP_CE_DSOUND_POSITION_RVA 0x3380
+#define KUI_WWP_CE_DSOUND_STOP_RVA 0x39f4
+#define KUI_WWP_CE_DSOUND_UNLOCK_RVA 0x3b08
+#define KUI_WWP_CE_SNDCORE_TEXT_BYTES 0x3da0
+#define KUI_WWP_CE_SNDCORE_RELOC_BYTES 0x0
 #define KUI_WWP_CE_SNDCORE_INIT_CRC 0x69fe7f3f
 #define KUI_WWP_CE_SNDCORE_RELEASE_RVA 0x12b8
 #else
