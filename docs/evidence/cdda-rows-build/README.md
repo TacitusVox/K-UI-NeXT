@@ -16,7 +16,7 @@ ran on a console. The owner's programs are private: read in place, with no progr
 - **Reader:** `retail-native-cdda-rows-4f931ddd3515.kui`, on the card `KUI/apps/games/retail-native-cdda-rows.kui`.
   376,892 bytes, payload 376,828, CRC-32 `B479612E`. SHA-256
   `36fca73e32b428bd747f04520f78fe7363895b3b3fe56616d06d20647f5e384a`.
-- **Repeat it:** `build.sh rows EMPTY_DIR` from a tree with `.deps`. It is the everyday recipe with seven more switches
+- **Repeat it:** `bash build.sh rows EMPTY_DIR` from a tree with `.deps`. It is the everyday recipe with seven more switches
   (`recipes/rows`), and gave the same bytes twice, in empty folders.
 - **Commits:** `5733e1e4` joins the two branches; `4f931ddd` the recipe, the reader's label; `70e77a03` K-UI's nine routes.
   No commit after `4f931ddd` touches the reader's sources.
