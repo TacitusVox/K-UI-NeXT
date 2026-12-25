@@ -178,6 +178,9 @@ TOY_SG2 ?= 0
 # its memory-fit row, its second heap start's row and DIRECT32's replay; none
 # of Cool Boarders Burrrn's or Roadsters' DIRECT32 rows; stage and worker.
 TOY_PLASMA_E ?= 0
+# docs/cdda-nine-mb-programs-study.md 6 and 7.2: the saved report's four lines
+# on where the game stood when the report was asked for; worker only.
+TOY_FREEZE_ROWS ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1796,6 +1799,14 @@ NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 else ifneq ($(TOY_PLASMA_E),0)
 $(error TOY_PLASMA_E must be 0 or 1)
 endif
+ifeq ($(TOY_FREEZE_ROWS),1)
+ifneq ($(TOY_WIRE_SHUT)$(TOY_SUITE_MODE),166)
+$(error TOY_FREEZE_ROWS is built on the CD music reader's saved report: it needs TOY_WIRE_SHUT=1 and TOY_SUITE_MODE=66)
+endif
+NATIVE_FLAGS += -DKUI_TOY_FREEZE_ROWS=1
+else ifneq ($(TOY_FREEZE_ROWS),0)
+$(error TOY_FREEZE_ROWS must be 0 or 1)
+endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 # docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
 # the memory-fit catalog, identified and applied by the stage like the others.
@@ -1922,6 +1933,9 @@ ifeq ($(TOY_SG2),1)
 endif
 ifeq ($(TOY_PLASMA_E),1)
 	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
+endif
+ifeq ($(TOY_FREEZE_ROWS),1)
+	@printf '%s\n' 'TOY_FREEZE_ROWS=1' >> $@.tmp
 endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
