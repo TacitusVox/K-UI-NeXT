@@ -191,8 +191,9 @@ games of the first data session sent the ordinary one in the part played.
   `KUI_CE_CDDA_VRAM_READ=1` (ordinary reads) can be built for any kernel of
   the four profiles on the reader with SCI3 and the music by runs
   (`KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1`). The first is on by default only in
-  Virtua Cop 2's module and the second in none, so the 24 accepted modules
-  keep their bytes.
+  Virtua Cop 2's module and, since later the same day, in
+  [KISS Psycho Circus's](wince-cdda-four-us-games-test.md), and the second in
+  none, so the 24 accepted modules keep their bytes.
 
 ### Builds
 

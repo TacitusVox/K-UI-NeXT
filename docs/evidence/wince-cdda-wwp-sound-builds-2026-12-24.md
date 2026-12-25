@@ -12,9 +12,11 @@ source as World Party's ([contract](world-party-sound-contracts-2026-10-15.md)).
 ## Build `ARCADE_HITS_2`
 
 Kernels: Midway's Greatest Arcade Hits 2 US (`1e092410c41e`, the reviewed one),
-NFL Quarterback Club 2001 US (`70202952058f`), and, not built for yet, Nightmare
-Creatures II US (`5908b5d30c5f`) and Rainbow Six US (`f9fc0db1cda9`). In all four,
-the three sound DLLs are equal apart from relocation.
+NFL Quarterback Club 2001 US (`70202952058f`), Hello Kitty no Waku Waku Cookies
+JPN (`76f0d197dc6b`), Rainbow Six US (`f9fc0db1cda9`) and Nightmare Creatures II
+US (`5908b5d30c5f`). In all five, the three sound DLLs are equal apart from
+relocation. Only Greatest Arcade Hits 2's disc carries copies of them; in the
+others' file lists there is none.
 
 | Input on Greatest Arcade Hits 2's disc | Bytes | SHA256 |
 |---|---:|---|
@@ -75,13 +77,6 @@ the debug strings differ. The reader answers its GD commands as it does for
 Armada, and reports the playing state as World Party's reader does, which is
 what the hardware reports.
 
-## Checks
-
-`tools/wince_cdda_wwp_kernels.py` compares each kernel's sound DLLs with the
-reviewed kernel of its build, then reads the section sizes, method tables,
-object holder and code CRCs of `include/kui/wince_cdda_wwp_sound.h` from the
-kernel itself. World Party's own values pass the same check.
-
 ## Build `URBAN_CHAOS`
 
 Kernels: Urban Chaos US (`10a7d074a115`, the reviewed one) and Spirit of Speed
@@ -101,3 +96,121 @@ after relocation:
   `ARCADE_HITS_2`'s; one short routine near `0x17b0` is scheduled as in World
   Party's.
 - **WSEGACD** is World Party's except for its link date.
+
+## Build `NET_DE_PARA`
+
+Kernel: Net de Para JPN (`6f6a72907071`). Nothing in it is new, only the
+pairing: DSOUND and WSEGACD are World Party's and SNDCORE is `ARCADE_HITS_2`'s,
+each word for word apart from relocation, link dates included. The disc's file
+list has no copy of the sound DLLs, so the ROM's are the ones it runs.
+
+## Build `SNO_CROSS`
+
+Kernel: Sno-Cross Championship Racing US (`b68a732a30ce`). The disc copies'
+`.text` equals the ROM's after relocation:
+
+| Input | Bytes | SHA256 |
+|---|---:|---|
+| DSOUND.DLL | 33,363 | `9b5b393266b5f0bdefbc8c8abc409cc34482659b4e13b0556da6d46ed53e4083` |
+| SNDCORE.DLL | 20,052 | `5921d374184ff52e67bd54088d52f6ec5f6291a475c0055059421311c828bc63` |
+
+- **DSOUND** is World Party's, instruction for instruction at the same
+  addresses. Only the method tables come in another order (the device's own at
+  `0x1194`, the buffer's at `0x11dc`, both with World Party's targets) and the
+  link date differs.
+- **SNDCORE** is `URBAN_CHAOS`'s and **WSEGACD** World Party's: only SNDCORE's
+  link date differs.
+
+## Build `GUNSHIP_ELITE`
+
+Kernels: Bang! Gunship Elite US (`e6f4e1b3830e`, the reviewed one) and Miss
+Moonlight JPN (`e4a4e5f9e588`); their three sound DLLs are equal apart from
+relocation. Both discs carry the same copies, whose `.text` equals the ROM's
+after relocation:
+
+| Input | Bytes | SHA256 |
+|---|---:|---|
+| DSOUND.DLL | 33,363 | `5a8c94b3015b0fb902b1b57499dad4515d8e281d373801c1e9f39d6f373dcea7` |
+| SNDCORE.DLL | 20,052 | `42164c12674ff92e455e777a3de320e4645076ed992d3db65c2a4e44209af031` |
+
+**Play is not World Party's here.** Of the 21 DSOUND functions the player calls
+or depends on, 20 are the same. Play (`0x30c0`) has the same instructions of its
+own, but the volume routine it ends in (`0x3570`) is longer, which also moves
+everything after it `0x18` later.
+
+The routine sets the two levels of the sound processor's port mixer
+(`SndSetPortMixer`), then the volume. A buffer with mixer levels of its own
+(field `0x120`) gets those in both builds. For every other buffer it depends on
+three things: whether it has a 3D interface (field `0x13c`), a field `0x12c`,
+and whether the caller forces the setting, as Play does.
+
+| Buffer | World Party | Here |
+|---|---|---|
+| no 3D interface, forced | mixer 0, 15 | the same |
+| 3D interface, `0x12c` nonzero, forced | mixer 0, 15 | the same |
+| 3D interface, `0x12c` zero, forced | mixer left alone | mixer 15, 0 |
+| not forced | mixer left alone | the same |
+
+Field `0x13c` is written only when a program asks a buffer made with
+`DSBCAPS_CTRL3D` for its 3D interface. The player makes its buffer with flags
+`8` and never asks, so its Play takes the first row, which is unchanged. This
+was read in the code. No console has run this pairing.
+
+SNDCORE is World Party's except for its link date, and WSEGACD is World Party's.
+
+Atari Anniversary Edition US carries these two disc copies too, beside a ROM
+with World Party's DLLs. Its record names the ROM's, so a copy loaded from the
+disc is refused and the game runs without CD music. Which one it loads is
+not known.
+
+## Build `KISS_PSYCHO_CIRCUS`
+
+Kernel: KISS Psycho Circus: The Nightmare Child US (`0fe894cfd697`). SNDCORE and
+WSEGACD are `ARCADE_HITS_2`'s, word for word apart from relocation. The disc's
+file list has no copy of the sound DLLs, so the header gives the size of a disc
+copy's `.reloc` as 0, which admits none.
+
+**DSOUND's Play is not World Party's here either.** Again 20 of the 21 functions
+are the same, at World Party's addresses up to Play, `0xc` lower after it and
+`0xc` later after the volume routine. Play differs in two ways, both read to
+their end:
+
+1. Its volume routine (`0x3564`) is `GUNSHIP_ELITE`'s, above.
+2. It does not wait for the sound processor. World Party's Play starts the port,
+   then calls `SndPortPlayWait`, which polls the processor's playing byte, and
+   only then marks the buffer as playing. This DSOUND marks it at once and does
+   not import that function (65 imports against 66, no other difference).
+
+What the missing wait can do: a position read right after Play may still be the
+one from before the start. At worst the player takes it for a jump and stops,
+refills and starts the buffer once more, its ordinary recovery. Worms
+Armageddon's Play has no such wait either, and the same player runs its music on
+the console. That is the reason to expect it to work here, not a proof: this
+pairing has not run. Stop still waits (`SndPortStopWait`), and the player's stop
+sequence depends on that one.
+
+## How the builds were compared
+
+`tools/wince_cdda_wwp_kernels.py` compares each kernel's sound DLLs with the
+reviewed kernel of its build, then reads the section sizes, method tables,
+object holder and code CRCs of `include/kui/wince_cdda_wwp_sound.h` from the
+kernel itself. World Party's own values pass the same check.
+
+`tools/wince_sound_build_compare.py REFERENCE.BIN KERNEL.BIN` compares a build
+with World Party's function by function: the 21 DSOUND functions the player
+calls, waits for or depends on, each followed through everything it calls. "The
+same" means every instruction is equal and every constant and branch means the
+same: an equal number, the same import, the same function again or an address in
+the module's data. Its results:
+
+| Build | The same | Differs | Imports |
+|---|---:|---|---|
+| `ARCADE_HITS_2` | 21 | - | 65, without `SndSetMasterVolume` |
+| `URBAN_CHAOS` | 21 | - | the same 66 |
+| `NET_DE_PARA` | 21 | - | the same 66 |
+| `SNO_CROSS` | 21 | - | the same 66 |
+| `GUNSHIP_ELITE` | 20 | Play | the same 66 |
+| `KISS_PSYCHO_CIRCUS` | 20 | Play | 65, without `SndPortPlayWait` |
+
+The tool cannot admit a function that differs. The two were admitted by reading
+them, as described above.

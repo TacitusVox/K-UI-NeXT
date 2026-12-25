@@ -26,14 +26,13 @@ Console, 24 Dec 2026: Midway's Greatest Arcade Hits 2 stops on a read into video
 memory that every reader refused. Admitted since, not yet run again
 ([record](wince-vram-stream.md#ordinary-reads-into-video-memory-25-dec-2026)).
 
-## Nightmare Creatures II
+## Nightmare Creatures II and Rainbow Six
 
-The US kernel (`5908b5d30c5f`) has the `ARCADE_HITS_2` sound build, but the disc
-has 89 tracks. K-UI gives a CD music reader a map of 64 slots and refuses the
-disc before the reader starts, and the reader's own map has 64 too. It needs the
-larger map (roadmap F4) in both, so a K-UI build; no module is delivered for it.
-Rainbow Six US (`f9fc0db1cda9`) has the same sound build and RAM that ends at
-`0x8c500000`: 512 KiB is a large share of its memory. It is left for later.
+Both US kernels (`5908b5d30c5f`, `f9fc0db1cda9`) have the `ARCADE_HITS_2` sound
+build. Neither is in this round: Nightmare Creatures II's disc has 89 tracks,
+more than the 64 slots of the map in these readers and in K-UI, and Rainbow Six
+has very little memory. Both have a record and a module since 25 Dec 2026
+([record](wince-cdda-four-us-games-test.md)).
 
 ## Gates
 
