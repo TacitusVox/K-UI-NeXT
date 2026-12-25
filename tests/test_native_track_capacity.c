@@ -96,12 +96,23 @@ int main(int argc,char **argv) {
         if(data_slots>capacity) {
             assert(r==MAP_FULL);
             largest_track=largest_fragments=0;
-            const char *reason=background_map_refusal("Background",capacity,&files,&fs,&vol,&game,&disc,log_map);
+            const char *reason=background_map_refusal("Background",capacity,false,&files,&fs,&vol,&game,&disc,log_map);
             char total[96];snprintf(total,sizeof(total),"%u tracks + %u data pieces need %u",tracks,pieces+2u,data_slots);
             assert(strstr(reason,total) && largest_track==3u && largest_fragments==pieces);
             continue;
         }
         assert(r==MAP_OK && audio==(all_slots<=capacity));
+        if(!audio) {
+            /* A CD music reader needs the audio files too: K-UI counts every
+             * piece, and names the file to copy again where that can help. */
+            largest_track=largest_fragments=0;
+            const char *reason=background_map_refusal("CD music reader",capacity,true,&files,&fs,&vol,&game,&disc,log_map);
+            char total[160];snprintf(total,sizeof(total),"%u tracks + %u pieces need %u. ",tracks,all_slots-tracks,all_slots);
+            const char *action=strstr(reason,total);assert(action && largest_track==3u && largest_fragments==pieces);
+            snprintf(total,sizeof(total),"Track 3 is in %u pieces: copy its file again, then delete the old one.",pieces);
+            assert(!strcmp(action+strcspn(action,".")+2u,tracks*2u<=capacity?total:"Use a reader with more map slots."));
+            r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,&audio);assert(r==MAP_OK && !audio);
+        }
         assert(disc.track_count+disc.extent_count==(audio?all_slots:data_slots));
         assert(disc.slots[2].track.extent_count==pieces);
         assert(kui_retail_manifest_encode_capacity(&disc,wire,capacity)==KUI_GAME_OK);
