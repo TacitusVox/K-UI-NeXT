@@ -3659,13 +3659,13 @@ static bool games_action_changes_content(unsigned action) {
     /* FTP owns its mount and marks its first relevant write in that session. */
     return action==4 || action==5 || action==22 || action==62;
 }
-/* Whether a File Manager job can change what Games lists: the item it takes,
- * or the place and name the item gets, lies in the folder Games watches.
- * Details changes nothing; a job that cannot be read counts as a change. */
 /* The item lies in the folder, or, unless it is a new empty folder, holds it. */
 static bool files_item_reaches(const char *item,const char *folder,bool empty) {
     return kui_files_within(item,folder) || (!empty && kui_files_within(folder,item));
 }
+/* Whether a File Manager job can change what Games lists: the item it takes,
+ * or the place and name the item gets, lies in the folder Games watches.
+ * Details changes nothing; a job that cannot be read counts as a change. */
 static bool files_job_changes_games(const struct kui_files_job *job,const char *root) {
     /* Where Games keeps its saved lists and the generation files that say
      * which of them is current. Marking the list advances the generation
