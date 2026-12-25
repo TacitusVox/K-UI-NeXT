@@ -126,6 +126,11 @@ bool kui_games_cache_complete(const char *root) {
     }
     return false;
 }
+bool kui_games_cache_listed(const char *root) {
+    if(!root)return false;
+    for(unsigned i=0;i<CATALOG_ROOTS;i++)if(catalogues[i].valid && !strcmp(catalogues[i].root,root))return true;
+    return false;
+}
 static void catalogue_select(const char *root) {
     unsigned chosen=CATALOG_ROOTS;
     for(unsigned i=0;i<CATALOG_ROOTS;i++) if(!strcmp(catalogues[i].root,root)) {chosen=i;break;}
@@ -233,7 +238,10 @@ bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void
     char normalized[KUI_DEST_ROOT_CAP],path[KUI_DEST_ROOT_CAP+3];
     if(!visit || !kui_destination_normalize(normalized,root) || stopped(cancel)) return false;
     snprintf(path,sizeof(path),"0:%s",normalized);
-    DIR dir;if(f_opendir(&dir,path)!=FR_OK) return false;
+    /* Opening this folder, reading its descriptors and whatever the visitor
+     * resolves beneath it all search the same parent folders. */
+    kui_games_storage_lookup_begin();
+    DIR dir;if(f_opendir(&dir,path)!=FR_OK) {kui_games_storage_lookup_end();return false;}
     struct selector_index *index=calloc(1,sizeof(*index));bool complete=false;
     bool ok=index && index_selectors(&dir,normalized,32768u,index,NULL,cancel) && !index->retry;
     for(unsigned scanned=0;ok && scanned<32768u;scanned++) {
@@ -248,6 +256,7 @@ bool kui_games_visit_images(const char *root,kui_games_image_visit_fn visit,void
     }
     free(index);
     if(f_closedir(&dir)!=FR_OK) ok=false;
+    kui_games_storage_lookup_end();
     return ok && complete && !stopped(cancel);
 }
 struct variant {
@@ -305,7 +314,9 @@ static bool index_variants(DIR *dir,const char *root,struct variant **out,unsign
     unsigned paired=0,reported=0;
     for(unsigned i=0;i<used;i++) {
         const char *reason="layout check failed";
+        kui_games_storage_lookup_begin();
         pairs[i].paired=variant_pair(root,&pairs[i],cancel,&reason,retry);
+        kui_games_storage_lookup_end();
         if(pairs[i].paired) ++paired;
         else if(log && reported++<8u) log("Games variant %.72s: %s",pairs[i].cooked,reason);
         if(stopped(cancel)) {free(pairs);return false;}
@@ -424,7 +435,12 @@ static bool entry_page(struct cached_entry *entries,unsigned count,unsigned offs
             }
             if(!saved->resolved) {
                 char selected[KUI_GAMES_FILE_CAP];
+                /* Opening the folder, then the stat and the open of each
+                 * descriptor in it, search the listed folder from its first
+                 * sector every time. This row and the next share those sectors. */
+                kui_games_storage_lookup_begin();
                 enum single_result result=folder_image(child,selected,saved,cancel);
+                kui_games_storage_lookup_end();
                 if(stopped(cancel)) return false;
                 if(result==SINGLE_FOUND) strcpy(saved->gdi,strrchr(selected,'/')+1);
                 /* A transient IO/budget failure is still a browsable folder,
