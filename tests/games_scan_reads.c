@@ -5,6 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "kui/games.h"
 #include "kui/games_covers.h"
+#include "kui/games_identity.h"
 #include "kui/games_library.h"
 #include "kui/games_storage.h"
 #include "kui/game_cover.h"
@@ -24,6 +25,7 @@ static struct {
     uint64_t blocks;
     bool connected,counting,marking;
     unsigned long reads,writes;  /* card commands while counting */
+    unsigned long sectors;       /* sectors those reads returned */
     uint16_t *fetched;           /* per sector: one-sector reads while counting */
     uint8_t *listed;             /* directory sectors of the scanned folder */
     unsigned long fat_first,fat_end;
@@ -93,6 +95,7 @@ static int image_read(void *ctx,uint32_t block,size_t count,uint8_t *data) {
     if(test.marking && count==1u)test.listed[block]=1;
     if(test.counting) {
         ++test.reads;
+        test.sectors+=count;
         if(count==1u && test.fetched[block]<UINT16_MAX)++test.fetched[block];
         if(test.fail_at && test.reads>=test.fail_at)return -1;
     }
@@ -183,6 +186,7 @@ static void mark_listed(const char *folder) {
 }
 static void count_begin(void) {
     test.reads=test.writes=0;
+    test.sectors=0;
     memset(test.fetched,0,(size_t)test.blocks*sizeof(*test.fetched));
     test.polls=0;test.root_opens=test.limit_logs=0;test.counting=true;
 }
@@ -483,6 +487,62 @@ static void limits_case(void) {
     ram_clear();kui_games_storage_hold(false);
 }
 
+/* Pressing A on a game: a three-track and a twenty-track image at the
+ * start, the middle and the end of a long /Games folder. */
+#define INSPECT_FOLDERS 300u
+#define INSPECT_AUDIO 17u
+static void seed_tracks(const char *folder) {
+    /* Tracks 4 to 20 are audio, as on a disc with CD music. */
+    char path[512],gdi[2048];size_t at=0;
+    at+=(size_t)snprintf(gdi,sizeof(gdi),"20\n1 0 4 2352 track01.bin 0\n2 4 0 2352 track02.raw 0\n3 45000 4 2352 track03.bin 0\n");
+    for(unsigned track=4;track<4u+INSPECT_AUDIO;track++) {
+        at+=(size_t)snprintf(gdi+at,sizeof(gdi)-at,"%u %u 0 2352 track%02u.raw 0\n",track,46000u+track*100u,track);
+        snprintf(path,sizeof(path),"0:%s/track%02u.raw",folder,track);put_file(path,fixture.track2,fixture.track2_bytes);
+    }
+    require(at<sizeof(gdi),"descriptor");
+    snprintf(path,sizeof(path),"0:%s/disc.gdi",folder);put_file(path,gdi,at);
+}
+static void inspect_case(void) {
+    static const unsigned positions[]={0u,INSPECT_FOLDERS/2u,INSPECT_FOLDERS-2u};
+    char paths[6][KUI_GAMES_FILE_CAP];unsigned games=0;
+    own_mount(true);make_folder("0:" GAMES);
+    for(unsigned i=0;i<INSPECT_FOLDERS;i++) {
+        char name[KUI_DEST_NAME_CAP],folder[300],path[400];
+        game_name(i,name);snprintf(folder,sizeof(folder),GAMES "/%s",name);
+        bool game=i==positions[games/2u]+games%2u;
+        if(game) {
+            seed_game(folder);if(games%2u)seed_tracks(folder);
+            snprintf(paths[games++],sizeof(paths[0]),"%s/disc.gdi",folder);
+            if(games==6u)games=5u; /* the last position is the last folder */
+        } else {snprintf(path,sizeof(path),"0:%s",folder);make_folder(path);}
+    }
+    own_mount(false);
+    kui_games_storage_hold(true);
+    for(unsigned i=0;i<6u;i++) {
+        static struct kui_games_detail detail;
+        unsigned tracks=i%2u?3u+INSPECT_AUDIO:3u;
+        uint64_t bytes=fixture.track1_bytes+fixture.track2_bytes+fixture.track3_bytes+(i%2u?INSPECT_AUDIO*fixture.track2_bytes:0u);
+        ram_clear();
+        count_begin();bool ok=kui_games_inspect(paths[i],&detail,log_line,cancel);count_end();
+        check(ok && detail.valid && detail.tracks==tracks && detail.bytes==bytes && detail.data_tracks==2u &&
+            !strcmp(detail.product,"KUI-TEST") && !strcmp(detail.boot_file,"1ST_READ.BIN"),
+            "inspection of %s: ok=%d valid=%d tracks=%u bytes=%llu \"%s\"",paths[i],ok,detail.valid,detail.tracks,
+            (unsigned long long)detail.bytes,detail.message);
+        printf("EVIDENCE inspect: %u tracks, folder %u of %u: %lu card reads\n",tracks,positions[i/2u]+i%2u+1u,INSPECT_FOLDERS,test.reads);
+        /* One search of /Games and of the game's own folder, whatever the
+         * number of tracks, and the image sectors themselves. */
+        check(test.reads<=140u,"inspection stays within its card read budget (%lu)",test.reads);
+        /* Verifying reads what is on the card: every track byte, every time. */
+        for(unsigned pass=0;pass<2u;pass++) {
+            struct kui_games_identity identity;
+            count_begin();ok=kui_games_identity_verify(paths[i],KUI_ZSO_LZ4,&identity,NULL,NULL);count_end();
+            check(ok && test.sectors>=bytes/512u && !kui_media_read_cache_active(),"verify %u of %s reads all %llu track sectors (%lu)",
+                pass,paths[i],(unsigned long long)(bytes/512u),test.sectors);
+        }
+    }
+    ram_clear();kui_games_storage_hold(false);
+}
+
 int main(int argc,char **argv) {
     if(argc!=4) {fprintf(stderr,"usage: %s <image> <case> <fixture folder>\n",argv[0]);return 2;}
     require(!setvbuf(stdout,NULL,_IONBF,0),"unbuffered output");
@@ -494,6 +554,7 @@ int main(int argc,char **argv) {
     fixture_load(argv[3]);
     if(!strcmp(argv[2],"scan"))scan_case();
     else if(!strcmp(argv[2],"limits"))limits_case();
+    else if(!strcmp(argv[2],"inspect"))inspect_case();
     else {fprintf(stderr,"unknown case %s\n",argv[2]);return 2;}
     require(!fclose(test.image),"close image");
     if(test.failures) {printf("%u checks failed\n",test.failures);return 1;}

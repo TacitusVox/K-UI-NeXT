@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Card reads and results of the Games scan, on FAT32 and exFAT images."""
+"""Card reads and results of the Games scan and of image inspection, on FAT32 and exFAT images."""
 from pathlib import Path
 import argparse
 import os
@@ -26,7 +26,7 @@ SOURCES = """
 """.split()
 MINIZ_FLAGS = ("-DMINIZ_NO_ARCHIVE_APIS", "-DMINIZ_NO_STDIO", "-DMINIZ_NO_TIME", "-DMINIZ_NO_ZLIB_APIS",
                "-DMINIZ_NO_MALLOC", "-DLZO_CFG_NO_UNALIGNED=1")
-CASES = ("scan", "limits")
+CASES = ("scan", "limits", "inspect")
 
 
 def build(tree, base):

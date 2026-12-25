@@ -679,7 +679,12 @@ static enum kui_game_result image_stat(void *ctx,const char *name,uint64_t *byte
     if(stopped(files->cancel)) return files->last=KUI_GAME_CANCELLED;
     char path[KUI_GAMES_FILE_CAP+3];
     if(!fs_path(files,name,path)) return files->last=KUI_GAME_INVALID;
+    /* One search of the parent folders per track, and per file opened
+     * below: let them share the folder's sectors. Only the search is inside
+     * the scope; what is read from the file comes from the card. */
+    kui_games_storage_lookup_begin();
     FILINFO info;FRESULT r=f_stat(path,&info);
+    kui_games_storage_lookup_end();
     if(r!=FR_OK) return fs_problem(files,r,name);
     if(info.fattrib&AM_DIR) return files->last=KUI_GAME_FILE_SIZE;
     *bytes=(uint64_t)info.fsize;return files->last=KUI_GAME_OK;
@@ -697,7 +702,9 @@ static enum kui_game_result image_read(void *ctx,const char *name,uint64_t offse
         if(r!=FR_OK) return fs_problem(files,r,name);
     }
     if(!files->identity_reader || !files->identity_open) {
+        kui_games_storage_lookup_begin();
         r=f_open(file,path,FA_READ);
+        kui_games_storage_lookup_end();
         if(r==FR_OK && files->identity_reader) {
             files->identity_open=true;
             snprintf(files->identity_name,sizeof(files->identity_name),"%s",name);
