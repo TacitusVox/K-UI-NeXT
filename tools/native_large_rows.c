@@ -21,11 +21,22 @@
  *   (entry_begin, entry_bytes); B's pool must be the start-up arithmetic from
  *   the row's new list word W (W+32, 8D000000-W-32). The record is A with B's
  *   pool.
+ * stunt_gp (kind M), docs/cdda-stunt-gp-study.md 4: K-UI's layout rules do not
+ *   read this program's controller call, and its send buffer lies in its
+ *   receive buffer until the reader moves it. The record comes from a proof
+ *   copy that never runs: the copy the reader makes (its memory-fit and
+ *   port-split rows, seven halfwords), and one instruction before the
+ *   controller call made a no-op. That launch must be READY with M's module.
+ *   The driver, the allocator, the start-up call and the exits must be what
+ *   the same functions find in the unedited program; only the pool (the
+ *   raise) and the send buffer (the move) may differ. The record then gets
+ *   the unedited program's SHA-256.
  * Built by tools/native_large_rows.sh.
  * usage: native_large_rows M.kui PROGRAM... */
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN native_cache_tests
 #include "test_games_native_cache.c"
 #include "kui/game_memory_fit.h"
+#include "kui/game_port_split.h"
 #ifndef LARGE_ROWS_RULE_BITS
 #error "LARGE_ROWS_RULE_BITS: K-UI's exit rule bits, from tools/native_large_rows.sh"
 #endif
@@ -168,12 +179,68 @@ static void raised_pool(const struct program *x,struct made *out) {
     c=a;c.call.entry_begin=b.call.entry_begin;c.call.entry_bytes=b.call.entry_bytes;
     pin_record(x,x->bytes,&c,out);not_on(x,edited,out);free(edited);
 }
+static void stunt_gp(const struct program *x,struct made *out) {
+    enum {CALL_BEFORE=0x02ea56};
+    const struct kui_game_vga_profile *fit=memory_fit(x),*port=NULL;
+    for(size_t i=0;i<KUI_GAME_PORT_SPLIT_COUNT;i++)
+        if(kui_game_port_split_profiles[i].bytes==x->bytes && kui_game_port_split_profiles[i].crc==x->crc)
+            port=&kui_game_port_split_profiles[i];
+    if(!port)fail("no port-split row",x->path);
+    struct kui_vmu_native_resolution r;uint8_t wire[1024],seed[1024];bool seeded;
+    /* The unedited program gives no record: this maker is needed. */
+    if(launch(x->boot,x->bytes,&seeded,seed)==NATIVE_CACHE_READY || captures)
+        fail("the launch check makes a record of the unedited program itself",x->path);
+    uint8_t *edited=copy_of(x,x->boot);
+    if(fit->count!=6u || !kui_game_memory_fit_apply(fit,edited,x->bytes,x->crc) ||
+       port->count!=1u || !kui_game_port_split_apply(port,edited,x->bytes,x->crc))
+        fail("the reader's rows do not apply",x->path);
+    fprintf(stderr,"  the copy the reader makes: %u halfwords, CRC %08X\n",(unsigned)(fit->count+port->count),
+        (unsigned)kui_crc32(0u,edited,x->bytes));
+    uint8_t *proof=copy_of(x,edited);
+    if(proof[CALL_BEFORE]!=0x04u || proof[CALL_BEFORE+1]!=0x7fu)fail("the proof copy's halfword is not there",x->path);
+    proof[CALL_BEFORE]=0x09u;proof[CALL_BEFORE+1]=0x00u;
+    if(discover_on(x,proof,"proof copy",&r,wire,&seeded,seed)!=NATIVE_CACHE_READY)
+        fail("the proof copy is not READY with M's module",x->path);
+    /* What the unedited program holds, by the same functions. */
+    struct kui_vmu_native_discovery d,same=r.driver;struct kui_vmu_native_heap heap;
+    struct kui_vmu_native_heap_call call;struct kui_vmu_native_exit e;
+    memset(&d,0,sizeof(d));memset(&heap,0,sizeof(heap));memset(&call,0,sizeof(call));memset(&e,0,sizeof(e));
+    if(kui_vmu_native_discover(x->boot,x->bytes,KUI_RETAIL_EXEC_ADDRESS,&d)!=1)fail("the unedited driver is not found",x->path);
+    memcpy(same.image_sha256,d.image_sha256,32u);
+    if(memcmp(&same,&d,sizeof(d)))fail("the driver is not the unedited program's",x->path);
+    if(kui_vmu_native_heap_discover(x->boot,x->bytes,KUI_RETAIL_EXEC_ADDRESS,&heap)!=KUI_VMU_NATIVE_HEAP_FOUND ||
+       memcmp(&heap,&r.heap,sizeof(heap)))
+        fail("the allocator is not the unedited program's",x->path);
+    if(!kui_vmu_native_heap_call_discover(x->boot,x->bytes,&heap,&call) || call.load!=r.call.load ||
+       call.call!=r.call.call || call.return_pr!=r.call.return_pr)
+        fail("the start-up call is not the unedited program's",x->path);
+    const struct kui_vmu_native_patch_window windows[3]={{d.submit,12u},{heap.initializer,12u},{heap.release,20u}};
+    if(!kui_vmu_native_exit_discover_guarded(x->boot,x->bytes,KUI_RETAIL_EXEC_ADDRESS,windows,3u,&e) ||
+       memcmp(&e,&r.exits,sizeof(e)))
+        fail("the exits are not the unedited program's",x->path);
+    /* The pool: the start-up's arithmetic from the row's new end word (edits
+     * 2 and 3); the send buffer: the row's address (edits 4 and 5), past the
+     * file and below the pool's first word. */
+    const struct kui_game_vga_edit *q=fit->edits;
+    const uint32_t w=(uint32_t)q[3].replacement<<16|q[2].replacement,tx=(uint32_t)q[5].replacement<<16|q[4].replacement;
+    if(r.call.entry_begin!=w+32u || r.call.entry_bytes!=UINT32_C(0x8d000000)-w-32u || r.call.entry_begin==call.entry_begin)
+        fail("the pool is not the start-up arithmetic from the row's end word",x->path);
+    if((r.layout.tx_base^tx)&UINT32_C(0x1fffffff) || tx<KUI_RETAIL_EXEC_ADDRESS+x->bytes || tx+0x6000u>w)
+        fail("the send buffer is not the row's, between the file and the pool",x->path);
+    fprintf(stderr,"  the record is the unedited program's but for the pool (%08X+%u, there %08X+%u) and the send buffer %08X\n",
+        (unsigned)r.call.entry_begin,(unsigned)r.call.entry_bytes,(unsigned)call.entry_begin,(unsigned)call.entry_bytes,
+        (unsigned)r.layout.tx_base);
+    memcpy(r.driver.image_sha256,x->sha,32u);
+    pin_record(x,x->bytes,&r,out);not_on(x,edited,out);not_on(x,proof,out);
+    free(edited);free(proof);
+}
 /* The table: one line for each row, in its order. */
 static const struct listed {uint32_t bytes,crc;const char *name,*kind;
     void (*maker)(const struct program *,struct made *);} listed[]={
     {9513816u,0x780dcabau,"6107181 V1.000 J","NATIVE_LARGE_M",raised_pool},
     {9514072u,0x3235bbf6u,"T1204M V1.002 J","NATIVE_LARGE_M",raised_pool},
     {9514104u,0x0b9bd71cu,"T1207N V1.001 U","NATIVE_LARGE_M",raised_pool},
+    {2290668u,0x350c57b6u,"T22904D 50 V1.001 E","NATIVE_LARGE_M",stunt_gp},
 };
 enum {LISTED=sizeof(listed)/sizeof(listed[0])};
 int main(int argc,char **argv) {

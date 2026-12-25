@@ -703,7 +703,8 @@ else ifneq ($(GUI_GMCACHE_LIST),0)
 $(error GUI_GMCACHE_LIST is 0 or 1)
 endif
 # N1 (docs/cdda-sg2-plasma-study.md 7.3): reviewed records for programs too
-# large to hold whole, pinned by size, CRC-32 and SHA-256; admitted only for
+# large to hold whole, and for Stunt GP (docs/cdda-stunt-gp-study.md 6.3),
+# pinned by size, CRC-32 and SHA-256; admitted only for
 # a reader that publishes what the row's kind asks for (extension bit 2,
 # trial reader M, for a program whose pool the reader raises).
 # GUI_LARGE_ROWS=0 builds the K-UI without it.

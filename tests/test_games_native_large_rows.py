@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-sg2-plasma-study.md 7.3: N1's rows and K-UI's launch check with
 them (tests/test_games_native_large_rows.c, on the launch check's fixture,
-built with K-UI's fixture switches, KUI_NATIVE_LARGE_ROWS and reader M's
-memory-fit rows).
+built with K-UI's fixture switches, KUI_NATIVE_LARGE_ROWS and the memory-fit
+rows of the readers that raise a pool).
 
 usage: test_games_native_large_rows.py [--makelog K-UI-MAKE.log --module M.kui] [PROGRAM...]
 Without programs only the row and fixture checks run. With programs (the
@@ -15,7 +15,8 @@ src/apps/games_native_large_rows.inc; it needs every listed program. An epoch ch
 until the tool regenerates the rows.
 
 The trial table (src/apps/games_cdda_trials.inc, 7.4): the pressings that
-take reader M are exactly the programs of kind M (size, CRC-32, SHA-256); with
+take reader M are exactly the programs of kind M (size, CRC-32, SHA-256) but
+Stunt GP's, whose reader is another file with the same word (OTHER_FILE); with
 --module, trial_m's build, payload size and CRC are that file's."""
 import argparse
 import os
@@ -44,6 +45,11 @@ SOURCES = ["src/core/vmu_native_program.c", "src/core/vmu_native_cache_seed.c", 
            "src/core/hash.c", "src/core/data.c"]
 
 
+# Programs of kind M whose pressing takes another reader than reader M's file:
+# docs/cdda-stunt-gp-study.md 6.3, the shared file of the memory-row discs.
+OTHER_FILE = {(2290668, 0x350C57B6): "Stunt GP (Europe)"}
+
+
 def hexes(text):
     return bytes(int(x, 16) for x in re.findall(r"0x([0-9a-f]{2})\b", text))
 
@@ -56,7 +62,8 @@ def trial_check(module):
         assert len(sha) == 32
         if m.group(3) != "NATIVE_LARGE_M":
             continue
-        rows.add((int(m.group(1)), int(m.group(2), 16), sha))
+        if (int(m.group(1)), int(m.group(2), 16)) not in OTHER_FILE:
+            rows.add((int(m.group(1)), int(m.group(2), 16), sha))
     trials_text = open(os.path.join(ROOT, "src/apps/games_cdda_trials.inc")).read()
     reader = re.search(r'trial_m=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials_text)
     if not reader or reader.group(1) != "0:/KUI/apps/games/retail-native-cdda-m.kui":
@@ -91,8 +98,9 @@ def main():
         binary = os.path.join(tmp, "test-games-native-large-rows")
         subprocess.run([CC, "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic",
                         "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
-                        "-Wl,--wrap=kui_sha256_update", "-Iinclude", "-Itests"] + FIXTURE +
-                       ["-DKUI_NATIVE_LARGE_ROWS=1", "-DKUI_NATIVE_SG2=1", "tests/test_games_native_large_rows.c"] +
+                        "-Wl,--wrap=kui_sha256_update", "-Wl,--wrap=kui_sha256_digest", "-Iinclude", "-Itests"] + FIXTURE +
+                       ["-DKUI_NATIVE_LARGE_ROWS=1", "-DKUI_NATIVE_SG2=1", "-DKUI_NATIVE_STUNT_GP=1",
+                        "tests/test_games_native_large_rows.c"] +
                        SOURCES + ["-o", binary], cwd=ROOT, check=True)
         env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
         r = subprocess.run([binary] + a.programs, env=env, cwd=ROOT)

@@ -32,11 +32,12 @@ for f in $SRC; do
 done
 # games_retail.o's switches without launch timing and without N1 itself (the
 # program is held whole here, and the rows are this tool's output); the memory
-# fit catalog with reader M's rows; the capture hook.
+# fit and port-split catalogs with the rows of the programs the reader edits
+# (one switch for each program's or reader's rows); the capture hook.
 RF=$(flags src/apps/games_retail.c | tr ' ' '\n' | grep -v -e KUI_SMASH_LAUNCH_TIMING -e KUI_NATIVE_LARGE_ROWS | tr '\n' ' ')
 test -n "$RF" || { echo "no flags for src/apps/games_retail.c" >&2; exit 5; }
 cc -std=c11 -O1 -g -w -fno-pie -no-pie -Wl,--wrap=kui_sha256_update \
-  $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
+  $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_STUNT_GP=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
   -I include -I "$W" -I tests tools/native_large_rows.c $objs -o "$W/native_large_rows"
 if [ $CHECK = 1 ]; then
   "$W/native_large_rows" "$MODULE" "$@" > "$W/rows.inc"

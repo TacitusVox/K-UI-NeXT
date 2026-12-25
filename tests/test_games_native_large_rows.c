@@ -11,7 +11,12 @@
  *    the pool is the start-up arithmetic from the new list word W;
  *  - a module without what the row's kind asks for, or a size with no row,
  *    never enters N1; a CRC or SHA-256 mismatch logs the line and gives the
- *    witness answer.
+ *    witness answer;
+ *  - each row's program, held whole and read in pieces, gives READY and the
+ *    row's own record in the reader (docs/cdda-stunt-gp-study.md 6.3); held
+ *    whole with another CRC, another SHA-256, a reader the row is not for, or
+ *    Virtual VMU On, the record is not used. (The program is made up: its
+ *    CRC-32 is forced, and the test answers for its SHA-256.)
  * With program paths (read in place): each program with a row has its size,
  * CRC and SHA-256, the row's record replays on it (the stage's call) and not
  * on the edited copy. Steps 2 and 3 (the two discoveries) are
@@ -23,8 +28,12 @@
 #if !defined(KUI_NATIVE_LARGE_ROWS) || !KUI_NATIVE_LARGE_ROWS || !defined(KUI_NATIVE_SG2) || !KUI_NATIVE_SG2
 #error "build with KUI_NATIVE_LARGE_ROWS=1 and KUI_NATIVE_SG2=1"
 #endif
+#if !defined(KUI_NATIVE_STUNT_GP) || !KUI_NATIVE_STUNT_GP
+#error "build with KUI_NATIVE_STUNT_GP=1"
+#endif
 enum {ROWS=sizeof(native_large_rows)/sizeof(native_large_rows[0])};
-/* The study's programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4). */
+/* The study's programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4), then
+ * Stunt GP (docs/cdda-stunt-gp-study.md 4). A new row is one more entry. */
 static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];uint32_t kind,pool,pool_bytes;} study[]={
     {"6107181",9513816u,0x780dcabau,
         {0x21,0xd8,0x07,0x72,0x19,0x9f,0x15,0x9d,0x2f,0xfe,0x5d,0x75,0x89,0x09,0x1f,0xb9,
@@ -38,6 +47,10 @@ static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];u
         {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
          0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d},NATIVE_LARGE_M,
          0x8c922c80u,7197568u},
+    {"T22904D 50",2290668u,0x350c57b6u,
+        {0x41,0xde,0x18,0xab,0x9d,0x08,0x4b,0x65,0xda,0x71,0x4b,0x2e,0x10,0x92,0xfc,0x39,
+         0xf4,0x46,0x92,0x5f,0x87,0x8a,0x58,0xfb,0xe2,0x51,0xd8,0xa3,0x8c,0x85,0x5d,0xfc},NATIVE_LARGE_M,
+         0x8c245440u,14396352u},
 };
 static const struct kui_game_vga_profile *fit_row(uint32_t bytes,uint32_t crc) {
     const struct kui_game_vga_profile *found=NULL;
@@ -193,6 +206,63 @@ static void entry_tests(const struct native_large_row *row) {
     printf("N1 entry, kind %u: its own readers and the size only; a CRC or SHA-256 mismatch gives the witness answer\n",
         (unsigned)row->kind);
 }
+/* The SHA-256 of a made-up program, answered for one that has the row's. */
+static const struct native_large_row *sha_for;
+void __real_kui_sha256_digest(const struct kui_sha256 *,uint8_t [32]);
+void __wrap_kui_sha256_digest(const struct kui_sha256 *sha,uint8_t out[32]) {
+    if(sha_for && sha->bytes==sha_for->bytes)memcpy(out,sha_for->sha256,32u);
+    else __real_kui_sha256_digest(sha,out);
+}
+/* One launch with a reader the size of the real ones' word, held whole or
+ * (no room for the program) read in pieces. */
+static enum native_cache_result held_launch(const uint8_t *boot,size_t bytes,uint32_t rules,bool word,bool whole,bool vmu_on,
+    struct native_cache_source_proof *proof) {
+    rule_module(boot,bytes,rules!=0u,rules);
+    if(word)extension_word(KUI_NATIVE_LARGE_ROWS_BIT);
+    if(!whole)io.allocation_at=1u;
+    log_used=0u;log_text[0]=0;
+    bool standalone=false;*proof=(struct native_cache_source_proof){0};
+    return native_cache_prepare(&game,&map,true,KUI_RETAIL_READER_ASYNC,false,&package,"/Games/Large",vmu_on,
+        logger,cancelled,proof,&standalone);
+}
+static bool seeded_with(const struct native_large_row *row) {
+    const uint8_t *wire=NULL,*pin=NULL;
+    return kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin) &&
+        !memcmp(wire,row->wire,sizeof(row->wire)) && !memcmp(pin,row->digest,32u);
+}
+static void held_tests(void) {
+    /* A CD music reader with every rule bit, the direct tail and bit 2; the
+     * row's own word taken away gives a reader the row is not for. */
+    const uint32_t all=UINT32_C(0xfffc07ff)|(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT;
+    test_kui_exit_rule_bits=UINT32_C(0x37ff);
+    for(unsigned i=0;i<ROWS;i++) {
+        const struct native_large_row *row=&native_large_rows[i];
+        const uint32_t other=row->kind==NATIVE_LARGE_RULES?0u:row->kind==NATIVE_LARGE_TAIL?
+            all&~(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT:all;
+        const bool other_word=row->kind!=NATIVE_LARGE_M;
+        uint8_t *boot=malloc(row->bytes);CHECK(boot);
+        for(size_t k=0;k<row->bytes;k++)boot[k]=(uint8_t)(k*37u+(k>>9)+5u);
+        force_crc(boot,row->bytes,row->crc);
+        struct native_cache_source_proof proof;
+        sha_for=row;
+        for(unsigned whole=0u;whole<2u;whole++) {
+            CHECK(held_launch(boot,row->bytes,all,true,whole,false,&proof)==NATIVE_CACHE_READY);
+            CHECK(seeded_with(row) && logged("Native VMU mapping: reviewed record; the stage checks the image"));
+            CHECK(proof.complete && proof.crc32==row->crc && !memcmp(proof.sha256,row->sha256,32u));
+            CHECK(held_launch(boot,row->bytes,other,other_word,whole,false,&proof)!=NATIVE_CACHE_READY);
+            CHECK(!memcmp(module,before,sizeof(module)) && !strstr(log_text,"reviewed"));
+        }
+        CHECK(held_launch(boot,row->bytes,all,true,true,true,&proof)!=NATIVE_CACHE_READY && !strstr(log_text,"reviewed"));
+        sha_for=NULL;
+        CHECK(held_launch(boot,row->bytes,all,true,true,false,&proof)!=NATIVE_CACHE_READY && !strstr(log_text,"reviewed"));
+        sha_for=row;boot[row->bytes-1u]^=1u;
+        CHECK(held_launch(boot,row->bytes,all,true,true,false,&proof)!=NATIVE_CACHE_READY && !strstr(log_text,"reviewed"));
+        CHECK(!memcmp(module,before,sizeof(module)));
+        sha_for=NULL;free(boot);
+        printf("row %u: its program gives its record, held whole and in pieces; not with another CRC or SHA-256, "
+            "another reader, or Virtual VMU On\n",i);
+    }
+}
 static void program_tests(int count,char **paths) {
     unsigned matched=0u;
     for(int a=0;a<count;a++) {
@@ -228,6 +298,7 @@ int main(int argc,char **argv) {
     for(unsigned i=0;i<ROWS;i++)
         if(!(seen&(1u<<native_large_rows[i].kind))) {seen|=1u<<native_large_rows[i].kind;entry_tests(&native_large_rows[i]);}
     CHECK(seen==1u<<NATIVE_LARGE_M);
+    held_tests();
     program_tests(argc-1,argv+1);
     printf("test_games_native_large_rows: pass\n");
     return 0;

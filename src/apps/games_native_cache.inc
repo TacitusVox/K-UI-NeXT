@@ -295,8 +295,10 @@ void kui_games_retail_set_memory_release(void (*release)(void));
 void kui_games_retail_set_memory_release(void (*release)(void)) {native_cache_release_memory=release;}
 #if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
 /* N1 (docs/cdda-sg2-plasma-study.md 7.3): a program K-UI cannot hold whole,
- * pinned in source by its size, CRC-32 and SHA-256, with a reviewed record
- * made on the host from production discoveries (tools/native_large_rows.sh).
+ * or one whose record it cannot make on the console
+ * (docs/cdda-stunt-gp-study.md), pinned in source by its size, CRC-32 and
+ * SHA-256, with a reviewed record made on the host from production
+ * discoveries (tools/native_large_rows.sh).
  * Each row's kind says which readers may take it
  * (docs/cdda-large-programs-study.md 6.3). A row of kind M is only for a
  * reader that publishes extension bit 2 (trial reader M), whose stage
@@ -390,7 +392,7 @@ static enum native_cache_result native_cache_large_admit(const struct native_lar
     }
     if(!kui_vmu_native_cache_seed_fill((uint8_t *)package->data+slot,KUI_VMU_NATIVE_CACHE_SEED_BYTES,
         row->wire,sizeof(row->wire)))return NATIVE_CACHE_SKIPPED;
-    if(log)log("Native VMU mapping: reviewed record for a program read in pieces; the stage checks the image");
+    if(log)log("Native VMU mapping: reviewed record; the stage checks the image");
     return NATIVE_CACHE_READY;
 }
 #else
@@ -646,6 +648,18 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     /* File size and CRC select a candidate. Before looking up any record
      * require its whole program's SHA-256, including the six-byte suffix. */
     if(native_cache_exp_route && !direct_tail) {result=NATIVE_CACHE_UNSUPPORTED;goto finished;}
+#endif
+#if defined(KUI_NATIVE_LARGE_ROWS) && KUI_NATIVE_LARGE_ROWS
+    /* A reviewed record for a program held whole (docs/cdda-stunt-gp-study.md
+     * 6.3): the same row, readers and gates as for one read in pieces. Only
+     * with Virtual VMU Off, as every record a CD music reader proves. */
+    if(source_proof && !allow_persistent_cache) {
+        const struct native_large_row *pinned=native_large_row_find(package,dual,map->boot_bytes);
+        if(pinned && source_crc==pinned->crc && !memcmp(image_hash,pinned->sha256,32u)) {
+            result=native_cache_large_admit(pinned,map,package,slot,dual_lease,log);
+            goto finished;
+        }
+    }
 #endif
     if(pending && !native_cache_source_conflict(source_root) &&
        !native_cache_in_tree(source_root,"/kui/gmcache")) {
