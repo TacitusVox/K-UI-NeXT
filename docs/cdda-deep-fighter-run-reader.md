@@ -126,6 +126,16 @@ New (X), CD music Off, Virtual VMU Off, RAM patches Off; cold boot; one launch p
   `diagnostics.txt`.
 - **Afterwards** the everyday reader goes back from `RESTORE/`.
 
+## Delivery
+
+- **ZIP:** `KUI-Deep-Fighter-New-Reader-24DEC2026-1837-CST-f6419bb24044.zip`, 94,945 bytes, SHA-256
+  `64d98f7432a8e67d06ee628c51e4c0d81ecbecad35a71bb99a34dc8fc81fd85b`. The archive is not in the repository; its
+  README, inventory and hashes are [here](evidence/cdda-deep-fighter-run-reader/).
+- **No K-UI in it.** The Diagnostics line must name the installed `9697e21d4a05`.
+- **One file name, three readers.** This reader, the everyday one and the RAM-map build all go to
+  `retail-native-standalone.kui`. Only one can be on the card, so the everyday one goes back after the run.
+- **Status:** sent to the owner on 24 December 2026. Not run yet.
+
 ## Next, by result
 
 | Result | Next step |
