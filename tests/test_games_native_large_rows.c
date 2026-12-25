@@ -7,6 +7,9 @@
  *    size, CRC, SHA-256 and kind are the study's; the record's image is that
  *    program's; it passes the pool rules with the standard lease; sizes are
  *    distinct;
+ *  - docs/cdda-large-programs-study.md 6.3: a row of kind TAIL holds the
+ *    record of the file less its six bytes, one of kind RULES the launch
+ *    check's own;
  *  - for a row of kind M whose pool the memory-fit row's padding pair raises:
  *    the pool is the start-up arithmetic from the new list word W;
  *  - a module without what the row's kind asks for, or a size with no row,
@@ -31,9 +34,13 @@
 #if !defined(KUI_NATIVE_STUNT_GP) || !KUI_NATIVE_STUNT_GP
 #error "build with KUI_NATIVE_STUNT_GP=1"
 #endif
+#if !defined(KUI_NATIVE_LARGE_FIT) || !KUI_NATIVE_LARGE_FIT || !KUI_NATIVE_DIRECT_TAIL_ALLOWED
+#error "build with KUI_NATIVE_LARGE_FIT=1 and KUI_NATIVE_DIRECT_TAIL_ALLOWED=1"
+#endif
 enum {ROWS=sizeof(native_large_rows)/sizeof(native_large_rows[0])};
 /* The study's programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4), then
- * Stunt GP (docs/cdda-stunt-gp-study.md 4). A new row is one more entry. */
+ * Stunt GP (docs/cdda-stunt-gp-study.md 4) and Incoming (E, US) and L.O.L.
+ * (docs/cdda-large-programs-study.md 6.3). A new row is one more entry. */
 static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];uint32_t kind,pool,pool_bytes;} study[]={
     {"6107181",9513816u,0x780dcabau,
         {0x21,0xd8,0x07,0x72,0x19,0x9f,0x15,0x9d,0x2f,0xfe,0x5d,0x75,0x89,0x09,0x1f,0xb9,
@@ -51,6 +58,18 @@ static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];u
         {0x41,0xde,0x18,0xab,0x9d,0x08,0x4b,0x65,0xda,0x71,0x4b,0x2e,0x10,0x92,0xfc,0x39,
          0xf4,0x46,0x92,0x5f,0x87,0x8a,0x58,0xfb,0xe2,0x51,0xd8,0xa3,0x8c,0x85,0x5d,0xfc},NATIVE_LARGE_M,
          0x8c245440u,14396352u},
+    {"T40701D-50",11448614u,0x03bab3efu,
+        {0xb9,0x49,0x31,0x03,0x27,0x36,0xd7,0xc2,0x80,0xbc,0xb1,0x5a,0x97,0xd0,0xc0,0xa8,
+         0x25,0xe6,0x4a,0x5a,0xed,0x9f,0x58,0x85,0x9a,0x86,0xd3,0x0b,0xa1,0x08,0xab,0xfe},NATIVE_LARGE_TAIL,
+         0x8cafb120u,5263072u},
+    {"T12503N",11454022u,0x2bdd1f10u,
+        {0xfe,0xc4,0xd0,0x4c,0x30,0x06,0x64,0xf0,0xab,0x4d,0x2e,0x19,0x32,0xaf,0x12,0x6e,
+         0x32,0xda,0xa3,0x9e,0xab,0xc0,0x7d,0xa0,0x0d,0x7f,0x01,0x5c,0xa1,0xe0,0xfe,0x93},NATIVE_LARGE_TAIL,
+         0x8cafc640u,5257664u},
+    {"T2106M",5502328u,0xb71e6d11u,
+        {0x2e,0x85,0x86,0xea,0x3d,0x5a,0x97,0xba,0x91,0x57,0xd4,0x10,0x4c,0x94,0x3a,0x25,
+         0xa4,0x2c,0xab,0x41,0xa8,0x57,0x44,0x07,0x43,0x65,0xb5,0x83,0x74,0xd6,0x64,0x5d},NATIVE_LARGE_RULES,
+         0x8c54f580u,2296448u},
 };
 static const struct kui_game_vga_profile *fit_row(uint32_t bytes,uint32_t crc) {
     const struct kui_game_vga_profile *found=NULL;
@@ -72,7 +91,10 @@ static void row_tests(void) {
         /* The study's program, in its order. */
         CHECK(row->bytes==study[i].bytes && row->crc==study[i].crc && !memcmp(row->sha256,study[i].sha256,32u));
         CHECK(row->kind==study[i].kind);
-        CHECK(r.driver.image_bytes==row->bytes && r.driver.load_address==KUI_RETAIL_EXEC_ADDRESS &&
+        const struct kui_native_direct_tail *tail=kui_native_direct_tail_image(row->bytes,row->sha256);
+        CHECK((row->kind==NATIVE_LARGE_TAIL)==(tail!=NULL));
+        if(tail)CHECK(kui_native_direct_tail_record(tail,&r));
+        else CHECK(r.driver.image_bytes==row->bytes && r.driver.load_address==KUI_RETAIL_EXEC_ADDRESS &&
               !memcmp(r.driver.image_sha256,row->sha256,32u));
         CHECK(r.call.entry_begin==study[i].pool && r.call.entry_bytes==study[i].pool_bytes);
         /* A reader raises the pool of a program of kind M, and of no other. */
@@ -276,6 +298,7 @@ static void program_tests(int count,char **paths) {
         uint8_t sha[32];digest(boot,(size_t)n,sha);
         CHECK(kui_crc32(0u,boot,(size_t)n)==row->crc && !memcmp(sha,row->sha256,32u));
         struct kui_vmu_native_resolution out;
+        if(row->kind==NATIVE_LARGE_TAIL)n-=KUI_DIRECT_TAIL_BYTES; /* the stage replays it on the file less six bytes */
         CHECK(kui_vmu_native_resolution_cache_replay(boot,(size_t)n,KUI_RETAIL_EXEC_ADDRESS,row->wire,
             sizeof(row->wire),row->digest,&out));
         uint8_t wire[1024];CHECK(kui_vmu_native_resolution_cache_encode(&out,wire,sizeof(wire)) &&
@@ -297,7 +320,7 @@ int main(int argc,char **argv) {
     uint32_t seen=0u;
     for(unsigned i=0;i<ROWS;i++)
         if(!(seen&(1u<<native_large_rows[i].kind))) {seen|=1u<<native_large_rows[i].kind;entry_tests(&native_large_rows[i]);}
-    CHECK(seen==1u<<NATIVE_LARGE_M);
+    CHECK(seen==(1u<<NATIVE_LARGE_RULES|1u<<NATIVE_LARGE_M|1u<<NATIVE_LARGE_TAIL));
     held_tests();
     program_tests(argc-1,argv+1);
     printf("test_games_native_large_rows: pass\n");

@@ -31,8 +31,12 @@
  *   the same functions find in the unedited program; only the pool (the
  *   raise) and the send buffer (the move) may differ. The record then gets
  *   the unedited program's SHA-256.
+ * whole (kinds RULES and TAIL), docs/cdda-large-programs-study.md 6.3: a
+ *   program that needs no edit of the pool. The record is the launch check's
+ *   own, with a reader that has the direct tail: of the whole file (RULES),
+ *   or of the file less its reviewed last six bytes (TAIL).
  * Built by tools/native_large_rows.sh.
- * usage: native_large_rows M.kui PROGRAM... */
+ * usage: native_large_rows M.kui TAIL.kui PROGRAM... */
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN native_cache_tests
 #include "test_games_native_cache.c"
 #include "kui/game_memory_fit.h"
@@ -234,21 +238,38 @@ static void stunt_gp(const struct program *x,struct made *out) {
     pin_record(x,x->bytes,&r,out);not_on(x,edited,out);not_on(x,proof,out);
     free(edited);free(proof);
 }
-/* The table: one line for each row, in its order. */
+static void whole(const struct program *x,struct made *out) {
+    struct kui_vmu_native_resolution r;uint8_t wire[1024],seed[1024];bool seeded;
+    if(discover_on(x,x->boot,"held whole",&r,wire,&seeded,seed)!=NATIVE_CACHE_READY)
+        fail("the launch held whole is not READY",x->path);
+    const uint32_t n=r.driver.image_bytes;
+    if(n!=x->bytes && !kui_native_direct_tail_record(kui_native_direct_tail_image(x->bytes,x->sha),&r))
+        fail("the record is not of the file nor of the file less its reviewed six bytes",x->path);
+    pin_record(x,n,&r,out);
+    if(memcmp(out->wire,wire,1024u))fail("the record is not the launch's",x->path);
+}
+/* The table: one line for each row, in its order. module: the reader the
+ * maker's launches use, 1 for M.kui, 2 for TAIL.kui. */
 static const struct listed {uint32_t bytes,crc;const char *name,*kind;
-    void (*maker)(const struct program *,struct made *);} listed[]={
-    {9513816u,0x780dcabau,"6107181 V1.000 J","NATIVE_LARGE_M",raised_pool},
-    {9514072u,0x3235bbf6u,"T1204M V1.002 J","NATIVE_LARGE_M",raised_pool},
-    {9514104u,0x0b9bd71cu,"T1207N V1.001 U","NATIVE_LARGE_M",raised_pool},
-    {2290668u,0x350c57b6u,"T22904D 50 V1.001 E","NATIVE_LARGE_M",stunt_gp},
+    int module;void (*maker)(const struct program *,struct made *);} listed[]={
+    {9513816u,0x780dcabau,"6107181 V1.000 J","NATIVE_LARGE_M",1,raised_pool},
+    {9514072u,0x3235bbf6u,"T1204M V1.002 J","NATIVE_LARGE_M",1,raised_pool},
+    {9514104u,0x0b9bd71cu,"T1207N V1.001 U","NATIVE_LARGE_M",1,raised_pool},
+    {2290668u,0x350c57b6u,"T22904D 50 V1.001 E","NATIVE_LARGE_M",1,stunt_gp},
+    {11448614u,0x03bab3efu,"T40701D-50 V1.002 E","NATIVE_LARGE_TAIL",2,whole},
+    {11454022u,0x2bdd1f10u,"T12503N V1.000 U","NATIVE_LARGE_TAIL",2,whole},
+    {5502328u,0xb71e6d11u,"T2106M V1.001 J","NATIVE_LARGE_RULES",2,whole},
 };
 enum {LISTED=sizeof(listed)/sizeof(listed[0])};
 int main(int argc,char **argv) {
-    enum {MODULES=1};
-    if(argc<2+MODULES) {fprintf(stderr,"usage: native_large_rows M.kui PROGRAM...\n");return 2;}
+    enum {MODULES=2};
+    if(argc<2+MODULES) {fprintf(stderr,"usage: native_large_rows M.kui TAIL.kui PROGRAM...\n");return 2;}
     test_kui_exit_rule_bits=LARGE_ROWS_RULE_BITS;test_kui_pd107_allowed=true;test_kui_pd107_ram_end_allowed=true;
     test_kui_data_word_proof=true;test_kui_start_rows=true;test_kui_heap_v201_allowed=true;
     test_kui_layout_unaligned_allowed=true;test_kui_early_sdk_allowed=true;
+    load_module(argv[2]);
+    if(!(kui_native_exit_rules_published(real_before,real_bytes)&(uint32_t)KUI_NATIVE_DIRECT_TAIL_BIT))
+        fail("the module does not publish the direct tail",argv[2]);
     load_module(argv[1]);
     if(!(kui_native_extensions_published(real_before,real_bytes,true)&KUI_NATIVE_LARGE_ROWS_BIT))
         fail("the module does not publish extension bit 2",argv[1]);
@@ -287,9 +308,12 @@ int main(int argc,char **argv) {
         const struct program *x=&given[i];struct made m;char sh[65],ph[65];struct kui_vmu_native_resolution r;
         hex32(x->sha,sh);
         fprintf(stderr,"%s (%s): %u bytes, CRC %08X, SHA-256 %s\n",x->path,listed[i].name,(unsigned)x->bytes,(unsigned)x->crc,sh);
+        load_module(argv[listed[i].module]);
         listed[i].maker(x,&m);
         hex32(m.pin,ph);
         if(!kui_vmu_native_resolution_cache_inspect_config(m.wire,sizeof(m.wire),&r))fail("the record does not decode",x->path);
+        if((r.driver.image_bytes!=x->bytes)!=!strcmp(listed[i].kind,"NATIVE_LARGE_TAIL"))
+            fail("the record's size is not the listed kind's",x->path);
         fprintf(stderr,"  %s, record of %u bytes: digest %s; replay on the unedited program: pass; pool %08X+%u, "
             "driver family %u, heap family %u, exit family %u, initializer slot %08X\n",listed[i].kind,
             (unsigned)r.driver.image_bytes,ph,(unsigned)r.call.entry_begin,(unsigned)r.call.entry_bytes,

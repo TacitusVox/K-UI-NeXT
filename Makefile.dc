@@ -363,7 +363,7 @@ $(GUI_EXIT_RULE_OBJECTS) build/dc/src/core/vmu_native_program.o: build/dc/island
 force-island-pair-config:
 build/dc/island-pair.config: force-island-pair-config
 	@mkdir -p $(@D)
-	@printf 'pair=%s\nviva=%s\nstack=%s\ndirect=%s\nzerobss=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_VIVA_STACK)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' > $@.new
+	@printf 'pair=%s\nviva=%s\nstack=%s\ndirect=%s\nzerobss=%s\nlargefit=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_VIVA_STACK)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' '$(GUI_LARGE_FIT)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1
@@ -496,6 +496,15 @@ build/dc/src/core/vmu_native_program.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_TAIL=1 -
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_TAIL=1 -DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1
 else ifneq ($(GUI_DIRECT_TAIL),0)
 $(error GUI_DIRECT_TAIL is 0 or 1)
+endif
+# Two more of them, Incoming (Europe) and (US)
+# (docs/cdda-large-programs-study.md 6.3). GUI_LARGE_FIT=0 builds the K-UI
+# without them, and refuses both games' reviewed records.
+GUI_LARGE_FIT ?= 1
+ifeq ($(GUI_LARGE_FIT),1)
+build/dc/src/core/vmu_native_program.o build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LARGE_FIT=1
+else ifneq ($(GUI_LARGE_FIT),0)
+$(error GUI_LARGE_FIT is 0 or 1)
 endif
 # S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): a zero-tail row's prefix SHA-256
 # from the whole-file pass's 64 KiB states. GUI_ZERO_TAIL_MARKS=0 builds the
@@ -706,7 +715,9 @@ endif
 # large to hold whole, and for Stunt GP (docs/cdda-stunt-gp-study.md 6.3),
 # pinned by size, CRC-32 and SHA-256; admitted only for
 # a reader that publishes what the row's kind asks for (extension bit 2,
-# trial reader M, for a program whose pool the reader raises).
+# trial reader M, for a program whose pool the reader raises; the exit rules,
+# and bit 19 for a program with a six-byte tail,
+# docs/cdda-large-programs-study.md 6.3).
 # GUI_LARGE_ROWS=0 builds the K-UI without it.
 GUI_LARGE_ROWS ?= 1
 ifeq ($(GUI_LARGE_ROWS),1)
