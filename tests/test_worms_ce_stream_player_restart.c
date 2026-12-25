@@ -16,16 +16,17 @@
 #include "test_worms_ce_stream_copy.c"
 #endif
 
-#define TABLE_COPY UINT32_C(0x8cee0040)
+#define TABLE_COPY (SLOT|UINT32_C(0x00200140)) /* In the worker's page. */
 #define SNDCORE_BASE UINT32_C(0x03d50000)
 static uint32_t table,device_word;
 static unsigned installs,buffers,visits;
 static bool refuse_device;
 uint32_t kui_armada_ce_stream_sndcore_base(void) { return SNDCORE_BASE; }
 bool kui_armada_ce_stream_restart_install(
-    const struct kui_armada_ce_excerpt_binding *binding,uint32_t sndcore_base) {
+    const struct kui_armada_ce_excerpt_binding *binding,uint32_t sndcore_base,
+    struct kui_armada_ce_stream_native *native) {
     /* Between the player's own reference and its buffer, and once. */
-    CHECK(binding==&player.binding && sndcore_base==SNDCORE_BASE);
+    CHECK(binding==&player.binding && sndcore_base==SNDCORE_BASE && native==&player.native);
     CHECK(player.stats.device_reference==1u && !player.stats.buffer && !buffers);
     CHECK(!bus.consumer && !bus.control && !installs);++installs;
     if(refuse_device) return false;

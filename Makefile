@@ -523,18 +523,22 @@ test-worms-ce-stream: build/test-worms-ce-live-sound build/test-worms-ce-stream-
 	./build/test-worms-ce-stream-voices
 # The game's sound restart under the CD music player (docs/wince-sound-restart.md).
 .PHONY: test-wince-sound-restart
-test-wince-sound-restart: build/test-wince-sound-restart build/test-wince-sound-restart-sega-rally-2-jpn build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole build/test-wince-sound-restart-binder build/test-wince-sound-restart-binder-sega-rally-2-jpn
+test-wince-sound-restart: build/test-wince-sound-restart build/test-wince-sound-restart-table build/test-wince-sound-restart-sega-rally-2-jpn build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole build/test-wince-sound-restart-binder build/test-wince-sound-restart-binder-sega-rally-2-jpn
 	./build/test-wince-sound-restart
 	./build/test-wince-sound-restart-sega-rally-2-jpn
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-table
 	./build/test-wince-sound-restart-player
 	./build/test-wince-sound-restart-player-whole
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-binder
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-binder-sega-rally-2-jpn
 # The Japanese disc's own sndcore.dll keeps the restart's words elsewhere.
 build/test-wince-sound-restart-sega-rally-2-jpn build/test-wince-sound-restart-binder-sega-rally-2-jpn: SOUND_RESTART_KERNEL := -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS_KERNEL=KUI_WINCE_CDDA_WORMS_KERNEL_SEGA_RALLY_2_JPN
-build/test-wince-sound-restart build/test-wince-sound-restart-sega-rally-2-jpn: tests/test_armada_ce_stream_restart.c src/loader/armada_ce_stream_restart.c include/kui/armada_ce_stream_restart.h include/kui/armada_ce_excerpt.h include/kui/wince_cdda_worms_dlls.h include/kui/wince_cdda_worms_kernels.h
+build/test-wince-sound-restart build/test-wince-sound-restart-sega-rally-2-jpn: tests/test_armada_ce_stream_restart.c src/loader/armada_ce_stream_restart.c include/kui/armada_ce_stream_restart.h include/kui/armada_ce_stream_native.h include/kui/armada_ce_excerpt.h include/kui/wince_cdda_worms_dlls.h include/kui/wince_cdda_worms_kernels.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $(SOUND_RESTART_KERNEL) $< -o $@
+build/test-wince-sound-restart-table: tests/test_worms_ce_stream_native_table.c tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_stream_native.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_restart.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_WORMS=1 -DKUI_ARMADA_CE_STREAM_RESTART=1 $< src/loader/armada_ce_stream_native.c -o $@
 build/test-wince-sound-restart-player-whole: SOUND_RESTART_FIXTURE := -DRESTART_WHOLE_FIXTURE=1
 build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole: tests/test_worms_ce_stream_player_restart.c tests/test_worms_ce_stream_copy.c tests/test_armada_ce_stream_player.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_native.h include/kui/armada_ce_stream_restart.h
 	@mkdir -p $(@D)

@@ -212,6 +212,38 @@ bool kui_armada_ce_stream_native_reap(struct kui_armada_ce_stream_native *s,
     if(!release_allocation(s,o)) return false;
     s->resumed=0;s->status=KUI_ARMADA_CE_STREAM_NATIVE_COMPLETE;return true;
 }
+#if KUI_ARMADA_CE_STREAM_RESTART
+bool kui_armada_ce_stream_native_table(struct kui_armada_ce_stream_native *s,
+    const struct kui_armada_ce_stream_native_ops *ops,const uint32_t *methods,uint32_t count,
+    uint32_t *out) {
+    const struct kui_armada_ce_stream_native_ops *o=operations(ops);
+    if(!s || !o || !methods || !out || !count || count>KUI_ARMADA_CE_STREAM_TABLE_METHODS ||
+       !s->thread || !s->allocation || !s->allocation_owner || !s->allocation_p1 || s->consumer_cs)
+        return reject(s,KUI_ARMADA_CE_STREAM_NATIVE_ARGUMENT);
+    if(!context_valid(s,o)) return false;
+    uint32_t bridges=0;
+    for(uint32_t i=0;i<KUI_ARMADA_CE_STREAM_TABLE_METHODS;i++) {
+        uint32_t value=i<count?methods[i]:0u;
+        if(value>=0x8c010000u && value<0x8d000000u && !(value&1u) && bridges<KUI_ARMADA_CE_STREAM_BRIDGES) {
+            uint32_t at=KUI_ARMADA_CE_STREAM_BRIDGE_AT+bridges++*KUI_ARMADA_CE_STREAM_VENEER_PUBLISH_BYTES;
+            for(unsigned k=0;k<KUI_ARMADA_CE_STREAM_VENEER_BYTES/4u;k++)
+                if(!o->write32(o->context,s->allocation_p1+at+4u*k,veneer_word(k,s->api.set_kmode,value)))
+                    return reject(s,KUI_ARMADA_CE_STREAM_NATIVE_PUBLICATION);
+            value=s->allocation_owner+at;
+        } else if(value>=0x80000000u || (value&1u) || (i<count && value<0x10000u))
+            return reject(s,KUI_ARMADA_CE_STREAM_NATIVE_ARGUMENT);
+        if(!o->write32(o->context,s->allocation_p1+KUI_ARMADA_CE_STREAM_TABLE_AT+4u*i,value))
+            return reject(s,KUI_ARMADA_CE_STREAM_NATIVE_PUBLICATION);
+    }
+    if(!o->publish_code(o->context,s->allocation_p1+KUI_ARMADA_CE_STREAM_BRIDGE_AT,
+                        KUI_ARMADA_CE_STREAM_TABLE_PUBLISH_BYTES) ||
+       !invoke(s,o,s->api.flush_instruction_cache,s->api.owner_handle,
+               s->allocation+KUI_ARMADA_CE_STREAM_BRIDGE_AT,KUI_ARMADA_CE_STREAM_TABLE_PUBLISH_BYTES,0,0,0))
+        return reject(s,KUI_ARMADA_CE_STREAM_NATIVE_PUBLICATION);
+    if(!context_valid(s,o)) return false;
+    *out=s->allocation_owner+KUI_ARMADA_CE_STREAM_TABLE_AT;return true;
+}
+#endif
 bool kui_armada_ce_stream_native_ticks(struct kui_armada_ce_stream_native *s,
     const struct kui_armada_ce_stream_native_ops *ops,uint32_t *out) {
     const struct kui_armada_ce_stream_native_ops *o=operations(ops);

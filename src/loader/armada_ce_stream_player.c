@@ -540,7 +540,8 @@ static bool create_buffer(void) {
 #if KUI_ARMADA_CE_STREAM_RESTART
         /* A sound library that is not the known one keeps its own table, and
          * the music plays as without this change. */
-        (void)kui_armada_ce_stream_restart_install(&player.binding,kui_armada_ce_stream_sndcore_base());
+        (void)kui_armada_ce_stream_restart_install(&player.binding,
+            kui_armada_ce_stream_sndcore_base(),&player.native);
 #endif
     }
     player.stats.last_hresult=call(player.binding.create_buffer,player.binding.device,

@@ -110,11 +110,38 @@ uint32_t kui_armada_ce_excerpt_ce_call(uint32_t target,const uint32_t args[8]) {
     if(target==ADDREF) {++add_refs;note('a');return ++*at(DEVICE+8u);}
     CHECK(target==RELEASE);++releases;note('r');return --*at(DEVICE+8u);
 }
+/* The worker's page (tests/test_worms_ce_stream_native_table.c has the real
+ * one). The game's threads run in user mode: every word they load and every
+ * address they jump to is one of the game's own process. */
+#define PAGE (SLOT|UINT32_C(0x00200000))
+#define COPY (PAGE+320u)
+#define BRIDGE(i) (PAGE+128u+96u*(i))
+static struct kui_armada_ce_stream_native native_state;
+static uint32_t (*bridge[2])(uint32_t);
+static bool refuse_table;
+static unsigned tables;
+bool kui_armada_ce_stream_native_table(struct kui_armada_ce_stream_native *state,
+    const struct kui_armada_ce_stream_native_ops *ops,const uint32_t *methods,uint32_t count,
+    uint32_t *out) {
+    CHECK(state==&native_state && !ops && methods && count==11u && out && !locks);
+    /* Nothing of the device has changed yet. */
+    CHECK(*at(DEVICE)==LOW(TABLE) && !kui_armada_ce_stream_restart_table());
+    ++tables;if(refuse_table) return false;
+    for(unsigned i=0;i<count;i++) {
+        *at(COPY+4u*i)=i==1u || i==2u?BRIDGE(i-1u):methods[i];
+        if(i==1u || i==2u) {
+            CHECK(methods[i]!=*at(TABLE+4u*i));
+            bridge[i-1u]=(uint32_t (*)(uint32_t))(uintptr_t)methods[i];
+        } else CHECK(methods[i]==*at(TABLE+4u*i) && methods[i]<0x80000000u);
+    }
+    *out=COPY;return true;
+}
 static struct kui_armada_ce_excerpt_binding binding;
 /* The game's device with its 16 voice buffers and `users` other users. */
 static void world(uint32_t users) {
     memset(ram,0,sizeof(ram));memset(&restart,0,sizeof(restart));
-    locks=frees=add_refs=releases=reads=order_at=0;order[0]=0;on_enter=NULL;next_piece=0x001d0000u;
+    locks=frees=add_refs=releases=reads=order_at=tables=0;order[0]=0;on_enter=NULL;next_piece=0x001d0000u;
+    bridge[0]=bridge[1]=NULL;refuse_table=false;
     for(unsigned i=0;i<11u;i++) *at(TABLE+4u*i)=LOW(DSOUND)+0x1800u+0x40u*i;
     *at(TABLE+4u)=LOW(ADDREF);*at(TABLE+8u)=LOW(RELEASE);
     for(unsigned i=0;i<8u;i++) *at(MEMORY_TABLE+4u*i)=LOW(CORE)+0x3000u+0x20u*i;
@@ -132,14 +159,18 @@ static void world(uint32_t users) {
         .enter_cs=ENTER,.leave_cs=LEAVE};
 }
 static uint32_t game(unsigned slot,uint32_t device) {
-    uint32_t (*method)(uint32_t)=(uint32_t (*)(uint32_t))(uintptr_t)restart.table[slot];
-    return method(device);
+    uint32_t table=*at(device),method;
+    CHECK(table<0x80000000u && table==COPY && slot && slot<3u);
+    method=*at(table+4u*slot);
+    CHECK(method<0x80000000u && method==BRIDGE(slot-1u) && bridge[slot-1u]);
+    return bridge[slot-1u](device);
 }
 /* The player takes the device, then makes its buffer. */
 static void player_takes(void) {
     ++*at(DEVICE+8u);
-    CHECK(kui_armada_ce_stream_restart_install(&binding,CORE_BASE));
-    CHECK(*at(DEVICE)==kui_armada_ce_stream_restart_table() && kui_armada_ce_stream_restart_original()==LOW(TABLE));
+    CHECK(kui_armada_ce_stream_restart_install(&binding,CORE_BASE,&native_state) && tables==1u);
+    CHECK(kui_armada_ce_stream_restart_table()==COPY && *at(DEVICE)==COPY);
+    CHECK(kui_armada_ce_stream_restart_original()==LOW(TABLE));
     *at(BUFFER+8u)=*at(DEVICE+20u);*at(DEVICE+20u)=LOW(BUFFER);++*at(DEVICE+8u);
     kui_armada_ce_stream_restart_visit();CHECK(!frees);
     kui_armada_ce_stream_restart_buffer(LOW(BUFFER));
@@ -167,15 +198,14 @@ static void broken_list(void) { *at(MEMORY+28u)=0x0c000002u; }
 int main(void) {
     /* Installation: only the AddRef and Release entries differ. */
     world(20u);
-    for(unsigned i=0;i<11u;i++) restart.table[i]=0u;
     CHECK(!kui_armada_ce_stream_restart_table() && !kui_armada_ce_stream_restart_original());
     kui_armada_ce_stream_restart_visit();kui_armada_ce_stream_restart_buffer(BUFFER);
     CHECK(!reads && !restart.buffer);
     player_takes();
-    for(unsigned i=0;i<11u;i++) CHECK((restart.table[i]==*at(TABLE+4u*i))==(i!=1u && i!=2u));
-    CHECK(!kui_armada_ce_stream_restart_install(&binding,CORE_BASE));++cases;
+    for(unsigned i=0;i<11u;i++) CHECK((*at(COPY+4u*i)==*at(TABLE+4u*i))==(i!=1u && i!=2u));
+    CHECK(!kui_armada_ce_stream_restart_install(&binding,CORE_BASE,&native_state) && tables==1u);++cases;
     /* Anything unknown leaves the device as it is. */
-    for(unsigned bad=0;bad<14u;bad++) {
+    for(unsigned bad=0;bad<15u;bad++) {
         world(20u);uint32_t base=CORE_BASE;
         switch(bad) {
         case 0: *at(MEMORY)+=4u;break;
@@ -192,13 +222,16 @@ int main(void) {
         case 11: *at(TABLE+8u)+=4u;break;
         case 12: *at(DEVICE)+=4u;break;
         case 13: base=0u;break;
+        case 14: refuse_table=true;break; /* No page for the copy. */
         }
         uint32_t first=*at(DEVICE);
-        CHECK(!kui_armada_ce_stream_restart_install(&binding,base) && *at(DEVICE)==first);
+        CHECK(!kui_armada_ce_stream_restart_install(&binding,base,&native_state) && *at(DEVICE)==first);
+        CHECK(tables==(bad==14u?1u:0u));
         CHECK(!kui_armada_ce_stream_restart_table() && !restart.installed);
         reads=0;kui_armada_ce_stream_restart_visit();CHECK(!reads && !frees);++cases;
     }
-    CHECK(!kui_armada_ce_stream_restart_install(NULL,CORE_BASE));
+    CHECK(!kui_armada_ce_stream_restart_install(NULL,CORE_BASE,&native_state));
+    CHECK(!kui_armada_ce_stream_restart_install(&binding,CORE_BASE,NULL));
     /* The order of the game that showed the fault: MIDI closes first, the
      * device last. The device's last Release frees the old set, forty sets on. */
     world(20u);player_takes();
@@ -253,7 +286,7 @@ int main(void) {
     CHECK(!counts.restarts && !counts.pieces && counts.refused==1u);
     kui_armada_ce_stream_restart_counts(NULL);++cases;
     /* The player holds the device and has no buffer yet. */
-    world(0u);++*at(DEVICE+8u);CHECK(kui_armada_ce_stream_restart_install(&binding,CORE_BASE));banks();
+    world(0u);++*at(DEVICE+8u);CHECK(kui_armada_ce_stream_restart_install(&binding,CORE_BASE,&native_state));banks();
     CHECK(game(2u,DEVICE)==1u);check_empty(1u,4u);++cases;
     printf("PASS CD music with the game's sound restart: %u cases, %u checks; private game, kernel and library bytes=0\n",
         cases,checks);

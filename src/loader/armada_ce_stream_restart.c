@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/armada_ce_stream_restart.h"
+#include "kui/armada_ce_stream_native.h"
 
 #if !defined(KUI_ARMADA_CE_STREAM) || KUI_ARMADA_CE_STREAM != 1 || !defined(KUI_RETAIL_CE) || \
     KUI_ARMADA_CE_STREAM_RESTART != 1
@@ -42,7 +43,7 @@ static struct {
     uint32_t slot,device,buffer,memory,count,references,original;
     uint32_t free_piece,add_ref,release,enter,leave;
     uint32_t voice[VOICES]; /* The device's own pieces, for its whole life. */
-    uint32_t table[METHODS];
+    uint32_t table; /* Where the game's threads find the copy. */
     uint32_t installed;
     struct kui_armada_ce_stream_restart_counts counts;
 } restart;
@@ -121,7 +122,8 @@ static void reclaim(void) {
     if(freed) {++restart.counts.restarts;restart.counts.pieces+=freed;}
     (void)call(restart.leave,restart.memory+MEMORY_LOCK,0);
 }
-/* The game's threads call these two through the device's table. */
+/* The game's threads come here through the device's table and its bridges, in
+ * kernel mode on their own stacks (kui_armada_ce_stream_native_table). */
 static uint32_t add_ref(uint32_t device) {
     reclaim();
     return call(restart.add_ref,device,0);
@@ -134,9 +136,10 @@ static uint32_t release(uint32_t device) {
     return references;
 }
 bool kui_armada_ce_stream_restart_install(
-        const struct kui_armada_ce_excerpt_binding *binding,uint32_t sndcore_base) {
-    if(restart.installed || !binding || !sndcore_base) return false;
-    uint32_t value;
+        const struct kui_armada_ce_excerpt_binding *binding,uint32_t sndcore_base,
+        struct kui_armada_ce_stream_native *native) {
+    if(restart.installed || !binding || !sndcore_base || !native) return false;
+    uint32_t value,method[METHODS];
     restart.slot=binding->owner_slot;restart.device=binding->device;
     uint32_t core=restart.slot|(sndcore_base&0x01ffffffu);
     restart.count=core+CORE_COUNT;
@@ -156,18 +159,19 @@ bool kui_armada_ce_stream_restart_install(
         piece=word(piece+PIECE_NEXT);
     }
     if(found!=VOICES) return false;
-    for(unsigned i=0;i<METHODS;i++) restart.table[i]=word(binding->device_vtable+4u*i);
-    restart.add_ref=restart.table[1];restart.release=restart.table[2];
+    for(unsigned i=0;i<METHODS;i++) method[i]=word(binding->device_vtable+4u*i);
+    restart.add_ref=method[1];restart.release=method[2];
     restart.original=word(restart.device);value=restart.original;
     if(!pointer(&value) || value!=binding->device_vtable ||
        !pointer(&restart.add_ref) || restart.add_ref!=binding->add_ref ||
        !pointer(&restart.release) || restart.release!=binding->device_release) return false;
     restart.enter=binding->enter_cs;restart.leave=binding->leave_cs;
-    restart.table[1]=(uint32_t)(uintptr_t)add_ref;
-    restart.table[2]=(uint32_t)(uintptr_t)release;
+    method[1]=(uint32_t)(uintptr_t)add_ref;
+    method[2]=(uint32_t)(uintptr_t)release;
+    if(!kui_armada_ce_stream_native_table(native,NULL,method,METHODS,&restart.table)) return false;
     restart.references=1u;restart.buffer=0;
     publish();restart.installed=1u;publish();
-    device_word((uint32_t)(uintptr_t)restart.table);
+    device_word(restart.table);
     return true;
 }
 void kui_armada_ce_stream_restart_buffer(uint32_t buffer) {
@@ -177,7 +181,7 @@ void kui_armada_ce_stream_restart_buffer(uint32_t buffer) {
 }
 void kui_armada_ce_stream_restart_visit(void) { reclaim(); }
 uint32_t kui_armada_ce_stream_restart_table(void) {
-    return restart.installed?(uint32_t)(uintptr_t)restart.table:0u;
+    return restart.installed?restart.table:0u;
 }
 uint32_t kui_armada_ce_stream_restart_original(void) {
     return restart.installed?restart.original:0u;

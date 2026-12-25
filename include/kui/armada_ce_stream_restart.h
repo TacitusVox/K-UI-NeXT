@@ -11,8 +11,11 @@
  * keeps that one user, and the old banks stay until the next set is refused.
  *
  * While the player holds the device, the device's method table is therefore a
- * copy in the player's own memory with two methods wrapped: AddRef, which is
- * how DirectSoundCreate hands out the device that already exists, and Release.
+ * copy with two methods wrapped: AddRef, which is how DirectSoundCreate hands
+ * out the device that already exists, and Release. The game's threads run in
+ * user mode, so the copy and the way into both wrappers lie in the page that
+ * Windows CE gave the player's thread, never in K-UI's own memory
+ * (kui_armada_ce_stream_native_table).
  * Whenever only the player still holds the device and SNDCORE has no other
  * user, which is exactly when SNDCORE would have shut down, every piece of its
  * sound memory that is not the device's own is freed through its own method.
@@ -28,6 +31,7 @@
 #error "The sound restart switch must be zero or one"
 #endif
 
+struct kui_armada_ce_stream_native;
 struct kui_armada_ce_stream_restart_counts {
     uint32_t restarts; /* Times the abandoned sound memory was freed. */
     uint32_t pieces;   /* Pieces freed in all. */
@@ -38,7 +42,8 @@ struct kui_armada_ce_stream_restart_counts {
  * done and its buffer not yet made. False changes nothing: the device keeps
  * its table and the player runs as it did. */
 bool kui_armada_ce_stream_restart_install(
-    const struct kui_armada_ce_excerpt_binding *binding,uint32_t sndcore_base);
+    const struct kui_armada_ce_excerpt_binding *binding,uint32_t sndcore_base,
+    struct kui_armada_ce_stream_native *native);
 /* The player's buffer exists and holds the device as well. */
 void kui_armada_ce_stream_restart_buffer(uint32_t buffer);
 /* Every visit of the player's thread: the game closed its last sound user
