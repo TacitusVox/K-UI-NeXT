@@ -95,6 +95,8 @@ FRESULT f_read(FIL *file,void *out,UINT bytes,UINT *got) {
     if(card.track_fails && !strcmp(card.name,kui_music_track_file(card.track))) {--card.track_fails;return FR_DISK_ERR;}
     *got=(UINT)fread(out,1,bytes,card.file);return FR_OK;
 }
+/* A cancelled read of a bundled song continues from its bytes. */
+FRESULT f_lseek(FIL *file,FSIZE_t at) {(void)file;return fseek(card.file,(long)at,SEEK_SET)?FR_DISK_ERR:FR_OK;}
 FRESULT f_close(FIL *file) {(void)file;fclose(card.file);return FR_OK;}
 void *__real_malloc(size_t bytes);
 void *__wrap_malloc(size_t bytes);

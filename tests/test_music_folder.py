@@ -131,6 +131,8 @@ FRESULT f_read(FIL *file,void *out,UINT bytes,UINT *got) {
         ((uint8_t *)out)[i]=card.file->ogg?ogg_mono[card.pos]:card.pos<44u?header[card.pos]:0;
     *got=bytes;return FR_OK;
 }
+/* Only a bundled song's cancelled read continues from its bytes; this card has none. */
+FRESULT f_lseek(FIL *file,FSIZE_t at) {(void)file;(void)at;assert(!"a song of the owner's folder is read from its start");return FR_INT_ERR;}
 FRESULT f_close(FIL *file) {(void)file;return FR_OK;}
 bool kui_sd_connect(void) {return false;}   /* Only the shared session is used here. */
 void kui_sd_disconnect(void) {}
