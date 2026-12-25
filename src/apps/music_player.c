@@ -146,6 +146,49 @@ done:
     }
     return ok;
 }
+/* A shuffle without a table: the order of a hash of the name and the seed.
+ * One seed is one order, so every song comes once in a round and a step back
+ * undoes a step on. */
+static uint32_t shuffled(uint32_t seed,const char *name) {
+    uint32_t h=seed^2166136261u;
+    while(*name) h=(h^(uint8_t)*name++)*16777619u;
+    h=(h^(h>>15))*0x85ebca6bu;h=(h^(h>>13))*0xc2b2ae35u;
+    return h^(h>>16);
+}
+static int order_songs(const char *a,const char *b,bool shuffle,uint32_t seed) {
+    if(shuffle) {
+        uint32_t x=shuffled(seed,a),y=shuffled(seed,b);
+        if(x!=y) return x<y?-1:1;
+    }
+    return strcasecmp(a,b);
+}
+bool kui_music_folder_next(const char *root,const char *name,bool back,bool shuffle,uint32_t seed,
+    char out[KUI_DEST_NAME_CAP],unsigned *songs,kui_cancel_fn cancel) {
+    /* The nearest name after this one, and the first of all for the last. */
+    char after[KUI_DEST_NAME_CAP]="",first[KUI_DEST_NAME_CAP]="";
+    char path[KUI_DEST_ROOT_CAP+3];snprintf(path,sizeof(path),"0:%s",root);
+    const bool bundled=!strcasecmp(root,"/KUI/apps/music");
+    DIR dir;bool ok=false;
+    *songs=0;out[0]=0;
+    if(f_opendir(&dir,path)!=FR_OK) return false;
+    while(!cancelled(cancel)) {
+        FILINFO info;char joined[KUI_DEST_ROOT_CAP];
+        if(f_readdir(&dir,&info)!=FR_OK) break;
+        if(!info.fname[0]) {ok=true;break;}
+        if((info.fattrib&(AM_DIR|AM_HID|AM_SYS)) || !audio_name(info.fname) ||
+           strlen(info.fname)>=KUI_DEST_NAME_CAP || !kui_destination_join(joined,root,info.fname) ||
+           (bundled && kui_music_bundle_index(info.fname)<KUI_MUSIC_TRACKS)) continue;
+        ++*songs;
+        int side=order_songs(info.fname,name,shuffle,seed);
+        if(!side) continue;
+        char *best=(side<0)==back?after:first;
+        int nearer=best[0]?order_songs(info.fname,best,shuffle,seed):0;
+        if(!best[0] || (nearer<0)!=back) strcpy(best,info.fname);
+    }
+    if(f_closedir(&dir)!=FR_OK) ok=false;
+    if(ok) strcpy(out,after[0]?after:first);
+    return ok;
+}
 void kui_music_player_run(const char *path,unsigned volume,struct kui_app_status *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return;
