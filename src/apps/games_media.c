@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/games_media.h"
+#include "kui/core.h"
 #include "kui/internet_extra.h"
 #include "kui/artwork_cleanup.h"
 #include "kui/media_scan_report.h"
@@ -56,6 +57,9 @@ struct batch {
     enum manual_status manual;
     bool offline,link_lost;
     unsigned needs_internet,unreadable;
+    struct kui_media_mark *marks;
+    unsigned mark_count,marks_saved;
+    bool marks_restart;
     unsigned games,installed,covers_installed,existing,missing,unknown,owner_art,pdfs,folders_skipped,visited;
 };
 static bool stopped(const struct batch *b) {return b->cancel && b->cancel();}
@@ -309,6 +313,49 @@ static enum kui_media_result fetch_asset(struct batch *b,struct kui_media_game *
     return r;
 }
 
+/* The games earlier scans finished. Without the list the scan still runs. */
+static bool marks_begin(struct batch *b) {
+    b->marks=malloc(KUI_MEDIA_MARKS_MAX*sizeof(*b->marks));
+    if(!b->marks) {
+        if(b->log)b->log("Media: no memory for the list of scanned games");
+        return true;
+    }
+    bool damaged=false;
+    b->mark_count=b->marks_saved=kui_media_marks_load(b->marks,&damaged,b->log);
+    b->marks_restart=damaged;
+    /* A full list starts again in a scan that checks every game anyway. */
+    if(b->mark_count>=KUI_MEDIA_MARKS_MAX) {
+        b->mark_count=b->marks_saved=0;
+        b->marks_restart=true;
+    }
+    return true;
+}
+static unsigned marked_kinds(const struct batch *b,uint32_t crc) {
+    unsigned kinds=0;
+    for(unsigned i=0;i<b->mark_count;i++) if(b->marks[i].path_crc==crc) kinds|=b->marks[i].check&7u;
+    return kinds;
+}
+static void marks_flush(struct batch *b) {
+    if(!b->marks || (b->marks_saved==b->mark_count && !b->marks_restart)) return;
+#if KUI_SCI2_NETWORK_GUI
+    if(kui_games_scan_faulted()) return;
+#endif
+    bool ok=b->marks_restart?kui_media_marks_append(b->marks,b->mark_count,true,b->log):
+        kui_media_marks_append(b->marks+b->marks_saved,b->mark_count-b->marks_saved,false,b->log);
+    if(!ok && b->log)b->log("Media: could not save the list of scanned games");
+    /* A failed write is not repeated. Those games are checked again next time. */
+    b->marks_saved=b->mark_count;
+    b->marks_restart=false;
+}
+static void mark_finished(struct batch *b,const struct kui_games_entry *entry) {
+    if(!b->marks) return;
+    uint32_t crc=kui_crc32(0,entry->path,strlen(entry->path));
+    unsigned kinds=b->job->kinds&7u;
+    if((marked_kinds(b,crc)&kinds)==kinds || b->mark_count>=KUI_MEDIA_MARKS_MAX) return;
+    b->marks[b->mark_count++]=(struct kui_media_mark){crc,KUI_MEDIA_MARK_CHECK(crc,kinds)};
+    if(b->mark_count-b->marks_saved>=32u) marks_flush(b);
+}
+
 static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsigned *shared_done) {
     static const enum kui_media_kind kind[]={KUI_MEDIA_COVER,KUI_MEDIA_MANUAL,KUI_MEDIA_PREVIEW};
     static const char *const name[]={"Artwork","Manual","Preview"};
@@ -322,7 +369,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
         if(b->log)b->log("Game media: %s (%.110s)",b->current,entry->path);
     } else snprintf(b->current,sizeof(b->current),"%.103s",entry->name);
     bool selected_manual=!b->job->all && (shared_done || !strcmp(entry->path,b->job->selected.path));
-    bool unidentified=false;
+    bool unidentified=false,unfinished=false;
     struct kui_media_game game={.attempt=page_attempt,.entry=entry,.artwork_batch=&b->checked_art,.manual_batch=&b->books,
         .history=b->job->retry_failed || b->refresh_artwork?NULL:&b->history,
         .artwork_mode=b->job->artwork_mode};
@@ -437,7 +484,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             record_issue(b,entry,id,"Quick guide",asset,"K-UI guide on card. Original manual unavailable.");
             break;
         case KUI_MEDIA_OWNER: b->owner_art++;break;
-        case KUI_MEDIA_NEEDS_INTERNET: ++b->needs_internet;break;
+        case KUI_MEDIA_NEEDS_INTERNET: ++b->needs_internet;unfinished=true;break;
         case KUI_MEDIA_MISSING:
             ++b->missing;
             ++b->unavailable[kind[i]];b->missing_reason[kind[i]]=game.reason;
@@ -478,6 +525,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
                     "Scan stopped after three connection failures. Retry later." : problem);
                 return false;
             }
+            unfinished=true;
             b->skipped_connections++;
             break;
         }
@@ -515,6 +563,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
         }
     }
     ++b->games;
+    if(!unfinished) mark_finished(b,entry);
     return true;
 }
 
@@ -750,8 +799,11 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         b.report=kui_media_report_begin(job->all,job->kinds,log);
         cleanup_artwork(&b);
         if(job->retry_failed)ok=retry_failures(&b);
-        else if(job->all) ok=refresh_library(&b) && walk(&b,KUI_GAMES_SCAN_ROOT,"",0,NULL);
-        else if(job->selected.group[0]) {
+        else if(job->all) {
+            ok=marks_begin(&b) && refresh_library(&b) && walk(&b,KUI_GAMES_SCAN_ROOT,"",0,NULL);
+            marks_flush(&b);
+            free(b.marks);b.marks=NULL;
+        } else if(job->selected.group[0]) {
             const char *root=job->selected_root[0]?job->selected_root:KUI_GAMES_SCAN_ROOT;
             ok=walk(&b,root,job->selected.group,0,&job->selected);
         } else ok=fetch_game(&b,&job->selected,NULL);
