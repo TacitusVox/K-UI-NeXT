@@ -15,7 +15,11 @@ from pathlib import Path
 START_ENTRY = "        s->state = START_WAIT;\n        s->position = lba;\n        s->token_used = 0;"
 POLLED = "    if(!pending) s->token_polled = polled;\n    else polled = s->token_polled;"
 FAILED_START = "    if(ready != KUI_SCI_STREAM_OK) {\n        select(false);\n        if(ready != KUI_SCI_STREAM_PENDING) s->state = CLOSED;\n        return ready;"
-SLICE_API = "    s->token_bounded = bounded;\n    s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;"
+# Named by the comment above it: the Windows CE form has a copy of this call.
+SLICE_CALL = (" * sets and restores the same two fields itself. */\n"
+              "void kui_sci_stream_token_budget(bool bounded) {\n"
+              "    struct kui_sci_stream_state *s = state_base();\n")
+SLICE_API = SLICE_CALL + "    s->token_bounded = bounded;\n    s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;"
 YIELD = "    if(value == 0xffu && n < remaining && kui_sci_sd_healthy()) return yield(s);"
 STOP_CLEARS = ("    s->token_bounded = 0;\n"
                "    s->toy_suite_active &= (uint8_t)~(KUI_TOY_SUITE_RESUME_ACTIVE | KUI_TOY_SUITE_RESUME_FOREGROUND);")
@@ -37,7 +41,7 @@ FAULTS = [
      [("    kui_sci_stream_discard();\n#if KUI_SCI3_SLICE && !TOY_SLICE",
        "    kui_sci_stream_discard();\n    s->token_bounded = 0;\n#if KUI_SCI3_SLICE && !TOY_SLICE")]),
     ("f06-budget-in-lost", "6: the budget kept in `lost` (SCI3's storage); scenario 3",
-     [(SLICE_API, "    s->token_bounded = bounded;\n    *(alias_word *)(void *)s->lost = KUI_SCI_STREAM_TOKEN_SLICE;")]),
+     [(SLICE_API, SLICE_CALL + "    s->token_bounded = bounded;\n    *(alias_word *)(void *)s->lost = KUI_SCI_STREAM_TOKEN_SLICE;")]),
     ("f07-flag-in-wire", "7: a flag written to wire[0]; scenario 2",
      [(YIELD, "    if(value == 0xffu && n < remaining && kui_sci_sd_healthy()) {s->wire[0] = 2u; return yield(s);}")]),
     ("f08-budget-unspent", "8: the budget not spent while bounded; scenario 2",
@@ -53,7 +57,7 @@ FAULTS = [
     ("f12-stop-keeps-bits", "12: stop not clearing bits 8 and 16; scenario 7",
      [(STOP_CLEARS, "    s->token_bounded = 0;")]),
     ("f13-unbounded-bounds", "13: token_budget(false) still bounding; scenario 17",
-     [(SLICE_API, "    s->token_bounded = 1;\n    s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;\n    (void)bounded;")]),
+     [(SLICE_API, SLICE_CALL + "    s->token_bounded = 1;\n    s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;\n    (void)bounded;")]),
     ("f14-stop-failed-lost", "14: stop_failed lost across visits; scenario 6",
      [("    select(false);\n    if(result == KUI_SCI_STREAM_PENDING) return result;",
        "    select(false);\n    if(result == KUI_SCI_STREAM_PENDING) {s->stop_failed = 0; return result;}")]),
