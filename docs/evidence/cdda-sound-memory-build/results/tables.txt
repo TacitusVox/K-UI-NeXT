@@ -1,0 +1,40 @@
+original T17702D 50 V1.004: 1 edits, words 00066800 -> 00066800, 00900000 -> 008C0000, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 00066800 -> 00066000, 00900000 -> 008C0000, applied and refused as specified
+original T-9702D-50 V1.009: 32 edits, words 8C09A4F4 -> 8C0A1E34, applied and refused as specified
+original T-9702N    V1.020: 32 edits, words 8C09A4F4 -> 8C0A1E34, applied and refused as specified
+original T40602N    V1.004: 40 edits, words 8C168D38 -> 8C162328, applied and refused as specified
+original T22901N    V1.007: 34 edits, words 8C0783B8 -> 8C07AF86, applied and refused as specified
+original T22901D 50 V1.010: 34 edits, words 8C07C8F8 -> 8C07F516, applied and refused as specified
+original T-9702N    V1.002: 26 edits, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit --sound-rows: ok
+-- every option of the table
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --sg2: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --viva: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --space-race: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --yamazaki: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --sound-rows: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --sg2 --viva --space-race --yamazaki --sound-rows: ok (synthetic only)
+-- tests/test_memory_fit_own_size.py
+memory-fit row, own size 0: 9 rows, 54 hand-overs, applied at the whole size only
+memory-fit row, own size 1: 9 rows, 54 hand-overs, applied at every size
+test_memory_fit_own_size: ok
+-- tests/test_games_native_witness.py
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+-- tests/test_games_native_sm_route.py --module
+PASS trial_sm 1b8a1fb3dd39: six pressings, the programs of the reader's rows, each once in the table; it is this module

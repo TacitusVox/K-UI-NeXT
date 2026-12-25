@@ -1,0 +1,7 @@
+KUI_NATIVE_HYDRO_US=1 in K-UI: vmu_native_layout vmu_native_heap ; in the stage: none
+573-T-9702N-HYDRO-THUNDER
+  K-UI: record made: driver family 4, heap family 3, start 8C0A8970/8C0A897C, pool 8C3F1D00+C0E300, layout version 1, exits family 7 count 2
+  the reader's stage without the switch: accepted
+571-T-9702D-50-HYDRO-THUNDER
+  K-UI: record made: driver family 2, heap family 3, start 8C09642E/8C09643A, pool 8C3F32E0+C0CD20, layout version 1, exits family 7 count 2
+  the reader's stage without the switch: accepted
