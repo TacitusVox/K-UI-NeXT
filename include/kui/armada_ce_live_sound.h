@@ -9,6 +9,8 @@
 #include "kui/wince_cdda_bam4_kernel.h"
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 #include "kui/wince_cdda_worms_kernel.h"
+#else
+#include "kui/wince_cdda_armada_kernel.h"
 #endif
 #include <stddef.h>
 #include <string.h>
@@ -27,7 +29,8 @@
 #error "World Party requires the verified module-singleton owner binding"
 #endif
 
-/* Exact private Armada US CE profile. The caller verifies the kernel identity
+/* Exact private Armada US CE profile, or the selected kernel of its group
+ * (kui/wince_cdda_armada_kernel.h). The caller verifies the kernel identity
  * and keeps its captured TTB/context unchanged throughout this read-only call.
  * No name pointer, CE API, port, firmware queue or sound RAM is dereferenced. */
 #define KUI_ARMADA_CE_LIVE_READ_LIMIT 4096u
@@ -92,15 +95,15 @@
 #define KUI_ARMADA_CE_LIVE_BUFFER_PLAY_RVA 0x2e5cu
 #define KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA 0x315cu
 #else
-#define KUI_ARMADA_CE_LIVE_MODULE_HEAD UINT32_C(0x8c145b24)
-#define KUI_ARMADA_CE_LIVE_PROCESS_BASE UINT32_C(0x8c14e6e0)
-#define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS UINT32_C(0x8c145890)
-#define KUI_ARMADA_CE_LIVE_HEAP_LOW UINT32_C(0x8c14d430)
-#define KUI_ARMADA_CE_LIVE_HEAP_HIGH UINT32_C(0x8c14d434)
-#define KUI_ARMADA_CE_LIVE_APISETS UINT32_C(0x8c14fa80)
-#define KUI_ARMADA_CE_LIVE_DSOUND_TOC UINT32_C(0x8c1416b4)
-#define KUI_ARMADA_CE_LIVE_SNDCORE_TOC UINT32_C(0x8c141694)
-#define KUI_ARMADA_CE_LIVE_COREDLL_TOC UINT32_C(0x8c141494)
+#define KUI_ARMADA_CE_LIVE_MODULE_HEAD KUI_ARMADA_CE_MODULE_HEAD
+#define KUI_ARMADA_CE_LIVE_PROCESS_BASE KUI_ARMADA_CE_PROCESS_BASE
+#define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS KUI_ARMADA_CE_CURRENT_PROCESS
+#define KUI_ARMADA_CE_LIVE_HEAP_LOW KUI_ARMADA_CE_HEAP_LOW
+#define KUI_ARMADA_CE_LIVE_HEAP_HIGH KUI_ARMADA_CE_HEAP_HIGH
+#define KUI_ARMADA_CE_LIVE_APISETS KUI_ARMADA_CE_APISETS
+#define KUI_ARMADA_CE_LIVE_DSOUND_TOC KUI_ARMADA_CE_DSOUND_TOC
+#define KUI_ARMADA_CE_LIVE_SNDCORE_TOC KUI_ARMADA_CE_SNDCORE_TOC
+#define KUI_ARMADA_CE_LIVE_COREDLL_TOC KUI_ARMADA_CE_COREDLL_TOC
 #define KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA 0x116cu
 #define KUI_ARMADA_CE_LIVE_DSOUND_TEXT_BYTES 0x61a6u
 #define KUI_ARMADA_CE_LIVE_GAME_DEVICE 0xf7180u

@@ -78,6 +78,24 @@ WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_WORMS_KERNEL_FLAGS)
 WINCE_CDDA_PROFILE_CHECK += --worms-kernel $(KUI_WINCE_CDDA_WORMS_KERNEL)
 ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 -DKUI_WINCE_CDDA_WORMS=1 $(WINCE_CDDA_WORMS_KERNEL_FLAGS)
 endif
+# Another kernel of Armada's group (include/kui/wince_cdda_armada_kernels.h,
+# derived by tools/wince_cdda_armada_kernels.py): KUI_WINCE_CDDA_ARMADA_KERNEL=NAME,
+# as the three groups above. Armada's own kernel, the default, builds
+# ce-cdda-armada.kui unchanged.
+KUI_WINCE_CDDA_ARMADA_KERNEL ?= ARMADA
+ifneq ($(KUI_WINCE_CDDA_ARMADA_KERNEL),ARMADA)
+ifneq ($(KUI_WINCE_CDDA_PROFILE),)
+$(error KUI_WINCE_CDDA_ARMADA_KERNEL selects a kernel of Armada's group: build Makefile.armada-stream)
+endif
+ifeq ($(shell grep -c '^\#define KUI_WINCE_CDDA_ARMADA_KERNEL_$(KUI_WINCE_CDDA_ARMADA_KERNEL) ' include/kui/wince_cdda_armada_kernels.h),0)
+$(error Unknown Armada group kernel $(KUI_WINCE_CDDA_ARMADA_KERNEL))
+endif
+WINCE_CDDA_ARMADA_KERNEL_FLAGS := -DKUI_WINCE_CDDA_ARMADA_KERNEL=KUI_WINCE_CDDA_ARMADA_KERNEL_$(KUI_WINCE_CDDA_ARMADA_KERNEL)
+override ARMADA_AUDIO_DIR := build/armada-ce-stream-$(shell echo '$(KUI_WINCE_CDDA_ARMADA_KERNEL)' | tr A-Z_ a-z-)
+WINCE_CDDA_PROFILE_FLAGS += $(WINCE_CDDA_ARMADA_KERNEL_FLAGS)
+WINCE_CDDA_PROFILE_CHECK += --armada-kernel $(KUI_WINCE_CDDA_ARMADA_KERNEL)
+ARMADA_AUDIO_EXTRA_ENTRY_FLAGS += -DKUI_WINCE_CDDA_KERNEL_RECORD=1 -DKUI_WINCE_CDDA_ARMADA_GROUP=1 $(WINCE_CDDA_ARMADA_KERNEL_FLAGS)
+endif
 WINCE_CDDA_CONTROLLER_BEGIN ?= 0x8cfa7000
 # Diagnostic only (Armada): K-UI's time in its GD calls and interrupt during
 # the intro movie. The low reader keeps TMU0 tick totals in its own region;
@@ -86,7 +104,7 @@ WINCE_CDDA_CONTROLLER_BEGIN ?= 0x8cfa7000
 # (the low reader's counters only) or high (the controller's sampling only).
 KUI_ARMADA_CE_MOVIE_TIMING_PARTS ?= both
 ifeq ($(KUI_ARMADA_CE_MOVIE_TIMING),1)
-ifneq ($(KUI_WINCE_CDDA_PROFILE),)
+ifneq ($(KUI_WINCE_CDDA_PROFILE)$(filter-out ARMADA,$(KUI_WINCE_CDDA_ARMADA_KERNEL)),)
 $(error Movie timing is an Armada diagnostic only)
 endif
 WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_MOVIE_TIMING=1
@@ -388,6 +406,9 @@ ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),BUST_A_MOVE_4)
 endif
 ifneq ($(KUI_WINCE_CDDA_WORMS_KERNEL),WORMS_ARMAGEDDON)
 	@printf '%s\n' 'WORMS_KERNEL=$(KUI_WINCE_CDDA_WORMS_KERNEL)' >> $@.tmp
+endif
+ifneq ($(KUI_WINCE_CDDA_ARMADA_KERNEL),ARMADA)
+	@printf '%s\n' 'ARMADA_KERNEL=$(KUI_WINCE_CDDA_ARMADA_KERNEL)' >> $@.tmp
 endif
 ifeq ($(KUI_CE_CDDA_BOOT2_SCRATCH),1)
 	@printf '%s\n' 'BOOT2_SCRATCH=1' >> $@.tmp

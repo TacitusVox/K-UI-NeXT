@@ -209,10 +209,11 @@ def stream_owner_bodies(*, bam4=False, worms=False, wwp=False):
     if sum((bam4, worms, wwp)) > 1:
         raise ValueError('Select only one WinCE title profile')
     bodies = dict(STREAM_OWNER_BODIES)
-    if bam4 or worms or wwp:
+    if bam4 or worms or wwp or ARMADA_KERNEL:
         # WWP's NK globals and process/page contracts were reviewed against
         # its complete supplied kernel; matching BAM4 values are intentional.
-        current, negated_base = 0x8c1d1890, 0x73e25920
+        # Another kernel of Armada's group moves Armada's own by its data shift.
+        current, negated_base = armada_current_process(), -armada_process_base() & 0xffffffff
         if wwp:
             # Another kernel of the group moves both by its data block shift.
             current, negated_base = wwp_current_process(), -wwp_process_base() & 0xffffffff
@@ -296,6 +297,39 @@ CDDA_VMU_LOW_LIMIT, CDDA_VMU_LOW_REGION_BYTES = 0x8c00dc00, 0xf60 - 0x800
 # alignment. Never a delivery layout.
 CDDA_VMU_TIMING_REGION_BYTES = CDDA_VMU_LOW_REGION_BYTES + 0x20
 CDDA_VMU_TIMING = False
+# Another kernel of Armada's group (--armada-kernel NAME): its record from
+# include/kui/wince_cdda_armada_kernels.h. None audits Armada's own kernel.
+ARMADA_KERNEL = None
+ARMADA_CURRENT_PROCESS, ARMADA_PROCESS_BASE, ARMADA_ROMHDR = 0x8c145890, 0x8c14e6e0, 0x8c141420
+
+
+def armada_kernel_record(name):
+    """The selected group kernel's record, as tools/wince_cdda_armada_kernels.py checks it."""
+    import wince_cdda_armada_kernels
+    records = wince_cdda_armada_kernels.header_values()
+    if name not in records or name == wince_cdda_armada_kernels.NAMES[0]:
+        raise ValueError('Unknown kernel of Armada\'s group other than its own: ' + name)
+    return dict(records[name], name=name)
+
+
+def armada_profile_name():
+    return "armada-group:" + ARMADA_KERNEL["name"].lower() if ARMADA_KERNEL else "armada-us"
+
+
+def armada_current_process():
+    shift = ARMADA_KERNEL['data_shift'] if ARMADA_KERNEL else 0
+    return (ARMADA_CURRENT_PROCESS + shift) & 0xffffffff
+
+
+def armada_process_base():
+    shift = ARMADA_KERNEL['data_shift'] if ARMADA_KERNEL else 0
+    return (ARMADA_PROCESS_BASE + shift) & 0xffffffff
+
+
+def armada_romhdr_p2():
+    return ((ARMADA_KERNEL['romhdr'] if ARMADA_KERNEL else ARMADA_ROMHDR) & 0x1fffffff) | 0xa0000000
+
+
 # Another kernel of World Party's group (--wwp-kernel NAME): its record from
 # include/kui/wince_cdda_wwp_kernels.h. None audits World Party's own kernel.
 WWP_KERNEL = None
@@ -397,19 +431,19 @@ def worms_romhdr_p2():
 
 # A module for another kernel of a sound group carries, at payload 0x300,
 # "KUICDK01", version 1, 64 bytes, the group's sound profile (World Party 4,
-# Worms Armageddon 3, Bust-A-Move 4 2), the kernel's size, the stream pool's start, zero and the
-# kernel's SHA-256 (src/loader/retail_entry.S). Every other stream module has
-# none there.
+# Worms Armageddon 3, Bust-A-Move 4 2, Armada 1), the kernel's size, the stream
+# pool's start, zero and the kernel's SHA-256 (src/loader/retail_entry.S).
+# Every other stream module has none there.
 CDDA_KERNEL_CAPABILITY_OFFSET = 0x300
 
 
 def audit_cdda_kernel_capability(directory):
     entry = inspect_elf((Path(directory) / "entry.elf").read_bytes(), 0x8c010000, 0x8c112000)
     record = region(entry["payload"], CDDA_KERNEL_CAPABILITY_OFFSET, 64, "CD music kernel capability")
-    if sum(map(bool, (WWP_KERNEL, WORMS_KERNEL, BAM4_KERNEL))) > 1:
+    if sum(map(bool, (WWP_KERNEL, WORMS_KERNEL, BAM4_KERNEL, ARMADA_KERNEL))) > 1:
         raise ValueError("Select one sound group's kernel")
     kernel, profile = ((WWP_KERNEL, 4) if WWP_KERNEL else (WORMS_KERNEL, 3) if WORMS_KERNEL else
-                       (BAM4_KERNEL, 2))
+                       (BAM4_KERNEL, 2) if BAM4_KERNEL else (ARMADA_KERNEL, 1))
     # The record carries its sound profile's pool, by which K-UI admits it; a
     # kernel with another RAM end has its own pool, checked in the linked stage.
     pool_begin = 0x8ce70000 if WORMS_KERNEL else POOL_BEGIN
@@ -854,6 +888,14 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
                 raise ValueError('Title startup pin no longer matches reviewed linked literal')
             body[offset:offset + 4] = bytes(4)
         bodies[key] = bytes(body)
+    elif ARMADA_KERNEL:
+        # Another kernel of Armada's group: its ROM header, and nothing else.
+        key = ('stage', '_kui_retail_stage_relay')
+        body = bytearray(bodies[key])
+        if body[0x234:0x238] != struct.pack('<I', ARMADA_ROMHDR | 0x20000000):
+            raise ValueError('Group startup pin no longer matches reviewed Armada ROMHDR literal')
+        body[0x234:0x238] = struct.pack('<I', armada_romhdr_p2())
+        bodies[key] = bytes(body)
     if not photo_hold:
         key = ('stage', '_kui_retail_stage_relay')
         bodies[key] = stream_stage_without_photo(bodies[key])
@@ -1235,11 +1277,11 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
         raise ValueError("Native worker retains the entry binder's cache-array observer")
     return {"complete_owner_reader_bodies_pinned": len(bodies),
             "kernel_profile": worms_profile_name() if worms else wwp_profile_name() if wwp else
-                              bam4_profile_name() if bam4 else "armada-us",
+                              bam4_profile_name() if bam4 else armada_profile_name(),
             "current_process_p1": hex(worms_current_process() if worms else wwp_current_process() if wwp else
-                                      bam4_current_process() if bam4 else 0x8c145890),
+                                      bam4_current_process() if bam4 else armada_current_process()),
             "process_base_p1": hex(worms_process_base() if worms else wwp_process_base() if wwp else
-                                   bam4_process_base() if bam4 else 0x8c14e6e0),
+                                   bam4_process_base() if bam4 else armada_process_base()),
             "irq_mask_covers_both_walks_and_native_sample": True,
             "entire_saved_sr_restored": True, "ttb_and_sr_rechecked": True,
             "sr_stability_mask": "0x700000f0", "arithmetic_status_flags_do_not_refuse": True,
@@ -1487,7 +1529,7 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
         raise ValueError("Missing stream bootstrap reviewed body pins")
     return {"entry_slot": slot, "descriptor_address": hex(descriptor),
             "romhdr_p2": hex(worms_romhdr_p2() if worms else wwp_romhdr_p2() if wwp else
-                              bam4_romhdr_p2() if bam4 else 0xac141420),
+                              bam4_romhdr_p2() if bam4 else armada_romhdr_p2()),
             "preserves_controller_zero_check": True, "attach_only_after_relay": True,
             "bootstrap_audio_and_bus_gated": True, "complete_linked_body_pins": pinned,
             "photo_hold_frames": photo_frames, "only_final_photo_hold_removed": not photo_hold,
@@ -1808,7 +1850,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("Excerpt entry is not covered by bounded masked-stack audit")
     return {"controller_entry": hex(controller_base), "controller_memory_end": hex(controller["memory_end"]),
             "title_profile": worms_profile_name() if worms else wwp_profile_name() if wwp else
-                             bam4_profile_name() if bam4 else "armada-us",
+                             bam4_profile_name() if bam4 else armada_profile_name(),
             "stream_profile": stream, "stream_controller_contract": stream_contract,
             "controller_payload_bytes": len(controller["payload"]), "controller_unresolved_symbols": 0,
             "controller_integer_instructions": instructions, "exact_authored_deferred_bridge": True,
@@ -2693,10 +2735,13 @@ def main():
     parser.add_argument("--bam4-kernel", metavar="NAME",
                         help="With --bam4: another kernel of Bust-A-Move 4's group "
                              "(include/kui/wince_cdda_bam4_kernels.h)")
+    parser.add_argument("--armada-kernel", metavar="NAME",
+                        help="With --stream and no title profile: another kernel of Armada's group "
+                             "(include/kui/wince_cdda_armada_kernels.h)")
     parser.add_argument('--wwp-drive-link', type=Path, metavar='ELF',
                         help='Emit one checked WWP scalar linker assignment from the controller ELF')
     args = parser.parse_args()
-    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL
+    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL, ARMADA_KERNEL
     WWP_KERNEL = wwp_kernel_record(args.wwp_kernel) if args.wwp_kernel else None
     if args.wwp_drive_link:
         if args.directory or args.self_test or args.stream or args.bam4 or args.worms or args.wwp:
@@ -2717,6 +2762,9 @@ def main():
         parser.error('--worms-kernel applies only to --worms')
     if args.bam4_kernel and not args.bam4:
         parser.error('--bam4-kernel applies only to --bam4')
+    if args.armada_kernel and (not args.stream or args.bam4 or args.worms or args.wwp or args.cdda_vmu):
+        parser.error("--armada-kernel applies only to Armada's --stream profile")
+    ARMADA_KERNEL = armada_kernel_record(args.armada_kernel) if args.armada_kernel else None
     WORMS_KERNEL = worms_kernel_record(args.worms_kernel) if args.worms_kernel else None
     CDDA_VMU_TIMING = args.timing
     BAM4_KERNEL = bam4_kernel_record(args.bam4_kernel) if args.bam4_kernel else None
