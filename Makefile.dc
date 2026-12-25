@@ -688,6 +688,18 @@ GUI_RESTART_DIRECT_OBJECTS := build/dc/src/core/vmu_native_heap.o \
 $(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 $(GUI_RESTART_DIRECT_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+# A program with two start-up copies (docs/cdda-shutokou-trial-study.md):
+# K-UI's record builder and launch check; admitted only for a reader that
+# publishes bits 24 and 22. GUI_TWIN_START=0 withdraws it, with no new reader.
+GUI_TWIN_START ?= 1
+GUI_TWIN_START_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_TWIN_START),1)
+$(GUI_TWIN_START_OBJECTS): CPPFLAGS += -DKUI_NATIVE_TWIN_START=1
+else ifneq ($(GUI_TWIN_START),0)
+$(error GUI_TWIN_START must be 0 or 1)
+endif
+$(GUI_TWIN_START_OBJECTS): Makefile.dc
 # A dedicated pair for T36901M. This must not admit other DIRECT32 restart rows.
 GUI_BURRRN ?= 1
 ifeq ($(GUI_BURRRN),1)

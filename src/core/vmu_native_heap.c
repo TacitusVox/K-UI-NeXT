@@ -1456,8 +1456,10 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
 #if KUI_NATIVE_TWIN_START
 /* docs/cdda-early-sdk-leftovers-spec.md 3.2: a twin start-up row. The
  * program holds two identical copies of the system start-up, each with its
- * own initializer slot and API call; it calls only the first. K-UI keeps the
- * first copy's slot. Not a second heap start: no reader bit is asked. */
+ * own initializer slot and API call: the first runs at a cold start, the
+ * second at every restart (docs/cdda-shutokou-trial-study.md). K-UI keeps the
+ * first copy's slot, and its launch check asks the reader for the bits of a
+ * second heap call and of the DIRECT32 replay. */
 static const struct kui_vmu_native_twin_start twin_start_rows[]={
     /* Shutokou Battle (J, trial, 6107134 V1.002) */
     {1089504u,{0xe7,0xd6,0x1e,0x11,0xa1,0xe9,0x17,0xc7,0x65,0x2d,0xce,0x94,0x4e,0x75,0x33,0x81,

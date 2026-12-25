@@ -1143,11 +1143,22 @@ admit:
     }
 #endif
 #if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
-    /* A twin start-up row's record (docs/cdda-early-sdk-leftovers-spec.md
-     * 3.5), fresh or stored. */
-    if(log && kui_vmu_native_twin_start_row(work->resolution.driver.image_sha256,
-        work->resolution.driver.image_bytes))
-        log("Native reader: twin start-up, first copy");
+    /* A twin start-up row's record (docs/cdda-shutokou-trial-study.md),
+     * fresh or stored: the game starts cold through its first start-up copy
+     * and again, at each restart, through the second, with its own slot for
+     * the same DIRECT32 initializer. Only for a reader that publishes bits
+     * 24 and 22: any other combined reader stops at the first restart. */
+    if(dual && kui_vmu_native_twin_start_row(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes)) {
+        if(!kui_native_heap_restart_call_allowed(package->data,package->info.payload_bytes,dual) ||
+           !kui_native_heap_restart_direct_allowed(package->data,package->info.payload_bytes,dual)) {
+            if(log)log("Native reader: the game restarts through a second start-up copy; this reader does not follow it");
+            native_cache_standalone(boot,map,standalone);
+            result=NATIVE_CACHE_UNSUPPORTED;
+            goto finished;
+        }
+        if(log)log("Native reader: two start-up copies");
+    }
 #endif
 #if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
     /* A listed DIRECT32 restart row (docs/cdda-f1-later-round-2b-spec.md
