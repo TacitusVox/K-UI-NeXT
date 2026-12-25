@@ -104,6 +104,11 @@ OPTIONS = [
           (0x22F0BE, 0x8C23, 0x8C24), (0x02EB04, 0xE64C, 0xF400), (0x02EB06, 0x8C19, 0x8C23)]),
     ], extension=0x4, says="Stunt GP's row"),
     # --large-fit
+    # docs/cdda-large-programs-study.md 6.2: Expendable (J).
+    Option('--large-fit', 'TOY_LARGE_FIT', [
+        ('T15003M', 'V1.001', 'J', 4932582, 0xD1F8F4F2, '_kui_memory_fit_expendable_jp',
+         [(0x004266, 0x0089, 0x0084), (0x034006, 0x0089, 0x0084)]),
+    ], says="Expendable (J)'s row"),
     # --speed-devils
 ]
 

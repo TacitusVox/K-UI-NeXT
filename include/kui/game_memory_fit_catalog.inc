@@ -119,6 +119,19 @@ static const struct kui_game_vga_edit kui_memory_fit_stunt_gp_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+/* Expendable (Japan) with CD music On: docs/cdda-large-programs-study.md 2.2.
+ * Two halfwords, one size: the block that holds the game's world, 9,000,000
+ * bytes (0x00895440), asks 327,680 bytes less (0x00845440) and fits beside
+ * the reader's lease. The literal at 8C044004 is the request; the one at
+ * 8C014264 is the bound the load routine checks. The largest level set of
+ * the disc and the staff roll stay below the new size. */
+static const struct kui_game_vga_edit kui_memory_fit_expendable_jp[] = {
+    {0x004266, 0x0089, 0x0084},
+    {0x034006, 0x0089, 0x0084},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -168,6 +181,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
         kui_memory_fit_stunt_gp_eu,
         sizeof(kui_memory_fit_stunt_gp_eu) / sizeof(kui_memory_fit_stunt_gp_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+    {"T15003M", "V1.001", 'J', 4932582u, 0xd1f8f4f2u,
+        kui_memory_fit_expendable_jp,
+        sizeof(kui_memory_fit_expendable_jp) / sizeof(kui_memory_fit_expendable_jp[0]),
         NULL, 0, NULL, 0},
 #endif
 };

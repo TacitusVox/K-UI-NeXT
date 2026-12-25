@@ -159,7 +159,7 @@ TOY_YAMAZAKI_FIT ?= 0
 TOY_B1_ARENA ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
-# rows; stage only.
+# rows and Expendable (Japan)'s memory-fit row; stage only.
 TOY_LARGE_FIT ?= 0
 # docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
 # beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.

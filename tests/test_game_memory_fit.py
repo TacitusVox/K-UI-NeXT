@@ -43,6 +43,8 @@ OPTIONS = {
     # docs/cdda-stunt-gp-study.md 6.2
     "--stunt-gp": "KUI_NATIVE_STUNT_GP",
     # --large-fit
+    # docs/cdda-large-programs-study.md 6.2
+    "--large-fit": "KUI_NATIVE_LARGE_FIT",
     # --speed-devils
 }
 

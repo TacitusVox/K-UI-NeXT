@@ -115,6 +115,14 @@ static const struct spec_entry spec[] = {
                  {0x02EB04, 0x8c19e64cu, 0x8c23f400u}), .pad = 0x22F0BC},
 #endif
     /* --large-fit */
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+    /* docs/cdda-large-programs-study.md 2.2: the world block, 9,000,000 to
+     * 8,672,320 bytes, in the load routine's check and in the request. */
+    {"T15003M   ", "V1.001", 'J', 4932582u, 0xd1f8f4f2u,
+        "a8a0f37353f2f4e38eded816cff7bcc651aa70c3481fca3646029dfd42abbde2",
+        EDITS({0x004266, 0x0089, 0x0084}, {0x034006, 0x0089, 0x0084}),
+        LITERALS({0x004264, 9000000u, 8672320u}, {0x034004, 9000000u, 8672320u})},
+#endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 
