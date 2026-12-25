@@ -3645,7 +3645,7 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
     label(p,40,398,v->busy?CYAN:AMBER,l->activity_notice?l->message:!v->busy && count && l->entries[chosen].group[0]?
         set_controls:!v->busy && count && l->entries[chosen].variant_2048_path[0]?
         "A chooses Original or 2048-byte copy.":!v->busy && count && !l->artwork?
-        "No box art yet: press START, then Scan box art.":l->message);
+        "No box art yet: press START, then Scan games.":l->message);
 }
 static void games_variants(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Choose version");
@@ -3828,19 +3828,18 @@ static void profile_page(struct paint *p,const struct kui_shell *s) {
 }
 
 static void games_advanced(struct paint *p,const struct kui_shell *s) {
-    title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"11 options");
+    title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"10 options");
     const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?&s->games_listing.entries[s->games_selected]:NULL;
     words(p,40,138,608,CYAN,entry?entry_text(entry):"Source: SD card",false);
-    const char *names[]={"Game library","Browse SD folders","Scan box art","Developer tests",
-        "Refresh library","Change layout","Search and filters","Edit display choices","Verify stable identity","Scan from internet","Artwork source"};
+    const char *names[]={"Game library","Browse SD folders","Scan games","Developer tests",
+        "Refresh library","Change layout","Search and filters","Edit display choices","Verify stable identity","Artwork source"};
     const char *details[]={"Open every game in /Games","Find a disc image elsewhere on the card",
-        "Covers and titles for every game in /Games","Image and loader read tests",
+        "Box art, titles, manuals and previews for your games","Image and loader read tests",
         "Rebuild the saved list and keep your game settings",
         "LEFT/RIGHT changes layout here; keeps this tab and selection",
         "Search titles, filter region/disc, or jump to a letter",
         "Set a display name and cover without renaming files",
         "Read the complete image to verify its content identity",
-        "Find missing artwork, manuals and previews online",
         "Uses the other source when the first has no cover."};
     _Static_assert(sizeof(names)/sizeof(*names)==KUI_GAMES_OPTION_COUNT,"Library options");
     _Static_assert(sizeof(details)/sizeof(*details)==KUI_GAMES_OPTION_COUNT,"Library hints");
@@ -3868,7 +3867,7 @@ static void media_report_details(struct paint *p,const struct kui_shell_media_de
     title(p,40,108,d->item?"Games / Finding details":"Games / Last scan");
     if(d->loading || d->result!=KUI_MEDIA_REPORT_OK) {
         words(p,40,181,604,CYAN,d->loading?"Reading scan details from the card...":
-            d->result==KUI_MEDIA_REPORT_NONE?"No internet scan report saved on this card.":
+            d->result==KUI_MEDIA_REPORT_NONE?"No scan report saved on this card.":
             "Could not read the scan report from this card.",false);
         if(!d->loading)label(p,40,215,MUTED,KUI_MEDIA_REPORT_PATH+2);
         return;
@@ -3910,7 +3909,7 @@ static void media_report_details(struct paint *p,const struct kui_shell_media_de
 }
 static void games_media(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     if(s->games_media_details.open) {media_report_details(p,&s->games_media_details);return;}
-    title(p,40,108,"Games / Scan from internet");
+    title(p,40,108,"Games / Scan games");
     const struct kui_app_status *st=v->app_status;
     if(s->games_media_report) {
         panel(p,32,152,576,236,PANEL);
@@ -3962,11 +3961,11 @@ static void games_media(struct paint *p,const struct kui_shell *s,const struct k
     const char *art_hint="Downloads covers missing from the card.";
     if(s->games_media_artwork_mode==KUI_ART_CHECK)art_hint="Checks the provider for updated box art.";
     if(s->games_media_artwork_mode==KUI_ART_REDOWNLOAD)art_hint="Downloads each provider cover again.";
-    const char *hint=artwork && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Downloads missing files to the SD card.";
+    const char *hint=artwork && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Reads each disc, then downloads what is missing.";
     if(s->games_media_route==KUI_INTERNET_DREAMPI && !s->games_media_offline)hint="Start scan dials the modem. Connect it to your DreamPi.";
     if(s->games_media_offline)hint="Reads the discs only. Nothing is downloaded.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_RESULTS)hint="See missing media in /KUI/media/last-scan.txt";
-    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ART)hint="Download a small regional box cover when available.";
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ART)hint="Cover and title from the disc; a box cover from the internet.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_MANUAL)hint="Find scanned pages on Internet Archive or a PDF from Digital Press.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_PREVIEW)hint="Downloads missing previews and upgrades older clips for sound.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_OPEN_MANUAL)hint="Read offline. A zooms and the D-pad turns pages.";

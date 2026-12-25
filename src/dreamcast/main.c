@@ -7404,7 +7404,7 @@ int main(void) {
                 games_media_status=(struct kui_app_status){0};
                 snprintf(games_media_status.message,sizeof(games_media_status.message),"%s",
                     games_media_pending.retry_failed?"Reading last scan results...":
-                    action==KUI_GAMES_MEDIA_DOWNLOAD_JOB?"Starting internet scan...":"Opening media...");
+                    action==KUI_GAMES_MEDIA_DOWNLOAD_JOB?"Starting scan...":"Opening media...");
             } else if(action>=THEME_SCAN_WORK && action<=THEME_CANCEL_WORK) {
                 theme_pending=shell.theme_draft;theme_request_pending=shell.theme_generation;
             }

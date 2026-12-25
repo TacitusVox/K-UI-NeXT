@@ -1922,7 +1922,7 @@ static void settings_scroll_rendering(void) {
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(pixels[1+164*640+602]==thumb && pixels[1+377*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
-    assert(strstr(drawn,"Scan from internet\n") && pixels[1+377*640+602]==thumb);
+    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"10 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
     reset(KUI_SHELL_GAMES_EXTRA_OPTIONS);render(&view);
     assert(pixels[1+174*640+602]==thumb && pixels[1+347*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
@@ -4280,8 +4280,7 @@ static void games_views(void) {
     kui_shell_set_games_listing(&s,&page);
     assert(strlen(s.games_listing.entries[0].title)==KUI_COVER_TITLE_CAP-1 && s.games_listing.entries[0].cover);
     assert(s.games_listing.entries[1].disabled && !s.games_listing.entries[1].cover);
-    /* Stop and completion show the same modal, without resetting the
-     * query, disc group, selected game or path. B wins over launch. */
+    /* Scan games opens the scan page. The third row starts nothing itself. */
     s.games_selected=0;s.games_page=3;s.games_filter=KUI_GAMES_FILTER_FAVORITES;
     strcpy(s.games_path,"/Games/Fighting");strcpy(s.games_listing.root,s.games_path);
     strcpy(s.games_group,"group-one");strcpy(s.games_listing.group,s.games_group);
@@ -4289,20 +4288,8 @@ static void games_views(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     press(KUI_SHELL_DOWN,false);press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==2);
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_SCAN && s.page==KUI_SHELL_GAMES && s.games_scanning);
-    assert(press(KUI_SHELL_B|KUI_SHELL_A,true)==KUI_SHELL_STOP && s.games_scanning && s.page==KUI_SHELL_GAMES);
-    assert(press(KUI_SHELL_A|KUI_SHELL_START,false)==KUI_SHELL_NONE && s.games_scanning);
-    s.games_scan_count=1;
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_scan_details);
-    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE); /* No verified targets. */
-    s.games_scan_retryable=true;
-    assert(press(KUI_SHELL_X|KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.games_scan_details);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_scan_details);
-    assert(press(KUI_SHELL_X,false)==KUI_SHELL_GAMES_SCAN && !s.games_scan_details && s.games_scan_retry);
-    assert(press(KUI_SHELL_B|KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && !s.games_scanning && s.games_loading);
-    assert(!strcmp(s.games_path,"/Games/Fighting") && s.games_page==3 && s.games_seek && !strcmp(s.games_seek_name,"One"));
-    assert(!strcmp(s.games_group,"group-one") && s.games_filter==KUI_GAMES_FILTER_FAVORITES &&
-        s.games_query.activity==s.games_filter && !strcmp(s.games_query.text,"One"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_MEDIA);
+    assert(s.games_media_row==KUI_GAMES_MEDIA_ROW_START && s.games_media_all && !s.games_media_report);
 }
 static void games_art_source_controls(void) {
     reset(KUI_SHELL_GAMES);
@@ -4339,10 +4326,10 @@ static void games_media_controls(void) {
     s.games_advanced_selected=KUI_GAMES_OPTION_MEDIA;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
     assert(s.page==KUI_SHELL_GAMES_MEDIA && s.games_media_kinds==(KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL));
-    assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && !s.games_media_all);
+    assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && s.games_media_all);
     struct kui_shell_view view={0};
     render(&view);
-    assert(strstr(drawn,"Scan from internet") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
+    assert(strstr(drawn,"Games / Scan games") && strstr(drawn,"All of /Games") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
     assert(strstr(drawn,"Artwork mode") && strstr(drawn,"Missing only") && s.games_media_artwork_mode==KUI_ART_MISSING);
     /* Covers and the readable manual are included on the first button press. */
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
@@ -4389,7 +4376,8 @@ static void games_media_controls(void) {
     s.games_media_row=KUI_GAMES_MEDIA_ROW_MANUAL;press(KUI_SHELL_A,false);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_PREVIEW;press(KUI_SHELL_A,false);
     assert(s.games_media_kinds==(KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW));
-    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;press(KUI_SHELL_A,false);assert(s.games_media_all);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;press(KUI_SHELL_A,false);assert(!s.games_media_all);
+    press(KUI_SHELL_A,false);assert(s.games_media_all);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
     render(&view);assert(strstr(drawn,"Dial DreamPi") && strstr(drawn,"Start scan dials"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
@@ -4402,6 +4390,21 @@ static void games_media_controls(void) {
     assert(s.games_media_report && s.games_rows_stale);
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.games_media_report);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.games_media_report);
+    /* The longest results and hints fit their lines. */
+    static const char *const ends[]={"Discs scanned. Connection is Off, so nothing was downloaded.",
+        "Discs scanned. No internet connection, nothing was downloaded.",
+        "Discs scanned. Connection failed; the rest was not downloaded."};
+    view.busy=false;
+    for(unsigned i=0;i<3;i++) {
+        struct kui_app_status end={.complete=true,.passed=true,.line_count=2,
+            .lines={"Not downloaded, needs a connection: 6000 files","Could not be read: 2000. Start scan tries them again."}};
+        strcpy(end.message,ends[i]);
+        view.app_status=&end;s.games_media_report=true;render(&view);
+        assert(strstr(drawn,ends[i]) && strstr(drawn,end.lines[0]) && strstr(drawn,end.lines[1]));
+    }
+    view.app_status=NULL;s.games_media_report=false;
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_ART;render(&view);
+    assert(strstr(drawn,"Cover and title from the disc; a box cover from the internet."));
     s.games_media_row=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL;assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_OPEN_MANUAL);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_PLAY_PREVIEW;assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_PLAY_PREVIEW);
     s.games_listing.entries[0].directory=true;
@@ -4435,7 +4438,7 @@ static void games_media_retry_controls(void) {
     kui_shell_media_job(&s,&job);
     assert(job.retry_failed && job.all && job.kinds==7 && job.artwork_mode==KUI_ART_MISSING);
     assert(!job.selected.path[0] && !job.selected_root[0] && job.route==KUI_INTERNET_AUTO);
-    assert(!s.games_media_all && !s.games_media_kinds && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    assert(s.games_media_all && !s.games_media_kinds && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
     v.busy=true;render(&v);assert(strstr(drawn,"Retrying failed downloads"));
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
     v.busy=false;
@@ -4450,6 +4453,7 @@ static void games_media_retry_controls(void) {
     assert(job.retry_failed && job.route==KUI_INTERNET_DREAMPI && !job.selected.path[0]);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_media_report);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
+    s.games_media_all=false;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
     kui_shell_media_job(&s,&job);
     assert(!job.retry_failed && !job.all && job.kinds==KUI_GAMES_MEDIA_ART && job.artwork_mode==KUI_ART_REDOWNLOAD);
@@ -4481,7 +4485,7 @@ static void games_media_report_controls(void) {
     kui_shell_set_media_details(d,first_request,KUI_MEDIA_REPORT_ERROR,NULL);
     assert(d->loading);
     kui_shell_set_media_details(d,d->request,KUI_MEDIA_REPORT_NONE,NULL);
-    render(&v);assert(strstr(drawn,"No internet scan report") && strstr(drawn,"A Retry"));
+    render(&v);assert(strstr(drawn,"No scan report saved") && strstr(drawn,"A Retry"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_SCAN_DETAILS);
     struct kui_media_report_page p={.count=4,.first=0,.total=49,.next=401};
     strcpy(p.scope,"All games");strcpy(p.kinds,"Artwork and previews");strcpy(p.status,"Complete");
@@ -4660,7 +4664,7 @@ static void games_disc_group_controls(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
     s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
     render(&view);
-    assert(strstr(drawn,"11 options") && strstr(drawn,"Refresh library"));
+    assert(strstr(drawn,"10 options") && strstr(drawn,"Refresh library"));
     assert(!strstr(drawn,"Rebuild library") && !strstr(drawn,"Scan for changes"));
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
@@ -4982,7 +4986,7 @@ static void games_rendering(void) {
     s.games_detail.stopped=true;render(&view);assert(strstr(drawn,"Inspection stopped"));
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(strstr(drawn,"Game library") && strstr(drawn,"Browse SD folders") && strstr(drawn,"Developer tests"));
-    assert(strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
+    assert(strstr(drawn,"Scan games") && !strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
     reset(KUI_SHELL_GAMES_TESTS);render(&view);
     assert(strstr(drawn,"Image read test") && strstr(drawn,"Loader read test") && !strstr(drawn,"A Launch"));
     assert(image_test_row_color==0xadd9);
@@ -7766,7 +7770,7 @@ static void launch_manual(void) {
         /* No manual: what to do, until the next press. */
         assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL && !s.games_media_notice[0]);
         strcpy(s.games_media_notice,"Download this manual first");render(&view);
-        assert(strstr(drawn,missing) && strstr(drawn,"Scan from internet.") && !strstr(drawn,hint));
+        assert(strstr(drawn,missing) && strstr(drawn,"Games > START > Scan games.") && !strstr(drawn,hint));
         strcpy(s.games_media_notice,"Original PDF saved in KUI/media. Page images unavailable.");
         render(&view);assert(strstr(drawn,s.games_media_notice) && !strstr(drawn,missing));
         assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !kui_shell_media_page(&s));

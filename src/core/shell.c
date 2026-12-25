@@ -83,6 +83,7 @@ void kui_shell_init(struct kui_shell *s, const struct kui_settings *p) {
     kui_games_selection_default(&s->games_last);
     s->games_view=KUI_GAMES_VIEW_SAVED;
     s->games_media_kinds=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL;
+    s->games_media_all=true;
     snprintf(s->files_path,sizeof(s->files_path),"/");
     kui_destination_default(s->destination);
     memcpy(s->browse_path,s->destination,sizeof(s->browse_path));
@@ -1860,7 +1861,7 @@ const char *kui_shell_launch_manual_notice(const struct kui_shell *s) {
     if(!s || !s->games_launch_manual || !s->games_media_notice[0] || !strcmp(s->games_media_notice,"Manual closed"))return NULL;
     /* The media page has the download beside this message; here it is elsewhere. */
     return strcmp(s->games_media_notice,"Download this manual first")?s->games_media_notice:
-        "No manual on the card. Games > START > Scan from internet.";
+        "No manual on the card. Games > START > Scan games.";
 }
 static enum kui_shell_action games_launch_manual_open(struct kui_shell *s) {
     if(!kui_shell_games_launch_ready(s) || s->games_vmu_loading)return KUI_SHELL_NONE;
@@ -4335,14 +4336,6 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             if(s->games_advanced_selected==KUI_GAMES_OPTION_TESTS) {
                 s->games_tests_from_options=false;s->game_tests_selected=1;
                 s->page=KUI_SHELL_GAMES_TESTS;break;
-            }
-            if(s->games_advanced_selected==KUI_GAMES_OPTION_COVERS) {
-                s->page=KUI_SHELL_GAMES;
-                ++s->games_generation;s->games_art_loading=false;
-                s->games_scan_count=0;
-                s->games_scan_details=s->games_scan_retry=s->games_scan_retryable=false;
-                s->games_scanning=true;s->games_flow_motion=false;
-                return KUI_SHELL_GAMES_SCAN;
             }
             s->games_filter=KUI_GAMES_FILTER_ALL;
             if(!s->games_advanced_selected)memset(&s->games_query,0,sizeof(s->games_query));
