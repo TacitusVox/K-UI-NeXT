@@ -116,6 +116,9 @@ touched [code].
 
 ### 2.2 The STEP word
 
+*Added 24 December 2026:* the table below is for the old card driver. For the reader with SCI3 and runs, use the one in
+[cdda-deep-fighter-run-reader.md](cdda-deep-fighter-run-reader.md#reading-the-page).
+
 STEP is one 32-bit word, printed as 8 hex digits. From the right:
 
 | Digit (from the right) | Bits | Name | Meaning |

@@ -1,0 +1,2 @@
+byte 002182 40 -> 3C
+row found by identity, expected halfword checked, one byte changed: ok

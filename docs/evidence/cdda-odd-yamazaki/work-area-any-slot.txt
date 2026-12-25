@@ -1,0 +1,135 @@
+loads of the base word 8C2B4E8C in the range: 150; reached from a routine entry: 150
+routine entries that reach one: 43
+
+uses of a value derived from the base as an address: 2592
+  cache line offsets 0..200000: 18 instructions
+  cache line offsets 1C..20001C: 16 instructions
+  read       offsets 10..1FFFF8: 525 instructions
+  read       offsets 14..1FFFFC: 453 instructions
+  read       offsets 0..1FFFE8: 316 instructions
+  read       offsets 8..1FFFF0: 316 instructions
+  read       offsets C..1FFFF0: 315 instructions
+  read       offsets 18..200000: 291 instructions
+  read       offsets 4..1FFFEC: 260 instructions
+  read       offsets 1C..200004: 45 instructions
+  write      offsets 1C..200004: 37 instructions
+
+base values kept in memory outside the stack: 1
+  8C089814 address ('i', '8C2B59A8', '8C2B59A8') value -100000..FFFE0
+base values handed to a call: 69
+  8C078690 -> 8C07661C r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C078AD2 -> 8C0751CC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C078E64 -> 8C0756DC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0792A4 -> 8C07B09A r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C079760 -> 8C07A6EC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C079BA0 -> 8C075C78 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C079F88 -> 8C07AB8E r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07A306 -> 8C076112 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07A662 -> 8C076ACA r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07BEF8 -> 8C07661C r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07C1A8 -> 8C07661C r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07C1C2 -> 8C07661C r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07C410 -> 8C07661C r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07CD5C -> 8C0751CC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07D06C -> 8C0751CC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07D088 -> 8C0751CC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07D340 -> 8C0751CC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07DF0E -> 8C0756DC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07E270 -> 8C0756DC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07E28A -> 8C0756DC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07E520 -> 8C0756DC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07EA62 -> 8C0853E4 r5=0..1FFFE0 r6=0..1FFFE0 r7=0..0
+  8C07ED86 -> 8C0853E4 r5=0..0
+  8C07EE80 -> 8C0853E4 r5=0..0
+  8C07EEDE -> 8C07B09A r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07F00E -> 8C0853E4 r5=0..0
+  8C07F138 -> 8C0853E4 r5=0..0
+  8C07F1A6 -> 8C07B09A r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07F1C4 -> 8C07B09A r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07F54E -> 8C07B09A r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C07FAA4 -> 8C0853E4 r5=0..1FFFE0 r6=0..1FFFE0 r7=0..0
+  8C07FDCE -> 8C0853E4 r5=0..0
+  8C07FED6 -> 8C0853E4 r5=0..0
+  8C07FF6C -> 8C07A6EC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0800AA -> 8C0853E4 r5=0..0
+  8C0801E6 -> 8C0853E4 r5=0..0
+  8C0802AE -> 8C07A6EC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0802CC -> 8C07A6EC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0806B0 -> 8C07A6EC r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C080DDA -> 8C075C78 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C081042 -> 8C075C78 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C08105E -> 8C075C78 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0812C0 -> 8C075C78 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0819A6 -> 8C0853E4 r5=0..1FFFE0 r6=0..1FFFE0 r7=0..0
+  8C081DDE -> 8C0853E4 r5=0..0
+  8C081F9C -> 8C0853E4 r5=0..0
+  8C081FD0 -> 8C07AB8E r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0820F2 -> 8C0853E4 r5=0..0
+  8C08234A -> 8C0853E4 r5=0..0
+  8C082390 -> 8C07AB8E r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0823AC -> 8C07AB8E r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0827D6 -> 8C07AB8E r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0831CA -> 8C076112 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C083486 -> 8C076112 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0834A0 -> 8C076112 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0836D8 -> 8C076112 r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C083D68 -> 8C076ACA r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C083F04 -> 8C076ACA r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C083F1E -> 8C076ACA r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C0840F8 -> 8C076ACA r4=0..1FFFE0 r5=0..1FFFE0 r6=0..1FFFE0
+  8C08914A -> 8C089026 r6=0..0
+  8C0893C2 -> ? r5=0..0
+  8C0893D4 -> ? r5=0..0
+  8C08951E -> ? r5=0..0
+  8C089574 -> ? r5=0..0
+  8C08973A -> ? r5=0..0
+  8C08977C -> ? r5=0..0
+  8C089924 -> 8C0897C6 r5=0..0
+  8C089932 -> 8C089026 r6=0..0
+notes: 7
+  8C0893C2 jump target not a constant
+  8C0893D4 jump target not a constant
+  8C08951E jump target not a constant
+  8C089574 jump target not a constant
+  8C08973A jump target not a constant
+  8C08977C jump target not a constant
+  8C089846 jump target not a constant
+
+chunk polygon routines named in the tables 8C0DBD84..8C0DDE00: 34; the base comes in r5
+
+uses of a value derived from the base as an address: 1888
+  cache line offsets -100000..100000: 127 instructions
+  read       offsets -100000..FFFE8: 358 instructions
+  read       offsets -FFFF8..FFFF0: 247 instructions
+  read       offsets -FFFF0..FFFF8: 172 instructions
+  read       offsets -FFFFC..FFFE8: 160 instructions
+  read       offsets -FFFF8..FFFEC: 160 instructions
+  read       offsets -FFFFC..FFFEC: 129 instructions
+  read       offsets -FFFF4..FFFF0: 104 instructions
+  read       offsets -FFFF0..FFFF4: 93 instructions
+  read       offsets -FFFEC..FFFFC: 77 instructions
+  read       offsets -FFFE4..100004: 70 instructions
+  read       offsets -FFFE8..100000: 52 instructions
+  read       offsets -FFFF4..FFFF4: 47 instructions
+  read       offsets -FFFEC..FFFF8: 46 instructions
+  read       offsets -FFFE8..FFFFC: 46 instructions
+
+chunk vertex routines (types 20 to 32 hex, table 8C0DBCEC): 19, 18 different
+  8C0A48B0: loop 8C0A48E6..8C0A49D8, count from the record; pointers per pass r7 +0..+0; reach -100000..100004
+  8C0BFC2C: loop 8C0BFC60..8C0BFCB8, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0BFCCC: loop 8C0BFCEC..8C0BFD2A, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..24
+  8C0BFD38: loop 8C0BFD58..8C0BFD98, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..24
+  8C0BFDA4: loop 8C0BFDC4..8C0BFE04, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..24
+  8C0BFE10: loop 8C0BFE30..8C0BFE8E, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0BFEA8: loop 8C0BFEDC..8C0BFF3A, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0BFF50: loop 8C0BFF84..8C0BFFD0, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..24
+  8C0BFFE4: loop 8C0C001A..8C0C0086, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C00A4: loop 8C0C00DC..8C0C018A, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C01A4: loop 8C0C01DA..8C0C026A, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C0284: loop 8C0C02C2..8C0C034A, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C0368: loop 8C0C03A6..8C0C042E, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C044C: loop 8C0C048A..8C0C0510, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C0530: loop 8C0C0566..8C0C05C0, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C05D4: loop 8C0C05F4..8C0C068C, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..34
+  8C0C069C: loop 8C0C06BA..8C0C0730, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..24
+  8C0C0744: loop 8C0C0764..8C0C07A2, count from the record; pointers per pass r2 +32..+32 r7 +32..+32; reach 0..24
