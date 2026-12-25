@@ -1,0 +1,18 @@
+relaunch 1: 9669020 instructions, GINXFER.BIN ends at: instruction 404e at 0x8cfd209a is outside the subset this interpreter runs
+  reader's and row's words lost: none; other words changed: none; other values: none; the reader's memory untouched: True
+  the worker's own check of its 15 words: passes; the borrowed call goes to 8C2F90A4
+relaunch 2: 9669020 instructions, GINXFER.BIN ends at: instruction 404e at 0x8cfd209a is outside the subset this interpreter runs
+  reader's and row's words lost: none; other words changed: none; other values: none; the reader's memory untouched: True
+  the worker's own check of its 15 words: passes; the borrowed call goes to 8C2F90A4
+broken on purpose, one list entry at a time (the entry names 8C010000 instead, which changes nothing there):
+  without 8C2F4278 (3): lost 3 words; the worker's check refuses
+  without 8C2F2D6C (1): lost 1 words; the worker's check refuses
+  without 8C2F29EC (1): lost 1 words; the worker's check refuses
+  without 8C2F6F50 (3): lost 3 words; the worker's check refuses
+  without 8C2CFE8C (4): lost 4 words; the worker's check refuses
+  without 8C24A408 (3): lost 3 words; the worker's check refuses
+  without 8C212BB0 (1): lost 1 words; the worker's check passes
+  without 8C131F00 (1): lost 1 words; the worker's check passes
+  without 8C132390 (1): lost 1 words; the worker's check passes
+  without 8C01069C (34): lost 34 words; the worker's check passes
+RESULT as wanted
