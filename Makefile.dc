@@ -620,6 +620,27 @@ build/dc/rogue-spear.config: force-rogue-spear-config
 	@printf 'rogue-spear=%s\n' '$(GUI_ROGUE_SPEAR)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Test Drive V-Rally (US) and V-Rally 2 (E) (docs/cdda-v-rally-study.md): their
+# arena records and their route, on round B1's record and with it. K-UI
+# withdraws them by 0.
+GUI_VRALLY ?= $(GUI_B1_ARENA)
+GUI_VRALLY_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_VRALLY),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_VRALLY needs GUI_B1_ARENA=1)
+endif
+$(GUI_VRALLY_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VRALLY=1
+else ifneq ($(GUI_VRALLY),0)
+$(error GUI_VRALLY is 0 or 1)
+endif
+$(GUI_VRALLY_OBJECTS): Makefile.dc build/dc/vrally.config
+.PHONY: force-vrally-config
+force-vrally-config:
+build/dc/vrally.config: force-vrally-config
+	@mkdir -p $(@D)
+	@printf 'vrally=%s\n' '$(GUI_VRALLY)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): every object of K-UI knows the
 # family-6 record form. Its discovery and layout are the record builder's
 # alone, asked for Cleopatra Fortune's own reader. K-UI withdraws it by 0.
