@@ -163,8 +163,8 @@ words, are in `group-d.txt`:
 | D6 | 2 | 4+: 2 | D1's shape with 6 inputs where the variable form takes 12 |
 | D7 | 2 | 1-3: 1, short: 1 | Uniform root after a short prologue (PR alone, or one register and PR) |
 | D8 | 3 | 1-3: 1, short: 2 | Uniform root that passes the mode on from R14 instead of zero |
-| S | 1 | 4+: 1 | Stunt GP: uniform root after a call whose delay slot pushes an argument, then a stack adjust. Its pool also takes 1,292 bytes of program data: group C even with a layout |
-| W | 2 | 4+: 2 | Seventh Cross U, Marionette Handler J: no call of the upper wrapper is loaded through a literal. Not traced further |
+| S | 1 | 4+: 1 | Stunt GP: uniform root after a call whose delay slot pushes an argument, then a stack adjust. Its pool also takes 1,292 bytes of program data: group C even with a layout<br>*Corrected 25 December 2026:* those bytes are code that never runs again, not data. The game's two controller buffers also overlap, which is a second refusal ([study](cdda-stunt-gp-study.md)). |
+| W | 2 | 4+: 2 | Seventh Cross U, Marionette Handler J: no call of the upper wrapper is loaded through a literal. Not traced further<br>*Corrected 25 December 2026:* this fits only an unused twin routine. Each game openly calls the other one ([study](cdda-hidden-start-study.md)). |
 | No driver | 9 | 1-3: 5, short: 4 | KOF 2000, 2001 and 2002, Garou and Fatal Fury Mark of the Wolves, Konohana 1 and 2, Exodus Guilty Neos, Memories Off 2nd. All nine fail the exit check as well (approximated); five meet the stage |
 | Incomplete driver | 3 | 1-3: 1, short: 2 | Slave Zero E, U, U |
 
@@ -217,6 +217,8 @@ rules.
 - **D6 (Guilty Gear X and its Sample, 4+):** the record holds 12 inputs
   for the variable form only, and its bank distance follows the count: a
   record and reader change. Guilty Gear X fails the exit check too.
+  *Corrected 25 December 2026:* it passes the exit check today, with three
+  exits ([study](cdda-unknown-sound-driver-study.md)).
 - **D7, D8:** no soundtracks. Leave.
 - **W (Seventh Cross, Marionette Handler, 4+):** trace their root first.
 

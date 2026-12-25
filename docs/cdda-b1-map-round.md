@@ -128,7 +128,7 @@ with `tools/decode_native_ram_map.py`:
 |---|---|---|---|
 | Deep Fighter ×4 (226, 228, 230, 232) | **RET** on all four (one photo; the owner says the same page each time) | not a session map: the game had written only about 256 KiB above its program end | No rows |
 | Shutokou Battle (J) 1147 | GD STOP | **`8CC00000`–`8CDA0000`, 13 pages (1,664 KiB)**; `8CDE0000`–`8CE00000`, 1 page | 4 or more: **a B1 row**. The run holds candidate (a), `8CD59000`–`8CDA0000` |
-| Test Drive V-Rally (U) 1314 | GD STOP | four single pages: `8C520000`, `8C580000`, `8C660000`, `8C9C0000` | Fewer than 2: no home; CD music Off stays |
+| Test Drive V-Rally (U) 1314 | GD STOP | four single pages: `8C520000`, `8C580000`, `8C660000`, `8C9C0000` | Fewer than 2: no home; CD music Off stays<br>*Corrected 25 December 2026:* there is no free place, but one can be made ([study](cdda-v-rally-study.md)). |
 | Fire Pro Wrestling D (J) 449 | GD STOP | `8C2E0000`–`8C340000`, 3 pages; `8C760000`–`8C7A0000`, 2 pages | 3: **the owner decides** |
 
 - **Deep Fighter** [console, code]: the page is `RET`, which this build
@@ -152,6 +152,9 @@ with `tools/decode_native_ram_map.py`:
   very little input lag".
 - **Shutokou Battle demo** (not on the list): the owner says it doesn't
   work. What it showed is not recorded.
+  *Corrected 25 December 2026:* that was K-UI's own refusal with
+  Background loading New, not a fault of the game
+  ([study](cdda-shutokou-trial-study.md)).
 - **What was played** [owner, 19 December CST]: in Shutokou Battle, only the
   first race (menus passed by pressing A and Start). Fire Pro's and
   V-Rally's sessions are not recorded. So Shutokou Battle's row covers
@@ -190,9 +193,9 @@ B1 admission answers [count: H15]). Rows in the same evidence folder.
 | A B1 row | 1147 Shutokou Battle, 1324 Tokyo Xtreme Racer, 1358 and 1359 TrickStyle |
 | Map has room, but group B6 (no exit rule) | Virtual-On (U) T13004N (part 3); the Japanese 239 was not run |
 | The owner decides (3 pages) | 1322 Tokyo Highway Challenge, 449 Fire Pro Wrestling D |
-| No home; CD music Off stays | 1314 Test Drive V-Rally |
+| No home; CD music Off stays | 1314 Test Drive V-Rally<br>*Corrected 25 December 2026:* a place can be made ([study](cdda-v-rally-study.md)). |
 | No rows (the game exits at start) | Deep Fighter ×4 (226, 228, 230, 232); diagnosis under way |
-| Not yet read | 1393 V-Rally 2 EE (photo missing; the launch record shows it ran on the map build) |
+| Not yet read | 1393 V-Rally 2 EE (photo missing; the launch record shows it ran on the map build)<br>*Corrected 25 December 2026:* the photo is no longer needed ([study](cdda-v-rally-study.md)). |
 
 After the last run, restore the owner's own standalone backup
 (`5032d31d211d`).

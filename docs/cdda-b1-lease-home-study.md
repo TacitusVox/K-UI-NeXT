@@ -209,7 +209,7 @@ there. What a session leaves unwritten needs a console RAM map.
 | Virtual-On (J) 239 | Program to `8C24CC2C`; a region at `8C270000` (two loads; perhaps an overlay). SDK pool `8CCE0020` + 63 KiB. Fixed buffers `8CCD8000`, `8CCF0000` (46 loads), `8CCFB000`, `8CD00000` (10), `8CE00000`, `8CE01000`, `8CFC0000` (12), and uncached `ACF00000`, `ACFBE000`. No allocator found for the 10.5 MiB below `8CCD8000` | None known. Only a map can show three pages below `8CCD8000` | None |
 | Deep Fighter ×4: 226, 228, 230, 232 | A block heap from the BSS end (`8C4236A0`, `8C423A00`, `8C4236A0`, `8C4238C0`) + 32 to `8CFFFFE0`, set up before `main`. Its init writes one 16-byte header at the start, nothing else. Best fit, taken from the low end [code, one reading of 226]. No fixed address above the BSS end [count] | (c) the heap's top, `8CF99000`–`8CFE0000`; (d) below the window, `8CDB9000`–`8CE00000` | Weak to medium: the top is the last place such a heap reaches |
 | TrickStyle (E) 1358, (U) 1359 | As Deep Fighter. BSS ends `8C235F60` / `8C235000` | (c), (d) | Weak to medium |
-| Test Drive V-Rally (U) 1314, V-Rally 2 EE (E) 1393 | Heap from the BSS end (`8C35FA80` / `8C35F360`) + 32 to `8CFFDFE0`. Its bounds are stored after the hook. Its allocation order was not read. No fixed address [count] | (c), (d) | Weak |
+| Test Drive V-Rally (U) 1314, V-Rally 2 EE (E) 1393 | Heap from the BSS end (`8C35FA80` / `8C35F360`) + 32 to `8CFFDFE0`. Its bounds are stored after the hook. Its allocation order was not read. No fixed address [count]<br>*Corrected 25 December 2026:* the heap ends at `8CFFE000`. Its order is read now: smallest fit from the low end, "high" requests from the top ([study](cdda-v-rally-study.md)). | (c), (d) | Weak |
 | Fire Pro Wrestling D (J) 449 | Heap from `8C2CC0A0` to `8CFFFFE0`. Its init writes a base and a tail header before the hook. One fixed address, `8CB39000`. Allocation order not read | (c), (d) | Weak |
 
 - **(d) is The House of the Dead 2's own arena address**, `8CDB9000`,
@@ -361,6 +361,8 @@ hardware-init call, on its own trial reader.
 - The game's own heap end is lowered and the lease goes in the gap.
 - Not accepted on a console. It changes the game's memory, not only the
   reader's. Rogue Spear may need it (section 8). Not for the 13.
+  *Corrected 25 December 2026:* for V-Rally and V-Rally 2, two of the 13,
+  such a cut is the answer ([study](cdda-v-rally-study.md)).
 
 ### 5.4 Rejected
 
@@ -674,6 +676,12 @@ Its round comes after B1's first build is accepted: a map route for
 `RELEASE.BIN`, then its direct-start row, trial pairing and arena row
 together. Yield about 0.1 [estimate].
 
+*Corrected 25 December 2026:* no map of `RELEASE.BIN` and no map route are
+needed, because the start of the game's memory can be moved. The top of RAM
+is no place for the reader. The odds of 0.1 are out of date: the menus with
+music about 0.7 once round B1's form has worked, and a mission with music
+about 0.4 [estimate] ([study](cdda-rogue-spear-study.md)).
+
 ## 9. Yield per disc [estimate]
 
 | Disc | Odds | Why |
@@ -681,7 +689,7 @@ together. Yield about 0.1 [estimate].
 | Shutokou Battle, Tokyo Highway Challenge, Tokyo Xtreme Racer | 0.25 each | Two candidate homes; the restart in place; they rise and fall together |
 | Deep Fighter ×4 | 0.28 each | A heap whose top is used last; no fixed buffers |
 | TrickStyle ×2 | 0.3 each | As Deep Fighter |
-| Test Drive V-Rally, V-Rally 2 EE | 0.25 each | Allocation order not read |
+| Test Drive V-Rally, V-Rally 2 EE | 0.25 each | Allocation order not read<br>*Corrected 25 December 2026:* it is read now ([study](cdda-v-rally-study.md)). |
 | Fire Pro Wrestling D | 0.2 | Needs the arena rule pass and layout D1 |
 | Virtual-On | 0.1 | No known home; two hook sites; rules; near the 64-slot map |
 | **Total** | **about 3 of 13** | Range 0 to 10 |
@@ -713,6 +721,8 @@ together. Yield about 0.1 [estimate].
 - The games' sound RAM use against the reader's sound ring: not checked
   here. It is the same contract as for every CD music game.
 - V-Rally's and Fire Pro Wrestling D's allocation order.
+  *Corrected 25 December 2026:* V-Rally's is read now
+  ([study](cdda-v-rally-study.md)).
 - `start_paths.py` past level 1: a heuristic.
 - Group B2's seven discs (B1 plus a layout rule each) would reuse this
   machinery. Not looked at.

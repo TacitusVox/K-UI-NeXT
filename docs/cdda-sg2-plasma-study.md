@@ -44,6 +44,10 @@ Tags:
    changed. Recommended: yes. The risk: some see-through effects may
    drop in busy scenes (section 6.3).
 3. **Plasma Sword (E): not ready.** Choose one:
+   *Owner, 24 December 2026:* "One shared file". Plasma Sword (Europe) goes
+   into the same reader file as Star Gladiator 2, its trial and Plasma Sword
+   (US). (a) was done on 19 December ([read](cdda-plasma-sword-e-read.md),
+   [study](cdda-nine-mb-programs-study.md)).
    - (a) a host read first, at high effort (recommended);
    - (b) build it now, about 1 in 5;
    - (c) shelve it.
@@ -163,6 +167,9 @@ library").
   file and closes it. The names come from the order of the calls
   [inference]. So the game loads whole files into the pool. Their
   largest size was not read.
+  *Corrected 25 December 2026:* the program itself never loads files into
+  the pool. Only the logo's program can
+  ([study](cdda-nine-mb-programs-study.md)).
 - **The second computed size** (`8C8CFD9A`) takes its size from data.
   Not read.
 - **Words that name RAM above the program's end:** 11 distinct values.
@@ -695,6 +702,9 @@ code: the H2 spec]
     shut-down, and how a DIRECT32 second-start row would bind
     (recommended);
   - (b) build P now: about 1 in 5 [estimate];
+    *Update, 25 December 2026:* there is no reader file P. See the owner's
+    decision of 24 December at the top of this page
+    ([study](cdda-nine-mb-programs-study.md)).
   - (c) shelve it.
 - If a pd 1.09 controller-shutdown proof is needed, that is a mechanism
   with no precedent: a spec at max effort.
@@ -726,6 +736,8 @@ What is new is one K-UI path with partial precedent and one edit form.
   own checks around it were not run.
 - That `MANATEE.DRV` here is Tetsuman's 1.01.40 file [inference].
 - The programs' stack depth.
+  *Corrected 25 December 2026:* it is measured now: 9,460 of 29,696 bytes
+  ([study](cdda-nine-mb-programs-study.md)).
 - Plasma Sword (E)'s pad server between its Maple finish and the end of
   its shut-down.
 - Nothing here ran on a console or in an emulator.

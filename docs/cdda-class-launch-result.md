@@ -60,10 +60,17 @@ At the owner's word, as an edge case. No quick fix is known:
   [lease-starves-pool.md](lease-starves-pool.md): a reader's lease taken
   from a pool the game fills gradually [inference, not established for
   this disc].
+  *Corrected 25 December 2026:* that is not what this crash shows. The
+  launcher copies the game over the reader
+  ([study](cdda-speed-devils-online-study.md)).
 - Whether it runs with CD music Off was not tried here.
 
 The first step if picked up: a launch with CD music Off, then, if that
 plays, the RAM map at its usual settings, as for Speed Devils.
+
+*Corrected 25 December 2026:* neither is needed. K-UI has to start the game
+itself, `SDO.BIN`, and leave the launcher out
+([study](cdda-speed-devils-online-study.md)).
 
 ## Not established
 

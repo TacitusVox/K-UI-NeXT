@@ -181,6 +181,10 @@ No safer fix exists. A bounce buffer in the low resident has no room
 and a completion race. Patching the game is not done here. [record]
 [inference]
 
+*Corrected 25 December 2026:* there is a smaller fix. A few halfwords of the
+game's own loading routine change in memory, and the reader stays as it is.
+The diagnosis itself stands ([study](cdda-sound-memory-games-study.md)).
+
 ### Spec for (a)
 
 **Reader.**

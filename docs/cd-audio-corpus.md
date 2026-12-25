@@ -33,6 +33,10 @@ a copy of a known driver; Floigan Bros (two) and Ooga Booga embed Visual
 Concepts' own ARM code, Monaco Grand Prix 2 an early Manatee-lineage one, and
 16 programs only an idle ARM stub.
 
+*Clarified 25 December 2026:* the table counts discs that carry a driver's
+file, not games that use it. Idol Janshi carries an AICADRV file and uses
+MANATEE ([study](cdda-unknown-sound-driver-study.md)).
+
 ## Routing with GUI 4d4dcff77494
 
 The route each game gets with Virtual VMU Off: the GUI's production discovery

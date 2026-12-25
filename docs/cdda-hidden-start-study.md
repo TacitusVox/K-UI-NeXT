@@ -495,6 +495,10 @@ reader file is not on the card.
   and `TOY_HEAP_DIRECT` is lifted and both programs' tests run on it. **Run one of
   them first:** a good run proves the replay for the other, and for
   [Plasma Sword (E)](cdda-plasma-sword-e-read.md) and Roadsters after that.
+  *Update, 25 December 2026:* Plasma Sword (Europe) is in the shared file
+  with Star Gladiator 2, as the owner chose on 24 December
+  ([study](cdda-nine-mb-programs-study.md)). Roadsters is no good first
+  proof of the replay ([study](cdda-shutokou-trial-study.md)).
 - The route flag must follow the file each of the two games gets.
 
 ## 9. When to stop and ask

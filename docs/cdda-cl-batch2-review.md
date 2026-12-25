@@ -163,6 +163,10 @@ Comparison with our fix `75d195c74fd5` [record]:
 - Leads for that failure (the copy runs with interrupts masked; the
   sound-bus wait) apply equally to E's path. E does not address them.
   [inference]
+  *Corrected 25 December 2026:* Roadsters' failure belongs to a reader that
+  writes sound memory itself. The new fix does not do that, so the failure
+  does not carry over to Hydro Thunder
+  ([study](cdda-sound-memory-games-study.md)).
 
 Evidence [record]: the static facts are original-backed. The sound
 transfer is synthetic: modelled bytes through a bound model. No run
@@ -172,6 +176,10 @@ Verdict: doubtful. The only console run of this write path failed
 without a diagnosis. Porting it now spends a console round on a known
 open failure. Diagnose Roadsters first (STREAM.TXT from one launch of
 each, per `docs/shelved.md`); then E is the natural narrow form.
+
+*Corrected 25 December 2026:* Roadsters need not be diagnosed first. Hydro
+Thunder (Europe) goes first, with the new fix
+([study](cdda-sound-memory-games-study.md)).
 
 ## K: Hydro Thunder US
 

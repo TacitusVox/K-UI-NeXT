@@ -186,6 +186,10 @@ ID `D16B471AA63775C55D62B05EF572E16B`, 8 slots, every one build
   whether its picture showed in Test 89 (28 November, silent with
   reason 4) [record]. Whether the reader causes the missing picture is
   not established.
+  *Corrected 25 December 2026:* the reader does cause it [host]. The block
+  for the game's drawing lists misses by 16,736 bytes beside the reader. The
+  overruns have a likely cause too
+  ([study](cdda-jet-coaster-dream-2-study.md)).
 - **Not run:** Jet Coaster Dream (J) on CONTROL (run 0; no slot), and the
   optional Coaster Works (PAL) and Bakuretsu Muteki Bangaioh (J).
 - Bangai-O's lost voice pair: the owner noted nothing.

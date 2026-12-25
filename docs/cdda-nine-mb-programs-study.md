@@ -41,6 +41,9 @@ document; [inference]; [estimate].
   Plasma Sword (Europe) about 2 in 5 today, and 3 in 4 once the US disc has played. Star Gladiator 2 about 1 in 4.
 - **Next step:** your yes to the build. It changes one choice you made on 19 December: Plasma Sword (Europe)'s part
   goes into this same file, not into one of its own later. Its launch still waits until the US disc has played.
+  *Owner, 24 December 2026:* "One shared file". That is the yes to this
+  change, and it replaces the choice of 19 December. The new reader file M
+  is being built with all four discs in it.
 
 ## 1. The four discs
 
@@ -173,6 +176,9 @@ K-UI's own mapper on a card image laid out like yours [host: `map-slots.txt`]:
 - Two parts are needed: that kind of row, and the replay of this game's memory library (DIRECT32). Each has run on your
   console in other games [record]. The two have never run together there. In the model they do [host:
   `second-start.txt`]: eight starts, and the reader's memory stays untouched.
+  *Corrected 25 December 2026:* no report shows the DIRECT32 replay at work
+  on a console. The four that count it say 0
+  ([study](cdda-shutokou-trial-study.md)).
 - K-UI's launch check says READY for it with the new rows [host: `launch-answers.txt`].
 
 ### 2.4 What the trial's report says about dry rings and slow calls
@@ -212,7 +218,7 @@ table is not in it.
 | | What | For and against | Verdict |
 |---|---|---|---|
 | **A** | One new reader M for all four discs on today's base, with the longer map and the report lines, and a K-UI that counts every file | One reader, one K-UI, one ZIP. A freeze names its place | **Recommended** |
-| B | A without Plasma Sword (Europe) | Keeps the order of 19 December. Costs a second reader, K-UI and ZIP later | Only if you prefer it |
+| B | A without Plasma Sword (Europe) | Keeps the order of 19 December. Costs a second reader, K-UI and ZIP later<br>*Update, 25 December 2026:* Not chosen: the owner took A on 24 December, "One shared file". | Only if you prefer it |
 | C | Wait for the card scan first | Nothing in the build depends on it. It can only save the J's launch | No |
 | D | One more launch of the J on the old M, with a report | That report has no line for where the game stands, and the file goes away | No |
 | E | Only the longer map, on the old M | It does not hold the US copy, and it stays on the old card driver | No |

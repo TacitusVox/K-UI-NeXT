@@ -82,13 +82,16 @@ Part B: first runs on 19 December, recorded in
 |---|---|---|---|
 | A1 Star Gladiator 2 trial `780DCABA` | M `914a28b493c2` | works | report saved (slot 001); 21.7 s preparation |
 | A2 Star Gladiator 2 J `3235BBF6` | M `914a28b493c2` | about 5 minutes on the health screen, then the next screen froze | launch slot 002, no report; 21.4 s preparation |
-| A3 Plasma Sword U `0B9BD71C` | M, refused before start | did not boot | twice: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200. A fresh copy may reduce fragmentation." Track 3 is in 132 pieces on the card |
+| A3 Plasma Sword U `0B9BD71C` | M, refused before start | did not boot | twice: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200. A fresh copy may reduce fragmentation." Track 3 is in 132 pieces on the card<br>*Corrected 25 December 2026:* 200 counts the data files alone. With the music files this copy needs at least 263 slots ([study](cdda-nine-mb-programs-study.md)). |
 | A4 Looney Tunes Space Race EU `BDDED551` | standard `78b9fec622e6` | froze right after the bootstrap armed the maple worker | launched twice (slots 000, 003), the direct start's `SPACERACE.BIN` with IP CRC `E52F29A4`; no report |
 | A5 Viva Rock Vegas PAL `148A42B9` | V′ `639839a7adba` | works: a race with music; "pretty decent input lag" and "something less than 30fps" | report saved (slot 004) with the music counters running |
 
 - **Plasma Sword** is a card layout refusal, not a reader result: its
   1 GB data track is split into 132 pieces. A fresh copy of the folder
   should fit; M was not run on it.
+  *Corrected 25 December 2026:* track 3 is 33.6 MB, not 1 GB. One file has
+  to be copied again, not the folder
+  ([study](cdda-nine-mb-programs-study.md)).
 - **Star Gladiator 2 J** and **Looney Tunes** stopped with no page.
   Their causes are not shown by these files [not established].
 - **Viva**, the owner, 19 December: it worked, with noticeable input
@@ -119,7 +122,7 @@ Every record names K-UI `cc6766ddcea1`: the Looney Tunes fix K-UI
 | 55 | Star Gladiator 2 trial (J) 6107181 | Background New, combined module; CD music Off | refused in preparation; text not logged |
 | 56 | Star Gladiator 2 trial (J) 6107181 | Standard, `5032d31d211d` | started; later IMAGE READ FAILED, last command 0x10 (PIO read), caller `8C8D1A6A` |
 | 48, 50 | Plasma Sword (U) T1207N | Background New, combined module | refused: "Background map exceeds 64 slots: 66 tracks + 134 data pieces need 200. Use a reader with more map slots." |
-| 49 | Plasma Sword (U) T1207N | CD music reader M (CD music On) | refused: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200." |
+| 49 | Plasma Sword (U) T1207N | CD music reader M (CD music On) | refused: "CD music reader map exceeds 160 slots: 66 tracks + 134 data pieces need 200."<br>*Corrected 25 December 2026:* at least 263 slots are needed; 200 leaves out the music files ([study](cdda-nine-mb-programs-study.md)). |
 
 - **Star Gladiator 2 with Background New** [records]: these runs had CD
   music Off, so K-UI chose the combined module, not reader M. On 19

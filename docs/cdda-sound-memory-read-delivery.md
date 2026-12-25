@@ -220,3 +220,7 @@ read's N2, the copy into sound memory runs with interrupts masked for
 up to tens of ms per visit, which could slow the US intro; and N1, a
 wait for the sound bus with interrupts masked. Neither is established.
 
+*Corrected 25 December 2026:* neither lead explains the slow logos. Both sit
+in the sound read, and that read is over before the logos
+([study](cdda-sound-memory-games-study.md)).
+

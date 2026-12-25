@@ -180,6 +180,10 @@ on and one launch with the report gesture, to get a page.
   - `8C38B968` jumps into `8C00D8AC` (boot area).
 - **New kind.** The extent, the register-fed root and the wrapper were
   already new kinds [record: group E study]. Later or never.
+  *Corrected 25 December 2026:* the three exits are not in a second library.
+  They are in an unused boot sector, 32 KB at the end of the file, and go
+  away with it. The other points are not new kinds either
+  ([study](cdda-4-wheel-thunder-study.md)).
 
 ## 3. By cause
 

@@ -249,7 +249,7 @@ map. The lease's size and place do not change [code].
 | Step | Memory written |
 |---|---|
 | The launcher runs; the stage takes the lease | `8C096160..8C0DD1A0` |
-| It reads `GINSU.INI` (358 bytes), `GINXFER.BIN` (8,436) and `RELEASE.BIN` (3,215,524), all on track 98 | `RELEASE.BIN` staged at `8CCC0000..8CFD1800` |
+| It reads `GINSU.INI` (358 bytes), `GINXFER.BIN` (8,436) and `RELEASE.BIN` (3,215,524), all on track 98 | `RELEASE.BIN` staged at `8CCC0000..8CFD1800`<br>*Corrected 25 December 2026:* it is read to `8CCB0000..8CFC1800` ([study](cdda-rogue-spear-study.md)). |
 | The transfer copies `RELEASE.BIN` to `8C010000` and starts it, with the stack at `8C00F400` | `8C010000..8C3210A4` |
 
 The staging and copy rule is the one read for Unreal Tournament and

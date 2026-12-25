@@ -204,6 +204,9 @@ Not in this pattern:
   earlier call's R0, not from literals. The reviewed design says no
   inherited register may authorize a buffer [code:
   `uniform_root_registers`]. A new kind.
+  *Corrected 25 December 2026:* the buffers come from the game's own heap
+  and land on the same addresses at every start
+  ([study](cdda-4-wheel-thunder-study.md)).
 - **The Browser's root** has an FPSCR save and AND inside the window. It
   could be a continuation, but without a call it gains nothing. Last.
 
@@ -228,6 +231,9 @@ Not in this pattern:
   [cdda-early-sdk-pd107-round-4-spec.md](cdda-early-sdk-pd107-round-4-spec.md)].
   Each new wrapper is its own reviewed shape. Marionette Handler 2's
   wrapper was not read in detail here.
+  *Corrected 25 December 2026:* 4 Wheel Thunder's wrapper is the form
+  accepted for Marionette Handler 2, with one jump more
+  ([study](cdda-4-wheel-thunder-study.md)).
 - **A second load of the slot** (Lake Masters): line 7 refuses a slot
   with any other PC-relative load. Round 2b's Roadsters form (one slot
   loaded twice, a restart routine) is the nearest precedent, not yet
@@ -280,7 +286,7 @@ most two controls.
 | 4 | from the driver study | Driver, layout, row | K-UI and reader [inference] | driver study | 0 to 2 [estimate] |
 | Pre-clear study (max, go-ahead) | Vanishing Point ×2 | Can the CD music stage survive the pre-clear | — | owner's go-ahead | — |
 | 5 | Vanishing Point ×2 | D10; line 2 for 2.01; the pre-clear | K-UI and reader | the pre-clear study | 0 or 2 [estimate] |
-| Later or never | Lake Masters; 4 Wheel Thunder ×2; the Browser | 13 inputs; extent, register root, wrapper, exits; FPSCR and the model | — | new kinds | 0 [estimate] |
+| Later or never | Lake Masters; 4 Wheel Thunder ×2; the Browser | 13 inputs; extent, register root, wrapper, exits; FPSCR and the model | — | new kinds | 0 [estimate]<br>*Corrected 25 December 2026:* 4 Wheel Thunder needs three K-UI rows for each disc, at high effort; about 0.65 [estimate] ([study](cdda-4-wheel-thunder-study.md)). The Browser never asks for a CD track, so no fix would give it music ([study](cdda-dreamcast-browser-study.md)). |
 
 Round 1 is fully specified:
 [cdda-group-e-round-1-spec.md](cdda-group-e-round-1-spec.md). Round 2

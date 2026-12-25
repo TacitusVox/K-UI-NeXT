@@ -37,6 +37,11 @@ pd 1.09: family 4 (`KUI_VMU_NATIVE_FAMILY_PD109_V1`) [record].
 4. **Recommendation:** write P's spec now. Build and run it after
    design M's round 1 has played Plasma Sword (U). Yield about 0.6 then,
    or about 0.3 if built into M's round 1 [estimate]. Not shelved.
+   *Owner, 24 December 2026:* "One shared file". Plasma Sword (Europe) goes
+   into the same reader file as Star Gladiator 2, its trial and Plasma Sword
+   (US). This replaces P, a file of its own. The rows of this page are used
+   there. Its launch still waits until the US disc has played
+   ([study](cdda-nine-mb-programs-study.md)).
 
 ## 1. The pad server across the shut-down
 
@@ -311,6 +316,10 @@ shut-down stops with 0x47 ([cdda-h2-spec.md](cdda-h2-spec.md), section 4)
 **Reader P: a separate trial file** (for example
 `retail-native-cdda-p.kui`), M's recipe plus one switch.
 
+*Corrected 25 December 2026:* a separate file is not needed. The rows fit in
+the shared file M, as the owner chose on 24 December
+([study](cdda-nine-mb-programs-study.md)).
+
 - A switch (say `TOY_PSE`) that requires `TOY_SG2=1`. Like `TOY_BURRRN`,
   it sets `KUI_NATIVE_HEAP_RESTART_DIRECT` on the stage and the worker.
 - Under it, Roadsters' direct rows stay compiled out (the stage's
@@ -329,6 +338,7 @@ shut-down stops with 0x47 ([cdda-h2-spec.md](cdda-h2-spec.md), section 4)
   Its record's initializer slot must be `8C8636B8`.
 - A trial row for T7005D 50 (`E`, 9,518,936 bytes, CRC-32 `F28415D1`,
   the SHA-256) naming reader P.
+  *Corrected 25 December 2026:* the row names the shared file M instead.
 
 **Host checks:**
 

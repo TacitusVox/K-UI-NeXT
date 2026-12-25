@@ -174,6 +174,8 @@ unchanged by this step, since nothing changes.
   READY with "layout rule D11" [inference].
 - 4 Wheel Thunder ×2 also call through a wrapper (study 3). Whether
   theirs is the same thunk shape was not read.
+  *Corrected 25 December 2026:* it is the form accepted for Marionette
+  Handler 2, with one jump more ([study](cdda-4-wheel-thunder-study.md)).
 
 ## 7. Not established
 
