@@ -6919,6 +6919,10 @@ int main(void) {
     unsigned held_navigation = 0;
     uint64_t repeat_at = 0;
     struct kui_ui_screenshot screenshot={0};
+    /* When the running job is a plain Games page turn: when it was queued,
+     * and whether it has published something not yet painted (ui_rate.h). */
+    uint64_t quiet_job_started=0;
+    bool quiet_changed=false;
 #endif
     for(;;) {
         unsigned buttons = controller_buttons();
@@ -6932,6 +6936,7 @@ int main(void) {
         enum kui_shell_action vmu_virtual_refresh=KUI_SHELL_NONE;
         publish_music_if_ready();
         mutex_lock(&lock);
+        if(!busy) quiet_job_started=0;
         if(theme_accept_result()) {last_draw=0;games_ui_changed=true;}
         if(receipt_published) {
             kui_shell_set_recent(&shell,&capture_summary,&receipt_result,capture_mode,capture_outcome);
@@ -7657,6 +7662,10 @@ int main(void) {
                 kui_smash_launch_timing_request(action==58 || action==121 || action==122,input_at);
             pending = action; busy = true; cancel_requested = false; shell.scroll = 0;
             ui_hz_busy = 2;
+            /* Only a page turn that keeps its page on screen: not a first
+             * listing, folder, refresh, favorite, letter jump or Flow edge. */
+            quiet_job_started=action==54 && shell.games_turning && !shell.games_folder_turn &&
+                !shell.games_refresh && !shell.games_seek && !shell.games_flow_edge_pending?input_at:0;
             if(is_capture_action(action)) {
                 kui_capture_display_start(&capture_display,
                     disc_snapshot.state==KUI_DISC_IDENTITY_READY?disc_snapshot.title:NULL);
@@ -7879,15 +7888,27 @@ int main(void) {
         uint64_t t = timer_ms_gettime64();
 #ifdef KUI_SD_RUNTIME
         bool menu_drew=false;
-        bool due = kui_ui_menu_flow_redraw_due(flow_motion,is_busy,was_busy,hz,
-            pressed || games_ui_changed,t,last_draw);
+        /* A plain Games page turn is not shown as an operation for its first
+         * KUI_UI_QUIET_JOB_MS: nothing is painted for it, what it publishes
+         * is held, and when it ends the new page is painted once. One that
+         * lasts longer gets the ordinary start frame then. Not while the
+         * screen still shows an earlier operation. A pending video-quiet
+         * request below still gets its frame. */
+        bool quiet=!was_busy && kui_ui_quiet_job(is_busy,quiet_job_started,t);
+        bool shown=is_busy && !quiet;
+        bool changed=!quiet && (pressed || games_ui_changed || quiet_changed);
+        quiet_changed=quiet && (quiet_changed || games_ui_changed);
+        bool due = kui_ui_menu_flow_redraw_due(flow_motion,shown,was_busy,hz,
+            changed,t,last_draw);
         /* An unchanged idle screen is checked at this cadence but repainted
          * only for these events, a changed view or the 1 s refresh. */
-        bool force_draw = pressed || games_ui_changed || flow_motion || is_busy!=was_busy;
+        bool force_draw = changed || flow_motion || shown!=was_busy;
+        if(quiet && !flow_motion) due=false;
 #else
+        bool shown=is_busy;
         bool due = kui_ui_redraw_due(is_busy,was_busy,hz,t,last_draw);
 #endif
-        was_busy = is_busy;
+        was_busy = shown;
 #ifdef KUI_SD_RUNTIME
         mutex_lock(&lock);
         uint32_t quiet_generation;bool quiet_pending,quiet_skipped;
@@ -7919,7 +7940,8 @@ int main(void) {
 #endif
         }
 #ifdef KUI_SD_RUNTIME
-        thd_sleep(kui_ui_menu_wait_ms(is_busy,menu_drew));
+        if(quiet) thd_sleep(KUI_UI_QUIET_JOB_POLL_MS);
+        else thd_sleep(kui_ui_menu_wait_ms(is_busy,menu_drew));
 #else
         thd_sleep(33);
 #endif

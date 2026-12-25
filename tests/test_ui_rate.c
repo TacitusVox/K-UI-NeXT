@@ -392,7 +392,17 @@ static void screenshot_sequences(void) {
     }
     printf("PASS shell screenshot controls: %u/%u sequences with prior side effects, now zero, solo taps one poll, Back priority and stale edges\n",old_spills,cases);
 }
+/* The quiet time of a Games page turn. How the loop uses it is checked by
+ * tests/test_games_quiet_turn.py. */
+static void quiet_job(void) {
+    assert(!kui_ui_quiet_job(false,5000,5000));
+    assert(!kui_ui_quiet_job(true,0,0) && !kui_ui_quiet_job(true,0,60));
+    assert(kui_ui_quiet_job(true,5000,5000) && kui_ui_quiet_job(true,5000,5119));
+    assert(!kui_ui_quiet_job(true,5000,5120) && !kui_ui_quiet_job(true,5000,4999));
+    puts("PASS ui rate: a page turn is quiet for its first 120 ms and no other job is");
+}
 int main(void) {
+    quiet_job();
     screenshot_sequences();
     idle_repaint_skips();
     games_idle_cadence();
