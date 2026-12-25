@@ -18,9 +18,9 @@ internet connection it will just scan the discs."
 
 **State on 25 December 2026:** Everything approved here is built and on the thread's
 branch, checked on a PC. None of it has run on a console, and no K-UI with it has been
-built for delivery. The boot disc study below follows as its own step. The record, with
-figures, console checks and open questions, is [What changed on 24 and 25
-December](menu-changes-2026-12-25.md).
+built for delivery. The record, with figures, console checks and open questions, is
+[What changed on 24 and 25 December](menu-changes-2026-12-25.md). The boot disc study is
+done as well; its list waits for the owner's choice.
 
 ## Approved
 
@@ -52,6 +52,9 @@ Change 5 was to load K-UI during the boot disc's three-second countdown (START-H
 not to be made on its own. The boot disc gets one deep study first, for features as well as
 speed. The owner gave the go-ahead on 24 December: it starts once the menu work on this page
 is finished and pushed.
+
+**Done on 25 December 2026:** [the K-UI boot disc, what to pick before the next CD is
+burned](boot-disc-study.md). Nothing is built until the owner has picked from it.
 
 What it can start from:
 

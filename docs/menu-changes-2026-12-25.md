@@ -4,11 +4,12 @@ This is the record of the menu work that followed the
 [review of 24 December](evidence/gui-review-2026-12-24/README.md). What the owner approved
 is in [the menu work list](menu-work-list.md).
 
-**Status.** 116 commits change the program or its tests, one change each, since the reviewed
-source; the thread's branch holds them up to `ec989550`. Checked on a PC only: the complete test suites, the 582 reference pictures of the menu
-pages, and a Dreamcast build that fits (4,044,732 of 4,194,304 bytes of file, 8,063,268 of
-8,388,608 bytes of memory). Nothing here has run on a console, and no K-UI with these changes
-has been built for delivery. The game readers' inputs are unchanged.
+**Status.** 116 commits change the program or its tests, one change each, since the
+reviewed source; the thread's branch holds them up to `ec989550`. Checked on a PC only:
+the complete test suites, the 582 reference pictures of the menu pages, and a Dreamcast
+build that fits (4,044,732 of 4,194,304 bytes of file, 8,063,268 of 8,388,608 bytes of
+memory). Nothing here has run on a console, and no K-UI with these changes has been
+built for delivery. The game readers' inputs are unchanged.
 
 ## New functions
 
