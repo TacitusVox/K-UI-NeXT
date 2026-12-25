@@ -38,6 +38,22 @@ static const uint32_t wwp_sizes[2][4]={{0x6bd6u,0x460u,0x5a8u,0x806u},{0x3da0u,0
 static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12b8u}};
 #define WWP_INIT_CRC 0x69fe7f3fu
 _Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x117cu,"Urban Chaos's device method table");
+#elif KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_NET_DE_PARA || KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_SNO_CROSS
+static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3afcu,
+    0x30c0u,0x39e8u,0x2e98u,0x2cb0u};
+static const uint32_t wwp_sizes[2][4]={{0x6bd6u,0x460u,0x5a8u,0x806u},{0x3da0u,0x118cu,0x3e0u,0x4bcu}};
+static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12b8u}};
+#define WWP_INIT_CRC 0x69fe7f3fu
+_Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==(KUI_WINCE_CDDA_WWP_SOUND==KUI_WINCE_CDDA_WWP_SOUND_SNO_CROSS?0x1194u:0x112cu) &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==(KUI_WINCE_CDDA_WWP_SOUND==KUI_WINCE_CDDA_WWP_SOUND_SNO_CROSS?0x11dcu:0x1240u),"method tables");
+#elif KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_GUNSHIP_ELITE
+static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3b14u,
+    0x30c0u,0x3a00u,0x2e98u,0x2cb0u};
+static const uint32_t wwp_sizes[2][4]={{0x6bf6u,0x460u,0x5a8u,0x806u},{0x3db0u,0x118cu,0x3e0u,0x4beu}};
+static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12c4u}};
+#define WWP_INIT_CRC 0x8303faf9u
+_Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1194u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x11dcu,
+    "Bang! Gunship Elite's method tables");
 #else
 static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3afcu,
     0x30c0u,0x39e8u,0x2e98u,0x2cb0u};
