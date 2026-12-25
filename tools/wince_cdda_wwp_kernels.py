@@ -56,19 +56,20 @@ NAMES = ('WORMS_WORLD_PARTY', 'DUCATI_WORLD', 'CHAMPIONSHIP_SURFER', 'NEXT_TETRI
          'HIDDEN_AND_DANGEROUS_PAL', 'ATARI_ANNIVERSARY', 'HOYLE_CASINO', 'BEAT_UP_A_MILLIONAIRE',
          'QBERT', 'TOMB_RAIDER_CHRONICLES', 'ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001',
          'URBAN_CHAOS', 'SPIRIT_OF_SPEED_1937', 'HELLO_KITTY_COOKIES', 'NET_DE_PARA',
-         'GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'SNO_CROSS')
+         'GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'SNO_CROSS', 'RAINBOW_SIX')
 DLLS = ('coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
 RAM_END = 0x8cfd0000
 OEM = (0x8cfd0000, 0x30000)
 # RAM end and the OEM globals' bytes of the kernels that have their own.
-OTHER_RAM_ENDS = {'QBERT': (0x8cad0000, 0x40000), 'TOMB_RAIDER_CHRONICLES': (0x8cdd0000, 0x30000)}
+OTHER_RAM_ENDS = {'QBERT': (0x8cad0000, 0x40000), 'TOMB_RAIDER_CHRONICLES': (0x8cdd0000, 0x30000),
+                  'RAINBOW_SIX': (0x8c500000, 0x30000)}
 # The sound builds other than World Party's: the reviewed kernel whose sound DLLs
 # define each, its SHA-256, and the kernels that carry them.
 SOUND_HEADER = ROOT / 'include/kui/wince_cdda_wwp_sound.h'
 SOUND_DLLS = ('sndcore.dll', 'dsound.dll', 'wsegacd.dll')
 SOUND_BUILDS = {
     'ARCADE_HITS_2': ('1e092410c41e493e6248b164f201873c16f24c2017d8e1ef830d7b62790b59a8',
-                      ('ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001', 'HELLO_KITTY_COOKIES')),
+                      ('ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001', 'HELLO_KITTY_COOKIES', 'RAINBOW_SIX')),
     'URBAN_CHAOS': ('10a7d074a1159aa2d235abbbd01801090b6677f8571a40385bab92f50206793c',
                     ('URBAN_CHAOS', 'SPIRIT_OF_SPEED_1937')),
     'NET_DE_PARA': ('6f6a72907071088aff4be2db799c5f3ce06a36d2dd1e077780426f9637d4cc8c', ('NET_DE_PARA',)),

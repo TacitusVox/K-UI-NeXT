@@ -54,8 +54,8 @@
 #define KUI_WWP_CE_SNDCORE_RELEASE_RVA 0x12c4
 #elif KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
 /* Midway's Greatest Arcade Hits 2, NFL Quarterback Club 2001 (US), Hello
- * Kitty no Waku Waku Cookies (Japan) (and Nightmare Creatures II US, Rainbow
- * Six US) */
+ * Kitty no Waku Waku Cookies (Japan), Tom Clancy's Rainbow Six (US) (and
+ * Nightmare Creatures II US) */
 #define KUI_WWP_CE_DSOUND_TEXT_BYTES 0x6b86
 #define KUI_WWP_CE_DSOUND_PDATA_BYTES 0x598
 #define KUI_WWP_CE_DSOUND_RELOC_BYTES 0x800

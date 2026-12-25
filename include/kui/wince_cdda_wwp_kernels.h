@@ -8,7 +8,7 @@
  * build (SOUND in their record, kui/wince_cdda_wwp_sound.h). Otherwise they
  * differ only in placement: where the kernel's data block lies, as a shift from
  * World Party's, where the ROM header and the three sound DLLs' ROM table
- * entries are, RAM start and free and, for two kernels, RAM end. tools/wince_cdda_wwp_kernels.py derives
+ * entries are, RAM start and free and, for some kernels, RAM end. tools/wince_cdda_wwp_kernels.py derives
  * these from each kernel; docs/evidence/wince-cdda-wwp-kernels-2026-11-21.json
  * records them.
  *
@@ -50,6 +50,7 @@
 #define KUI_WINCE_CDDA_WWP_KERNEL_GUNSHIP_ELITE 20
 #define KUI_WINCE_CDDA_WWP_KERNEL_MISS_MOONLIGHT 21
 #define KUI_WINCE_CDDA_WWP_KERNEL_SNO_CROSS 22
+#define KUI_WINCE_CDDA_WWP_KERNEL_RAINBOW_SIX 23
 #ifndef KUI_WINCE_CDDA_WWP_KERNEL
 #define KUI_WINCE_CDDA_WWP_KERNEL KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY
 #endif
@@ -436,6 +437,25 @@
 #define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
     0xb6,0x8a,0x73,0x2a,0x30,0xce,0x51,0x45,0x28,0x73,0x45,0x5c,0xd5,0x46,0xd7,0xfd, \
     0xb9,0x78,0xab,0x2f,0x1e,0x09,0xf8,0x85,0x42,0xa9,0x7e,0x03,0x9d,0x4d,0xd5,0xa7
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_RAINBOW_SIX
+/* Tom Clancy's Rainbow Six (US, T40401N): RAM end 0x8c500000 */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0x9c000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c131874
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x575bec1e
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c132000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c140000
+#define KUI_WINCE_CDDA_WWP_RAM_END 0x8c500000
+#define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x30000
+#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c1318e8
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c131ae8
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c131b08
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1189888
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0x5d0a21e9
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0xa9a8e470
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0xf9,0xfc,0x0d,0xb1,0xcd,0xa9,0x2e,0x2a,0xaa,0x42,0x4b,0x10,0x8b,0xb4,0x90,0x43, \
+    0x69,0x9b,0xd2,0xbd,0x9a,0xd7,0xac,0xcf,0x5c,0x13,0xc6,0xd7,0x00,0x68,0x67,0x27
 #else
 #error "Unknown World Party group kernel"
 #endif
