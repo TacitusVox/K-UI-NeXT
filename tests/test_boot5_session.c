@@ -79,15 +79,20 @@ static void tell(unsigned transport, const char *path, enum kui_boot_fault fault
 }
 static const struct kui_boot_hooks session_hooks = {test_log, stopped, piece, tell};
 
+#define TAKEOVER "0:/KUI/bootdisc.kui"
 static struct kui_boot_loaded got;
 static unsigned got_port;
+static bool with_takeover;
 static enum kui_boot_fault run(unsigned filter, enum kui_boot_mode mode) {
     memset(opens, 0, sizeof(opens));
     sessions = card_opens = sleeps = files_told = 0;
     slept_ms = 0;
     log_text[0] = 0;
     kui_boot_loaded_free(&got);
-    enum kui_boot_fault fault = kui_boot_load(filter, mode, &session_hooks, &got, &got_port);
+    struct kui_boot_files files;
+    assert(kui_boot_files_for(mode, &files));
+    if(with_takeover) assert(kui_boot_files_takeover(&files, TAKEOVER));
+    enum kui_boot_fault fault = kui_boot_load(filter, &files, &session_hooks, &got, &got_port);
     assert(!open_now && !writes_seen);
     assert((fault == KUI_BOOT_FAULT_NONE) == (got.allocation != NULL));
     return fault;
@@ -248,6 +253,33 @@ int main(int argc, char **argv) {
     RESULT(run(KUI_STORAGE_AUTO, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_FILE_MISSING, RUNTIME, KUI_STORAGE_SCI);
     assert(opens[KUI_STORAGE_SCI] == 1 && opens[KUI_STORAGE_SCIF] == 1 && opens[KUI_STORAGE_IDE] == 1 && !slept_ms);
     puts("PASS no card anywhere: a second round; a card without K-UI does not hide another port");
+
+    /* The takeover file is read like any other file: once more after a
+     * failed read, and after two it is left, with nothing on the page. */
+    script_clear();
+    port_disk[KUI_STORAGE_SCI] = card;
+    disk = card;
+    uint8_t *newer = package(200000u, 1u << 20, 1, &at, &kui_bytes);
+    boot_program(newer, 8192, KUI_BOOT_ROLE_DISC, "cccccccccccc");
+    store(TAKEOVER, newer, kui_bytes);
+    writes_seen = 0;
+    with_takeover = true;
+    RESULT(run(KUI_STORAGE_AUTO, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_NONE, TAKEOVER, KUI_STORAGE_SCI);
+    assert(sessions == 1 && got.role == KUI_BOOT_ROLE_DISC && got.origin && !files_told);
+    unsigned in_takeover = reads - 1u;
+    fail_read_in[0] = in_takeover;
+    RESULT(run(KUI_STORAGE_AUTO, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_NONE, TAKEOVER, KUI_STORAGE_SCI);
+    assert(sessions == 2 && got.role == KUI_BOOT_ROLE_DISC && !files_told);
+    fail_read_in[1] = in_takeover;
+    RESULT(run(KUI_STORAGE_AUTO, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_NONE, RUNTIME, KUI_STORAGE_SCI);
+    assert(sessions == 3 && got.role == KUI_BOOT_ROLE_KUI && !got.origin && !told_count(TAKEOVER, KUI_BOOT_FAULT_READ) &&
+        strstr(log_text, "bootdisc.kui could not be read (try 2)"));
+    with_takeover = false;
+    disk = card;
+    store(TAKEOVER, NULL, 0);
+    writes_seen = 0;
+    free(newer);
+    puts("PASS takeover file: read again after a failed read, left after two, K-UI starts");
 
     /* Check the card: every file with all checks, nothing kept. */
     script_clear();

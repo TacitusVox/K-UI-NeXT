@@ -14,6 +14,7 @@
 #include "kui/worker_stack.h"
 #include "kui/boot_image.h"
 #include "load.h"
+#include "origin.h"
 #include "ui.h"
 #include <kos.h>
 #include <kos/sem.h>
@@ -372,13 +373,21 @@ static struct {
     unsigned transport;
     char note[96];
 } load;
+/* Who started this program (2.3), and the takeover (2.8): a newer boot
+ * program on the card is looked for once, in the first card session of an
+ * automatic start, and never by a program that was itself taken over to. */
+static struct kui_boot_origin origin;
+static bool takeover_open;
+static const char *takeover_path = "0:/KUI/bootdisc.kui";
+static enum kui_boot_request takeover_request = KUI_BOOT_REQUEST_NONE;
 
 static const char *load_what(bool sentence) {
     return load.mode == KUI_BOOT_MODE_RECOVERY ? (sentence ? "The spare K-UI" : "the spare K-UI") :
         load.mode == KUI_BOOT_MODE_TOOLS ? "Card tools" : "K-UI";
 }
 static void load_screen(const char *path, unsigned transport, uint32_t done, uint32_t total) {
-    const struct kui_b5_load_view view = {.what = load_what(false), .path = path, .transport = transport,
+    const struct kui_b5_load_view view = {.what = path == takeover_path ? "the boot program on the card" :
+        load_what(false), .path = path, .transport = transport,
         .done = done, .total = total, .note = load.note[0] ? load.note : KUI_BOOT5_TOOLS ||
             load.mode == KUI_BOOT_MODE_RECOVERY ? "B Menu   Y Log" : NULL};
     kui_b5_draw_load(paint_begin(), &view);
@@ -451,15 +460,33 @@ static void start(enum kui_boot_mode mode) {
         load.note[0] = 0;
         fault_view = (struct kui_b5_fault_view){.what = load_what(true), .transport = KUI_STORAGE_AUTO};
         (void)kui_boot_files_for(mode, &files);
+        if(takeover_open && mode == KUI_BOOT_MODE_AUTOBOOT) (void)kui_boot_files_takeover(&files, takeover_path);
         kui_log("Start %s from %s", load_what(false), kui_b5_port_name(ui.transport));
         if(screen_path != no_path || screen_mode != (int)mode) load_screen(no_path, KUI_STORAGE_AUTO, 0, 1);
-        enum kui_boot_fault fault = kui_boot_load(ui.transport, mode, &hooks, &image, &transport);
+        enum kui_boot_fault fault = kui_boot_load(ui.transport, &files, &hooks, &image, &transport);
+        /* Once a card has been read, or a button pressed, the takeover file
+         * is not looked for again. */
+        if(fault != KUI_BOOT_FAULT_NO_DEVICE) takeover_open = false;
+        if(fault == KUI_BOOT_FAULT_NONE && image.role == KUI_BOOT_ROLE_DISC &&
+           !strcmp(image.header.build, KUI_BUILD_ID)) {
+            kui_log("%s is this same build: not used", image.path + 3);
+            kui_boot_loaded_free(&image);
+            continue;
+        }
         if(fault == KUI_BOOT_FAULT_NONE) {
             kui_log("Checked. Starting %s build %s", kui_storage_name(transport), image.header.build);
             if(load_cancelled()) {
                 kui_boot_loaded_free(&image);
                 fault = KUI_BOOT_FAULT_STOPPED;
-            } else fault = kui_boot_hand_over(&image, kui_log);
+            } else {
+                /* A boot program is told who starts it and what for. */
+                if(image.role == KUI_BOOT_ROLE_DISC) {
+                    kui_log("Takeover: %s goes on from here", image.path + 3);
+                    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_TAKEOVER, takeover_request, 0);
+                } else if(image.role == KUI_BOOT_ROLE_TOOLS)
+                    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, KUI_BOOT_REQUEST_TOOLS_MENU, 0);
+                fault = kui_boot_hand_over(&image, kui_log);
+            }
         }
         if(fault == KUI_BOOT_FAULT_STOPPED && load.stop == CONT_X) {
             kui_log("X: the spare K-UI");
@@ -527,14 +554,28 @@ int main(void) {
         vid_mode->flags & VID_INTERLACE ? "interlaced" : "progressive");
     (void)vblank_handler_add(latch, NULL);
     kui_b5_init(&ui, KUI_BOOT5_TOOLS);
-    /* The disc starts K-UI at once. Started from a card, or as the tools
-     * program, this is a menu. */
-    bool acts_as_disc = !KUI_BOOT5_TOOLS && !kui_storage_boot_from_card();
+    /* The start table of docs/boot-disc-plan.md 2.3. The disc starts K-UI
+     * at once, and so does a program the disc handed over to. Started from a
+     * card by anything else, or as the tools program, this is a menu. */
+    kui_boot_origin_take(&origin);
+    bool taken_over = !KUI_BOOT5_TOOLS && kui_storage_boot_from_card() && origin.origin == KUI_BOOT_ORIGIN_TAKEOVER;
+    bool acts_as_disc = !KUI_BOOT5_TOOLS && (!kui_storage_boot_from_card() || taken_over);
+    takeover_open = acts_as_disc && !taken_over;
+    /* The program that knows its port stays on it. */
+    if(kui_storage_boot_from_card() && origin.origin != KUI_BOOT_ORIGIN_NONE) ui.transport = kui_storage_selected();
+    kui_log("Started by: %s", !kui_storage_boot_from_card() ? "the disc's starter" :
+        origin.origin == KUI_BOOT_ORIGIN_TAKEOVER ? "a boot disc, through takeover" :
+        origin.origin == KUI_BOOT_ORIGIN_MENU ? "a version 5 boot disc's menu" : "a version 4 boot disc");
     kui_log(acts_as_disc ? "Disc: KUI/boot.kui if the card has one, else KUI/runtime.kui, else KUI/recovery.kui" :
         KUI_BOOT5_TOOLS ? "Card tools: nothing is written until a job is chosen and confirmed" :
         "Started from a card: the menu; nothing starts by itself");
     snprintf(notice, sizeof(notice), KUI_BOOT5_TOOLS ? "Left and Right choose the card port." :
         "Started from the card. Start K-UI reads KUI/runtime.kui.");
+    bool stop_at_menu = taken_over && origin.request == KUI_BOOT_REQUEST_STOP_AT_MENU;
+    if(stop_at_menu) {
+        acts_as_disc = false;
+        snprintf(notice, sizeof(notice), "Started through takeover, as asked: stopped at this menu.");
+    }
     /* Code, fonts and pictures are in RAM: the first picture comes before
      * the drive is told to stop, and nothing is read from the disc. */
     load.mode = KUI_BOOT_MODE_AUTOBOOT;
@@ -543,8 +584,10 @@ int main(void) {
     (void)kui_disc_stop();
     kui_vmu_lcd_startup();
     if(acts_as_disc) {
-        /* A button held since power-on counts. */
-        unsigned held = latch_take();
+        /* A button held since power-on counts, and so does one pressed
+         * while another program was still handing over. */
+        unsigned held = latch_take() | (origin.buttons & KUI_BOOT_ORIGIN_B ? CONT_B : 0) |
+            (origin.buttons & KUI_BOOT_ORIGIN_X ? CONT_X : 0);
         if(held & CONT_B) snprintf(notice, sizeof(notice), "B opened the menu. Nothing was started.");
         else start(held & CONT_X ? KUI_BOOT_MODE_RECOVERY : KUI_BOOT_MODE_AUTOBOOT);
     }

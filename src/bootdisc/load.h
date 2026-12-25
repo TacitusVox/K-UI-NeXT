@@ -13,19 +13,27 @@ struct kui_boot_hooks {
     /* A file that could not be started, and why; may be NULL. */
     void (*file)(unsigned transport, const char *path, enum kui_boot_fault fault);
 };
-/* The files to try, in order; `main` is the one a card without any of
- * them is said to lack. */
-#define KUI_BOOT_FILES 3u
+/* The files to try, in order, each with the kind of program its name
+ * stands for; `main` is the one a card without any of them is said to
+ * lack. The first `optional` files are tried in passing: whatever is wrong
+ * with one of them costs a log line and nothing else. */
+#define KUI_BOOT_FILES 4u
 struct kui_boot_files {
     const char *path[KUI_BOOT_FILES];
     unsigned main;
+    uint8_t role[KUI_BOOT_FILES];
+    unsigned optional;
 };
 bool kui_boot_files_for(enum kui_boot_mode mode, struct kui_boot_files *files);
+/* Puts the takeover file (2.8) before the others. False: no room. */
+bool kui_boot_files_takeover(struct kui_boot_files *files, const char *path);
 struct kui_boot_loaded {
     void *allocation;           /* free() */
     uint8_t *payload;           /* at a multiple of four */
     struct kui_boot_header header;
     const char *path;           /* the file loaded, or the one the fault is about */
+    enum kui_boot_role role;    /* what was loaded */
+    struct kui_boot_origin *origin;     /* its record in the loaded copy; NULL for K-UI */
 };
 void kui_boot_loaded_free(struct kui_boot_loaded *image);
 const char *kui_boot_fault_name(enum kui_boot_fault fault);
@@ -40,7 +48,7 @@ enum kui_boot_fault kui_boot_load_files(const struct kui_media_ops *raw, unsigne
     const struct kui_boot_files *files, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks);
 
 /* The console part (session.c): every port in turn. */
-enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode mode,
+enum kui_boot_fault kui_boot_load(unsigned transport_filter, const struct kui_boot_files *files,
     const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out, unsigned *transport);
 /* Diagnostics: every program file of every port asked for, read with all
  * checks and timed; nothing is kept or started. False: halted. */

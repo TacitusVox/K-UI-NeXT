@@ -66,6 +66,39 @@ void kui_boot_scan_add(struct kui_boot_scan *scan, const uint8_t *payload,
         if(!scan->transport_records++) scan->transport_at = at;
     }
     if(limit > scan->searched) scan->searched = limit;
+    /* The same for the origin record's thirteen words. */
+    uint32_t record = KUI_BOOT_ORIGIN_WORDS * 4u;
+    limit = available >= record ? (available - record) / 4u * 4u + 4u : 0u;
+    for(uint32_t at = scan->origin_searched; at < limit; at += 4u) {
+        const word *w = words + at / 4u;
+        if(w[0] != KUI_BOOT_ORIGIN_MAGIC1 || !kui_boot_origin_blank(w)) continue;
+        if(!scan->origin_records++) {
+            scan->origin_at = at;
+            scan->role = w[3];
+        }
+    }
+    if(limit > scan->origin_searched) scan->origin_searched = limit;
+}
+
+enum kui_boot_fault kui_boot_scan_role(const struct kui_boot_scan *scan, enum kui_boot_role wanted) {
+    if(wanted == KUI_BOOT_ROLE_KUI)
+        return scan->origin_records ? KUI_BOOT_FAULT_BOOT_PROGRAM : KUI_BOOT_FAULT_NONE;
+    return scan->origin_records == 1u && scan->role == (unsigned)wanted ?
+        KUI_BOOT_FAULT_NONE : KUI_BOOT_FAULT_WRONG_ROLE;
+}
+
+struct kui_boot_origin *kui_boot_scan_origin(const struct kui_boot_scan *scan, uint8_t *payload) {
+    return scan->origin_records == 1u ? (struct kui_boot_origin *)(void *)(payload + scan->origin_at) : NULL;
+}
+
+void kui_boot_origin_fill(struct kui_boot_origin *record, enum kui_boot_origin_kind origin,
+    enum kui_boot_request request, uint32_t buttons) {
+    if(!record) return;
+    word *w = (word *)(void *)record;
+    w[4] = origin;
+    w[5] = request;
+    w[8] = buttons;
+    w[12] = kui_boot_origin_check(w);
 }
 
 enum kui_boot_fault kui_boot_scan_end(const struct kui_boot_scan *scan,

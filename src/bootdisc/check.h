@@ -4,6 +4,7 @@
 /* The loader's rules for a program package, free of the console so that
  * tests/test_boot5_check.c can run them. */
 #include "kui/boot_fault.h"
+#include "kui/boot_origin.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -39,6 +40,9 @@ struct kui_boot_scan {
     uint32_t crc, summed, searched;
     uint32_t transport_at;
     unsigned transport_records;
+    /* Origin records as a file carries them: blank, with their role. */
+    uint32_t origin_searched, origin_at;
+    unsigned origin_records, role;
 };
 void kui_boot_scan_begin(struct kui_boot_scan *scan);
 /* payload: the whole payload's first byte, at a multiple of four.
@@ -49,6 +53,15 @@ void kui_boot_scan_add(struct kui_boot_scan *scan, const uint8_t *payload,
  * without any transport record is taken (the SCIF rule of version 4). */
 enum kui_boot_fault kui_boot_scan_end(const struct kui_boot_scan *scan,
     const struct kui_boot_header *header, bool legacy);
+/* Which program this is, by its origin record, against the one the file's
+ * name stands for. K-UI carries none: BOOT_PROGRAM for a boot program where
+ * K-UI belongs, WRONG_ROLE for anything else in a boot program's place. */
+enum kui_boot_fault kui_boot_scan_role(const struct kui_boot_scan *scan, enum kui_boot_role wanted);
+/* The loaded copy's record, to be filled in; NULL for K-UI. */
+struct kui_boot_origin *kui_boot_scan_origin(const struct kui_boot_scan *scan, uint8_t *payload);
+/* Fill in who starts the program and what for, and seal the record. */
+void kui_boot_origin_fill(struct kui_boot_origin *record, enum kui_boot_origin_kind origin,
+    enum kui_boot_request request, uint32_t buttons);
 /* Tell the loaded program its port. Only after kui_boot_scan_end. */
 void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport);
 #endif

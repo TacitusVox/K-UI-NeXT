@@ -105,6 +105,19 @@ static uint8_t *package(uint32_t bytes, uint32_t memory, unsigned records, const
     return file;
 }
 
+/* Makes a package a boot program of this role and build: a blank origin
+ * record at this payload offset, and the checksums set again. */
+static void boot_program(uint8_t *file, uint32_t at, uint32_t role, const char *build) {
+    const uint32_t record[KUI_BOOT_ORIGIN_WORDS] = KUI_BOOT_ORIGIN_INITIALIZER(role);
+    uint32_t bytes;
+    memcpy(&bytes, file + 16, 4);
+    assert(!(at % 4u) && at + sizeof(record) <= bytes);
+    memcpy(file + 64 + at, record, sizeof(record));
+    if(build) memcpy(file + 40, build, 12);
+    put32(file + 32, kui_crc32(0, file + 64, bytes));
+    put32(file + 60, kui_crc32(0, file, 60));
+}
+
 static void store(const char *path, const uint8_t *data, uint32_t bytes) {
     FATFS fs;
     FIL file;
@@ -310,7 +323,7 @@ int main(int argc, char **argv) {
     assert(told == 2 && !strcmp(told_path[0], RUNTIME) && told_fault[0] == KUI_BOOT_FAULT_CHECKSUM &&
         !strcmp(told_path[1], RECOVERY) && told_fault[1] == KUI_BOOT_FAULT_FILE_MISSING);
     /* One file alone, as Check the card asks for it. */
-    const struct kui_boot_files one = {{RECOVERY}, 0};
+    const struct kui_boot_files one = {.path = {RECOVERY}};
     told = 0;
     assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &one, &image, &hooks) == KUI_BOOT_FAULT_FILE_MISSING &&
         told == 1 && image.path == one.path[0] && !image.allocation);
@@ -366,6 +379,86 @@ int main(int argc, char **argv) {
     store(RUNTIME, (const uint8_t *)"not a program at all, but long enough to be looked at: 68 bytes here.", 68);
     EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NOT_KUI, RUNTIME);
     puts("PASS file faults: 4.4 MiB starts; no or two port records, cut short, too large, not a program");
+
+    /* Which program a file is (2.3). K-UI carries no origin record; a boot
+     * program in K-UI's place is refused, and so is K-UI or the other boot
+     * program in a boot program's place. */
+    uint32_t record_at = 256, program_bytes;
+    uint8_t *plain = package(200000, 400000, 1, &record_at, &program_bytes);
+    uint8_t *disc_program = package(200000, 400000, 1, &record_at, &program_bytes);
+    uint8_t *tools_program = package(200000, 400000, 1, &record_at, &program_bytes);
+    boot_program(disc_program, 131072u - 64u - 20u, KUI_BOOT_ROLE_DISC, "aaaaaaaaaaaa");    /* across the first piece's end */
+    boot_program(tools_program, 200000u - 52u, KUI_BOOT_ROLE_TOOLS, "bbbbbbbbbbbb");         /* the payload's last words */
+    store(RUNTIME, disc_program, program_bytes);
+    store(RECOVERY, tools_program, program_bytes);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_BOOT_PROGRAM, RUNTIME);
+    assert(told == 2 && told_fault[0] == KUI_BOOT_FAULT_BOOT_PROGRAM && told_fault[1] == KUI_BOOT_FAULT_BOOT_PROGRAM);
+    store(RECOVERY, NULL, 0);
+    const struct { const uint8_t *file; enum kui_boot_fault fault; } tools_cases[] = {
+        {plain, KUI_BOOT_FAULT_WRONG_ROLE}, {disc_program, KUI_BOOT_FAULT_WRONG_ROLE},
+        {tools_program, KUI_BOOT_FAULT_NONE}};
+    for(unsigned i = 0; i < 3; i++) {
+        store("0:/KUI/tools.kui", tools_cases[i].file, program_bytes);
+        EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_TOOLS), tools_cases[i].fault, "0:/KUI/tools.kui");
+    }
+    /* The loaded copy's record is found, blank, and filled in memory only. */
+    assert(image.role == KUI_BOOT_ROLE_TOOLS && image.origin &&
+        (uint8_t *)image.origin == image.payload + 200000u - 52u && kui_boot_origin_blank((uint32_t *)image.origin));
+    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, KUI_BOOT_REQUEST_SAVE_LOG, KUI_BOOT_ORIGIN_B);
+    assert(kui_boot_origin_valid((uint32_t *)image.origin) && !kui_boot_origin_blank((uint32_t *)image.origin) &&
+        image.origin->origin == KUI_BOOT_ORIGIN_MENU && image.origin->request == KUI_BOOT_REQUEST_SAVE_LOG &&
+        image.origin->buttons == KUI_BOOT_ORIGIN_B && image.origin->role == KUI_BOOT_ROLE_TOOLS);
+    kui_boot_loaded_free(&image);
+    /* Two records, or one that is already filled in, are no boot program. */
+    uint8_t *twice = package(200000, 400000, 1, &record_at, &program_bytes);
+    boot_program(twice, 1024, KUI_BOOT_ROLE_TOOLS, NULL);
+    boot_program(twice, 2048, KUI_BOOT_ROLE_TOOLS, NULL);
+    store("0:/KUI/tools.kui", twice, program_bytes);
+    EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_TOOLS), KUI_BOOT_FAULT_WRONG_ROLE, "0:/KUI/tools.kui");
+    store("0:/KUI/tools.kui", NULL, 0);
+    puts("PASS roles: a boot program is not K-UI, K-UI and the other program are not Card tools, the record is filled in memory");
+
+    /* The takeover file (2.8), tried in passing before the others. */
+    struct kui_boot_files with_takeover;
+    assert(kui_boot_files_for(KUI_BOOT_MODE_AUTOBOOT, &with_takeover) &&
+        kui_boot_files_takeover(&with_takeover, "0:/KUI/bootdisc.kui") && with_takeover.main == 2 &&
+        with_takeover.optional == 1 && !kui_boot_files_takeover(&with_takeover, "0:/KUI/bootdisc.kui"));
+    store(RUNTIME, plain, program_bytes);
+    const struct { const uint8_t *file; const char *loaded, *said; } takeover_cases[] = {
+        {NULL, RUNTIME, NULL},                                              /* absent: nothing said */
+        {disc_program, "0:/KUI/bootdisc.kui", NULL},     /* a boot program: it is the one */
+        {plain, RUNTIME, "KUI/bootdisc.kui: wrong kind of program; not used"},
+        {tools_program, RUNTIME, "KUI/bootdisc.kui: wrong kind of program; not used"},
+        {twice, RUNTIME, "KUI/bootdisc.kui: wrong kind of program; not used"},
+    };
+    for(unsigned i = 0; i < 5; i++) {
+        store("0:/KUI/bootdisc.kui", takeover_cases[i].file, program_bytes);
+        reads = told = writes_seen = 0;
+        log_text[0] = 0;
+        assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &with_takeover, &image, &hooks) == KUI_BOOT_FAULT_NONE);
+        assert(!strcmp(image.path, takeover_cases[i].loaded) && !writes_seen);
+        assert(image.role == (i == 1 ? KUI_BOOT_ROLE_DISC : KUI_BOOT_ROLE_KUI) && !image.origin == (i != 1));
+        /* Nothing about it reaches the page; boot.kui is missing as always. */
+        for(unsigned t = 0; t < told; t++) assert(strcmp(told_path[t], "0:/KUI/bootdisc.kui"));
+        assert(told == (i == 1 ? 0u : 1u));
+        assert(takeover_cases[i].said ? strstr(log_text, takeover_cases[i].said) != NULL : !strstr(log_text, "bootdisc"));
+        kui_boot_loaded_free(&image);
+    }
+    /* Damaged: passed by too, with its own line. */
+    disc_program[64 + 5000] ^= 1u;
+    store("0:/KUI/bootdisc.kui", disc_program, program_bytes);
+    log_text[0] = 0;
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &with_takeover, &image, &hooks) == KUI_BOOT_FAULT_NONE &&
+        !strcmp(image.path, RUNTIME) && strstr(log_text, "KUI/bootdisc.kui: checksum wrong; not used"));
+    kui_boot_loaded_free(&image);
+    /* And with no K-UI on the card it is K-UI that is said to be missing. */
+    store(RUNTIME, NULL, 0);
+    told = 0;
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &with_takeover, &image, &hooks) == KUI_BOOT_FAULT_FILE_MISSING &&
+        !strcmp(image.path, RUNTIME) && told == 3);
+    store("0:/KUI/bootdisc.kui", NULL, 0);
+    free(plain); free(disc_program); free(tools_program); free(twice);
+    puts("PASS takeover file: absent costs nothing, a boot program is taken, anything else is passed by with one line");
 
     /* A card without a file system this disc reads. */
     memset(disk, 0, 1u << 20);

@@ -66,8 +66,12 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
             return fault;
         }
         answered = true;
-        struct kui_boot_files rest = {{0}, files->main > first ? files->main - first : 0u};
-        for(unsigned i = first; i < KUI_BOOT_FILES; i++) rest.path[i - first] = files->path[i];
+        struct kui_boot_files rest = {.main = files->main > first ? files->main - first : 0u,
+            .optional = files->optional > first ? files->optional - first : 0u};
+        for(unsigned i = first; i < KUI_BOOT_FILES; i++) {
+            rest.path[i - first] = files->path[i];
+            rest.role[i - first] = files->role[i];
+        }
         uint64_t start = timer_us_gettime64();
         fault = kui_boot_load_files(&raw, port, &rest, out, hooks);
         uint64_t us = timer_us_gettime64() - start;
@@ -98,12 +102,15 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
         kui_boot_loaded_free(out);
         unsigned at = first;
         for(unsigned i = first; i < KUI_BOOT_FILES; i++) if(files->path[i] && files->path[i] == out->path) at = i;
-        if(!unread) unread = files->path[at];
+        /* A file tried in passing is read twice like any other, and then
+         * left without a word on the page. */
+        bool passing = at < files->optional;
+        if(!unread && !passing) unread = files->path[at];
         ++tries[at];
-        if(hooks->file) hooks->file(port, files->path[at], KUI_BOOT_FAULT_READ);
+        if(hooks->file && !passing) hooks->file(port, files->path[at], KUI_BOOT_FAULT_READ);
         first = tries[at] < KUI_BOOT5_FILE_READS ? at : at + 1u;
         if(first >= KUI_BOOT_FILES || !files->path[first]) {
-            out->path = unread;
+            out->path = unread ? unread : files->path[files->main];
             return KUI_BOOT_FAULT_READ;
         }
         hooks->log("%s: %s could not be read (try %u); the card is started again", kui_storage_name(port),
@@ -111,14 +118,14 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
     }
 }
 
-enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode mode,
+enum kui_boot_fault kui_boot_load(unsigned transport_filter, const struct kui_boot_files *files,
     const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out, unsigned *transport) {
-    struct kui_boot_files files;
     *out = (struct kui_boot_loaded){0};
     *transport = KUI_STORAGE_AUTO;
-    if(transport_filter > KUI_STORAGE_AUTO || !kui_boot_files_for(mode, &files)) return KUI_BOOT_FAULT_READ;
+    if(transport_filter > KUI_STORAGE_AUTO || !files || files->main >= KUI_BOOT_FILES ||
+       !files->path[files->main]) return KUI_BOOT_FAULT_READ;
     enum kui_boot_fault verdict = KUI_BOOT_FAULT_NO_DEVICE;
-    const char *path = files.path[files.main];
+    const char *path = files->path[files->main];
     /* A card without a program on one port must not hide a program on
      * another: only a checked program chooses the port. A card that answered
      * and could not be read is not left for another port. When nothing
@@ -129,7 +136,7 @@ enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode 
             unsigned port = kui_boot_port_at(transport_filter, attempt);
             if(port == KUI_STORAGE_AUTO || hooks->cancelled()) break;
             struct kui_boot_loaded image;
-            enum kui_boot_fault fault = load_port(port, &files, hooks, &image);
+            enum kui_boot_fault fault = load_port(port, files, hooks, &image);
             if(fault == KUI_BOOT_FAULT_NO_DEVICE) continue;
             bool final = fault == KUI_BOOT_FAULT_NONE || fault == KUI_BOOT_FAULT_STOPPED ||
                 fault == KUI_BOOT_FAULT_MEMORY || fault == KUI_BOOT_FAULT_HALTED ||
@@ -192,7 +199,9 @@ bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks 
         }
         hooks->log("%s: card of %" PRIu64 " MiB", kui_storage_name(port), raw.blocks(raw.ctx) / 2048u);
         for(unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]) && !hooks->cancelled(); i++) {
-            const struct kui_boot_files one = {{paths[i]}, 0};
+            /* Each file as the kind of program its name stands for. */
+            const struct kui_boot_files one = {.path = {paths[i]}, .role = {i == 3 ? KUI_BOOT_ROLE_TOOLS :
+                i == 4 ? KUI_BOOT_ROLE_DISC : KUI_BOOT_ROLE_KUI}};
             struct kui_boot_loaded image = {0};
             uint64_t start = timer_us_gettime64();
             fault = kui_boot_load_files(&raw, port, &one, &image, hooks);

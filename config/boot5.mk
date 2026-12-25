@@ -33,7 +33,7 @@ boot5_sources := $(patsubst src/dreamcast/main.c,src/bootdisc/main.c,$(filter-ou
     $(patsubst build/dc/%.o,%.c,$(filter-out $(LWEXT4_OBJECTS),$(LOADER_OBJECTS))) \
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
     src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c \
-    src/bootdisc/wraps.c src/bootdisc/exec.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c \
+    src/bootdisc/wraps.c src/bootdisc/exec.c src/bootdisc/origin.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c \
     src/bootdisc/ui.c src/bootdisc/draw.c
 # Version 4's loader gives way to src/bootdisc/load.c and session.c, its
 # screens to src/bootdisc/ui.c and draw.c.

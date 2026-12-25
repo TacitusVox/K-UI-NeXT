@@ -16,6 +16,12 @@ from sh4_mini import Machine
 TRANSPORT = struct.pack("<5I", 0x5349554b, 0x544f4f42, 1, 3, 0xfffffffc)
 
 
+def origin_record(role):
+    """include/kui/boot_origin.h: thirteen words, nothing filled in."""
+    words = [0x4249554B, 0x4749524F, 1, role] + [0] * 8
+    return struct.pack("<13I", *words, ~sum(words) & 0xFFFFFFFF)
+
+
 def check(variant):
     directory = ROOT / "build/boot5" / variant
     tools = variant == "tools5"
@@ -86,6 +92,14 @@ def check(variant):
     loop = Machine.symbols(elf)["_kui_boot_exec_template_loop"] - runtime_package.ADDRESS
     assert payload[loop:loop + 12] == KOS_COPY_LOOP and payload.count(KOS_COPY_LOOP) == 1
     assert payload.count(TRANSPORT) == 1 and payload.index(TRANSPORT) % 4 == 0
+    # One origin record, blank, with this program's role, at a multiple of four.
+    role = 2 if variant == "tools5" else 1
+    blank = origin_record(role)
+    assert payload.count(blank) == 1 and payload.index(blank) % 4 == 0
+    # (The two names also stand together in literal pools; the loader asks for
+    # the whole record, check word included.)
+    assert not payload.count(origin_record(3 - role)), "the other program's record"
+    assert {"kui_boot_origin_record", "kui_boot_origin_take"} <= linked
     print("PASS boot disc 5", variant, info["build"], len(package), "bytes: routes, transport record,",
           "writes" if tools else "no writing routine", "and package")
 
