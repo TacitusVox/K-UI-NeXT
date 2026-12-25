@@ -3658,7 +3658,16 @@ static bool games_action_changes_content(unsigned action) {
 /* Whether a File Manager job can change what Games lists: the item it takes,
  * or the place and name the item gets, lies in the folder Games watches.
  * Details changes nothing; a job that cannot be read counts as a change. */
+/* The item lies in the folder, or, unless it is a new empty folder, holds it. */
+static bool files_item_reaches(const char *item,const char *folder,bool empty) {
+    return kui_files_within(item,folder) || (!empty && kui_files_within(folder,item));
+}
 static bool files_job_changes_games(const struct kui_files_job *job,const char *root) {
+    /* Where Games keeps its saved lists and the generation files that say
+     * which of them is current. Marking the list advances the generation
+     * before the job runs; without that, taking away the newer generation
+     * file would make a list saved under the older one current again. */
+    static const char saved[]="/KUI/games-library";
     char folder[KUI_FILES_PATH_CAP],made[KUI_FILES_PATH_CAP];
     if(!root || !kui_files_path_valid(root) || !memchr(job->source,0,sizeof(job->source)) ||
        !memchr(job->target,0,sizeof(job->target)) || !memchr(job->name,0,sizeof(job->name)) ||
@@ -3666,7 +3675,7 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     /* A new folder is empty: the folder it is made in may hold the watched
      * folder, as the top of the card does, and still nothing there changes. */
     bool empty=job->op==KUI_FILES_OP_MKDIR;
-    if(!root[1] || kui_files_within(job->source,root) || (!empty && kui_files_within(root,job->source))) return true;
+    if(!root[1] || files_item_reaches(job->source,root,empty) || files_item_reaches(job->source,saved,empty)) return true;
     switch(job->op) {
     case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: return false;
     case KUI_FILES_OP_MKDIR: memcpy(folder,job->source,sizeof(folder));break;
@@ -3676,7 +3685,7 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
         memcpy(folder,job->target,sizeof(folder));break;
     default: return true;
     }
-    return !kui_files_join(made,folder,job->name) || kui_files_within(made,root);
+    return !kui_files_join(made,folder,job->name) || kui_files_within(made,root) || files_item_reaches(made,saved,empty);
 }
 static bool games_idle_blocked_locked(void) {
     return busy || pending || video_preview || cancel_requested || games_cache_clear_pending ||

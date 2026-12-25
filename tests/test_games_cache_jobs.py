@@ -113,7 +113,11 @@ assert source.count(block)==1
 # Decided before the job runs: its handlers come later in the worker.
 for handler in ('kui_files_preview(&files_job_pending,','kui_files_commit(&files_job_pending,'):
     assert source.count(handler)==1 and source.index(block)<source.index(handler),handler
-for signature in ('static bool games_action_changes_content(','static bool files_job_changes_games('):
+# The folder the decision guards is the one the generation files are kept in.
+library=(ROOT/'src/apps/games_library.c').read_text()
+assert '#define LIBRARY_FOLDER "0:/KUI/games-library"' in library and 'snprintf(out,80,LIBRARY_FOLDER "/generation-%c.bin"' in library
+assert 'static const char saved[]="/KUI/games-library";' in function('static bool files_job_changes_games(')
+for signature in ('static bool games_action_changes_content(','static bool files_item_reaches(','static bool files_job_changes_games('):
     code+=function(signature)+'\n'
 code+='static void before_job(unsigned action) {\n'+function(block)+'\n}\n'
 code+='''static unsigned failures;
@@ -146,6 +150,19 @@ int main(void) {
     expect(MKDIR,"/Card","","Music","/Card/Games/Set",false);expect(MKDIR,"/Card/Games","","Other","/Card/Games/Set",false);
     expect(MKDIR,"/Card/Games","","set","/Card/Games/Set",true);expect(MKDIR,"/","","GAMES",g,true);expect(MKDIR,"/","","games",g,true);
     expect(MKDIR,"/","","Backup","/",true);expect(DELETE,"/","","",g,true);expect(RENAME,"/Card","","Old","/Card/Games/Set",true);
+    /* The saved lists and their generation files: the item is one, holds them, or lands there. */
+    static const char lists[]="/KUI/games-library";
+    expect(DELETE,"/KUI/games-library/generation-a.bin","","",g,true);expect(DELETE,"/KUI/games-library/generation-b.bin","","",g,true);
+    expect(DELETE,"/kui/GAMES-LIBRARY/1a2b3c4d-a.bin","","",g,true);expect(DELETE,lists,"","",g,true);expect(DELETE,"/KUI","","",g,true);
+    expect(RENAME,"/KUI/games-library/generation-b.bin","","old.bin",g,true);expect(RENAME,lists,"","old",g,true);
+    expect(MOVE,"/KUI/games-library/generation-a.bin","/Backup","generation-a.bin",g,true);expect(COPY,"/KUI/games-library/generation-a.bin","/Backup","generation-a.bin",g,true);
+    expect(COPY,"/Backup/generation-a.bin",lists,"generation-a.bin",g,true);expect(MOVE,"/Backup/games-library","/KUI","games-library",g,true);
+    expect(COPY,"/Backup/KUI","/","KUI",g,true);expect(RENAME,"/KUI/old","","Games-Library",g,true);expect(MKDIR,lists,"","New",g,true);
+    expect(MKDIR,"/KUI","","games-library",g,true);
+    /* Beside them, or a new empty folder above them. */
+    expect(DELETE,"/KUI/games-library2/generation-a.bin","","",g,false);expect(DELETE,"/KUI/settings.bin","","",g,false);
+    expect(COPY,"/Backup/A","/KUI/covers","A",g,false);expect(RENAME,"/KUI/covers","","art",g,false);expect(MKDIR,"/KUI","","New",g,false);
+    expect(MKDIR,"/","","Backup",g,false);
     /* The place or the name it gets is. */
     expect(COPY,"/Backup/A","/Games","A",g,true);expect(MOVE,"/Backup/A","/games/Shelf","A",g,true);
     expect(RENAME,"/Games2","","Games",g,true);expect(RENAME,"/Games2","","GAMES",g,true);expect(MKDIR,"/","","Games",g,true);
