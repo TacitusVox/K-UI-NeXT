@@ -157,6 +157,9 @@ TOY_YAMAZAKI_FIT ?= 0
 # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
 # is too small for a lease: the stage takes only their six reviewed arenas.
 TOY_B1_ARENA ?= 0
+# docs/cdda-rogue-spear-study.md 6: reader R (Rogue Spear, Europe): round B1's
+# table with this program's place, for the reader with the 224-slot track map.
+TOY_ROGUE_SPEAR ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
 # beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.
@@ -1811,6 +1814,17 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_B1_ARENA),0)
 $(error TOY_B1_ARENA must be 0 or 1)
 endif
+ifeq ($(TOY_ROGUE_SPEAR),1)
+# docs/cdda-rogue-spear-study.md 6.2: one switch for the place and for what
+# it needs, so that no build has one without the other.
+ifneq ($(TOY_B1_ARENA)$(TOY_LONG_MAP)$(TOY_MEMORY_FIT),111)
+$(error TOY_ROGUE_SPEAR is reader R's: it needs TOY_B1_ARENA=1, TOY_LONG_MAP=1 and TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_ROGUE_SPEAR),0)
+$(error TOY_ROGUE_SPEAR must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -1913,6 +1927,9 @@ ifeq ($(TOY_YAMAZAKI_FIT),1)
 endif
 ifeq ($(TOY_B1_ARENA),1)
 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+endif
+ifeq ($(TOY_ROGUE_SPEAR),1)
+	@printf '%s\n' 'TOY_ROGUE_SPEAR=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

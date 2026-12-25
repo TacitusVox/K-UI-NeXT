@@ -5,7 +5,7 @@
 usage: test_games_native_b1_route.py [--module retail-native-cdda-b1.kui] [PROGRAMS]
   PROGRAMS: lines of ID<TAB>PATH, the owner's files, read in place and never committed
 
-- the six trial rows are exactly the B1 arena table's programs (size and SHA-256, src/core/vmu_native_heap.c);
+- the six trial rows are exactly the programs of the B1 arena table outside a further switch (size and SHA-256, src/core/vmu_native_heap.c);
   the route's flag is cleared wherever the CART and Expendable flags are, and set once, for trial_b1 alone;
 - with --module, trial_b1's build, payload size and CRC-32 are that file's;
 - tests/test_games_native_b1_route.c with K-UI's switches: the selector, the repeat key and, with PROGRAMS, each
@@ -46,6 +46,8 @@ def tables(module, programs):
     heap = (ROOT / 'src/core/vmu_native_heap.c').read_text()
     table = heap[heap.index('b1_arena_plans[]'):]
     table = table[:table.index('\n};')]
+    # Rows under a switch of their own are another reader's.
+    table = re.sub(r'\n#if .*?\n#endif(?=\n)', '', table, flags=re.S)
     plans = {(int(m[1]), sha(m[2])) for m in re.finditer(r'\{(\d+)u,\s*\{((?:\s*0x[0-9a-f]{2},?)+)\s*\}', table)}
     require(len(rows) == 6 and set(rows) == plans, f'{len(rows)} trial rows, {len(plans)} arena rows')
     reader = re.search(r'trial_b1=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials)

@@ -68,7 +68,9 @@ B1_ARENAS = [
     ('Shutokou Battle', 0x0C1158A0, 0x8CD59000, BOOT_SP),
     ('Tokyo Highway Challenge', 0x0C1147E0, 0x8CD59000, BOOT_SP),
     ('Tokyo Xtreme Racer', 0x0C114780, 0x8CD59000, BOOT_SP),
-    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP)]
+    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP),
+    # docs/cdda-rogue-spear-study.md 3.1, 6.2: reader R, the same stage form.
+    ('Rogue Spear E', 0x0C3210A4, 0x8C3D9500, BOOT_SP)]
 
 HOST = r'''
 #include <stdio.h>
