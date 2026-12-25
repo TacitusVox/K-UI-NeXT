@@ -10,6 +10,32 @@ owner's two programs; [host] a host run
 ([evidence](evidence/cdda-4-wheel-thunder-study/README.md)); [console] the
 owner's runs; [record] an earlier document; [inference]; [estimate].
 
+**Second reader, 25 December 2026 (UTC).** The cause, the fix, the
+recommendation and the odds stand. Nothing was found that would stop a disc
+at its first launch and that this page does not name.
+
+- **Checked:** every script was run again and gave the same output. Read
+  again in both programs, without the page's scripts: the 32 KB and what
+  names them, the heap start, everything asked for before the two buffers,
+  every second start, and every way out. The two addresses were worked out
+  by hand from the memory library's code. Reader checks that the page had
+  not run were run on the start-up model's memory, and pass for both discs
+  (2.4). The three trial changes and their build lines were put on the
+  source as it is now (`691b5806`): they compile for the console without a
+  warning, both discs are READY with the same records, and
+  `make test-shared-game-launch` passes.
+- **Corrected:** what you see when the game leaves by itself. It is a page
+  of the reader with `FAULT CODE 00000030`, not the console's menu, and it
+  is no memory fault (section 3, and the last table of section 5). The
+  game's own code does ask the console one thing before the buffers, the
+  video cable; no answer moves them (2.2). In the spec: the base, today's
+  line numbers, the scripts of host checks 1 and 3, the test that counts
+  rows, and what the rule's number changes (section 5).
+- **Added:** three things the page had not named and that matter for other
+  discs: the reader's rows for single programs, the timers and the card's
+  port, and K-UI's own memory. None of them stops these discs (section 3).
+  Also the game's own LOADING ERROR screen, for the last table of section 5.
+
 ## In short
 
 - **Why it fails today:** the game's program file has 32 KB at its end
@@ -98,7 +124,9 @@ What K-UI says today, and what is really there:
   with the code it has [host: `launch.txt`].
 - **With the 32 KB gone, the exits pass** with today's code [host:
   `steps.txt`]. The game's real exit is one ordinary pair at `8C0BA630`
-  (US `8C0BA570`).
+  (US `8C0BA570`). Both go through K-UI's later pass, the data-word
+  proof; with all the reader's hooks counted, neither passes without it.
+  The everyday reader has that pass too.
 
 ### 2.2 The controller's two buffers (3)
 
@@ -116,9 +144,13 @@ What K-UI says today, and what is really there:
   - In the start-up model, with the reader's memory taken: receive
     `8CE486A0`, send `8CE3C680`, in all 20 runs that check it: both
     versions, with plain answers from the console's hardware and with
-    three sets of random ones [host: `model.txt`]. All branches that
-    depend on such an answer are in the libraries, none in the game's own
-    code.
+    three sets of random ones [host: `model.txt`].
+  - The game's own code asks the console one thing on the way: which video
+    cable is in (`8C0167CA`). By the answer it takes one of three picture
+    tables. None of those branches asks for memory, and with each of the
+    three answers both addresses stay the same [program, host:
+    `cable.txt`, second reader]. All other branches on such answers are in
+    the libraries.
 - **If it is ever wrong, the reader says so.** Before it uses the buffers
   it compares the row with the game's two cells and with the controller
   library's own records. Tried on the model's memory: the right values
@@ -165,6 +197,7 @@ With the three changes as trials, on the two real programs:
 | K-UI's launch check | Refused, "executable extent not proved" | READY, both [host: `route.txt`] |
 | A second launch | Refused | READY from the stored record, no new proof |
 | The reader's own code on the record | - | Accepts it: program end, record, pool, place, stack, budget [host: `launch.txt`] |
+| The reader's own code on the model's memory (second reader) | - | Passes: its hook at the heap start, the taking of its 290,816 bytes through the game's memory library, the checks before it hooks the rest, and the ranges it guards [host: run once, no script kept] |
 | Fifteen programs with rows beside these | - | Every field as today |
 
 - One change alone is not enough. With only the short program K-UI says
@@ -184,13 +217,16 @@ With the three changes as trials, on the two real programs:
 | **Memory in a race** | Section 3.1 | The largest one left |
 | **The reader's place** | Up to the memory start the game writes nothing where the reader's loader stands, nor in the reader's low memory. Afterwards it never touches the reader's 290,816 bytes in 400 million steps [host: `model.txt`] | Low |
 | **A second heap or controller start** | None. The routine that starts both is used twice in the program, but the second use comes after a loop that never ends [program] | Low |
-| **Leaving the game** | Every way out ends in the console's own menu, through the one ordinary exit. The controller buffers are given back only on that way out [program] | Low |
+| **Leaving the game** | The game leaves to the console's menu through the one ordinary exit. On the way it first gives the two controller buffers back, and it does that nowhere else [program]. The reader guards both buffers to the end and refuses it. So the console's menu does not come. A page with `FAULT CODE 00000030` comes instead, and that page saves no report [code; host: run once by the second reader, no script kept] | None for playing, but easy to misread (section 5) |
 | **The sound driver** | AUDIO64 1.90d: the library accepts no other version [program]. The reader takes 1.90 b to h, and all 18 versions of the corpus passed its check [record] | Low |
 | **Sound channels** | The game takes the lowest free one of 64. The reader uses 62 and 63, so they meet only with 62 sounds at once [program] | Low |
 | **Movies** | For a movie the game loads another driver, `MANATEE2.DRV`, and afterwards AUDIO64 again. No CD music is asked for in a movie. The reader looks at the driver only while music is wanted [program, code]. 33 discs of the corpus carry both driver files [host: `facts.txt`]; Dave Mirra, Vigilante 8 and Disney's Racing Tour are among them and play [console] | Low |
 | **Disc reads into sound memory** | None: sound banks go through main memory [program]. Roadsters' stop cannot happen here | None |
 | **Disc calls for music** | One state machine, once a frame: play track 4 + n, once or in a loop; status, pause, release, stop [program]. All go through the console's usual disc call; no code loads an address of the drive itself [host: `facts.txt`] | Low |
 | **The card** | At least 36 of the 160 track-map entries [record] | None |
+| **K-UI's own memory** | K-UI holds the whole program in memory for its check, and refuses one that does not fit. Star Wars Demolition (US) with 3,813,220 bytes fits and plays [console] | None |
+| **The reader's rows for single programs** | Picture, low memory, memory: they are found by the size and CRC-32 of the program that the reader gets, so by the short one. No row exists for either form of either disc: the short start loses nothing [code; host: run once by the second reader] | None |
+| **Timers, low memory, the card's port** | Both earlier counts list both discs as harmless [record: TMU2 count, low-area sweep]. Only the library's debug printer names the card's port [program, second reader] | None |
 | **On-chip memory** | The game uses half the data cache as memory (setting 0x125). Star Wars Demolition has the same setting and plays [console] | Low |
 | **Picture and region** | On a US console both versions choose the 60 Hz picture [program]. On a console that is neither US nor European the start-up waits for ever; the owner's is US [record: Freestyle Scooter page] | None |
 
@@ -230,12 +266,15 @@ launch and takes away most of the largest risk left.
 
 ### Base
 
-- Source: the branch as it stands at the build, with round B1's K-UI
-  (`24bbf42dda98`) in it. If B1's console result changes K-UI first, that
-  change is in the base.
+- Source: `claude/hopeful-franklin-iw92h9` as it stands at the build, today
+  `691b5806`. It holds the K-UI changes of round B1, Yamazaki and Cleopatra
+  Fortune. The last K-UI delivered is `805766aa1783`. Neither it nor B1's
+  `24bbf42dda98` has a console result yet. If one of them changes K-UI
+  first, that change is in the base.
 - Reader: `1897440c59f4`, unchanged, already on the card.
 - The two trial scripts in the evidence folder are the starting point.
-  They are written against `d6d839b8` and hold every value below.
+  They are written against `d6d839b8`, go onto `691b5806` as they are, and
+  hold every value below.
 
 ### Commit 1, K-UI: the short start
 
@@ -264,7 +303,9 @@ music cannot start it. Set CD music Off".
 
 Build lines: `RUNTIME_OBJECTS` and the switch in `Makefile.dc` (lines 173
 and 376), `GAMES_RETAIL` in `Makefile` (line 1172), and a test target like
-`test-native-direct-start`.
+`test-native-direct-start`. The line numbers are those of `d6d839b8`. At
+`691b5806` the three places are at 1836, 2143 and 2185, and `GAMES_RETAIL`
+at 1174; `Makefile.dc` is the same.
 
 Where a disc has a row and CD music is On, the reader now gets 32 KB less.
 It clears the memory after the program it was given [code:
@@ -288,7 +329,10 @@ cells. Whoever builds first writes the rule; the other adds rows.
 
 - `include/kui/vmu_native_layout.h`: the rule's number. Free today: 10,
   which the trial uses. Other pages of this round ask for numbers too
-  (D14, D15, D17 to D19), so settle them once, at the build.
+  (D14, D15, D17 to D19), and Speed Devils Online's counts D16 as 12, so
+  settle them once, at the build. The number is not in the record: with 12
+  both discs are READY with the same records [host: run once by the second
+  reader].
 - `src/core/vmu_native_layout.c`: a last pass, only for a listed program
   and only when no other pass found a layout. It checks the call, R4 = 0
   beside it, the register that carries the library's routine, and that
@@ -300,8 +344,9 @@ cells. Whoever builds first writes the rule; the other adds rows.
 - `src/apps/games_native_cache.inc`: the lookup beside Marionette Handler
   2's, a guard that these programs are accepted only through this rule,
   and the rule's name in the log.
-- Switch for commits 2 and 3: `GUI_POOL_BUFFERS`, on by default, on the
-  four objects that `GUI_VPOINT` is on, and in `entry-root.config`.
+- Switch for commits 2 and 3: `GUI_POOL_BUFFERS` in `Makefile.dc`, on by
+  default. It sets `KUI_NATIVE_POOL_BUFFERS=1` on the four objects that
+  `GUI_VPOINT` is on, and goes into `entry-root.config`.
 
 Then one records commit: the reader-inputs hash.
 
@@ -316,14 +361,19 @@ Then one records commit: the reader-inputs hash.
 1. **Accepted readers.** `Makefile.dc`, `vmu_native_heap.c` and
    `vmu_native_layout.c`/`.h` are reader inputs, so the hash moves. All
    accepted readers rebuild to their delivered bytes, as in check 1 of
-   [round B1](cdda-b1-delivery.md). No reader recipe sets the switches.
+   [Cleopatra Fortune's build](evidence/cdda-cleopatra-build/README.md):
+   its 31 readers, its own new one, and the 24 for Windows CE, whose
+   recipes all read `Makefile.dc`. No reader recipe sets the switches.
 2. **The two real programs**, with the steps `launch`, `bind` and `route`
-   of the evidence's `run.sh` and the built tree in place of the trial
-   trees: READY, then READY again with no new proof. The records are the
-   study's (`89db0b04…`, `ad2bbbce…`) if the rule keeps number 10.
-3. **All 426 programs** through `cdda-b1-build/routes.sh`, before and
-   after: no answer moves. That script hands over whole files, so these
-   two stay "executable extent not proved" in it. Check 2 covers them.
+   of the evidence's `run.sh`. `BUILT=` puts the built tree in the place of
+   the trials (the evidence README says how). READY, then READY again with
+   no new proof. The records are the study's (`89db0b04…`, `ad2bbbce…`),
+   whatever number the rule gets.
+3. **All 426 programs** through `cdda-cleopatra-build/routes_all.sh`,
+   before and after: no answer moves. (`cdda-b1-build/routes.sh` does not
+   build on today's source: it lacks Cleopatra Fortune's new file.) The
+   script hands over whole files, so these two stay "executable extent not
+   proved" in it. Check 2 covers them.
 4. **The short start in the launcher**, the cases of `short_route.py` as
    standing tests: the row fits; a byte of the program changed; a byte of
    the unused end changed; other boot sectors; no row; CD music Off.
@@ -331,7 +381,10 @@ Then one records commit: the reader-inputs hash.
    jump, the slot, a second user of the slot, R4 not zero, a cell nobody
    names, another program. Each alone refuses. Extend
    `test_vmu_native_heap_start_row.c`, `test_vmu_native_layout_rules.c`
-   and `test_games_native_cache.c`.
+   and `test_games_native_cache.c`. The first one counts the rows of the
+   table: give the new switch its own term there. No test script sets the
+   new switch yet, so add a state to `tests/run_native_exit_rules.sh`, or
+   the new rows are never tested.
 6. The packaged everyday reader through the launcher path;
    `make test-shared-game-launch`; `tools/stage_distribution.py
    --verify-gui`; `tools/check_gui_lines.py`; `boot.kui` equal to
@@ -364,8 +417,10 @@ one that must be there, `retail-native-cdda.kui`, build `1897440c59f4`,
   tracks, and go back to the menu. The second track matters: memory is
   what this run has to answer.
 - At the end hold both triggers with A, B, X and Y for about three
-  seconds. Both pages must say REPORT SAVED TO SD. Do not add Start:
-  most Dreamcast games leave to the console's menu on that.
+  seconds. Both pages must say REPORT SAVED TO SD. Without Start these
+  buttons never make the game leave [program]. Do not add Start: the game
+  can leave on that, and then a page with `FAULT CODE 00000030` comes in
+  place of the report.
 - **Bring back:** `launch-timing.txt`, `STREAM.TXT`, one line per disc,
   and a photo only if a page appears. No video.
 
@@ -376,7 +431,8 @@ one that must be there, `retail-native-cdda.kui`, build `1897440c59f4`,
 | K-UI: "not the reviewed one" | The image holds another program than the corpus | Compare the size and CRC-32 of `4WT.BIN` with section 1 |
 | A reader page with `RESULT 00010008` | The controller buffers are somewhere else. `AT` is the cell, `VALUE` the real address | A photo. The page gives the row's right number: one constant, one more launch |
 | A reader page before any picture | The live heap start differs from the row | A photo, then a trace at high effort. The European disc waits |
-| The console's own menu appears by itself, at the start or after a movie | The game thinks the disc was taken out: a disc read or a status answer was not what it wants [program] | The two files, then a reading of the disc calls at high effort. The European disc waits |
+| A reader page with `FAULT CODE 00000030`, `AT` and `VALUE` `8CE486A0` | The game is leaving, and the reader refused the first buffer that it gave back. No memory fault. Expected if Start was held together with A, B, X and Y. By itself: the game's disc library did not start, or a file that it needs did not open. An open lid or a card error is not the reason: the reader reports neither to the game [program, code] | After Start: nothing, if the report was saved before; if not, launch again. By itself: a photo, then a reading of the disc calls at high effort. The European disc waits |
+| LOADING ERROR in white on black, and nothing after | The game's own stop: one piece of its data file failed the game's own check ten times. No reader page comes [program] | Check the disc image on the card first. If it is right: a photo, then a reading of the disc reads at high effort. The European disc waits |
 | Freeze, crash or restart at a race load, no page | Most likely memory | [The lease note](lease-starves-pool.md), then section 6. The European disc waits |
 | It plays, no music | The sound side | The report names the driver it saw. No memory change |
 | Music with gaps | Slow reads beside the game | The report's dry-ring count says how many. Accept it if it is not heard |
@@ -437,6 +493,9 @@ row can change them in memory before the game starts [program, host:
   [inference]. In Hydro Thunder's it is far above the reader's part
   [record: C-L batch 2 review].
 - Option B on a console, and its memory row in a built reader.
+- The page that comes when the game leaves (section 3). It was read in the
+  code and run once on the model's memory; no console has shown it for this
+  game.
 - The full 426-program run with the change. Seventeen were run here; the
   rows are tied to two hashes, so no other can move [inference]. It is
   check 3 of the build.

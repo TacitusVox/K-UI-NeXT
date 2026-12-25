@@ -9,6 +9,30 @@ owner's program; [host] a host run
 ([evidence](evidence/cdda-jet-coaster-dream-2-study/README.md)); [console]
 the owner's runs; [record] an earlier document; [inference]; [estimate].
 
+**Second reader, 25 December 2026 (UTC).** The cause, the fix and the
+recommendation stand. Nothing was found that would stop the disc at its
+first launch.
+
+- **Checked:** every script was run again and gave the same output. Read
+  again in the program, without the page's scripts: the three requests and
+  the one load of the number, the missing test for 0, everything that can
+  ask the pool for memory, and the code that shows the first picture. The
+  library's code that fills the vertex table was run on made-up lists
+  (section 5). The console counts were read again from the reports. The
+  spec's places, files and tools were checked on this thread's line as it is
+  now (`691b5806`).
+- **Corrected:** the build starts from this thread's line, not from `main`,
+  which lacks reader Y and Cleopatra Fortune's reader (8.1). The row's own
+  test needs one more change, or it stops on the owner's program (8.2). Two
+  tests refuse a reader file with the rows of two discs, and a third place
+  can shorten a program's size (section 8). Two more file names are taken
+  (8.4). Section 5's script had two gaps; they are closed. The patch's
+  comment gave a wrong size. Section 6 read too much into the short run of
+  12 December.
+- **Added:** one more reason not to launch the disc with today's readers
+  (section 2), and a run of the base reader beside the same sound driver
+  (section 6).
+
 ## In short
 
 - **What is wrong:** when it starts, the game asks for two very large
@@ -29,7 +53,9 @@ the owner's runs; [record] an earlier document; [inference]; [estimate].
 - **Cost:** one reader file for this disc and one line in K-UI. Both reuse
   parts that have already run on your console.
 - **Next step:** build it. No launch is needed first. Until then it should play
-  only with CD music Off. Do not spend a launch on it with today's readers.
+  only with CD music Off. K-UI still offers it with CD music On, but do not
+  launch it that way with today's readers. The screen stays black, and the
+  game writes its lists to addresses that belong to the console itself.
 - **Console:** one launch, no control.
 - **Odds:** about 0.85 that it shows its picture and plays its music at that
   launch [estimate].
@@ -88,10 +114,16 @@ The start-up model runs the game's code and the game's own allocator
 
 - The library sets one bit (20000000) in the address the allocator returns
   and keeps it (`8C1A7BF2`-`8C1A7BFC`). It does not test for 0 [program].
-- With 0, that gives `20000000`: the boot ROM's area, not RAM. Every scene is
-  written there, and the graphics chip is sent its lists from there by DMA
-  (`8C1F9650`-`8C1F96AA`) [program]. What arrives is not the scene
+- With 0, that gives `20000000`: the console's own addresses, not RAM. Every
+  scene is written there (`8C1CB800`), one frame from `00000000` on and the
+  other from `003A9880` on. The graphics chip is sent its lists from there
+  by DMA (`8C1F9650`-`8C1F96AA`) [program]. What arrives is not the scene
   [inference].
+- The library takes `00000000`-`00753160` for its buffer. The boot ROM, the
+  console's settings memory (`00200000`) and hardware registers (`005F6800`
+  on) lie in it. The 21 seconds of 12 December did no harm that anyone saw.
+  How far a busier scene would write is not known. That is one more reason
+  not to launch the disc with CD music On before the fix [inference].
 - The library keeps the screen blank from its start until the first
   finished frame is shown (`8C1FC450`) [program]. With no finished frame it
   stays blank [inference].
@@ -142,18 +174,26 @@ These are the owner's reports [console], read with
 ## 5. How much of the first block the game can use
 
 The fix is safe if the library never touches the part that goes. The new
-script follows every use of the table's address through every branch, as
-Yamazaki's did [host: `vertex-table.txt`].
+script follows the uses of the table's address through the library's code,
+as Yamazaki's did [host: `vertex-table.txt`]. It left two gaps: one jump
+(`8C1B0B3C`), and 34 drawing routines outside its range
+(`8C20A314`-`8C211988`). The second reader closed both.
 
 | Kind of model | Bytes an entry | Highest place it can reach |
 |---|---:|---|
 | Basic models | 16 | 960,000 bytes: the library refuses a model with more points than the count, 60,000 (`8C1AACAC`) |
 | Chunk models, drawing | 64 at most | 0x200000 bytes: a point's number is a signed halfword, so 32,767 at most |
 | Chunk models, filling the table (`8C1B1060`, 19 routines) | 64 | Entry 54,610: the start is a signed halfword, and the longest list the format can hold has 21,844 points |
+| The library's two shorter forms, filling (`8C1C93D6`, `8C1B0AA4`) | 32, 16 | 0x1FFFE0 and 0x100000 bytes [host: `walk-lists.txt`] |
+| The 34 routines that draw from the 32-byte form | 32 | 0x100000 bytes: the number is a signed halfword here too [program] |
 
 - **The shorter table holds 54,880 entries of 64 bytes.** So even the
   longest list at the last possible start stays inside it. Nothing past
   entry 32,767 can be drawn in any case.
+- **This was also run, not only read.** The library's own three fill
+  routines ran on the PC with made-up lists: every list type, the last
+  start, the longest list. They reach 0x3554C0 bytes into the table at most.
+  The shorter table holds 0x359800 [host: `walk-lists.txt`].
 - The library keeps the table's address in one word (`8C483498`) and the
   count in the next. No code reaches either in another way, and no code
   works out where the table ends [program].
@@ -170,7 +210,10 @@ Yamazaki's did [host: `vertex-table.txt`].
 ## 6. What could stop it next
 
 On 12 December the start-up, the disc reads, the sound driver, the music
-and the controller all ran beside the reader. So little is new.
+and the controller all ran beside the reader. But that was 21 seconds
+without a picture. What comes after the first screens is still new for this
+disc: building, riding, and the disc reads that go with them. Its older
+relative has the same engine and played without a fault [console].
 
 | Risk | What is known |
 |---|---|
@@ -180,7 +223,7 @@ and the controller all ran beside the reader. So little is new.
 | Second start of the heap or the sound driver | None [program] |
 | Leaving the game | A+B+X+Y+Start goes to the console's menu through the shut-down K-UI checked (`8C010B66`) [program, host]. Not run beside this reader |
 | The copy on the card | 93 slots of 160 on 12 December [console]. A new copy could lie in 67 more pieces and still fit [code]; beyond that K-UI refuses with its slot message |
-| The new SD driver | It has run with Jet Coaster Dream, not with this disc [console] |
+| The new SD driver | The base reader itself, `1897440c59f4`, ran on 24 December with UEFA Dream Soccer (E). That game has the same sound driver (2.00.09), and the music has the same channels there, 62 and 63: 13.9 s of music, no gap. Jet Coaster Dream ran with the two readers before it. None of them has run with this disc [console] |
 
 ## 7. Options
 
@@ -201,30 +244,42 @@ One reader change, one K-UI change. The form is Yamazaki's
 **Shared build:** any disc whose fix is a memory row can share this reader
 file. Each row is found by its program's full identity, so rows do not meet
 [code]. The recipe then turns on each disc's switch, and K-UI gets one row
-for each. Everything below stays the same but the file's letter. Stunt GP's
-study, not finished when this was written, also leans to a memory row. Do
-not put this row in reader Y or the everyday reader: their bytes are
-delivered.
+for each. Two things below then change: the file's letter, and the two
+Python tests of 8.2. Each takes one disc's option at a time today.
+`test_stage_memory_fit.py` also refuses two options and compares the whole
+table of rows. Both must learn to take several [code]. Stunt GP's study, not
+finished when this was written, also leans to a memory row. Do not put this
+row in reader Y or the everyday reader: their bytes are delivered.
 
 **One trap for the other discs in it:** when K-UI's launch record covers
 only the first part of a program, the reader shows the row's line but does
 not apply the row. It then works with the shorter size
 (`vmu_native_passive_stage.inc:352`, `:367`), and the row wants the whole
-one (`game_vga.h:206`) [code]. This disc's record covers the whole file
-[host: `launch-answers.txt`].
+one (`game_vga.h:206`) [code]. The same happens when the reader's own check
+finds that the end of a program is not part of it
+(`vmu_native_heap_probe_stage.c:1277`) [code]. Neither touches this disc.
+Its record covers the whole file [host: `launch-answers.txt`], and so does
+the reader's own check [host: run once by the second reader, no script
+kept].
 
 ### 8.1 Base
 
+- **Both start from this thread's line**, `claude/hopeful-franklin-iw92h9`,
+  at `691b5806` or later. Not from `main`: at `5bd21d3b` it has no B1
+  reader, no reader Y, no Cleopatra Fortune reader, and none of their routes
+  in K-UI [code]. Fetch both first and see what has moved.
 - **Reader:** the everyday CD music reader's recipe, `1897440c59f4`
   (`docs/evidence/cdda-run-fix/recipes/standard` with the `build.sh`
-  beside it), on the `main` of the day.
-- **K-UI:** the `main` of the day. Today that is `805766aa1783`; Cleopatra
-  Fortune's build is being made on top of it.
+  beside it).
+- **K-UI:** the last one built from this line is `805766aa1783`. Cleopatra
+  Fortune's K-UI changes have been merged since, and no K-UI was built with
+  them yet.
 
 ### 8.2 Commit 1, reader: the switch and the row
 
 [`fit-row.patch`](evidence/cdda-jet-coaster-dream-2-study/fit-row.patch) is
-the prototype for the first two files. It applies at `8f2bfe5d`.
+the prototype for the first two files. It applies at `8f2bfe5d` and, with
+moved lines, at `691b5806`. The row does the same at both [host].
 
 - `Makefile.vmu-native-toy-suite`: `TOY_COASTER2_FIT ?= 0`, 0 or 1. With 1
   it needs `TOY_MEMORY_FIT=1`, which the common line sets. It gives
@@ -240,11 +295,18 @@ the prototype for the first two files. It applies at `8f2bfe5d`.
   loads (`8C010138`). 0x3A9800 becomes 0x359800. One byte of the program
   changes. The closest place the launch record names is the lease's call,
   `8C02E3CC`, 123,294 bytes away.
-- Tests: `tests/test_game_memory_fit.c` (one `spec` entry: number at
-  0x00022C, 0x3A9800 to 0x359800, 327,680 bytes less, one byte changed),
-  `.py` (`--coaster2`), `tests/test_stage_memory_fit.py` (`--coaster2`,
-  and its rule that the switch and the option go together), and the line in
-  `Makefile`'s `test-native-viva-stack`.
+- Tests:
+  - `tests/test_game_memory_fit.c`: one `spec` entry (number at 0x00022C,
+    0x3A9800 to 0x359800), **and a case for it in `check_entry`**: 327,680
+    bytes less, one byte changed. Today that function knows two cases,
+    Yamazaki's (262,144 and one byte) and Space Race's (290,880 and three
+    bytes). With the entry alone it stops on the owner's program; with both
+    it passes [host: tried both ways in a scratch copy];
+  - `tests/test_game_memory_fit.py`: `--coaster2`;
+  - `tests/test_stage_memory_fit.py`: `--coaster2`, the row under the
+    symbol `_kui_memory_fit_jet_coaster_dream_2_jp`, and its rule that the
+    switch and the option go together;
+  - the line in `Makefile`'s `test-native-viva-stack`.
 
 ### 8.3 Commit 2, the recipe
 
@@ -257,8 +319,8 @@ reader's build label. Build it twice in new empty folders and compare.
 In `src/apps/games_cdda_trials.inc`:
 
 - one `cdda_trial_reader` with the file's name, label, size and CRC-32. Its
-  letter is the next free one: c, d, f to j, l, m, s, v, y, b1 and cart are
-  taken;
+  letter is the next free one: c, d, f to j, l, m, s, v, y, b1, cart, exp
+  and pd202 are taken;
 - one row: `T41201M`, `V1.003`, `J`, 2,162,400, `0x9cae595a`, SHA-256
   `461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad`.
 
@@ -272,11 +334,11 @@ the updater. Jet Coaster Dream keeps the everyday reader.
 ### 8.5 Host checks
 
 1. Every accepted and delivered reader rebuilds to its bytes: the 30 of
-   Yamazaki's check, reader Y, and any reader delivered since. No Windows CE
-   recipe reads a changed file (`wince_inputs.py`).
+   Yamazaki's check, reader Y, Cleopatra Fortune's, and any reader made
+   since. No Windows CE recipe reads a changed file (`wince_inputs.py`).
 2. The new reader against the everyday recipe with the same label: the five
-   resident parts are equal. Only the start-up stage differs. Yamazaki's row
-   made it 64 bytes longer.
+   resident parts are equal. Only the start-up stage differs, and the entry
+   file that holds it. Yamazaki's row made it 64 bytes longer.
 3. The row: the two tests on the owner's program, and each row refuses the
    other programs. `tests/test_stage_port_split.py` on the build, since this
    program needs both rows. `fit_row.c` built against the tree's own header,
@@ -348,8 +410,9 @@ can share a ZIP with other discs.
 - Whether the owner has ever seen this game's picture, with CD music Off or
   on 28 November. It should show with CD music Off, on Standard or New (X):
   those take no lease [inference].
-- What the graphics chip did with the lists it was sent, and why exactly the
-  card reads lost bytes. Section 4 is an inference.
+- What the graphics chip did with the lists it was sent, how far the game
+  wrote into the console's own addresses, and why exactly the card reads
+  lost bytes. Section 4 is an inference.
 - The game after its first three requests: the model has no interrupts, no
   drive and no graphics chip.
 - The game's exit to the console's menu beside this reader.
