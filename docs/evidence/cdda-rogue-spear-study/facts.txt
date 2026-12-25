@@ -31,7 +31,9 @@
   8CFF0000 loaded at 8C2F449A: controller bus: allowed range
   8CFFFFFF loaded at 8C2FA60C: sound bus: DMA range
   13 other loads are not instructions, or numbers: 8C0871AC 8C0CDFF4 8C0DBCD0 8C11E848 8C12D780 8C15AAA4 8C221AB0 8C2C61C4 8C2C62C4 8C2C640C 8C2FFD04 8C310FB8 8C316CA6
-  inside the reader's place: none
+  inside the reader's place, loaded directly: none
+  inside the reader's place, any aligned word: 8C3DB4E0 at 8C24A448; and 5 that are instructions or a number
+  that word is read at 8C24A40E only; its routine 8C24A408-8C24A438: words that point into it: none; branches from outside: none
   loads of an address in 8C004000-8C007E7F (one, a read): 8C217A60
 4. The relaunch
   the relaunch routine 8C01030A is loaded by 8C21240C only, in the main routine
@@ -44,6 +46,7 @@
   play a track (stub 8C2F123C) loaded by 8C12D028 8C12D036 ; stop (stub 8C2F126C) by 8C12CEB4 8C12CF62 8C12D0C6
   AUDIO64 play 8C2150E6 loaded by 8C136D24 8C136D3A; open 8C2157BE by 8C136CAE 8C2D525A 8C2D569C; play of two ports at once 8C21562E by 8C2D544C
   looping sounds: first free of 20 and 20 ports from port 43 on (8C131F02, 8C132392): ports 43-62
+  a third search, 8C1324A8 (20 ports from port 43 on), is loaded by 8C0B4AD8 only, which takes the answer modulo 43: ports 0-19
   other sounds: a running count modulo 43 and 43 (8C131F68, 8C1323EC): ports 0-42
   the movie player's own table starts at port 15 and counts down (8C2D5F26)
   the music's ports in the reader: 62 and 63

@@ -1,0 +1,7 @@
+111 pieces of the US program found once in the European one; shifts from +356 to -1600 bytes
+  the game's own code, 8C010000-8C0CDC8C: 777356 bytes, 95.4% in such pieces; inside them 2808 bytes differ, not counting addresses; 98 gaps, the largest 2080 bytes
+  the libraries and their tables, 8C1EB2F4-8C25A324: 454704 bytes, 100.0% in such pieces; inside them 0 bytes differ, not counting addresses; 2 gaps, the largest 4 bytes
+  the borrowed call: US 8C0B32A4, Europe 8C0B2C74, by the piece 8C0B2034-8C0B6960
+  the card number: US 8C0BDE54, Europe 8C0BD880, by the piece 8C0B7548-8C0BE1A8
+  the sound slot limit: US 8C0B9CD0, Europe 8C0B96FC, by the piece 8C0B7548-8C0BE1A8
+  the word at the program's end: US 8C24CD2C, Europe 8C24C6EC, by the piece 8C205778-8C25A320

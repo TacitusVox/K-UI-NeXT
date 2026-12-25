@@ -1,0 +1,7 @@
+program: 3,604,480 bytes, CRC-32 B1C8A382
+start-up routine 8C06DC4C to 8C06DD1A: 7 calls through a register, 6 sets of mode arithmetic, 24 instructions
+controller call 8C06DCCA: buffer 1 is loaded 1 place before it, buffer 2 5 places; K-UI reads 4 places back
+as it is                                                | controller refused        | pool start not proved      | whole launch check no
+mode arithmetic out                                     | controller refused        | pool start proved 8C06DC98 | whole launch check no
+only at the controller call: arithmetic out, loads close | controller found 8C06DCCA | pool start not proved      | whole launch check no
+mode arithmetic out, loads close                        | controller found 8C06DCCA | pool start proved 8C06DC98 | whole launch check yes

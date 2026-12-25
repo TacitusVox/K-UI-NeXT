@@ -1,0 +1,80 @@
+== the changed files without the lines behind the switch
+the same as before: include/kui/game_memory_fit_catalog.inc
+the same as before: src/apps/games_cdda_trials.inc
+the same as before: src/apps/games_retail.c
+the same as before: src/core/vmu_native_heap.c
+the same as before: src/loader/vmu_native_heap_probe_stage.c
+== round B1's own tests on the patched copy
+PASS the recipe: 45 stage objects with the switch, all that the stage links; 75 other objects and every other line unchanged
+PASS the recipe refuses another value and a reader without the game window
+PASS the stage goes on only with a replayed arena record; any other launch stops on its page
+PASS native_arena_plan_bind() asks the B1 table with the switch and the old one without
+B1 arena table: 319 checks; 6 of the 6 programs given, 2 other programs refused
+PASS round B1's arena route: 6 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+PASS round B1 on the host: 8 arena launches, the window from the file's end + 0x100 to the arena; both TrickStyle stacks in it, the boot stack and the arena out of it (264 stack pointers); a fixed plan's launch still has no window
+== the launcher's witness test, which holds a hash of the start-up part up to its check
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5
+== the memory-fit tests of the readers before
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --sg2: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --viva: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --space-race: ok (synthetic only)
+originals not supplied: synthetic cases only
+game memory fit: ok
+test_game_memory_fit --yamazaki: ok (synthetic only)
+== the two programs
+B1 arena table: 429 checks; 8 of the 8 programs given, 0 other programs refused
+PASS the recipe: 45 stage objects with the switch, all that the stage links; every other line unchanged
+PASS the recipe refuses another value, a reader without the B1 table and one without the rows
+PASS the stage goes on at either place only with that program's own row, whole (28 cases)
+T15110N: the heap's start 8C35FA80 becomes 8C3A6A80
+T15105D 50: the heap's start 8C35F360 becomes 8C3A6360
+PASS each row on its own program, and on no other
+kui: 17 core files with their own switches; not in that build, compiled with the replay's: none
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, vmu_native_discovery_pd202, native_scan_index
+1314
+ K-UI, build
+  built: layout rule 0, exits family 4 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8C35FA80-8C3A6A80, call 8C0B32A4, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8C35FA80-8C3A6A80, call 8C0B32A4, 60 protected spans outside it, lease 47000
+  141 checks
+1393
+ K-UI, build
+  built: layout rule 0, exits family 4 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8C35F360-8C3A6360, call 8C0B2C74, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8C35F360-8C3A6360, call 8C0B2C74, 60 protected spans outside it, lease 47000
+  141 checks
+PASS round B1's arena route: 2 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+PASS trial_b1 9b45e89e94cc: eight rows, the arena table's programs; 8 programs match
+selector: six pressings take the B1 reader, each by product, version and region
+repeat key: its own with the route, today's without it
+program 1: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 2: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 3: refused without the route (pool small); with it ready, arena 8CD59000, and replayed on the next launch
+program 4: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 5: refused without the route (no pool found); with it ready, arena 8CDB9000, and replayed on the next launch
+program 6: refused without the route (no pool found); with it ready, arena 8C2F9000, and replayed on the next launch
+program 7: refused without the route (no pool found); with it ready, arena 8C35FA80, and replayed on the next launch
+program 8: refused without the route (no pool found); with it ready, arena 8C35F360, and replayed on the next launch
+B1 route: 783 checks passed
+PASS round B1's route in K-UI
+== syntax only
+K-UI's games_retail.c with GUI_VRALLY=1: compiles
+K-UI's games_retail.c with GUI_VRALLY=0: compiles
+the stage's one source file with the reader's full recipe and TOY_VRALLY=1: compiles

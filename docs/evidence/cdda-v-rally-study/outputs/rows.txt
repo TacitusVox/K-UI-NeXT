@@ -1,0 +1,32 @@
+== 1314 Test Drive V-Rally (U): product 'T15110N   ' version 'V1.001'
+program 2401060 bytes, CRC-32 4F65A454
+SHA-256 7b65eb9067046e2e6c32011c7564af430de2990b1a00dada0c252597a1fb2bad
+  file 0ADE54 (8C0BDE54): holds E47A, becomes E421
+  file 0ADE74 (8C0BDE74): holds A100, becomes 1100
+  file 0ADE76 (8C0BDE76): holds 0007, becomes 0002
+  file 23CD2C (8C24CD2C): holds FA80, becomes 6A80
+  file 23CD2E (8C24CD2E): holds 8C35, becomes 8C3A
+  file 0A9CD0 (8C0B9CD0): holds E040, becomes E03E
+edited program CRC-32 05060CBC, 6 bytes differ, all in the six halfwords: True
+call 8C0B32A4: load True, call True, delay slot True; literal 8C0B3388 True, holds 8C20C484 True
+loads of the literal: 8C0B32A2; words naming the literal's place: 0
+arena 8C35FA80-8C3A6A80: aligned to 32 True, begins at or after the file's end 8C25A324 True, ends below the stage 8CE00000 True
+words of the program that hold the arena's first address: 8C24CD28 8C24CD2C
+words that hold an address inside the arena past its first: none
+
+== 1393 V-Rally 2 Expert Edition (E): product 'T15105D 50' version 'V0.002'
+program 2399460 bytes, CRC-32 9AD00B70
+SHA-256 493d1e7521ab33e5faf00c9e001a1f08159103e85088770ff4efb8747e72a06c
+  file 0AD880 (8C0BD880): holds E47A, becomes E421
+  file 0AD8A0 (8C0BD8A0): holds A100, becomes 1100
+  file 0AD8A2 (8C0BD8A2): holds 0007, becomes 0002
+  file 23C6EC (8C24C6EC): holds F360, becomes 6360
+  file 23C6EE (8C24C6EE): holds 8C35, becomes 8C3A
+  file 0A96FC (8C0B96FC): holds E040, becomes E03E
+edited program CRC-32 2E87C2B4, 6 bytes differ, all in the six halfwords: True
+call 8C0B2C74: load True, call True, delay slot True; literal 8C0B2D58 True, holds 8C20BE44 True
+loads of the literal: 8C0B2C72; words naming the literal's place: 0
+arena 8C35F360-8C3A6360: aligned to 32 True, begins at or after the file's end 8C259CE4 True, ends below the stage 8CE00000 True
+words of the program that hold the arena's first address: 8C24C6E8 8C24C6EC
+words that hold an address inside the arena past its first: none
+

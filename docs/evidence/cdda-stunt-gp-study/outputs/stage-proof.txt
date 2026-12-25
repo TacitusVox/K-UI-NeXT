@@ -1,0 +1,25 @@
+1. at the launch, on the program as the disc has it
+  the pinned record replays                                                                yes
+  the controller library's entry is the reviewed one                                       yes
+  so is the way its wrapper calls it, and the call's literal lies clear of the record's ranges yes
+  the stage's check says yes                                                               yes
+  library entry 8C0C9C30, wrapper 8C0BA4DC, the literal that will be redirected 8C0BA5BC
+2. at the pool's start-up, with the rows applied (memory from the model)
+  the pool's own words name the record's pool, one free block                              yes
+  the caller's stack is where the reader accepts one                                       yes
+  the free block takes the reader's memory                                                 yes
+  no private-pool plan applies, and none is half matched                                   yes
+  the allocator's code is the reviewed one                                                 yes
+  stack 8C00F3B8, borrowed 8C28C480, reader's memory 8C245460
+  after the first allocation (the borrowed rest)                                           yes
+  after the second (the reader's memory)                                                   yes
+  the borrowed rest may be given back                                                      yes
+  after it is given back                                                                   yes
+3. the reader's start
+  its protected ranges are accepted                                                        yes
+  and none of them lies in the game's pool                                                 yes
+  ranges 60, of them in the pool 0
+  it prepares the library's entry                                                          yes
+  the stage redirects it                                                                   yes
+  one word of the program changes, that literal                                            yes
+every check passed

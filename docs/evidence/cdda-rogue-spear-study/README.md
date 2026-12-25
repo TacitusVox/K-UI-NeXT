@@ -5,6 +5,10 @@ Scripts and outputs behind [the study](../../cdda-rogue-spear-study.md). 24 Dece
 or K-UI was built, nothing ran on a console, and nothing here changes `src/`. The programs are private. They are read in
 place and never copied. These files hold addresses, sizes, hashes, counts and answers only.
 
+**Second read, 25 December 2026 (UTC):** every script was run again and gave the same output. Then `facts.py` got two
+additions: a look at every aligned word that lies in the reader's place (section 3), and the third search for a sound port
+(section 5). Every other line of `facts.txt` is as it was.
+
 ## Inputs
 
 | Input | Size | CRC-32 | SHA-256 |
@@ -22,7 +26,7 @@ Rogue Spear's own `GINXFER.BIN` is not on hand. Its size is the same. Full hashe
 
 | File | What it answers | Rerun |
 |---|---|---|
-| `facts.py`, `facts.txt` | The files' identities; where the program, its heap and the reader's place lie; what the borrowed call sets up; every address the program names above its own data; what can start the relaunch; the start argument; the CD track calls, the CD level, the sound ports, the picture mode; the launcher's copy routine against the game's own; what the two notes at `8C0080F0` do after a direct start; the timers; which builds of Sega's disc and controller libraries it carries, and how many other programs do | `python3 -I facts.py --corpus=GAMES TREE RS GINXFER.BIN GINXFER.BIN` (6 s) |
+| `facts.py`, `facts.txt` | The files' identities; where the program, its heap and the reader's place lie; what the borrowed call sets up; every address the program names above its own data, and every word that lies in the reader's place; what can start the relaunch; the start argument; the CD track calls, the CD level, the sound ports, the picture mode; the launcher's copy routine against the game's own; what the two notes at `8C0080F0` do after a direct start; the timers; which builds of Sega's disc and controller libraries it carries, and how many other programs do | `python3 -I facts.py --corpus=GAMES TREE RS GINXFER.BIN GINXFER.BIN` (6 s) |
 | `carry.S` | The small routine of the page's commit R3. It is this study's own code, not the game's | assembled by `carry.py` |
 | `carry.py`, `carry.txt` | The memory-fit edits, and a host run of two relaunches in a row with the other discs' `GINXFER.BIN`: does the fresh program get exactly the reader's changes? First without the two edits for sound port 62, then with them | `python3 -I carry.py TREE RELEASE.BIN GINXFER.BIN SCRATCH [--port62] [--rows]` (under a minute each) |
 | `host.sh`, `rows.py`, `exits_show.c`, `host.txt` | K-UI's own launch proof on `RELEASE.BIN` with the page's place as a trial row: the launch record, its replay, the exits, the controller layout | `host.sh TREE RELEASE.BIN SCRATCH` (11 s) |
