@@ -49,6 +49,9 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # Viva's top stack (docs/cdda-viva-stack-spec.md 4.1, TOY_VIVA_STACK): after
 # the replay, a stage that moved Viva's stack stops unless the replayed record
 # is Viva's. It can only refuse a program; discovery is as it was.
+# Round B1 (docs/cdda-b1-build-spec.md 4, TOY_B1_ARENA): after the replay, the
+# B1 stage stops without a replayed arena record, before any discovery. It
+# can only refuse a program; no other stage has the block.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
      "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
@@ -62,7 +65,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "8eab6e17fa4cbd242fc5f6e8c6686391525bedf5efc1a94f322c6f5608aa1910"),
+     "30b075285eae3107cc276ec5288f16dd67f3002f9b253cb61d33becb4e0a0882"),
 )
 
 

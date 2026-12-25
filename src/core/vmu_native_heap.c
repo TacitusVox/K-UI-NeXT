@@ -909,7 +909,52 @@ static const struct fixed_plan arena_plans[]={
     KUI_VMU_NATIVE_HEAP_TEST_ARENA_PLAN,
 #endif
 };
-bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* Round B1 (docs/cdda-b1-build-spec.md 2): six programs whose own SDK pool is
+ * too small for a lease. Their arenas are the owner's RAM maps' unwritten
+ * pages (docs/cdda-b1-map-round.md). A table of its own: only the reader and
+ * the launch check built for these six read it. */
+static const struct fixed_plan b1_arena_plans[]={
+    /* Shutokou Battle, Japan T30801M V1.007. The three racers: the top of
+     * a run of unwritten 128 KiB pages, just under the SDK pool at 8CDB0000. */
+    {1071264u,{0xa1,0x86,0xd8,0x2f,0xad,0x79,0x35,0x14,0x08,0x0a,0x33,0x0c,0xbd,0xa4,0x10,0xb1,
+              0x21,0xf1,0x34,0x0f,0xc3,0x39,0xbe,0xce,0x76,0x24,0x84,0x21,0xd1,0xbc,0x69,0x89},
+     UINT32_C(0x8c0102e0),UINT32_C(0x8c0102e2),UINT32_C(0x8c010384),UINT32_C(0x8c09ec70),
+     UINT32_C(0x8cd59000),UINT32_C(0x00047000)},
+    /* Tokyo Highway Challenge, Europe T40201D 50 V1.001. */
+    {1066976u,{0x26,0x69,0x41,0xa4,0x27,0xf5,0xe2,0x6a,0xdf,0x70,0x7f,0xba,0x34,0xdf,0x9a,0x77,
+              0x0d,0x87,0x8d,0xfc,0xfe,0xff,0xdb,0x2a,0x0a,0x73,0xcc,0x03,0xb4,0xe4,0x98,0x66},
+     UINT32_C(0x8c0102e0),UINT32_C(0x8c0102e2),UINT32_C(0x8c010384),UINT32_C(0x8c09f190),
+     UINT32_C(0x8cd59000),UINT32_C(0x00047000)},
+    /* Tokyo Xtreme Racer, US T40202N V1.001. */
+    {1066880u,{0xf5,0x49,0xb4,0xab,0xce,0x1d,0x71,0x44,0xa8,0x82,0xfe,0x24,0x1d,0xb4,0xef,0xfb,
+              0x70,0x5e,0x66,0x02,0xd2,0x37,0xd9,0x2c,0x0d,0xee,0x9a,0x2d,0x7a,0x22,0xa1,0x17},
+     UINT32_C(0x8c0102e0),UINT32_C(0x8c0102e2),UINT32_C(0x8c010384),UINT32_C(0x8c09f130),
+     UINT32_C(0x8cd59000),UINT32_C(0x00047000)},
+    /* TrickStyle, Europe T-8101D-50 V1.010. Both: the top of a run of 25 or
+     * more unwritten pages, ending where the stage begins. */
+    {1100316u,{0xea,0xc8,0xa9,0x41,0x80,0xd8,0x42,0x61,0xb9,0x22,0x07,0x72,0xde,0x7e,0x41,0x90,
+              0x44,0x0e,0xb3,0x68,0xf0,0xc3,0xff,0x9a,0x11,0x38,0xed,0x75,0xf3,0x7a,0x39,0x34},
+     UINT32_C(0x8c0bd39c),UINT32_C(0x8c0bd39e),UINT32_C(0x8c0bd448),UINT32_C(0x8c10320c),
+     UINT32_C(0x8cdb9000),UINT32_C(0x00047000)},
+    /* TrickStyle, US T-8102N V1.000. */
+    {1096412u,{0x15,0xf1,0x57,0x7f,0x47,0x6c,0xef,0x60,0x2d,0x15,0x72,0xad,0x5e,0x65,0x78,0x37,
+              0x2b,0x57,0x62,0x90,0xcd,0x52,0xec,0x0a,0x60,0x5b,0x9f,0x73,0x73,0x36,0xcf,0x36},
+     UINT32_C(0x8c0bc914),UINT32_C(0x8c0bc916),UINT32_C(0x8c0bc984),UINT32_C(0x8c0f852c),
+     UINT32_C(0x8cdb9000),UINT32_C(0x00047000)},
+    /* Fire Pro Wrestling D, Japan T18805M V1.002: the unused middle of the
+     * game's vertex buffer, 8C2CC0E0-8C349B60, filled from the bottom. */
+    {1653248u,{0xd5,0x5f,0xa6,0x57,0x4c,0xef,0x56,0xce,0xa4,0xc3,0x11,0xab,0x23,0x4c,0x3a,0xbb,
+              0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},
+     UINT32_C(0x8c010dc0),UINT32_C(0x8c010dc2),UINT32_C(0x8c010e88),UINT32_C(0x8c15d2c8),
+     UINT32_C(0x8c2f9000),UINT32_C(0x00047000)},
+#ifdef KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN
+    KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN,
+#endif
+};
+#endif
+static bool arena_plan_from(const struct fixed_plan *plans,size_t count,
+    const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
     struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
     struct kui_vmu_native_heap_fixed_hook *hook) {
     if(!image || !sha256 || !owner || !call || !hook || n<2u || n>0xc00000u || (load&3u) ||
@@ -920,7 +965,7 @@ bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha
        overlaps((uintptr_t)owner,sizeof(*owner),(uintptr_t)call,sizeof(*call)) ||
        overlaps((uintptr_t)owner,sizeof(*owner),(uintptr_t)hook,sizeof(*hook)) ||
        overlaps((uintptr_t)call,sizeof(*call),(uintptr_t)hook,sizeof(*hook))) return false;
-    const struct fixed_plan *plan=plan_for(arena_plans,sizeof(arena_plans)/sizeof(arena_plans[0]),n,sha256);
+    const struct fixed_plan *plan=plan_for(plans,count,n,sha256);
     if(!plan || !borrowed_call(image,n,load,plan)) return false;
     uint32_t begin=phys(plan->begin),image_begin=phys(load);
     if(((plan->begin|plan->bytes)&31u) || plan->bytes<128u || !span(plan->begin,plan->bytes) ||
@@ -931,6 +976,20 @@ bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha
     *hook=(struct kui_vmu_native_heap_fixed_hook){plan->slot,plan->target};
     return true;
 }
+bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
+    struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_fixed_hook *hook) {
+    return arena_plan_from(arena_plans,sizeof(arena_plans)/sizeof(arena_plans[0]),
+        image,n,sha256,load,owner,call,hook);
+}
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+bool kui_vmu_native_heap_b1_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
+    struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_fixed_hook *hook) {
+    return arena_plan_from(b1_arena_plans,sizeof(b1_arena_plans)/sizeof(b1_arena_plans[0]),
+        image,n,sha256,load,owner,call,hook);
+}
+#endif
 /* An arena lease: its owner names only the image and the borrowed literal,
  * every allocator role is zero; begin == payload, the complete arena as both
  * heap and lease bytes, no allocator header, phase 2, one initialization, all

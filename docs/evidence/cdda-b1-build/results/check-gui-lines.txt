@@ -1,0 +1,9 @@
+ok    main                                 5bd21d3b2935 contained
+ok    claude/hopeful-franklin-iw92h9       16b7a1660126 contained
+ok    claude/great-darwin-yjmgfi           ffac86032052 contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+PASS K-UI build 24bbf42dda98 contains every active line of docs/gui-lines.json
+exit 0
