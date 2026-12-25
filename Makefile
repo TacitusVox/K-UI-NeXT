@@ -104,7 +104,11 @@ test: test-sci4-physical
 # authored data only. tests/test_pack_hook_original.py is run by hand with
 # the owner's transfer file.
 .PHONY: test-pack-hook
-test-pack-hook:
+build/test-pack-hook: tests/test_pack_hook.c src/core/pack_hook.c include/kui/pack_hook.h src/apps/pack_hook_stub.inc src/core/retail_image.c include/kui/retail_image.h include/kui/native_standalone_foreground.h src/core/hash.c src/core/data.c
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude src/core/retail_image.c src/core/hash.c src/core/data.c tests/test_pack_hook.c -o $@
+test-pack-hook: build/test-pack-hook
+	./build/test-pack-hook
 	python3 tests/test_pack_hook_stub.py
 test: test-pack-hook
 
