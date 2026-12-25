@@ -75,7 +75,7 @@ None of these is started without the owner's word ([shelved.md](shelved.md)).
 |---|---:|---|---|
 | Looney Tunes ([record](cdda-looney-tunes-run-delivery.md)) | 1 | ZIP sent | one launch |
 | Deep Fighter ([record](cdda-deep-fighter-run-reader.md)) | 4 | ZIP sent; it does not bring music yet | one launch, then its own memory map |
-| The six refused games, round B1 ([spec](cdda-b1-build-spec.md)) | 6 | built | six launches |
+| The six refused games, round B1 ([record](cdda-b1-delivery.md)) | 6 | ZIP sent | six launches |
 | The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
 | Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |
 | Yamazaki ([study](cdda-yamazaki-study.md)) | 1 | specced | nothing: a small build, then one launch |

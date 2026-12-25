@@ -11,6 +11,9 @@ owner's program files; [host] a host run
 ([evidence](evidence/cdda-b1-build-spec/README.md)); [console] the owner's
 runs; [record] an earlier document; [inference]; [estimate].
 
+**Built and sent the same day:** [cdda-b1-delivery.md](cdda-b1-delivery.md) (reader `9b45e89e94cc`, K-UI
+`24bbf42dda98`).
+
 ## In short
 
 - **Six discs** that K-UI refuses for memory get CD music: Shutokou Battle
