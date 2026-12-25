@@ -53,6 +53,10 @@ static bool uefa_image(const struct kui_vmu_native_discovery *d) {
     !(defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT && KUI_NATIVE_LAYOUT_RULES)
 #error "KUI_NATIVE_POOL_BUFFERS needs KUI_NATIVE_ENTRY_ROOT and KUI_NATIVE_LAYOUT_RULES"
 #endif
+/* Layout rule D19 (docs/cdda-speed-devils-online-study.md, 9.3): K-UI only. */
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT && !KUI_NATIVE_LAYOUT_RULES
+#error "KUI_NATIVE_SWAP_ROOT needs KUI_NATIVE_LAYOUT_RULES"
+#endif
 #ifndef KUI_NATIVE_EARLY_SDK_DISCOVERY
 #define KUI_NATIVE_EARLY_SDK_DISCOVERY 0
 #endif
@@ -578,6 +582,39 @@ static bool uniform_store_root(const uint8_t *p,size_t n,uint32_t base,size_t ca
     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
     return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false,true);
 }
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+/* Rule D19 (docs/cdda-speed-devils-online-study.md, 9.3): rule D2's place,
+ * a JSR whose delay slot stores a register (MOV.L Rm,@Rn) just before, with
+ * the three literal loads in the other order: MOV.L @(d,PC),R6;
+ * MOV.L @(d,PC),R5; MOV.L @(d,PC),Rt (the upper wrapper); JSR @Rt;
+ * MOV #0,R4. Rt is R0 to R3. */
+static bool uniform_swapped_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
+    uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
+    if(call<10u || call>n || n-call<4u || (u16(p+call)&0xf0ffu)!=0x400bu) return false;
+    const unsigned t=(u16(p+call)>>8)&15u;
+    if(t>3u || u16(p+call+2u)!=0xe400u ||
+       (u16(p+call-10u)&0xf0ffu)!=0x400bu || (u16(p+call-8u)&0xf00fu)!=0x2002u ||
+       !literal(p,n,base,call-6u,6u,tx) || !literal(p,n,base,call-4u,5u,rx) ||
+       !target(p,n,base,call-2u,t,upper)) return false;
+    *tx_slot=((base+(uint32_t)call-2u)&~3u)+4u*(u16(p+call-6u)&255u);
+    *rx_slot=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
+    return true;
+}
+/* The pass's roots: the number found (0, 1, or 2 for more than one). Its
+ * own final pass only (layout_from_bound). */
+static unsigned uniform_swapped_roots(const uint8_t *p,size_t n,uint32_t base,uint32_t upper,
+    struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    unsigned found=0;
+    KUI_SCAN_FOR(size_t,s,10u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu ||
+           !uniform_swapped_root(p,n,base,s,upper,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r->input_array=rx_at;*rx=raw_rx;r->index_array=tx_at;*tx=raw_tx;
+        r->initializer_call=base+(uint32_t)s;if(++found>1u) return found;
+    }
+    return found;
+}
+#endif
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
 /* Rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): the root is the whole
  * entry of a function the image names once and calls once (called_once, as
@@ -806,6 +843,10 @@ static bool uniform_from_bound(const void *image,size_t n,
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D19 &&
+       (found=uniform_swapped_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
+#endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
     /* D10. The previous call sets R8 in its delay slot. Reload the entire
      * target and both arguments from PC-relative literals, then supply R4
@@ -1052,6 +1093,14 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D16)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D16;
+#endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    /* Layout rule D19: the last pass, 4-aligned buffers, so that every
+     * program with an earlier proof keeps it. */
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D19)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D19;
 #endif
 #endif
     if(variable_found==uniform_found) return false;

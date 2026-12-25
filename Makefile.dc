@@ -450,12 +450,21 @@ $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HOOK_ENTRY_ROOT=1
 else ifneq ($(GUI_HOOK_ENTRY_ROOT),0)
 $(error GUI_HOOK_ENTRY_ROOT is 0 or 1)
 endif
+# Speed Devils Online (docs/cdda-speed-devils-online-study.md, 9.3): layout
+# rule D19, rule D2's root with its three loads in the other order. K-UI
+# only, never a reader's recipe; withdrawn by 0.
+GUI_SWAP_ROOT ?= 1
+ifeq ($(GUI_SWAP_ROOT),1)
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_SWAP_ROOT=1
+else ifneq ($(GUI_SWAP_ROOT),0)
+$(error GUI_SWAP_ROOT is 0 or 1)
+endif
 $(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
 .PHONY: force-entry-root-config
 force-entry-root-config:
 build/dc/entry-root.config: force-entry-root-config
 	@mkdir -p $(@D)
-	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\npool=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' '$(GUI_POOL_BUFFERS)' > $@.new
+	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\npool=%s\nswap=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' '$(GUI_POOL_BUFFERS)' '$(GUI_SWAP_ROOT)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
 # knows the family-5 record form; the scan, the key and the admission are

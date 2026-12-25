@@ -92,6 +92,105 @@ static void d2_tests(void) {
         CHECK(d2(true)==(reg==0u || reg==2u));
     }
 }
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+/* Rule D19's root (docs/cdda-speed-devils-online-study.md, 9.3): D2's place
+ * with the three literal loads in the other order: TX in R6, RX in R5, the
+ * upper wrapper in the target register. Root at 0x40, or at `at`. */
+static void d19_root(size_t at,unsigned target_reg,uint16_t delay,uint16_t mode,uint32_t rx,uint32_t tx) {
+    op(at-10u,0x410bu);op(at-8u,delay);
+    load(at-6u,6u,at+0x20u);load(at-4u,5u,at+0x24u);load(at-2u,target_reg,at+0x28u);
+    op(at,(uint16_t)(0x400bu|target_reg<<8));op(at+2u,mode);
+    word(at+0x20u,tx);word(at+0x24u,rx);word(at+0x28u,UPPER);
+}
+static void d19_image(unsigned target_reg,uint16_t delay,uint16_t mode) {
+    memset(code,0,sizeof(code));d19_root(ROOT,target_reg,delay,mode,RX,TX);
+}
+static bool d19(void) {
+    uint32_t rx_slot=0,rx=0,tx_slot=0,tx=0;
+    const bool found=uniform_swapped_root(code,sizeof(code),BASE,ROOT,UPPER,&rx_slot,&rx,&tx_slot,&tx);
+    if(found) CHECK(rx==RX && tx==TX && rx_slot==BASE+ROOT+0x24u && tx_slot==BASE+ROOT+0x20u);
+    return found;
+}
+static unsigned d19_roots(struct kui_vmu_native_layout *r,uint32_t *rx,uint32_t *tx) {
+    memset(r,0,sizeof(*r));*rx=*tx=0;
+    return uniform_swapped_roots(code,sizeof(code),BASE,UPPER,r,rx,tx);
+}
+/* Refused at the call and by the pass. */
+static bool d19_refused(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    return !d19() && d19_roots(&r,&rx,&tx)==0u && !r.initializer_call;
+}
+static void d19_tests(void) {
+    struct kui_vmu_native_layout r;uint32_t rx,tx;
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D19==15u);
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    CHECK(raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D19)==4u);
+#endif
+    /* Found through R0 to R3, after a store of any register through any:
+     * one root in the pass, and no other pass finds it. */
+    for(unsigned t=0;t<4u;t++) for(unsigned n=0;n<16u;n++) for(unsigned m=0;m<16u;m++) {
+        d19_image(t,(uint16_t)(0x2002u|n<<8|m<<4),0xe400u);
+        CHECK(d19() && !reviewed_passes() && !d2(true));
+        CHECK(d19_roots(&r,&rx,&tx)==1u && r.initializer_call==BASE+ROOT && rx==RX && tx==TX &&
+            r.input_array==BASE+ROOT+0x24u && r.index_array==BASE+ROOT+0x20u);
+    }
+    /* Any register for the earlier JSR. */
+    for(unsigned reg=0;reg<16u;reg++) {
+        d19_image(3u,0x2122u,0xe400u);op(ROOT-10u,(uint16_t)(0x400bu|reg<<8));CHECK(d19());
+    }
+    /* Refused: another order of the loads. D2's own (target, RX, TX) is
+     * D2's alone, and neither rule takes the other four. */
+    const unsigned orders[5][3]={{0u,1u,2u},{0u,2u,1u},{1u,0u,2u},{1u,2u,0u},{2u,0u,1u}};
+    for(unsigned i=0;i<5u;i++) {
+        const unsigned regs[3]={3u,5u,6u};const size_t slots[3]={ROOT+0x28u,ROOT+0x24u,ROOT+0x20u};
+        d19_image(3u,0x2122u,0xe400u);
+        for(unsigned k=0;k<3u;k++) load(ROOT-6u+2u*k,regs[orders[i][k]],slots[orders[i][k]]);
+        CHECK(d19_refused());
+        uint32_t a,b,c,e;
+        CHECK(uniform_store_root(code,sizeof(code),BASE,ROOT,UPPER,&a,&b,&c,&e)==(i==0u));
+    }
+    /* Refused: no store before the loads, or another kind of store. */
+    const uint16_t stores[]={0x0009u,0x2126u,0x2136u,0x1121u,0x2120u,0x2121u,0x0126u,0x8111u,0x6122u,0x6523u,
+        0x6623u,0x7501u,0xe6ffu};
+    for(unsigned i=0;i<sizeof(stores)/sizeof(stores[0]);i++) {d19_image(3u,stores[i],0xe400u);CHECK(d19_refused());}
+    /* Refused: no JSR before the store (a jump, a BSR, a no-op). */
+    const uint16_t calls[]={0x412bu,0xb000u,0x0009u,0x000bu};
+    for(unsigned i=0;i<sizeof(calls)/sizeof(calls[0]);i++) {
+        d19_image(3u,0x2122u,0xe400u);op(ROOT-10u,calls[i]);CHECK(d19_refused());
+    }
+    /* Refused: the wrong register, for the target (R4 to R15), for each
+     * load alone, and for the call alone. */
+    for(unsigned t=4u;t<16u;t++) {d19_image(t,0x2122u,0xe400u);CHECK(d19_refused());}
+    d19_image(3u,0x2122u,0xe400u);load(ROOT-6u,5u,ROOT+0x20u);CHECK(d19_refused());
+    d19_image(3u,0x2122u,0xe400u);load(ROOT-4u,6u,ROOT+0x24u);CHECK(d19_refused());
+    d19_image(3u,0x2122u,0xe400u);load(ROOT-2u,2u,ROOT+0x28u);CHECK(d19_refused());
+    d19_image(3u,0x2122u,0xe400u);op(ROOT,0x420bu);CHECK(d19_refused());
+    /* Refused: a jump in place of the call; another target. */
+    d19_image(3u,0x2122u,0xe400u);op(ROOT,0x432bu);CHECK(d19_refused());
+    d19_image(3u,0x2122u,0xe400u);word(ROOT+0x28u,UPPER+4u);CHECK(d19_refused());
+    /* Refused: a mode other than zero, or none set in R4. */
+    for(unsigned mode=1u;mode<256u;mode++) {d19_image(3u,0x2122u,(uint16_t)(0xe400u|mode));CHECK(d19_refused());}
+    d19_image(3u,0x2122u,0x0009u);CHECK(d19_refused());
+    d19_image(3u,0x2122u,0xe500u);CHECK(d19_refused());
+    /* Two such roots: the pass counts both, also where they name the same
+     * buffers, and its caller refuses more than one. */
+    for(unsigned same=0;same<2u;same++) {
+        d19_image(3u,0x2122u,0xe400u);
+        d19_root(0xa0u,2u,0x2132u,0xe400u,same?RX:RX+0x20000u,same?TX:TX+0x20000u);
+        CHECK(d19_roots(&r,&rx,&tx)==2u);
+    }
+    /* The window at the image's start is refused, not read before it. */
+    d19_image(3u,0x2122u,0xe400u);
+    uint32_t a,b,c,e;
+    CHECK(!uniform_swapped_root(code,sizeof(code),BASE,8u,UPPER,&a,&b,&c,&e) &&
+        !uniform_swapped_root(code,sizeof(code),BASE,sizeof(code)-2u,UPPER,&a,&b,&c,&e) &&
+        !uniform_swapped_root(code,sizeof(code),BASE,sizeof(code)+2u,UPPER,&a,&b,&c,&e));
+    CHECK(d19());
+    puts("Layout rules: D19's root, D2's with its loads in the other order, through R0 to R3 only, found by its own "
+        "pass alone; refused for another load order, no store before it, a wrong register, another target, a mode "
+        "other than 0, two roots");
+}
+#endif
 /* Rule D1's root: an earlier JSR with a no-op in its delay slot, then R6,
  * the count in R3, R5, the upper wrapper in R2 and R7 from literals, the
  * count pushed, JSR @R2 and mode zero in its delay slot. Root at 0x40. */
@@ -372,6 +471,9 @@ static void d13_tests(void) {
 #if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
         ,KUI_VMU_NATIVE_LAYOUT_RULE_D16
 #endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D19
+#endif
         ,6u,7u,8u};
     for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
     /* Found through each target register R0 to R3, by D13 only: the root,
@@ -638,6 +740,9 @@ static void pd107_tests(void) {
 int main(void) {
     d2_tests();
     d1_tests();
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    d19_tests();
+#endif
     d3_tests();
     d4_tests();
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT

@@ -3083,6 +3083,19 @@ static void hook_entry_root_tests(void) {
         CHECK(io.builds==1u && !io.replays && logged(line) && logged("Native reader: allocator syMalloc 2.01") &&
             !stored_count());
     }
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    /* D19's record (docs/cdda-speed-devils-online-study.md, 9.3), without an
+     * allocator and with syMalloc 2.01 (Speed Devils Online's): READY with
+     * its line, the same paths asked, nothing stored, built again. */
+    for(unsigned heap=0;heap<2u;heap++) for(unsigned launch=0;launch<2u;launch++) {
+        if(!launch) {allocator_clear();rule_module(boot,sizeof(boot),true,heap?all|bit:all);}
+        CHECK((heap?allocator_launch(boot,sizeof(boot),false,0u,false,KUI_VMU_NATIVE_LAYOUT_RULE_D19):
+            layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D19,false,0u))==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && !io.replays && logged("Native reader: layout rule D19") && !stored_count());
+        CHECK(logged("Native reader: allocator syMalloc 2.01")==(heap!=0u));
+        CHECK(heap || same_lookups(asked_d2,asked_d2_count));
+    }
+#endif
     /* The pool rule refuses after D13's line. */
     allocator_clear();rule_module(boot,sizeof(boot),true,all);
     CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D13,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
@@ -3091,6 +3104,9 @@ static void hook_entry_root_tests(void) {
     test_kui_exit_rule_bits=0u;
     puts("PASS layout rule D13 in the launch check: admitted with its line, never stored with or without "
         "syMalloc 2.01 (built again on each launch), no key added; D2's and D9's records stored and read as before");
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    puts("PASS layout rule D19 in the launch check: admitted with its line, never stored, no key added");
+#endif
 }
 #endif
 #if NATIVE_REPEAT_EARLY_SDK

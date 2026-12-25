@@ -86,6 +86,11 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
  * native_pool_buffers.h only. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D16 12u
 #endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+/* D19 (docs/cdda-speed-devils-online-study.md, 9.3): D2's root with the
+ * three literal loads in the other order. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D19 15u
+#endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment). */
 #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
