@@ -1,26 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* docs/cdda-speed-devils-5b-spec.md, check 1. Synthetic cases always run.
- * With the six optional arguments (Speed Devils US, PAL and JP 1ST_READ.BIN
- * and IP.BIN, in that order; the owner's files, never committed) it also
- * runs the original-backed cases.
- * Built with -DKUI_NATIVE_SG2=1 (docs/cdda-sg2-plasma-study.md 7.1, trial
- * reader M's catalog) it also checks design M's three rows; its optional
- * arguments are then twelve: the six above, then Star Gladiator 2 trial
- * (J), Star Gladiator 2 (J) and Plasma Sword (U), each 1ST_READ.BIN and
- * IP.BIN.
- * Built with -DKUI_NATIVE_VIVA_STACK=1 (docs/cdda-viva-stack-spec.md 2, trial
- * reader V′'s catalog) it also checks Viva Rock Vegas (E)'s row; its optional
- * arguments are then the six Speed Devils files, then Viva's 1ST_READ.BIN
- * and IP.BIN.
- * Built with -DKUI_NATIVE_SPACE_RACE_FIT=1 (docs/cdda-looney-tunes-l1-spec.md,
- * trial reader S's catalog) it also checks Looney Tunes Space Race (E)'s
- * row; its optional arguments are then the six Speed Devils files, then
- * SPACERACE.BIN and the disc's IP.BIN.
- * Built with -DKUI_NATIVE_YAMAZAKI_FIT=1 (docs/cdda-yamazaki-study.md 7.2,
- * reader Y's catalog) it also checks Yamazaki (J)'s row; its optional
- * arguments are then the six Speed Devils files, then Yamazaki's
- * 1ST_READ.BIN and IP.BIN. With more than one of these switches the
- * catalog holds all their rows and the arguments follow its order. */
+ * With arguments (for each row of the table below, in its order, the disc's
+ * program and its IP.BIN; the owner's files, never committed) it also runs
+ * the original-backed cases.
+ * tests/test_game_memory_fit.py builds it with one macro for each option it
+ * is given. The table holds the rows of all of them, as the catalog does. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,83 +14,96 @@
 
 /* The spec's tables, written out independently of the catalog. */
 struct spec_edit { uint32_t offset; uint16_t expected, replacement; };
+/* A 32-bit word of the program before and after the row. */
+struct spec_literal { uint32_t at, before, after; };
 struct spec_entry {
     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
     const struct spec_edit *edits; size_t count;
-    uint32_t words;                 /* offset of the channel 0 size word */
-    uint32_t channel0, channel1;    /* the two words after the edits */
-    /* Design M (0 for Speed Devils): the translucent list's size literal,
-     * the padding that takes the new end word, that word, and the
-     * start-up's end-word literal. Viva (pad 0): literal is the pool's
-     * RAM-end literal. Space Race (pad 0, channel0 not 0): literal is the
-     * start-up's literal, channel0 and channel1 its words before and after.
-     * Yamazaki: the same, with the 3D work area's size literal. */
-    uint32_t cut, pad, end_word, literal;
+    const struct spec_literal *literals; size_t literal_count;
+    /* Design M only: the padding that takes the program's new end word. */
+    uint32_t pad;
 };
-static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
-static const struct spec_edit spec_pal[] = {{0x00E33E, 0x0090, 0x008C}};
-static const struct spec_edit spec_jp[] = {{0x00E178, 0x6800, 0x6000}, {0x00E17E, 0x0090, 0x008C}};
-#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
-static const struct spec_edit spec_sg2_trial_jp[] = {
-    {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
-    {0x852DAE, 0x0900, 0x8C92}, {0x852DCC, 0x0594, 0x2DAC}, {0x852DCE, 0x8C0A, 0x8C86}};
-static const struct spec_edit spec_sg2_jp[] = {
-    {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
-    {0x852D8E, 0x0900, 0x8C92}, {0x852DAC, 0x05D4, 0x2D8C}, {0x852DAE, 0x8C0A, 0x8C86}};
-static const struct spec_edit spec_plasma_us[] = {
-    {0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
-    {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}};
-#endif
-#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
-static const struct spec_edit spec_viva_pal[] = {{0x0A15FE, 0x0D00, 0x0CFF}};
-#endif
-#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
-static const struct spec_edit spec_space_race_eu[] = {{0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}};
-#endif
-#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
-static const struct spec_edit spec_yamazaki_jp[] = {{0x002182, 0x0040, 0x003C}};
-#endif
+#define EDITS(...) .edits = (const struct spec_edit[]){__VA_ARGS__}, \
+    .count = sizeof((const struct spec_edit[]){__VA_ARGS__}) / sizeof(struct spec_edit)
+#define LITERALS(...) .literals = (const struct spec_literal[]){__VA_ARGS__}, \
+    .literal_count = sizeof((const struct spec_literal[]){__VA_ARGS__}) / sizeof(struct spec_literal)
+
+/* One block per option: the row's identity, the whole file's SHA-256, its
+ * halfwords, and the 32-bit words they change (none, if the halfwords are
+ * code). A new disc needs this block and nothing else here. The order here
+ * need not be the catalog's: rows are found by their identity. The lines that
+ * only name an option keep a place for work under way, so that branches merge
+ * without a conflict: put your block directly under its name. An option that
+ * changes Speed Devils' rows wraps these three in #if and #else. */
 static const struct spec_entry spec[] = {
+    /* docs/cdda-speed-devils-5b-spec.md: the two size words side by side. */
     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
         "622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd",
-        spec_us, 2, 0x00E198, 417792u, 9175040u, 0, 0, 0, 0},
+        EDITS({0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}),
+        LITERALS({0x00E198, 0x00066800u, 0x00066000u}, {0x00E19C, 0x00900000u, 0x008c0000u})},
     {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
         "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a",
-        spec_pal, 1, 0x00E338, 419840u, 9175040u, 0, 0, 0, 0},
+        EDITS({0x00E33E, 0x0090, 0x008C}),
+        LITERALS({0x00E338, 0x00066800u, 0x00066800u}, {0x00E33C, 0x00900000u, 0x008c0000u})},
     {"T17702M   ", "V1.005", 'J', 3564678u, 0x6d8d7037u,
         "ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7",
-        spec_jp, 2, 0x00E178, 417792u, 9175040u, 0, 0, 0, 0},
+        EDITS({0x00E178, 0x6800, 0x6000}, {0x00E17E, 0x0090, 0x008C}),
+        LITERALS({0x00E178, 0x00066800u, 0x00066000u}, {0x00E17C, 0x00900000u, 0x008c0000u})},
+    /* --sg2 */
 #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
-    /* docs/cdda-sg2-plasma-study.md 6.1. */
+    /* docs/cdda-sg2-plasma-study.md 6.1: the translucent list's size; the new
+     * end word over two padding halfwords; the start-up's literal, which
+     * named crt0's end word, names the new word (load 8C010000). */
     {"6107181   ", "V1.000", 'J', 9513816u, 0x780dcabau,
         "21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f",
-        spec_sg2_trial_jp, 6, 0, 0, 0, 0x7f68dc, 0x852dac, 0x8c922b40u, 0x852dcc},
+        EDITS({0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
+              {0x852DAE, 0x0900, 0x8C92}, {0x852DCC, 0x0594, 0x2DAC}, {0x852DCE, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F68DC, 0x00177000u, 0x00165000u}, {0x852DAC, 0x09000900u, 0x8c922b40u},
+                 {0x852DCC, 0x8c0a0594u, 0x8c862dacu}), .pad = 0x852DAC},
     {"T1204M    ", "V1.002", 'J', 9514072u, 0x3235bbf6u,
         "7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037",
-        spec_sg2_jp, 6, 0, 0, 0, 0x7f68dc, 0x852d8c, 0x8c922c40u, 0x852dac},
+        EDITS({0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
+              {0x852D8E, 0x0900, 0x8C92}, {0x852DAC, 0x05D4, 0x2D8C}, {0x852DAE, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F68DC, 0x00177000u, 0x00165000u}, {0x852D8C, 0x09000900u, 0x8c922c40u},
+                 {0x852DAC, 0x8c0a05d4u, 0x8c862d8cu}), .pad = 0x852D8C},
     {"T1207N    ", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
         "925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d",
-        spec_plasma_us, 6, 0, 0, 0, 0x7f68bc, 0x852d6c, 0x8c922c60u, 0x852d8c},
+        EDITS({0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
+              {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F68BC, 0x00177000u, 0x00165000u}, {0x852D6C, 0x09000900u, 0x8c922c60u},
+                 {0x852D8C, 0x8c0a06b4u, 0x8c862d6cu}), .pad = 0x852D6C},
 #endif
+    /* --viva */
 #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
-    /* docs/cdda-viva-stack-spec.md 2. */
+    /* docs/cdda-viva-stack-spec.md 2: the pool's RAM end. */
     {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
         "de2e2d76fb01b50df1b82b51576fcbad88b3266448a4801133317b54178b884c",
-        spec_viva_pal, 1, 0, 0, 0, 0, 0, 0, 0x0a15fc},
+        EDITS({0x0A15FE, 0x0D00, 0x0CFF}), LITERALS({0x0A15FC, 0x0d000000u, 0x0cff0000u})},
 #endif
+    /* --space-race */
 #if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
     /* docs/cdda-looney-tunes-l1-spec.md 3.2: SPACERACE.BIN, the disc's
-     * second program. */
+     * second program; the first pool request 290,880 bytes smaller. */
     {"T15108D   ", "V1.001", 'E', 2217196u, 0xbdded551u,
         "9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10",
-        spec_space_race_eu, 2, 0, 0xffff8800u, 0xfffb17c0u, 0, 0, 0, 0x068954},
+        EDITS({0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}),
+        LITERALS({0x068954, 0xffff8800u, 0xfffb17c0u})},
 #endif
+    /* --yamazaki */
 #if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
-    /* docs/cdda-yamazaki-study.md 7.2. */
+    /* docs/cdda-yamazaki-study.md 7.2: the 3D work area 262,144 bytes smaller. */
     {"HDR-0050  ", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
         "54361edb729359e9d9440fc14dccd87514f5556b666d13b99a45f2e756b7943c",
-        spec_yamazaki_jp, 1, 0, 0x00400000u, 0x003c0000u, 0, 0, 0, 0x002180},
+        EDITS({0x002182, 0x0040, 0x003C}), LITERALS({0x002180, 0x00400000u, 0x003c0000u})},
 #endif
+    /* --plasma-e */
+    /* --sound-rows */
+    /* --rogue-spear */
+    /* --v-rally */
+    /* --seventh-cross */
+    /* --coaster2 */
+    /* --stunt-gp */
+    /* --large-fit */
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 
@@ -138,26 +135,63 @@ static bool stage(const uint8_t *ip, uint8_t *exec, uint32_t bytes, uint32_t crc
     return kui_game_memory_fit_apply(p, exec, bytes, crc);
 }
 
-/* The catalog equals the spec, entry by entry and edit by edit. */
-static void check_catalog(void) {
-    assert(KUI_GAME_MEMORY_FIT_COUNT == SPEC_COUNT);
-    for (size_t i = 0; i < SPEC_COUNT; ++i) {
+/* The catalog's row for a spec entry: exactly one has its identity. */
+static const struct kui_game_vga_profile *row_of(const struct spec_entry *e) {
+    const struct kui_game_vga_profile *found = NULL;
+    for (size_t i = 0; i < KUI_GAME_MEMORY_FIT_COUNT; ++i) {
         const struct kui_game_vga_profile *p = &kui_game_memory_fit_profiles[i];
-        const struct spec_entry *e = &spec[i];
         char product[11];
         size_t n = strlen(p->product);
         assert(n <= 10);
         memset(product, ' ', 10);
         memcpy(product, p->product, n);
         product[10] = 0;
-        assert(!strcmp(product, e->product) && !strcmp(p->version, e->version));
-        assert(p->area == e->area && p->bytes == e->bytes && p->crc == e->crc);
+        if (strcmp(product, e->product) || strcmp(p->version, e->version) || p->area != e->area ||
+            p->bytes != e->bytes || p->crc != e->crc) continue;
+        assert(!found);
+        found = p;
+    }
+    if (!found) fprintf(stderr, "no row for %s %s, %u bytes\n", e->product, e->version, (unsigned)e->bytes);
+    assert(found);
+    return found;
+}
+
+/* What the stage finds for one entry's program under another entry's IP: the
+ * other's row if both discs hold the same program, else nothing. */
+static const struct kui_game_vga_profile *cross(const struct spec_entry *program, const struct spec_entry *ip) {
+    return program->bytes == ip->bytes && program->crc == ip->crc ? row_of(ip) : NULL;
+}
+
+/* The catalog equals the spec, row by row and edit by edit: as many rows, and
+ * each entry finds a row of its own. */
+static void check_catalog(void) {
+    if (KUI_GAME_MEMORY_FIT_COUNT != SPEC_COUNT)
+        fprintf(stderr, "the catalog holds %zu rows, the spec %zu\n", KUI_GAME_MEMORY_FIT_COUNT, SPEC_COUNT);
+    assert(KUI_GAME_MEMORY_FIT_COUNT == SPEC_COUNT);
+    for (size_t i = 0; i < SPEC_COUNT; ++i) {
+        const struct spec_entry *e = &spec[i];
+        const struct kui_game_vga_profile *p = row_of(e);
+        for (size_t j = 0; j < i; ++j) assert(row_of(&spec[j]) != p);
         assert(!p->sha256 && !p->adler && !p->spans && !p->span_count);
         assert(p->count == e->count);
         for (size_t k = 0; k < e->count; ++k) {
             assert(p->edits[k].offset == e->edits[k].offset);
             assert(p->edits[k].expected == e->edits[k].expected);
             assert(p->edits[k].replacement == e->edits[k].replacement);
+        }
+        /* The spec's 32-bit words are what its halfwords make of them. */
+        for (size_t k = 0; k < e->literal_count; ++k) {
+            const struct spec_literal *l = &e->literals[k];
+            assert(!(l->at & 3u) && l->at <= e->bytes - 4u);
+            for (unsigned half = 0; half < 2u; ++half) {
+                uint16_t before = (uint16_t)(l->before >> 16 * half), after = before;
+                for (size_t m = 0; m < e->count; ++m)
+                    if (e->edits[m].offset == l->at + 2u * half) {
+                        assert(e->edits[m].expected == before);
+                        after = e->edits[m].replacement;
+                    }
+                assert(after == (uint16_t)(l->after >> 16 * half));
+            }
         }
     }
 }
@@ -166,7 +200,7 @@ static void check_catalog(void) {
 static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original, uint32_t crc,
         bool real) {
     const struct spec_entry *e = &spec[index];
-    const struct kui_game_vga_profile *p = &kui_game_memory_fit_profiles[index];
+    const struct kui_game_vga_profile *p = row_of(e);
     uint32_t n = e->bytes;
     uint8_t *x = malloc(n), *y = malloc(n);
     assert(x && y);
@@ -187,44 +221,20 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         }
     }
     if (n & 1u) assert(x[n - 1] == original[n - 1]);
-    if (real && e->pad) {
-        /* Design M: the translucent list 0x00177000 -> 0x00165000; the new
-         * word over two padding halfwords; the start-up's literal, which
-         * named crt0's end word, names the new word (load 8C010000). */
-        assert(long_word(original + e->cut) == 0x00177000u && long_word(x + e->cut) == 0x00165000u);
-        assert(long_word(original + e->pad) == 0x09000900u && long_word(x + e->pad) == e->end_word);
-        assert((long_word(original + e->literal) & 0xffff0000u) == 0x8c0a0000u);
-        assert(long_word(x + e->literal) == 0x8c010000u + e->pad);
-        /* The start-up's arithmetic from the new word: the pool's first
-         * byte 32 past its 32-byte unit, to 8D000000. */
-        const uint32_t begin = (e->end_word | 0x80000000u) & ~31u;
-        assert(begin == e->end_word && begin + 32u > 0x8c010000u + e->bytes);
-    } else if (real && e->literal && e->channel0) {
-        /* Space Race: the start-up's literal FFFF8800 -> FFFB17C0, the
-         * first pool request 290,880 bytes smaller. Only the two halfwords'
-         * four bytes may differ; FFFF -> FFFB leaves the top byte as it was,
-         * so three bytes change.
-         * Yamazaki: the work area's size 00400000 -> 003C0000, 262,144 bytes
-         * smaller; one byte changes. */
-        const bool yamazaki = e->channel0 == 0x00400000u;
-        assert(long_word(original + e->literal) == e->channel0 && long_word(x + e->literal) == e->channel1);
-        assert(e->channel0 - e->channel1 == (yamazaki ? 262144u : 290880u));
-        uint32_t changed = 0;
-        for (uint32_t at = 0; at < n; ++at)
-            if (x[at] != original[at]) {
-                assert(at >= e->literal && at < e->literal + 4u);
-                ++changed;
-            }
-        assert(changed == (yamazaki ? 1u : 3u));
-    } else if (real && e->literal) {
-        /* Viva: the pool's RAM-end literal, 0D000000 -> 0CFF0000. */
-        assert(long_word(original + e->literal) == 0x0d000000u && long_word(x + e->literal) == 0x0cff0000u);
-    } else if (real) {
-        /* The game's own words before and after: 0x00066800, 0x00900000. */
-        assert(long_word(original + e->words) == 0x00066800u);
-        assert(long_word(original + e->words + 4) == 0x00900000u);
-        assert(long_word(x + e->words) == e->channel0);
-        assert(long_word(x + e->words + 4) == e->channel1);
+    if (real) {
+        /* The program's own words before and after. */
+        for (size_t k = 0; k < e->literal_count; ++k) {
+            const struct spec_literal *l = &e->literals[k];
+            assert(long_word(original + l->at) == l->before && long_word(x + l->at) == l->after);
+        }
+        /* Design M, the start-up's arithmetic from the new end word: the
+         * pool's first byte 32 past its 32-byte unit, to 8D000000, and
+         * behind the program. */
+        if (e->pad) {
+            const uint32_t end_word = long_word(x + e->pad);
+            const uint32_t begin = (end_word | 0x80000000u) & ~31u;
+            assert(begin == end_word && begin + 32u > 0x8c010000u + e->bytes);
+        }
     }
 
     /* A non-matching IP field: product, version, area slot. */
@@ -270,11 +280,12 @@ static void synthetic(void) {
         /* The synthetic file stands in under the entry's CRC; the
          * stage passes the CRC it computed over the loaded file. */
         check_entry(i, ip, x, e->crc, false);
-        /* Each entry matches only its own IP. */
+        /* Each entry matches only its own IP (or that of a disc with the
+         * same program). */
         for (size_t j = 0; j < SPEC_COUNT; ++j) {
             uint8_t other[256];
             make_ip(other, &spec[j]);
-            assert((kui_game_memory_fit_candidate(other, e->bytes, e->crc) != NULL) == (i == j));
+            assert(kui_game_memory_fit_candidate(other, e->bytes, e->crc) == cross(e, &spec[j]));
         }
         free(x);
     }
@@ -321,28 +332,27 @@ static void originals(char **paths) {
     }
     for (size_t i = 0; i < SPEC_COUNT; ++i) {
         check_entry(i, ip[i], exec[i], crc[i], true);
-        /* Each file matches only its own entry, under any IP. */
+        /* Each file matches only its own entry, under any IP (or, under
+         * the IP of a disc with the same program, that disc's). */
         for (size_t j = 0; j < SPEC_COUNT; ++j)
-            assert((kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) != NULL) == (i == j));
-        if (spec[i].literal && !spec[i].pad && spec[i].channel0)
-            printf("original %s %s: %zu edits, literal %08X -> %08X, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].channel0,
-                (unsigned)spec[i].channel1);
-        else if (spec[i].literal && !spec[i].pad)
-            printf("original %s %s: %zu edit, RAM-end literal 0CFF0000, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count);
-        else if (spec[i].pad)
-            printf("original %s %s: %zu edits, end word %08X, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].end_word);
-        else
-            printf("original %s %s: %zu edits, words %u and %u, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count, spec[i].channel0, spec[i].channel1);
+            assert(kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) == cross(&spec[i], &spec[j]));
+        printf("original %s %s: %zu edits", spec[i].product, spec[i].version, spec[i].count);
+        for (size_t k = 0; k < spec[i].literal_count; ++k)
+            printf("%s %08X -> %08X", k ? "," : ", words", (unsigned)spec[i].literals[k].before,
+                (unsigned)spec[i].literals[k].after);
+        printf(", applied and refused as specified\n");
     }
     for (size_t i = 0; i < SPEC_COUNT; ++i) { free(exec[i]); free(ip[i]); }
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 1 || argc == 1 + 2 * (int)SPEC_COUNT);
+    if (argc != 1 && argc != 1 + 2 * (int)SPEC_COUNT) {
+        fprintf(stderr, "this catalog takes %zu programs, each with its IP.BIN, in this order:\n", SPEC_COUNT);
+        for (size_t i = 0; i < SPEC_COUNT; ++i)
+            fprintf(stderr, "  %s %s %c, %u bytes, CRC-32 %08X\n", spec[i].product, spec[i].version, spec[i].area,
+                (unsigned)spec[i].bytes, (unsigned)spec[i].crc);
+        return 2;
+    }
     check_catalog();
     synthetic();
     if (argc > 1) originals(argv + 1);

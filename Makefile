@@ -177,10 +177,10 @@ test-games-native-cache-crt-zero-bss:
 # without the switch; and the resolution cache in K-UI's exit-rule state with
 # Viva's start row, with and without the switch. With KUI_TEST_VIVA (the
 # owner's 1ST_READ.BIN, read in place) the record replays under each pin.
-# The same target runs trial reader S's memory-fit row
-# (docs/cdda-looney-tunes-l1-spec.md 3.4) and reader Y's
-# (docs/cdda-yamazaki-study.md 7.2), synthetic cases only, and the stage's
-# hand-over with a row's own size (docs/cdda-large-programs-study.md 6.2).
+# The same target runs every disc's memory-fit rows, each option alone and all
+# together, synthetic cases only (a new option needs no line here), and the
+# stage's hand-over with a row's own size (docs/cdda-large-programs-study.md
+# 6.2).
 VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
     -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
     -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 \
@@ -191,9 +191,7 @@ VIVA_STACK_CACHE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES
 test-native-viva-stack:
 	@mkdir -p build
 	python3 tests/test_native_viva_stack.py
-	python3 tests/test_game_memory_fit.py --viva
-	python3 tests/test_game_memory_fit.py --space-race
-	python3 tests/test_game_memory_fit.py --yamazaki
+	python3 tests/test_game_memory_fit.py --each
 	python3 tests/test_memory_fit_own_size.py
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
 		tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c \
