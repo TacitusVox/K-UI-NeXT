@@ -228,6 +228,9 @@ TOY_MEMORY_FIT ?= 0
 # 6.2: a memory-fit row is applied with its own size, so also to a program
 # whose end K-UI's record leaves out (stage only).
 TOY_MEMORY_FIT_OWN_SIZE ?= 0
+# docs/cdda-sound-memory-games-study.md 8.3: Hydro Thunder, Centipede and
+# Roadsters read their sound banks through their own buffer (stage only).
+TOY_SOUND_ROWS ?= 0
 # docs/freestyle-low-keep-spec.md: a game's clear of the readers' low area
 # skipped (stage only).
 TOY_LOW_KEEP ?= 0
@@ -1765,6 +1768,18 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_MEMORY_FIT_OWN_SIZE),0)
 $(error TOY_MEMORY_FIT_OWN_SIZE must be 0 or 1)
 endif
+ifeq ($(TOY_SOUND_ROWS),1)
+# docs/cdda-sound-memory-games-study.md 8.3: the rows of the games that load
+# sounds straight into sound memory, in the memory-fit catalog. K-UI names
+# Centipede shorter than its file, so they need the row's own size.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_MEMORY_FIT_OWN_SIZE),11)
+$(error TOY_SOUND_ROWS needs TOY_MEMORY_FIT=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SOUND_ROWS=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SOUND_ROWS),0)
+$(error TOY_SOUND_ROWS must be 0 or 1)
+endif
 ifeq ($(TOY_SG2),1)
 # docs/cdda-sg2-plasma-study.md 7.1: the three rows of design M in the
 # memory-fit catalog, and the extension word with bit 2 (kit J's word keeps
@@ -1898,6 +1913,9 @@ ifeq ($(TOY_REDLINE),1)
 endif
 ifeq ($(TOY_MEMORY_FIT_OWN_SIZE),1)
 	@printf '%s\n' 'TOY_MEMORY_FIT_OWN_SIZE=1' >> $@.tmp
+endif
+ifeq ($(TOY_SOUND_ROWS),1)
+	@printf '%s\n' 'TOY_SOUND_ROWS=1' >> $@.tmp
 endif
 ifeq ($(TOY_SG2),1)
 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
