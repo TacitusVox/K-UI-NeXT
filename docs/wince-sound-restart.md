@@ -56,7 +56,7 @@ already exists, and `Release`. The player's own thread looks as well, on each vi
 - No instruction of the game or of Windows CE changes, and there is no title condition.
 
 **The switch.** `KUI_CE_CDDA_SOUND_RESTART=1` needs `KUI_CE_CDDA_RUNS=1` and Worms Armageddon's group, whose library
-offsets it knows. For another group the build stops. The build directory gets the suffix `-restart`. The controller grows
+offsets it knows (`include/kui/wince_cdda_worms_dlls.h`, by the kernel's build). For another group the build stops. The build directory gets the suffix `-restart`. The controller grows
 by 1,312 bytes of code and 172 of state.
 
 **On the report** the row `RESTARTS FREED CURRENT OWNER DEVICE` begins with the restarts served and the pieces freed. A
@@ -89,7 +89,7 @@ routine that closes the ports:
 | Games | Result |
 |---|---|
 | Sega Rally 2 (US) | exposed, shown above |
-| Sega Rally 2 (JPN) | exposed: its program clears the headers in the same place. No CD music reader yet; another `sndcore.dll` and `dsound.dll` build |
+| Sega Rally 2 (JPN) | exposed: its program clears the headers in the same place. With its own `sndcore.dll` and `dsound.dll`: without the restart the first set load fails, with it all 28 valid loads of 40 work ([record](evidence/wince-cdda-worms-sega-rally-2-jpn-2026-12-25.md#the-sound-restart)) |
 | Caesars Palace 2000, Space Griffon VF-9, Net de Para, Marionette Company 2, Hello Kitty Magical Block, Princess Maker Collection, Super Producers, Yukigatari, Wild Metal | not exposed: they keep each bank's header and unprepare it before its port closes |
 | Rainbow Six | not exposed: its ports load no bank |
 | The other CD music games at hand | not exposed: no MIDI call in the program |
