@@ -12,6 +12,15 @@
 #include <stdint.h>
 #include "kui/game_vga.h"
 
+/* docs/cdda-freestyle-study.md: the second edit of Freestyle Scooter's list,
+ * the zero byte its V-blank callback writes into the same area. Off until a
+ * console run accepts it: every reader that has the list keeps its bytes.
+ * Before this default becomes 1, the CD music recipe must pass the value both
+ * ways (section 6.7): Makefile.vmu-native-toy-suite passes nothing at 0, so
+ * every accepted CD music reader would get the second edit when rebuilt. */
+#ifndef KUI_LOW_KEEP_VBLANK
+#define KUI_LOW_KEEP_VBLANK 0
+#endif
 #include "game_low_keep_catalog.inc"
 
 #define KUI_GAME_LOW_KEEP_COUNT \

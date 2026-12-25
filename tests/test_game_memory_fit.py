@@ -1,46 +1,83 @@
 #!/usr/bin/env python3
 """docs/cdda-speed-devils-5b-spec.md, check 1: the host test.
 
-Usage: test_game_memory_fit.py [US_1ST_READ US_IP PAL_1ST_READ PAL_IP JP_1ST_READ JP_IP]
-       test_game_memory_fit.py --sg2 [the six above, then SG2_TRIAL_1ST_READ SG2_TRIAL_IP
-                                      SG2_JP_1ST_READ SG2_JP_IP PLASMA_US_1ST_READ PLASMA_US_IP]
-       test_game_memory_fit.py --viva [the six above, then VIVA_1ST_READ VIVA_IP]
-       test_game_memory_fit.py --space-race [the six above, then SPACERACE.BIN SPACE_RACE_IP]
-       test_game_memory_fit.py --yamazaki [the six above, then YAMAZAKI_1ST_READ YAMAZAKI_IP]
-The originals are the owner's files and are never committed. Without them
-only the synthetic cases run. --sg2 builds the catalog as trial reader M
-does (-DKUI_NATIVE_SG2=1, docs/cdda-sg2-plasma-study.md 7.1); --viva as
-trial reader V′ does (-DKUI_NATIVE_VIVA_STACK=1, docs/cdda-viva-stack-spec.md 2);
---space-race as trial reader S does (-DKUI_NATIVE_SPACE_RACE_FIT=1,
-docs/cdda-looney-tunes-l1-spec.md 3.2); --yamazaki as reader Y does
-(-DKUI_NATIVE_YAMAZAKI_FIT=1, docs/cdda-yamazaki-study.md 7.2)."""
+usage: test_game_memory_fit.py [OPTION ...] [1ST_READ IP 1ST_READ IP ...]
+       test_game_memory_fit.py --each
+
+An OPTION builds the catalog as a reader with that disc's switch does; the
+list is OPTIONS below. Several options build the catalog of one reader that
+holds the rows of several discs. Without options the catalog is the everyday
+reader's: Speed Devils' three rows.
+The files are the owner's originals and are never committed: for each row of
+the catalog the disc's program and its IP.BIN, in the order of the table in
+tests/test_game_memory_fit.c (Speed Devils US, PAL and JP first). A wrong
+number prints that order. Without files only the synthetic cases run.
+--each runs the synthetic cases for the everyday catalog, for each option
+alone and for all options together."""
 import os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CC = os.environ.get("CC", "cc")
 
+# One line per option: the macro its switch gives the stage. A new disc needs
+# this line, its block in tests/test_game_memory_fit.c and its entry in
+# tests/test_stage_memory_fit.py. The lines that only name an option keep a
+# place for work under way, so that branches merge without a conflict: put
+# yours directly under its name.
+OPTIONS = {
+    # trial reader M, docs/cdda-sg2-plasma-study.md 7.1
+    "--sg2": "KUI_NATIVE_SG2",
+    # trial reader V′, docs/cdda-viva-stack-spec.md 2
+    "--viva": "KUI_NATIVE_VIVA_STACK",
+    # trial reader S, docs/cdda-looney-tunes-l1-spec.md 3.2
+    "--space-race": "KUI_NATIVE_SPACE_RACE_FIT",
+    # reader Y, docs/cdda-yamazaki-study.md 7.2
+    "--yamazaki": "KUI_NATIVE_YAMAZAKI_FIT",
+    # --plasma-e
+    # --sound-rows
+    # --rogue-spear
+    # --v-rally
+    # --seventh-cross
+    # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
+    "--coaster2": "KUI_NATIVE_COASTER2_FIT",
+    # --stunt-gp
+    # docs/cdda-stunt-gp-study.md 6.2
+    "--stunt-gp": "KUI_NATIVE_STUNT_GP",
+    # --large-fit
+    # docs/cdda-large-programs-study.md 6.2
+    "--large-fit": "KUI_NATIVE_LARGE_FIT",
+    # --speed-devils: new rows for the three, docs/cdda-speed-devils-music-study.md 7.2
+    "--speed-devils": "KUI_NATIVE_SPEED_DEVILS_FIT",
+}
 
-def main():
-    args = sys.argv[1:]
-    sg2 = args[:1] == ["--sg2"]
-    viva = args[:1] == ["--viva"]
-    space_race = args[:1] == ["--space-race"]
-    yamazaki = args[:1] == ["--yamazaki"]
-    if sg2 or viva or space_race or yamazaki:
-        args = args[1:]
-    if len(args) not in (0, 12 if sg2 else 8 if viva or space_race or yamazaki else 6):
-        sys.exit(__doc__)
+
+def run(options, files):
     with tempfile.TemporaryDirectory() as tmp:
         binary = os.path.join(tmp, "game-memory-fit")
-        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror"] + (["-DKUI_NATIVE_SG2=1"] if sg2 else []) + (["-DKUI_NATIVE_VIVA_STACK=1"] if viva else []) + (["-DKUI_NATIVE_SPACE_RACE_FIT=1"] if space_race else []) + (["-DKUI_NATIVE_YAMAZAKI_FIT=1"] if yamazaki else []) + [
+        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror"]
+                       + ["-D%s=1" % OPTIONS[o] for o in options] + [
                         "-I", os.path.join(ROOT, "include"),
                         os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
                         os.path.join(ROOT, "tests/test_game_memory_fit.c"), "-o", binary], check=True)
-        r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        r = subprocess.run([binary] + files, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         sys.stdout.write(r.stdout)
         if r.returncode:
             sys.exit("FAIL: test_game_memory_fit")
-    print("test_game_memory_fit" + (" --sg2" if sg2 else "") + (" --viva" if viva else "") + (" --space-race" if space_race else "") + (" --yamazaki" if yamazaki else "") + ": ok" + ("" if args else " (synthetic only)"))
+    print(" ".join(["test_game_memory_fit"] + options) + ": ok" + ("" if files else " (synthetic only)"), flush=True)
+
+
+def main():
+    args = sys.argv[1:]
+    if args == ["--each"]:
+        for options in [[]] + [[o] for o in OPTIONS] + [list(OPTIONS)]:
+            run(options, [])
+        return
+    options = []
+    while args and args[0].startswith("--"):
+        options.append(args.pop(0))
+    if [o for o in options if o not in OPTIONS] or len(set(options)) != len(options):
+        sys.exit(__doc__ + "\noptions: " + " ".join(OPTIONS))
+    run(options, args)
 
 
 if __name__ == "__main__":
