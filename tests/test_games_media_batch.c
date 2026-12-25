@@ -643,6 +643,13 @@ static void marks_jobs(void) {
     reset();
     kui_games_media_run(&job,&status,NULL,stop,report);
     appended(12,false);assert(recorded(0,7));
+    /* No decoder on the card and a busy drive are for the owner to end. */
+    for(unsigned i=0;i<2;i++) {
+        reset();state.inject_at=2;state.inject=KUI_MEDIA_MISSING;
+        state.inject_reason=i?KUI_MEDIA_REASON_AVC_BUSY:KUI_MEDIA_REASON_AVC_MODULE;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        appended(11,false);assert(recorded(0,0) && recorded(1,7) && recorded(12,7));
+    }
     reset();state.online=false;
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && state.checked==36 && state.mark_loads==1 && !state.mark_appends);

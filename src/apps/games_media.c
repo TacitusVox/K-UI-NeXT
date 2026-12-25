@@ -494,6 +494,8 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
         case KUI_MEDIA_MISSING:
             ++b->missing;
             ++b->unavailable[kind[i]];b->missing_reason[kind[i]]=game.reason;
+            /* The owner can end these: a decoder to install, a drive to reset. */
+            if(game.reason==KUI_MEDIA_REASON_AVC_MODULE || game.reason==KUI_MEDIA_REASON_AVC_BUSY) unfinished=true;
             if(game.reason==KUI_MEDIA_REASON_AVC_MEMORY || game.reason==KUI_MEDIA_REASON_AVC_LIMIT) {
                 char detail[128];
                 snprintf(detail,sizeof(detail),"%.42s | peak %lu B | denied by heap %lu B | start %lu KiB",
