@@ -338,20 +338,24 @@ static enum single_result single_gdi(const char *root,char selected[KUI_GAMES_FI
     DIR dir;char path[KUI_GAMES_FILE_CAP+3];
     snprintf(path,sizeof(path),"0:%s",root);
     if(f_opendir(&dir,path)!=FR_OK) return SINGLE_FAILED;
-    unsigned matches=0;bool complete=false,ok=true;
+    unsigned matches=0;bool complete=false,ok=true,long_name=false;
     for(unsigned i=0;i<512;i++) {
         if(stopped(cancel)) {ok=false;break;}
         FILINFO info;FRESULT r=f_readdir(&dir,&info);
         if(r!=FR_OK) {ok=false;break;}
         if(!info.fname[0]) {complete=true;break;}
         if(info.fname[0]=='.' || (info.fattrib&(AM_DIR|AM_HID|AM_SYS)) || !gdi_name(info.fname)) continue;
+        if(strlen(info.fname)>=KUI_DEST_NAME_CAP) {long_name=true;break;}
         if(++matches>1) break;
         if(!file_join(selected,root,info.fname)) {ok=false;break;}
     }
     if(f_closedir(&dir)!=FR_OK) ok=false;
     if(!ok) return SINGLE_FAILED;
+    /* A name too long to hold, or the budget running out with every entry
+     * read, is the same on any retry. */
+    if(long_name) return SINGLE_LONG_NAME;
     if(matches>1) return SINGLE_AMBIGUOUS;
-    if(!complete) return SINGLE_FAILED;
+    if(!complete) return SINGLE_CROWDED;
     return matches?SINGLE_FOUND:SINGLE_NONE;
 }
 bool kui_games_single_gdi(const char *root,char selected[KUI_GAMES_FILE_CAP],kui_cancel_fn cancel) {

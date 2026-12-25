@@ -573,7 +573,11 @@ static bool look(const char *folder,bool *directory,bool *needs_card) {
 }
 static void crowded_case(void) {
     char path[512],selected[KUI_GAMES_FILE_CAP],long_name[135];
-    static const char *const settled[]={"Shelf A","Shelf B","Overfull game","Long name","Inner raw","Inner 2048","Direct and inner"};
+    static const char *const settled[]={"Shelf A","Shelf B","Overfull game","Long name","Inner raw","Inner 2048","Direct and inner",
+        "Twin","Copy-2048","Long twin"};
+    /* The other folder of each pair above: on its own it is a game. */
+    static const char *const beside[]={"Twin-2048","Copy","Long twin-2048"};
+    enum {BESIDE=sizeof(beside)/sizeof(beside[0])};
     enum {SETTLED=sizeof(settled)/sizeof(settled[0])};
     own_mount(true);make_folder("0:" GAMES);
     for(unsigned i=0;i<CROWD_GAMES;i++) {snprintf(path,sizeof(path),GAMES "/Game %02u",i);seed_game(path);}
@@ -589,6 +593,13 @@ static void crowded_case(void) {
     make_folder("0:" GAMES "/Inner 2048/extracted-2048");fill(GAMES "/Inner 2048/extracted-2048",512u);
     seed_game(GAMES "/Direct and inner");make_folder("0:" GAMES "/Direct and inner/extracted");fill(GAMES "/Direct and inner/extracted",512u);
     seed_game(GAMES "/Just fits");fill(GAMES "/Just fits",507u);     /* 511 items: the last the budget can see the end of */
+    /* A converted copy beside its original: the pair check looks into both
+     * folders before either row is resolved. */
+    seed_game(GAMES "/Twin");fill(GAMES "/Twin",516u);seed_game(GAMES "/Twin-2048");
+    seed_game(GAMES "/Copy");seed_game(GAMES "/Copy-2048");fill(GAMES "/Copy-2048",516u);
+    make_folder("0:" GAMES "/Long twin");snprintf(path,sizeof(path),"0:" GAMES "/Long twin/%s",long_name);put_file(path,fixture.gdi,fixture.gdi_bytes);
+    seed_game(GAMES "/Long twin-2048");
+    make_folder("0:/Pair");seed_game("/Pair/Twin");fill("/Pair/Twin",516u);seed_game("/Pair/Twin-2048");
     make_folder("0:/One");seed_game("/One/Full");fill("/One/Full",508u); /* 512 */
     make_folder("0:/Fault");seed_game("/Fault/Game");fill("/Fault/Game",516u);
     make_folder("0:/Small");seed_game("/Small/Game");
@@ -597,7 +608,7 @@ static void crowded_case(void) {
     test.settled_logs=0;
     count_begin();bool ok=first_page(GAMES);count_end();
     unsigned logs=test.settled_logs;
-    check(ok && shown.total==CROWD_GAMES+SETTLED+1u,"the library opens: ok=%d total=%u \"%s\"",ok,shown.total,shown.message);
+    check(ok && shown.total==CROWD_GAMES+SETTLED+BESIDE+1u,"the library opens: ok=%d total=%u \"%s\"",ok,shown.total,shown.message);
     check(logs==SETTLED,"each settled folder is named once in the log (%u of %u)",logs,(unsigned)SETTLED);
     for(unsigned i=0;i<SETTLED;i++) {
         check(plain(settled[i]),"%s is a plain folder",settled[i]);
@@ -605,6 +616,10 @@ static void crowded_case(void) {
         require(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK,"open session");
         check(!kui_games_single_image(path,selected,NULL),"%s has no single image",settled[i]);
         require(kui_games_storage_done(true),"end lookup");
+    }
+    for(unsigned i=0;i<BESIDE;i++) {
+        const struct kui_games_entry *game=row(beside[i]);
+        check(game && !game->directory && !game->disabled,"%s, beside a settled folder, is still a game",beside[i]);
     }
     const struct kui_games_entry *fits=row("Just fits");
     check(fits && !fits->directory,"a game folder with 511 items is still a game");
@@ -644,10 +659,27 @@ static void crowded_case(void) {
         ok=kui_games_list(faults[i].root,0,&inside,log_line,cancel);
         check(ok && kui_games_cache_complete(faults[i].root),"and is settled by the next look after %s",faults[i].what);
     }
+    /* The pair check's own look into the overfull folder: its budget is the
+     * same on every retry, a card error there is not. */
+    kui_games_cache_clear();ok=kui_games_list("/Pair",0,&inside,log_line,cancel);
+    check(ok && kui_games_cache_complete("/Pair") && inside.count==2u,"an overfull folder with a converted copy beside it is settled at the first look: ok=%d kept=%d rows=%u",
+        ok,kui_games_cache_complete("/Pair"),inside.count);
+    kui_games_cache_clear();fault_set(FAULT_READ_ENTRY,"/Pair/Twin",3,1);
+    ok=kui_games_list("/Pair",0,&inside,log_line,cancel);unsigned pair_fired=fault.fired;fault_set(FAULT_NONE,"",0,0);
+    check(ok && pair_fired==1u && !kui_games_cache_complete("/Pair"),"a read error in the pair check stays a retry: ok=%d fired=%u kept=%d",
+        ok,pair_fired,kui_games_cache_complete("/Pair"));
+    ok=kui_games_list("/Pair",0,&inside,log_line,cancel);
+    bool folder_row=false,game_row=false;
+    for(unsigned i=0;ok && i<inside.count;i++) {
+        if(!strcmp(inside.entries[i].name,"Twin"))folder_row=inside.entries[i].directory;
+        if(!strcmp(inside.entries[i].name,"Twin-2048"))game_row=!inside.entries[i].directory;
+    }
+    check(ok && kui_games_cache_complete("/Pair") && inside.count==2u && folder_row && game_row,"and is settled by the next look: ok=%d rows=%u folder=%d game=%d",
+        ok,inside.count,folder_row,game_row);
     /* A stop inside the overfull folder settles nothing either. */
     kui_games_cache_clear();test.settled_logs=0;count_begin();test.stop_at=300;ok=kui_games_list("/Fault",0,&inside,log_line,cancel);test.stop_at=0;count_end();
     check(!ok && !test.settled_logs && !kui_games_cache_complete("/Fault"),"a stop inside the folder settles nothing");
-    printf("EVIDENCE crowded: %u rows, %u folders settled, one log line each; 7 passing faults and a stop stay retries\n",CROWD_GAMES+SETTLED+1u,(unsigned)SETTLED);
+    printf("EVIDENCE crowded: %u rows, %u folders settled, one log line each; 8 passing faults and a stop stay retries\n",CROWD_GAMES+SETTLED+BESIDE+1u,(unsigned)SETTLED);
     ram_clear();kui_games_storage_hold(false);
 }
 
