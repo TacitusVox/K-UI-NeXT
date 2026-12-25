@@ -90,6 +90,16 @@ int main(void) {
         assert(kui_retail_manifest_validate(&large)==KUI_GAME_OK);
         assert(kui_wince_cdda_runtime_manifest_valid(&large,profile));
         assert(!kui_wince_cdda_runtime_data_manifest_valid(&large,profile));
+        /* The DATA reader's own map takes as many tracks as its slots hold with
+         * the two data tracks' extents, and not one more. */
+        for(unsigned over=0u;over<2u;over++) {
+            struct kui_retail_manifest all=full_map(profile,KUI_RETAIL_ASYNC_SLOTS-2u+over),low=data_map(&all);
+            assert(kui_retail_manifest_validate(&all)==KUI_GAME_OK);
+            assert(kui_wince_cdda_runtime_manifest_valid(&all,profile));
+            assert((kui_retail_manifest_validate(&low)==KUI_GAME_OK)==!over);
+            assert(kui_wince_cdda_runtime_data_manifest_valid(&low,profile)==!over);
+            assert(kui_armada_ce_stream_maps_match(&all,&low));
+        }
 #endif
         if(profile==KUI_WINCE_CDDA_COMPILED_PROFILE) {
             /* Bust-A-Move 4's and World Party's slots: the selected kernel of

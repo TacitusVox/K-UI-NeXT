@@ -43,7 +43,8 @@ endif
 -include $(ARMADA_STREAM_OBJS:.o=.d)
 
 # The stage decodes a separate complete256-slot source map; the low DATA
-# resident retains its original64-slot allocation and linked budget.
+# resident retains its original64-slot allocation and linked budget, or the 96
+# slots of KUI_CE_CDDA_MAP_SLOTS (Makefile.armada-stream).
 $(ARMADA_AUDIO_DIR)/common/src/core/retail_image.o: src/core/retail_image.c
 	@mkdir -p $(@D)
-	sh-elf-gcc $(RETAIL_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 -MMD -MP -c $< -o $@
+	sh-elf-gcc $(RETAIL_FLAGS) -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_CDDA_MAP_FLAGS) -MMD -MP -c $< -o $@

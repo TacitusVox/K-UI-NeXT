@@ -293,6 +293,13 @@ SMALL_STACK_KERNEL = 'VIRTUA_COP_2'
 SMALL_STACK_GUARD_LITERALS = ((0x25a, LOW_LIMIT, CE_CDDA_SMALL_STACK_BOTTOM),
                               (0x26a, LOW_LIMIT + 4, CE_CDDA_SMALL_STACK_BOTTOM + 4))
 CDDA_VMU_LOW_LIMIT, CDDA_VMU_LOW_REGION_BYTES = 0x8c00dc00, 0xf60 - 0x800
+# KUI_CE_CDDA_MAP_SLOTS=96 (the build's MAP_SLOTS record): the background
+# reader's own map holds 96 slots of 12 bytes after its 252-byte head, not 64.
+# In its initializer only the three constants of that size change: the most
+# tracks, the room for extents and the bytes copied.
+MAP_SLOTS, LARGER_MAP_SLOTS = 64, 96
+LARGER_MAP_CONSTANTS = ((0x64, 0xe13f, 0xe15f), (0x78, 0x7140, 0x7160),
+                        (0xa0, 252 + 12 * MAP_SLOTS, 252 + 12 * LARGER_MAP_SLOTS))
 # Virtual VMU On timing diagnostic only (ARMADA_CDDA_VMU_TIMING=1, --timing):
 # the reader region gains the four movie-timing words, rounded to its 32-byte
 # alignment. Never a delivery layout.
@@ -434,6 +441,27 @@ STREAM_BUS_VALID_SPAN_OFFSET = 0x126
 # check compares these 16 bytes; the delivered 67b0df9469cc module has them).
 ALL_ON_CAPABILITY_OFFSET = 0x150
 ALL_ON_CAPABILITY = b"KUIAVM01" + struct.pack("<2I", 1, 4096)
+
+
+# The generic Windows CE module's record of a larger map ("KUICEM01", version 1,
+# the slots) at payload 0x140, by which K-UI prepares such a map. A stream
+# module carries it only with a kernel record, beside which K-UI looks for it.
+CE_MAP_CAPABILITY_OFFSET = 0x140
+
+
+def audit_ce_map_capability(directory, map_slots):
+    entry = inspect_elf((Path(directory) / "entry.elf").read_bytes(), 0x8c010000, 0x8c112000)
+    record = region(entry["payload"], CE_MAP_CAPABILITY_OFFSET, 16, "map capability")
+    if map_slots == MAP_SLOTS:
+        if any(record):
+            raise ValueError("A stream module with the 64-slot map carries a map record")
+        return None
+    if not (WWP_KERNEL or WORMS_KERNEL or BAM4_KERNEL):
+        raise ValueError("Only another kernel's stream module can have the larger map")
+    if record != b"KUICEM01" + struct.pack("<2I", 1, map_slots):
+        raise ValueError("The larger map's record is missing or changed")
+    return {"payload_offset": hex(CE_MAP_CAPABILITY_OFFSET), "magic": "KUICEM01", "version": 1,
+            "slots": map_slots}
 
 
 def audit_all_on_capability(directory):
@@ -807,7 +835,7 @@ BAM4_STAGE_LINKED_TARGETS = (
 
 
 def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, small_stack=False,
-                       vram=False, runs=False):
+                       vram=False, runs=False, map_slots=MAP_SLOTS):
     """Keep the complete startup proof, selecting the admitted ROM header."""
     if sum((bam4, worms, wwp)) > 1:
         raise ValueError('Select only one WinCE title profile')
@@ -829,6 +857,16 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
             if body[at:at + 4] != struct.pack('<I', original):
                 raise ValueError('Reader stack-guard pin differs from the reviewed literal')
             body[at:at + 4] = struct.pack('<I', moved)
+        bodies[key] = bytes(body)
+    if map_slots != MAP_SLOTS:
+        if map_slots != LARGER_MAP_SLOTS:
+            raise ValueError('Unreviewed size of the background reader\'s map')
+        key = ('resident', '_kui_retail_resident_init')
+        body = bytearray(bodies[key])
+        for at, original, larger in LARGER_MAP_CONSTANTS:
+            if body[at:at + 2] != struct.pack('<H', original):
+                raise ValueError("Initializer pin differs from the reviewed map constant")
+            body[at:at + 2] = struct.pack('<H', larger)
         bodies[key] = bytes(body)
     if wwp or vram:
         key = ('resident', '_kui_retail_resident_init')
@@ -1435,7 +1473,7 @@ def audit_stream_terminal_snapshot(image, locals_, *, worms=False):
 
 def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans, stage, stage_spans,
                           *, bam4=False, worms=False, wwp=False, small_stack=False, vram=False,
-                          runs=False):
+                          runs=False, map_slots=MAP_SLOTS):
     """Pin startup quiescence and the exact post-verification arming path.
 
     This intentionally checks complete compiled bodies, not a source-text
@@ -1464,7 +1502,7 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     if vram and not (small_stack or runs):
         raise ValueError('The video-memory reader needs the small-stack layout, or SCI3 with the music by runs')
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
-                                small_stack=small_stack, vram=vram, runs=runs)
+                                small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     reservation_end = CE_CDDA_SMALL_STACK_BOTTOM if small_stack else LOW_LIMIT
     required = STREAM_BOOT_REQUIRED | ({('resident', '_purge.lto_priv.0')} if wwp or vram else set())
@@ -1603,6 +1641,17 @@ def recorded_small_stack(directory):
     if value not in ('0', '1'):
         raise ValueError('Stream build has an invalid small-stack record: ' + str(directory))
     return value == '1'
+
+
+def recorded_map_slots(directory):
+    """The slots of the background reader's own map that a stream build recorded (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return MAP_SLOTS
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('MAP_SLOTS', str(MAP_SLOTS))
+    if value not in (str(MAP_SLOTS), str(LARGER_MAP_SLOTS)):
+        raise ValueError('Stream build has an invalid MAP_SLOTS record: ' + str(directory))
+    return int(value)
 
 
 def recorded_boot2_scratch(directory):
@@ -1789,6 +1838,11 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     resident_spans = function_sizes(resident_elf, kinds=(1, 2))
     if sci3:
         name_single_purge(resident["symbols"], resident_spans)
+    map_slots = recorded_map_slots(directory)
+    if map_slots != MAP_SLOTS and not sci3:
+        raise ValueError("Only SCI3's reader has room for the larger map")
+    if stream and (resident_spans.get("_manifest") or (0, 0))[1] != 252 + 12 * map_slots:
+        raise ValueError("The background reader's map differs from the build's record")
     stream_bus = audit_stream_bus(controller, controller_locals, resident,
                                    resident_spans, worms=worms,
                                    cdda_vmu=cdda_vmu, runs=runs) if stream else None
@@ -1799,7 +1853,8 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     stream_boot_arm = audit_stream_boot_arm(controller, controller_sizes, resident,
                           resident_spans, stage,
                           function_sizes(stage_elf, kinds=(1, 2)), bam4=bam4, worms=worms,
-                          wwp=wwp, small_stack=small_stack, vram=vram, runs=runs) if stream and not cdda_vmu else (
+                          wwp=wwp, small_stack=small_stack, vram=vram, runs=runs,
+                          map_slots=map_slots) if stream and not cdda_vmu else (
                           "not established for the combined CD music and virtual A2 build" if cdda_vmu else None)
     if resident["symbols"].get("_kui_armada_ce_bind_probe") != controller_base:
         raise ValueError("Resident controller call target moved")
@@ -1880,16 +1935,18 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "stream_bus": stream_bus, "stream_boot_arm": stream_boot_arm,
             "all_on_capability": audit_all_on_capability(directory) if cdda_vmu else None,
             "cdda_kernel_capability": audit_cdda_kernel_capability(directory) if stream else None,
+            "reader_map_slots": map_slots,
+            "map_capability": audit_ce_map_capability(directory, map_slots) if stream else None,
             "terminal_snapshot": terminal_snapshot, "drive_status_projection": drive_projection,
             "linked_direct_calls": direct_calls}
 
 
 def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=False, small_stack=False,
-                          vram=False, runs=False):
+                          vram=False, runs=False, map_slots=MAP_SLOTS):
     """Reject entry-slot, gate, every compiled guard and ordering bit."""
     STREAM_BASE, _, _, _ = stream_layout(worms=worms)
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
-                                small_stack=small_stack, vram=vram, runs=runs)
+                                small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     fixtures = {}
     for image_name, image_base in (("controller", STREAM_BASE),
@@ -1959,7 +2016,7 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
             args.extend((changed_image if changed_name == owner and changed_image is not None else fixture,
                          changed_spans if changed_name == owner and changed_spans is not None else spans))
         return audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, small_stack=small_stack,
-                                     vram=vram, runs=runs)
+                                     vram=vram, runs=runs, map_slots=map_slots)
     proof = check_boot()
     assert proof["entry_slot"] == 52 and proof["preserves_controller_zero_check"]
     assert proof["attach_only_after_relay"] and proof["bootstrap_audio_and_bus_gated"]
@@ -1973,6 +2030,8 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
         cases.append(("Small-stack guard literal", {"small_stack": False, "vram": False}))
     if vram and not wwp:  # World Party's purge has moved either way; its pool guard tells them apart
         cases.append(("Video-memory reader's purge relocation", {"small_stack": small_stack, "vram": False}))
+    if map_slots != MAP_SLOTS:
+        cases.append(("Larger map's constants", {"small_stack": small_stack, "vram": vram}))
     for label, without in cases:
         try:
             audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, runs=runs, **without)
@@ -2547,6 +2606,7 @@ def self_test():
         checks += stream_boot_self_test(**profile, runs=True, vram=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True, vram=True)
+    checks += stream_boot_self_test(wwp=True, runs=True, map_slots=LARGER_MAP_SLOTS)
     for profile in ({"bam4": True}, {"worms": True}, {"wwp": True}):
         try:
             check(Path('/nonexistent-cdda-profile-audit'), **profile)
