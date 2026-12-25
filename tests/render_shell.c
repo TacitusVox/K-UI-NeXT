@@ -10,7 +10,7 @@
  * vmu-restore, vmu-restore-confirm, vmu-restore-images, vmu-restore-warning, vmu-card-backup, vmu-image, vmu-image-working,
  * vmu-copy-all, vmu-copy-all-confirm, vmu-copy-all-partial, vmu-import-pick,
  * vmu-import-preview, vmu-import-complete,
- * system-compare, bios-image-pick, flash-image-pick, crc-scan, scan-folder, home-games,
+ * system-compare, bios-image-pick, flash-image-pick, crc-scan, scan-folder, home-games, home-continue,
  * games, games-variants, games-variants-2048, games-detail-2048, games-retail-2048,
  * games-detail, games-error, games-advanced, games-probe,
  * games-probe-loading, games-image-probe, games-image-probe-loading,
@@ -382,6 +382,10 @@ int main(int argc,char **argv) {
         strcpy(shell.games_vmu_label,"Choose one of 2 cards");strcpy(shell.games_vmu_notice,"Choose a version, or save a default card.");
     }
     else if(!strcmp(argv[1],"home-games")) shell.home_selected=home_row(KUI_SHELL_GAMES);
+    else if(!strcmp(argv[1],"home-continue")) {
+        shell.home_selected=home_row(KUI_SHELL_GAMES);
+        strcpy(shell.games_last.root,"/Games");strcpy(shell.games_last.name,"Phantasy Star Online (USA)");
+    }
     else if(!strcmp(argv[1],"home-files")) shell.home_selected=home_row(KUI_SHELL_FILES);
     else if(!strcmp(argv[1],"home-ripper")) shell.home_selected=home_row(KUI_SHELL_DISC_TOOLS);
     else if(!strcmp(argv[1],"home-network")) shell.home_selected=home_row(KUI_SHELL_NETWORK);

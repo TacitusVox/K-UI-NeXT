@@ -6658,6 +6658,102 @@ static void games_selection_kept_without_rows(void) {
     }
     puts("PASS Games selection: a list with no rows (stopped, unreadable, empty tab) keeps the remembered row");
 }
+/* X on Home: the remembered row is listed, then opened as A opens it. Only
+ * that row: a game that is gone is reported, never replaced by another. */
+static struct kui_games_page continue_page;
+static void continue_reply(unsigned selected) {
+    continue_page.filter=s.games_filter;continue_page.query=s.games_query;continue_page.view=s.games_view;
+    assert(kui_shell_set_games_found_rows(&s,&continue_page,s.games_generation,0,s.games_view,selected));
+}
+static void continue_from_home(const struct kui_games_selection *last,const char *root) {
+    reset(KUI_SHELL_HOME);s.games_view=KUI_GAMES_VIEW_LIST;kui_shell_set_games_selection(&s,last);
+    memset(&continue_page,0,sizeof(continue_page));continue_page.count=continue_page.total=3;
+    snprintf(continue_page.root,sizeof(continue_page.root),"%s",root);
+    for(unsigned i=0;i<3;i++) {
+        snprintf(continue_page.entries[i].name,sizeof(continue_page.entries[i].name),"Game%u",i);
+        snprintf(continue_page.entries[i].path,sizeof(continue_page.entries[i].path),"%.60s/Game%u/disc.gdi",root,i);
+    }
+    /* A tab and a search left from earlier could hide the game. */
+    s.games_filter=KUI_GAMES_FILTER_FAVORITES;strcpy(s.games_query.text,"zelda");
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES && s.games_loading);
+    assert(!strcmp(s.games_path,last->root) && !strcmp(s.games_seek_name,last->name) && s.games_seek);
+    assert(s.games_filter==KUI_GAMES_FILTER_ALL && !s.games_query.text[0]);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.games_loading);
+}
+static void home_continues_last_game(void) {
+    static const struct kui_games_selection last={"/Games/Arcade","Game1"};
+    struct kui_games_selection got;struct kui_shell_view v={0};
+    /* Nothing remembered: no key, no hint. Busy, or with another key: nothing. */
+    reset(KUI_SHELL_HOME);render(&v);assert(!strstr(drawn,"X Continue"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_HOME);
+    kui_shell_set_games_selection(&s,&last);render(&v);assert(strstr(drawn,"X Continue") && strstr(drawn,"Y Volume"));
+    assert(press(KUI_SHELL_X,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_HOME);
+    assert(press(KUI_SHELL_X|KUI_SHELL_Y,false)==KUI_SHELL_MUSIC_CYCLE && s.page==KUI_SHELL_HOME);
+    /* A single game: its launch page, from any Home row, and B leads back. */
+    for(unsigned row=0;row<2u;row++) {
+        continue_from_home(&last,last.root);
+        continue_reply(1);
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_INSPECT && s.page==KUI_SHELL_GAMES_DETAIL);
+        assert(!strcmp(s.games_selected_path,"/Games/Arcade/Game1/disc.gdi") && !s.games_from_files);
+        struct kui_games_detail d={.valid=true,.format=KUI_GAME_IMAGE_GDI,.native_gd=!row,.windows_ce=row,.tracks=3,
+            .boot_lba=45150,.boot_bytes=5000};
+        strcpy(d.path,s.games_selected_path);strcpy(d.product,"T-0001N");strcpy(d.boot_file,row?"0WINCEOS.BIN":"1ST_READ.BIN");
+        kui_shell_set_games_detail(&s,&d);
+        assert(kui_shell_games_detail_arrived(&s)==(row?KUI_SHELL_NONE:KUI_SHELL_VMU_GAME_INFO));
+        assert(s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM && kui_shell_games_continue(&s)==KUI_SHELL_NONE);
+        assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_DETAIL);
+        assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && s.games_selected==1);
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    }
+    /* A pair asks for the version, a disc set for the disc; a folder opens. */
+    continue_from_home(&last,last.root);
+    strcpy(continue_page.entries[1].variant_2048_path,"/Games/Arcade/Game1/2048.gdi");continue_reply(1);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_VARIANTS);
+    continue_from_home(&last,last.root);
+    strcpy(continue_page.entries[1].group,"0123456789abcdef0123456789abcdef");continue_reply(1);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+    assert(!strcmp(s.games_group,continue_page.entries[1].group) && !s.games_continue);
+    continue_from_home(&last,last.root);
+    strcpy(continue_page.entries[1].path,"/Games/Arcade/Game1");continue_page.entries[1].directory=true;continue_reply(1);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_LIST && !strcmp(s.games_path,"/Games/Arcade/Game1") && !s.games_continue);
+    /* Gone. The search answers with the first row; a missing folder answers
+     * with /Games, even when that holds a row of the same name. */
+    for(unsigned folder=0;folder<2u;folder++) {
+        continue_from_home(&last,folder?"/Games":last.root);
+        strcpy(continue_page.entries[0].name,folder?"Game1":"Game0");
+        if(!folder)strcpy(continue_page.entries[1].name,"Renamed");
+        continue_reply(0);
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && !s.games_loading);
+        assert(s.games_listing.count==3 && !strcmp(s.games_listing.message,"The last game was not found. Choose another game."));
+        render(&v);assert(strstr(drawn,"The last game was not found. Choose another game."));
+        /* The row shown instead was not chosen, so X does not open it later. */
+        press(0,false);assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
+        while(s.page!=KUI_SHELL_HOME) {
+            unsigned action=press(KUI_SHELL_B,false);
+            if(action==KUI_SHELL_GAMES_LIST) {strcpy(continue_page.root,"/Games");
+                strcpy(continue_page.entries[0].name,"Arcade");strcpy(continue_page.entries[0].path,"/Games/Arcade");
+                continue_page.entries[0].directory=true;continue_reply(0);}
+        }
+        if(folder)assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
+    }
+    /* Moving in the list is a choice again. */
+    continue_from_home(&last,last.root);strcpy(continue_page.entries[1].name,"Renamed");continue_reply(0);
+    press(KUI_SHELL_DOWN,false);press(0,false);
+    assert(kui_shell_games_selection(&s,&got) && !strcmp(got.name,"Renamed"));
+    /* Stopped, also when the complete list still arrives, and unreadable. */
+    continue_from_home(&last,last.root);assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    continue_reply(1);assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && s.games_selected==1);
+    continue_from_home(&last,last.root);
+    memset(&continue_page,0,sizeof(continue_page));strcpy(continue_page.root,last.root);
+    continue_page.activity_notice=true;strcpy(continue_page.message,"Cannot read this folder. Check storage or scan again.");
+    continue_reply(0);assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    assert(!strncmp(s.games_listing.message,"Cannot read",11));
+    assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
+    /* A on Home only shows the list, as before. */
+    s.page=KUI_SHELL_HOME;s.home_selected=home_index(KUI_SHELL_GAMES);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && !s.games_continue);
+    puts("PASS Home X: last game to its launch page, versions, discs, folder, gone, stopped, unreadable, busy");
+}
 static void games_remembered_selection(void) {
     reset(KUI_SHELL_HOME);
     struct kui_games_selection remembered={"/Games/Arcade","Game10.gdi"};
@@ -9135,7 +9231,7 @@ int main(int argc,char **argv) {
     vmu_copy_all_controls();vmu_import_controls();vmu_bulk_import_rendering();
     vmu_collection_copy_controls();vmu_collection_controls();vmu_collection_rendering();
     games_screenshot_controls();
-    games_remembered_selection(); games_selection_kept_without_rows(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
+    games_remembered_selection(); home_continues_last_game(); games_selection_kept_without_rows(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
     selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }

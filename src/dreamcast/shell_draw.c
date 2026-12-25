@@ -492,7 +492,8 @@ static void footer(struct paint *p, const struct kui_shell *s,
                 "D-pad Select/page   A Review link   X Refresh   B Back":
                 "D-pad Select/page   A Default   X Refresh   B GD Play") :
         s->page==KUI_SHELL_GD_OPTIONS ? "D-pad Select   A Change   X Reload   B GD Play" :
-        s->page==KUI_SHELL_HOME ? "D-pad Select   A Open   Y Volume   L/R Songs" :
+        s->page==KUI_SHELL_HOME ? (s->games_last.name[0]?"D-pad Select   A Open   X Continue   Y Volume   L/R Songs":
+            "D-pad Select   A Open   Y Volume   L/R Songs") :
         s->page==KUI_SHELL_DISC_TOOLS ? "D-pad Select   A Open   B Home" :
         s->page==KUI_SHELL_CONTROLS ? (s->system_draft.video_mode!=s->system_saved.video_mode?
             "A Preview video   B Settings":"A Save   B Settings") :

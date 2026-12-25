@@ -1183,8 +1183,9 @@ static void clear_game_choice(struct kui_shell *s) {
     s->games_vmu_pick_pending_launch=false;s->games_vmu_default_saving=false;s->games_vmu_disc=false;
 }
 static void games_remember(struct kui_shell *s) {
-    /* No rows, no highlighted row: keep the one remembered before. */
-    if(s->page!=KUI_SHELL_GAMES || s->games_loading || s->games_group[0] ||
+    /* No rows, no highlighted row: keep the one remembered before. The same
+     * while the row on screen only stands in for a game that was not found. */
+    if(s->page!=KUI_SHELL_GAMES || s->games_loading || s->games_unfound || s->games_group[0] ||
        strcmp(s->games_path,s->games_listing.root) || !s->games_listing.count)return;
     struct kui_games_selection last={0};snprintf(last.root,sizeof(last.root),"%s",s->games_path);
     if(s->games_selected<s->games_listing.count && !s->games_listing.entries[s->games_selected].disabled)
@@ -1551,6 +1552,11 @@ bool kui_shell_set_games_found_rows(struct kui_shell *s,const struct kui_games_p
        (strcmp(root,s->games_path) && (strcmp(root,"/Games") || page->group[0])) ||
        (page->group[0] && strcmp(page->group,s->games_group)))return false;
     if(games_keep_stopped(s,page))return true;
+    /* A search that finds nothing answers with the first row, and a folder
+     * that is gone with /Games. Continue only with the very row asked for. */
+    bool missed=s->games_continue && (!page->count || strcmp(root,s->games_path) || strcmp(page->group,s->games_group) ||
+        strncmp(page->entries[selected].name,s->games_seek_name,sizeof(s->games_seek_name)));
+    if(missed) {s->games_continue=false;s->games_unfound=true;}
     if(strcmp(root,s->games_path) || strcmp(page->group,s->games_group)) {
         if(!++s->games_flow_epoch)++s->games_flow_epoch;
         s->games_flow_ready=s->games_flow_motion=s->games_flow_edge_pending=false;
@@ -1560,6 +1566,10 @@ bool kui_shell_set_games_found_rows(struct kui_shell *s,const struct kui_games_p
     snprintf(s->games_group,sizeof(s->games_group),"%s",page->group);
     s->games_page=offset/KUI_GAMES_ROWS;s->games_selected=selected;s->games_seek=false;s->games_seek_name[0]=0;
     kui_shell_set_games_listing(s,page);
+    if(missed && !page->activity_notice) {
+        s->games_listing.activity_notice=true;
+        snprintf(s->games_listing.message,sizeof(s->games_listing.message),"The last game was not found. Choose another game.");
+    }
     return true;
 }
 bool kui_shell_games_art_key(const struct kui_shell *s,struct kui_shell_games_art_key *out) {
@@ -1956,6 +1966,7 @@ static enum kui_shell_action list_games(struct kui_shell *s,bool first) {
     s->games_refresh=false;
     if(!s->games_turning) {s->games_shown_page=s->games_page;s->games_shown_selected=s->games_selected;}
     s->games_shown_known=!s->games_rows_stale;s->games_stopping=false;
+    s->games_continue=s->games_unfound=false;
     ++s->games_generation;s->games_loading=true;s->games_art_loading=false;s->games_folder_turn=false;
     if(first) s->games_page=0;
     if(!s->games_turning || first) {
@@ -1964,6 +1975,15 @@ static enum kui_shell_action list_games(struct kui_shell *s,bool first) {
     }
     s->games_selected=0;
     return KUI_SHELL_GAMES_LIST;
+}
+/* From Home: the remembered folder and row, found again by name. */
+static enum kui_shell_action games_return(struct kui_shell *s) {
+    s->page=KUI_SHELL_GAMES;s->games_group[0]=0;
+    snprintf(s->games_path,sizeof(s->games_path),"%s",s->games_last.root);
+    snprintf(s->games_seek_name,sizeof(s->games_seek_name),"%s",s->games_last.name);
+    s->games_seek=true;
+    s->games_from_files=false;
+    return list_games(s,true);
 }
 /* Before a page turn: remember the page on screen. Repeated turns before the
  * rows arrive keep the page that is actually still drawn. */
@@ -2156,6 +2176,56 @@ static enum kui_shell_action inspect_game(struct kui_shell *s) {
     snprintf(s->games_detail.message,sizeof(s->games_detail.message),"Inspecting image metadata...");
     s->page=KUI_SHELL_GAMES_DETAIL;
     return KUI_SHELL_GAMES_INSPECT;
+}
+/* The highlighted row: a game continues to its launch page, a pair asks for
+ * the version, a disc set for the disc, and a folder opens. */
+static enum kui_shell_action games_open_row(struct kui_shell *s) {
+    if(s->games_loading || s->games_selected>=s->games_listing.count)return KUI_SHELL_NONE;
+    games_remember(s);
+    const struct kui_games_entry *entry=&s->games_listing.entries[s->games_selected];
+    if(entry->disabled || !games_path_in_root(s,entry->path,sizeof(entry->path))) {
+        snprintf(s->games_listing.message,sizeof(s->games_listing.message),
+            "This entry cannot be opened; check its name and path.");
+        s->games_listing.activity_notice=true;
+        return KUI_SHELL_NONE;
+    }
+    if(entry->group[0]) {
+        s->games_parent_page=s->games_page;s->games_parent_selected=s->games_selected;
+        snprintf(s->games_group,sizeof(s->games_group),"%s",entry->group);
+        s->games_seek_name[0]=0;s->games_seek=false;
+        return games_change_folder(s,0);
+    }
+    if(entry->directory) {
+        char normalized[KUI_DEST_ROOT_CAP];
+        if(!kui_destination_normalize(normalized,entry->path)) return KUI_SHELL_NONE;
+        snprintf(s->games_path,sizeof(s->games_path),"%s",normalized);
+        s->games_seek_name[0]=0;
+        s->games_seek=false;
+        for(unsigned i=0;i<2;i++)if(!strcmp(s->games_recent[i].root,normalized)) {
+            strcpy(s->games_seek_name,s->games_recent[i].name);
+            s->games_seek=true;
+            break;
+        }
+        return games_change_folder(s,0);
+    }
+    clear_game_choice(s);
+    if(entry->variant_2048_path[0] &&
+       games_path_in_root(s,entry->variant_2048_path,sizeof(entry->variant_2048_path)) &&
+       strcmp(entry->path,entry->variant_2048_path)) {
+        snprintf(s->games_original_path,sizeof(s->games_original_path),"%s",entry->path);
+        snprintf(s->games_2048_path,sizeof(s->games_2048_path),"%s",entry->variant_2048_path);
+        s->page=KUI_SHELL_GAMES_VARIANTS;
+        return KUI_SHELL_NONE;
+    }
+    snprintf(s->games_selected_path,sizeof(s->games_selected_path),"%s",entry->path);
+    enum kui_shell_action inspect=inspect_game(s);
+    s->games_launch_on_inspect=true;
+    return inspect;
+}
+enum kui_shell_action kui_shell_games_continue(struct kui_shell *s) {
+    if(!s || !s->games_continue || s->games_loading)return KUI_SHELL_NONE;
+    s->games_continue=false;
+    return s->page==KUI_SHELL_GAMES?games_open_row(s):KUI_SHELL_NONE;
 }
 unsigned kui_shell_progress_tenths(uint64_t done,uint64_t total) {
     if(!total) return 0;
@@ -3488,6 +3558,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             ++s->disc_cards_generation;s->page=KUI_SHELL_GD_PLAY;return KUI_SHELL_NONE;
         }
         if(busy) {
+            s->games_continue=false;
             if(s->page==KUI_SHELL_GAMES && s->games_folder_turn)games_cancel_folder(s);
             else if(s->page==KUI_SHELL_GAMES && s->games_loading)s->games_stopping=true;
             if(s->vmu_virtual_delete_loading && !s->vmu_virtual_delete_committing) {
@@ -4074,6 +4145,14 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         break;
     case KUI_SHELL_HOME:
         if(buttons & KUI_SHELL_Y) return KUI_SHELL_MUSIC_CYCLE;
+        if(buttons==KUI_SHELL_X) {
+            if(!s->games_last.name[0])break;
+            /* All games: a tab or search from earlier could hide the row. */
+            s->games_filter=KUI_GAMES_FILTER_ALL;kui_games_query_default(&s->games_query);
+            enum kui_shell_action action=games_return(s);
+            s->games_continue=true;
+            return action;
+        }
         s->home_selected = move_count(s->home_selected, buttons,KUI_SHELL_HOME_APPS);
         if(buttons & KUI_SHELL_A) {
             s->page=kui_shell_home_pages[s->home_selected];
@@ -4086,14 +4165,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 kui_shell_vmu_tools_enter(s);return KUI_SHELL_NONE;
             }
             if(s->page==KUI_SHELL_MUSIC) return list_music(s,MUSIC_FOLDER);
-            if(s->page==KUI_SHELL_GAMES) {
-                s->games_group[0]=0;
-                snprintf(s->games_path,sizeof(s->games_path),"%s",s->games_last.root);
-                snprintf(s->games_seek_name,sizeof(s->games_seek_name),"%s",s->games_last.name);
-                s->games_seek=true;
-                s->games_from_files=false;
-                return list_games(s,true);
-            }
+            if(s->page==KUI_SHELL_GAMES) return games_return(s);
             if(s->page==KUI_SHELL_FILES) {
                 files_quiet(s);s->files_free_known=false;
                 return list_files(s,false,KUI_FILES_SEEK_FIRST,NULL,false);
@@ -4102,6 +4174,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         break;
     case KUI_SHELL_GAMES:
         if(s->games_folder_turn)break;
+        if(buttons&(KUI_SHELL_UP|KUI_SHELL_DOWN|KUI_SHELL_LEFT|KUI_SHELL_RIGHT|KUI_SHELL_A))s->games_unfound=false;
         if(buttons&KUI_SHELL_START) {
             clear_game_choice(s);
             s->games_activity_notice[0]=0;
@@ -4174,48 +4247,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 for(unsigned i=0;i<s->games_listing.count;i++) s->games_listing.entries[i].cover=false;
             }
         }
-        if((buttons&KUI_SHELL_A) && !s->games_loading && s->games_selected<s->games_listing.count) {
-            games_remember(s);
-            const struct kui_games_entry *entry=&s->games_listing.entries[s->games_selected];
-            if(entry->disabled || !games_path_in_root(s,entry->path,sizeof(entry->path))) {
-                snprintf(s->games_listing.message,sizeof(s->games_listing.message),
-                    "This entry cannot be opened; check its name and path.");
-                s->games_listing.activity_notice=true;
-                break;
-            }
-            if(entry->group[0]) {
-                s->games_parent_page=s->games_page;s->games_parent_selected=s->games_selected;
-                snprintf(s->games_group,sizeof(s->games_group),"%s",entry->group);
-                s->games_seek_name[0]=0;s->games_seek=false;
-                return games_change_folder(s,0);
-            }
-            if(entry->directory) {
-                char normalized[KUI_DEST_ROOT_CAP];
-                if(!kui_destination_normalize(normalized,entry->path)) break;
-                snprintf(s->games_path,sizeof(s->games_path),"%s",normalized);
-                s->games_seek_name[0]=0;
-                s->games_seek=false;
-                for(unsigned i=0;i<2;i++)if(!strcmp(s->games_recent[i].root,normalized)) {
-                    strcpy(s->games_seek_name,s->games_recent[i].name);
-                    s->games_seek=true;
-                    break;
-                }
-                return games_change_folder(s,0);
-            }
-            clear_game_choice(s);
-            if(entry->variant_2048_path[0] &&
-               games_path_in_root(s,entry->variant_2048_path,sizeof(entry->variant_2048_path)) &&
-               strcmp(entry->path,entry->variant_2048_path)) {
-                snprintf(s->games_original_path,sizeof(s->games_original_path),"%s",entry->path);
-                snprintf(s->games_2048_path,sizeof(s->games_2048_path),"%s",entry->variant_2048_path);
-                s->page=KUI_SHELL_GAMES_VARIANTS;
-                break;
-            }
-            snprintf(s->games_selected_path,sizeof(s->games_selected_path),"%s",entry->path);
-            enum kui_shell_action inspect=inspect_game(s);
-            s->games_launch_on_inspect=true;
-            return inspect;
-        }
+        if(buttons&KUI_SHELL_A)return games_open_row(s);
         break;
     case KUI_SHELL_GAMES_VARIANTS:
         if(!games_pair_ready(s)) {

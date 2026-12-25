@@ -7199,6 +7199,7 @@ int main(void) {
             if(pending) {busy=true;cancel_requested=false;ui_hz_busy=2;}
             last_draw=0;
         }
+        if(!busy && requested==KUI_SHELL_NONE) requested=kui_shell_games_continue(&shell);
         if(video_preview && input_at>=video_deadline) {
             video_preview=false;shell.video_trial=false;
             safe_video_boot=video_prior_safe;apply_video(video_prior_mode);

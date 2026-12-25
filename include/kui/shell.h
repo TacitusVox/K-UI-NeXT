@@ -430,6 +430,9 @@ struct kui_shell {
     char games_group[33];
     unsigned games_parent_page,games_parent_selected;
     struct kui_games_selection games_last;
+    /* X on Home asked for games_last, and its list has not answered yet.
+     * Unfound: it is gone, and nobody has chosen another row since. */
+    bool games_continue,games_unfound;
     /* Session-only physical selections. Restore through the live query
      * by exact name, never through a pointer or a cached launch path. */
     struct kui_games_selection games_recent[2];
@@ -762,6 +765,10 @@ void kui_shell_set_games_detail(struct kui_shell *shell, const struct kui_games_
  * page's A step (launch screen plus its virtual-card lookup) and returns
  * that action; otherwise KUI_SHELL_NONE. */
 enum kui_shell_action kui_shell_games_detail_arrived(struct kui_shell *shell);
+/* X on Home lists the remembered folder first. Main calls this in every pass
+ * without a running job, after installing the worker's replies: once that row
+ * is on screen it is opened exactly as A opens it; otherwise KUI_SHELL_NONE. */
+enum kui_shell_action kui_shell_games_continue(struct kui_shell *shell);
 bool kui_shell_games_zso_selected(const struct kui_shell *);
 bool kui_shell_games_image_ready(const struct kui_shell *shell);
 /* Only fresh inspection of the selected exact Smash Pack release exposes
