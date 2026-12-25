@@ -7772,6 +7772,7 @@ int main(void) {
             !shell.games_scanning && !shell.games_rows_stale && !shell.games_flow_edge_pending &&
             !shell.confirm_games_identity && !shell.confirm_restart && !games_idle_blocked_locked() &&
             !cd_drive_owned && !screenshot_frame_pending;
+        bool view_changed=games_ui_changed;
         if(games_hover_update_locked(hover_eligible?&art_key:NULL,input_at)) games_ui_changed=true;
         bool is_busy = busy, cd_owned=cd_drive_owned;
         if(games_media_view_ready && !kui_shell_media_page(&shell))cancel_requested=true;
@@ -7966,9 +7967,12 @@ int main(void) {
          * so it is painted in that pass. Held for the new turn, it would be
          * held again by each turn that follows in the same way. The same
          * holds for a shown turn: its busy cap would skip that page, so
-         * what it publishes in a pass that does not paint is remembered. */
+         * what it publishes in a pass that does not paint is remembered.
+         * The end of a hover clip is not such work, and view_changed is
+         * without it: the press that queues the turn took the clip down, and
+         * the page under it is painted once, when the turn ends. */
         bool quiet=!was_busy && kui_ui_quiet_job(is_busy,quiet_job_started,t);
-        bool owed=quiet_job_queued && (games_ui_changed || quiet_changed);
+        bool owed=quiet_job_queued && (view_changed || quiet_changed);
         bool hold=quiet && !owed;
         quiet_job_queued=false;
         bool shown=is_busy && !quiet;
