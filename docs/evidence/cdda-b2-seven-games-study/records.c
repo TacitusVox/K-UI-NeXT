@@ -22,6 +22,16 @@ int main(int argc,char **argv) {
         FILE *f=fopen(path,"rb");if(!f) return 3;
         size_t length=fread(image,1,sizeof(image),f);fclose(f);size_t n=0u;
         bool extent=kui_vmu_native_program_extent(image,length,load,&n);
+        const char *in=getenv("WIRE_IN"),*out=getenv("WIRE_OUT");char at[1024];
+        if(in) {  /* a second build, with K-UI's own layout and exit code: replay what the first one encoded */
+            uint8_t w[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES],want[32];struct kui_vmu_native_resolution got;
+            snprintf(at,sizeof(at),"%s/%s",in,line);FILE *f2=fopen(at,"rb");
+            bool ok=f2 && fread(w,1u,sizeof(w),f2)==sizeof(w);if(f2) fclose(f2);
+            if(ok) memcpy(want,w+CACHE_DIGEST_OFFSET,32u);
+            ok=ok && kui_vmu_native_resolution_cache_replay(image,n,load,w,sizeof(w),want,&got);
+            printf("%s replayed by the production code: %s\n",line,yes(ok));if(!ok) bad=1;
+            continue;
+        }
         struct kui_vmu_native_resolution r;memset(&r,0,sizeof(r));uint32_t rule=0u;
         bool layout=kui_vmu_native_discover_layout_rules(image,n,load,&r.driver,&r.layout,NULL,
             KUI_VMU_NATIVE_LAYOUT_RULES_D12|KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED,&rule);
@@ -66,6 +76,7 @@ int main(int argc,char **argv) {
         printf(" | words inside the arena %u\n",inside);
         uint8_t wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES],expected[32];struct kui_vmu_native_resolution back;
         bool shape=schema(&r),encoded=shape && kui_vmu_native_resolution_cache_encode(&r,wire,sizeof(wire));
+        if(encoded && out) {snprintf(at,sizeof(at),"%s/%s",out,line);FILE *f2=fopen(at,"wb");if(f2) {fwrite(wire,1u,sizeof(wire),f2);fclose(f2);}}
         if(encoded) memcpy(expected,wire+CACHE_DIGEST_OFFSET,32u);
         bool replayed=encoded && kui_vmu_native_resolution_cache_replay(image,n,load,wire,sizeof(wire),expected,&back) &&
             !memcmp(&back,&r,sizeof(r));

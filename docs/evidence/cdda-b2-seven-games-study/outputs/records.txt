@@ -40,3 +40,10 @@
   layout rx form 0 inputs 1 | raw buffers tx AC18A4A0 rx AC17E480 inputs from 0C17E464 to 0C17E464 | words inside the arena 0
   record: schema yes, kind 3, encoded yes, replayed equal yes
   lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C045EA0 outside the arena
+1204-T-8112D-50-SOUTH-PARK-RALLY replayed by the production code: yes
+1205-T-8116N-SOUTH-PARK-RALLY replayed by the production code: yes
+454-T9105M-FISHEYESWILD replayed by the production code: yes
+989-T44303N-REELFISHINGWILD replayed by the production code: yes
+757-T9701D-MORTAL-KOMBAT-GOLD replayed by the production code: yes
+758-T-9701N-MORTAL-KOMBAT-GOLD replayed by the production code: yes
+759-T-9701N-MORTAL-KOMBAT-GOLD replayed by the production code: yes

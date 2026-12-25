@@ -1,0 +1,21 @@
+# 426 programs, today's layout proof against the copy with the trial rules: only the lines that differ
+< 1204-T-8112D-50-SOUTH-PARK-RALLY	layout=no rule=0
+< 1205-T-8116N-SOUTH-PARK-RALLY	layout=no rule=0
+> 1204-T-8112D-50-SOUTH-PARK-RALLY	layout=yes rule=16 version=1 form=0 root=8C0AC416 rx=AC19DF00 tx=AC1A9F40
+> 1205-T-8116N-SOUTH-PARK-RALLY	layout=yes rule=16 version=1 form=0 root=8C0ABC96 rx=AC19D6C0 tx=AC1A9700
+< 454-T9105M-FISHEYESWILD	layout=no rule=0
+> 454-T9105M-FISHEYESWILD	layout=yes rule=14 version=1 form=0 root=8C019E9C rx=AC1D8080 tx=AC1E40A0
+< 757-T9701D-MORTAL-KOMBAT-GOLD	layout=no rule=0
+< 758-T-9701N-MORTAL-KOMBAT-GOLD	layout=no rule=0
+< 759-T-9701N-MORTAL-KOMBAT-GOLD	layout=no rule=0
+> 757-T9701D-MORTAL-KOMBAT-GOLD	layout=yes rule=15 version=2 form=0 root=8C05D72C rx=AC180CC0 tx=AC18CCE0
+> 758-T-9701N-MORTAL-KOMBAT-GOLD	layout=yes rule=15 version=2 form=0 root=8C05D72C rx=AC1806E0 tx=AC18C700
+> 759-T-9701N-MORTAL-KOMBAT-GOLD	layout=yes rule=15 version=2 form=0 root=8C05D00C rx=AC17E480 tx=AC18A4A0
+< 778-T9713D-NBA-HOOPZ	layout=no rule=0
+< 779-T9709N-NBA-HOOPZ	layout=no rule=0
+> 778-T9713D-NBA-HOOPZ	layout=yes rule=15 version=2 form=0 root=8C0584A2 rx=AC0FFD60 tx=AC10BD80
+> 779-T9709N-NBA-HOOPZ	layout=yes rule=15 version=2 form=0 root=8C0584A2 rx=AC0FA3E0 tx=AC106400
+< 983-6107816-RECODE-OF-LODOSS-WAR	layout=no rule=0
+> 983-6107816-RECODE-OF-LODOSS-WAR	layout=yes rule=14 version=1 form=0 root=8C013DF2 rx=AC318160 tx=AC324180
+< 989-T44303N-REELFISHINGWILD	layout=no rule=0
+> 989-T44303N-REELFISHINGWILD	layout=yes rule=14 version=1 form=0 root=8C019A90 rx=AC1D8E60 tx=AC1E4E80
