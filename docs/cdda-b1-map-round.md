@@ -1,5 +1,10 @@
 # CD music B1: the RAM-map round (CD music Off)
 
+> **Update, 24 December:** the build has [its own spec](cdda-b1-build-spec.md).
+> It settles what Fire Pro Wrestling D's three low pages are: the unused
+> middle of its vertex buffer. It also withdraws the statement that a game
+> writing into its arena would stop on the reader's page: it may hang.
+
 Delivered 19 December 2026, 13:58 CST:
 `KUI-CD-Music-B1-RAM-Map-19DEC2026-1358-CST-51494846b661.zip`
 (95,479 bytes, SHA-256
