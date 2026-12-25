@@ -72,7 +72,7 @@ static enum kui_boot_fault read_file(const char *path, unsigned transport,
         done += got;
         kui_boot_scan_add(&scan, buffer + KUI_BOOT5_HEADER_BYTES, done - KUI_BOOT5_HEADER_BYTES,
             out->header.payload_bytes);
-        if(hooks->progress) hooks->progress(path, done, bytes);
+        if(hooks->progress) hooks->progress(transport, path, done, bytes);
         if(hooks->cancelled()) { fault = KUI_BOOT_FAULT_STOPPED; goto close; }
     }
     fault = kui_boot_scan_end(&scan, &out->header, legacy(transport, path));
@@ -122,9 +122,14 @@ struct verdict {
     enum kui_boot_fault fault;
     const char *path;
 };
-static void verdict_begin(struct verdict *verdict, enum kui_boot_mode mode) {
+static void verdict_begin(struct verdict *verdict, const struct kui_boot_files *files) {
     verdict->fault = KUI_BOOT_FAULT_FILE_MISSING;
-    verdict->path = kui_boot_image_mode_path(mode, mode == KUI_BOOT_MODE_AUTOBOOT ? 1u : 0u);
+    verdict->path = files->path[files->main];
+}
+static void told(const struct kui_boot_hooks *hooks, unsigned transport, const char *path,
+    enum kui_boot_fault fault) {
+    hooks->log("%s: %s", path + 2, kui_boot_fault_name(fault));
+    if(hooks->file) hooks->file(transport, path, fault);
 }
 static void verdict_add(struct verdict *verdict, enum kui_boot_fault fault, const char *path) {
     if(verdict->fault == KUI_BOOT_FAULT_FILE_MISSING && fault != KUI_BOOT_FAULT_FILE_MISSING) {
@@ -134,18 +139,18 @@ static void verdict_add(struct verdict *verdict, enum kui_boot_fault fault, cons
 }
 
 static enum kui_boot_fault read_fat(const struct kui_media_ops *raw, const struct kui_volume *volume,
-    unsigned transport, enum kui_boot_mode mode, struct kui_boot_loaded *out,
+    unsigned transport, const struct kui_boot_files *files, struct kui_boot_loaded *out,
     const struct kui_boot_hooks *hooks) {
     struct verdict verdict;
-    verdict_begin(&verdict, mode);
+    verdict_begin(&verdict, files);
     for(unsigned attempt = 0;; ++attempt) {
-        const char *path = kui_boot_image_mode_path(mode, attempt);
+        const char *path = attempt < KUI_BOOT_FILES ? files->path[attempt] : NULL;
         if(!path) break;
         out->path = path;
         if(hooks->cancelled()) return KUI_BOOT_FAULT_STOPPED;
         enum kui_boot_fault fault = read_fat_file(raw, volume, transport, path, out, hooks);
         if(settled(fault)) return fault;
-        hooks->log("%s: %s", path + 2, kui_boot_fault_name(fault));
+        told(hooks, transport, path, fault);
         verdict_add(&verdict, fault, path);
         if(fault == KUI_BOOT_FAULT_NO_FILESYSTEM) break;
     }
@@ -156,13 +161,13 @@ static enum kui_boot_fault read_fat(const struct kui_media_ops *raw, const struc
 /* ext4 keeps version 4's reader and its limits (4 MiB, one read of the
  * whole file by that reader, one walk for the port record). */
 static enum kui_boot_fault read_ext4(const struct kui_media_ops *raw, unsigned transport,
-    enum kui_boot_mode mode, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks,
+    const struct kui_boot_files *files, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks,
     bool *no_ext4) {
     struct verdict verdict;
-    verdict_begin(&verdict, mode);
+    verdict_begin(&verdict, files);
     *no_ext4 = false;
     for(unsigned attempt = 0;; ++attempt) {
-        const char *path = kui_boot_image_mode_path(mode, attempt);
+        const char *path = attempt < KUI_BOOT_FILES ? files->path[attempt] : NULL;
         if(!path) break;
         out->path = path;
         if(hooks->cancelled()) return KUI_BOOT_FAULT_STOPPED;
@@ -191,20 +196,35 @@ static enum kui_boot_fault read_ext4(const struct kui_media_ops *raw, unsigned t
             /* That reader does not say whether the file is absent or bad. */
             default: fault = KUI_BOOT_FAULT_FILE_MISSING; break;
         }
-        hooks->log("%s: %s", path + 2, kui_boot_fault_name(fault));
+        told(hooks, transport, path, fault);
         verdict_add(&verdict, fault, path);
     }
     out->path = verdict.path;
     return verdict.fault;
 }
 
+bool kui_boot_files_for(enum kui_boot_mode mode, struct kui_boot_files *files) {
+    *files = (struct kui_boot_files){0};
+    for(unsigned i = 0; i < KUI_BOOT_FILES; i++) files->path[i] = kui_boot_image_mode_path(mode, i);
+    files->main = mode == KUI_BOOT_MODE_AUTOBOOT ? 1u : 0u;
+    return files->path[files->main] && !kui_boot_image_mode_path(mode, KUI_BOOT_FILES);
+}
+
 enum kui_boot_fault kui_boot_load_volume(const struct kui_media_ops *raw, unsigned transport,
     enum kui_boot_mode mode, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks) {
+    struct kui_boot_files files;
+    if(!kui_boot_files_for(mode, &files)) { if(out) *out = (struct kui_boot_loaded){0}; return KUI_BOOT_FAULT_READ; }
+    return kui_boot_load_files(raw, transport, &files, out, hooks);
+}
+
+enum kui_boot_fault kui_boot_load_files(const struct kui_media_ops *raw, unsigned transport,
+    const struct kui_boot_files *files, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks) {
     if(!out) return KUI_BOOT_FAULT_READ;
     *out = (struct kui_boot_loaded){0};
     if(!raw || !raw->blocks || !raw->read || !hooks || !hooks->log || !hooks->cancelled ||
-       transport >= KUI_STORAGE_AUTO || !kui_boot_image_mode_path(mode, 0)) return KUI_BOOT_FAULT_READ;
-    out->path = kui_boot_image_mode_path(mode, mode == KUI_BOOT_MODE_AUTOBOOT ? 1u : 0u);
+       transport >= KUI_STORAGE_AUTO || !files || files->main >= KUI_BOOT_FILES ||
+       !files->path[0] || !files->path[files->main]) return KUI_BOOT_FAULT_READ;
+    out->path = files->path[files->main];
     if(hooks->cancelled()) return KUI_BOOT_FAULT_STOPPED;
     struct kui_boot_layout layout;
     enum kui_boot_volume_result scan = kui_boot_volume_scan(raw, &layout);
@@ -229,17 +249,17 @@ enum kui_boot_fault kui_boot_load_volume(const struct kui_media_ops *raw, unsign
     }
     /* A boot partition decides: its missing or failed file is never made
      * good from the ext4 data volume beside it. */
-    if(fat) return read_fat(raw, &fat->volume, transport, mode, out, hooks);
+    if(fat) return read_fat(raw, &fat->volume, transport, files, out, hooks);
     enum kui_boot_fault fat_fault = KUI_BOOT_FAULT_NO_FILESYSTEM;
     const char *fat_path = out->path;
     if(whole) {
-        fat_fault = read_fat(raw, &whole->volume, transport, mode, out, hooks);
+        fat_fault = read_fat(raw, &whole->volume, transport, files, out, hooks);
         if(settled(fat_fault)) return fat_fault;
         fat_path = out->path;
     }
     if(whole || linux_volume) {
         bool no_ext4;
-        enum kui_boot_fault fault = read_ext4(raw, transport, mode, out, hooks, &no_ext4);
+        enum kui_boot_fault fault = read_ext4(raw, transport, files, out, hooks, &no_ext4);
         /* Not ext4 at all: what the FAT attempt found is the answer. */
         if(no_ext4 && whole) { out->path = fat_path; return fat_fault; }
         return fault;

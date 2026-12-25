@@ -14,8 +14,9 @@ enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode 
     enum kui_boot_fault fault = KUI_BOOT_FAULT_NO_DEVICE;
     *out = (struct kui_boot_loaded){0};
     *transport = KUI_STORAGE_AUTO;
-    if(transport_filter > KUI_STORAGE_AUTO || !kui_boot_image_mode_path(mode, 0)) return KUI_BOOT_FAULT_READ;
-    out->path = kui_boot_image_mode_path(mode, mode == KUI_BOOT_MODE_AUTOBOOT ? 1u : 0u);
+    struct kui_boot_files files;
+    if(transport_filter > KUI_STORAGE_AUTO || !kui_boot_files_for(mode, &files)) return KUI_BOOT_FAULT_READ;
+    out->path = files.path[files.main];
     /* A card without a program on one port must not hide a program on
      * another. Only a checked program chooses the port. */
     for(unsigned attempt = 0;; attempt++) {
@@ -93,48 +94,49 @@ enum kui_boot_fault kui_boot_hand_over(struct kui_boot_loaded *image, kui_log_fn
     kui_boot_exec(image->payload, bytes);
 }
 
-/* The entry points the version 4 screens call, until the new screens are in. */
-static kui_cancel_fn old_cancelled;
-static bool cancelled(void) { return old_cancelled(); }
-static enum kui_runtime_result old_result(enum kui_boot_fault fault) {
-    switch(fault) {
-        case KUI_BOOT_FAULT_NONE: return KUI_RUNTIME_OK;
-        case KUI_BOOT_FAULT_STOPPED: return KUI_RUNTIME_CANCELLED;
-        case KUI_BOOT_FAULT_MEMORY: return KUI_RUNTIME_MEMORY;
-        case KUI_BOOT_FAULT_CHECKSUM: return KUI_RUNTIME_CHECKSUM;
-        case KUI_BOOT_FAULT_TOO_BIG: return KUI_RUNTIME_SIZE;
-        case KUI_BOOT_FAULT_NOT_KUI: return KUI_RUNTIME_HEADER;
-        case KUI_BOOT_FAULT_NO_RECORD: return KUI_RUNTIME_VERSION_ERROR;
-        case KUI_BOOT_FAULT_ADDRESS: return KUI_RUNTIME_ADDRESS_ERROR;
-        default: return KUI_RUNTIME_IO;
+bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks *hooks) {
+    static const char *const paths[] = {"0:/KUI/boot.kui", "0:/KUI/runtime.kui", "0:/KUI/recovery.kui",
+        "0:/KUI/tools.kui", "0:/KUI/bootdisc.kui"};
+    for(unsigned attempt = 0;; attempt++) {
+        unsigned port = kui_boot_port_at(transport_filter, attempt);
+        if(port == KUI_STORAGE_AUTO || hooks->cancelled()) break;
+        if(kui_boot_storage_halted()) return false;
+        struct kui_media_ops raw = {0};
+        uint64_t start = timer_us_gettime64();
+        bool connected = kui_boot_read_open(port, &raw);
+        uint64_t init_us = timer_us_gettime64() - start;
+        if(!connected || !raw.read || !raw.blocks || raw.write || raw.sync) {
+            kui_sd_disconnect();
+            hooks->log("%s: no card answered (%" PRIu64 " ms)", kui_storage_name(port), init_us / 1000u);
+            continue;
+        }
+        uint64_t blocks = raw.blocks(raw.ctx);
+        hooks->log("%s: card of %" PRIu64 " MiB, started in %" PRIu64 " ms", kui_storage_name(port),
+            blocks / 2048u, init_us / 1000u);
+        for(unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]) && !hooks->cancelled(); i++) {
+            const struct kui_boot_files one = {{paths[i]}, 0};
+            struct kui_boot_loaded image = {0};
+            start = timer_us_gettime64();
+            enum kui_boot_fault fault = kui_boot_load_files(&raw, port, &one, &image, hooks);
+            uint64_t us = timer_us_gettime64() - start;
+            if(fault == KUI_BOOT_FAULT_NONE) {
+                uint64_t rate = us ? (uint64_t)image.header.payload_bytes * UINT64_C(1000000) / (us * 1024u) : 0;
+                hooks->log("%s: whole, build %s, %" PRIu32 " bytes, %" PRIu64 " ms (%" PRIu64 " KiB/s)", paths[i] + 3,
+                    image.header.build, image.header.payload_bytes, us / 1000u, rate);
+            }
+            kui_boot_loaded_free(&image);
+            /* What is wrong with the card is the same for every file; after a
+             * failed read nothing more is asked of it. */
+            if((fault >= KUI_BOOT_FAULT_NO_DEVICE && fault <= KUI_BOOT_FAULT_NO_FILESYSTEM) ||
+               fault == KUI_BOOT_FAULT_READ || fault == KUI_BOOT_FAULT_MEMORY) {
+                hooks->log("%s: %s", kui_storage_name(port), kui_boot_fault_name(fault));
+                break;
+            }
+        }
+        kui_sd_disconnect();
+        if(kui_boot_storage_halted()) return false;
     }
-}
-static enum kui_runtime_result old_load(unsigned transport_filter, enum kui_boot_mode mode,
-    kui_cancel_fn cancel, bool execute) {
-    if(!cancel) return KUI_RUNTIME_IO;
-    old_cancelled = cancel;
-    const struct kui_boot_hooks hooks = {kui_log, cancelled, NULL};
-    struct kui_boot_loaded image;
-    unsigned transport;
-    enum kui_boot_fault fault = kui_boot_load(transport_filter, mode, &hooks, &image, &transport);
-    if(fault != KUI_BOOT_FAULT_NONE) {
-        kui_log("Not started: %s%s%s", image.path ? image.path + 2 : "", image.path ? ": " : "",
-            kui_boot_fault_name(fault));
-        return old_result(fault);
-    }
-    if(!execute) {
-        kui_log("Measured %s build %s; nothing started", kui_storage_name(transport), image.header.build);
-        kui_boot_loaded_free(&image);
-        return KUI_RUNTIME_OK;
-    }
-    kui_log("Checked. Starting %s build %s", kui_storage_name(transport), image.header.build);
-    if(cancel()) { kui_boot_loaded_free(&image); return KUI_RUNTIME_CANCELLED; }
-    return old_result(kui_boot_hand_over(&image, kui_log));
-}
-enum kui_runtime_result kui_bootstrap_start(unsigned transport_filter,
-    enum kui_boot_mode mode, kui_cancel_fn cancel) {
-    return old_load(transport_filter, mode, cancel, true);
-}
-enum kui_runtime_result kui_bootstrap_measure(unsigned transport_filter, kui_cancel_fn cancel) {
-    return old_load(transport_filter, KUI_BOOT_MODE_NORMAL, cancel, false);
+    kui_media_set(NULL);
+    kui_sd_set_params(KUI_STORAGE_AUTO, true);
+    return true;
 }

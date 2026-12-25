@@ -9,8 +9,18 @@ struct kui_boot_hooks {
     kui_log_fn log;
     kui_cancel_fn cancelled;
     /* After each piece of a file; may be NULL. */
-    void (*progress)(const char *path, uint32_t done, uint32_t total);
+    void (*progress)(unsigned transport, const char *path, uint32_t done, uint32_t total);
+    /* A file that could not be started, and why; may be NULL. */
+    void (*file)(unsigned transport, const char *path, enum kui_boot_fault fault);
 };
+/* The files to try, in order; `main` is the one a card without any of
+ * them is said to lack. */
+#define KUI_BOOT_FILES 3u
+struct kui_boot_files {
+    const char *path[KUI_BOOT_FILES];
+    unsigned main;
+};
+bool kui_boot_files_for(enum kui_boot_mode mode, struct kui_boot_files *files);
 struct kui_boot_loaded {
     void *allocation;           /* free() */
     uint8_t *payload;           /* at a multiple of four */
@@ -26,10 +36,15 @@ const char *kui_boot_fault_name(enum kui_boot_fault fault);
  * the return. Success owns out->allocation; a fault leaves none. */
 enum kui_boot_fault kui_boot_load_volume(const struct kui_media_ops *raw, unsigned transport,
     enum kui_boot_mode mode, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks);
+enum kui_boot_fault kui_boot_load_files(const struct kui_media_ops *raw, unsigned transport,
+    const struct kui_boot_files *files, struct kui_boot_loaded *out, const struct kui_boot_hooks *hooks);
 
 /* The console part (session.c): every port in turn. */
 enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode mode,
     const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out, unsigned *transport);
+/* Diagnostics: every program file of every port asked for, read with all
+ * checks and timed; nothing is kept or started. False: halted. */
+bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks *hooks);
 /* Hands over, or returns ADDRESS with the image freed. */
 enum kui_boot_fault kui_boot_hand_over(struct kui_boot_loaded *image, kui_log_fn log);
 #endif

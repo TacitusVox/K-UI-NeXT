@@ -46,13 +46,24 @@ static void test_log(const char *format, ...) {
     strncat(log_text, "\n", sizeof(log_text) - strlen(log_text) - 1);
 }
 static bool cancelled(void) { return cancel_after && progress_calls >= cancel_after; }
-static void progress(const char *path, uint32_t done, uint32_t total) {
+static void progress(unsigned transport, const char *path, uint32_t done, uint32_t total) {
+    (void)transport;
     assert(path && done <= total && done > last_done % total);
     progress_calls++;
     last_done = done;
     last_total = total;
 }
-static const struct kui_boot_hooks hooks = {test_log, cancelled, progress};
+/* Each file that could not be started is told once, with its reason. */
+static unsigned told;
+static const char *told_path[4];
+static enum kui_boot_fault told_fault[4];
+static void file(unsigned transport, const char *path, enum kui_boot_fault fault) {
+    assert(transport == KUI_STORAGE_SCI || transport == KUI_STORAGE_SCIF || transport == KUI_STORAGE_IDE);
+    assert(told < 4 && fault > KUI_BOOT_FAULT_STOPPED);
+    told_path[told] = path;
+    told_fault[told++] = fault;
+}
+static const struct kui_boot_hooks hooks = {test_log, cancelled, progress, file};
 
 /* The ext4 reader is version 4's and has its own tests: here it only says
  * that the volume is not ext4, and counts how often it was asked. */
@@ -116,7 +127,7 @@ static void store(const char *path, const uint8_t *data, uint32_t bytes) {
 
 static struct kui_boot_loaded image;
 static enum kui_boot_fault load(unsigned transport, enum kui_boot_mode mode) {
-    reads = writes_seen = progress_calls = last_done = 0;
+    reads = writes_seen = progress_calls = last_done = told = 0;
     log_text[0] = 0;
     enum kui_boot_fault fault = kui_boot_load_volume(&reader, transport, mode, &image, &hooks);
     assert(!writes_seen);
@@ -254,6 +265,8 @@ int main(int argc, char **argv) {
 
     EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_FILE_MISSING, RUNTIME);
     assert(ext4_calls == 1);   /* a whole-disk card: asked once, said "not ext4" */
+    assert(told == 3 && !strcmp(told_path[0], "0:/KUI/boot.kui") && !strcmp(told_path[2], RECOVERY));
+    for(unsigned i = 0; i < 3; i++) assert(told_fault[i] == KUI_BOOT_FAULT_FILE_MISSING);
     store(RUNTIME, kui, bytes);
     EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_AUTOBOOT), KUI_BOOT_FAULT_NONE, RUNTIME);
     assert(image.header.payload_bytes == 4011260u && ((uintptr_t)image.payload & 31u) == 0);
@@ -294,6 +307,13 @@ int main(int argc, char **argv) {
     kui[64 + 2000000] ^= 0x10u;
     store(RUNTIME, kui, bytes);
     EXPECT(load(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_CHECKSUM, RUNTIME);
+    assert(told == 2 && !strcmp(told_path[0], RUNTIME) && told_fault[0] == KUI_BOOT_FAULT_CHECKSUM &&
+        !strcmp(told_path[1], RECOVERY) && told_fault[1] == KUI_BOOT_FAULT_FILE_MISSING);
+    /* One file alone, as Check the card asks for it. */
+    const struct kui_boot_files one = {{RECOVERY}, 0};
+    told = 0;
+    assert(kui_boot_load_files(&reader, KUI_STORAGE_SCI, &one, &image, &hooks) == KUI_BOOT_FAULT_FILE_MISSING &&
+        told == 1 && image.path == one.path[0] && !image.allocation);
     kui[64 + 2000000] ^= 0x10u;
     uint32_t small_at = 256, small_bytes;
     uint8_t *spare = package(70000, 90000, 1, &small_at, &small_bytes);

@@ -12,7 +12,9 @@
 #include "kui/report.h"
 #include "kui/clock_platform.h"
 #include "kui/worker_stack.h"
-#include "kui/boot_ui.h"
+#include "kui/boot_image.h"
+#include "load.h"
+#include "ui.h"
 #include <kos.h>
 #include <kos/sem.h>
 #include <inttypes.h>
@@ -29,7 +31,10 @@ KOS_INIT_FLAGS(INIT_IRQ | INIT_CONTROLLER | INIT_NO_DCLOAD | INIT_QUIET);
 #endif
 #define KUI_BUTTON_BENCH (1u<<29)
 #define KUI_BUTTON_BOOT_LEFT (1u<<30)
-#define KUI_ROLE "CD bootstrap"
+#ifndef KUI_BOOT5_TOOLS
+#define KUI_BOOT5_TOOLS 0
+#endif
+#define KUI_ROLE (KUI_BOOT5_TOOLS ? "card tools 5" : "boot disc 5")
 
 #define LOG_LINES 1500
 #define LINE_BYTES 77
@@ -51,14 +56,11 @@ static unsigned pending;
 static char report[LOG_LINES * LINE_BYTES + 256];
 #endif
 
-static struct kui_boot_ui boot_ui;
-static bool boot_worker_available,boot_attempt_cancelled;
-static unsigned boot_attempt_previous,boot_held_navigation;
-static uint64_t boot_last_draw,boot_repeat_at;
-static uint64_t boot_draw_us;
-static unsigned boot_draw_count;
-
-static char boot_notice[128]="Left/Right selects a source. Power off before swapping cards.";
+static struct kui_b5_ui ui;
+static bool worker_available;
+static unsigned held_navigation;
+static uint64_t repeat_at;
+static char notice[128];
 
 /* The UI thread is main(). It shares the one CPU with the I/O worker, and a
  * full-screen software redraw plus vid_waitvbl (a busy-wait in this KOS) is a
@@ -109,18 +111,7 @@ static void append_log_locked(const char *text) {
     } while(left);
 }
 
-/* Snapshot the visible rows before either renderer releases the lock. */
-static unsigned log_window_locked(unsigned *scroll,unsigned rows,char visible[][LINE_BYTES],const char *out[]) {
-    unsigned count=line_count<rows?line_count:rows;
-    unsigned maximum=line_count-count;
-    if(*scroll>maximum)*scroll=maximum;
-    unsigned first=maximum-*scroll;
-    for(unsigned i=0;i<count;i++) {
-        strcpy(visible[i],log_row(first+i));
-        out[i]=visible[i];
-    }
-    return count;
-}
+static const char *log_line(void *context, unsigned index) { (void)context; return log_row(index); }
 
 void kui_log(const char *format, ...) {
     char text[256];
@@ -148,8 +139,8 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
     if(kui_sd_connect()) {
         mutex_lock(&lock);
         size_t used=(size_t)snprintf(report,sizeof(report),
-            KUI_RELEASE_SHORT " " KUI_ROLE " %s\nLog truncated: %s\nReport trigger: %s\nOperation result: %s\n",
-            KUI_BUILD_ID,log_truncated?"YES":"no",trigger,outcome);
+            KUI_RELEASE_SHORT " %s %s\nLog truncated: %s\nReport trigger: %s\nOperation result: %s\n",
+            KUI_ROLE,KUI_BUILD_ID,log_truncated?"YES":"no",trigger,outcome);
         /* Whole rows only. A log full of full-width rows and the longest
          * header do not fit together; the length must stay in the buffer. */
         for(unsigned i=0;i<line_count;i++) {
@@ -178,6 +169,7 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
 }
 #endif
 
+#if KUI_BOOT5_TOOLS
 static void *worker(void *unused) {
     (void)unused;
     for(;;) {
@@ -193,7 +185,6 @@ static void *worker(void *unused) {
         }
         else {
             if(action == 1) kui_disc_probe();
-#if !KUI_BOOT_READONLY
             if(action == 2) {
                 if(kui_sd_connect()) {
                     kui_storage_probe(kui_log,kui_cancelled);
@@ -213,10 +204,9 @@ static void *worker(void *unused) {
                     save_report("auto bench",outcome,true);
                 }
             }
-#endif
         }
         if(action==1 || action==7) (void)kui_disc_stop();
-        kui_log("Operation ended. View Log; saving a report is a separate write action.");
+        kui_log("Operation ended.");
         mutex_lock(&lock);
         busy = false;
         cancel_requested = false;
@@ -225,277 +215,404 @@ static void *worker(void *unused) {
     }
     return NULL;
 }
+#endif
 
-/* Boot frames are painted in cached RAM and reach the back buffer in one
- * store-queue copy. Painting VRAM pixel by pixel made every repaint several
- * times slower, including those made from the loader's cancel callback while
- * an image is read. Without the 600 KiB canvas, VRAM is painted directly as
- * before. Frame order, flips and vertical-blank waits are unchanged. */
-static uint16_t *boot_canvas;
-static bool boot_canvas_tried;
-static void draw_boot(void) {
-    /* Keep the displayed frame until something visible changes. In particular,
-     * reading another 32 KiB must not copy/dim 600 KiB of VRAM and wait for
-     * vertical blank again. Each changed frame fully repaints the back buffer. */
-    static bool drawn;
-    static struct kui_boot_ui last_ui;
-    static struct kui_boot_view last_view;
-    static char last_lines[KUI_BOOT_LOG_ROWS][LINE_BYTES],last_status[128];
-    char visible[KUI_BOOT_LOG_ROWS][LINE_BYTES]={{0}},status[128];
-    struct kui_boot_view view={.build=KUI_BUILD_ID,.worker_available=boot_worker_available,
-        .from_card=kui_storage_boot_from_card()};
-    mutex_lock(&lock);
-    view.line_count=log_window_locked(&boot_ui.scroll,KUI_BOOT_LOG_ROWS,visible,view.lines);
-    view.total_lines=line_count;
-    view.busy=busy;view.cancelled=cancel_requested;
-    if(busy) snprintf(status,sizeof(status),"%s",cancel_requested?"Stopping safely...":
-        saving_report?"Saving diagnostic report...":line_count?log_row(line_count-1u):"Working...");
-    else snprintf(status,sizeof(status),"%s",boot_notice);
-    mutex_unlock(&lock);
-    uint64_t now=timer_ms_gettime64();
-    if(boot_ui.autoboot_until>now)
-        view.countdown=(unsigned)((boot_ui.autoboot_until-now+999u)/1000u);
-    view.status=status;
-    bool same=drawn && boot_ui.page==last_ui.page && boot_ui.selected==last_ui.selected &&
-        boot_ui.transport==last_ui.transport && boot_ui.confirm==last_ui.confirm &&
-        boot_ui.scroll==last_ui.scroll && boot_ui.log_column==last_ui.log_column &&
-        view.busy==last_view.busy && view.cancelled==last_view.cancelled &&
-        view.worker_available==last_view.worker_available && view.from_card==last_view.from_card &&
-        view.countdown==last_view.countdown &&
-        view.line_count==last_view.line_count && view.total_lines==last_view.total_lines &&
-        !strcmp(status,last_status) && !memcmp(visible,last_lines,sizeof(visible));
-    if(same) return;
-    uint64_t started=timer_us_gettime64();
-    if(!boot_canvas_tried) {
-        boot_canvas_tried=true;boot_canvas=aligned_alloc(32u,640u*480u*sizeof(*boot_canvas));
+/* ---- the screen ---- */
+
+/* Frames are painted in cached RAM and reach the back buffer in one
+ * store-queue copy; painting video memory pixel by pixel is several times
+ * slower. Without the 600 KiB canvas, video memory is painted directly. */
+static uint16_t *canvas;
+static bool canvas_tried;
+static const char *screen_path;     /* the file the start screen on show names; NULL: a menu page */
+static const char no_path[] = "0:/";    /* the start screen before any file is read */
+static int screen_mode;
+static uint64_t last_draw_ms;
+
+static uint16_t *paint_begin(void) {
+    if(!canvas_tried) {
+        canvas_tried = true;
+        canvas = aligned_alloc(32u, 640u * 480u * sizeof(*canvas));
     }
-    /* Never wait under the UI mutex or hold the transfer permit over VBL. */
-    if(!boot_canvas) kui_sci2_transfer_begin();
-    kui_boot_ui_draw(boot_canvas?boot_canvas:vram_s,&boot_ui,&view);
-    if(boot_canvas) kui_sci2_transfer_begin();
-    if(boot_canvas) {sq_cpy(vram_s,boot_canvas,640u*480u*sizeof(*boot_canvas));sq_wait();}
+    /* Never hold the transfer permit over a wait for vertical blank. */
+    if(!canvas) kui_sci2_transfer_begin();
+    return canvas ? canvas : vram_s;
+}
+static void paint_end(bool wait) {
+    if(canvas) {
+        kui_sci2_transfer_begin();
+        sq_cpy(vram_s, canvas, 640u * 480u * sizeof(*canvas));
+        sq_wait();
+    }
     kui_sci2_transfer_end();
-    /* A busy repaint runs on the loader's thread between reads. It changes
-     * only status/log text, so it flips without idling for vertical blank;
-     * at most a status line can tear for one refresh. Idle frames wait. */
-    if(!view.busy) vid_waitvbl();
+    if(wait) vid_waitvbl();
     vid_flip(-1);
-    boot_draw_us+=timer_us_gettime64()-started;++boot_draw_count;
-    boot_last_draw=timer_ms_gettime64();
-    last_ui=boot_ui;
-    /* Only retain scalar fields: the snapshot's text pointers are stack-local. */
-    last_view=(struct kui_boot_view){.busy=view.busy,.cancelled=view.cancelled,
-        .worker_available=view.worker_available,.from_card=view.from_card,.countdown=view.countdown,
-        .line_count=view.line_count,.total_lines=view.total_lines};
-    strcpy(last_status,status);memcpy(last_lines,visible,sizeof(visible));drawn=true;
+    last_draw_ms = timer_ms_gettime64();
 }
 
-static unsigned controller_buttons(void) {
+static const struct kui_b5_fault_view *fault_shown;
+static struct kui_b5_fault_view fault_view;
+static char fault_reason[96];
+static bool menu_drawn;
+
+static bool same_ui(const struct kui_b5_ui *a, const struct kui_b5_ui *b) {
+    return a->page == b->page && a->return_page == b->return_page && a->confirm == b->confirm &&
+        !memcmp(a->selected, b->selected, sizeof(a->selected)) && a->transport == b->transport &&
+        a->scroll == b->scroll && a->can_retry == b->can_retry;
+}
+/* The frame on show is kept until something on it changes. */
+static void draw_menu(void) {
+    static struct kui_b5_ui last_ui;
+    static bool last_busy, last_stopping;
+    static unsigned last_lines;
+    static char last_rows[KUI_B5_LOG_ROWS][KUI_B5_ROW_BYTES], last_status[128];
+    char rows[KUI_B5_LOG_ROWS][KUI_B5_ROW_BYTES], status[128];
+    memset(rows, 0, sizeof(rows));
+    struct kui_b5_view view = {.build = KUI_BUILD_ID, .worker_available = worker_available,
+        .from_card = kui_storage_boot_from_card(), .fault = fault_shown};
+    mutex_lock(&lock);
+    if(ui.page == KUI_B5_LOG)
+        view.log_rows = kui_b5_log_window(log_line, NULL, line_count, &ui.scroll, KUI_B5_LOG_WIDTH, rows);
+    view.log_lines = line_count;
+    view.busy = busy;
+    view.stopping = cancel_requested;
+    if(busy) snprintf(status, sizeof(status), "%s", saving_report ? "Saving the log..." :
+        line_count ? log_row(line_count - 1u) : "Working...");
+    else snprintf(status, sizeof(status), "%s", notice);
+    mutex_unlock(&lock);
+    for(unsigned i = 0; i < view.log_rows; i++) view.rows[i] = rows[i];
+    view.status = status;
+    if(menu_drawn && !screen_path && same_ui(&ui, &last_ui) && view.busy == last_busy &&
+       view.stopping == last_stopping && view.log_lines == last_lines && !strcmp(status, last_status) &&
+       !memcmp(rows, last_rows, sizeof(rows))) return;
+    kui_b5_draw(paint_begin(), &ui, &view);
+    /* A frame drawn while a job runs changes only words; it does not wait
+     * for vertical blank. */
+    paint_end(!view.busy);
+    last_ui = ui;
+    last_busy = view.busy;
+    last_stopping = view.stopping;
+    last_lines = view.log_lines;
+    strcpy(last_status, status);
+    memcpy(last_rows, rows, sizeof(rows));
+    menu_drawn = true;
+    screen_path = NULL;
+}
+
+/* ---- the controller ---- */
+
+static unsigned raw_buttons(void) {
+    maple_device_t *controller = maple_enum_type(0, MAPLE_FUNC_CONTROLLER);
+    cont_state_t *state = controller ? maple_dev_status(controller) : NULL;
+    return state ? state->buttons : 0;
+}
+/* A load runs on the main thread in pieces of about 90 ms, between which it
+ * looks at the buttons; a short press would fall between two looks. Sixty
+ * times a second this ORs the state the library already holds into one
+ * word. It calls nothing that can wait. */
+static volatile unsigned latched;
+static void latch(uint32_t code, void *data) {
+    (void)code; (void)data;
+    latched |= raw_buttons();
+}
+static unsigned latch_take(void) {
+    irq_mask_t irq = irq_disable();
+    unsigned buttons = latched;
+    latched = 0;
+    irq_restore(irq);
+    return buttons | raw_buttons();
+}
+
+static unsigned menu_buttons(void) {
     maple_device_t *controller = maple_enum_type(0, MAPLE_FUNC_CONTROLLER);
     cont_state_t *state = controller ? maple_dev_status(controller) : NULL;
     if(!state) return 0;
-    unsigned buttons=state->buttons;
-    int deadzone=48;
-    /* Only the main thread reads the controller. */
-    static enum kui_ui_stick stick;
-    stick=kui_ui_stick_direction(stick,state->joyx,state->joyy,deadzone);
-    if(stick==KUI_UI_STICK_LEFT) buttons|=CONT_DPAD_LEFT;
-    if(stick==KUI_UI_STICK_RIGHT) buttons|=CONT_DPAD_RIGHT;
-    if(stick==KUI_UI_STICK_UP) buttons|=CONT_DPAD_UP;
-    if(stick==KUI_UI_STICK_DOWN) buttons|=CONT_DPAD_DOWN;
-    if(state->ltrig>128) buttons|=KUI_BUTTON_BOOT_LEFT;
-    if(state->rtrig>128) buttons|=KUI_BUTTON_BENCH;
+    unsigned buttons = state->buttons;
+    static enum kui_ui_stick stick;     /* only the main thread reads the controller */
+    stick = kui_ui_stick_direction(stick, state->joyx, state->joyy, 48);
+    if(stick == KUI_UI_STICK_LEFT) buttons |= CONT_DPAD_LEFT;
+    if(stick == KUI_UI_STICK_RIGHT) buttons |= CONT_DPAD_RIGHT;
+    if(stick == KUI_UI_STICK_UP) buttons |= CONT_DPAD_UP;
+    if(stick == KUI_UI_STICK_DOWN) buttons |= CONT_DPAD_DOWN;
+    if(state->ltrig > 128) buttons |= KUI_BUTTON_BOOT_LEFT;
+    if(state->rtrig > 128) buttons |= KUI_BUTTON_BENCH;
     return buttons;
 }
-
-static unsigned boot_buttons(unsigned buttons) {
-    unsigned out=0;
-    if(buttons&CONT_DPAD_UP) out|=KUI_BOOT_UP;
-    if(buttons&CONT_DPAD_DOWN) out|=KUI_BOOT_DOWN;
-    if(buttons&(CONT_DPAD_LEFT|KUI_BUTTON_BOOT_LEFT)) out|=KUI_BOOT_LEFT;
-    if(buttons&(CONT_DPAD_RIGHT|KUI_BUTTON_BENCH)) out|=KUI_BOOT_RIGHT;
-    if(buttons&CONT_A) out|=KUI_BOOT_A;
-    if(buttons&CONT_B) out|=KUI_BOOT_B;
-    if(buttons&CONT_X) out|=KUI_BOOT_X;
-    if(buttons&CONT_Y) out|=KUI_BOOT_Y;
-    if(buttons&CONT_START) out|=KUI_BOOT_START;
+static unsigned page_buttons(unsigned buttons) {
+    unsigned out = 0;
+    if(buttons & CONT_DPAD_UP) out |= KUI_B5_UP;
+    if(buttons & CONT_DPAD_DOWN) out |= KUI_B5_DOWN;
+    if(buttons & (CONT_DPAD_LEFT | KUI_BUTTON_BOOT_LEFT)) out |= KUI_B5_LEFT;
+    if(buttons & (CONT_DPAD_RIGHT | KUI_BUTTON_BENCH)) out |= KUI_B5_RIGHT;
+    if(buttons & CONT_A) out |= KUI_B5_A;
+    if(buttons & CONT_B) out |= KUI_B5_B;
+    if(buttons & CONT_X) out |= KUI_B5_X;
+    if(buttons & CONT_Y) out |= KUI_B5_Y;
+    if(buttons & CONT_START) out |= KUI_B5_START;
     return out;
 }
-static unsigned boot_input_events(unsigned buttons,unsigned pressed,uint64_t now) {
-    /* Repeat only vertical log navigation; boot and write actions remain
-     * edge-triggered. This also runs while the synchronous loader owns main. */
-    unsigned held=boot_ui.page==KUI_BOOT_LOG?
-        buttons&(CONT_DPAD_UP|CONT_DPAD_DOWN):0;
-    if(held!=boot_held_navigation) {
-        boot_held_navigation=held;boot_repeat_at=now+400u;
-    } else if(held && now>=boot_repeat_at) {
-        pressed|=held;boot_repeat_at=now+80u;
+/* Only scrolling the log repeats while a button is held. */
+static unsigned input_events(unsigned buttons, unsigned pressed, uint64_t now) {
+    unsigned held = ui.page == KUI_B5_LOG ? buttons & (CONT_DPAD_UP | CONT_DPAD_DOWN) : 0;
+    if(held != held_navigation) {
+        held_navigation = held;
+        repeat_at = now + 400u;
+    } else if(held && now >= repeat_at) {
+        pressed |= held;
+        repeat_at = now + 80u;
     }
-    if(pressed && (buttons&CONT_B)) pressed|=CONT_B;
-    return boot_buttons(pressed);
+    return page_buttons(pressed);
 }
-static bool boot_cancelled(void) {
-    unsigned buttons=controller_buttons();
-    uint64_t now=timer_ms_gettime64();
-    unsigned pressed=boot_input_events(buttons,buttons&~boot_attempt_previous,now);
-    boot_attempt_previous=buttons;
-    /* Busy input can only open/scroll the log or request Stop. It cannot
-     * change transport, queue a worker, or start a second boot attempt. */
-    (void)kui_boot_ui_input(&boot_ui,pressed,now,true,boot_worker_available);
-    /* Sticky only for this attempt; retry resets it after B is released. */
-    boot_attempt_cancelled=boot_attempt_cancelled || (buttons&CONT_B)!=0;
-    mutex_lock(&lock);cancel_requested=boot_attempt_cancelled;mutex_unlock(&lock);
-    if(now-boot_last_draw>=125u) draw_boot();
-    return boot_attempt_cancelled;
+
+/* ---- starting a program from the card (main thread) ---- */
+
+static struct {
+    enum kui_boot_mode mode;
+    unsigned stop;          /* the button that stopped it: CONT_B, CONT_X or CONT_Y */
+    unsigned transport;
+    char note[96];
+} load;
+
+static const char *load_what(bool sentence) {
+    return load.mode == KUI_BOOT_MODE_RECOVERY ? (sentence ? "The spare K-UI" : "the spare K-UI") :
+        load.mode == KUI_BOOT_MODE_TOOLS ? "Card tools" : "K-UI";
 }
+static void load_screen(const char *path, unsigned transport, uint32_t done, uint32_t total) {
+    const struct kui_b5_load_view view = {.what = load_what(false), .path = path, .transport = transport,
+        .done = done, .total = total, .note = load.note[0] ? load.note : KUI_BOOT5_TOOLS ||
+            load.mode == KUI_BOOT_MODE_RECOVERY ? "B Menu   Y Log" : NULL};
+    kui_b5_draw_load(paint_begin(), &view);
+    paint_end(false);
+    screen_path = path;
+    screen_mode = (int)load.mode;
+    menu_drawn = false;
+}
+/* One whole redraw per file; between them only the bar, straight into the
+ * frame on show. */
+static void load_progress(unsigned transport, const char *path, uint32_t done, uint32_t total) {
+    if(path != screen_path || transport != load.transport) {
+        load.transport = transport;
+        load_screen(path, transport, done, total);
+    } else kui_b5_draw_bar((uint16_t *)(PVR_RAM_BASE | vid_get_start(-1)), done, total);
+}
+static void load_file(unsigned transport, const char *path, enum kui_boot_fault fault) {
+    if(fault_view.transport != transport) {
+        fault_view.transport = transport;
+        fault_view.files = 0;
+    }
+    if(fault_view.files < KUI_B5_FILES)
+        fault_view.file[fault_view.files++] = (struct kui_b5_file_fault){path, fault, 1};
+    /* A file that is simply not there is no news on the way to the next. */
+    if(fault != KUI_BOOT_FAULT_FILE_MISSING)
+        snprintf(load.note, sizeof(load.note), "%s: %s", path + 3, kui_b5_file_text(fault));
+}
+/* Only B (menu), X (the spare) and Y (the log) act while a program is read:
+ * a touched stick does not stop a start. */
+static bool load_cancelled(void) {
+    if(!load.stop) {
+        unsigned buttons = latch_take();
+        if(buttons & CONT_B) load.stop = CONT_B;
+        else if((buttons & CONT_X) && !KUI_BOOT5_TOOLS && load.mode != KUI_BOOT_MODE_RECOVERY) load.stop = CONT_X;
+        else if(buttons & CONT_Y) load.stop = CONT_Y;
+    }
+    return load.stop != 0;
+}
+static void show_halted(void) {
+    snprintf(fault_reason, sizeof(fault_reason), "%.90s", kui_sci2_failure());
+    fault_view = (struct kui_b5_fault_view){.fault = KUI_BOOT_FAULT_HALTED, .transport = KUI_STORAGE_AUTO,
+        .reason = fault_reason};
+    fault_shown = &fault_view;
+    notice[0] = 0;
+    kui_b5_fault(&ui, false);
+    menu_drawn = false;
+}
+
+/* Returns only when nothing was started; the page to show is then set. */
+static void start(enum kui_boot_mode mode) {
+    static const struct kui_boot_hooks hooks = {kui_log, load_cancelled, load_progress, load_file};
+    for(;;) {
+        struct kui_boot_files files;
+        struct kui_boot_loaded image;
+        unsigned transport;
+        load.mode = mode;
+        load.stop = 0;
+        load.transport = KUI_STORAGE_AUTO;
+        load.note[0] = 0;
+        fault_view = (struct kui_b5_fault_view){.what = load_what(true), .transport = KUI_STORAGE_AUTO};
+        (void)kui_boot_files_for(mode, &files);
+        kui_log("Start %s from %s", load_what(false), kui_b5_port_name(ui.transport));
+        if(screen_path != no_path || screen_mode != (int)mode) load_screen(no_path, KUI_STORAGE_AUTO, 0, 1);
+        enum kui_boot_fault fault = kui_boot_load(ui.transport, mode, &hooks, &image, &transport);
+        if(fault == KUI_BOOT_FAULT_NONE) {
+            kui_log("Checked. Starting %s build %s", kui_storage_name(transport), image.header.build);
+            if(load_cancelled()) {
+                kui_boot_loaded_free(&image);
+                fault = KUI_BOOT_FAULT_STOPPED;
+            } else fault = kui_boot_hand_over(&image, kui_log);
+        }
+        if(fault == KUI_BOOT_FAULT_STOPPED && load.stop == CONT_X) {
+            kui_log("X: the spare K-UI");
+            mode = KUI_BOOT_MODE_RECOVERY;
+            continue;
+        }
+        kui_log("Not started: %s%s%s", image.path ? image.path + 3 : "", image.path ? ": " : "",
+            kui_boot_fault_name(fault));
+        if(fault == KUI_BOOT_FAULT_HALTED || kui_boot_storage_halted()) { show_halted(); return; }
+        if(fault == KUI_BOOT_FAULT_STOPPED) {
+            snprintf(notice, sizeof(notice), "Stopped. Nothing was started.");
+            if(ui.page == KUI_B5_FAULT) ui.page = KUI_B5_HOME;
+            if(load.stop == CONT_Y) (void)kui_b5_input(&ui, KUI_B5_Y, false, worker_available, false);
+            menu_drawn = false;
+            return;
+        }
+        fault_view.fault = fault;
+        if(transport == KUI_STORAGE_AUTO) transport = ui.transport;
+        if(fault_view.transport != transport) fault_view.files = 0;
+        fault_view.transport = transport;
+        if(!fault_view.files && image.path && fault >= KUI_BOOT_FAULT_FILE_MISSING)
+            fault_view.file[fault_view.files++] = (struct kui_b5_file_fault){image.path, fault, 1};
+        fault_shown = &fault_view;
+        snprintf(notice, sizeof(notice), "If it keeps failing: take the card out, put it back, then Try again.");
+        kui_b5_fault(&ui, true);
+        menu_drawn = false;
+        return;
+    }
+}
+
+#if !KUI_BOOT5_TOOLS
+/* Diagnostics, Check the card: on the main thread, the log on show. */
+static bool check_stop;
+static bool check_cancelled(void) {
+    check_stop = check_stop || (latch_take() & CONT_B);
+    if(timer_ms_gettime64() - last_draw_ms >= 250u) draw_menu();
+    return check_stop;
+}
+static void check_card(void) {
+    static const struct kui_boot_hooks hooks = {kui_log, check_cancelled, NULL, NULL};
+    (void)kui_b5_input(&ui, KUI_B5_Y, false, false, false);     /* the log page; B comes back here */
+    mutex_lock(&lock); busy = true; mutex_unlock(&lock);
+    check_stop = false;
+    (void)latch_take();
+    kui_log("Check the card: %s", kui_b5_port_name(ui.transport));
+    draw_menu();
+    bool sound = kui_boot_check_card(ui.transport, &hooks);
+    kui_log(check_stop ? "Check stopped." : "Check ended. Nothing was started or written.");
+    mutex_lock(&lock); busy = false; mutex_unlock(&lock);
+    if(!sound || kui_boot_storage_halted()) show_halted();
+    else snprintf(notice, sizeof(notice), "Check ended. Up and Down scroll the log.");
+}
+#endif
 
 int main(void) {
     kui_storage_boot_begin();
     ui_thread = thd_get_current();
     vid_set_mode(DM_640x480 | DM_MULTIBUFFER, PM_RGB565);
-    kui_log("Running " KUI_RELEASE_SHORT " " KUI_ROLE " build " KUI_BUILD_ID);
+    kui_log("Running " KUI_RELEASE_SHORT " %s build " KUI_BUILD_ID, KUI_ROLE);
     kui_clock_start(kui_log);
     kui_log("Video: %ux%u %s %s, buffered",
         (unsigned)vid_mode->width, (unsigned)vid_mode->height,
         vid_mode->cable_type == CT_VGA ? "VGA" :
             (vid_mode->flags & VID_PAL ? "PAL" : "NTSC"),
         vid_mode->flags & VID_INTERLACE ? "interlaced" : "progressive");
-    kui_boot_ui_init(&boot_ui,timer_ms_gettime64());
-    kui_log("CD menu: B stays here; X opens recovery; startup boot begins after 3 seconds.");
-    kui_log(kui_storage_boot_from_card()?"Card boot: automatic loader override bypassed.":
-        "CD autoboot: optional /KUI/boot.kui first; Start K-UI bypasses it.");
-    kui_log("Choose Auto, SCIF, SCI2 or IDE/CF. Power off before swapping cards.");
-    kui_log("Diagnostic code and fonts are loaded entirely in RAM.");
-    kui_log("Replace boot CD with a known-good retail GD-ROM; close lid.");
-#if KUI_BOOT_READONLY
-    kui_log("Read only. Check optical drive or measure load time. No card writes.");
-#else
-    kui_log("Open Diagnostics for disc samples, storage write/read checks, or log saving.");
-    kui_log("Use a spare test card for write tests. No formatting; existing files preserved.");
-    kui_log("Pick a source before writing. A confirms and B requests Stop.");
-    kui_log("Bench uses /KUI/bench.cfg on that device. Only success auto-saves.");
-#endif
-    /* Code, fonts and assets are already in RAM. Show the boot screen before
-     * the bounded STOP; no worker or app can own the drive at this point. Do
-     * not read the boot disc merely to populate the optional idle title. */
-    draw_boot();
+    (void)vblank_handler_add(latch, NULL);
+    kui_b5_init(&ui, KUI_BOOT5_TOOLS);
+    /* The disc starts K-UI at once. Started from a card, or as the tools
+     * program, this is a menu. */
+    bool acts_as_disc = !KUI_BOOT5_TOOLS && !kui_storage_boot_from_card();
+    kui_log(acts_as_disc ? "Disc: KUI/boot.kui if the card has one, else KUI/runtime.kui, else KUI/recovery.kui" :
+        KUI_BOOT5_TOOLS ? "Card tools: nothing is written until a job is chosen and confirmed" :
+        "Started from a card: the menu; nothing starts by itself");
+    snprintf(notice, sizeof(notice), KUI_BOOT5_TOOLS ? "Left and Right choose the card port." :
+        "Started from the card. Start K-UI reads KUI/runtime.kui.");
+    /* Code, fonts and pictures are in RAM: the first picture comes before
+     * the drive is told to stop, and nothing is read from the disc. */
+    load.mode = KUI_BOOT_MODE_AUTOBOOT;
+    if(acts_as_disc) load_screen(no_path, KUI_STORAGE_AUTO, 0, 1);
+    else draw_menu();
     (void)kui_disc_stop();
     kui_vmu_lcd_startup();
-    /* A slow STOP must not consume the interval in which input can cancel
-     * automatic startup, nor expire the chime before its worker starts. */
-    kui_boot_ui_init(&boot_ui,timer_ms_gettime64());
-    kthread_attr_t attrs = {.stack_size = KUI_IO_WORKER_STACK_BYTES, .label = "kui-io"};
-    kthread_t *io_worker=thd_create_ex(&attrs,worker,NULL);
-    boot_worker_available=io_worker!=NULL;
-    if(!io_worker) {
-        kui_log("Diagnostic worker unavailable; boot, recovery, tools and log viewing remain available.");
-        snprintf(boot_notice,sizeof(boot_notice),"Diagnostics unavailable; boot and recovery still work.");
+    if(acts_as_disc) {
+        /* A button held since power-on counts. */
+        unsigned held = latch_take();
+        if(held & CONT_B) snprintf(notice, sizeof(notice), "B opened the menu. Nothing was started.");
+        else start(held & CONT_X ? KUI_BOOT_MODE_RECOVERY : KUI_BOOT_MODE_AUTOBOOT);
     }
-    unsigned previous = 0;
+#if KUI_BOOT5_TOOLS
+    kthread_attr_t attrs = {.stack_size = KUI_IO_WORKER_STACK_BYTES, .label = "kui-io"};
+    worker_available = thd_create_ex(&attrs, worker, NULL) != NULL;
+    if(!worker_available) {
+        kui_log("No worker thread: only Start K-UI and the log remain.");
+        snprintf(notice, sizeof(notice), "The tools are not available. Start K-UI still works.");
+    }
+#endif
+    unsigned previous = menu_buttons();
     uint64_t last_draw = 0;
     bool was_busy = false;
     for(;;) {
-        unsigned buttons = controller_buttons();
+        unsigned buttons = menu_buttons();
         unsigned pressed = buttons & ~previous;
         previous = buttons;
-        /* Only the main thread updates menu state. A CD worker has no idle
-         * peripheral activity, and busy remains set until its cleanup ends. */
-        uint64_t input_at=timer_ms_gettime64();
-        unsigned menu_input=boot_input_events(buttons,pressed,input_at);
-        mutex_lock(&lock);bool working=busy;mutex_unlock(&lock);
-        if(was_busy && !working)
-            snprintf(boot_notice,sizeof(boot_notice),"Operation finished. View Log for the result.");
-        enum kui_boot_action requested=kui_boot_ui_input(&boot_ui,menu_input,
-            input_at,working,boot_worker_available);
-        if(!working && kui_boot_storage_halted()) {
-            snprintf(boot_notice,sizeof(boot_notice),"Storage halted. Power off. %.36s",kui_sci2_failure());
-            requested=KUI_BOOT_NONE;
+        uint64_t now = timer_ms_gettime64();
+        mutex_lock(&lock); bool working = busy; mutex_unlock(&lock);
+        if(was_busy && !working) snprintf(notice, sizeof(notice), "Finished. Y shows the log.");
+        enum kui_b5_action requested = kui_b5_input(&ui, input_events(buttons, pressed, now), working,
+            worker_available, kui_storage_boot_from_card());
+        if(requested != KUI_B5_NONE && requested != KUI_B5_STOP && !working && kui_boot_storage_halted()) {
+            show_halted();
+            requested = KUI_B5_NONE;
         }
-        if(requested==KUI_BOOT_STOP) {
-            mutex_lock(&lock);if(busy) cancel_requested=true;mutex_unlock(&lock);
-        } else if(requested==KUI_BOOT_RUNTIME || requested==KUI_BOOT_RECOVERY ||
-                  requested==KUI_BOOT_TOOLS || requested==KUI_BOOT_MEASURE ||
-                  requested==KUI_BOOT_AUTOBOOT) {
-            mutex_lock(&lock);
-            bool claimed=!busy && !pending && !(buttons&CONT_B);
-            if(claimed) {busy=true;cancel_requested=false;ui_hz_busy=2;}
-            mutex_unlock(&lock);
-            if(claimed) {
-                enum kui_boot_mode mode=requested==KUI_BOOT_RECOVERY?KUI_BOOT_MODE_RECOVERY:
-                    requested==KUI_BOOT_TOOLS?KUI_BOOT_MODE_TOOLS:
-                    requested==KUI_BOOT_AUTOBOOT?kui_boot_autostart_mode(kui_storage_boot_from_card()):
-                    KUI_BOOT_MODE_NORMAL;
-                boot_ui.autoboot_until=0;boot_attempt_cancelled=false;
-                boot_attempt_previous=controller_buttons();boot_held_navigation=0;
-                bool measure=requested==KUI_BOOT_MEASURE;
-                boot_draw_us=0;boot_draw_count=0;
-                if(measure) {
-                    boot_ui.page=KUI_BOOT_LOG;boot_ui.return_page=KUI_BOOT_DIAGNOSTICS;
-                    boot_ui.scroll=boot_ui.log_column=0;
-                }
-                snprintf(boot_notice,sizeof(boot_notice),"Reading selected boot image...");
-                kui_log("%s boot: %s from %s",kui_storage_boot_from_card()?"Card":"CD",
-                    requested==KUI_BOOT_RECOVERY?"recovery":requested==KUI_BOOT_TOOLS?"card tools":
-                    measure?"measure runtime":mode==KUI_BOOT_MODE_AUTOBOOT?"optional loader/runtime":"runtime",
-                    kui_storage_name(boot_ui.transport));
-                draw_boot();
-                enum kui_runtime_result result=measure?kui_bootstrap_measure(boot_ui.transport,boot_cancelled):
-                    kui_bootstrap_start(boot_ui.transport,mode,boot_cancelled);
-                /* Successful handoff never returns. Failed/cancelled attempts
-                 * release storage before the menu permits another action. */
-                mutex_lock(&lock);busy=false;cancel_requested=false;ui_hz_busy=KUI_OPT_UI_FULL;mutex_unlock(&lock);
-                if(measure) {
-                    kui_log("Boot screen: %u redraws, %" PRIu64 " ms drawing/waiting",boot_draw_count,boot_draw_us/1000u);
-                    kui_log("Load measurement: %s; runtime was not started",kui_runtime_result_name(result));
-                    snprintf(boot_notice,sizeof(boot_notice),"Measurement finished. B returns to Diagnostics.");
-                    boot_ui.page=KUI_BOOT_LOG;boot_ui.return_page=KUI_BOOT_DIAGNOSTICS;
-                    boot_ui.selected=4;boot_ui.scroll=boot_ui.log_column=0;
-                } else {
-                    snprintf(boot_notice,sizeof(boot_notice),"%s. A retries. Power off before swapping cards.",
-                        kui_runtime_result_name(result));
-                    boot_ui.page=KUI_BOOT_HOME;boot_ui.selected=requested==KUI_BOOT_AUTOBOOT?0u:
-                        (unsigned)requested-(unsigned)KUI_BOOT_RUNTIME;
-                }
-                previous=controller_buttons();boot_held_navigation=0;last_draw=0;was_busy=false;
-            }
-        } else {
-#if KUI_BOOT_READONLY
-            unsigned action=requested==KUI_BOOT_PROBE?1u:0u;
+        static enum kui_boot_mode last_mode = KUI_BOOT_MODE_NORMAL;
+        enum kui_boot_mode mode = requested == KUI_B5_START_SPARE ? KUI_BOOT_MODE_RECOVERY :
+            requested == KUI_B5_START_TOOLS ? KUI_BOOT_MODE_TOOLS :
+            requested == KUI_B5_RETRY ? last_mode : KUI_BOOT_MODE_NORMAL;
+        switch(requested) {
+        case KUI_B5_STOP:
+            mutex_lock(&lock); if(busy) cancel_requested = true; mutex_unlock(&lock);
+            break;
+        case KUI_B5_START_KUI: case KUI_B5_START_SPARE: case KUI_B5_START_TOOLS: case KUI_B5_RETRY:
+            mutex_lock(&lock); bool free_now = !busy && !pending; mutex_unlock(&lock);
+            if(!free_now) break;
+            last_mode = mode;
+            (void)latch_take();     /* what was pressed in the menu does not stop the start */
+            start(mode);
+            previous = menu_buttons();
+            held_navigation = 0;
+            last_draw = 0;
+            break;
+#if !KUI_BOOT5_TOOLS
+        case KUI_B5_CHECK_CARD:
+            check_card();
+            previous = menu_buttons();
+            held_navigation = 0;
+            last_draw = 0;
+            break;
 #else
-            unsigned action=requested==KUI_BOOT_PROBE?1u:requested==KUI_BOOT_WRITE_TEST?2u:
-                requested==KUI_BOOT_SAVE_LOG?3u:requested==KUI_BOOT_BENCH?7u:0u;
-            if(action>1 && boot_ui.transport==KUI_STORAGE_AUTO) {
-                snprintf(boot_notice,sizeof(boot_notice),"Choose a source with Left/Right before writing.");
-                action=0;
+        case KUI_B5_PROBE: case KUI_B5_WRITE_TEST: case KUI_B5_SAVE_LOG: case KUI_B5_BENCH:
+            mutex_lock(&lock);
+            if(worker_available && !busy && !pending && !(buttons & CONT_B)) {
+                kui_sd_set_params(ui.transport, true);
+                pending = requested == KUI_B5_PROBE ? 1u : requested == KUI_B5_WRITE_TEST ? 2u :
+                    requested == KUI_B5_SAVE_LOG ? 3u : 7u;
+                busy = true;
+                cancel_requested = false;
+                ui_hz_busy = 2;
+                (void)kui_b5_input(&ui, KUI_B5_Y, false, true, false);      /* the log page */
             }
+            mutex_unlock(&lock);
+            break;
 #endif
-            if(action && boot_worker_available) {
-                mutex_lock(&lock);
-                if(!busy && !pending && !(buttons&CONT_B)) {
-                    kui_sd_set_params(boot_ui.transport,true);
-                    pending=action;busy=true;cancel_requested=false;ui_hz_busy=2;
-                    boot_ui.scroll=boot_ui.log_column=0;
-                    boot_ui.return_page=KUI_BOOT_DIAGNOSTICS;boot_ui.page=KUI_BOOT_LOG;
-                }
-                mutex_unlock(&lock);
-            }
+        default: break;
         }
-        mutex_lock(&lock);bool is_busy=busy;mutex_unlock(&lock);
-        /* Idle controls on every shell page run independently of the 33 ms
-         * redraw cadence. Busy: at most ui_hz_busy redraws per
-         * second, plus one at each start and end so the screen is never stale
-         * about what state it is in. The controller is polled every loop either
-         * way, so B still stops an operation whatever the cap. Keyed on when
-         * the last draw happened, not on a precomputed deadline, so a cap that
-         * changes mid-operation (the bench changes it between passes) applies at
-         * once instead of waiting out the schedule the old value set. */
-        unsigned hz = ui_hz_busy;
+        mutex_lock(&lock); bool is_busy = busy; mutex_unlock(&lock);
+        /* Idle: the controls run every loop, whatever the redraw cadence.
+         * Busy: at most ui_hz_busy redraws a second, plus one at each start
+         * and end. Keyed on when the last draw happened, so a cap changed
+         * during a job applies at once. */
         uint64_t t = timer_ms_gettime64();
-        bool shown=is_busy;
-        bool due = kui_ui_redraw_due(is_busy,was_busy,hz,t,last_draw);
-        was_busy = shown;
+        bool due = kui_ui_redraw_due(is_busy, was_busy, ui_hz_busy, t, last_draw);
+        was_busy = is_busy;
         if(due) {
-            draw_boot();
+            draw_menu();
             last_draw = t;
         }
         thd_sleep(33);

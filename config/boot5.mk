@@ -4,7 +4,7 @@
 # programs it builds are left as they are.
 include Makefile.dc
 .DEFAULT_GOAL := boot5
-.PHONY: boot5 boot5-disc boot5-tools
+.PHONY: boot5 boot5-disc boot5-tools boot5-test
 # 3: the three pictures of version 4, one chosen at each start. 1: one picture.
 BOOT_PICTURES ?= 3
 ifeq ($(filter 1 3,$(BOOT_PICTURES)),)
@@ -14,6 +14,10 @@ boot5_art := $(addprefix build/boot5/v4/,LastTrain.inc Afterglow.inc NightShift.
 build/boot5/v4/%.inc: resources/branding/boot-v4/%.png tools/build_boot_v4.py tools/build_splash.py
 	python3 -B tools/build_boot_v4.py $* $@
 boot5: boot5-disc boot5-tools
+# On the PC: the loader on FAT32 and exFAT images, the screens and their pictures.
+boot5-test: $(boot5_art) build/boot_splash_art.inc
+	sh tests/run_boot5_load.sh
+	sh tests/run_boot5_ui.sh
 # Shared pictures are made before the two sub-makes start.
 boot5-disc boot5-tools: $(boot5_art) build/boot_splash_art.inc
 	$(MAKE) -f config/boot5.mk BOOT5_VARIANT=$(@:boot5-%=%)5 boot5-image
@@ -29,9 +33,11 @@ boot5_sources := $(patsubst src/dreamcast/main.c,src/bootdisc/main.c,$(filter-ou
     $(patsubst build/dc/%.o,%.c,$(filter-out $(LWEXT4_OBJECTS),$(LOADER_OBJECTS))) \
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
     src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c \
-    src/bootdisc/wraps.c src/bootdisc/exec.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c
-# Version 4's loader gives way to src/bootdisc/load.c and session.c.
-boot5_sources := $(filter-out src/dreamcast/bootstrap.c,$(boot5_sources))
+    src/bootdisc/wraps.c src/bootdisc/exec.c src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c \
+    src/bootdisc/ui.c src/bootdisc/draw.c
+# Version 4's loader gives way to src/bootdisc/load.c and session.c, its
+# screens to src/bootdisc/ui.c and draw.c.
+boot5_sources := $(filter-out src/dreamcast/bootstrap.c src/core/boot_ui.c src/dreamcast/boot_draw.c,$(boot5_sources))
 ifeq ($(BOOT5_VARIANT),tools5)
 boot5_sources += src/dreamcast/sci2_native.c
 else
@@ -53,7 +59,7 @@ $(boot5_dir)/src/dreamcast/ata_bus.o: private boot5_flags += -DKUI_ON_CONSOLE=1
 $(boot5_dir)/src/core/ext4_boot.o: private boot5_flags += $(LWEXT4_CPPFLAGS)
 $(boot5_dir)/third_party/lwext4/src/%.o: private boot5_flags += $(LWEXT4_CPPFLAGS)
 ifeq ($(BOOT_PICTURES),3)
-$(boot5_dir)/src/apps/boot_splash.o $(boot5_dir)/src/dreamcast/boot_draw.o: private boot5_flags += -DKUI_BOOT_V4=1
+$(boot5_dir)/src/apps/boot_splash.o: private boot5_flags += -DKUI_BOOT_V4=1
 $(boot5_dir)/src/apps/boot_splash.o: $(boot5_art)
 else
 $(boot5_dir)/src/apps/boot_splash.o: build/boot_splash_art.inc
