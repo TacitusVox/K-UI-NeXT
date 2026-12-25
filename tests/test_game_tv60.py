@@ -2,6 +2,9 @@
 """docs/pal-60hz-tv-catalog.md, check 1: the host test and its mutations.
 
 Usage: test_game_tv60.py [GIGA_1ST_READ GIGA_IP MONACO_1ST_READ MONACO_IP]
+       test_game_tv60.py --speed-devils [the four above, then SPEED_DEVILS_PAL_1ST_READ SPEED_DEVILS_PAL_IP]
+--speed-devils builds the catalog with -DKUI_NATIVE_SPEED_DEVILS_FIT=1
+(docs/cdda-speed-devils-music-study.md 7.3).
 The originals are the owner's files and are never committed. Each mutant
 (the cable check dropped, the region check dropped, one expected value
 altered) is compiled from a changed copy of the header and must fail."""
@@ -22,8 +25,12 @@ MUTANTS = [
      "{0x0f61e6, 0x8b02, 0x0009}", "{0x0f61e6, 0x8b03, 0x0009}"),
 ]
 
+SPEED_DEVILS = ("Speed Devils expected value altered", "game_tv60_catalog.inc",
+                "{0x06df7e, 0x6430, 0xe401}", "{0x06df7e, 0x6431, 0xe401}")
+FLAGS = []
+
 def build(include, out):
-    cmd = [CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror", "-I", include,
+    cmd = [CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror"] + FLAGS + ["-I", include,
            "-I", os.path.join(ROOT, "include"), os.path.join(ROOT, "src/core/hash.c"),
            os.path.join(ROOT, "src/core/data.c"), os.path.join(ROOT, "tests/test_game_tv60.c"), "-o", out]
     subprocess.run(cmd, check=True)
@@ -33,7 +40,12 @@ def run(binary, args):
 
 def main():
     args = sys.argv[1:]
-    if len(args) not in (0, 4):
+    speed_devils = args[:1] == ["--speed-devils"]
+    if speed_devils:
+        args = args[1:]
+        FLAGS.append("-DKUI_NATIVE_SPEED_DEVILS_FIT=1")
+        MUTANTS.append(SPEED_DEVILS)
+    if len(args) not in (0, 6 if speed_devils else 4):
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "base")
@@ -55,7 +67,7 @@ def main():
             if r.returncode == 0:
                 sys.exit("FAIL: mutant survived: " + name)
             print("mutant failed as required:", name)
-    print("test_game_tv60: ok" + ("" if args else " (synthetic only)"))
+    print("test_game_tv60" + (" --speed-devils" if speed_devils else "") + ": ok" + ("" if args else " (synthetic only)"))
 
 if __name__ == "__main__":
     main()

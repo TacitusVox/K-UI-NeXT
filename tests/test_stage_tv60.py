@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/pal-60hz-tv-catalog.md, check 3: the TV catalog in a linked build.
 
-usage: test_stage_tv60.py --build DIR [--tools PREFIX]
+usage: test_stage_tv60.py --build DIR [--tools PREFIX] [--speed-devils]
        test_stage_tv60.py --stage DIR --module KUI [--tools PREFIX]
 
 DIR is a TOY_TV60=1 build, or (docs/startup-fixes-every-reader.md) a folder
@@ -11,6 +11,9 @@ stage with the spec's values and reach the packaged module; the VGA handoff
 applies the TV profile after the VGA one with no SHA, no spans and the
 stage's CRC; the stage main reads PCTRA, PDTRA and the region address
 and stores the matched profile; the stage's memory ends below 8CF00000.
+--speed-devils: DIR is a TOY_SPEED_DEVILS_FIT=1 build
+(docs/cdda-speed-devils-music-study.md 7.3): the table also holds Speed Devils
+PAL's row, after the two above.
 (tests/test_stage_hook_putback.py --build is run separately.)"""
 import argparse
 import struct
@@ -28,6 +31,10 @@ SPEC = [
      [(0x01D400, 0xE43A, 0xE438), (0x01D402, 0xE33A, 0xE338)]),
     ('T-45006D50', 'V1.002', 'E', 2092772, 0x1679BBC1, '_kui_tv60_monaco_online_pal',
      [(0x0BED7E, 0x8832, 0x88FF), (0x0FCE5A, 0x8B51, 0x0009), (0x0F61E6, 0x8B02, 0x0009)]),
+]
+SPEED_DEVILS = [
+    ('T17702D 50', 'V1.004', 'E', 3565030, 0x18EB83DA, '_kui_tv60_speed_devils_pal',
+     [(0x06DF7E, 0x6430, 0xE401)]),
 ]
 PROFILE = 44  # sizeof(struct kui_game_vga_profile) on SH-4
 
@@ -88,10 +95,15 @@ def main():
     parser.add_argument('--stage', type=Path)
     parser.add_argument('--module', type=Path)
     parser.add_argument('--tools', default='sh-elf-')
+    parser.add_argument('--speed-devils', action='store_true')
     args = parser.parse_args()
+    spec = SPEC + (SPEED_DEVILS if args.speed_devils else [])
     if args.build and not args.stage and not args.module:
         build = args.build
-        require('TOY_TV60=1' in (build / 'toy-suite-config').read_text().split(), 'not a TOY_TV60=1 build')
+        config = (build / 'toy-suite-config').read_text().split()
+        require('TOY_TV60=1' in config, 'not a TOY_TV60=1 build')
+        require(('TOY_SPEED_DEVILS_FIT=1' in config) == args.speed_devils,
+                'TOY_SPEED_DEVILS_FIT=1 build without --speed-devils, or --speed-devils without it')
         module = (build / 'retail-toy-test-105.kui').read_bytes()
     elif args.stage and args.module and not args.build:
         build = args.stage
@@ -104,8 +116,8 @@ def main():
     require(module.find(image) >= 0, 'stage.bin is not in the packaged module')
 
     profiles, psize, _ = table['_kui_game_tv60_profiles']
-    require(psize == PROFILE * len(SPEC), f'profile table is {psize} bytes')
-    for i, (product, version, area, size, crc, edits_name, edits) in enumerate(SPEC):
+    require(psize == PROFILE * len(spec), f'profile table is {psize} bytes')
+    for i, (product, version, area, size, crc, edits_name, edits) in enumerate(spec):
         at = profiles + i * PROFILE - STAGE
         (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
          p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from('<IIBxxxIIIIIIII', image, at)
@@ -155,7 +167,7 @@ def main():
 
     end = table['__retail_stage_bss_end'][0]
     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
-    print(f'PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end {end:08X}')
+    print(f'PASS TV catalog linked: {len(spec)} entries, {sum(len(e[6]) for e in spec)} edits, handoff order, identify loads, stage end {end:08X}')
 
 
 if __name__ == '__main__':

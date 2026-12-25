@@ -2064,6 +2064,7 @@ test: test-game-vga
 .PHONY: test-game-tv60
 test-game-tv60:
 	python3 tests/test_game_tv60.py
+	python3 tests/test_game_tv60.py --speed-devils
 
 test: test-game-tv60
 
