@@ -3,6 +3,7 @@
 # Reruns this folder's checks into outputs/. The programs stay where they are.
 # usage: B2_CORPUS=<the corpus folder> run.sh WORK_DIR   (a scratch folder outside the tree; the tree needs .deps)
 set -e
+: "${B2_CORPUS:?set B2_CORPUS to the corpus folder}"
 H=$(cd "$(dirname "$0")" && pwd);R=$(git -C "$H" rev-parse --show-toplevel);W=$(mkdir -p "${1:?usage: run.sh WORK_DIR}" && readlink -f "$1")
 O=$H/outputs;mkdir -p "$O";cd "$R"
 python3 -I "$H/programs.py" facts > "$O/programs.txt"
