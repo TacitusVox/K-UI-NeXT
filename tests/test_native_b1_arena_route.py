@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """docs/cdda-b1-build-spec.md 5, check 5: the arena route on the six real programs, read in place.
 
-usage: test_native_b1_arena_route.py WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+usage: test_native_b1_arena_route.py [--rogue-spear] WORK_DIR PROGRAMS   (PROGRAMS: lines of ID<TAB>PATH)
+  --rogue-spear: the stage's switches with Rogue Spear's reader's own too (docs/cdda-rogue-spear-study.md 6)
 
 tests/test_vmu_native_b1_arena_route.c compiled twice from the production sources, each file with the switches
 its own make line gives it: K-UI's (Makefile.dc, default GUI) and the B1 reader stage's. K-UI's builds each
@@ -53,11 +54,14 @@ def compile_route(work, name, found, extra):
 
 
 def main():
-    work, programs = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
+    args, extra = sys.argv[1:], []
+    if args[:1] == ['--rogue-spear']:
+        args, extra = args[1:], ['TOY_LONG_MAP=1', 'TOY_ROGUE_SPEAR=1']
+    work, programs = Path(args[0]).resolve(), Path(args[1])
     gui = subprocess.run(['make', '-n', '-B', '-f', 'Makefile.dc', 'BUILD_ID=000000000000',
                           *(f'build/dc/src/core/{c}.o' for c in CORE)], cwd=b1.ROOT, capture_output=True, text=True)
     kui = compile_route(work, 'kui', switches(gui, 'gui'), ['-DB1_BUILD=1'])
-    stage = compile_route(work, 'stage', switches(b1.make('TOY_B1_ARENA=1'), 'stage'), [])
+    stage = compile_route(work, 'stage', switches(b1.make('TOY_B1_ARENA=1', *extra), 'stage'), [])
     rows = [x.split('\t') for x in programs.read_text().splitlines() if x]
     for i, (name, path) in enumerate(rows):
         print(name)
