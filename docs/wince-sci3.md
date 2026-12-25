@@ -19,6 +19,14 @@ CD music module. The controller, the stage and the synchronous fallback are the 
 and then always refuses it. SCI3 ends the reception there. The interrupt refetches the block at 6.25 MHz at once, where the
 old engine left the damaged block for the next call. In the counters REPAIRED and DEFERRED stay 0 and OVERRUNS counts them.
 
+**A second difference since `aa40ef99`.** Both engines had the same fault, older than SCI3. After a CRC error the reader
+still took the failed block for one that lies ready, and asked for the block after it before the failed one's reread.
+When the card then answers later than one visit waits, both commands of every visit are spent that way and the read never
+ends: a loading screen that stays. SCI3's Windows CE form now forgets the failed block at once. The native forms of SCI3
+and the old driver still have the fault, since their bytes are accepted. `tests/test_ce_loader_drivers.c` plays the pair of
+faults (a CRC error with late answers); without the change its first life does not end. No console run is known to have
+hit it.
+
 ## Counts
 
 | Background reader, Armada | Old driver | SCI3 |

@@ -38,6 +38,9 @@ make -f Makefile.dc build/retail-ce/entry.elf BUILD_ID=... KUI_RETAIL_CE_ASYNC_S
 | Room below the limit | 224 bytes | 1,248 bytes |
 | Worst stack, of 2,000 | 368 | 336 |
 
+**Corrected in `aa40ef99`:** after a CRC error on a card that then answers late, the read never ended
+([the record](wince-sci3.md#what-the-windows-ce-form-is)). The old driver has the same fault and stays as it is.
+
 ## Work with interrupts off
 
 [`tests/test_ce_loader_drivers.c`](../tests/test_ce_loader_drivers.c) runs 300 seeded readers' lives (937 requests:

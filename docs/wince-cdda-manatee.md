@@ -3,7 +3,7 @@
 
 **Status: built and checked on the host only. Console: not run.** Seven new CD music modules: Super Runabout (two
 kernels), Resident Evil 2, Biohazard 2, Undercover A.D. 2025 Kei and Hundred Swords (two kernels). No accepted module
-changes.
+changes. Three faults of the first form, found by reading it, are [corrected](#corrections).
 
 ## Why these games had no CD music
 
@@ -46,6 +46,10 @@ the music by runs. Only the output is new.
 - **The ring in sound memory** is 8,128 frames a side, 184 ms (12,224 frames, 277 ms, in Undercover), as 4-bit ADPCM. The
   driver's records must prove that its two top channels are unused (62 and 63; 61 and 62 in Undercover). The worker codes
   the music and fills this ring at every visit: about 2% of the processor and up to 1% of the sound bus, by calculation.
+- **The card goes first.** A read of the sound chip keeps the bus longer than a card byte lasts. The output therefore
+  waits for the rest of a block that is coming in (two thirds of a millisecond at most, with interrupts off), and leaves
+  a longer run of the card's alone while the ring still has 120 ms. It looks once a step, before the worker asks the card
+  for its next run.
 - **The clock** is the driver's own counter, with Windows CE's tick count as the witness.
 - **The worker comes more often.** Windows CE's clock step is 25 ms. While the music plays the worker sleeps for one step
   at most, not two. No interrupt and no second thread is used.
@@ -56,7 +60,8 @@ the music by runs. Only the output is new.
 - **When the game loads its driver again**, or uses one of the two channels, or loads data over the ring, the output stops
   storing at once and begins again when the driver's records allow it.
 - **Every stop** (pause, stop, another track, the end, a fault) keys both channels off before anything else. If the sound
-  bus is taken at that moment, the ring keeps being filled and the next visit stops it.
+  bus is taken at that moment, the ring keeps being filled and the next visit stops it. The report at a game's end does
+  the same, after it has noted its numbers.
 - **Which process is the game** is read from `mapledev.dll` (the controller library): the games load it, and no system
   program or driver of these kernels does. Super Runabout's discs carry a second copy of it, which is accepted too.
 - **Hundred Swords' two discs** run the play-history recorder that uses the stream pool as scratch before the game starts.
@@ -70,10 +75,25 @@ every other; it needs `KUI_CE_CDDA_RUNS=1`. It is recorded in `reader-config` as
 `tools/check_armada_ce_excerpt.py` refuses a build whose record, kernel and code disagree. That check also proves that no
 DirectSound call is left and that no other part of the controller names the sound chip.
 
+## Corrections
+
+Build `0119c52c0d89` and the ones before it had three faults in the output. None was seen on a console.
+
+1. **The sound chip was read beside the card's reception**, up to three times a step, twice right after the worker had
+   asked for its next run. Test 86 measured about 3 µs for one such read, and the card sends a byte every 0.64 µs. Nearly
+   every run of the music would have lost bytes and come again at half speed. Now none of 1,144 runs is cut in the
+   worker's model (`ff10c7f4`).
+2. **A ring left sounding.** When a game gives its two top stream ports back to the driver while the ring sounds, the
+   driver's records no longer prove the channels. The output stopped looking after them, and the last 184 ms would have
+   repeated. It now keys off a channel that still names the ring, and no other (`dc106a21`).
+3. **Music under the report.** At a game's end the worker comes no more, and the ring repeated for as long as the report
+   stood (`9dea104f`, `3745ff51`).
+
 ## The modules
 
-Build `1cde58447a8a`, with SCI3, the music by runs and reads into video memory (`KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1
-KUI_CE_CDDA_VRAM_DMA=1 KUI_CE_CDDA_VRAM_READ=1`).
+The first form was build `1cde58447a8a`; the current files are in [the list of all
+modules](wince-cdda-all-games-test.md#modules). With SCI3, the music by runs and reads into video memory (`KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1
+KUI_CE_CDDA_VRAM_DMA=1 KUI_CE_CDDA_VRAM_READ=1`). The first form's files:
 
 | Module | Game | Bytes | Payload CRC | SHA-256 |
 |---|---|---|---|---|
@@ -89,11 +109,11 @@ KUI_CE_CDDA_VRAM_DMA=1 KUI_CE_CDDA_VRAM_READ=1`).
 
 | Check | Result |
 |---|---|
-| `make test-wince-cdda-manatee`, the output on a model of the sound chip | PASS with the four driver builds, about 3.5 million frames each heard in place. Visits up to 160 ms (253 ms for 1.01.40) apart leave no gap. No store outside the ring and the two channels. The longest stretch with interrupts off is 28.8 µs in the model |
-| The same command, the whole worker between a loaded card and that model, on a 25 ms clock, for two kernel groups | PASS, 144 scenes each: a repeating track, late visits, track change, pause and resume, driver reload, three seconds without the card, stop, a track's end, forty commands in quick succession, a stop while the bus is taken, a fault. World Party's group was run once by hand with the same result |
+| `make test-wince-cdda-manatee`, the output on a model of the sound chip | PASS with the four driver builds, over 4.2 million frames each heard in place, with the card receiving beside it. Visits up to 160 ms (253 ms for 1.01.40) apart leave no gap. No store outside the ring and the two channels. Without the card's wait the longest stretch with interrupts off is 29 µs by the model's bus; by Test 86's 3 µs for one read it is about 0.2 ms |
+| The same command, the whole worker between a loaded card and that model, on a 25 ms clock, for two kernel groups | PASS, 144 scenes each: a repeating track, late visits, track change, pause and resume, driver reload, three seconds without the card, stop, a track's end, forty commands in quick succession, a stop while the bus is taken, a fault, the report while the music plays. World Party's group was run once by hand with the same result |
 | `make test-wince-cdda-bam4-group test-wince-cdda-worms-group test-wince-cdda-wwp-group` | PASS, 12, 8 and 28 kernels, with the new process search on authored kernel lists |
 | `make test-armada-ce-stream test-worms-ce-stream test-wwp-ce-stream`, the DirectSound player from the changed shared files | PASS |
-| `tools/check_armada_ce_excerpt.py` on each module, and `--self-test` | PASS, 529,449 checks |
+| `tools/check_armada_ce_excerpt.py` on each module, and `--self-test` | PASS, 529,450 checks |
 | `build/test-wince-packaged-prepare` with each real kernel and its module, from this source and from the installed K-UI's | PASS, 904,353 to 908,077 checks each |
 | The 24 accepted modules and the 44 of build `4273cae13c8c`, built again from this source | Byte-identical, 24 of 24 and 44 of 44 |
 

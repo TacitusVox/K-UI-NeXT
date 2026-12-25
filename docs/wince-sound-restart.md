@@ -2,7 +2,8 @@
 # Windows CE CD music: the game's sound restart (25 Dec 2026)
 
 **Status: cause and fix shown on the host only. Console: not run.** One behaviour change to the CD music player, behind
-`KUI_CE_CDDA_SOUND_RESTART` (0 by default).
+`KUI_CE_CDDA_SOUND_RESTART` (0 by default). The first form of the fix, in build `0119c52c0d89`, was wrong and is
+withdrawn ([why](#the-first-form-was-wrong)); the text below describes the corrected one, `130d31f2`.
 
 ## What the owner saw
 
@@ -42,9 +43,14 @@ Free sound memory after each set load, in bytes. The first set is loaded before 
 
 ## The change
 
-While the player holds the device, the device's method table is a copy in the player's own memory with two methods
-wrapped (`src/loader/armada_ce_stream_restart.c`): `AddRef`, which is how `DirectSoundCreate` hands out a device that
-already exists, and `Release`. The player's own thread looks as well, on each visit.
+While the player holds the device, the device's method table is a copy with two methods wrapped
+(`src/loader/armada_ce_stream_restart.c`): `AddRef`, which is how `DirectSoundCreate` hands out a device that already
+exists, and `Release`. The player's own thread looks as well, on each visit.
+
+- **Where the copy lies.** In the page that Windows CE gave the game's process for the player's thread, which the
+  game's threads can read and run (`kui_armada_ce_stream_native_table`). Beside it lie two short bridges, the same 72
+  bytes as the thread's own entry: they switch to kernel mode through Windows CE's `SetKMode`, call the wrapped method
+  in the player's memory, and give the caller its old mode back.
 
 - **When it acts.** Only the player still holds the device, the count is one, and the device's list of buffers holds the
   player's alone. Without the player, this is where the count would have been zero.
@@ -57,21 +63,35 @@ already exists, and `Release`. The player's own thread looks as well, on each vi
 
 **The switch.** `KUI_CE_CDDA_SOUND_RESTART=1` needs `KUI_CE_CDDA_RUNS=1` and Worms Armageddon's group, whose library
 offsets it knows (`include/kui/wince_cdda_worms_dlls.h`, by the kernel's build). For another group the build stops. The build directory gets the suffix `-restart`. The controller grows
-by 1,312 bytes of code and 172 of state.
+by about 1.8 KB of code and data.
 
 **On the report** the row `RESTARTS FREED CURRENT OWNER DEVICE` begins with the restarts served and the pieces freed. A
 value of `10000` or more in the second means that the sound memory's list could not be followed.
 
+## The first form was wrong
+
+Build `0119c52c0d89` kept the copied table and both wrapped methods in the player's own memory, above `0x80000000`.
+Windows CE runs a game's threads in user mode, where a load or a jump at such an address is an address error. The game
+would have stopped at its first DirectSound call after the music started. A review of the code found it on 24 Dec 2026
+(CST), after the build was sent and before anybody reported a run.
+
+The host checks had passed it because the interpreter ran every thread in kernel mode. It now runs the game's threads in
+user mode, refuses every access at `0x80000000` and above, and follows `SetKMode`. The first form then stops where it was
+expected to: `USER MODE ADDRESS ERROR load 8cec8764`, in the game's main thread.
+
 ## Host checks
 
-- The compiled module's own object code in the same interpreter, 40 set loads each with the player above and below the
-  game's priority: all 28 loads of a real set work, the 12 invalid set numbers fail as they do without the player, every
-  note test sounds, and the free memory after each set is the number without the player. 28 restarts, 112 pieces, none
-  refused. In a run that logged every voice start, all 180 of the game's had the same sample, format and loop as
-  without the player. In a run whose looping notes were still held at each change of the set, only the player's own two
-  voices were on after each of six loads, so nothing plays on from the freed memory.
-- `make test-wince-sound-restart`: 24 cases of the change on a modelled library, 15 of the player with it, and the
-  player's whole fixture with the switch on (66 cases).
+- The compiled module's own object code in the same interpreter, with the game's threads in user mode, 40 set loads each
+  with the player above and below the game's priority: all 28 loads of a real set work, the 12 invalid set numbers fail
+  as they do without the player, and the free memory after each set is the number without the player. 28 restarts, 112
+  pieces, none refused, and 120 changes of the processor mode each way.
+- On the first form, with the same logic on the same thread but in kernel mode: in a run that logged every voice start,
+  all 180 of the game's had the same sample, format and loop as without the player. In a run whose looping notes were
+  still held at each change of the set, only the player's own two voices were on after each of six loads, so nothing
+  plays on from the freed memory.
+- `make test-wince-sound-restart`: 25 cases of the change on a modelled library, for both kernels; the table and its two
+  bridges on a small SH-4 model in user mode (13,772 checks); 15 cases of the player with it, and the player's whole
+  fixture with the switch on (66 cases).
 - With the switch off, the nine controllers built (Armada, Worms Armageddon, Bust-A-Move 4 and World Party, each as
   shipped and with SCI3 and runs, and Sega Rally 2) are byte for byte those of `c9d6483`, and on `284b213` those of
   `284b213`. The payload check over all accepted recipes was not run for this change alone.
