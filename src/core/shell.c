@@ -2562,6 +2562,15 @@ static enum kui_shell_action files_input(struct kui_shell *s,unsigned buttons) {
     if(buttons&KUI_SHELL_Y) return files_keyboard(s,KUI_FILES_OP_MKDIR);
     enum kui_shell_action scroll=files_scroll_input(s,false,buttons);
     if(scroll!=KUI_SHELL_NONE || s->files_scroll.pending_step)return scroll;
+    if(buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT) {
+        /* The rows before or after the page that holds the highlighted one. */
+        const struct kui_files_page *l=kui_shell_files_page(s,false);
+        bool right=buttons==KUI_SHELL_RIGHT;
+        if(!l->count || (right?l->before+l->count>=l->total:!l->before))return KUI_SHELL_NONE;
+        files_quiet(s);
+        return list_files(s,false,right?KUI_FILES_SEEK_NEXT:KUI_FILES_SEEK_PREVIOUS,
+            right?l->last:l->first,right?l->last_directory:l->first_directory);
+    }
     if(buttons&KUI_SHELL_X) {
         s->files_action_selected=0;files_quiet(s);s->page=KUI_SHELL_FILES_ACTIONS;
         return KUI_SHELL_NONE;

@@ -5652,7 +5652,6 @@ static void files_controls(void) {
     kui_shell_set_files_listing(&s,&picked);
     assert(!strcmp(s.files_listing.entries[0].name,"Games") && s.files_listing.count==8);
     /* Crossing a storage chunk scrolls by one; reversing uses the cached rows. */
-    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
     assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.files_selected==0);
     for(unsigned i=1;i<8;i++)assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && s.files_selected==i);
     assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_FILES_LIST && s.files_request.seek==KUI_FILES_SEEK_NEXT);
@@ -5829,6 +5828,49 @@ static void files_controls(void) {
     kui_shell_set_files_listing(&s,&broken);assert(!s.files_listing.count);
     puts("PASS File Manager: continuous scrolling and cached reversals, open-with, protected items, copy/move/delete/rename/new folder flows");
 }
+/* LEFT and RIGHT turn the page that holds the highlighted row. */
+static void files_page_keys(void) {
+    static const char *const middle[]={"a.txt","b.txt","c.txt","d.txt","e.txt","f.txt","g.txt","h.txt"};
+    static const char *const last[]={"x.txt","y.txt"};
+    static const bool none[8]={false};
+    struct kui_files_page pages[3]={files_result("/",false,8,0,18,root_names,root_directories),
+        files_result("/",false,8,8,18,middle,none),files_result("/",false,2,16,18,last,none)};
+    reset(KUI_SHELL_FILES);
+    /* Nothing listed yet. */
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
+    kui_shell_set_files_listing(&s,&pages[0]);s.files_selected=3;
+    snprintf(s.files_notice,sizeof(s.files_notice),"Deleted old");
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.files_selected==3 && s.files_notice[0]);
+    assert(press(KUI_SHELL_RIGHT|KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.files_listing.count==8);
+    assert(press(KUI_SHELL_RIGHT,true)==KUI_SHELL_NONE && s.files_listing.count==8);
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_FILES_LIST && !s.files_notice[0]);
+    assert(s.files_request.seek==KUI_FILES_SEEK_NEXT && !strcmp(s.files_request.anchor,"song.ogg"));
+    assert(!s.files_request.anchor_directory && !strcmp(s.files_request.path,"/"));
+    kui_shell_set_files_listing(&s,&pages[1]);
+    assert(s.files_selected==0 && s.files_scroll.first==8 && !strcmp(kui_shell_files_row(&s,false,8)->name,"a.txt"));
+    s.files_selected=5;
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.anchor,"h.txt"));
+    kui_shell_set_files_listing(&s,&pages[2]);s.files_selected=1;
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.files_selected==1 && s.files_listing.count==2);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_FILES_LIST && s.files_request.seek==KUI_FILES_SEEK_PREVIOUS);
+    assert(!strcmp(s.files_request.anchor,"x.txt") && !s.files_request.anchor_directory);
+    kui_shell_set_files_listing(&s,&pages[1]);assert(s.files_selected==0);
+    /* Rows of two pages on screen: the page is the highlighted row's. */
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_FILES_LIST && s.files_scroll.pending_step);
+    struct kui_files_request step=s.files_request;
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE);
+    assert(s.files_scroll.pending_step==-1 && !memcmp(&step,&s.files_request,sizeof(step)));
+    kui_shell_set_files_listing(&s,&pages[0]);
+    assert(s.files_selected==7 && kui_shell_files_page(&s,false)->before==0);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.anchor,"song.ogg"));
+    /* A page that begins with a folder is asked for as one. */
+    struct kui_files_page folders=files_result("/",false,8,8,18,root_names,root_directories);
+    kui_shell_set_files_listing(&s,&folders);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.anchor,"Games"));
+    assert(s.files_request.anchor_directory);
+    puts("PASS File Manager pages: LEFT and RIGHT list the rows before and after, and stop at both ends");
+}
 /* Saves are asked about twice, and the button that answered the first
  * question never answers the second. */
 static void files_saves_open(const char *leaf,bool directory,unsigned action) {
@@ -5957,7 +5999,9 @@ static void files_rendering(void) {
     assert(strstr(drawn,"Games") && strstr(drawn,"readme.txt") && strstr(drawn,"DIR") && strstr(drawn,"TXT"));
     assert(strstr(drawn,"Items 1-8 of 12") && strstr(drawn,"Modified 2026-09-26 14:03") && strstr(drawn,"14.0 KB"));
     assert(strstr(drawn,"A Open   X Actions   Y New folder   R Refresh") && strstr(drawn,"B Up   START Home"));
-    assert(strstr(drawn,"UP/DOWN Scroll") && !strstr(drawn,"LEFT/RIGHT Page"));
+    assert(strstr(drawn,"B Up   START Home   UP/DOWN Row   LEFT/RIGHT Page\n"));
+    s.files_screenshots=true;render(&v);assert(strstr(drawn,"B Back   START Home   D-pad Rows and pages\n"));
+    s.files_screenshots=false;render(&v);
     assert(pixels[1+196*640+593]==0x675e && pixels[1+363*640+593]==0x318a);
     s.files_selected=7;assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_FILES_LIST);
     static const char *const more[]={"track01.raw","video.bin","zeta.txt","~temp"};
@@ -9184,7 +9228,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9250,7 +9294,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");
