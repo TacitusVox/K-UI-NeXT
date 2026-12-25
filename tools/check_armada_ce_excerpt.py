@@ -125,7 +125,7 @@ STREAM_RESTART_NATIVE_CALLERS = {("call", "armada_ce_stream_restart.c"): 1}
 # no native object, so its own bridge calls and its owner reader are gone. One
 # unit more plays the music through the sound chip, and it alone names the
 # chip's registers and memory.
-MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2')
+MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2', 'UNDERCOVER')
 MANATEE_UNIT = 'armada_ce_stream_manatee.c'
 STREAM_MANATEE_NATIVE_CALLERS = {("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
                                  ("native_call", "armada_ce_stream_native.c"): 1}
@@ -1371,7 +1371,8 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
         if (count != len(STREAM_OWNER_BODIES["_mask_begin"]) or
                 region(payload, start - STREAM_BASE, count, "_mask_begin") != STREAM_OWNER_BODIES["_mask_begin"]):
             raise ValueError("The worker's interrupt mask changed")
-        return {"complete_owner_reader_bodies_pinned": 1, "kernel_profile": bam4_profile_name(),
+        return {"complete_owner_reader_bodies_pinned": 1,
+                "kernel_profile": worms_profile_name() if worms else bam4_profile_name(),
                 "native_owner_reader_absent": True}
     bodies = stream_owner_bodies(bam4=bam4, worms=worms, wwp=wwp)
     for name, expected in bodies.items():
@@ -1902,7 +1903,8 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     controller_locals = local_spans(elf)
     restart = recorded_sound_restart(directory)
     manatee = recorded_manatee(directory)
-    if manatee != bool(stream and bam4 and BAM4_KERNEL and BAM4_KERNEL['name'] in MANATEE_KERNELS):
+    group = BAM4_KERNEL if bam4 else WORMS_KERNEL if worms else None
+    if manatee != bool(stream and group and group['name'] in MANATEE_KERNELS):
         raise ValueError("The output through the game's MANATEE driver belongs to the kernels without "
                          "DirectSound, and to all of them")
     if manatee != ((directory / "stream-manatee.ci").exists()):

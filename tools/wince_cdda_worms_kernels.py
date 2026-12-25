@@ -24,6 +24,13 @@ DLLs are compared with the reviewed kernel of each build, which must be among
 the kernels given. Two of them hold no sound DLL: theirs are the files on the
 disc (--disc-dlls), known by SHA-256.
 
+The kernels in MANATEE_NAMES hold no dsound.dll, and no file on their discs is
+one: the game plays its sound through Sega's MANATEE driver. Its module plays
+the CD music through that driver (KUI_CE_CDDA_OUTPUT=manatee,
+docs/wince-cdda-manatee.md); the record has mapledev.dll's ROM table entry in
+place of the two sound DLLs', which only the game's process loads
+(game_module in tools/wince_cdda_bam4_kernels.py).
+
 For every kernel the values of include/kui/wince_cdda_worms_dlls.h are read
 back from its own DLLs (check_sound, check_core).
 
@@ -47,6 +54,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import armada_ce_rom_audit  # noqa: E402
 from armada_pe_audio_audit import PE  # noqa: E402
+from wince_cdda_bam4_kernels import game_module  # noqa: E402
 from wince_cdda_wwp_kernels import (DLLS, HEADER_KEYS, compare_dll, compare_nk, crc32,  # noqa: E402
                                     loaded)
 
@@ -66,7 +74,10 @@ CANDIDATES = {
     'EISEI_MEIJIN_III': 'a7732659338338da63e797de99805609ab89e7a5351a15046750cc874a2ee936',
     'SUPER_PRODUCERS': '45ffe778a6d07b8b66e45f94bfd777ba8f070a640136d1e3324c23c877ff993f',
     'QUARTERBACK_CLUB_2000': '3bc1b35610c9a5f8d7bf8fca79832a8f8158c9a9d97ac3e2171843f2961adfdc',
+    'UNDERCOVER': 'de89652550181482a1edc13f69d05e30fa234b3028360ea5a4a583c5de98a6d4',
 }
+# No DirectSound: the CD music plays through the game's own MANATEE driver.
+MANATEE_NAMES = ('UNDERCOVER',)
 # The kernels that are Worms Armageddon's but for another dsound.dll build, and
 # the reviewed kernel whose DLL defines it.
 OWN_SOUND = {'QUARTERBACK_CLUB_2000': 'QUARTERBACK_CLUB_2000'}
@@ -293,7 +304,11 @@ def derive(reference, rom, raw, name=REFERENCE_NAME, references=None):
     if h['ram_end'] != RAM_END or (h['driver_globals_address'], h['driver_globals_bytes']) != OEM:
         raise ValueError('RAM end or OEM globals differ from %s: other pool placement' % LABEL)
     held = [dll for dll in DLLS if dll in rom.modules]
-    if not older and len(held) != len(DLLS) or older and not {'coredll.dll', 'wsegacd.dll'} <= set(held):
+    manatee = name in MANATEE_NAMES
+    if manatee:
+        if 'dsound.dll' in held or not {'coredll.dll', 'wsegacd.dll'} <= set(held):
+            raise ValueError('Not a kernel of a game without DirectSound: it holds ' + ', '.join(held))
+    elif not older and len(held) != len(DLLS) or older and not {'coredll.dll', 'wsegacd.dll'} <= set(held):
         raise ValueError('The kernel ROM holds only %s: no DirectSound to bind' % ', '.join(held))
     dlls = {}
     for dll in held:
@@ -311,8 +326,9 @@ def derive(reference, rom, raw, name=REFERENCE_NAME, references=None):
         data_shift=shift, nk_words_differing=nk['differing'], nk_words_moved=nk['moved'],
         romhdr=rom.header_address, romhdr_crc=crc32(rom.address_read(rom.header_address, 84)),
         ram_start=h['ram_start'], ram_free=h['ram_free'], ram_end=h['ram_end'],
-        **{dll[:-4] + '_toc': dlls[dll]['toc'] if dll in dlls else 0
+        **{dll[:-4] + '_toc': dlls[dll]['toc'] if dll in dlls and not (manatee and dll == 'sndcore.dll') else 0
            for dll in ('coredll.dll', 'sndcore.dll', 'dsound.dll')},
+        **({'mapledev_toc': game_module(rom)} if manatee else {}),
         coredll_debug_stamps=dlls['coredll.dll']['stamps'],
         dll_bases={dll: dlls[dll]['base'] for dll in held},
         dll_words_compared={dll: dlls[dll]['words_compared'] for dll in held},
@@ -334,6 +350,8 @@ def emit(name, values):
         text = (str(value) if key == 'kernel_bytes' else
                 '(-0x%x)' % -value if value < 0 else '0x%x' % value)
         lines.append('#define KUI_WINCE_CDDA_WORMS_%s %s' % (key.upper(), text))
+        if key == 'dsound_toc' and 'mapledev_toc' in values:
+            lines.append('#define KUI_WINCE_CDDA_WORMS_MAPLEDEV_TOC 0x%x' % values['mapledev_toc'])
     for key in BUILD_KEYS:
         if key in values:
             lines.append('#define KUI_WINCE_CDDA_WORMS_{0} KUI_WINCE_CDDA_WORMS_{0}_{1}'.format(key.upper(), values[key]))
@@ -356,7 +374,7 @@ def header_values(text=None):
         values = {key.lower(): int(value, 0) for key, value in re.findall(
             r'#define KUI_WINCE_CDDA_WORMS_(\w+) \(?(-?(?:0x[0-9a-f]+|\d+))\)?\n', block)}
         sha = re.search(r'#define KUI_WINCE_CDDA_WORMS_SHA256_BYTES \\\n(.*?)(?:\n(?!\s)|\Z)', block, re.S)
-        if not sha or set(values) != set(HEADER_KEYS):
+        if not sha or set(values) != set(HEADER_KEYS) | ({'mapledev_toc'} if name in MANATEE_NAMES else set()):
             raise ValueError('Header block for %s is incomplete' % name)
         values.update((key.lower(), build) for key, build in re.findall(
             r'#define KUI_WINCE_CDDA_WORMS_(SOUND|CORE) KUI_WINCE_CDDA_WORMS_\1_(\w+)\n', block))
@@ -393,10 +411,11 @@ def main():
         values = dict(derive(reference, rom, raw, name, {key: roms[key][0] for key in needed}), kernel_sha256=digest)
         places = contract(*(values.get(key, REFERENCE_NAME) for key in BUILD_KEYS))
         critical = check_core(reference, rom, places)
+        manatee = name in MANATEE_NAMES
         sources = [('kernel', {dll: rom_dll(rom, dll) for dll in SOUND_DLLS})] if values['dsound_toc'] else []
         if name in OLDER_KERNELS and disc:
             sources.append(('disc', disc))
-        if not sources:
+        if not sources and not manatee:
             parser.error("%s's kernel holds no sound DLL: give the disc's with --disc-dlls" % name)
         for _, dlls in sources:
             check_sound(dlls['dsound.dll'], dlls['sndcore.dll'], places, critical)
@@ -420,7 +439,8 @@ def main():
     if args.check_header:
         recorded = header_values()
         for name, values in report['kernels'].items():
-            want = {key: values[key] for key in HEADER_KEYS + BUILD_KEYS + ('kernel_sha256',) if key in values}
+            want = {key: values[key] for key in HEADER_KEYS + BUILD_KEYS + ('mapledev_toc', 'kernel_sha256')
+                    if key in values}
             if recorded.get(name) != want:
                 raise SystemExit('Header values for %s differ: %s against %s' % (name, recorded.get(name), want))
         print('Header agrees with the kernels')

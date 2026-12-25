@@ -9,8 +9,20 @@
 #define GAME_NODE UINT32_C(0x8c300500)
 #define OTHER_NODE UINT32_C(0x8c300600)
 #define GAME_HANDLE UINT32_C(0x12345678)
+/* coredll.dll of each group, spelled out apart from the headers. */
+#if defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
+static const uint32_t api_rva[11]={0x8900u,0x83f4u,0x82e4u,0x8414u,0x8358u,
+    0x8110u,0x848cu,0x8494u,0x8824u,0x88b8u,0x84ecu};
+static const uint32_t core_rva[4]={0x1000u,0x1c000u,0x1d000u,0x1e000u},core_size[4]={0x1a0efu,0xecu,0xfe0u,0x218u};
+#define CORE_SPAN 0x21000u
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_RVA==0x8a78u && KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x8adcu,
+    "Worms Armageddon's coredll.dll places");
+#else
 static const uint32_t api_rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877cu,0x852cu,
     0x88acu,0x88b4u,0x8c44u,0x8cd8u,0x890cu};
+static const uint32_t core_rva[4]={0x1000u,0x2e000u,0x2f000u,0x31000u},core_size[4]={0x2ccc4u,0x164u,0x1848u,0x218u};
+#define CORE_SPAN 0x34000u
+#endif
 static const uint32_t api_size[11]={8u,8u,32u,8u,32u,8u,8u,8u,20u,8u,8u};
 static const uint32_t api_crc[11]={0xc1eabb03u,0xd3f7581fu,0xa6a3bf77u,0xe1c13a9du,
     0xddf88da0u,0x4dcea5a7u,0x3a94fd2au,0x08a29fa8u,0x7ae32575u,0x914c763fu,0xdce3a077u};
@@ -26,6 +38,18 @@ static void attach(uint32_t node,unsigned index) {
     put(&m,node+12u,get(&m,node+12u)|UINT32_C(1)<<index);
     put(&m,node+16u+4u*(index/2u),get(&m,node+16u+4u*(index/2u))|UINT32_C(1)<<(16u*(index&1u)));
 }
+static void coredll(unsigned owner) {
+    static const uint32_t flags[4]={0x60000020u,0xc0300040u,0x40002040u,0x40000040u};
+    const uint32_t table=TEST_CORE_BASE+core_rva[1]+core_size[1]+12u;
+    core_module(&m,owner);
+    put(&m,TEST_CORE_NODE+124u,CORE_SPAN);put(&m,TEST_CORE_NODE+176u,table);
+    for(unsigned i=0;i<4u;i++) {
+        virtual_put(&m,table+28u*i,i==1u?loaded_data_bytes(core_size[i],"coredll.dll",4u):core_size[i]);
+        virtual_put(&m,table+28u*i+4u,core_rva[i]);
+        virtual_put(&m,table+28u*i+8u,TEST_CORE_BASE+core_rva[i]);
+        virtual_put(&m,table+28u*i+16u,flags[i]);
+    }
+}
 static void node(uint32_t at,uint32_t next,uint32_t toc,uint32_t kind) {
     put(&m,at,at);put(&m,at+4u,next);put(&m,at+12u,0);
     for(unsigned i=0;i<16u;i++) put(&m,at+16u+4u*i,0);
@@ -39,7 +63,7 @@ static void list(unsigned owner,bool code) {
     memset(&m,0,sizeof(m));
     put(&m,KUI_ARMADA_CE_LIVE_HEAP_LOW,0x8c200000u);put(&m,KUI_ARMADA_CE_LIVE_HEAP_HIGH,0x8cf40000u);
     put(&m,KUI_ARMADA_CE_LIVE_MODULE_HEAD,OTHER_NODE);
-    core_module(&m,owner);
+    coredll(owner);
     put(&m,TEST_CORE_NODE+96u,KUI_ARMADA_CE_LIVE_COREDLL_TOC);
     put(&m,TEST_CORE_NODE+4u,0);put(&m,TEST_CORE_NODE+12u,0);
     for(unsigned i=0;i<16u;i++) put(&m,TEST_CORE_NODE+16u+4u*i,0);
