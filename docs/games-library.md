@@ -14,6 +14,15 @@ also keeps the highlighted name when it still exists. A removed selection
 falls back to the first row; a removed remembered folder falls back to
 `/Games`. This never starts a game automatically.
 
+**X** on Home continues with that row in one press. It lists the remembered
+folder with all games shown and opens the row as **A** does: a game goes to
+its launch page, a game with two versions asks for one, a disc set lists its
+discs and a folder opens. **A** on the launch page still starts the game. The
+key appears in Home's footer once a row is remembered, and the Games row on
+Home names it. If the row is gone, the list says "The last game was not
+found. Choose another game." and nothing opens. A list without rows, such as
+one that was stopped, does not replace the remembered row.
+
 The storage worker saves the selection after a short idle interval and before
 a game handoff. Two small CRC/sequence records at
 `KUI/apps/games/selection-a.bin` and `selection-b.bin` retain the prior complete
