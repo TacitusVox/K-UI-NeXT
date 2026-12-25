@@ -97,6 +97,16 @@ static const struct kui_game_vga_edit kui_port_split_magforce_us[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+/* Stunt GP (Europe), AUDIO64: docs/cdda-stunt-gp-study.md. The game's own
+ * picker (8C060518) goes round all 64 entries of its port table and never
+ * reads the driver's playing bytes, so it takes ports 62 and 63 in turn.
+ * One halfword, its count, 64 to 62: it then uses ports 0..61. */
+static const struct kui_game_vga_edit kui_port_split_stunt_gp_eu[] = {
+    {0x050538, 0xe540, 0xe53e},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T41202M", "V1.005", 'J', 1492928u, 0x95b30df7u,
         kui_port_split_boku_no_tennis_jp,
@@ -137,6 +147,12 @@ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T40208N", "V1.001", 'U', 535880u, 0xff1143d5u,
         kui_port_split_magforce_us,
         sizeof(kui_port_split_magforce_us) / sizeof(kui_port_split_magforce_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        kui_port_split_stunt_gp_eu,
+        sizeof(kui_port_split_stunt_gp_eu) / sizeof(kui_port_split_stunt_gp_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 };

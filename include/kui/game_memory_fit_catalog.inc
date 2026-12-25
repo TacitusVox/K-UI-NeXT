@@ -170,6 +170,40 @@ static const struct kui_game_vga_edit kui_memory_fit_jet_coaster_dream_2_jp[] = 
 };
 #endif
 
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+/* Stunt GP (Europe) with CD music On: docs/cdda-stunt-gp-study.md. Six
+ * halfwords:
+ * - the first two point the start-up's end-word literal (8C03C7E8, both its
+ *   loads are the pool's; crt0 keeps its own) at a word of the maths module
+ *   that lies behind the zero-filled memory and is dead once the pool starts;
+ * - the next two put the new end there: 8C245420, so the pool starts at
+ *   8C245440 instead of 32 bytes into that module;
+ * - the last two move the controllers' send buffer into the room this
+ *   leaves (8C23F400): the library's receive room runs over the game's own
+ *   send buffer, and the reader refuses two that overlap. */
+static const struct kui_game_vga_edit kui_memory_fit_stunt_gp_eu[] = {
+    {0x02c7e8, 0x500c, 0xf0bc},
+    {0x02c7ea, 0x8c0d, 0x8c23},
+    {0x22f0bc, 0xf3e4, 0x5420},
+    {0x22f0be, 0x8c23, 0x8c24},
+    {0x02eb04, 0xe64c, 0xf400},
+    {0x02eb06, 0x8c19, 0x8c23},
+};
+#endif
+
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+/* Expendable (Japan) with CD music On: docs/cdda-large-programs-study.md 2.2.
+ * Two halfwords, one size: the block that holds the game's world, 9,000,000
+ * bytes (0x00895440), asks 327,680 bytes less (0x00845440) and fits beside
+ * the reader's lease. The literal at 8C044004 is the request; the one at
+ * 8C014264 is the bound the load routine checks. The largest level set of
+ * the disc and the staff roll stay below the new size. */
+static const struct kui_game_vga_edit kui_memory_fit_expendable_jp[] = {
+    {0x004266, 0x0089, 0x0084},
+    {0x034006, 0x0089, 0x0084},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -219,6 +253,18 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
         kui_memory_fit_jet_coaster_dream_2_jp,
         sizeof(kui_memory_fit_jet_coaster_dream_2_jp) / sizeof(kui_memory_fit_jet_coaster_dream_2_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        kui_memory_fit_stunt_gp_eu,
+        sizeof(kui_memory_fit_stunt_gp_eu) / sizeof(kui_memory_fit_stunt_gp_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+    {"T15003M", "V1.001", 'J', 4932582u, 0xd1f8f4f2u,
+        kui_memory_fit_expendable_jp,
+        sizeof(kui_memory_fit_expendable_jp) / sizeof(kui_memory_fit_expendable_jp[0]),
         NULL, 0, NULL, 0},
 #endif
 };

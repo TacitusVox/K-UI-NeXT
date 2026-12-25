@@ -20,7 +20,7 @@ struct spec_entry {
     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
     const struct spec_edit *edits; size_t count;
     const struct spec_literal *literals; size_t literal_count;
-    /* Design M only: the padding that takes the program's new end word. */
+    /* Design M and Stunt GP: the word that takes the pool's new end word. */
     uint32_t pad;
 };
 #define EDITS(...) .edits = (const struct spec_edit[]){__VA_ARGS__}, \
@@ -156,7 +156,26 @@ static const struct spec_entry spec[] = {
         EDITS({0x00022E, 0x003A, 0x0035}), LITERALS({0x00022C, 0x003a9800u, 0x00359800u})},
 #endif
     /* --stunt-gp */
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+    /* docs/cdda-stunt-gp-study.md 4: the start-up's literal names the word
+     * of the dead maths module; that word is the pool's new end word; the
+     * controllers' send buffer lies between the two. */
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        "41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc",
+        EDITS({0x02C7E8, 0x500C, 0xF0BC}, {0x02C7EA, 0x8C0D, 0x8C23}, {0x22F0BC, 0xF3E4, 0x5420},
+              {0x22F0BE, 0x8C23, 0x8C24}, {0x02EB04, 0xE64C, 0xF400}, {0x02EB06, 0x8C19, 0x8C23}),
+        LITERALS({0x02C7E8, 0x8c0d500cu, 0x8c23f0bcu}, {0x22F0BC, 0x8c23f3e4u, 0x8c245420u},
+                 {0x02EB04, 0x8c19e64cu, 0x8c23f400u}), .pad = 0x22F0BC},
+#endif
     /* --large-fit */
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+    /* docs/cdda-large-programs-study.md 2.2: the world block, 9,000,000 to
+     * 8,672,320 bytes, in the load routine's check and in the request. */
+    {"T15003M   ", "V1.001", 'J', 4932582u, 0xd1f8f4f2u,
+        "a8a0f37353f2f4e38eded816cff7bcc651aa70c3481fca3646029dfd42abbde2",
+        EDITS({0x004266, 0x0089, 0x0084}, {0x034006, 0x0089, 0x0084}),
+        LITERALS({0x004264, 9000000u, 8672320u}, {0x034004, 9000000u, 8672320u})},
+#endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 
@@ -280,7 +299,7 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
             const struct spec_literal *l = &e->literals[k];
             assert(long_word(original + l->at) == l->before && long_word(x + l->at) == l->after);
         }
-        /* Design M, the start-up's arithmetic from the new end word: the
+        /* The start-up's arithmetic from the new end word: the
          * pool's first byte 32 past its 32-byte unit, to 8D000000, and
          * behind the program. */
         if (e->pad) {

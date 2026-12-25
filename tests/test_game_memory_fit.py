@@ -41,7 +41,11 @@ OPTIONS = {
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
     "--coaster2": "KUI_NATIVE_COASTER2_FIT",
     # --stunt-gp
+    # docs/cdda-stunt-gp-study.md 6.2
+    "--stunt-gp": "KUI_NATIVE_STUNT_GP",
     # --large-fit
+    # docs/cdda-large-programs-study.md 6.2
+    "--large-fit": "KUI_NATIVE_LARGE_FIT",
     # --speed-devils: new rows for the three, docs/cdda-speed-devils-music-study.md 7.2
     "--speed-devils": "KUI_NATIVE_SPEED_DEVILS_FIT",
 }

@@ -164,6 +164,9 @@ TOY_SPEED_DEVILS_FIT ?= 0
 # is too small for a lease: the stage takes only their six reviewed arenas.
 TOY_B1_ARENA ?= 0
 TOY_DIRECT_TAIL ?= 0
+# docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
+# rows and Expendable (Japan)'s memory-fit row; stage only.
+TOY_LARGE_FIT ?= 0
 # docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
 # beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.
 TOY_EXIT_J ?= 0
@@ -180,6 +183,10 @@ TOY_REDLINE ?= 0
 # pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
 # stage and entry only.
 TOY_SG2 ?= 0
+# docs/cdda-stunt-gp-study.md 6.2: Stunt GP (Europe): its memory-fit and
+# port-split rows, and extension bit 2 for its reviewed record; stage and
+# entry only.
+TOY_STUNT_GP ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1787,6 +1794,20 @@ $(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SG2),0)
 $(error TOY_SG2 must be 0 or 1)
 endif
+ifeq ($(TOY_STUNT_GP),1)
+# docs/cdda-stunt-gp-study.md 6.2: Stunt GP (Europe)'s rows, identified and
+# applied by the stage like the others, and the extension word with bit 2.
+# Kit J's word keeps its own bit, so the two never share a build.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_PORT_SPLIT)$(TOY_AIRFORCE),110)
+$(error TOY_STUNT_GP needs TOY_MEMORY_FIT=1, TOY_PORT_SPLIT=1 and TOY_AIRFORCE=0)
+endif
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_STUNT_GP=1
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: include/kui/native_extension_capability.h
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc include/kui/game_port_split_catalog.inc
+$(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_STUNT_GP),0)
+$(error TOY_STUNT_GP must be 0 or 1)
+endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 # docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
 # the memory-fit catalog, identified and applied by the stage like the others.
@@ -1833,6 +1854,18 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc include/kui/game_tv60_cata
 $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SPEED_DEVILS_FIT),0)
 $(error TOY_SPEED_DEVILS_FIT must be 0 or 1)
+endif
+ifeq ($(TOY_LARGE_FIT),1)
+# docs/cdda-large-programs-study.md 6.2: the rows for the programs so large
+# that most of the file is zeros. They are cut by six bytes before the
+# hand-over, so a memory-fit row among them needs its own size there.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_DIRECT_TAIL)$(TOY_MEMORY_FIT_OWN_SIZE),111)
+$(error TOY_LARGE_FIT needs TOY_MEMORY_FIT=1, TOY_DIRECT_TAIL=1 and TOY_MEMORY_FIT_OWN_SIZE=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_LARGE_FIT=1
+$(STAGE_OBJ): include/kui/native_direct_tail.h include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_LARGE_FIT),0)
+$(error TOY_LARGE_FIT must be 0 or 1)
 endif
 ifeq ($(TOY_B1_ARENA),1)
 # docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
@@ -1946,6 +1979,9 @@ endif
 ifeq ($(TOY_SG2),1)
 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
 endif
+ifeq ($(TOY_STUNT_GP),1)
+	@printf '%s\n' 'TOY_STUNT_GP=1' >> $@.tmp
+endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
 endif
@@ -1960,6 +1996,9 @@ ifeq ($(TOY_COASTER2_FIT),1)
 endif
 ifeq ($(TOY_SPEED_DEVILS_FIT),1)
 	@printf '%s\n' 'TOY_SPEED_DEVILS_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_LARGE_FIT),1)
+	@printf '%s\n' 'TOY_LARGE_FIT=1' >> $@.tmp
 endif
 ifeq ($(TOY_B1_ARENA),1)
 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp

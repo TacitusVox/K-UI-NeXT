@@ -39,12 +39,16 @@ static const struct spec_row spec[] = {
         "4526090cb90840370518beb404fe1ec45c6aa20ef0247c46134573a595a969bf", 0x038684, {0, 0, 0}},
     {"T40208N   ", "V1.001", 'U', 535880u, 0xff1143d5u,
         "8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3", 0x03875E, {0, 0, 0}},
+    /* docs/cdda-stunt-gp-study.md 6.2, with KUI_NATIVE_STUNT_GP. */
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        "41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc", 0x050538, {0, 0, 0}},
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 #define MAX_EDITS 6u
 #define BANGAI_O_US 6u
 #define MH2_JP 7u
 #define MAGFORCE_US 8u
+#define STUNT_GP_EU 9u
 
 /* The call's three edits, at first, first + 2 and first + 6 (the jsr at
  * first + 4 is not edited): one-shot ports, stream ports, MIDI voices. */
@@ -62,6 +66,10 @@ static size_t spec_edits(const struct spec_row *r, struct kui_game_vga_edit out[
         out[0] = (struct kui_game_vga_edit){r->first, 0xE320, 0xE31E};
         out[1] = (struct kui_game_vga_edit){0x038792, 0x8801, 0xC8FE};
         return 2;
+    }
+    if (r == &spec[STUNT_GP_EU]) {
+        out[0] = (struct kui_game_vga_edit){r->first, 0xE540, 0xE53E};
+        return 1;
     }
     if (r == &spec[MH2_JP]) {
         out[0] = (struct kui_game_vga_edit){r->first, 0xE600, 0xE602};
@@ -141,6 +149,9 @@ static void check_meaning(void) {
             assert(p->count == 2 && p->edits[0].replacement == 0xE31E);
             for (unsigned flag = 0; flag < 256; ++flag)
                 assert((!(flag & (p->edits[1].replacement & 255u))) == (flag < 2u));
+        } else if (i == STUNT_GP_EU) {
+            assert(p->count == 1 && p->edits[0].offset == 0x050538);
+            assert(p->edits[0].expected == 0xE540 && p->edits[0].replacement == 0xE53E);
         } else assert(p->count == 3 || p->count == 6);
         uint32_t o = p->edits[0].offset;
         for (size_t k = 0; i < MH2_JP && k < 3; ++k) {
@@ -206,6 +217,11 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         assert(word(c) == 0xD052 && word(c+2) == 0xE600 && word(c+4) == 0xE520 &&
                word(c+6) == 0x400B && word(c+8) == 0xE408);
         assert(word(x + r->first) == 0xE602);
+    } else if (real && index == STUNT_GP_EU) {
+        /* The picker's count, mov #64,r5 to mov #62,r5. Its loop reads it
+         * twice: cmp/hs r5,r2 (the port's wrap) and cmp/hs r5,r6 (the end). */
+        assert(word(original + r->first) == 0xE540 && word(x + r->first) == 0xE53E);
+        assert(word(original + r->first + 0x18) == 0x3252 && word(original + r->first + 0x22) == 0x3652);
     } else if (real) {
         /* The call, from two bytes before the first edit: mov.l split,r2;
          * mov #62,r5; mov #2,r6; jsr @r2; mov #0,r4 (before: #64, #0, r6). */
@@ -374,7 +390,7 @@ static void originals(char **paths, size_t count) {
 
 int main(int argc, char **argv) {
     assert(argc == 1 || argc == 3 || argc == 5 || argc == 1 + 2 * (int)MH2_JP ||
-           argc == 1 + 2 * (int)MAGFORCE_US || argc == 1 + 2 * (int)SPEC_COUNT);
+           argc == 1 + 2 * (int)MAGFORCE_US || argc == 1 + 2 * (int)STUNT_GP_EU || argc == 1 + 2 * (int)SPEC_COUNT);
     check_catalog();
     check_meaning();
     printf("table and meaning: %zu rows, as section 3\n", SPEC_COUNT);

@@ -102,7 +102,18 @@ OPTIONS = [
          [(0x00022E, 0x003A, 0x0035)]),
     ], says="Jet Coaster Dream 2's row"),
     # --stunt-gp
+    # docs/cdda-stunt-gp-study.md 6.2: Stunt GP (E); its record needs bit 2.
+    Option('--stunt-gp', 'TOY_STUNT_GP', [
+        ('T22904D 50', 'V1.001', 'E', 2290668, 0x350C57B6, '_kui_memory_fit_stunt_gp_eu',
+         [(0x02C7E8, 0x500C, 0xF0BC), (0x02C7EA, 0x8C0D, 0x8C23), (0x22F0BC, 0xF3E4, 0x5420),
+          (0x22F0BE, 0x8C23, 0x8C24), (0x02EB04, 0xE64C, 0xF400), (0x02EB06, 0x8C19, 0x8C23)]),
+    ], extension=0x4, says="Stunt GP's row"),
     # --large-fit
+    # docs/cdda-large-programs-study.md 6.2: Expendable (J).
+    Option('--large-fit', 'TOY_LARGE_FIT', [
+        ('T15003M', 'V1.001', 'J', 4932582, 0xD1F8F4F2, '_kui_memory_fit_expendable_jp',
+         [(0x004266, 0x0089, 0x0084), (0x034006, 0x0089, 0x0084)]),
+    ], says="Expendable (J)'s row"),
     # --speed-devils
     # docs/cdda-speed-devils-music-study.md 7.2: Speed Devils' three rows, each
     # in the place of the row of SPEC with its identity.
