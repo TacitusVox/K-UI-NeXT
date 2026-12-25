@@ -29,6 +29,9 @@ line text. Without it the build must not be TOY_SPACE_RACE_FIT=1.
 docs/cdda-yamazaki-study.md 7.2): the table holds Yamazaki (J)'s row after
 the three above, with its one halfword. It adds no line text. Without it the
 build must not be TOY_YAMAZAKI_FIT=1.
+A build with TOY_MEMORY_FIT_OWN_SIZE=1 in its record passes the row's own
+size to the apply, any other the stage's exec_bytes
+(tests/test_memory_fit_own_size.py runs the code itself).
 (tests/test_stage_tv60.py and tests/test_stage_hook_putback.py --build are
 run separately.)"""
 import argparse
@@ -39,7 +42,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
-from test_stage_hook_putback import symbols, functions, require  # noqa: E402
+from test_stage_hook_putback import symbols, functions, code, literal, require  # noqa: E402
 from test_stage_tv60 import STAGE, PROFILE, cstring, loads, apply_calls, catalog_apply  # noqa: E402
 
 SPEC = [
@@ -76,6 +79,18 @@ YAMAZAKI = [
 VIVA_LINES = (b'VIVA STACK AT RAM TOP\0', b'VIVA STACK WITHOUT ITS RECORD\0')
 LINES = (b'MEMORY FIT: \0', b'MEMORY FIT: NOT APPLIED - \0')
 EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload offset
+
+
+def apply_size(funcs, handoff, fit, exec_bytes, own):
+    """The size the memory-fit apply gets: the row's own (bytes, offset 12 of
+    the profile in r4), or the stage's exec_bytes."""
+    body = code(handoff)
+    after = [i for i, (_, op, _, c) in enumerate(body) if c and literal(c)[0] == fit][0]
+    call = [c[0] for c in apply_calls(funcs, handoff) if c[0] >= after][0]
+    tail = body[after:call + 2]    # with the call's delay slot
+    row = any(op == 'mov.l' and a.startswith('@(12,r4)') for _, op, a, _ in tail)
+    stage = exec_bytes in [v for v, _ in loads(tail)]
+    require((row, stage) == (own, not own), 'the memory-fit apply gets ' + ('exec_bytes' if own else "the row's size"))
 
 
 def main():
@@ -143,6 +158,8 @@ def main():
     expected = 3 + ('_native_low_keep_profile' in table) + ('_native_port_split_profile' in table)
     require(len(applies) == expected, f'handoff has {len(applies)} apply calls')
     catalog_apply(funcs, handoff, fit, table['_boot_crc'][0], 'memory-fit')
+    own = 'TOY_MEMORY_FIT_OWN_SIZE=1' in config
+    apply_size(funcs, handoff, fit, table['_exec_bytes'][0], own)
 
     values = [v for v, _ in loads(funcs['_kui_retail_stage_main'])]
     for need, what in ((profiles, 'memory-fit catalog'), (fit, 'memory-fit profile')):
@@ -164,7 +181,8 @@ def main():
           + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else '')
           + (", Viva's two line texts" if args.viva else '')
           + (", Space Race's row" if args.space_race else '')
-          + (", Yamazaki's row" if args.yamazaki else ''))
+          + (", Yamazaki's row" if args.yamazaki else '')
+          + (", each row applied with its own size" if own else ''))
 
 
 if __name__ == '__main__':
