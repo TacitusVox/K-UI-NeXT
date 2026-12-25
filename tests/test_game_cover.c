@@ -194,6 +194,72 @@ static void scaling(void) {
     assert(large[KUI_COVER_SCALE_MAX * KUI_COVER_SCALE_MAX - 1u] == navy);
     free(px);
 }
+/* The area filter as first written: every overlap computed on its own and
+ * every sum in 64 bits. The shipped filter must give the same pixels. */
+struct reference { uint64_t r, g, b, a; };
+static uint64_t overlap(uint64_t i, uint64_t k, uint64_t s, uint64_t d) {
+    uint64_t lo = i * d > k * s ? i * d : k * s, hi = (i + 1u) * d < (k + 1u) * s ? (i + 1u) * d : (k + 1u) * s;
+    return hi > lo ? hi - lo : 0;
+}
+static unsigned composite(uint64_t sum, uint64_t alpha, uint64_t total, unsigned background) {
+    return (unsigned)((sum + background * (255u * total - alpha) + 255u * total / 2u) / (255u * total));
+}
+static uint16_t reference(const uint8_t *px, unsigned w, unsigned h, unsigned ch, unsigned dx, unsigned dy,
+                          unsigned dw, unsigned dh) {
+    struct reference s = {0};
+    uint64_t total = 0;
+    for(unsigned y = (unsigned)((uint64_t)dy * h / dh); y < h && (uint64_t)y * dh < (dy + 1ull) * h; ++y)
+        for(unsigned x = (unsigned)((uint64_t)dx * w / dw); x < w && (uint64_t)x * dw < (dx + 1ull) * w; ++x) {
+            const uint8_t *p = px + ((size_t)y * w + x) * ch;
+            uint64_t weight = overlap(x, dx, w, dw) * overlap(y, dy, h, dh), a = weight * (ch == 4 ? p[3] : 255u);
+            s.r += a * p[0]; s.g += a * p[1]; s.b += a * p[2]; s.a += a; total += weight;
+        }
+    return rgb565(composite(s.r, s.a, total, 8), composite(s.g, s.a, total, 12), composite(s.b, s.a, total, 33));
+}
+static uint32_t random32(void) {
+    static uint32_t seed = 12345;
+    seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+    return seed;
+}
+/* False when the picture would be enlarged on either axis. */
+static bool same_as_reference(unsigned w, unsigned h, unsigned ch, unsigned edge, unsigned style) {
+    static uint16_t out[KUI_COVER_SCALE_MAX * KUI_COVER_SCALE_MAX];
+    unsigned dw, dh;
+    kui_cover_fit(w, h, edge, &dw, &dh);
+    if(w < dw || h < dh) return false;
+    uint8_t *px = malloc((size_t)w * h * ch);
+    assert(px);
+    for(size_t i = 0; i < (size_t)w * h * ch; ++i)
+        px[i] = style == 1 ? 255 : ch == 4 && i % 4 == 3 && style ? (style == 2 ? 0 : random32() & 1u ? 255 : 0) :
+            (uint8_t)random32();
+    assert(kui_cover_scale(px, w, h, ch, out, edge));
+    unsigned left = (edge - dw) / 2u, top = (edge - dh) / 2u;
+    for(unsigned y = 0; y < edge; ++y) for(unsigned x = 0; x < edge; ++x) {
+        bool inside = x >= left && x < left + dw && y >= top && y < top + dh;
+        assert(out[y * edge + x] == (inside ? reference(px, w, h, ch, x - left, y - top, dw, dh) : KUI_COVER_BACKGROUND));
+    }
+    free(px);
+    return true;
+}
+static void differential(void) {
+    static const unsigned edges[] = {KUI_COVER_LARGE, KUI_COVER_MEDIUM, KUI_COVER_SMALL, KUI_COVER_SCALE_MAX, 1, 7};
+    /* One pixel, one line, the exact size, one more, exact multiples, odd
+     * sizes and the widest and tallest pictures the scaler takes. */
+    static const unsigned sizes[][2] = {{1, 1}, {1, 9}, {300, 1}, {160, 160}, {161, 161}, {104, 56}, {320, 320}, {512, 512},
+        {213, 97}, {97, 213}, {640, 480}, {8192, 37}, {37, 8192}, {8192, 1}, {600, 601}};
+    unsigned compared = 0;
+    for(unsigned i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i)
+        for(unsigned e = 0; e < 6; ++e) for(unsigned ch = 3; ch <= 4; ++ch) for(unsigned style = 0; style < 4; ++style)
+            compared += same_as_reference(sizes[i][0], sizes[i][1], ch, edges[e], style);
+    assert(compared == 584);
+    for(unsigned i = 0; i < 400; ++i) {
+        unsigned most = i % 20 ? 260u : 900u, edge = edges[random32() % 6u == 3 ? 3 : random32() % 3u];
+        unsigned w = 1u + random32() % most, h = 1u + random32() % most;
+        compared += same_as_reference(w, h, 3u + (random32() & 1u), edge, random32() % 4u);
+    }
+    assert(compared > 800);
+    printf("Area filter: %u pictures identical to the 64-bit reference\n", compared);
+}
 static void reduction(void) {
     /* Constant 2x2 blocks survive halving exactly. */
     unsigned w = 1280, h = 960;
@@ -230,6 +296,7 @@ int main(void) {
     headers();
     names();
     scaling();
+    differential();
     reduction();
     puts("PASS game cover records and scaling");
     return 0;

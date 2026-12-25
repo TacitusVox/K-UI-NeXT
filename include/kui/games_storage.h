@@ -25,6 +25,9 @@ enum kui_games_storage_result kui_games_storage_refresh(kui_log_fn log);
  * storage error; a stop is not an error); otherwise unmount and disconnect.
  * False only when an unmount this call performed failed. */
 bool kui_games_storage_done(bool keep);
+/* True only when the card answers that this path does not exist. A card
+ * that cannot answer proves nothing. */
+bool kui_games_storage_absent(const char *path,kui_log_fn log);
 void kui_games_storage_hold(bool hold);
 /* Unmount and disconnect now if a session is open. False if unmount failed. */
 bool kui_games_storage_release(void);
@@ -36,14 +39,20 @@ uint64_t kui_games_storage_session(void);
 bool kui_games_storage_identity(uint8_t out[32]);
 /* Jobs finished on an open session, so the worker can time an idle one out. */
 unsigned kui_games_storage_jobs(void);
-/* Cover and title lookups search the flat KUI/covers folder; FatFs rereads
- * its directory sectors from the card on every open. Between these two calls
+/* Cover and title lookups search the flat KUI/covers folder, and resolving a
+ * game folder searches the folder that lists it; FatFs rereads those
+ * directory sectors from the card on every open. Between these two calls
  * the open session memoizes single-sector reads (kui_media_read_cache_*),
  * keeping them across lookups only while the card is unchanged. Call only
- * around those read-only lookups, never around image inspection or
- * verification. Releasing the session discards and frees the sectors. */
+ * around read-only lookups: opening or statting a path, listing a folder,
+ * reading a descriptor. Never keep a scope open while the tracks of an image
+ * are read to inspect or verify it. Releasing the session discards and frees
+ * the sectors.
+ * Scopes nest: pair every begin with one end, and only the outermost end
+ * stops the memo, so a helper may open a scope inside its caller's. */
 void kui_games_storage_lookup_begin(void);
 void kui_games_storage_lookup_end(void);
-/* Release optional cached sector storage under memory pressure or before discovery. */
+/* Release optional cached sector storage under memory pressure or before
+ * discovery. This closes every open scope; their own ends then do nothing. */
 void kui_games_storage_lookup_discard(void);
 #endif

@@ -119,6 +119,10 @@ void kui_games_cache_clear(void);
  * discovery/filtering needed a retry, exceeded its cache bound, or a folder
  * still needs a successful resolution. Ordinary browsing stays fail-soft. */
 bool kui_games_cache_complete(const char *root);
+/* True while the whole listing of this normalized folder is kept in memory,
+ * with its folders resolved or not. A listing that was too large or could
+ * not be kept is read from the card again for every page. */
+bool kui_games_cache_listed(const char *root);
 /* Runs while the card is still mounted: after a successful listing, or after
  * an inspection whether or not the image was valid. It may read any file and
  * write under KUI/, and must leave no file or folder open. */

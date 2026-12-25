@@ -39,9 +39,15 @@ static FILE *card;
 static uint64_t sectors;
 static bool count_cleanup_reads;
 static unsigned read_calls,read_sectors;
+/* Reads from "Updating the game list..." to the next progress message. */
+static unsigned refresh_from,refresh_reads;
 static unsigned cleanup_sectors_read;
 static const char *fixtures;
 static bool card_open;
+/* The card refuses a new game list, so the scan keeps the old one. */
+static bool refuse_list;
+/* Every read fails, for an answer that is not "no such file". */
+static bool fail_reads;
 #if KUI_SCI2_NETWORK_GUI
 static struct {
     bool active, paused;
@@ -83,6 +89,13 @@ static unsigned direct_pages;
 static unsigned manual_retries,manual_copies;
 static bool stopping,cancel_page,completed_prefix,missing_pages,fail_clip;
 static unsigned pdfs, damaged_sources;
+/* One file of the origin fails after some bytes, or the card is truly full. */
+static struct {
+    bool on, card_full;
+    const char *url;
+    enum kui_http_result result;
+    unsigned at, requests;
+} origin_fault;
 static const char *release_url, *book_url;
 static unsigned page_count;
 
@@ -108,6 +121,7 @@ static int read_blocks(void *ctx, uint32_t block, size_t count, uint8_t *data) {
         }
     }
 #endif
+    if(fail_reads) return -1;
     ++read_calls;read_sectors+=(unsigned)count;
     if(count_cleanup_reads) {
         if(count>1) assert(!kui_media_read_cache_active());
@@ -223,7 +237,8 @@ struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn 
     return &mock;
 }
 const char *kui_internet_adapter(const struct kui_internet *s) {assert(s==&mock && s->online);return "Fixture";}
-const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->online);return "";}
+const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->online);
+    return !origin_fault.on?"":origin_fault.card_full?"Cannot save downloaded media to storage":"Website returned HTTP 403";}
 void kui_internet_close(struct kui_internet *s) {
 #if KUI_SCI2_NETWORK_GUI
     assert(guard.active && !guard.paused);
@@ -257,6 +272,8 @@ enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *
         asset="page.jpg";
     } else if(strstr(url,"skies_arcadia.pdf")) {
         asset="original.pdf"; ++pdfs;
+    } else if(origin_fault.on && strstr(url,"/SegaDreamcastVideoSnaps/") && strstr(url,"Evolution%202")) {
+        asset="clip.ogv";++origin_fault.requests;
     } else if(strstr(url,"/SegaDreamcastVideoSnaps/") && strstr(url,"Evolution%202") && strstr(url,".ogv")) {
         /* A successful, complete HTTP response containing unplayable media. */
         static const char broken[]="OggS truncated response saved by the provider";
@@ -283,12 +300,20 @@ enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *
     uint32_t received=0,total=(uint32_t)st.st_size;
     unsigned char bytes[317];
     while(received<total) {
+        if(origin_fault.url && strstr(url,origin_fault.url) && received>=origin_fault.at) {
+            assert(!fclose(f));
+            return origin_fault.result;
+        }
         size_t size=fread(bytes,1,sizeof(bytes),f);
         assert(size);
         if(!write(ctx,bytes,size)) {
+            if(origin_fault.card_full) {
+                assert(!fclose(f));
+                return KUI_HTTP_WRITE_FAILED;
+            }
 #if KUI_SCI2_NETWORK_GUI
             assert(guard.blocked && received && guard.preview && !fclose(f));
-            return KUI_HTTP_ERROR;
+            return KUI_HTTP_WRITE_FAILED;
 #else
             assert(0);
 #endif
@@ -440,6 +465,8 @@ static void report(const struct kui_app_status *s) {
         observed_stall=true;
     }
     if(strcmp(previous,s->message)) {
+        if(!strcmp(previous,"Updating the game list...")) refresh_reads=read_calls-refresh_from;
+        refresh_from=read_calls;
         if((revolt && strstr(s->message,"Retrying page 2 of 12")) ||
            (bmx && strstr(s->message,"Retrying page 11 of 17"))) {
             assert(observed_stall && !s->done && !s->total);
@@ -838,6 +865,7 @@ static void move_game(const char *from,const char *to) {
 }
 
 static void change_card_byte(const char *path,unsigned offset);
+static void report_digest(uint8_t digest[32]);
 
 /* Reproduce full copies left by the previous scanner at a second selector. */
 static void seed_media_copy(const char *src,const char *dst) {
@@ -1489,6 +1517,283 @@ static void preview_batch(void) {
     }
     puts("PASS damaged Evolution 2 preview reported; later Skies preview installed; local clips preserved");
 }
+/* One bad file costs one row. The next game is still scanned, Retry asks
+ * for exactly that file, and a card with no room left still ends the scan. */
+static void failed_files(void) {
+    const char *const fill="0:/fill.bin";
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled) && rows.count==2);
+    char clip[2][KUI_GAMES_FILE_CAP];
+    for(unsigned i=0;i<2;i++) assert(kui_media_file_path(&rows.entries[i],KUI_MEDIA_PREVIEW,clip[i]));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_PREVIEW};
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    FILINFO info;
+    origin_fault.on=true;origin_fault.result=KUI_HTTP_ERROR;
+    /* Refused before the first byte, then dropped in the middle of the file. */
+    for(unsigned at=0;at<=2000;at+=2000) {
+        for(unsigned retry=0;retry<2;retry++) {
+            unsigned asked=origin_fault.requests,others=clips;
+            origin_fault.url=retry?NULL:"Evolution%202";
+            origin_fault.at=at;
+            job.retry_failed=retry!=0;
+            scan_media(&job,&s,report);
+            assert(!s.stopped && s.passed==(retry!=0) && s.errors==1u-retry);
+            assert(origin_fault.requests==asked+1 && clips==others+1u-retry);
+            assert(!strcmp(s.message,retry?"Retry finished.":"Scan finished. Retry 1 failed connection."));
+            assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1u-retry);
+            assert(!strcmp(page.status,retry?"Completed":"Completed with errors"));
+            if(!retry) {
+                const struct kui_media_report_entry *e=&page.entries[0];
+                assert(!strcmp(e->path,rows.entries[0].path) && !strcmp(e->category,"Connection failure") &&
+                    !strcmp(e->asset,"Preview") && !strcmp(e->reason,"Website returned HTTP 403"));
+            }
+            assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+            verify_media(&rows.entries[1],KUI_MEDIA_PREVIEW,100);
+            assert(f_stat(clip[0],&info)==(retry?FR_OK:FR_NO_FILE));
+            assert(f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE && f_stat("0:/KUI/media/video.tmp",&info)==FR_NO_FILE);
+            if(retry) for(unsigned i=0;i<2;i++) assert(f_unlink(clip[i])==FR_OK);
+            assert(kui_games_storage_release());
+        }
+    }
+    job.retry_failed=false;
+    /* Leave a few clusters, so the report fits but no clip does. */
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FIL file;
+    FATFS *volume;
+    DWORD clusters;
+    assert(f_open(&file,fill,FA_WRITE|FA_CREATE_ALWAYS)==FR_OK && f_getfree("0:",&clusters,&volume)==FR_OK);
+    unsigned keep=65536u/(volume->csize*512u);
+    if(keep<4) keep=4;
+    assert(clusters>keep);
+    FSIZE_t bytes=(FSIZE_t)(clusters-keep)*volume->csize*512u;
+    assert(f_lseek(&file,bytes)==FR_OK && f_tell(&file)==bytes && f_close(&file)==FR_OK);
+    assert(kui_games_storage_release());
+    unsigned asked=origin_fault.requests,others=clips;
+    origin_fault.url=NULL;origin_fault.card_full=true;
+    scan_media(&job,&s,report);
+    assert(!s.passed && !s.stopped && s.errors==1 && !strcmp(s.message,"Cannot save downloaded media to storage"));
+    assert(origin_fault.requests==asked+1 && clips==others); /* The second game is not tried. */
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1 &&
+        !strcmp(page.status,"Incomplete") && !strcmp(page.entries[0].category,"Failed"));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE && f_stat("0:/KUI/media/video.tmp",&info)==FR_NO_FILE);
+    assert(f_unlink(fill)==FR_OK && kui_games_storage_release());
+    puts("PASS a refused and a dropped file are skipped and retried alone; a full card ends the scan");
+}
+/* What a computer does to the card between two scans. */
+static void delete_tree(const char *path) {
+    DIR dir;
+    FILINFO info;
+    char child[KUI_GAMES_FILE_CAP];
+    assert(f_opendir(&dir,path)==FR_OK);
+    while(f_readdir(&dir,&info)==FR_OK && info.fname[0]) {
+        assert(snprintf(child,sizeof(child),"%s/%s",path,info.fname)<(int)sizeof(child));
+        if(info.fattrib & AM_DIR) delete_tree(child);
+        else assert(f_unlink(child)==FR_OK);
+    }
+    assert(f_closedir(&dir)==FR_OK && f_unlink(path)==FR_OK);
+}
+static void new_session(void) {
+    assert(kui_games_storage_release());
+    kui_games_library_clear();
+    kui_games_covers_cache_clear();
+}
+static bool cover_on_card(const char *path) {
+    struct kui_games_entry entry={0};
+    char cover[KUI_GAMES_FILE_CAP];
+    FILINFO info;
+    assert(strlen(path)<sizeof(entry.path));
+    strcpy(entry.path,path);
+    assert(kui_media_file_path(&entry,KUI_MEDIA_COVER,cover));
+    return f_stat(cover,&info)==FR_OK;
+}
+/* The saved list still names a deleted game, a renamed game and a deleted
+ * folder. A scan of all games reads the folders first and does not end there. */
+static void changed_card(void) {
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_ART};
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    for(unsigned i=0;i<2;i++) {
+        new_session();
+        unsigned calls=read_calls,count=read_sectors;
+        scan_media(&job,&s,report);
+        assert(s.passed && !s.stopped && strstr(s.lines[0],"Games checked: 6 ") &&
+            strstr(s.lines[0],i?"Already present: 6":"Installed: 1 "));
+        printf("EVIDENCE %s scan of 6 games, one folder: %u reads, %u sectors\n",i?"repeat":"first",
+            read_calls-calls,read_sectors-count);
+    }
+    new_session();
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    delete_tree("0:/Games/Alpha");
+    delete_tree("0:/Games/Shelf");
+    assert(f_rename("0:/Games/Beta","0:/Games/New name")==FR_OK);
+    assert(!cover_on_card("/Games/New name/disc.gdi") && cover_on_card("/Games/Beta/disc.gdi"));
+    new_session();
+    scan_media(&job,&s,report);
+    assert(s.passed && !s.stopped && !s.errors && !strcmp(s.message,"Missing-media scan finished."));
+    assert(strstr(s.lines[0],"Games checked: 3 ") && strstr(s.lines[0],"Already present: 3"));
+    /* The renamed game takes the cover saved for its earlier path. */
+    assert(strstr(s.lines[2],"Reused from other game paths on SD: 1") && covers==1);
+    assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && !page.total && !strcmp(page.status,"Completed"));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK && cover_on_card("/Games/New name/disc.gdi"));
+    assert(kui_games_storage_release());
+    puts("PASS a deleted game, a renamed game and a deleted folder: the scan reads the folders first and finishes");
+}
+static void edit_card(const char *gone) {
+    new_session();
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    delete_tree(gone);
+    new_session();
+}
+static const struct kui_media_report_entry *report_row(const struct kui_media_report_page *page,const char *path) {
+    for(unsigned i=0;i<page->count;i++) if(!strcmp(page->entries[i].path,path)) return &page->entries[i];
+    return NULL;
+}
+static void assert_gone(const struct kui_media_report_page *page,const char *path,const char *asset) {
+    const struct kui_media_report_entry *e=report_row(page,path);
+    assert(e && !strcmp(e->category,"Not on card") && !strcmp(e->asset,asset));
+    assert(!strcmp(e->reason,"No longer on the card. Refresh library updates the list."));
+}
+#if !KUI_SCI2_NETWORK_GUI
+static void fail_at_alpha(const struct kui_app_status *s) {
+    if(!strcmp(s->message,"Checking Artwork on SD: Alpha")) fail_reads=true;
+}
+#endif
+/* The refresh failed, so the saved list is really old. What the card no
+ * longer has is listed and skipped, down to the last game. */
+static void old_list(void) {
+    static const char gone[]="This game is no longer on the card. Refresh the library.";
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_ART},one;
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    scan_media(&job,&s,report);
+    assert(s.passed && strstr(s.lines[0],"Games checked: 6 "));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled) && rows.count==5);
+    one=(struct kui_games_media_job){0};
+    for(unsigned i=0;i<rows.count;i++) if(!strcmp(rows.entries[i].path,"/Games/Alpha/disc.gdi")) one.selected=rows.entries[i];
+    assert(one.selected.path[0]);
+    /* A finished clip is used without opening the game it belongs to. */
+    one.kinds=KUI_GAMES_MEDIA_PREVIEW;
+    scan_media(&one,&s,report);
+    assert(s.passed && clips==1);
+    refuse_list=true;
+    edit_card("0:/Games/Shelf/One");
+    scan_media(&job,&s,report);
+    assert(s.passed && !strcmp(s.message,"Missing-media scan finished.") && strstr(s.lines[0],"Games checked: 5 "));
+    assert(!strcmp(s.lines[2],"Could not update the game list. Used the saved one.") && !strcmp(s.lines[3],"No longer on the card: 1"));
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1 && !strcmp(page.status,"Completed"));
+    assert_gone(&page,"/Games/Shelf/One/disc.gdi","Game");
+    edit_card("0:/Games/Shelf");
+    edit_card("0:/Games/Alpha");
+    scan_media(&job,&s,report);
+    assert(s.passed && !s.errors && strstr(s.lines[0],"Games checked: 3 ") && !strcmp(s.lines[3],"No longer on the card: 2"));
+    assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==2);
+    assert_gone(&page,"/Games/Alpha/disc.gdi","Game");
+    assert_gone(&page,"/Games/Shelf","Folder");
+    /* Each kind says the same about the missing game, with its cover on the
+     * card and its manual not. */
+    unsigned asked=connections;
+    for(unsigned kind=0;kind<3;kind++) {
+        one.kinds=1u<<kind;
+        scan_media(&one,&s,report);
+        assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK);
+        if(one.kinds==KUI_GAMES_MEDIA_PREVIEW) {
+            assert(s.passed && !page.total && strstr(s.lines[0],"Already present: 1"));
+            continue;
+        }
+        assert(!s.passed && !s.stopped && s.errors==1 && !strcmp(s.message,gone));
+        assert(page.total==1 && !strcmp(page.status,"Incomplete"));
+        assert_gone(&page,"/Games/Alpha/disc.gdi","Game");
+    }
+    /* The same without its clip. */
+    char clip[KUI_GAMES_FILE_CAP];
+    assert(kui_media_file_path(&one.selected,KUI_MEDIA_PREVIEW,clip));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FRESULT old=f_unlink(clip);
+    clip[strlen(clip)-1]='2';
+    FRESULT upgraded=f_unlink(clip);
+    assert((old==FR_OK || upgraded==FR_OK) && kui_games_storage_release());
+    one.kinds=KUI_GAMES_MEDIA_PREVIEW;
+    scan_media(&one,&s,report);
+    assert(!s.passed && !strcmp(s.message,gone));
+    assert(connections==asked);
+#if !KUI_SCI2_NETWORK_GUI
+    /* A card that cannot answer proves nothing about the missing game. */
+    kui_games_media_run(&job,&s,log_line,cancelled,fail_at_alpha);
+    assert(fail_reads);
+    fail_reads=false;
+    assert(!s.passed && !s.stopped && s.errors==1 && strstr(s.lines[0],"Games checked: 0 "));
+    assert(!strcmp(s.message,"Artwork failed for Alpha. Check diagnostics."));
+    for(unsigned i=0;i<s.line_count;i++) assert(!strstr(s.lines[i],"No longer"));
+#endif
+    puts("PASS an old game list: missing games and folders are listed once, the last game is reached, a read error still ends the scan");
+}
+/* Retry with one deleted game, one replaced by another disc at the same
+ * path, one the saved list does not have, and one that is fine. */
+static void retry_gone(void) {
+    static const char *const names[]={"Alpha","Middle","New name","Zulu"};
+    enum { DELETED, REPLACED, UNLISTED, FINE, failures };
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_media_report_entry row[failures];
+    struct kui_media_report_writer *w=kui_media_report_begin(true,KUI_GAMES_MEDIA_PREVIEW,log_line);
+    assert(w);
+    for(unsigned i=0;i<failures;i++) {
+        row[i]=(struct kui_media_report_entry){.category="Connection failure",.asset="Preview",
+            .product="MK-51052",.reason="Website returned HTTP 403"};
+        snprintf(row[i].title,sizeof(row[i].title),"%s",names[i]);
+        snprintf(row[i].path,sizeof(row[i].path),"/Games/%s/disc.gdi",names[i]);
+        struct kui_media_report_entry other={.category="Unavailable",.asset="Manual",.path="/Games/Beta/disc.gdi",
+            .title="Kept",.reason="No source listed for this asset"};
+        kui_media_report_add(w,&row[i]);
+        kui_media_report_add(w,&other);
+    }
+    assert(kui_media_report_finish(w,"Completed with errors",true));
+    edit_card("0:/Games/Alpha");
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_rename("0:/Games/Beta","0:/Games/New name")==FR_OK);
+    change_card_byte("0:/Games/Middle/track03.bin",16+64);
+    new_session();
+    struct kui_games_media_job job={.all=true,.retry_failed=true,.kinds=7};
+    struct kui_media_report_page page;
+    struct kui_app_status s;
+    scan_media(&job,&s,report);
+    assert(s.passed && !s.errors && !strcmp(s.message,"Retry finished.") && clips==1 && connections==1);
+    assert(!strcmp(s.lines[2],"No longer on the card: 1"));
+    assert(!strcmp(s.lines[3],"Changed since the last scan: 2. Use Start scan for them."));
+    unsigned cursor=0,seen=0;
+    do {
+        assert(kui_media_report_read_page(cursor,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==7);
+        for(unsigned i=0;i<page.count;i++,seen++) {
+            const struct kui_media_report_entry *e=&page.entries[i];
+            /* The installed game has no row, only the kept one after it. */
+            if(seen&1 || seen==6) assert(!strcmp(e->title,"Kept") && !strcmp(e->category,"Unavailable"));
+            else if(seen) assert(!memcmp(e,&row[seen/2],sizeof(*e)));
+            else assert(!strcmp(e->category,"Not on card") && !strcmp(e->asset,"Game") && !strcmp(e->title,"Alpha") &&
+                !strcmp(e->path,row[0].path) && !strcmp(e->product,"MK-51052"));
+        }
+        cursor=page.next;
+    } while(cursor);
+    assert(seen==7);
+    uint8_t before[32],after[32];
+    report_digest(before);
+    kui_games_media_run(&job,&s,log_line,cancelled,report);
+    assert(!s.passed && !s.stopped && !strcmp(s.message,"Game changed or unavailable. Refresh library and scan again."));
+    assert(clips==1 && connections==1 && !kui_media_report_saved());
+    report_digest(after);
+    assert(!memcmp(before,after,sizeof(before)));
+    puts("PASS Retry: a missing game is listed, two changed ones are kept, the last is installed; a second Retry asks for nothing");
+}
 static void loose_progress(const struct kui_app_status *s) {
     assert(!strstr(s->message,"Checking Manual on SD:") && !strstr(s->message,"Checking Preview on SD:"));
     report(s);
@@ -1633,11 +1938,12 @@ static void report_digest(uint8_t digest[32]) {
     assert(kui_games_storage_release());
 }
 #if KUI_SCI2_NETWORK_GUI
+static unsigned armed_writes;
 static void arm_lookup_timeout(const struct kui_app_status *s) {
     const char *asset=guard.after_network?"Checking Manual on SD:":"Checking Artwork on SD:";
     if(!guard.armed && !strncmp(s->message,asset,strlen(asset))) {
         assert(guard.active && !guard.paused && mock.online==guard.after_network);
-        guard.armed=true;
+        guard.armed=true;armed_writes=guard.writes;
     }
 }
 static bool scan_line(const struct kui_app_status *s,const char *text) {
@@ -1654,7 +1960,7 @@ static void sci2_lookup_timeouts(struct kui_games_media_job job) {
         if(online) job.artwork_mode=KUI_ART_REDOWNLOAD;
         uint8_t before[32],after[32];
         report_digest(before);
-        unsigned opened=guard.opens,pauses=guard.pauses,writes=guard.writes,reports=guard.legacy_writes;
+        unsigned opened=guard.opens,pauses=guard.pauses,reports=guard.legacy_writes;
         unsigned net=connections,art=covers,books=pages,videos=clips;
         guard.after_network=online;
         guard.armed=false;
@@ -1666,7 +1972,9 @@ static void sci2_lookup_timeouts(struct kui_games_media_job job) {
         assert(guard.pauses==pauses);
         assert(!mock.online && !card_open && !guard.active && !guard.paused);
         assert(connections==net+online && covers==art+online && pages==books && clips==videos);
-        if(!online) assert(guard.writes==writes);
+        /* The new game list is saved before the first game. After that a
+         * local check and its retry write nothing. */
+        if(!online) assert(guard.writes==armed_writes);
         assert(s.complete && !s.stopped && s.passed==!repeat && s.errors==(unsigned)repeat);
         assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
         if(repeat) {
@@ -1898,6 +2206,7 @@ static void regional_manuals(bool retry) {
 }
 int main(int argc,char **argv) {
     fault_card_path=argc>1 ? argv[1] : NULL;
+    setvbuf(stdout,NULL,_IOLBF,0); /* A failed check keeps the lines before it. */
     if(argc<3 || argc>5) return 2;
     large_source=argc==5 && !strcmp(argv[4],"4k");
     bool discs=argc==5 && !strcmp(argv[4],"discs");
@@ -1918,6 +2227,20 @@ int main(int argc,char **argv) {
     }
     if(argc==5 && !strcmp(argv[4],"loose")) {
         loose_bins();
+        assert(!fclose(card));
+        return 0;
+    }
+    if(argc==5 && !strcmp(argv[4],"failed-files")) {
+        release_url="Skies%20of%20Arcadia";
+        failed_files();
+        assert(!fclose(card));
+        return 0;
+    }
+    if(argc==5 && (!strcmp(argv[4],"changed-card") || !strcmp(argv[4],"old-list") || !strcmp(argv[4],"retry-gone"))) {
+        release_url="Skies%20of%20Arcadia";
+        if(!strcmp(argv[4],"old-list")) old_list();
+        else if(!strcmp(argv[4],"retry-gone")) retry_gone();
+        else changed_card();
         assert(!fclose(card));
         return 0;
     }
@@ -2030,10 +2353,13 @@ int main(int argc,char **argv) {
     for(unsigned scope=0;scope<2;++scope) {
         job.all=scope==0;
         unsigned calls=read_calls,blocks_read=read_sectors;
+        refresh_reads=0;
         scan_media(&job,&status,report);
-        printf("Warm media %s: %u card reads, %u sectors, %u connections; %s\n",
+        printf("Warm media %s: %u card reads, %u sectors, %u connections, %u reads for the game list; %s\n",
             job.all?"all":"selected",read_calls-calls,read_sectors-blocks_read,
-            connections-opens,status.lines[0]);
+            connections-opens,refresh_reads,status.lines[0]);
+        assert((refresh_reads!=0)==job.all);
+        calls+=refresh_reads; /* The game list has its own cost, the same for any number of media. */
         /* Compare only the standard synthetic card geometries. These
          * budgets are below their former 336 and 227 read requests. */
         const char *image=strrchr(argv[1],'/');

@@ -13,7 +13,7 @@ READ_ONLY = ("missing", "empty", "list", "slot-d2", "invalid-slot", "cycle", "ra
              "short-chain", "bad-header", "vmu-read-fail", "short-block", "oversize-block",
              "device-change", "cancel-start", "cancel-read", "stale-list", "unlisted", "invalid-row", "invalid-page", "connect-fail",
              "copy-game-source-nonzero", "copy-game-source-fragmented", "copy-game-source-multiple")
-BACKUPS = ("backup-final-entry", "backup-final-payload", "backup-all-final", "backup-final-marker",
+BACKUPS = ("folder-numbers", "backup-final-entry", "backup-final-payload", "backup-all-final", "backup-final-marker",
            "backup-selected", "selected-page", "backup-all", "unsafe-name", "game-save", "contents-change", "write-fail",
            "sync-fail", "readback-fail", "readback-corrupt", "cancel-write")
 

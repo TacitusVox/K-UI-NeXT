@@ -12,9 +12,14 @@ enum kui_music_mode { KUI_MUSIC_SEQUENCE, KUI_MUSIC_SHUFFLE, KUI_MUSIC_REPEAT };
 #define KUI_MUSIC_CACHE_MAX (8u*1024u*1024u)
 struct kui_music_status {
     bool enabled,loaded,playing,paused,compressed,adpcm;
+    bool problem; /* message says what keeps the music from playing. */
     /* missing_mask: bundled songs whose files this card lacks. They leave the
      * L/R cycle until Clear cache or a successful load of that song. */
     unsigned volume,current_index,cached_mask,missing_mask,invalid_mask;
+    /* Bundled songs kui_music_skip was told about: the card or the RAM failed
+     * them again and again, though the file may be fine. The rotation passes
+     * over them, and so does L/R while any other song is left. */
+    unsigned skipped_mask;
     unsigned collection,mode,next_index;
     uint32_t elapsed_ms,duration_ms;
     uint8_t order[KUI_MUSIC_TRACKS];
@@ -77,6 +82,9 @@ bool kui_music_step_cached(int direction,unsigned *wanted);
 unsigned kui_music_next_index(unsigned current,int direction);
 /* The same L/R cycle over a status snapshot, without the audio mutex. */
 unsigned kui_music_next_index_in(const struct kui_music_status *status,unsigned current,int direction);
+/* Pass over a bundled song after repeated failed reads, until it loads, the
+ * cache is cleared or the playlist changes. RAM only. */
+void kui_music_skip(unsigned index);
 /* For one control thread: never waits for the audio mutex. The audio service
  * selects cached song `index` at its next poll; a newer request replaces one
  * not yet applied. `number` must be nonzero and change with each request;

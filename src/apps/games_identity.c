@@ -48,7 +48,11 @@ static enum kui_game_result stat_file(void *context,const char *name,uint64_t *b
     struct files *files=context;char path[KUI_GAMES_FILE_CAP+3];FILINFO info;
     if(stopped(files))return KUI_GAME_CANCELLED;
     if(!bytes || !join(files,name,path))return KUI_GAME_INVALID;
+    /* Only the search for the path is shared with the lookups before and
+     * after it. The reads of the image itself stay outside the scope. */
+    kui_games_storage_lookup_begin();
     FRESULT result=f_stat(path,&info);
+    kui_games_storage_lookup_end();
     if(result!=FR_OK)return result==FR_NO_FILE || result==FR_NO_PATH?KUI_GAME_NOT_FOUND:KUI_GAME_IO;
     if(info.fattrib&AM_DIR)return KUI_GAME_FILE_SIZE;
     *bytes=info.fsize;return KUI_GAME_OK;
@@ -58,7 +62,11 @@ static enum kui_game_result read_file(void *context,const char *name,uint64_t of
     if(stopped(files))return KUI_GAME_CANCELLED;
     if(!out || bytes>UINT_MAX || (uint64_t)(FSIZE_t)offset!=offset || !join(files,name,path))return KUI_GAME_INVALID;
     if(!files->opened || strcmp(name,files->name)) {
-        if(!close_file(files) || f_open(&files->file,path,FA_READ)!=FR_OK)return KUI_GAME_IO;
+        if(!close_file(files))return KUI_GAME_IO;
+        kui_games_storage_lookup_begin();
+        FRESULT opened=f_open(&files->file,path,FA_READ);
+        kui_games_storage_lookup_end();
+        if(opened!=FR_OK)return KUI_GAME_IO;
         files->opened=true;strcpy(files->name,name);
     }
     bool ok=offset<=f_size(&files->file) && bytes<=f_size(&files->file)-offset;

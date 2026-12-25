@@ -41,7 +41,7 @@ static enum kui_http_result avc_response(uint32_t max,kui_http_write_fn sink,voi
      * even though the origin's content length describes the entire MP4. */
     for(unsigned at=0,stop=max-(unsigned)avc.truncated;at<stop;) {
         unsigned n=stop-at>4093?4093:stop-at;
-        if(!sink(ctx,avc_prefix+at,n)) return KUI_HTTP_ERROR;
+        if(!sink(ctx,avc_prefix+at,n)) return KUI_HTTP_WRITE_FAILED;
         at+=n;
         if(progress) progress(progress_ctx,at,max+1000000u);
         assert(complete(ctx)==(at==max));

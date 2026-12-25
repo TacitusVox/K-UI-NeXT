@@ -180,6 +180,60 @@ static void menu_navigation_edges(void) {
     assert(!kui_ui_navigation_repeat(0,0,&held,&repeat_at,9999));
 }
 
+/* Every position of the stick, each dead zone the Controls page offers, and
+ * each direction it may have had before. */
+static void stick_one_direction(void) {
+    enum { LEFT=1u<<KUI_UI_STICK_LEFT, RIGHT=1u<<KUI_UI_STICK_RIGHT,
+           UP=1u<<KUI_UI_STICK_UP, DOWN=1u<<KUI_UI_STICK_DOWN };
+    static const int zones[]={32,48,64};
+    for(unsigned z=0;z<3;z++)for(int x=-128;x<=127;x++)for(int y=-128;y<=127;y++) {
+        int zone=zones[z],across=x<0?-x:x,along=y<0?-y:y;
+        /* The rule before: each axis on its own. */
+        unsigned both=0;
+        if(x<-zone) both|=LEFT;
+        if(x>zone) both|=RIGHT;
+        if(y<-zone) both|=UP;
+        if(y>zone) both|=DOWN;
+        for(unsigned p=KUI_UI_STICK_NONE;p<=KUI_UI_STICK_DOWN;p++) {
+            enum kui_ui_stick now=kui_ui_stick_direction((enum kui_ui_stick)p,x,y,zone);
+            unsigned bit=now==KUI_UI_STICK_NONE?0u:1u<<now;
+            /* Same dead zone as before, and always one of the old directions. */
+            assert(!bit==!both && (bit&both)==bit);
+            /* From rest the larger axis wins and a tie is up/down. */
+            bool sideways=bit&(LEFT|RIGHT);
+            if(bit && p==KUI_UI_STICK_NONE) assert(sideways==(across>along));
+            /* Whatever came before, a clearly larger axis wins. */
+            if(bit && across>along+KUI_UI_STICK_MARGIN) assert(sideways);
+            if(bit && along>across+KUI_UI_STICK_MARGIN) assert(!sideways);
+            /* Holding still never changes the answer. */
+            assert(kui_ui_stick_direction(now,x,y,zone)==now);
+        }
+    }
+}
+/* A repeat step in the same poll as a new action is dropped. */
+static void action_over_repeat(void) {
+    enum { UP=1u, DOWN=2u, NAV=UP|DOWN, ACTION=4u, LATE=16u };
+    assert(kui_ui_action_over_repeat(DOWN|ACTION,ACTION,NAV)==ACTION);
+    assert(kui_ui_action_over_repeat(DOWN|ACTION,DOWN|ACTION,NAV)==(DOWN|ACTION));
+    assert(kui_ui_action_over_repeat(DOWN|UP|ACTION,UP|ACTION,NAV)==(UP|ACTION));
+    assert(kui_ui_action_over_repeat(DOWN,0,NAV)==DOWN);
+    assert(kui_ui_action_over_repeat(DOWN|UP,UP,NAV)==(DOWN|UP));
+    assert(kui_ui_action_over_repeat(ACTION|LATE,ACTION,NAV)==(ACTION|LATE));
+    assert(!kui_ui_action_over_repeat(0,0,NAV));
+}
+
+/* B goes with a real new press, never with a repeat step alone. */
+static void back_priority(void) {
+    enum { DOWN=2u, ACTION=4u, B=8u };
+    assert(kui_ui_back_priority(B,B,B,B)==B);
+    assert(kui_ui_back_priority(ACTION,ACTION,ACTION|B,B)==(ACTION|B));
+    assert(kui_ui_back_priority(DOWN,DOWN,DOWN|B,B)==(DOWN|B));
+    assert(kui_ui_back_priority(DOWN|ACTION,ACTION,DOWN|ACTION|B,B)==(DOWN|ACTION|B));
+    assert(kui_ui_back_priority(DOWN,0,DOWN|B,B)==DOWN);
+    assert(kui_ui_back_priority(DOWN,DOWN,DOWN,B)==DOWN);
+    assert(!kui_ui_back_priority(0,0,B,B));
+}
+
 /* Idle menus repaint only when what they show changes, plus a 1 s refresh. */
 static void idle_repaint_skips(void) {
     struct kui_ui_fingerprint a,b;
@@ -238,6 +292,22 @@ static void idle_repaint_skips(void) {
     assert(idle.us==40 && idle.checks==2 && idle.skipped==1);
     idle.checks=UINT32_MAX;kui_ui_idle_observe(&idle,1000,1100,true);
     assert(idle.us==40 && idle.checks==UINT32_MAX && idle.skipped==1);
+    /* Painted frames: count, total and worst of each half. */
+    struct kui_ui_paint_cost paint={0},all={0};
+    kui_ui_paint_observe(&paint,1000,26000,34000);
+    kui_ui_paint_observe(&paint,40000,71000,78000);
+    assert(paint.frames==2 && paint.draw_us==56000 && paint.draw_worst_us==31000);
+    assert(paint.copy_us==15000 && paint.copy_worst_us==8000);
+    kui_ui_paint_observe(&paint,5000,4000,6000);             /* clock went back */
+    kui_ui_paint_observe(&paint,5000,6000,5500);
+    assert(paint.frames==2 && paint.draw_us==56000 && paint.copy_us==15000);
+    kui_ui_paint_add(&all,&paint);
+    paint=(struct kui_ui_paint_cost){0};
+    kui_ui_paint_observe(&paint,0,UINT64_C(0x200000000),UINT64_C(0x200000001));
+    assert(paint.draw_us==UINT64_C(0x200000000) && paint.draw_worst_us==UINT32_MAX && paint.copy_worst_us==1);
+    kui_ui_paint_add(&all,&paint);
+    assert(all.frames==3 && all.draw_us==UINT64_C(0x200000000)+56000 && all.copy_us==15001);
+    assert(all.draw_worst_us==UINT32_MAX && all.copy_worst_us==8000);
     assert(kui_ui_frame_unchanged(false,true,true,7,7,1500,1000));
     assert(!kui_ui_frame_unchanged(true,true,true,7,7,1500,1000));    /* input/result */
     assert(!kui_ui_frame_unchanged(false,false,true,7,7,1500,1000));  /* no cached frame */
@@ -322,13 +392,26 @@ static void screenshot_sequences(void) {
     }
     printf("PASS shell screenshot controls: %u/%u sequences with prior side effects, now zero, solo taps one poll, Back priority and stale edges\n",old_spills,cases);
 }
+/* The quiet time of a Games page turn. How the loop uses it is checked by
+ * tests/test_games_quiet_turn.py. */
+static void quiet_job(void) {
+    assert(!kui_ui_quiet_job(false,5000,5000));
+    assert(!kui_ui_quiet_job(true,0,0) && !kui_ui_quiet_job(true,0,60));
+    assert(kui_ui_quiet_job(true,5000,5000) && kui_ui_quiet_job(true,5000,5119));
+    assert(!kui_ui_quiet_job(true,5000,5120) && !kui_ui_quiet_job(true,5000,4999));
+    puts("PASS ui rate: a page turn is quiet for its first 120 ms and no other job is");
+}
 int main(void) {
+    quiet_job();
     screenshot_sequences();
     idle_repaint_skips();
     games_idle_cadence();
     all_menu_input_latency();
     flow_animation_cadence();
     menu_navigation_edges();
+    stick_one_direction();
+    action_over_repeat();
+    back_priority();
     /* Idle always redraws, whatever the cap says. */
     assert(kui_ui_redraw_due(false, false, 0, 5000, 5000));
     assert(kui_ui_redraw_due(false, false, 4, 5001, 5000));
