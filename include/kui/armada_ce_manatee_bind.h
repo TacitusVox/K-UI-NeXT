@@ -5,13 +5,20 @@
  * music plays for, and coredll's functions in it, for a game without
  * DirectSound. In place of the two sound DLLs the process is known by
  * mapledev.dll: a game loads it, and no program or driver of the kernel's own
- * does (tools/wince_cdda_bam4_kernels.py checks their imports). The functions
- * have the signatures of the DirectSound ones in kui/armada_ce_live_sound.h,
+ * does (tools/wince_cdda_bam4_kernels.py checks their imports). It is in these
+ * kernels' ROM, where its table entry names it; Super Runabout's discs carry a
+ * copy as well (WINCE/MAPLEDEV.DLL, SHA-256 06f0c6da389d...), and the kernel
+ * looks for a file first. A module from a file has the file's handle in place
+ * of the table entry, so that copy is known by its size and its four sections.
+ * The module only tells which process is the game's; no word of it is used.
+ * The functions have the signatures of the DirectSound ones in kui/armada_ce_live_sound.h,
  * and the same rules: metadata is read twice, and nothing is published before
  * every word read agrees. */
 #include "kui/armada_ce_live_sound.h"
 #include "kui/armada_ce_stream_initial_word.h"
 
+#define KUI_ARMADA_CE_MAPLEDEV_FILE_SPAN 0x11000u
+#define KUI_ARMADA_CE_MAPLEDEV_FILE_SECTIONS 4u
 struct kui_armada_ce_manatee_view {
     struct kui_armada_ce_stream_initial_owner owner;
     uint32_t current,head,low,high,links,game,game_attach,refs[2];
@@ -55,7 +62,15 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_manatee_view(
             enum kui_armada_ce_live_status status=kui_armada_ce_live_module_fields(w,node,&v->coredll,2u,3u);
             if(status!=KUI_ARMADA_CE_LIVE_OK) return status;
         }
-        if((link->kind&255u)==3u && link->toc==KUI_ARMADA_CE_LIVE_MAPLEDEV_TOC) {
+        bool named=(link->kind&255u)==3u && link->toc==KUI_ARMADA_CE_LIVE_MAPLEDEV_TOC;
+        if((link->kind&255u)==2u) {
+            uint32_t span,count;
+            if(!kui_armada_ce_live_physical(w,node+124u,&span) ||
+               !kui_armada_ce_live_physical(w,node+112u,&count)) return w->failure;
+            named=span==KUI_ARMADA_CE_MAPLEDEV_FILE_SPAN &&
+                (count&0xffffu)==KUI_ARMADA_CE_MAPLEDEV_FILE_SECTIONS;
+        }
+        if(named) {
             if(v->game)
                 return kui_armada_ce_live_module_fail(w,KUI_ARMADA_CE_LIVE_FAULT_CYCLE,node,v->game,0u,3u);
             v->game=node;

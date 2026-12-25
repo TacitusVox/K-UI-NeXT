@@ -30,6 +30,7 @@ static void node(uint32_t at,uint32_t next,uint32_t toc,uint32_t kind) {
     put(&m,at,at);put(&m,at+4u,next);put(&m,at+12u,0);
     for(unsigned i=0;i<16u;i++) put(&m,at+16u+4u*i,0);
     put(&m,at+96u,toc);put(&m,at+100u,kind);
+    put(&m,at+112u,3u);put(&m,at+124u,0x11000u);
 }
 /* The game (process `owner`) has mapledev.dll and coredll.dll; two system
  * processes have coredll.dll alone; a DLL of the game's from the disc has a
@@ -94,6 +95,12 @@ int main(void) {
                 m.addresses[i]==KUI_ARMADA_CE_LIVE_HEAP_HIGH || m.addresses[i]==KUI_ARMADA_CE_LIVE_MODULE_HEAD);
         metadata=m.reads;
     }
+    /* The disc's own copy of mapledev.dll in the ROM's place; another DLL from
+     * the disc is not one, and the two together are refused. */
+    list(5u,false);put(&m,GAME_NODE+100u,2u);put(&m,GAME_NODE+96u,0x8c345678u);put(&m,GAME_NODE+112u,4u);
+    assert(discover(&out)==KUI_ARMADA_CE_LIVE_OK && out.process==owner_process(5u));
+    put(&m,GAME_NODE+124u,0x12000u);m.reads=0;assert(discover(&out)==KUI_ARMADA_CE_LIVE_MODULE);
+    list(5u,false);put(&m,OTHER_NODE+112u,4u);assert(discover(&out)==KUI_ARMADA_CE_LIVE_MODULE);
     /* No game yet, or no coredll. */
     list(5u,false);put(&m,OTHER_NODE+4u,TEST_CORE_NODE);
     assert(discover(&out)==KUI_ARMADA_CE_LIVE_MODULE);
@@ -134,10 +141,11 @@ int main(void) {
         enum kui_armada_ce_live_status status=discover(&out);
         /* What does not choose the owner may change: another DLL's own words,
          * and the high part of a process index word. */
-        if(status==KUI_ARMADA_CE_LIVE_OK) assert(read_at[i]==OTHER_NODE+96u || read_at[i]==OTHER_NODE+100u);
+        if(status==KUI_ARMADA_CE_LIVE_OK) assert(read_at[i]==OTHER_NODE+96u || read_at[i]==OTHER_NODE+100u ||
+            read_at[i]==OTHER_NODE+112u || read_at[i]==OTHER_NODE+124u);
         else ++changed;
     }
-    assert(changed+2u>=metadata/2u);
+    assert(changed+4u>=metadata/2u);
     /* The whole binding, in the game's own context: the same addresses the
      * DirectSound binding would give, no sound object. */
     list(5u,true);assert(whole(&sound,&api)==KUI_ARMADA_CE_LIVE_OK);
