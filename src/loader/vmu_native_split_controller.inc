@@ -63,14 +63,15 @@ static inline __attribute__((always_inline)) bool split_controller_capture(
     if(((current_sr()>>4)&15u)!=15u || sp<low+256u || sp>=low+KUI_VMU_NATIVE_PASSIVE_STACK_BYTES ||
        (mask!=6u && mask!=15u && !kui_vmu_native_caller_level_server(config.driver.family)) ||
        kui_vmu_native_start_value(f,config.driver.family)!=1u ||
-       !ram(f->r14,4u,4u) || physical(f->r14)!=physical(config.driver.manager_cell)) return false;
+       !ram(kui_vmu_native_manager_register(f,config.driver),4u,4u) ||
+       physical(kui_vmu_native_manager_register(f,config.driver))!=physical(config.driver.manager_cell)) return false;
     uint32_t source,manager,lock,value;
     if(!split_controller_word(UINT32_C(0xa05f6c04),&source)) return false;
     unsigned bank;
     if(source==physical(config.tx_base)) bank=0u;
     else if(source==physical(config.tx_base)+KUI_NATIVE_TX_STRIDE(config.layout.inputs)) bank=1u;
     else return false;
-    if(!split_controller_word(f->r14,&manager) ||
+    if(!split_controller_word(kui_vmu_native_manager_register(f,config.driver),&manager) ||
        !ram(manager,0x1100u,4u) || physical(manager)!=physical(config.driver.manager_initial) ||
        !split_controller_word(config.driver.lock_cell,&lock) ||
        lock!=kui_vmu_native_lock_pointer(&config.driver) ||
@@ -151,7 +152,7 @@ static void __attribute__((noinline)) driver_restart(
     at=12u;read=f->r12;
 #endif
     if(read!=1u) goto refuse;
-    at=14u;read=f->r14;expect=config.driver.manager_cell;
+    at=14u;read=kui_vmu_native_manager_register(f,config.driver);expect=config.driver.manager_cell;
     if(!ram(read,4u,4u) || physical(read)!=physical(expect)) goto refuse;
     n=5u;at=read;read=UINT32_MAX;expect=config.driver.manager_initial;
     if(!split_controller_word(at,&read) || !ram(read,0x1100u,4u) || physical(read)!=physical(expect))

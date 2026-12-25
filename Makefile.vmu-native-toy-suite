@@ -184,6 +184,10 @@ TOY_EARLY_SDK ?= 0
 # 5), syMalloc 1.01 (heap family 7), syBt 1.01's exit pair (family 21) and
 # syInt 1.02/1.03's unrolled initializer in the CD music reader; bit 28.
 TOY_PD107 ?= 0
+# docs/cdda-cleopatra-study.md 4.2: pd 2.02's driver (family 6) and its exit
+# pair (family 26), for Cleopatra Fortune's own CD music reader. It publishes
+# no bit: K-UI knows this reader by its file. Needs TOY_PD107=1.
+TOY_PD202 ?= 0
 # docs/cdda-early-sdk-pd107-round-3-spec.md 3.3: pd 1.07's RAM-end tolerance
 # (bit 27), the CD music reader's stage, worker and entry; needs TOY_PD107=1.
 TOY_PD107_RAM_END ?= 0
@@ -1526,6 +1530,17 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_PD107),0)
 $(error TOY_PD107 must be 0 or 1)
 endif
+ifeq ($(TOY_PD202),1)
+# docs/cdda-cleopatra-study.md 4.3: the record's checks, the submit window and
+# its tail, and the third lock gate, in the stage and the worker.
+ifneq ($(TOY_PD107),1)
+$(error TOY_PD202 is built on pd 1.07's reader: it needs TOY_PD107=1)
+endif
+FLAGS += -DKUI_NATIVE_PD202=1
+NATIVE_FLAGS += -DKUI_NATIVE_PD202=1
+else ifneq ($(TOY_PD202),0)
+$(error TOY_PD202 must be 0 or 1)
+endif
 ifeq ($(TOY_PD107_RAM_END),1)
 # docs/cdda-early-sdk-pd107-round-3-spec.md 3.5, 3.6: a syMalloc 1.01 pool
 # that ends exactly at 0D000020 is checked to the end of RAM in the stage
@@ -1882,6 +1897,9 @@ ifeq ($(TOY_YAMAZAKI_FIT),1)
 endif
 ifeq ($(TOY_B1_ARENA),1)
 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+endif
+ifeq ($(TOY_PD202),1)
+	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
@@ -2514,6 +2532,16 @@ native-driver-restart-host-tests:
 	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
 	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-on.so
 	KUI_DRIVER_RESTART_BUILD=$(BUILD)/driver-restart python3 tests/test_native_driver_restart.py -v
+# docs/cdda-cleopatra-study.md 4.3, commit 2: the same model with a pd 2.02
+# record, and the hook's three tails in a linked worker built with
+# TOY_PD202=1 (PD202_WORKER=<build>/native-worker.elf).
+.PHONY: native-pd202-submit-host-tests
+native-pd202-submit-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(DRIVER_RESTART_HOST_FLAGS) $(PD202_HOST_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 \
+	 tests/test_native_pd202_worker_host.c $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/test-pd202-worker
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-pd202-worker
+	$(if $(PD202_WORKER),python3 tests/test_native_pd202_hook_tail.py '$(PD202_WORKER)')
 toy-wire-save-host-test:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_survey.py
 # Whether those tests notice a defect: each of a list, in a copy of the sources.
