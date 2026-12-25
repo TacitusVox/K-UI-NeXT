@@ -444,14 +444,17 @@ def main():
     # trial reader, TOY_BURRRN, also sets it on its stage and worker, and
     # never on its entry, so that reader does not publish bit 22. Nor does
     # Marionette Handler's reader (docs/cdda-hidden-start-study.md 7.2,
-    # TOY_HEAP_CALLERS), which has it on its stage and worker.
+    # TOY_HEAP_CALLERS), which has it on its stage and worker. Nor does reader
+    # M (docs/cdda-nine-mb-programs-study.md 7.2, TOY_PLASMA_E), likewise.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT") == \
         {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ",
                                            "NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 ",
                                            "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
                                            "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
-                                           "$(BUILD)/entry_asm.o: private FLAGS += "]}
+                                           "$(BUILD)/entry_asm.o: private FLAGS += ",
+                                           "$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1 ",
+                                           "NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 "]}
     burrrn = toy[toy.index("ifeq ($(TOY_BURRRN),1)"):]
     burrrn = burrrn[:burrrn.index("else ifneq ($(TOY_BURRRN),0)")]
     assert burrrn.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2
@@ -464,6 +467,12 @@ def main():
         toy.count("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
     assert "entry_asm.o" not in callers and "ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)" \
         "$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)" in callers
+    plasma = toy[toy.index("ifeq ($(TOY_PLASMA_E),1)"):]
+    plasma = plasma[:plasma.index("else ifneq ($(TOY_PLASMA_E),0)")]
+    assert plasma.count("-DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2 == \
+        toy.count("-DKUI_NATIVE_PLASMA_E=1")
+    assert "entry_asm.o" not in plasma and \
+        "ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)" in plasma
     # Shutokou Battle's trial reader (docs/cdda-shutokou-trial-study.md 7.2):
     # one more call row, on the stage alone, on top of TOY_HEAP_DIRECT.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_TWIN") == \
