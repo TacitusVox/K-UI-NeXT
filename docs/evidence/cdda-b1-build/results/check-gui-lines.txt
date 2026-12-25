@@ -1,0 +1,15 @@
+docs  claude/hopeful-franklin-iw92h9       214d7d89f65c Merge agent/b2-seven: the study of the seven B2 games (docs and evidence only)
+docs  claude/hopeful-franklin-iw92h9       2c5a7bc96ebf Docs: study of the seven B2 games, what each needs and the next step
+docs  claude/hopeful-franklin-iw92h9       8decb5a7f92d Evidence: B2 seven games, the count over 426 programs and how to rerun
+docs  claude/hopeful-franklin-iw92h9       bc5dff1975b8 Evidence: B2 seven games, exits, South Park's buffers and trial records
+docs  claude/hopeful-franklin-iw92h9       38071da40567 Evidence: B2 seven games, layouts, map route and heap answers so far
+ok    claude/great-darwin-yjmgfi           ffac86032052 contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+docs  claude/project-thread-f3qmr9         0c2a223e2873 Save the unfinished run reader spec draft (sections 1 to 5 of 18)
+docs  claude/project-thread-f3qmr9         1ec571b198cd Save the unfinished run reader's sketch, host check and speed estimate
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+FAIL  claude/hopeful-franklin-iw92h9: 1 commit(s) with code this build lacks; merge origin/claude/hopeful-franklin-iw92h9 first (regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains)
+FAIL K-UI build 77302c6ce60d lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI
+exit 1
