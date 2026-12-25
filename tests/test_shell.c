@@ -4910,28 +4910,7 @@ static void games_rendering(void) {
     s.games_view=KUI_GAMES_VIEW_COMPACT;render(&view);
     assert(strstr(drawn,"GAME EIGHT TITLE") && strstr(drawn,"Game 8") && strstr(drawn,"Folder") && strstr(drawn,"A Open") && strstr(drawn,"X Favorite"));
     s.games_view=KUI_GAMES_VIEW_GALLERY;render(&view);assert(strstr(drawn,"GAME EIGHT") && strstr(drawn,"A Open") && strstr(drawn,"X Favorite"));
-    s.games_scanning=true;view.busy=true;render(&view);
-    assert(strstr(drawn,"Scanning for box art") && strstr(drawn,"B stops safely"));
-    struct kui_app_status result={.complete=true,.errors=1,.line_count=7,.message="Box art incomplete: 1 failed"};
-    strcpy(result.lines[1],"New covers: 1");strcpy(result.lines[2],"Unchanged since last scan: 4");
-    strcpy(result.lines[3],"No artwork found: 2");strcpy(result.lines[4],"Read or save failures: 1");
-    strcpy(result.lines[6],"Catalogue update failed. Previous catalogue kept.");
-    const struct kui_app_status *prior=view.app_status;
-    view.busy=false;view.app_status=&result;
-    for(unsigned mode=0;mode<KUI_GAMES_VIEW_COUNT;++mode) {
-        s.games_view=mode;render(&view);
-        assert(strstr(drawn,"Box art incomplete") && strstr(drawn,"New covers: 1") && strstr(drawn,"Unchanged") &&
-            strstr(drawn,"No artwork found: 2") && strstr(drawn,"Read or save failures: 1") &&
-            strstr(drawn,"Previous catalogue kept") && strstr(drawn,"B Return") && !strstr(drawn,"X Favorite"));
-    }
-    s.games_scan_count=1;s.games_scan_retryable=true;
-    strcpy(result.lines[KUI_GAMES_SCAN_DETAIL_START],"Retry  Disc 3/disc.gdi");
-    render(&view);assert(strstr(drawn,"A Failed items"));
-    s.games_scan_details=true;render(&view);
-    assert(strstr(drawn,"showing 1 of 1") && strstr(drawn,"Disc 3/disc.gdi") && strstr(drawn,"X Retry"));
-    s.games_scan_details=false;
-    view.app_status=prior;
-    s.games_scanning=false;view.busy=false;s.games_view=KUI_GAMES_VIEW_SAVED;
+    view.busy=false;s.games_view=KUI_GAMES_VIEW_SAVED;
     view.busy=true;render(&view);assert(strstr(drawn,"B Stop safely"));view.busy=false;
     reset(KUI_SHELL_GAMES_DETAIL);strcpy(s.games_selected_path,"/Games/Dead or Alive 2/Dead or Alive 2.gdi");
     strcpy(s.games_detail.path,s.games_selected_path);

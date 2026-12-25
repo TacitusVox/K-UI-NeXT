@@ -17,7 +17,7 @@
  * games-retail, games-retail-loading, games-retail-invalid, games-ce-probe, games-list-art,
  * games-retail-cd-plain, games-retail-cd-scrambled, games-retail-checking, games-retail-cards-failed,
  * games-retail-manual-opening, games-retail-manual-missing,
- * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-scan, games-detail-art, home-files, home-ripper,
+ * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-detail-art, home-files, home-ripper,
  * files, files-free, files-root, files-actions, files-actions-locked, files-pick,
  * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
@@ -608,14 +608,7 @@ int main(int argc,char **argv) {
         shell.games_shown_page=0;shell.games_shown_selected=5;
         shell.games_page=1;shell.games_selected=4;shell.games_loading=true;
     }
-    else if(!strcmp(argv[1],"games-scan")) {
-        shell.page=KUI_SHELL_GAMES;shell.games_scanning=true;view.busy=true;view.app_status=&status;
-        status=(struct kui_app_status){.done=11,.total=43,.line_count=5};
-        strcpy(status.message,"Box art 12 of 43: Grandia II");
-        strcpy(status.lines[0],"Games found: 43");strcpy(status.lines[1],"New covers from discs: 9");
-        strcpy(status.lines[2],"New covers from your images: 1");strcpy(status.lines[3],"No artwork found: 1");
-        strcpy(status.lines[4],"Unchanged since last scan: 0");
-    } else if(!strcmp(argv[1],"games-detail") || !strcmp(argv[1],"games-error") ||
+    else if(!strcmp(argv[1],"games-detail") || !strcmp(argv[1],"games-error") ||
             !strcmp(argv[1],"games-detail-art") || !strcmp(argv[1],"games-detail-2048")) {
         shell.page=KUI_SHELL_GAMES_DETAIL;
         strcpy(shell.games_selected_path,"/Games/Dead or Alive 2/Dead or Alive 2.gdi");

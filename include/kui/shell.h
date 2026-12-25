@@ -257,7 +257,7 @@ enum kui_shell_action {
     KUI_SHELL_SALVAGE_NEW, KUI_SHELL_SALVAGE_RESUME, KUI_SHELL_SALVAGE_RECOVER,
     KUI_SHELL_CD_LIST, KUI_SHELL_CD_PLAY, KUI_SHELL_CD_PAUSE, KUI_SHELL_CD_RESUME, KUI_SHELL_CD_STOP,
     KUI_SHELL_GAMES_LIST, KUI_SHELL_GAMES_INSPECT, KUI_SHELL_GAMES_PROBE,
-    KUI_SHELL_GAMES_IMAGE_PROBE, KUI_SHELL_GAMES_RETAIL, KUI_SHELL_GAMES_SCAN,
+    KUI_SHELL_GAMES_IMAGE_PROBE, KUI_SHELL_GAMES_RETAIL, KUI_SHELL_GAMES_SCAN, /* Retired. */
     KUI_SHELL_FILES_LIST, KUI_SHELL_FILES_CHECK, KUI_SHELL_FILES_RUN, KUI_SHELL_FILES_PICTURE,
     KUI_SHELL_FTP_START, KUI_SHELL_TEST_RUN, KUI_SHELL_TEST_HISTORY,
     KUI_SHELL_TEST_BASELINE, KUI_SHELL_SCI_ASYNC_RUN, KUI_SHELL_SCI_ASYNC_STRESS,
@@ -488,9 +488,6 @@ struct kui_shell {
     /* B stopped the list job, and whether the rows on screen are still true:
      * together they keep those rows instead of the job's empty reply. */
     bool games_stopping,games_shown_known;
-    bool games_scanning; /* Box art progress, then results until dismissed. */
-    bool games_scan_details,games_scan_retry,games_scan_retryable;
-    unsigned games_scan_count;
     uint64_t games_folder_started;
     /* Explicit refresh rebuilds worker-owned directory discovery; entering,
      * page and view changes reuse its read-only snapshot. */

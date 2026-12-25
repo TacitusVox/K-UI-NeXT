@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ("src/dreamcast/main.c", "src/apps/games.c", "src/apps/games_library.c", "src/apps/games_storage.c",
            "src/apps/games_identity.c", "src/apps/games_covers.c", "src/core/game_image.c",
            "src/core/game_metadata.c", "src/core/japanese_text.c", "src/core/games_group.c", "src/core/hash.c")
-ENTRIES = ("kui_games_library_scan", "kui_games_library_refresh", "kui_games_scan_reviewed", "kui_games_library_rows_query",
+ENTRIES = ("kui_games_library_refresh", "kui_games_library_rows_query",
            "kui_games_library_find_query", "kui_games_library_jump_query", "kui_games_library_verify_identity")
 WORKER = "src/dreamcast/main.c:worker"
 WALK = "src/apps/games_covers.c:walk"
@@ -103,7 +103,7 @@ def callbacks(frames):
                 "src/apps/games_identity.c:metadata_read", "src/apps/games_identity.c:metadata_range",
                 "src/apps/games_covers.c:metadata_sector", "src/apps/games_covers.c:metadata_range")
     generic = ("kui_log", "kui_cancelled")
-    for function in (*image, *metadata, *generic, "src/dreamcast/main.c:games_scan_progress",
+    for function in (*image, *metadata, *generic,
                      "src/apps/games_covers.c:page_view", "src/apps/games_covers.c:walk_entry"):
         require(function in frames, "Required callback frame missing; update the scoped binding: " + function)
     result["image file stat/read"] = image
@@ -131,8 +131,6 @@ def analyze(graph, budget=65536, scan_depth=4):
             children.add("src/apps/games_covers.c:walk_entry")
         if caller == "src/apps/games.c:list_with":
             children.add("src/apps/games_covers.c:page_view")
-        if caller == "kui_games_scan_reviewed":
-            children.add("src/dreamcast/main.c:games_scan_progress")
 
     def reaches(start, target, seen=None):
         if start == target:
@@ -149,9 +147,6 @@ def analyze(graph, budget=65536, scan_depth=4):
                        ("kui_games_library_scan", "kui_games_identity_group"),
                        ("kui_games_library_scan", "kui_games_list_rows"),
                        ("kui_games_library_scan", "kui_games_prefetch_titles"),
-                       ("kui_games_scan_reviewed", "kui_game_image_open_named_codec"),
-                       ("kui_games_scan_reviewed", "kui_games_storage_identity"),
-                       ("kui_games_scan_reviewed", "kui_games_media_identity"),
                        ("kui_games_identity_group", "kui_game_image_open_named_codec")):
         require(reaches(start, end), "Required Scan chain missing; update audited scope: " + start + " -> " + end)
     boundaries = set()

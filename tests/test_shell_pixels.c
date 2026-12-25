@@ -58,17 +58,17 @@ struct px_look {
     const char *recorded; /* The digest of every page under this look. */
 };
 static const struct px_look px_looks[]={
-    {"original",NULL,false,0,"0af5762efd1a89f57bfd4309e598d4eedb152c9e2e193a6aa7237fb8df6151a2"},
+    {"original",NULL,false,0,"4477f6929d75f78dbb858c76def3414cca5b4ad35db1e8fc9b4b7800582f93e8"},
     /* The factory theme: a banner image and its own palette. */
-    {"moonlit-muramasa","resources/themes/moonlit-muramasa",false,0,"b14d35019e896cee5113343dbfc94322e84d751a92604d4b714d89f626783024"},
+    {"moonlit-muramasa","resources/themes/moonlit-muramasa",false,0,"d41a3f43b20f1d66b302a3883bc9c1e68061a7dd24f86f6c8d788918f09c4356"},
     /* A palette that is neither Original nor factory: highlighted rows take the selection ink. */
-    {"gravy-racer","resources/themes/gravy-racer",false,0,"a772f0ff026b80e99d254bec903b7707f049dac5c16dc9fa66987ea99045e3c4"},
+    {"gravy-racer","resources/themes/gravy-racer",false,0,"d9838c3325a01e09a4d138ebe96f40ebaecf83a00582c44db04d37423c90f0d6"},
     /* A banner-only pack: the header text moves beside the wide logo. */
-    {"midnight-forge","resources/themes/midnight-forge",false,0,"ce36ffea056113f1011b4ba1a8c31f73d6620a48d3d4ddcabe7b61dd3b0390cb"},
+    {"midnight-forge","resources/themes/midnight-forge",false,0,"cf5621ade50bf10b48a30b6f4c20ab73c5344aad1284e5ba20671b108f3e74bb"},
     /* No bundled pack has a backdrop, so the factory splash stands in for one. */
-    {"backdrop","resources/themes/moonlit-muramasa",true,0,"5ced4b6a986bbb2d2d1b65e40c2cdddc16fe28d233e3e62ef28b2468ea3a5688"},
-    {"safe-area-16",NULL,false,16,"58831c57d7508ddd57ffd96c3f7d8ccd31c7f03bc023364f8550a248e225ec28"},
-    {"safe-area-32","resources/themes/moonlit-muramasa",false,32,"f5a7ce900a2aacf14009375010b0e254a211e757302fce5419e470cc1af3f8d8"},
+    {"backdrop","resources/themes/moonlit-muramasa",true,0,"61a33d86880491ba0f55864a60b67c4bfa01b1ac86028ceb42d838533499ad91"},
+    {"safe-area-16",NULL,false,16,"04a85f02150324079c46666b60b6f58d7f73f22817e1aab499cd5c858b0548a2"},
+    {"safe-area-32","resources/themes/moonlit-muramasa",false,32,"94542738b8f6bec9d7a44e248568074e3dc484e29d402a52fb2a46b0b7864eab"},
 };
 #define PX_LOOKS PX_COUNT(px_looks)
 
@@ -91,7 +91,7 @@ static const char *const px_modes[]={
     "games-options","games-options-advanced","games-patches","games-patches-edit","games-probe",
     "games-probe-loading","games-recent","games-refresh","games-regions","games-retail",
     "games-retail-2048","games-retail-cd-plain","games-retail-cd-scrambled","games-retail-invalid",
-    "games-retail-loading","games-rows-loading","games-scan","games-variants","games-variants-2048",
+    "games-retail-loading","games-rows-loading","games-variants","games-variants-2048",
     "games-zso","games-zso-advanced","games-zso-ce","games-zso-information","games-zso-inspect",
     "games-zso-options","gd-cards-ask","gd-cards-blank","gd-cards-copy","gd-cards-default",
     "gd-cards-empty","gd-cards-error","gd-cards-imports","gd-cards-link","gd-cards-linked",

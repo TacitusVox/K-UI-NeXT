@@ -557,9 +557,6 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_VMU ? (s->vmu.present && s->vmu.count?
             "A Open   B Tools   X Actions   R Backups   LEFT/RIGHT VMU":
             "A Refresh   B Tools   R Backups   LEFT/RIGHT VMU") :
-        s->page==KUI_SHELL_GAMES && s->games_scanning ? (s->games_scan_details?
-            (s->games_scan_retryable?"X Retry matching games   B Results":"B Results"):
-            s->games_scan_count?"A Failed items   B Return to games":"B Return to games") :
         s->page==KUI_SHELL_GAMES ? (s->games_selected<s->games_listing.count &&
             s->games_listing.entries[s->games_selected].favorite?
             "A Open   B Back   X Unfavorite   Y Tabs   L/R Letter   START Options":
@@ -3482,30 +3479,6 @@ static void game_row_title(struct paint *p,unsigned x,unsigned y,unsigned right,
     words(p,x,y,x+room,ink,s,false);
     words(p,x+room+6u,y,right,ink,tag,false);
 }
-static void games_scan(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
-    const struct kui_app_status *st=v->app_status;
-    panel(p,32,140,576,250,PANEL);
-    if(s->games_scan_details && !v->busy && st) {
-        char title[64];
-        snprintf(title,sizeof(title),"Failed items: showing %u of %u",s->games_scan_count,st->errors);
-        label(p,48,150,CYAN,title);
-        for(unsigned i=0;i<s->games_scan_count && i<KUI_GAMES_SCAN_DETAIL_CAP;i++)
-            words(p,48,184+i*26,592,WHITE,st->lines[KUI_GAMES_SCAN_DETAIL_START+i],false);
-        label(p,48,330,MUTED,"Check means identity changed or unavailable.");
-        label(p,48,354,MUTED,"Use a full scan for other or changed games.");
-        return;
-    }
-    label(p,48,150,CYAN,v->busy?"Scanning for box art":"Box art results");
-    words(p,48,174,592,!v->busy && st && !st->passed?AMBER:WHITE,
-        st && st->message[0]?st->message:"Finding games...",false);
-    if(v->busy) {
-        box(p,48,198,544,10,EDGE);
-        if(st && st->total)box(p,48,198,(unsigned)(544u*(st->done<st->total?st->done:st->total)/st->total),10,CYAN);
-        label(p,48,366,MUTED,"B stops safely. Finished covers are kept.");
-    }
-    for(unsigned i=0;st && i<st->line_count && i<7;i++)
-        words(p,48,(v->busy?214:204)+i*22,592,!v->busy && i+1==st->line_count?WHITE:MUTED,st->lines[i],false);
-}
 /* The list and Flow reserve 40 pixels after the title. A count belongs
  * only to group rows. In a member row "disc" is the disc number. */
 static void disc_set_badge(struct paint *p,unsigned y,const struct kui_games_entry *entry) {
@@ -3580,7 +3553,6 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
         if(s->games_filter==i)box(p,x+8u,130,172,2,CYAN);
         centred(p,x+6u,109,176,s->games_filter==i?WHITE:MUTED,tabs[i]);
     }
-    if(s->games_scanning) {games_scan(p,s,v);return;}
     bool group=s->games_folder_turn?l->group[0]!=0:s->games_group[0]!=0;
     char line[180];snprintf(line,sizeof(line),"%s%s",group?"Discs: ":"",
         group?l->group_name:s->games_folder_turn?l->root:s->games_path);

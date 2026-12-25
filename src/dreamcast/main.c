@@ -428,10 +428,8 @@ static struct {
 } games_flow_request;
 static struct kui_games_entry games_art_entry,games_art_running_entry;
 static struct kui_games_cover_result games_art_result;
-static struct kui_app_status games_scan_status, games_media_status;
+static struct kui_app_status games_media_status;
 static uint64_t games_media_changed_ms;
-static struct kui_games_scan_review games_scan_review;
-static bool games_scan_retry_pending,games_scan_refreshed,games_scan_retained;
 static struct kui_games_media_job games_media_pending;
 static bool games_media_manual,games_media_readable,games_media_saved;
 static struct kui_media_report_page games_report_page;
@@ -3061,9 +3059,6 @@ static void publish_cd_audio(void) {
     bool owns=kui_cd_audio_owns_drive();
     mutex_lock(&lock);cd_audio_snapshot=status;cd_drive_owned=owns;++cd_audio_generation;mutex_unlock(&lock);
 }
-static void games_scan_progress(const struct kui_app_status *status) {
-    mutex_lock(&lock);games_scan_status=*status;mutex_unlock(&lock);
-}
 static void games_media_progress(const struct kui_app_status *status) {
     mutex_lock(&lock);
     if(status->done!=games_media_status.done || status->total!=games_media_status.total ||
@@ -4164,7 +4159,7 @@ static void games_storage_idle(void) {
  * Row preloading precedes artwork so moving past row eight need not wait for
  * decoding covers. A failed card gets one attempt per viewport/context. */
 static bool games_flow_current(void) {
-    return shell.page==KUI_SHELL_GAMES && !shell.games_loading && !shell.games_scanning &&
+    return shell.page==KUI_SHELL_GAMES && !shell.games_loading &&
         kui_shell_games_view(&shell)==KUI_GAMES_VIEW_FLOW && games_flow_request.valid &&
         shell.games_page==games_flow_request.origin && shell.games_flow_epoch==games_flow_request.epoch &&
         !strcmp(shell.games_path,games_flow_request.root) && !strcmp(shell.games_group,games_flow_request.group) &&
@@ -4209,7 +4204,7 @@ static bool games_flow_idle_work(void) {
 /* Requires the lock. True while the page the work began on is still the one
  * shown, settled, with its selected art done. */
 static bool games_prefetch_current(void) {
-    return shell.page==KUI_SHELL_GAMES && !shell.games_loading && !shell.games_scanning &&
+    return shell.page==KUI_SHELL_GAMES && !shell.games_loading &&
         games_prefetch.valid && shell.games_page==games_prefetch.page &&
         shell.games_filter==games_prefetch.filter &&
         games_query_same(&shell.games_query,&games_prefetch.query) &&
@@ -4320,7 +4315,7 @@ static void games_prefetch_near(const struct kui_games_page *shown,unsigned page
 static bool games_prefetch_idle_work(void) {
     if(kui_cd_audio_owns_drive() || games_idle_cancelled()) return false;
     mutex_lock(&lock);
-    bool showing=shell.page==KUI_SHELL_GAMES && !shell.games_loading && !shell.games_scanning &&
+    bool showing=shell.page==KUI_SHELL_GAMES && !shell.games_loading &&
         !strcmp(shell.games_path,shell.games_listing.root);
     if(showing && (!games_prefetch.valid || shell.games_page!=games_prefetch.page ||
        kui_shell_games_view(&shell)!=games_prefetch.view || shell.games_filter!=games_prefetch.filter ||
@@ -4849,11 +4844,6 @@ static void *worker(void *unused) {
                 snprintf(cd_audio_snapshot.message,sizeof(cd_audio_snapshot.message),"Audio CD operation stopped before starting.");
                 ++cd_audio_generation;
             }
-            if(action==59) {
-                games_scan_status.complete=games_scan_status.stopped=true;
-                games_scan_status.passed=false;
-                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Box art scan stopped before starting");
-            }
             if(action==54 || action==109 || action==114) {
                 memset(&games_listing,0,sizeof(games_listing));
                 games_listing.view=games_view_pending<KUI_GAMES_VIEW_COUNT?games_view_pending:KUI_GAMES_VIEW_SAVED;
@@ -5278,47 +5268,6 @@ static void *worker(void *unused) {
             if(action==KUI_GAMES_MEDIA_VIEW_JOB) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 games_media_queue_viewer();
-            }
-            if(action==59) {
-                kui_sd_set_params(KUI_STORAGE_AUTO,true);
-                struct kui_app_status status={0};struct kui_games_scan_counts counts;
-#if KUI_SCI2_NETWORK_GUI
-                if(kui_cancelled() || kui_games_scan_begin(kui_log))
-#endif
-                {
-                    kui_games_scan_reviewed(&status,&counts,&games_scan_review,games_scan_retry_pending,
-                        games_scan_progress,kui_log,kui_cancelled);
-                    kui_games_cache_clear();games_artwork_changed();
-                    /* A retry must never rediscover or rescan unrelated games.
-                     * Keep the original catalogue outcome visible across retries. */
-                    bool cancelled=false;
-                    if(!games_scan_retry_pending) {
-                        games_scan_refreshed=false;
-                        if(!kui_cancelled()) {
-                            mutex_lock(&lock);
-                            snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Updating game catalogue...");
-                            mutex_unlock(&lock);
-                            games_scan_refreshed=kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,kui_log,kui_cancelled);
-                        }
-                        games_scan_retained=kui_games_library_ready(KUI_GAMES_SCAN_ROOT);
-                        cancelled=!games_scan_refreshed && kui_cancelled();
-                    }
-                    kui_games_scan_catalogue_result(&status,games_scan_refreshed,games_scan_retained,cancelled);
-                }
-#if KUI_SCI2_NETWORK_GUI
-                const char *problem=kui_games_scan_end();
-                if(!status.complete && !problem) {
-                    status.complete=status.stopped=true;
-                    snprintf(status.message,sizeof(status.message),"Box art scan stopped");
-                }
-                if(problem) {
-                    memset(&status,0,sizeof(status));status.complete=true;status.errors=1;
-                    snprintf(status.message,sizeof(status.message),"%s",problem);
-                    kui_games_scan_forget(&games_scan_review);
-                    games_cache_invalidate();
-                }
-#endif
-                games_scan_progress(&status);
             }
             if(action==60) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
@@ -6328,7 +6277,6 @@ static bool draw_shell_frame(bool force) {
     app_status=shell.page==KUI_SHELL_SCI2_CHECK?sci2_check_status:
         shell.page==KUI_SHELL_SCI_ASYNC_PROBE?sci_async_status:
         files_page?files_status:
-        shell.page==KUI_SHELL_GAMES?games_scan_status:
         shell.page==KUI_SHELL_GAMES_MEDIA?games_media_status:
         shell.page==KUI_SHELL_MEMORY?memory_test_status:
         (shell.page==KUI_SHELL_GAMES_PROBE_CONFIRM || shell.page==KUI_SHELL_GAMES_IMAGE_PROBE_CONFIRM ||
@@ -6549,7 +6497,6 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_GAMES_RETAIL: return 58;
         case KUI_SHELL_GAMES_SMASH_PHANTASY_STAR_II: return 121;
         case KUI_SHELL_GAMES_SMASH_SHINING_FORCE: return 122;
-        case KUI_SHELL_GAMES_SCAN: return 59;
         case KUI_SHELL_GAMES_ART_SOURCE_READ:return KUI_GAMES_ART_SOURCE_READ_JOB;
         case KUI_SHELL_GAMES_ART_SOURCE_SAVE:return KUI_GAMES_ART_SOURCE_SAVE_JOB;
         case KUI_SHELL_MEDIA_DOWNLOAD:return KUI_GAMES_MEDIA_DOWNLOAD_JOB;
@@ -7063,12 +7010,6 @@ int main(void) {
             kui_shell_set_music_listing(&shell,&music_listing);
             seen_music_listing=music_listing_generation;
         }
-        /* Only the worker accesses review storage until it drops busy.
-         * Snapshot the counts, then release its bounded list on dismissal. */
-        if(!busy && shell.games_scanning) {
-            shell.games_scan_count=games_scan_review.count;
-            shell.games_scan_retryable=games_scan_review.retryable!=0;
-        } else if(!busy && games_scan_review.items)kui_games_scan_forget(&games_scan_review);
         if(seen_games_listing!=games_listing_generation) {
             if(games_result_restore)(void)kui_shell_set_games_found_rows(&shell,&games_listing,games_result_epoch,
                 games_result_offset,games_result_view,games_result_selected);
@@ -7694,12 +7635,6 @@ int main(void) {
                     ++wifi_generation;
                 }
             }
-            if(action==59) {
-                games_scan_retry_pending=shell.games_scan_retry;
-                if(!games_scan_retry_pending)games_scan_status=(struct kui_app_status){0};
-                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"%s",
-                    games_scan_retry_pending?"Checking games...":"Finding games...");
-            }
             if(action==79) {
                 probe_status=(struct kui_app_status){0};
                 snprintf(probe_status.message,sizeof(probe_status.message),"Reading executable, checking its package and preparing the launch map...");
@@ -7769,7 +7704,7 @@ int main(void) {
         games_art_request_valid=art_wanted;
         bool flow_motion=kui_shell_games_flow_animating(&shell);
         bool hover_eligible=art_wanted && !buttons && !flow_motion && !shell.games_turning &&
-            !shell.games_scanning && !shell.games_rows_stale && !shell.games_flow_edge_pending &&
+            !shell.games_rows_stale && !shell.games_flow_edge_pending &&
             !shell.confirm_games_identity && !shell.confirm_restart && !games_idle_blocked_locked() &&
             !cd_drive_owned && !screenshot_frame_pending;
         bool view_changed=games_ui_changed;

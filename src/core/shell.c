@@ -1427,7 +1427,6 @@ void kui_shell_set_games_listing(struct kui_shell *s,const struct kui_games_page
     clear_game_choice(s);
     s->games_listing=*page;s->games_rows_stale=false;
     s->games_loading=false;s->games_art_loading=false;s->games_turning=s->games_folder_turn=false;
-    s->games_scanning=false;
     if(page->view<KUI_GAMES_VIEW_COUNT) s->games_view=page->view;
     if(s->games_listing.count>KUI_GAMES_ROWS) s->games_listing.count=KUI_GAMES_ROWS;
     s->games_listing.message[sizeof(s->games_listing.message)-1]=0;
@@ -1563,7 +1562,7 @@ bool kui_shell_set_games_found_rows(struct kui_shell *s,const struct kui_games_p
     return true;
 }
 bool kui_shell_games_art_key(const struct kui_shell *s,struct kui_shell_games_art_key *out) {
-    if(!s || !out || s->page!=KUI_SHELL_GAMES || s->games_loading || s->games_scanning ||
+    if(!s || !out || s->page!=KUI_SHELL_GAMES || s->games_loading ||
        s->games_selected>=s->games_listing.count ||
        s->games_listing.view!=kui_shell_games_view(s) ||
        strcmp(s->games_listing.root,s->games_path)) return false;
@@ -3409,28 +3408,6 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         if(buttons&KUI_SHELL_B) return KUI_SHELL_CANCEL_VIDEO;
         if(buttons&KUI_SHELL_A) return KUI_SHELL_CONFIRM_VIDEO;
         return KUI_SHELL_NONE;
-    }
-    /* Results own the input until dismissed, including after Stop. Reuse
-     * normal name lookup, query and group fallback for the refreshed rows. */
-    if(s->page==KUI_SHELL_GAMES && s->games_scanning) {
-        if(busy)return buttons&KUI_SHELL_B?KUI_SHELL_STOP:KUI_SHELL_NONE;
-        if(!(buttons&KUI_SHELL_B)) {
-            if(!s->games_scan_count)return KUI_SHELL_NONE;
-            if(!s->games_scan_details) {
-                if(buttons&KUI_SHELL_A)s->games_scan_details=true;
-            } else if((buttons&KUI_SHELL_X) && s->games_scan_retryable) {
-                s->games_scan_details=false;s->games_scan_retry=true;
-                return KUI_SHELL_GAMES_SCAN;
-            }
-            return KUI_SHELL_NONE;
-        }
-        if(s->games_scan_details) {s->games_scan_details=false;return KUI_SHELL_NONE;}
-        s->games_scanning=s->games_scan_retry=false;
-        s->games_seek=true;s->games_seek_name[0]=0;
-        if(s->games_selected<s->games_listing.count && !strcmp(s->games_path,s->games_listing.root) &&
-           !strcmp(s->games_group,s->games_listing.group))
-            snprintf(s->games_seek_name,sizeof(s->games_seek_name),"%s",s->games_listing.entries[s->games_selected].name);
-        return list_games(s,false);
     }
     if(s->page==KUI_SHELL_APPEARANCE || s->page==KUI_SHELL_THEME_COLORS || s->page==KUI_SHELL_THEME_PICKER ||
        s->page==KUI_SHELL_THEME_MENU_PREVIEW || s->page==KUI_SHELL_THEME_SPLASH_PREVIEW)return theme_input(s,buttons,busy);
