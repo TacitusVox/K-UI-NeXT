@@ -57,6 +57,8 @@ is finished and pushed.
 burned](boot-disc-study.md). Nothing is built until the owner has picked from it.
 The owner has approved its first step alone, [a program that only
 measures](boot-disc-measure.md), run from the card.
+On the same day the owner picked rows 4 to 12; [the plan](boot-disc-plan.md) is written, and
+nothing for a new disc is built yet.
 
 What it can start from:
 

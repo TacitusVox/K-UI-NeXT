@@ -8,6 +8,11 @@ build f846ecf18e03) and on your console run of 24 December.
 ([the measuring program's result](boot-disc-measure.md#the-result-25-december-2026)). New figures in
 rows 6 to 9, a new row 12, and the case for a new disc is stronger than this list first said.
 
+**Picked on 25 December: rows 4 to 12**, with two rules from the owner: the card stays the normal
+way to start K-UI, and the disc can come out once K-UI is up. [The plan](boot-disc-plan.md) is
+written; nothing is built or burned. The pick settles questions 2, 5 and 7 of section 6 and most
+of question 4; the plan lists what is still open.
+
 Every figure carries one of these marks:
 
 - **(console)** seen on your Dreamcast, 24 December unless another date is given

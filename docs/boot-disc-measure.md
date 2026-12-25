@@ -127,5 +127,6 @@ branch contains.
 
 ## Next
 
-The figures are in [the list](boot-disc-study.md); the owner picks rows. Until then nothing for a new disc is built.
+The figures are in [the list](boot-disc-study.md). The owner picked rows 4 to 12 on 25 December;
+[the plan](boot-disc-plan.md) is written, and nothing for a new disc is built yet.
 Card tools on the owner's card is still the measuring program. `2-BACK/KUI/tools.kui` brings the usual one back.
