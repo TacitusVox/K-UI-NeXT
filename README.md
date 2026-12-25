@@ -196,9 +196,10 @@ These new app paths still need physical-console acceptance.
 - File Manager browses every folder and file on SD and opens games, music and
   pictures. Copy, move, rename and delete are checked and confirmed first;
   copies are read back and compared before they take their name, nothing is
-  replaced, and the files K-UI needs to start are protected. Games → START →
-  Delete this game removes the highlighted game's folder the same way
-  ([details](docs/files.md)). It has not yet been tried on a console.
+  replaced, and the files K-UI needs to start are protected. Card space lists
+  the largest items of a folder and deletes the ones you mark in one job.
+  Games → START has it too, and Delete this game removes the highlighted game's
+  folder ([details](docs/files.md)). It has not yet been tried on a console.
 - Network includes a temporary DHCP/address-conflict/gateway-ping test; it
   does not claim Internet reachability or change saved network settings. With a
   W5500 wired to the SCI port (a modification), Network also finds that adapter

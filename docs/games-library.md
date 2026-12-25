@@ -28,9 +28,17 @@ the card, after showing how much it holds. **A** deletes, **B** cancels; the
 result stays on screen until **A** or **B** returns to the list. Its saves, box
 art and settings stay on the card. The folder must hold this one game and no
 other folder but K-UI's `extracted` and `extracted-2048`, and K-UI checks that
-again right before deleting. A disc set, an image lying loose in the listed
-folder, and a game whose second copy lies in another folder are refused with
-the reason; use the [File Manager](files.md) for those.
+again right before deleting. Anything else is refused with the reason. For a
+disc set, open it and choose a disc; for an image lying loose in the listed
+folder, use the [File Manager](files.md); for a game whose second copy lies in
+another folder, use Card space.
+
+**START → Card space** measures the folder Games shows and lists what takes
+the most room, largest first, 64 items at most. **A** marks items, **X** shows
+the marked ones and asks, and **A** then deletes them in one job. **B** leads
+back to Library options, and after a delete the Games list is read again.
+Saves, box art and settings of a deleted game stay on the card here too. See
+[Card space](files.md#card-space) for the keys and for what is never deleted.
 
 The storage worker saves the selection after a short idle interval and before
 a game handoff. Two small CRC/sequence records at
