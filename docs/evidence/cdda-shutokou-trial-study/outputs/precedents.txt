@@ -1,0 +1,48 @@
+87 STREAM files, 334 different reports
+
+Reports of a reader that has the DIRECT32 replay (CD HR N = its count):
+  CD HR N 0, 3 PLAY calls: COOL BOARDERS BURRRN T36901M, reader b3ece7eaa825, cdda-cl-batch1-port/console-2026-12-19/STREAM.TXT
+  CD HR N 0, 2 PLAY calls: RIPPIN' RIDERS MK-51010, reader 9d30e9155a1e, cdda-f1-later-round-2b/console-2026-12-14/STREAM-2.TXT
+  CD HR N 0, 0 PLAY calls: COOL BOARDERS BURRRN 6107174, reader 9d30e9155a1e, cdda-f1-later-round-2b/console-2026-12-14/STREAM-2.TXT
+  CD HR N 0, 2 PLAY calls: COOL BOARDERS BURRRN T36901M, reader 7fafa36ce7f1, cdda-run-fix/console-2026-12-24/STREAM.TXT
+
+Sound driver versions in the reports (the word V of row CD O), and how many of the reports had a PLAY call:
+  1.01.32   2 reports,  2 with music asked for: PENPEN TRIICELON, TETRIS 4D
+  1.01.36   7 reports,  7 with music asked for: GODZILLA GENERATIONS, INCOMING, PENPEN, PENPEN TRIAL VERSION, PENPEN TRIICELON
+  1.01.37  35 reports, 35 with music asked for: F1 RACING CHAMPIONSHIP, MONACO GRAND PRIX, MONACO GRAND PRIX RACING SIMULATION 2, MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE, POD SPEEDZONE
+  1.01.38  10 reports, 10 with music asked for: GIGA WING, GIGAWING, JETCOASTER DREAM, NASUBI NO HEYA
+  1.01.3b  41 reports, 41 with music asked for: AIRFORCE DELTA, CART RACING, DEADLY SKIES, EXPENDABLE, MILLENNIUM SOLDIER
+  1.01.3f   1 reports,  1 with music asked for: POD 2
+  1.01.40   9 reports,  9 with music asked for: COOL BOARDERS BURRRN, RIPPIN' RIDERS, SNOW SURFERS, STAR GLADIATOR 2, TETSUMAN MENKYOKAIDEN
+  1.50.64  36 reports, 36 with music asked for: TOY COMMANDER
+  1.50.67  11 reports, 11 with music asked for: RE-VOLT, TOY RANGER, VIGILANTE 8 SECOND OFFENSE
+  1.5a.62  13 reports, 13 with music asked for: DAVE MIRRA FREESTYLE BMX, MDK2, SPEC OPS2: OMEGA SQUAD, SPECOPS OMEGA SQUAD, VIGILANTE8 SECOND BATTLE
+  1.5a.66  18 reports, 18 with music asked for: AQUA GT, EOS, KAO THE KANGAROO, MAGFORCE RACING, SEGA EXTREME SPORTS
+  1.5a.68  11 reports, 11 with music asked for: STAR WARS DEMOLITION, STAR WARS:DEMOLITION, TOY RACER, UNREAL TOURNAMENT, VIVA ROCK VEGAS
+  2.00.09  30 reports, 30 with music asked for: BANGAI-O, BOKU NO TENNIS JINSEI, CHUCHU ROCKET, COASTER WORKS, F1 WORLD GRAND PRIX
+  2.00.0a   1 reports,  1 with music asked for: YAMAZAKI
+  2.02.02   9 reports,  9 with music asked for: MR.DRILLER
+  2.02.04   3 reports,  3 with music asked for: MS. PAC-MAN MAZE MADNESS
+  2.02.05   1 reports,  1 with music asked for: JAH-MONG
+  2.02.07   4 reports,  4 with music asked for: HEISEI MAJANSOU, MARIONETTE HANDLER2
+  none     32 reports,  0 with music asked for
+  The older family is every 1.01 before 1.01.37. The trial's 1.01.1d is not among them.
+
+HEAP RESTARTS counted 1 or more in a console note or page:
+  cdda-h2a/console-2026-12-09/doraemon-soft-reset.txt: HEAP RESTARTS 00000001
+  cdda-h2a/console-2026-12-09/doraemon-soft-reset.txt: HEAP RESTARTS 1   the first soft reset started the game again through
+  cdda-h2a/console-2026-12-09/owner-notes.txt: HEAP RESTARTS 00000001
+  cdda-h2a/console-2026-12-09/stop-page.txt: HEAP RESTARTS 1    one start again through H2-A's handler
+
+Launches of this disc (6107134) and of Star Gladiator 2 (J, T1204M) and its trial (6107181), which have the same
+system library (pd 1.09). The state is K-UI's: it does not say what the game did after the hand-over.
+  6107134  Background New, Virtual VMU Off, K-UI cc6766ddcea1, module 0x7874CE5D: preparation failed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  6107181  Background New, Virtual VMU Off, K-UI cc6766ddcea1, module 0x7874CE5D: preparation failed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  6107181  CD music reader, New (X), Virtual VMU Off, K-UI cc6766ddcea1, module 0x53B8770E: prepared before handoff; game start unconfirmed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  6107181  Standard, Virtual VMU Off, K-UI cc6766ddcea1, module 0xE6EC7B4D: prepared before handoff; game start unconfirmed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  T1204M   Background New, Virtual VMU Off, K-UI cc6766ddcea1, module 0x7874CE5D: preparation failed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  T1204M   CD music reader, New (X), Virtual VMU Off, K-UI 8132389774cc, module 0x53B8770E: prepared before handoff; game start unconfirmed (cdda-all-tests-19dec/console-2026-12-19/late-2/launch-timing.txt)
+  T1204M   CD music reader, New (X), Virtual VMU Off, K-UI cc6766ddcea1, module 0x53B8770E: prepared before handoff; game start unconfirmed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  T1204M   Standard, Virtual VMU Off, K-UI cc6766ddcea1, module 0xE6EC7B4D: prepared before handoff; game start unconfirmed (cdda-all-tests-19dec/console-2026-12-19/late/launch-timing.txt)
+  Today's Standard reader, retail-physical.kui, 100284 bytes: its stop texts are readable (IMAGE READ FAILED found), and
+  the word SDK is not among them.

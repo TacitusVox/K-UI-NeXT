@@ -87,11 +87,11 @@ for m, v in (('1 and 2', 0xbbd00), ('3', 0x61a80)):
     work[m] = 4 * v
 need(work['5 and 7'] == 800000, 'work area for picture modes 5 and 7: 800000 bytes; modes 4 and 6 have none')
 print('\n5. The room (each kept block costs 32 bytes more than its size; the reader\'s block 0x47000 + 0x40)')
-kept = sum(x + 32 for x in ch.values())
+kept, boot = sum(x + 32 for x in ch.values()), 140640  # boot: the program's own blocks (startup-blocks.txt, census.py)
 for m in ('1 and 2', '3', '5 and 7'):
-    used = kept + work[m] + 32
-    print('modes %-8s channels %d + work area %d = %d of %d: %d left alone, %d beside the reader'
-          % (m, kept, work[m] + 32, used, size, size - used, size - used - lease))
+    used = kept + boot + work[m] + 32
+    print('modes %-8s channels %d + blocks made at boot %d + work area %d = %d of %d: %d left alone, %d beside the reader'
+          % (m, kept, boot, work[m] + 32, used, size, size - used, size - used - lease))
 print('largest single request: %d bytes' % max(ch.values()))
 
 print('\n6. SDO.BIN: the controller start-up K-UI does not know (the only refusal)')

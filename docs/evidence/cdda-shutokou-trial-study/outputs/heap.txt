@@ -1,0 +1,17 @@
+-- the switch 1
+test_first_copy_again (__main__.Twin.test_first_copy_again) ... ok
+test_restarts (__main__.Twin.test_restarts) ... restarts: IMASK 0, 6 in a row; lease 8c42cac0-8c473ac0 unchanged, the heap as the first install left it
+restarts: IMASK 15, 6 in a row; lease 8c42cac0-8c473ac0 unchanged, the heap as the first install left it
+ok
+test_row (__main__.Twin.test_row) ... row: pool 8c42caa0+bd3560, first call 8c0101dc -> 8c0101ec, second 8c01037c -> 8c01038c
+ok
+test_stage (__main__.Twin.test_stage) ... stage: binds; 9 changed words each refused with phase 9 code 5C
+ok
+test_without_the_row (__main__.Twin.test_without_the_row) ... without the row: the second copy's call enters the reader's guard at the game's heap start (error 100), pool unchanged
+ok
+OK
+-- the switch 0
+test_row (__main__.Twin.test_row) ... FAIL
+FAIL: test_row (__main__.Twin.test_row)
+AssertionError: 0 != 1
+FAILED (failures=1)
