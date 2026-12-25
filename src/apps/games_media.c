@@ -54,9 +54,16 @@ struct batch {
     kui_cancel_fn cancel;
     kui_app_progress_fn progress;
     enum manual_status manual;
+    bool offline,link_lost;
+    unsigned needs_internet;
     unsigned games,installed,covers_installed,existing,missing,unknown,owner_art,pdfs,folders_skipped,visited;
 };
 static bool stopped(const struct batch *b) {return b->cancel && b->cancel();}
+/* The next status line, or a spare one when all twelve are used. */
+static char *line(struct kui_app_status *s) {
+    static char spare[KUI_APP_LINE_CAP];
+    return s->line_count<KUI_APP_LINES?s->lines[s->line_count++]:spare;
+}
 static void counts(const struct batch *b,struct kui_app_status *s) {
     const char *items=b->job && !b->job->all && b->job->selected.group[0]?"Discs":"Games";
     if(b->refresh_artwork && b->job->kinds==KUI_GAMES_MEDIA_ART) {
@@ -76,26 +83,31 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
         snprintf(s->lines[1],sizeof(s->lines[1]),"%s",b->sample);
     s->line_count=2;
     if(b->failed_asset[0]) {
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s",b->failed_asset);
-        if(b->failed_site[0]) snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s",b->failed_site);
+        snprintf(line(s),KUI_APP_LINE_CAP,"%s",b->failed_asset);
+        if(b->failed_site[0]) snprintf(line(s),KUI_APP_LINE_CAP,"%s",b->failed_site);
+    }
+    if(s->complete && b->needs_internet) {
+        snprintf(line(s),KUI_APP_LINE_CAP,"Not downloaded, needs a connection: %u file%s",
+            b->needs_internet,b->needs_internet==1?"":"s");
+        if(!b->link_lost && b->connection_problem[0]) snprintf(line(s),KUI_APP_LINE_CAP,"%.79s",b->connection_problem);
     }
     /* Keep the storage result visible even on a mixed or stopped scan.
      * Count only completed removals, using net space in 512-byte sectors. */
     if(s->complete && b->reused)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Reused from other game paths on SD: %u",b->reused);
+        snprintf(line(s),KUI_APP_LINE_CAP,"Reused from other game paths on SD: %u",b->reused);
     if(s->complete && b->consolidated)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Reclaimed %llu%s KiB from %u duplicate%s",
+        snprintf(line(s),KUI_APP_LINE_CAP,"Reclaimed %llu%s KiB from %u duplicate%s",
             (unsigned long long)(b->reclaimed_bytes/1024u),b->reclaimed_bytes%1024u?".5":"",
             b->consolidated,b->consolidated==1?"":"s");
     if(s->complete && b->saved_list)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Could not update the game list. Used the saved one.");
+        snprintf(line(s),KUI_APP_LINE_CAP,"Could not update the game list. Used the saved one.");
     if(s->complete && b->loose_bins)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Review %u possible extra BIN file%s. Files kept.",
+        snprintf(line(s),KUI_APP_LINE_CAP,"Review %u possible extra BIN file%s. Files kept.",
             b->loose_bins,b->loose_bins==1?"":"s");
     if(s->complete && b->gone)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"No longer on the card: %u",b->gone);
+        snprintf(line(s),KUI_APP_LINE_CAP,"No longer on the card: %u",b->gone);
     if(s->complete && b->changed)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Changed since the last scan: %u. Use Start scan for them.",b->changed);
+        snprintf(line(s),KUI_APP_LINE_CAP,"Changed since the last scan: %u. Use Start scan for them.",b->changed);
     if(b->manual != MANUAL_UNCHECKED) {
         static const char *const labels[] = {
             [MANUAL_READABLE] = "Manual ready for offline reading.",
@@ -103,43 +115,43 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
             [MANUAL_GUIDE] = "K-UI quick guide ready. Original manual unavailable.",
             [MANUAL_MISSING] = "No manual found for this release."
         };
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s",labels[b->manual]);
+        snprintf(line(s),KUI_APP_LINE_CAP,"%s",labels[b->manual]);
     } else if(b->pdfs || b->folders_skipped) {
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"PDF-only manuals: %u   Folders below scan depth: %u",b->pdfs,b->folders_skipped);
+        snprintf(line(s),KUI_APP_LINE_CAP,"PDF-only manuals: %u   Folders below scan depth: %u",b->pdfs,b->folders_skipped);
     }
     /* Explain individual requests immediately. Keep multi-disc and library
      * counts separate from unmatched images and failed connections. The
      * report contains per-title reasons even for a mixed result. */
     if(s->complete && b->missing) {
         if(b->job->all || b->job->selected.group[0]) {
-            snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,
+            snprintf(line(s),KUI_APP_LINE_CAP,
                 "Missing   Art %u   Manuals %u   Previews %u",
                 b->unavailable[KUI_MEDIA_COVER],b->unavailable[KUI_MEDIA_MANUAL],
                 b->unavailable[KUI_MEDIA_PREVIEW]);
         } else {
             for(unsigned i=0;i<3;i++) if(b->unavailable[i] && i!=KUI_MEDIA_MANUAL) {
                 const char *reason=kui_media_reason_text(b->missing_reason[i]);
-                snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s   %.57s",
+                snprintf(line(s),KUI_APP_LINE_CAP,"%s   %.57s",
                     i==KUI_MEDIA_COVER?"Box art":"Preview",*reason?reason:"Unavailable");
             }
         }
     }
     if(s->complete && b->guides && b->manual!=MANUAL_GUIDE && s->line_count<KUI_APP_LINES)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"K-UI quick guides: %u   Original manuals unavailable.",b->guides);
+        snprintf(line(s),KUI_APP_LINE_CAP,"K-UI quick guides: %u   Original manuals unavailable.",b->guides);
     if(s->complete && b->us_manuals && s->line_count<KUI_APP_LINES)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"US English manuals used for other regions: %u",b->us_manuals);
+        snprintf(line(s),KUI_APP_LINE_CAP,"US English manuals used for other regions: %u",b->us_manuals);
     if(b->adapter[0] && s->line_count<KUI_APP_LINES)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Connection: %s",b->adapter);
+        snprintf(line(s),KUI_APP_LINE_CAP,"Connection: %s",b->adapter);
     if(s->complete && b->first_unmatched[0] && s->line_count<KUI_APP_LINES)
-        snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"%s: %.60s",
+        snprintf(line(s),KUI_APP_LINE_CAP,"%s: %.60s",
             b->unknown==1?"Unmatched":"First unmatched",b->first_unmatched);
     if(s->complete) {
         bool pending=b->cover_cleanup_pending || b->preview_cleanup_pending;
         if(s->line_count>=KUI_APP_LINES) return;
         if(b->covers_removed || b->previews_removed)
-            snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Old files removed: %u covers, %u previews%s",
+            snprintf(line(s),KUI_APP_LINE_CAP,"Old files removed: %u covers, %u previews%s",
                 b->covers_removed,b->previews_removed,pending?". More cleanup pending.":"");
-        else if(pending) snprintf(s->lines[s->line_count++],KUI_APP_LINE_CAP,"Storage cleanup incomplete. Retry the media scan.");
+        else if(pending) snprintf(line(s),KUI_APP_LINE_CAP,"Storage cleanup incomplete. Retry the media scan.");
     }
 }
 static void transfer_progress(void *ctx,enum kui_media_phase phase,uint32_t done,uint32_t total) {
@@ -187,9 +199,12 @@ static void transfer_progress(void *ctx,enum kui_media_phase phase,uint32_t done
     b->out->total=phase==KUI_MEDIA_RECEIVE?total:0;
     if(b->progress)b->progress(b->out);
 }
+/* A scan of every game goes on with the discs when there is no connection. */
+static bool discs_only_allowed(const struct batch *b) {return b->job->all && !b->job->retry_failed;}
 static struct kui_internet *connect_for_download(void *ctx) {
     struct batch *b=ctx;
     b->requested_connection=true;
+    if(b->offline) return NULL;
     /* Resolve after local hits have returned, including preview-only jobs
      * whose disc identity was first read inside the downloader. */
     if(b->preview) {
@@ -223,8 +238,10 @@ static struct kui_internet *connect_for_download(void *ctx) {
         snprintf(b->out->message,sizeof(b->out->message),"%s",asset);
         counts(b,b->out);
         if(b->progress)b->progress(b->out);
-    } else if(!b->connection_problem[0]) {
-        snprintf(b->connection_problem,sizeof(b->connection_problem),"Could not connect to the internet.");
+    } else {
+        if(!b->connection_problem[0])
+            snprintf(b->connection_problem,sizeof(b->connection_problem),"Could not connect to the internet.");
+        if(discs_only_allowed(b) && !stopped(b)) b->offline=true;
     }
     return b->session;
 }
@@ -326,6 +343,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
         b->storage_asset=name[i];
         uint64_t before=kui_media_mutation_epoch();
 #endif
+        game.offline=b->offline;
         unsigned start=kui_media_scan_ms();
         r=fetch_asset(b,&game,kind[i]);
 #if KUI_SCI2_NETWORK_GUI
@@ -356,6 +374,8 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
 #else
         if(kind[i]==KUI_MEDIA_COVER) b->cover_changed=true;
 #endif
+        /* The first file that needed the network found none. */
+        if(r==KUI_MEDIA_ERROR && b->offline && b->requested_connection && !b->session) r=KUI_MEDIA_NEEDS_INTERNET;
         b->consolidated+=game.consolidated;
         b->reclaimed_bytes+=game.reclaimed_bytes;
         if(game.reused) {
@@ -373,7 +393,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             b->previews_removed+=game.previews_removed;
             b->preview_cleanup_pending|=game.preview_cleanup_pending;
         }
-        if(shared_done && kind[i]!=KUI_MEDIA_COVER && (r==KUI_MEDIA_INSTALLED || r==KUI_MEDIA_EXISTING ||
+        if(shared_done && kind[i]!=KUI_MEDIA_COVER && (r==KUI_MEDIA_NEEDS_INTERNET || r==KUI_MEDIA_INSTALLED || r==KUI_MEDIA_EXISTING ||
            r==KUI_MEDIA_ORIGINAL || r==KUI_MEDIA_ORIGINAL_EXISTING ||
            (kind[i]==KUI_MEDIA_PREVIEW && (r==KUI_MEDIA_MISSING || r==KUI_MEDIA_CONNECT_FAILED)))) *shared_done|=bit;
         if(selected_manual && kind[i]==KUI_MEDIA_MANUAL) {
@@ -412,6 +432,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             record_issue(b,entry,id,"Quick guide",asset,"K-UI guide on card. Original manual unavailable.");
             break;
         case KUI_MEDIA_OWNER: b->owner_art++;break;
+        case KUI_MEDIA_NEEDS_INTERNET: ++b->needs_internet;break;
         case KUI_MEDIA_MISSING:
             ++b->missing;
             ++b->unavailable[kind[i]];b->missing_reason[kind[i]]=game.reason;
@@ -444,7 +465,10 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             snprintf(b->failed_site,sizeof(b->failed_site),"%.79s",problem);
             if(b->log)b->log("Game media: %s for %s: %s",asset,b->current,problem);
             ++b->consecutive_connections;
-            if(!b->job->all || b->consecutive_connections>=3) {
+            if(discs_only_allowed(b) && b->consecutive_connections>=3) {
+                /* The site or the line is down. Finish the discs. */
+                b->offline=b->link_lost=true;
+            } else if(!b->job->all || b->consecutive_connections>=3) {
                 snprintf(b->out->message,sizeof(b->out->message),"%s",b->job->all ?
                     "Scan stopped after three connection failures. Retry later." : problem);
                 return false;
@@ -758,13 +782,17 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     out->complete=true;counts(&b,out);out->done=out->total=0;
 #if KUI_SCI2_NETWORK_GUI
     if(b.late_write && out->line_count<KUI_APP_LINES)
-        snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"SCI2 preview write needed extra time.");
+        snprintf(line(out),KUI_APP_LINE_CAP,"SCI2 preview write needed extra time.");
     if(b.read_retry && out->line_count<KUI_APP_LINES)
-        snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"SCI2 read recovered. Card verified again.");
+        snprintf(line(out),KUI_APP_LINE_CAP,"SCI2 read recovered. Card verified again.");
 #endif
     out->stopped=out->stopped || stopped(&b);out->errors=b.skipped_connections+(!ok && !out->stopped);
     out->passed=ok && !out->errors && !out->stopped;
     if(out->stopped)snprintf(out->message,sizeof(out->message),"Stopped. Completed downloads are on the card.");
+    else if(ok && b.needs_internet)
+        snprintf(out->message,sizeof(out->message),"%s",b.link_lost?
+            "Discs scanned. Connection failed; the rest was not downloaded.":
+            "Discs scanned. No internet connection, nothing was downloaded.");
     else if(out->passed && job->retry_failed)
         snprintf(out->message,sizeof(out->message),"%s",!b.started_game && !b.gone?"No failed downloads to retry.":
                  b.missing || b.unknown?"Retry finished. Some media unavailable.":"Retry finished.");
@@ -780,6 +808,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     bool publish=released && (job && job->retry_failed ?
         ok && !out->stopped && (b.started_game || b.gone) : ok || b.started_game);
     const char *state=out->stopped?"Stopped":ok?(b.skipped_connections?"Completed with errors":"Completed"):"Incomplete";
+    if(ok && !out->stopped && b.needs_internet && !b.skipped_connections) state="Completed (discs only)";
 #if KUI_SCI2_NETWORK_GUI
     if(b.late_write && out->passed) state=b.read_retry?"Completed (SD retry + wait)":"Completed (SD wait)";
     else if(b.read_retry && out->passed) state="Completed (SD retry)";
@@ -810,12 +839,12 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
                 closed-finished,art_done-closed,released_at-art_done,ready-released_at,published-ready,end-published);
         }
         if(out->passed && (b.last_ms>=3000u || elapsed>=3000u) && out->line_count<7)
-            snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Last %s %us   Finish %us",
+            snprintf(line(out),KUI_APP_LINE_CAP,"Last %s %us   Finish %us",
                 b.last_asset,b.last_ms/1000u,elapsed/1000u);
     }
     if(log)log("Game media: %s; %s; %s",out->message,out->lines[0],out->lines[1]);
     if(publish && out->line_count<KUI_APP_LINES)
-        snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"%s",saved?
+        snprintf(line(out),KUI_APP_LINE_CAP,"%s",saved?
             "Scan report: /KUI/media/last-scan.txt":"Could not save this scan report.");
     return b.manual==MANUAL_READABLE || b.manual==MANUAL_GUIDE;
 }

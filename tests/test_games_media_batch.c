@@ -38,7 +38,7 @@ static struct {
     bool report_failed;
     bool fail_cleanup;
     unsigned cleanups,ms;
-    bool linked,saw_close,saw_sweep,saw_save,saw_release,stop_close,slow_last;
+    bool linked,saw_close,saw_sweep,saw_save,saw_release,stop_close,stop_open,slow_last;
     bool saw_burrrn,saw_dorimaga;
     enum {REFRESHED,REFRESH_FAILS,REFRESH_STOPS,REFRESH_FAULTS} refresh;
     char order[48];
@@ -123,6 +123,7 @@ struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn 
     (void)log;
     assert(!cancel() && state.opened_sd && !mock.active);
     ++state.opens;state.route=route;
+    if(state.stop_open) state.stopped=true;
     if(!state.online) {strcpy(problem,"Adapter link down.");return NULL;}
     mock.active=1;
     return &mock;
@@ -256,6 +257,7 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     snprintf(product,sizeof(product),"T-%u",id);
     if(game->identity.product[0])assert(!strcmp(game->identity.product,product));
     else strcpy(game->identity.product,product);
+    if(game->offline)return KUI_MEDIA_NEEDS_INTERNET;
     struct kui_internet *session=connect(ctx);
     if(!session)return KUI_MEDIA_ERROR;
     assert(session==&mock && session->active);
@@ -433,6 +435,47 @@ static void refresh_jobs(void) {
     assert(status.passed && state.checked==2 && !strncmp(state.order,"cll",3) && !strchr(state.order,'r'));
     puts("PASS game list refresh: order, saved list after a failure, no folder, Stop and fault; one game and a set do not refresh");
 }
+/* A scan of every game, and nothing else, goes on without a connection. */
+static void offline_jobs(void) {
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.kinds=7};
+    /* A set asks once for each shared kind, not once for each disc. */
+    reset();state.online=false;state.selected_group=true;
+    kui_games_media_run(&(struct kui_games_media_job){.kinds=7,.selected_root="/Games/Category",
+        .selected={.path="/Games/Test 10/disc.gdi",.group="two-discs",.media_disc1_key="0123456789abcdef0123456789abcdef"}},
+        &status,NULL,stop,report);
+    assert(!status.passed && status.errors==1 && state.opens==1 && state.checked==1);
+    assert(!strcmp(status.message,"Adapter link down.") && !strcmp(state.report_state,"Incomplete"));
+    /* One game: no connection is an error, as is a failed one. */
+    struct kui_games_media_job one={.kinds=7};game(&one.selected,12);
+    reset();state.online=false;state.cached=1;
+    kui_games_media_run(&one,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==1 && state.opens==1 && state.checked==2 && state.releases==1);
+    assert(!strcmp(status.message,"Adapter link down.") && !strcmp(state.report_state,"Incomplete"));
+    assert(state.detail_count==1 && !strcmp(state.details[0].category,"Failed") && !strcmp(state.details[0].reason,"Adapter link down."));
+    /* Retry: the first file without a connection and the third failure end it. */
+    struct kui_games_media_job again={.all=true,.retry_failed=true,.kinds=7};
+    struct kui_media_report_page failed={.total=4,.count=4};
+    for(unsigned i=0;i<4;i++) {
+        struct kui_media_report_entry *e=&failed.entries[i];
+        *e=(struct kui_media_report_entry){.category="Connection failure",.asset="Preview"};
+        snprintf(e->path,sizeof(e->path),"/Games/Test %u/disc.gdi",i+2);
+        snprintf(e->product,sizeof(e->product),"T-%u",i+2);
+    }
+    reset();source=failed;state.online=false;
+    kui_games_media_run(&again,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==1 && state.opens==1 && state.checked==1 && !state.report_state[0]);
+    assert(!strcmp(status.message,"Adapter link down."));
+    reset();source=failed;state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=1;state.inject_count=4;
+    kui_games_media_run(&again,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==3 && state.requests==3 && state.checked==3 && !state.report_state[0]);
+    assert(!strcmp(status.message,"Scan stopped after three connection failures. Retry later."));
+    /* Stop while connecting is a stop, not a scan without a connection. */
+    reset();state.online=false;state.stop_open=true;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.stopped && !status.passed && state.opens==1 && state.checked==1 && !strcmp(state.report_state,"Stopped"));
+    puts("PASS no connection: a scan of every game finishes the discs; one game, a set, Retry and Stop end as before");
+}
 static void gone_row(const struct kui_media_report_entry *e,const char *asset,const char *path) {
     assert(!strcmp(e->category,"Not on card") && !strcmp(e->asset,asset) && !strcmp(e->path,path));
     assert(!strcmp(e->reason,"No longer on the card. Refresh library updates the list."));
@@ -521,6 +564,7 @@ int main(void) {
     refresh_jobs();
     gone_jobs();
     retry_past_jobs();
+    offline_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));
@@ -579,8 +623,14 @@ int main(void) {
         !strcmp(state.details[1].reason,"Not enough memory to convert this preview"));
     reset();state.inject_at=1;state.inject_count=3;state.inject=KUI_MEDIA_CONNECT_FAILED;
     kui_games_media_run(&job,&status,NULL,stop,report);
-    assert(!status.passed && status.errors==3 && state.requests==3 && state.main_pages==1);
-    assert(strstr(status.message,"three connection failures") && strstr(status.lines[2],"Failed Preview: Game 0"));
+    /* The other games are checked without a connection. Retry has the three. */
+    assert(!status.passed && !status.stopped && status.errors==3 && state.requests==3 && state.main_pages==2);
+    assert(state.checked==36 && state.opens==1 && state.ends==1 && strstr(status.lines[0],"Games checked: 12 "));
+    assert(!strcmp(status.message,"Discs scanned. Connection failed; the rest was not downloaded."));
+    assert(strstr(status.lines[2],"Failed Preview: Game 0") && !strcmp(state.report_state,"Completed with errors"));
+    assert(!strcmp(status.lines[4],"Not downloaded, needs a connection: 33 files") && !strstr(status.lines[5],"Adapter link"));
+    assert(state.detail_count==3);
+    for(unsigned i=0;i<3;i++)assert(!strcmp(state.details[i].category,"Connection failure"));
     /* Two failures, an unchanged cover, then another failure. Only a
      * provider reply breaks the streak. Both runs retain the error total. */
     struct kui_games_media_job artwork={.all=true,.kinds=KUI_GAMES_MEDIA_ART,.artwork_mode=KUI_ART_CHECK};
@@ -592,16 +642,21 @@ int main(void) {
     reset();state.expected_artwork_mode=KUI_ART_CHECK;
     state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=1;state.inject_count=3;state.cached_at=3;
     kui_games_media_run(&artwork,&status,NULL,stop,report);
-    assert(!status.passed && status.errors==3 && state.requests==3 && state.checked==4);
-    assert(!strcmp(state.report_state,"Incomplete") && strstr(status.message,"three connection failures"));
+    assert(!status.passed && status.errors==3 && state.requests==3 && state.checked==12);
+    assert(!strcmp(state.report_state,"Completed with errors") && strstr(status.message,"Connection failed; the rest"));
+    assert(!strcmp(status.lines[4],"Not downloaded, needs a connection: 8 files"));
     reset();state.online=false;kui_games_media_run(&job,&status,NULL,stop,report);
-    assert(status.errors==1 && !strcmp(status.message,"Adapter link down.") && !state.requests && !state.ends && state.releases==1);
-    assert(strstr(state.at_connect,"Games checked: 0 ") && strstr(status.lines[0],"Games checked: 0 "));
-    assert(!strcmp(state.report_state,"Incomplete") && state.detail_count==1);
+    assert(status.passed && !status.errors && state.opens==1 && !state.requests && !state.ends && state.releases==1);
+    assert(!strcmp(status.message,"Discs scanned. No internet connection, nothing was downloaded."));
+    assert(strstr(state.at_connect,"Games checked: 0 ") && strstr(status.lines[0],"Games checked: 12 ") && state.checked==36);
+    assert(!strcmp(status.lines[2],"Not downloaded, needs a connection: 36 files") && !strcmp(status.lines[3],"Adapter link down."));
+    assert(!strcmp(state.report_state,"Completed (discs only)") && !state.detail_count);
     reset();state.online=false;state.cached=4;kui_games_media_run(&job,&status,NULL,stop,report);
-    assert(status.errors && state.checked==5 && state.opens==1 && state.releases==1 && !state.ends);
-    assert(!strcmp(status.message,"Adapter link down.") && strstr(status.lines[0],"Already present: 4"));
-    assert(strstr(state.at_connect,"Games checked: 1 ") && strstr(status.lines[0],"Games checked: 1 "));
+    assert(status.passed && state.checked==36 && state.opens==1 && state.releases==1 && !state.ends);
+    assert(strstr(status.lines[0],"Already present: 4") && !strcmp(status.lines[2],"Not downloaded, needs a connection: 32 files"));
+    assert(strstr(state.at_connect,"Games checked: 1 ") && strstr(status.lines[0],"Games checked: 12 "));
+    reset();state.online=false;state.cached=35;kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.opens==1 && !strcmp(status.lines[2],"Not downloaded, needs a connection: 1 file"));
     reset();state.online=false;state.cached=36;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && state.checked==36 && !state.opens && !state.ends && state.releases==1);
     assert(strstr(status.lines[0],"Games checked: 12 ") && strstr(status.lines[0],"Already present: 36"));
