@@ -28,13 +28,16 @@ boot5_skip := src/dreamcast/sd.c src/loader/sd_reader.c src/loader/sci_sd_bus.c 
 boot5_sources := $(patsubst src/dreamcast/main.c,src/bootdisc/main.c,$(filter-out $(boot5_skip),$(SOURCES))) \
     $(patsubst build/dc/%.o,%.c,$(filter-out $(LWEXT4_OBJECTS),$(LOADER_OBJECTS))) \
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
-    src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c
+    src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c \
+    src/bootdisc/wraps.c
 ifeq ($(BOOT5_VARIANT),tools5)
 boot5_sources += src/dreamcast/sci2_native.c
 else
 boot5_sources := $(filter-out src/core/report.c $(patsubst build/dc/%.o,%.c,$(BENCH_OBJECTS)),$(boot5_sources))
 boot5_sources += third_party/miniz/miniz.c
 endif
+# No clearing of sound and video memory at start and at hand-over (wraps.c).
+boot5_wraps := -Wl,--wrap=spu_init,--wrap=vid_init,--wrap=spu_shutdown,--wrap=vid_shutdown
 boot5_objects := $(addprefix $(boot5_dir)/,$(boot5_sources:.c=.o) $(LWEXT4_SOURCES:.c=.o) ff.o ffunicode.o)
 boot5_flags := -DKUI_SCI2_BOOT=1 -DKUI_BOOT5=1 -Isrc/experimental/sci2 -Isrc/bootdisc
 ifeq ($(BOOT5_VARIANT),disc5)
@@ -61,7 +64,7 @@ $(boot5_dir)/%.o: %.c config/boot5.mk Makefile.dc
 	@mkdir -p $(@D)
 	kos-cc -std=c11 -Wall -Wextra $(if $(filter third_party/%,$<),,-Werror) -ffunction-sections -fdata-sections -MMD -MP $(CPPFLAGS) $(boot5_flags) $(if $(filter src/experimental/%,$<),,-Os) -c $< -o $@
 $(boot5_dir)/bootstrap.elf: $(boot5_objects)
-	kos-cc -o $@ $^ -Wl,--gc-sections,-Map,$(@:.elf=.map)
+	kos-cc -o $@ $^ -Wl,--gc-sections,-Map,$(@:.elf=.map) $(boot5_wraps)
 	python3 -B tools/record_build.py $@
 $(boot5_dir)/bootstrap.bin: $(boot5_dir)/bootstrap.elf
 	sh-elf-objcopy -O binary $< $@

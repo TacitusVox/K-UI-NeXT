@@ -33,6 +33,10 @@ def check(variant):
         # The port's own close ends a transmit that was left open; nothing in
         # this program can begin one.
         assert {s for s in linked if s.startswith("sci2_sh4_tx_")} <= {"sci2_sh4_tx_finish"}
+    # Row 12: the library's start and stop of sound and video are replaced by
+    # the routines without the clearing; its sound start is not linked at all.
+    wraps = {"wrap_spu_init", "wrap_vid_init", "wrap_spu_shutdown", "wrap_vid_shutdown"}
+    assert wraps <= linked and not linked & {"spu_init", "spu_cdda_init"}, wraps - linked
     # The inputs as well: only the card glue may call the serial card library,
     # and only the named functions may open a card for writing.
     references = set()
