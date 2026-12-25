@@ -52,6 +52,21 @@ def check_measuring(directory, elf, payload):
     print("PASS the measured copy loop is KOS's and the measured check is the burned starter's")
 
 
+def check_cache_purge(elf, payload):
+    """KOS's arch_dcache_purge_all() does nothing in code built with -Os: it
+    writes 0 to F4000008+32i, and with that association bit only an entry of
+    tag 0 would obey (SH7750 manual, 4.5.3). KOS's write-back loops use the
+    same address rightly: they write back the tag they have just read."""
+    users, constant = set(), struct.pack("<I", 0xf4000008)
+    functions = [(int(f[1], 16), int(f[2], 0), f[7]) for f in map(str.split, subprocess.check_output(
+        ["readelf", "--wide", "--syms", elf], text=True).splitlines()) if len(f) == 8 and f[3] == "FUNC"]
+    for at in range(0, len(payload) - 3, 4):
+        if payload[at:at + 4] == constant:
+            address = runtime_package.ADDRESS + at
+            users |= {name for start, size, name in functions if start <= address < start + size}
+    assert users <= {"_arch_dcache_wback_range", "_dma_map_src_dst"}, ("whole-cache purge without effect", users)
+
+
 def check(variant):
     directory = ROOT / "build/boot5" / variant
     rw = variant in ("rw", "v4", "measure")
@@ -100,6 +115,7 @@ def check(variant):
     assert info["memory_bytes"] == memory
     assert b" CD bootstrap build " + info["build"].encode() + b"\0" in payload
     assert (b"SCI2 / Card tools" if rw else b"SCI2 / Read only") in payload
+    check_cache_purge(elf, payload)
     if variant == "measure":
         check_measuring(directory, elf, payload)
     else:

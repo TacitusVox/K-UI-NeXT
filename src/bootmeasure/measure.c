@@ -15,7 +15,6 @@
 #include <dc/spu.h>
 #include <dc/sq.h>
 #include <dc/video.h>
-#include <kos/cache.h>
 #include <kos/thread.h>
 #include <kos/timer.h>
 #include <stdarg.h>
@@ -87,12 +86,24 @@ static void __attribute__((noinline,aligned(32))) copy_loop(const uint32_t *from
     memcpy(to,from,words*4u);
 #endif
 }
+/* Line by line, as disc.c does it. In code built with -Os KOS's own
+ * dcache_purge_range() does nothing from 39,936 bytes on: it writes 0 to the
+ * cache's address array with the association bit set, which only an entry of
+ * tag 0 would obey. The link check keeps it out of every boot program. */
+static void __attribute__((noinline)) purge(const void *from,size_t bytes) {
+#ifdef KUI_SH_COMPILER
+    for(uintptr_t at=(uintptr_t)from&~(uintptr_t)31u,end=(uintptr_t)from+bytes;at<end;at+=32u)
+        __asm__ __volatile__("ocbp @%0"::"r"(at):"memory");
+#else
+    (void)from;(void)bytes;
+#endif
+}
 enum copy_way { COPY_TODAY, COPY_CACHED, COPY_BURST, COPY_WAYS };
 static bool timed_copy(enum copy_way way,const uint32_t *from,uint32_t *to,uint64_t *us) {
     memset(to,0,MIB);
     /* RAM has to hold both buffers and the cache neither of them. */
-    dcache_purge_range((uintptr_t)from,MIB);
-    dcache_purge_range((uintptr_t)to,MIB);
+    purge(from,MIB);
+    purge(to,MIB);
     uint64_t start=now();
     if(way==COPY_TODAY)
         ((copy_fn)UNCACHED(copy_loop))((const uint32_t *)UNCACHED(from),(uint32_t *)UNCACHED(to),MIB/4u);
@@ -104,21 +115,22 @@ static bool timed_copy(enum copy_way way,const uint32_t *from,uint32_t *to,uint6
 static bool memory_parts(void) {
     uint32_t *from=aligned_alloc(32u,MIB),*to=aligned_alloc(32u,MIB);
     uint64_t copy[COPY_WAYS][2],check[2],starter[2],clear[2];
-    bool good=from && to;
-    if(!good) note("Memory parts not measured: no room");
+    unsigned wrong=0;
+    const bool room=from && to;
+    if(!room) note("Memory parts not measured: no room");
     else {
         uint32_t x=0x2545f491u;
         for(unsigned i=0;i<MIB/4u;i++) {x^=x<<13;x^=x>>17;x^=x<<5;from[i]=x;}
         still();
         for(unsigned pass=0;pass<2u;pass++) {
             for(unsigned way=0;way<COPY_WAYS;way++)
-                good&=timed_copy((enum copy_way)way,from,to,&copy[way][pass]);
-            dcache_purge_range((uintptr_t)from,MIB);
+                if(!timed_copy((enum copy_way)way,from,to,&copy[way][pass])) wrong|=1u<<way;
+            purge(from,MIB);
             uint64_t start=now();
             uint32_t crc=kui_crc32(0,from,MIB);
             check[pass]=now()-start;
             start=now();
-            good&=crc==kui_stage1_crc32(0,(const void *)UNCACHED(from),MIB);
+            if(crc!=kui_stage1_crc32(0,(const void *)UNCACHED(from),MIB)) wrong|=1u<<COPY_WAYS;
             starter[pass]=now()-start;
             start=now();
             memset(to,0,MIB);
@@ -131,13 +143,16 @@ static bool memory_parts(void) {
             kui_log("Pass %u: check K-UI %lu.%lu, starter %lu.%lu, clear %lu.%lu ms",pass+1u,
                 MS(check[pass]),MS(starter[pass]),MS(clear[pass]));
         }
+        if(wrong) kui_log("Wrong in memory:%s%s%s%s",wrong&1u<<COPY_TODAY?" copy today":"",
+            wrong&1u<<COPY_CACHED?" copy cached":"",wrong&1u<<COPY_BURST?" copy burst":"",
+            wrong&1u<<COPY_WAYS?" checksum":"");
         memory_clear=better(clear);
         note("Copy 1 MiB: today %lu.%lu, cached %lu.%lu, burst %lu.%lu ms%s",MS(better(copy[COPY_TODAY])),
-            MS(better(copy[COPY_CACHED])),MS(better(copy[COPY_BURST])),good?"":" WRONG");
+            MS(better(copy[COPY_CACHED])),MS(better(copy[COPY_BURST])),wrong?" WRONG":"");
         note("Check 1 MiB: K-UI %lu.%lu, starter %lu.%lu ms",MS(better(check)),MS(better(starter)));
     }
     free(from);free(to);
-    return good;
+    return room && !wrong;
 }
 
 /* --- pictures and the clears every program start and hand-over pays for ---- */
@@ -305,7 +320,7 @@ static bool copy_part(const struct kui_boot_copies *table,uint32_t index) {
     one.copy_fad[0]=table->copy_fad[index];
     one.table_crc32=kui_stage1_crc32(0,&one,offsetof(struct kui_boot_copies,table_crc32));
     memset(program,0,room);
-    dcache_purge_range((uintptr_t)program,room);
+    purge(program,room);
     struct disc_run run={0};
     still();
     uint64_t start=now();
