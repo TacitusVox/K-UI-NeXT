@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Plan: boot disc version 5 (rows 4 to 12 of the list)
 
-Written 25 December 2026 (CST). **Not built. Not run on a console. Nothing burned.**
+Written 25 December 2026 (CST). **Step 1 is built and checked on a PC (commit dd67953e); see
+[2.18](#218-step-1-as-built-25-december-2026) for where the build differs from this plan. Not run
+on a console. Step 2 is not built. Nothing burned.**
 
 This is the plan for the rows you picked on 25 December ("Plan rows 4 to 12") from
 [the list](boot-disc-study.md), with your two rules of the same day built in. It rests on the source
@@ -862,3 +864,80 @@ The image is sent after this visit has passed.
   size.
 - K-UI's own time from its start to its first screen has never been measured, so the black pause
   that remains is not known, only how much shorter it gets.
+
+### 2.18 Step 1 as built (25 December 2026)
+
+Commits 80f55eb7 to dd67953e on `claude/great-darwin-yjmgfi`. The record of the build, its checks
+and the visit 1 ZIP is [docs/evidence/boot-disc-v5](evidence/boot-disc-v5/README.md). Everything
+below is **(PC)** or **(code)**; nothing has run on a console.
+
+**Your answers of 25 December (owner), and how they are built in.**
+
+| # | Answer | Built in as |
+|---|---|---|
+| 1 | "I don't see a problem with the three boot pictures if it costs less than a second." | three pictures stay (`BOOT_PICTURES=3`) |
+| 2 | "Newest one" | step 2: the K-UI on the disc is the newest K-UI you have run on the console on burn day |
+| 3 | "Yes" | step 2: the disc may replace a card's K-UI when asked twice, the old files kept |
+| 4 | "Both stay" | ext4 and CF/IDE stay |
+| 5 | "I guess?" | the visit 1 README says to rename an existing `KUI/recovery.kui` first and put it back after |
+| 6 | "I have at least a couple dozen blank CDs left but I want to conserve them. Never tried a CD-RW" | still one burn, after two card visits |
+| 7 | "I have spare cards. My default is 128gb. But let's keep this pretty trim?" | read as: keep the test footprint small. Visit 1 puts three files, 6.4 MB, on the card |
+| 8 | "SCI2 first, then SCI" | read as: on Auto ask the card port (SCI, with the SCI2 driver) first, then the serial adapter (SCIF), then IDE. The boot programs have no old SCI driver. Commit 9c54f03d |
+
+**Where the build differs from the sections above.**
+
+- 2.4, 2.5: on Auto the ports are asked in the order SCI, SCIF, IDE (answer 8). Version 4 asks
+  SCIF first.
+- 2.4: Y during a start stops it and opens the log; B from there goes to the menu, X starts the
+  spare.
+- 2.5: a drive fault keeps version 4's rule (the page "Power off"). The finer rule of 2.5 ("no
+  data command yet: the card is unaffected") is left for step 2: the independent read found four
+  more places it would have to reach (finding 2 below).
+- 2.5: "other card" is a result of opening the card, not of the check at the end of a session
+  (finding 3). The five restarts stop on it; Try again takes whatever card is in the slot.
+- 2.5: when a file could not be read twice and no later file can be started, the page names the
+  unread file, whatever is wrong with the later ones.
+- 2.5: on ext4 a missing file cannot be told from a damaged one: version 4's ext4 reader is kept
+  as it is and reports both the same way.
+- 2.2: the new main file also defines `kui_sci2_transfer_begin` and `kui_sci2_transfer_end`,
+  which the list in 2.2 leaves out.
+- 2.13: the commits came in the order 1, 2, 3, 4, the port order, 6 and 7 together (screens and
+  the start at once), 5 (card restart), 8, 9.
+- 2.10: the rows are called "Start like the disc", "Start: test takeover", "Hand-over",
+  "Clearing", "Fault drill", "Pull the card", "Save log". The two switches are two rows. "Pull the
+  card" is one row, used twice. The drill reads K-UI five times: once clean, to learn which file
+  a sound start loads, then the four planted faults; the fourth puts a name no card has in front
+  of the others. The planted fault sits 300 KiB into a session, not in a named byte.
+- 2.10: the test takeover file's menu says "Started through takeover, as asked: stopped at this
+  menu." Its size is not on the menu; the handed-over log, shown on its log page, has the line
+  with the file's bytes.
+- 2.12: the loader's checks run against real files in `tests/run_boot5_files.sh` (both programs,
+  the test takeover file, version 4's Card tools, and any K-UI named on its command line). The
+  card port's faults run in `tests/test_boot5_card.c` (26 cases) and the restart rule in
+  `tests/test_boot5_session.c`.
+
+**The independent read of 2.5 and 2.6** (one fresh reader, read-only, before the build). Seven
+findings; none was in the hand-over's design.
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | `boot_sd.c` is on the load path; ending a session and starting the card again could not be reported through it | built: under `KUI_BOOT5` the session ends cleanly there, and `boot_storage.h` has getters for the last open and end results |
+| 2 | the drive rule fails at four places 2.5 does not list (`kui_boot_storage_halted()` sets a mark, the identity check asks the drive) | not built; version 4's rule kept, see above |
+| 3 | "other card" cannot come from the end-of-session check | built as a result of the open |
+| 4 | read literally, an empty card port would count as a failed read and Auto would stop there | built with the test kept: only a card that answered, or a pinned card, counts |
+| 5 | the stop command is sent in `finish_burst()` and `stop_stream()`, not where 2.5 says | wording only; no behaviour change |
+| 6 | "256 sectors, the most the driver repeats" does not apply: that repeat is not in the boot programs | the reason is dropped; the size stays |
+| 7 | 2.6's two precedents never had a changed cache line to write back; the one that has is `src/loader/native_return_hardware.S`. "A mistake shows at once" is not true of one lost line | the design stands; `tests/test_boot_exec.py` runs the hand-over on a cache model with changed lines over the source, the destination and the return address |
+
+**Not measured, not checked.**
+
+- Nothing has run on a console.
+- The serial adapter's restart (KallistiOS's `sd_shutdown`, then `sd_init`) is checked through a
+  double only.
+- Whether a card that is still sending data accepts the first start command.
+- How long the card port takes to give up when a card sits in a serial adapter instead.
+- The log hand-over and the rehearsal page's wiring in `main.c` run on the console only; their
+  parts (the record's words, the planted faults, the page's buttons) are checked on the PC.
+- `tests/test_sci2_boot_link.py ro` (the old read-only variant) failed before this work and still
+  does: `sci2_sh4_tx_finish` is linked through `sci2_sh4_close()`. Not touched.
+
