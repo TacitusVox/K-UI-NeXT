@@ -84,7 +84,7 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 /* Two exact programs with the early server (driver family 2) under a
  * library K-UI has no table for (docs/cdda-hidden-start-study.md):
  * D17 Marionette Handler (J), D18 Seventh Cross Evolution (US). Values 10
- * to 12 are left to docs/cdda-b2-seven-games-study.md's D14 to D16. */
+ * and 11 are left to docs/cdda-b2-seven-games-study.md's D14 and D15. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D17 13u
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D18 14u
 #endif
