@@ -87,8 +87,8 @@ static uint8_t *guest(struct kui_retail_gd *s, uint32_t address,
      * usable. Only DMA destinations are physical (dma_guest). */
     if(area != 0x8c000000u && area != 0xac000000u) {
 #if KUI_RETAIL_CE_VRAM_DMA
-        /* P1/P2 outside RAM is PVR memory or nothing: only a DMA stream's
-         * piece may name it (stream_guest), never a CPU pointer. */
+        /* P1/P2 outside RAM is PVR memory or nothing: only a DMA's
+         * destination may name it (stream_guest), never a CPU pointer. */
         if((address >> 29) - 4u < 2u) return NULL;
 #endif
         if(!bytes || (address & (align - 1u))) return NULL;
@@ -142,7 +142,10 @@ static uint8_t *dma_guest(struct kui_retail_gd *s, uint32_t address,
 /* A DMA stream's transfer may also name PVR video memory: CE's driver sends
  * a locked buffer's body straight to the 64-bit window, between RAM bounce
  * pieces for its unaligned head and tail. The whole piece stays inside one
- * window, 32-byte aligned; the mapper writes it uncached through P2. */
+ * window, 32-byte aligned; the mapper writes it uncached through P2. With
+ * KUI_RETAIL_CE_VRAM_READ an ordinary read's destination is admitted the
+ * same way: the driver sends DMAREAD for whole sectors into an aligned
+ * buffer, so it needs no bounce pieces. */
 static uint8_t *stream_guest(struct kui_retail_gd *s, uint32_t address,
                              uint32_t bytes, int writing) {
     uint32_t vram = kui_retail_vram_dma_map(address, bytes, 32u);
@@ -152,6 +155,11 @@ static uint8_t *stream_guest(struct kui_retail_gd *s, uint32_t address,
 #define STREAM_GUEST(s, address, bytes, writing) stream_guest(s, address, bytes, writing)
 #else
 #define STREAM_GUEST(s, address, bytes, writing) dma_guest(s, address, bytes, 32, writing)
+#endif
+#if KUI_RETAIL_CE_VRAM_READ
+#define READ_GUEST(s, address, bytes, writing) stream_guest(s, address, bytes, writing)
+#else
+#define READ_GUEST(s, address, bytes, writing) dma_guest(s, address, bytes, 32, writing)
 #endif
 static void reset(struct kui_retail_gd *s) {
     s->sector_part = 0x2000; s->track_type = 0; s->sector_bytes = 2048;
@@ -384,7 +392,7 @@ static int32_t request(struct kui_retail_gd *s, uint32_t cmd, uint32_t address) 
         /* A stream's destinations arrive with each transfer. */
         if(stream) destination = 0;
 #if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS
-        else if(!(cmd == KUI_GD_DMAREAD ? dma_guest(s, destination, bytes, 32, KUI_RETAIL_MAP_VALIDATE) :
+        else if(!(cmd == KUI_GD_DMAREAD ? READ_GUEST(s, destination, bytes, KUI_RETAIL_MAP_VALIDATE) :
                   guest(s, destination, bytes, 2, KUI_RETAIL_MAP_VALIDATE)))
             REJECT_REQUEST(KUI_RETAIL_GD_REJECT_DESTINATION);
 #else
@@ -605,8 +613,16 @@ static int32_t execute(struct kui_retail_gd *s) {
         uint32_t n = step_count(s, s->count - done), bytes = n * s->sector_bytes;
 #if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS
         uint32_t at = s->destination + s->completed_bytes;
+#if KUI_RETAIL_CE_VRAM_READ
+        /* One step of a read whose whole destination request() admitted: an
+         * odd run of 2,352-byte sectors leaves the next 16-byte aligned. */
+        uint32_t vram = s->command == KUI_GD_DMAREAD ? kui_retail_vram_dma_map(at, bytes, 2u) : 0u;
+        uint8_t *out = vram ? s->ops.map(s->ops.context, vram, bytes, 1) :
+            s->command == KUI_GD_DMAREAD ? dma_guest(s, at, bytes, 2, 1) : guest(s, at, bytes, 2, 1);
+#else
         uint8_t *out = s->command == KUI_GD_DMAREAD ? dma_guest(s, at, bytes, 2, 1) :
             guest(s, at, bytes, 2, 1);
+#endif
 #else
         uint8_t *out = guest(s, s->destination + s->completed_bytes, bytes, 2, 1);
 #endif

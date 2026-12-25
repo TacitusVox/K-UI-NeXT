@@ -653,7 +653,7 @@ build/retail/layout-config: force-retail-layout
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 build/retail-ce/layout-config: force-retail-layout
 	@mkdir -p $(@D)
-	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)' > $@.new
+	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)' > $@.new
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 # SCI's DMA reader shares the original protected low-memory reservation.
 # Cross-unit optimization and SH call relaxation recover code space without
@@ -724,7 +724,19 @@ KUI_CE_VRAM_DMA ?= $(if $(filter 1 2,$(KUI_WCE_PROBE)),0,1)
 ifneq ($(filter $(KUI_CE_VRAM_DMA),0 1),$(KUI_CE_VRAM_DMA))
 $(error KUI_CE_VRAM_DMA must be 0 or 1)
 endif
-RETAIL_CE_VRAM_DEFS := $(if $(filter 1,$(KUI_CE_VRAM_DMA)),-DKUI_RETAIL_CE_VRAM_DMA=1)
+# An ordinary DMA read (DMAREAD) straight into PVR video memory, as Midway's
+# Greatest Arcade Hits Volume 2 sends it: the reader refused it and stopped
+# the game (24 Dec 2026). With the stream transfers above, in the same two
+# residents. 0 rebuilds the earlier reader byte-identical; the data probe
+# keeps the reader its sessions measured.
+KUI_CE_VRAM_READ ?= $(if $(filter 1 2,$(KUI_WCE_PROBE)),0,$(KUI_CE_VRAM_DMA))
+ifneq ($(filter $(KUI_CE_VRAM_READ),0 1),$(KUI_CE_VRAM_READ))
+$(error KUI_CE_VRAM_READ must be 0 or 1)
+endif
+ifeq ($(KUI_CE_VRAM_DMA)$(KUI_CE_VRAM_READ),01)
+$(error KUI_CE_VRAM_READ=1 needs KUI_CE_VRAM_DMA=1)
+endif
+RETAIL_CE_VRAM_DEFS := $(if $(filter 1,$(KUI_CE_VRAM_DMA)),-DKUI_RETAIL_CE_VRAM_DMA=1) $(if $(filter 1,$(KUI_CE_VRAM_READ)),-DKUI_RETAIL_CE_VRAM_READ=1)
 # The 6.25 MHz window after a DMA overrun, in receptions (src/loader/sci_stream.h).
 # 64 is the generic reader's default. Its window experiments are isolated
 # from the independently configured CD music modules.

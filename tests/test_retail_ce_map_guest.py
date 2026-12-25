@@ -59,11 +59,13 @@ static uint32_t map(uint32_t address, uint32_t bytes, int writing) {
 
 int main(void) {
     static const int modes[] = {0, 1, KUI_RETAIL_MAP_VALIDATE};
-    /* PVR memory through P1 or P2: the KISS and Virtua Cop 2 bodies, each
-     * view to its end, and an interrupt's partial piece (the resident does
-     * not re-check alignment; stream_guest checked the whole piece). */
+    /* PVR memory through P1 or P2: the KISS and Virtua Cop 2 bodies, the
+     * whole read of Greatest Arcade Hits 2 and a card block of it, each view
+     * to its end, and an interrupt's partial piece (the resident does not
+     * re-check alignment; stream_guest checked the whole piece). */
     static const struct { uint32_t address, bytes, p2; } pvr[] = {
         {0x844c0360u, 0x4800u, 0xa44c0360u}, {0xa4575600u, 0x80000u, 0xa4575600u},
+        {0x8433a600u, 0x200000u, 0xa433a600u}, {0x8433a7f0u, 0x200u, 0xa433a7f0u},
         {0x847fffc0u, 0x40u, 0xa47fffc0u}, {0xa5000000u, 0x800000u, 0xa5000000u},
         {0x857fffc0u, 0x40u, 0xa57fffc0u}, {0x84000002u, 0x7feu, 0xa4000002u}};
     /* Never: crossing a window's end, the holes above each window, the rest

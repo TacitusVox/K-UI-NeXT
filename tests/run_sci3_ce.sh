@@ -10,8 +10,9 @@
 #    tests/sci3_cdda_compare.py; then SCI3's own checks.
 # 2. The Windows CE reader's whole suites with SCI3 in place of
 #    sci_stream.c: tests/test_retail_async_ce_cdda.c (without and with the
-#    PVR pieces) and tests/test_armada_ce_stream_boot.c, on their own model
-#    with SCI3's registers added (tests/sci3_demand_model.h).
+#    PVR pieces, and with the PVR reads too) and
+#    tests/test_armada_ce_stream_boot.c, on their own model with SCI3's
+#    registers added (tests/sci3_demand_model.h).
 # 3. The music by runs (docs/wince-music-runs.md): the music transport and
 #    SCI3 on that model (tests/test_wince_music_runs.c).
 # Exits non-zero on any difference, failed check or model stop.
@@ -55,6 +56,7 @@ suite() { # name, test, sanitizers, flags, extra sources
 }
 suite reader tests/test_retail_async_ce_cdda.c "$SAN" "" "" &
 suite reader-pvr tests/test_retail_async_ce_cdda.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1" "" &
+suite reader-pvr-read tests/test_retail_async_ce_cdda.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1" "" &
 suite boot tests/test_armada_ce_stream_boot.c "-fsanitize=undefined -fno-omit-frame-pointer" "" src/loader/armada_ce_stream_trace.c &
 
 echo "-- the two engines on one model --"
@@ -77,7 +79,7 @@ fi
 head -n 20 "$OUT/ce-new.own.txt"
 wait
 echo "-- the Windows CE reader's suites on SCI3 --"
-for name in reader reader-pvr boot; do
+for name in reader reader-pvr reader-pvr-read boot; do
     if [ "$(cat "$OUT/$name.status")" = ok ]; then echo "PASS  $name: $(tail -n 1 "$OUT/$name.txt")"
     else echo "FAIL  $name: $(tail -n 3 "$OUT/$name.txt" | cut -c1-300)"; status=1; fi
 done

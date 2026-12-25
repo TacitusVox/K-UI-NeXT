@@ -21,6 +21,10 @@ __asm__(".global __kui_native_gd_vram_dma\n"
 __asm__(".global __kui_retail_ce_vram_dma\n"
         ".set __kui_retail_ce_vram_dma,1\n");
 #endif
+#if KUI_RETAIL_CE_VRAM_READ
+__asm__(".global __kui_retail_ce_vram_read\n"
+        ".set __kui_retail_ce_vram_read,1\n");
+#endif
 #include "kui/retail_image.h"
 #include "kui/native_standalone_foreground.h"
 #include "kui/retail_ocram.h"
@@ -419,7 +423,7 @@ ocram_mapping_done:
     if(!ram_alias(address)) {
 #if KUI_RETAIL_CE_VRAM_DMA
         /* P1 and P2 never name CE's virtual memory, and outside RAM only PVR
-         * memory is usable there: a DMA stream's piece (retail_gd.c
+         * memory is usable there: a DMA's destination (retail_gd.c
          * stream_guest; guest() refuses such CPU pointers), which the
          * background reader's interrupt fills through its P1 alias. Written
          * uncached through P2 and without cache maintenance, as the G1 DMA

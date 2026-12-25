@@ -34,7 +34,8 @@ class Recipe:
 def recipes(source):
     generic = Recipe("ce-boot.kui", "Makefile.dc", "build/retail-ce/entry.elf",
                      ("KUI_RETAIL_CE_ASYNC_SLOTS=96", "KUI_RETAIL_CE_MAP_RECORD=1",
-                      "KUI_CE_VRAM_DMA=1", "KUI_CE_SLOW_WINDOW=16", "KUI_CE_SLOW_ADAPT=2",
+                      "KUI_CE_VRAM_DMA=1", "KUI_CE_VRAM_READ=0",
+                      "KUI_CE_SLOW_WINDOW=16", "KUI_CE_SLOW_ADAPT=2",
                       "KUI_CE_POOL_KIB=0", "KUI_CE_READAHEAD=0"))
     roles = {generic.name: generic}
     for family in ("armada", "worms", "wwp", "bam4"):

@@ -1355,8 +1355,13 @@ static void start(void) {
      * Streams' pieces come with their transfers. */
     if(s->command == KUI_GD_PIOREAD || s->command == KUI_GD_DMAREAD) {
         uint32_t d = s->destination, area = d & 0xff000000u;
+#if KUI_RETAIL_CE_VRAM_READ
+        /* Every admitted DMA destination is physical: RAM or PVR memory. */
+        bool physical = area == 0x8c000000u || area == 0xac000000u || s->command == KUI_GD_DMAREAD;
+#else
         bool physical = area == 0x8c000000u || area == 0xac000000u ||
             (area == 0x0c000000u && s->command == KUI_GD_DMAREAD);
+#endif
         piece(0, s->request_bytes, physical ? (d & 0x1fffffffu) | 0x80000000u : d, NULL, physical);
     }
 #endif
