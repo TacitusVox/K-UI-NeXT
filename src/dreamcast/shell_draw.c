@@ -21,6 +21,8 @@ struct paint { uint16_t *fb; kui_shell_text_fn text; void *ctx; bool crisp,clip;
     unsigned clip_top,clip_bottom;uint16_t colors[KUI_THEME_COLOR_COUNT];
     bool custom_ink;
     struct { unsigned left,top,right,bottom; } focus;
+    struct ink_mix { uint16_t ink,under,value[15];bool set; } mix[4];
+    unsigned mix_next;
 };
 /* Keep every drawing helper on the same published palette, without mutable
  * global state or repeated color conversion at each text/panel operation. */
@@ -131,6 +133,76 @@ static void list_scrollbar(struct paint *p,unsigned x,unsigned y,unsigned height
     box(p,x,y,6,height,EDGE);
     box(p,x,y+offset,6,thumb,CYAN);
 }
+/* The small face's masks, as the shared font holds them. Small printable
+ * ASCII is most of the text on a page and is drawn here; large text and
+ * every other character stay with the shared font. The large face is named
+ * once below so that it is left out of the program without a warning. */
+struct glyph { uint16_t offset;uint8_t width,height,stride,advance,y; };
+#include "shell_font_data.inc"
+/* The shared font's blend, to the letter: both must give the same pixel. */
+static uint16_t ink_blend(uint16_t background,uint16_t color,unsigned alpha) {
+    unsigned inverse=15-alpha;
+    unsigned r=(((color>>11)&31u)*alpha+((background>>11)&31u)*inverse+7u)/15u;
+    unsigned g=(((color>>5)&63u)*alpha+((background>>5)&63u)*inverse+7u)/15u;
+    unsigned b=((color&31u)*alpha+(background&31u)*inverse+7u)/15u;
+    return (uint16_t)((r<<11)|(g<<5)|b);
+}
+/* What each partial coverage of this ink gives over this one color. A frame
+ * remembers the last four pairs: a list alternates a few inks on one panel. */
+static const uint16_t *ink_mix(struct paint *p,uint16_t ink,uint16_t under) {
+    const unsigned slots=sizeof(p->mix)/sizeof(p->mix[0]);
+    for(unsigned i=0;i<slots;i++)
+        if(p->mix[i].set && p->mix[i].ink==ink && p->mix[i].under==under) return p->mix[i].value;
+    struct ink_mix *m=&p->mix[p->mix_next++%slots];
+    m->ink=ink;m->under=under;m->set=true;
+    for(unsigned alpha=1;alpha<15u;alpha++) m->value[alpha]=ink_blend(under,ink,alpha);
+    return m->value;
+}
+static bool small_ascii(const char *text) {
+    for(;*text;text++) if((unsigned char)*text-32u>94u) return false;
+    return true;
+}
+/* kui_shell_font_draw_clipped() for small printable ASCII, pixel for pixel:
+ * the same masks, rows, columns and blend. It takes a mask byte, two pixels,
+ * at a time and skips an empty one. A partly covered pixel that still has
+ * the color met under the line's first such pixel is looked up; any other
+ * color (artwork, a cover, text already drawn there) is blended in full. */
+static void small_words(struct paint *p,unsigned x,unsigned y,uint16_t ink,const char *text) {
+    int top=0,bottom=480;
+    if(p->clip) {top=(int)p->clip_top;bottom=(int)p->clip_bottom;}
+    if(top<0) top=0;
+    if(top>480) top=480;
+    if(bottom<0) bottom=0;
+    if(bottom>480) bottom=480;
+    (void)large_glyphs;(void)large_pixels;
+    const uint16_t *mix=NULL;
+    uint16_t under=0;
+    unsigned pen=x;
+    for(const unsigned char *c=(const unsigned char *)text;*c && pen<640u;c++) {
+        const struct glyph *g=&small_glyphs[*c-32u];
+        unsigned last=pen+g->width>640u?640u-pen:g->width;
+        for(unsigned row=0;row<g->height;row++) {
+            int dy=(int)(y+g->y+row);
+            if(dy<top || dy>=bottom) continue;
+            const uint8_t *mask=small_pixels+g->offset+row*g->stride;
+            uint16_t *target=p->fb+(size_t)dy*640u+pen;
+            for(unsigned col=0,pair=0,alpha;col<last;col++,target++) {
+                if(col&1u) alpha=pair&15u;
+                else {
+                    pair=mask[col>>1];
+                    if(!pair) {col++;target++;continue;}
+                    alpha=pair>>4;
+                }
+                if(!alpha) continue;
+                if(alpha==15u) {*target=ink;continue;}
+                uint16_t seen=*target;
+                if(!mix) {under=seen;mix=ink_mix(p,ink,under);}
+                *target=seen==under?mix[alpha]:ink_blend(seen,ink,alpha);
+            }
+        }
+        pen+=g->advance+KUI_SHELL_FONT_LETTER_SPACING;
+    }
+}
 static void words(struct paint *p, unsigned x, unsigned y,
         unsigned right, uint16_t color, const char *value, bool large) {
     if(!value || x<32 || x>=608 || y<24 || y>(large?424u:432u)) return;
@@ -163,7 +235,8 @@ static void words(struct paint *p, unsigned x, unsigned y,
     unsigned mid=y+(large?KUI_SHELL_FONT_LARGE_HEIGHT:KUI_SHELL_FONT_SMALL_HEIGHT)/2;
     if(x<p->focus.right && x>=p->focus.left && mid>=p->focus.top && mid<p->focus.bottom)
         color=SELECTION_TEXT;
-    if(p->crisp) kui_shell_font_draw_crisp(p->fb,(int)x,(int)y,color,clipped,large);
+    if(!large && !p->crisp && small_ascii(clipped)) small_words(p,x,y,color,clipped);
+    else if(p->crisp) kui_shell_font_draw_crisp(p->fb,(int)x,(int)y,color,clipped,large);
     else if(p->clip)kui_shell_font_draw_clipped(p->fb,(int)x,(int)y,color,clipped,large,(int)p->clip_top,(int)p->clip_bottom);
     else kui_shell_font_draw(p->fb,(int)x,(int)y,color,clipped,large);
     if(p->text) p->text(p->ctx,x,y,color,clipped,large);
