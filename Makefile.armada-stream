@@ -309,6 +309,29 @@ ARMADA_STREAM_RESTART_SRC := src/loader/armada_ce_stream_restart.c
 else ifneq ($(KUI_CE_CDDA_SOUND_RESTART),0)
 $(error KUI_CE_CDDA_SOUND_RESTART must be 0 or 1)
 endif
+# Some games play all sound through Sega's MANATEE.DRV and never open
+# DirectSound; their kernels do not even carry it. The CD music then goes
+# through free sound memory beside that driver (docs/wince-cdda-manatee.md,
+# src/loader/armada_ce_stream_manatee.c). Controller only. The four kernels
+# below have no other way, so for them it is the default, and no other kernel
+# may ask for it. Its builds have their own directory.
+WINCE_CDDA_MANATEE_KERNEL := $(filter SUPER_RUNABOUT SUPER_RUNABOUT_JPN RESIDENT_EVIL_2 BIOHAZARD_2,$(KUI_WINCE_CDDA_BAM4_KERNEL))
+KUI_CE_CDDA_OUTPUT ?= $(if $(WINCE_CDDA_MANATEE_KERNEL),manatee,dsound)
+ifeq ($(KUI_CE_CDDA_OUTPUT),manatee)
+ifeq ($(WINCE_CDDA_MANATEE_KERNEL),)
+$(error KUI_CE_CDDA_OUTPUT=manatee belongs only to the kernels without DirectSound: Super Runabout, Resident Evil 2 and Biohazard 2)
+endif
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_CDDA_OUTPUT=manatee needs KUI_CE_CDDA_RUNS=1)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-manatee
+WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_STREAM_MANATEE=1
+ARMADA_STREAM_MANATEE_SRC := src/loader/armada_ce_stream_manatee.c
+else ifneq ($(KUI_CE_CDDA_OUTPUT),dsound)
+$(error KUI_CE_CDDA_OUTPUT must be dsound or manatee)
+else ifneq ($(WINCE_CDDA_MANATEE_KERNEL),)
+$(error $(WINCE_CDDA_MANATEE_KERNEL)'s kernel has no DirectSound: build it with KUI_CE_CDDA_OUTPUT=manatee)
+endif
 # The background reader's own map holds a disc's tracks and its data tracks'
 # extents, 64 in all. A disc with more tracks needs 96, the generic module's
 # larger map (KUI_RETAIL_CE_ASYNC_SLOTS, Makefile.dc): reader and stage get the
@@ -487,6 +510,9 @@ ifeq ($(KUI_CE_CDDA_RUNS),1)
 endif
 ifeq ($(KUI_CE_CDDA_SOUND_RESTART),1)
 	@printf '%s\n' 'SOUND_RESTART=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_OUTPUT),manatee)
+	@printf '%s\n' 'OUTPUT=manatee' >> $@.tmp
 endif
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 	@printf '%s\n' 'VRAM_DMA=1' >> $@.tmp

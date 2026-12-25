@@ -32,6 +32,11 @@ static int triangle(uint64_t frame, unsigned leg) {
     return (int)(at < leg ? at : 2u * leg - at) * 100 - (int)leg * 50;
 }
 static int source(uint64_t frame, unsigned side) {return triangle(frame, side ? 509u : 400u);}
+/* What should be heard at a frame of the play; the player's test
+ * (tests/test_armada_ce_stream_player_manatee.c) has a disc instead. */
+#ifndef HEARD
+#define HEARD source
+#endif
 static uint32_t drv_count(void) {
     return frozen ? frozen_count : count_base + (uint32_t)((now - driver_start) / 40000u);
 }
@@ -61,7 +66,7 @@ static void chip(void) {
             if(v->step > 24576u)v->step = 24576u;
             if(++v->at >= frames)v->at = 0u;
             if(checking && voice_done >= 96u) {
-                if(abs(v->signal - source(source_base + voice_done, side)) > 500)++bad;
+                if(abs(v->signal - HEARD(source_base + voice_done, side)) > 500)++bad;
                 ++heard;
             }
         }

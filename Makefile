@@ -2098,7 +2098,13 @@ build/wwp-group/native-%: tests/test_wwp_ce_stream_native.c tests/test_armada_ce
 # the runtime admission, the generic sound binder and the native lease with each
 # record, as for World Party's group above.
 BAM4_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_BAM4_KERNEL_\([A-Z0-9_]*\) [0-9]\{1,2\}$$/\1/p' include/kui/wince_cdda_bam4_kernels.h)
-BAM4_GROUP_TESTS := $(foreach k,$(BAM4_GROUP_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/sound-$(k) build/bam4-group/native-$(k))
+# Four of them have no DirectSound: the binder of their CD music's other output
+# (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md) in the sound binder's place.
+BAM4_MANATEE_KERNELS := SUPER_RUNABOUT SUPER_RUNABOUT_JPN RESIDENT_EVIL_2 BIOHAZARD_2
+BAM4_DSOUND_KERNELS := $(filter-out $(BAM4_MANATEE_KERNELS),$(BAM4_GROUP_KERNELS))
+BAM4_GROUP_TESTS := $(foreach k,$(BAM4_GROUP_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/native-$(k)) \
+	$(foreach k,$(BAM4_DSOUND_KERNELS),build/bam4-group/sound-$(k)) $(foreach k,$(BAM4_MANATEE_KERNELS),build/bam4-group/manatee-$(k))
+$(foreach k,$(BAM4_MANATEE_KERNELS),build/bam4-group/runtime-$(k) build/bam4-group/native-$(k)): BAM4_GROUP_FLAGS := -DKUI_ARMADA_CE_STREAM_MANATEE=1
 BAM4_GROUP_BOOT2_TESTS := $(foreach k,VIRTUA_COP_2 GET_COLONY HELLO_KITTY_MAGICAL_BLOCK,build/bam4-group/boot2-scratch-$(k))
 .PHONY: test-wince-cdda-bam4-group
 test-wince-cdda-bam4-group: $(BAM4_GROUP_TESTS) $(BAM4_GROUP_BOOT2_TESTS)
@@ -2117,20 +2123,32 @@ build/bam4-group/boot2-scratch-%: tests/test_armada_ce_boot2_scratch.c src/core/
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* tests/test_armada_ce_boot2_scratch.c src/core/retail_image.c -o $@
 build/bam4-group/runtime-%: tests/test_wince_runtime_profiles.c src/core/retail_image.c include/kui/wince_cdda_profiles.h include/kui/wince_cdda_bam4_kernels.h include/kui/armada_ce_audio_admission.h include/kui/armada_ce_stream_seed.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 -DKUI_WINCE_CDDA_BAM4=1 $(BAM4_GROUP_FLAGS) -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* tests/test_wince_runtime_profiles.c src/core/retail_image.c -o $@
 build/bam4-group/sound-%: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< -o $@
 build/bam4-group/native-%: tests/test_armada_ce_stream_native.c src/loader/armada_ce_stream_native.c include/kui/armada_ce_live_sound.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 $(BAM4_GROUP_FLAGS) -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_RETAIL_CE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< src/loader/armada_ce_stream_native.c -o $@
+build/bam4-group/manatee-%: tests/test_armada_ce_manatee_bind.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_manatee_bind.h include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_BAM4=1 -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_ARMADA_CE_GENERIC_APPLICATION=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_$* $< -o $@
 
 # The CD music of a game that plays all its sound through Sega's MANATEE driver
 # (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md): the output on a model
 # of the sound chip, the driver's records and a game that uses them.
 .PHONY: test-wince-cdda-manatee
-test-wince-cdda-manatee: build/test-armada-ce-stream-manatee
+test-wince-cdda-manatee: build/test-armada-ce-stream-manatee build/test-armada-ce-stream-player-manatee
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-armada-ce-stream-manatee
+	./build/test-armada-ce-stream-player-manatee
+# As the DirectSound player's test: authored addresses below 4 GiB, no ASan.
+build/test-armada-ce-stream-player-manatee: tests/test_armada_ce_stream_player_manatee.c tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_player.c \
+		src/loader/armada_ce_stream_manatee.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_manatee.h include/kui/armada_ce_stream_model.h \
+		include/kui/armada_ce_stream_native.h include/kui/armada_ce_stream_transport.h include/kui/armada_ce_stream_trace.h include/kui/wince_cdda_bam4_kernel.h include/kui/wince_cdda_bam4_kernels.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_CE_MANATEE_HOST_TEST=1 -DKUI_ARMADA_CE_STREAM_RUNS=1 \
+		-DKUI_WINCE_CDDA_BAM4=1 -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_SUPER_RUNABOUT tests/test_armada_ce_stream_player_manatee.c src/loader/armada_ce_stream_manatee.c \
+		src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c src/core/retail_image.c src/core/data.c -o $@
 build/test-armada-ce-stream-manatee: tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_manatee.c include/kui/armada_ce_stream_manatee.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_ARMADA_CE_STREAM_MANATEE=1 -DKUI_CE_MANATEE_HOST_TEST=1 tests/test_armada_ce_stream_manatee.c src/loader/armada_ce_stream_manatee.c -o $@

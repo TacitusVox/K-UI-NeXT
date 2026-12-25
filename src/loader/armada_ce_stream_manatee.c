@@ -44,6 +44,9 @@ struct kui_ce_manatee kui_ce_manatee;
 #define PRIME_FRAMES 4410u        /* a tenth of a second written before a key-on */
 #define CHUNK_UNITS 32u           /* 64 words a masked stretch */
 #define CHUNKS 48u                /* at most 12,288 frames a visit: the whole ring */
+#define PAD_FRAMES 4096u          /* 93 ms of silence after audio that has run out */
+#define LOW_BYTES 37632u          /* a dry ring with less than one batch waiting: the supply */
+#define REFILL_BYTES 132300u      /* then three quarters of a second must wait before a key-on */
 #define POLL_LIMIT 1000u
 #define REARMS 8u                 /* rings begun again within a second each; then a rest */
 #define REST_MS 1000u
@@ -105,7 +108,9 @@ static bool drain(struct bus *b) {
     }
     return false;
 }
-static bool finish(struct bus *b, uint32_t sr) {
+/* The end of a stretch. (Not "finish": the build's checker finds the
+ * controller's functions by name, and the card's transport has that one.) */
+static bool leave(struct bus *b, uint32_t sr) {
     if(b->ok)(void)drain(b);
     if(!b->ok)++M.timeouts;
     mask_end(sr);
@@ -268,7 +273,7 @@ static void rewind_ring(void) {
     const uint32_t back = behind();
     M.taken -= back;
     M.take_at = M.take_at >= back ? M.take_at - back : M.take_at + M.pcm_bytes - back;
-    M.at = M.written = M.played = M.wiped = 0u;
+    M.at = M.written = M.played = M.wiped = M.padded = 0u;
     M.coder[0] = M.coder[1] = (struct kui_ce_manatee_coder){0, 127u};
 }
 /* Another driver, or this one being started again: the channels and the memory
@@ -385,6 +390,7 @@ static bool running(struct bus *b, uint32_t now) {
     if(ahead < MARGIN) {
         /* The chip is at the end of what was written, or past it. */
         ++M.dry;
+        M.hungry = 1u;
         begin_again(b, now);
         return false;
     }
@@ -482,7 +488,7 @@ static bool store(const uint32_t *words, uint32_t units) {
         at += UNIT;
         if(at >= M.frames)at = 0u;
     }
-    if(!finish(&b, sr) || !ok)return false;
+    if(!leave(&b, sr) || !ok)return false;
     M.at = at;
     return true;
 }
@@ -496,9 +502,30 @@ static bool wipe(void) {
             ok = put(&b, SOUND + M.ring + GUARD_BYTES + M.wiped, WIPE);
             if(ok)M.wiped += 4u;
         }
-        if(!finish(&b, sr) || !ok)return false;
+        if(!leave(&b, sr) || !ok)return false;
     }
     return true;
+}
+/* The supply has run out while the ring sounds: silence after its last frame,
+ * so that the chip does not come round to what it played a ring ago before the
+ * next visit. Audio that arrives in time is written over it. */
+static void pad(uint32_t room) {
+    const uint32_t end = M.written + (room < PAD_FRAMES ? room & ~(UNIT - 1u) : PAD_FRAMES);
+    if(M.padded < M.written)M.padded = M.written;
+    while(M.padded < end) {
+        struct bus b;
+        uint32_t sr, at = M.at + (M.padded - M.written), laid = 0u;
+        if(at >= M.frames)at -= M.frames;
+        if(!stretch(&b, &sr))return;
+        bool ok = same(&b);
+        for(; ok && laid < CHUNK_UNITS * UNIT && M.padded + laid < end; laid += UNIT) {
+            ok = put(&b, SOUND + plane(0) + at / 2u, WIPE) && put(&b, SOUND + plane(1) + at / 2u, WIPE);
+            at += UNIT;
+            if(at >= M.frames)at = 0u;
+        }
+        if(!leave(&b, sr) || !ok)return;
+        M.padded += laid;
+    }
 }
 /* The PCM ring's next frames into the sound RAM's, as far as both allow. */
 static void fill(uint64_t produced) {
@@ -511,7 +538,10 @@ static void fill(uint64_t produced) {
         uint32_t units = frames / UNIT;
         if(units > CHUNK_UNITS)units = CHUNK_UNITS;
         if(units > (M.pcm_bytes - M.take_at) / (4u * UNIT))units = (M.pcm_bytes - M.take_at) / (4u * UNIT);
-        if(!units)return;
+        if(!units) {
+            if(left < UNIT && ahead < most && M.phase == KUI_CE_MANATEE_RUN)pad(most - ahead);
+            return;
+        }
         const struct kui_ce_manatee_coder saved[2] = {M.coder[0], M.coder[1]};
         const int16_t *pcm = (const int16_t *)(const void *)(M.pcm + M.take_at);
         for(uint32_t i = 0; i < units; ++i, pcm += 2u * UNIT) {
@@ -563,7 +593,7 @@ static void key(uint32_t now) {
     M.phase = KUI_CE_MANATEE_RUN;
     ++M.keys;
 done:
-    (void)finish(&b, sr);
+    (void)leave(&b, sr);
 }
 
 void kui_ce_manatee_start(const uint8_t *pcm, uint32_t bytes) {
@@ -571,7 +601,7 @@ void kui_ce_manatee_start(const uint8_t *pcm, uint32_t bytes) {
     M.pcm_bytes = bytes;
     M.taken = 0u;
     M.take_at = M.written = M.played = 0u;
-    M.rearms = M.resting = M.pumped = 0u;
+    M.rearms = M.resting = M.pumped = M.hungry = 0u;
     rewind_ring();
     M.phase = KUI_CE_MANATEE_WAIT;
 }
@@ -584,7 +614,7 @@ bool kui_ce_manatee_stop(void) {
         const int known = driver(&b);
         if(!known)forget();
         else if(known > 0 && records(&b, busy) >= 0)(void)quiet(&b, busy);
-        if(!finish(&b, sr) || M.keyed)return false;
+        if(!leave(&b, sr) || M.keyed)return false;
     }
     M.phase = KUI_CE_MANATEE_OFF;
     return true;
@@ -599,9 +629,21 @@ void kui_ce_manatee_pump(uint64_t produced, uint32_t now) {
     M.pump_ms = now;
     if(!stretch(&b, &sr))return;
     const bool go = examine(&b, now);
-    if(!finish(&b, sr) || (!go && M.phase != KUI_CE_MANATEE_PRIME) || !M.placed)return;
+    if(!leave(&b, sr) || (!go && M.phase != KUI_CE_MANATEE_PRIME) || !M.placed)return;
     if(M.phase == KUI_CE_MANATEE_PRIME) {
         if(M.keyed || !wipe())return;
+        /* A ring that ran dry because a visit came late goes on at once. When
+         * the supply ran out, it first collects a reserve, or the music would
+         * stutter along with it. */
+        if(M.hungry) {
+            const uint64_t left = produced > M.taken ? produced - M.taken : 0u;
+            if(M.hungry == 1u && left >= LOW_BYTES)M.hungry = 0u;
+            else if(left < REFILL_BYTES) {
+                M.hungry = 2u;
+                return;
+            }
+            M.hungry = 0u;
+        }
         fill(produced);
         if(M.written >= PRIME_FRAMES)key(now);
         return;

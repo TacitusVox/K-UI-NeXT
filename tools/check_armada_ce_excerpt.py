@@ -120,6 +120,19 @@ STREAM_NATIVE_CALLERS = {("call", "armada_ce_stream_player.c"): 1,
 # SNDCORE's and DSOUND's own methods through the same bridge.
 STREAM_RESTART_NATIVE_CALLERS = {("call", "armada_ce_stream_restart.c"): 1}
 
+# The kernels without DirectSound (KUI_CE_CDDA_OUTPUT=manatee,
+# docs/wince-cdda-manatee.md): the player makes no native sound call and holds
+# no native object, so its own bridge calls and its owner reader are gone. One
+# unit more plays the music through the sound chip, and it alone names the
+# chip's registers and memory.
+MANATEE_KERNELS = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2')
+MANATEE_UNIT = 'armada_ce_stream_manatee.c'
+STREAM_MANATEE_NATIVE_CALLERS = {("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
+                                 ("native_call", "armada_ce_stream_native.c"): 1}
+MANATEE_PLAYER_CALLS = {'kui_ce_manatee_start': 1, 'kui_ce_manatee_stop': 2, 'kui_ce_manatee_pump': 3,
+                        'kui_ce_manatee_play_cursor': 1, 'kui_ce_manatee_take_cursor': 1}
+SOUND_CHIP_LITERAL = re.compile(r'^\s*([0-9a-f]+):.*!\s*(?:0x)?(a0[7-9a-f][0-9a-f]{5})\b')
+
 # A read-only cache-array MOV must execute through P2. This zero-stack leaf
 # masks SR interrupts for the MOV and eight explicit following NOPs, then
 # restores the caller's entire SR before returning. It gets no FPU waiver.
@@ -824,6 +837,10 @@ STREAM_REPORT_LABELS = (
 STREAM_RESTART_REPORT_LABELS = tuple(
     'RESTARTS FREED CURRENT OWNER DEVICE' if label == 'SR FPSCR CURRENT OWNER DEVICE' else label
     for label in STREAM_REPORT_LABELS)
+# Without DirectSound the fifth row shows the sound driver found and the output's counts.
+STREAM_MANATEE_REPORT_LABELS = tuple(
+    'DRIVER PHASE GAP EVENTS MORE' if label == 'BUFFER CAPS BYTES VOICES CRC' else label
+    for label in STREAM_REPORT_LABELS)
 STREAM_UNDERRUN_LABELS = (
     'LAST UNDERRUN - FROZEN CONTEXT', 'MS READY DELTA STAGED READ-MS',
     'ENTRY-GAP SLEEP OBS-MS SRCAGE RINGAGE',
@@ -1171,9 +1188,10 @@ def audit_bridges(image, sizes, *, base_address=BASE, limit=LIMIT):
     return symbols[OWNER_DEFERRED], symbols[OWNER_DEFERRED] + len(OWNER_DEFERRED_BYTES)
 
 
-def audit_native_callers(controller_calls, *, stream=False, restart=False):
+def audit_native_callers(controller_calls, *, stream=False, restart=False, manatee=False):
     if stream:
-        expected = STREAM_NATIVE_CALLERS | (STREAM_RESTART_NATIVE_CALLERS if restart else {})
+        expected = (STREAM_MANATEE_NATIVE_CALLERS if manatee else
+                    STREAM_NATIVE_CALLERS | (STREAM_RESTART_NATIVE_CALLERS if restart else {}))
         observed = {}
         for source, edges in controller_calls.items():
             for target, label in edges:
@@ -1301,7 +1319,39 @@ def audit_cache_reader(image, sizes, *, base_address=BASE, limit=LIMIT,
             "cache_reader_entry_binder_only": stream}
 
 
-def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, wwp=False):
+def audit_manatee_output(locals_, sizes, controller_calls, disassembly):
+    """The output of a game without DirectSound: who calls it, and that no other
+    controller code holds an address of the sound chip or its memory."""
+    observed = {}
+    for source, edges in controller_calls.items():
+        for target, label in edges:
+            unit = label.split(':', 1)[0]
+            if base(target) in MANATEE_PLAYER_CALLS:
+                if unit != 'armada_ce_stream_player.c':
+                    raise ValueError("The MANATEE output is called from outside the player: " + base(source))
+                observed[base(target)] = observed.get(base(target), 0) + 1
+            if unit == MANATEE_UNIT and (target == '__indirect_call' or base(target) == CALL[1:]):
+                raise ValueError("The MANATEE output leaves its unit through a pointer or the native bridge")
+    if observed != MANATEE_PLAYER_CALLS:
+        raise ValueError("The MANATEE output's calls differ from the player's five uses")
+    spans = [span for (unit, _), span in locals_.items() if unit == MANATEE_UNIT]
+    spans += [sizes['_' + name] for name in MANATEE_PLAYER_CALLS if '_' + name in sizes]
+    literals = 0
+    for line in disassembly.splitlines():
+        found = SOUND_CHIP_LITERAL.match(line)
+        if not found:
+            continue
+        address = int(found.group(1), 16)
+        if not any(start <= address < start + size for start, size in spans):
+            raise ValueError("Controller code outside the MANATEE output names the sound chip at " + hex(address))
+        literals += 1
+    if not literals:
+        raise ValueError("The MANATEE output names no sound chip address")
+    return {"output_calls": observed, "sound_chip_literals_in_output_only": literals,
+            "directsound_calls": 0}
+
+
+def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, wwp=False, manatee=False):
     """Pin the bounded worker reader in its native owner's virtual domain."""
     STREAM_BASE, STREAM_LIMIT, _, _ = stream_layout(worms=worms)
     unit = "armada_ce_stream_player.c"
@@ -1311,6 +1361,18 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
             not symbols.get("__armada_bind_bss_begin", 0) <= player < player + player_bytes <=
                 symbols.get("__armada_bind_bss_end", 0) <= STREAM_LIMIT):
         raise ValueError("Missing bounded native-owner player state")
+    if manatee:
+        # No sound object of the game's is held, so nothing of its memory is
+        # read. The interrupt mask alone is left of the reader's functions.
+        if any((unit, name) in locals for name in STREAM_OWNER_BODIES
+               if not name.startswith("___") and name != "_mask_begin"):
+            raise ValueError("A player without DirectSound still has the native-owner reader")
+        start, count = locals.get((unit, "_mask_begin")) or (0, 0)
+        if (count != len(STREAM_OWNER_BODIES["_mask_begin"]) or
+                region(payload, start - STREAM_BASE, count, "_mask_begin") != STREAM_OWNER_BODIES["_mask_begin"]):
+            raise ValueError("The worker's interrupt mask changed")
+        return {"complete_owner_reader_bodies_pinned": 1, "kernel_profile": bam4_profile_name(),
+                "native_owner_reader_absent": True}
     bodies = stream_owner_bodies(bam4=bam4, worms=worms, wwp=wwp)
     for name, expected in bodies.items():
         span = (sizes.get(name) if name.startswith("___") else locals.get((unit, name)))
@@ -1355,8 +1417,13 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
             "worker_tlb_and_cache_maintenance_absent": True}
 
 
-def audit_stream_owner_callers(controller_calls):
+def audit_stream_owner_callers(controller_calls, *, manatee=False):
     owner = "kui_armada_ce_stream_owner_word"
+    if manatee:
+        if any(base(source) == owner or any(base(target) == owner for target, _ in edges)
+               for source, edges in controller_calls.items()):
+            raise ValueError("A player without DirectSound still has the native-owner reader")
+        return
     direct = [(base(source), label.split(":", 1)[0])
               for source, edges in controller_calls.items()
               for target, label in edges if base(target) == owner]
@@ -1496,7 +1563,7 @@ def audit_seed(stage, *, stream=False, worms=False):
     return start
 
 
-def audit_stream_terminal_snapshot(image, locals_, *, worms=False, restart=False):
+def audit_stream_terminal_snapshot(image, locals_, *, worms=False, restart=False, manatee=False):
     """Keep the terminal ABI and its immutable labels tied to the entry unit."""
     base_address, _, _, _ = stream_layout(worms=worms)
     unit = 'armada_ce_excerpt_entry.c'
@@ -1508,7 +1575,8 @@ def audit_stream_terminal_snapshot(image, locals_, *, worms=False, restart=False
             not base_address <= begin <= address <= end - count or
             end != image['memory_end']):
         raise ValueError('Missing exact 600-byte terminal snapshot ABI')
-    for name, labels in (('_labels.1', STREAM_RESTART_REPORT_LABELS if restart else STREAM_REPORT_LABELS),
+    for name, labels in (('_labels.1', STREAM_MANATEE_REPORT_LABELS if manatee else
+                          STREAM_RESTART_REPORT_LABELS if restart else STREAM_REPORT_LABELS),
                          ('_underrun_labels.0', STREAM_UNDERRUN_LABELS)):
         expected = b''.join(label.encode('ascii').ljust(40, b'\0') for label in labels)
         start, length = locals_.get((unit, name)) or (0, 0)
@@ -1663,6 +1731,17 @@ def recorded_sound_restart(directory):
     if value not in ('0', '1'):
         raise ValueError('Stream build has an invalid SOUND_RESTART record: ' + str(directory))
     return value == '1'
+
+
+def recorded_manatee(directory):
+    """Whether a stream build recorded the output through the game's MANATEE driver (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return False
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('OUTPUT', 'dsound')
+    if value not in ('dsound', 'manatee'):
+        raise ValueError('Stream build has an invalid OUTPUT record: ' + str(directory))
+    return value == 'manatee'
 
 
 def name_single_purge(symbols, spans):
@@ -1822,8 +1901,14 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     controller_sizes = function_sizes(elf)
     controller_locals = local_spans(elf)
     restart = recorded_sound_restart(directory)
+    manatee = recorded_manatee(directory)
+    if manatee != bool(stream and bam4 and BAM4_KERNEL and BAM4_KERNEL['name'] in MANATEE_KERNELS):
+        raise ValueError("The output through the game's MANATEE driver belongs to the kernels without "
+                         "DirectSound, and to all of them")
+    if manatee != ((directory / "stream-manatee.ci").exists()):
+        raise ValueError("The controller's MANATEE output unit differs from the build's record")
     terminal_snapshot = audit_stream_terminal_snapshot(controller, controller_locals,
-                         worms=worms, restart=restart) if stream else None
+                         worms=worms, restart=restart, manatee=manatee) if stream else None
     bridge_start, bridge_end = audit_bridges(controller, controller_sizes,
                                              base_address=controller_base, limit=controller_limit)
     cache_reader = audit_cache_reader(controller, controller_sizes,
@@ -1831,7 +1916,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
                                      locals=controller_locals, stream=stream)
     native_code = audit_stream_native_code(controller, controller_locals, worms=worms) if stream else None
     owner_reader = audit_stream_owner_code(controller, controller_locals, controller_sizes,
-                                           bam4=bam4, worms=worms, wwp=wwp) if stream else None
+                                           bam4=bam4, worms=worms, wwp=wwp, manatee=manatee) if stream else None
     disassembly = subprocess.check_output(
         ["sh-elf-objdump", "-d", str(directory / "bind-probe.elf")], text=True)
     (directory / "bind-probe.dis").write_text(disassembly)
@@ -1947,10 +2032,12 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     if stream:
         controller_reports += sorted(directory.glob("stream-*.ci"))
     _, controller_calls = load(controller_reports, qualified=True)
-    audit_native_callers(controller_calls, stream=stream, restart=restart)
+    audit_native_callers(controller_calls, stream=stream, restart=restart, manatee=manatee)
+    manatee_output = audit_manatee_output(controller_locals, controller_sizes, controller_calls,
+                                          disassembly) if manatee else None
     audit_owner_callers(controller_calls, stream=stream)
     if stream:
-        audit_stream_owner_callers(controller_calls)
+        audit_stream_owner_callers(controller_calls, manatee=manatee)
     for name in (DISPATCH, OWNER_CALLBACK, ATTEMPT):
         start, size = controller_sizes.get(name) or (0, 0)
         if (start != controller["symbols"].get(name) or start % 2 or size < 2 or
@@ -1977,7 +2064,8 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "outer_integer_bridge_bytes": len(DEFERRED_BYTES),
             "native_owner_fpu_bridge_bytes": len(OWNER_DEFERRED_BYTES),
             "fpu_waiver_owner_bridge_only": True,
-            "native_bridge_callers": sorted({caller for caller, _ in STREAM_NATIVE_CALLERS}
+            "native_bridge_callers": sorted({caller for caller, _ in (STREAM_MANATEE_NATIVE_CALLERS
+                                                                      if manatee else STREAM_NATIVE_CALLERS)}
                                               if stream else NATIVE_CALLERS),
             "owner_fpu_bridge_sole_caller": None if stream else OWNER_CALLBACK[1:],
             "owner_fpu_bridge_callers": ([OWNER_CALLBACK[1:], "kui_armada_ce_stream_worker"]
@@ -1993,7 +2081,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "reader_video_memory_pieces": vram, "reader_video_memory_reads": vram_read,
             "background_reader_driver": "sci3" if sci3 else "sci_stream",
             "music_by_runs": runs,
-            "game_sound_restart": restart,
+            "game_sound_restart": restart, "manatee_output": manatee_output,
             "reader_stack": {"small_stack_record": small_stack,
                              "stack_bottom": hex(CE_CDDA_SMALL_STACK_BOTTOM if small_stack else low_limit)},
             "distributed_pcm_bytes": 0 if stream else PCM_BYTES,
@@ -2275,6 +2363,37 @@ def stream_code_self_test():
             raise AssertionError("Missing stream native callsite admitted")
     # The game's sound restart adds one bridge call, in its own unit, and only
     # in a build that records it.
+    manatee_calls = {name: [edge for edge in edges if base(edge[0]) != CALL[1:] or
+                            (base(name), edge[1].split(":", 1)[0]) in STREAM_MANATEE_NATIVE_CALLERS]
+                     for name, edges in native_calls.items()}
+    audit_native_callers(manatee_calls, stream=True, manatee=True); checks += 1
+    for calls, manatee in ((manatee_calls, False), (native_calls, True)):
+        try:
+            audit_native_callers(calls, stream=True, manatee=manatee)
+        except ValueError:
+            checks += 1
+        else:
+            raise AssertionError("MANATEE output callsites and record disagree")
+    player_unit = "armada_ce_stream_player.c"
+    output_calls = {"%s:%s%d" % (player_unit, name, i): [(name, player_unit + ":1")]
+                    for name, count in MANATEE_PLAYER_CALLS.items() for i in range(count)}
+    output_locals = {(MANATEE_UNIT, "_read_at"): (0x8cfa8000, 32), (player_unit, "_observe"): (0x8cfa9000, 64)}
+    literal = "%x:\t02 d1       \tmov.l\t0x8cfa8010,r1\t! a0800000\n"
+    other = "8cfa9000:\t02 d1       \tmov.l\t0x8cfa9010,r1\t! 8cfa7000\n"
+    audit_manatee_output(output_locals, {}, output_calls, literal % 0x8cfa8004 + other); checks += 1
+    first = next(iter(output_calls))
+    for calls, listing in (
+            (output_calls, other), (output_calls, literal % 0x8cfa9004),
+            ({name: edges for name, edges in output_calls.items() if name != first}, literal % 0x8cfa8004),
+            (output_calls | {"excerpt.c:x": [("kui_ce_manatee_pump", "armada_ce_excerpt.c:1")]}, literal % 0x8cfa8004),
+            (output_calls | {"m:x": [("__indirect_call", MANATEE_UNIT + ":1")]}, literal % 0x8cfa8004),
+            (output_calls | {"m:x": [(CALL[1:], MANATEE_UNIT + ":1")]}, literal % 0x8cfa8004)):
+        try:
+            audit_manatee_output(output_locals, {}, calls, listing)
+        except ValueError:
+            checks += 1
+        else:
+            raise AssertionError("The MANATEE output audit misses a change")
     restart_calls = dict(native_calls)
     restart_calls["armada_ce_stream_restart.c:call"] = [(CALL[1:], "armada_ce_stream_restart.c:1")]
     audit_native_callers(restart_calls, stream=True, restart=True); checks += 1

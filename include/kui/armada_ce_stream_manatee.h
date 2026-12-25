@@ -40,6 +40,7 @@ struct kui_ce_manatee {
     struct kui_ce_manatee_coder coder[2];
     uint32_t level[2], level_set[2], mixer_zero;
     uint32_t rearms, resting, rest_ms, pump_ms, pumped;
+    uint32_t padded, hungry; /* silence stands up to this frame; the ring ran dry (2: for want of audio) */
     /* For the report. */
     uint32_t keys, again, drops, takes, lost, dry, clock, moved, fallbacks;
     uint32_t skipped, timeouts, faults, gap_ms, lead_least;

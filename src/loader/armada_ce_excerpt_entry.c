@@ -15,6 +15,17 @@
 #include "kui/armada_ce_stream_transport.h"
 #include "kui/armada_ce_stream_rebind_word.h"
 #include "kui/armada_ce_stream_initial_word.h"
+#if KUI_ARMADA_CE_STREAM_MANATEE
+/* No DirectSound: the process and coredll alone (docs/wince-cdda-manatee.md). */
+#include "kui/armada_ce_manatee_bind.h"
+#define STREAM_DISCOVER_OWNER kui_armada_ce_manatee_discover_owner
+#define STREAM_BIND kui_armada_ce_manatee_bind
+#define STREAM_API_BIND kui_armada_ce_manatee_api_bind
+#else
+#define STREAM_DISCOVER_OWNER kui_armada_ce_stream_discover_owner
+#define STREAM_BIND kui_armada_ce_live_sound_bind_with_value_reader
+#define STREAM_API_BIND kui_armada_ce_live_stream_api_bind
+#endif
 #endif
 
 #if !defined(KUI_ARMADA_CE_EXCERPT) || KUI_ARMADA_CE_EXCERPT != 1 || !defined(KUI_RETAIL_CE)
@@ -223,7 +234,7 @@ static enum kui_armada_ce_live_status bind_initial(void) {
     }
     owner->process=owner->initial.process;owner->slot=owner->initial.slot;
     owner->handle=owner->initial.handle;owner->bootstrap=&deferred_workspace;
-    enum kui_armada_ce_live_status status=kui_armada_ce_live_sound_bind_with_value_reader(
+    enum kui_armada_ce_live_status status=STREAM_BIND(
         owner->ttb,owner->ccr,read_ram,owner,worker_mapped_read,true,
         &deferred_workspace,&deferred_live);
     for(unsigned i=0;i<5u;i++) snapshot.fault[i]=deferred_workspace.fault[i];
@@ -254,7 +265,7 @@ int kui_armada_ce_stream_rebind_owner(const struct kui_armada_ce_excerpt_binding
         {deferred_workspace.dsound.span,deferred_workspace.sndcore.span,deferred_workspace.coredll.span},
         {0},NULL};
     snapshot.context[2]=owner.process;snapshot.context[3]=snapshot.context[4]=0;
-    enum kui_armada_ce_live_status status=kui_armada_ce_live_sound_bind_with_value_reader(
+    enum kui_armada_ce_live_status status=STREAM_BIND(
         owner.ttb,owner.ccr,read_ram,&owner,worker_mapped_read,true,&deferred_workspace,&deferred_live);
     for(unsigned i=0;i<5u;i++) snapshot.fault[i]=deferred_workspace.fault[i];
     snapshot.binding[1]=(uint32_t)status;snapshot.binding[2]=deferred_live.reads;
@@ -265,7 +276,7 @@ int kui_armada_ce_stream_rebind_owner(const struct kui_armada_ce_excerpt_binding
     if(deferred_live.current_process!=owner.process || deferred_live.owner_process!=owner.process) {
         status=KUI_ARMADA_CE_LIVE_CHANGED;goto done;
     }
-    status=kui_armada_ce_live_stream_api_bind(&deferred_workspace,&deferred_live,out);
+    status=STREAM_API_BIND(&deferred_workspace,&deferred_live,out);
     for(unsigned i=0;i<5u;i++) snapshot.fault[i]=deferred_workspace.fault[i];
     if(status==KUI_ARMADA_CE_LIVE_OK && out->owner_handle!=owner_handle)
         status=KUI_ARMADA_CE_LIVE_CHANGED;
@@ -292,7 +303,7 @@ int kui_armada_ce_stream_bind_deferred(struct kui_armada_ce_excerpt_binding *out
     snapshot.context[3]=snapshot.context[4]=0;
     enum kui_armada_ce_live_status status=KUI_ARMADA_CE_LIVE_OWNER;
     if((sr&0x700000f0u)==0x400000f0u)
-        status=kui_armada_ce_stream_discover_owner(ttb,ccr,read_ram,NULL,
+        status=STREAM_DISCOVER_OWNER(ttb,ccr,read_ram,NULL,
             &deferred_workspace,&discovered_owner);
     else {
         memset(&deferred_workspace,0,sizeof(deferred_workspace));
@@ -336,7 +347,7 @@ int kui_armada_ce_stream_admit_owner(struct kui_armada_ce_excerpt_binding *out) 
 int kui_armada_ce_stream_bind_native(struct kui_armada_ce_live_stream_api *out) {
     if(!out || deferred_live.current_process!=deferred_live.owner_process ||
        cpu_word(KUI_ARMADA_CE_LIVE_CURRENT_PROCESS)!=deferred_live.owner_process) return 0;
-    enum kui_armada_ce_live_status status=kui_armada_ce_live_stream_api_bind(
+    enum kui_armada_ce_live_status status=STREAM_API_BIND(
         &deferred_workspace,&deferred_live,out);
     snapshot.binding[1]=(uint32_t)status;
     return status==KUI_ARMADA_CE_LIVE_OK;
@@ -546,7 +557,12 @@ static void capture_audio(void) {
         "SR FPSCR CURRENT OWNER DEVICE",
 #endif
         "STREAM ATTEMPT PLAY REFUSED HR",
-        "BUFFER CAPS BYTES VOICES CRC", "CMD FIRST LAST PLAYCUR WRITECUR",
+#if KUI_ARMADA_CE_STREAM_MANATEE
+        "DRIVER PHASE GAP EVENTS MORE", /* kui_armada_ce_excerpt_snapshot */
+#else
+        "BUFFER CAPS BYTES VOICES CRC",
+#endif
+        "CMD FIRST LAST PLAYCUR WRITECUR",
         "EVENTS SAMPLES VISIT-MS JOB-MS JOBS", "LAST SIX AUDIO EVENTS",
         "LAST SIX ONE-SECOND SAMPLES", "CODE MS SOURCE READY AUX",
         "5S PER PAGE - POWER OFF TO EXIT"};
