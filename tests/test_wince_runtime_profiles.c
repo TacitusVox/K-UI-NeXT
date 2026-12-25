@@ -17,10 +17,9 @@ static struct kui_retail_manifest full_map(enum kui_wince_cdda_profile profile,u
     strcpy(map.bootfile,"RENAMED.BIN");strcpy(map.region,"JUE");
     uint32_t card=1u;
     for(unsigned i=0;i<count;i++) {
-        /* The data track holds the largest kernel of World Party's and
-         * Bust-A-Move 4's groups. */
-        uint32_t start=i<2u?i*100u:i==2u?45000u:47000u+(i-3u)*100u;
-        uint32_t sectors=i==2u?2000u:100u;
+        /* The data track holds the largest kernel of the four groups. */
+        uint32_t start=i<2u?i*100u:i==2u?45000u:47200u+(i-3u)*100u;
+        uint32_t sectors=i==2u?2200u:100u;
         uint32_t blocks=(sectors*2352u+511u)/512u;
         map.slots[i].track=(struct kui_retail_track){start,start+sectors,
             (uint16_t)(count+i),1u,(uint8_t)(i==0u || i==2u?4u:0u)};

@@ -1,0 +1,180 @@
+{
+  "schema": "kui.wince.cdda-worms-kernels.v1",
+  "reference": "WORMS_ARMAGEDDON",
+  "reference_sha256": "39b80e305947056551318bb65529cccc886021be60406c06f3110f7fe03bf571",
+  "kernels": {
+    "WORMS_ARMAGEDDON": {
+      "kernel_bytes": 1110016,
+      "prefix_crc": 4026365559,
+      "body_crc": 3446171985,
+      "data_shift": 0,
+      "nk_words_differing": 0,
+      "nk_words_moved": 0,
+      "romhdr": 2349981296,
+      "romhdr_crc": 4156915011,
+      "ram_start": 2349985792,
+      "ram_free": 2350026752,
+      "ram_end": 2364473344,
+      "coredll_toc": 2349981412,
+      "sndcore_toc": 2349981924,
+      "dsound_toc": 2349981956,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 31916032,
+        "sndcore.dll": 30867456,
+        "dsound.dll": 30801920,
+        "wsegacd.dll": 31522816
+      },
+      "dll_words_compared": {
+        "coredll.dll": 26819,
+        "sndcore.dll": 3617,
+        "dsound.dll": 7401,
+        "wsegacd.dll": 4880
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "sndcore.dll": 0,
+        "dsound.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "kernel_sha256": "39b80e305947056551318bb65529cccc886021be60406c06f3110f7fe03bf571",
+      "dll_values_checked": [
+        "coredll.dll",
+        "kernel's sound DLLs"
+      ]
+    },
+    "KITAHEI_GOLD": {
+      "kernel_bytes": 4347904,
+      "prefix_crc": 2392292695,
+      "body_crc": 3699859265,
+      "data_shift": 3244032,
+      "nk_words_differing": 3562,
+      "nk_words_moved": 1031,
+      "romhdr": 2353219332,
+      "romhdr_crc": 2393983609,
+      "ram_start": 2353221632,
+      "ram_free": 2353270784,
+      "ram_end": 2364473344,
+      "coredll_toc": 2353219448,
+      "sndcore_toc": 2353219736,
+      "dsound_toc": 2353219704,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 30998528,
+        "sndcore.dll": 30277632,
+        "dsound.dll": 30343168,
+        "wsegacd.dll": 28901376
+      },
+      "dll_words_compared": {
+        "coredll.dll": 34263,
+        "sndcore.dll": 3617,
+        "dsound.dll": 7317,
+        "wsegacd.dll": 4836
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "sndcore.dll": 0,
+        "dsound.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "sound": "KITAHEI_GOLD",
+      "core": "KITAHEI_GOLD",
+      "nk_words_moved_text": 2526,
+      "nk_link_metadata_words": 5,
+      "kernel_sha256": "f567fb8938cc5b247bae98fd8adb37fad677d1db1347bd87a0676bc5460480bb",
+      "dll_values_checked": [
+        "coredll.dll",
+        "kernel's sound DLLs",
+        "disc's sound DLLs"
+      ],
+      "disc_dll_sha256": {
+        "dsound.dll": "f396a9238dd4e9c86bb135dcc88feff89072d85e542ec8e80abc8e3917a96e18",
+        "sndcore.dll": "7f2a90b8495f1ca759aa032106689d8f206964453059758d5a591d9418d55949"
+      }
+    },
+    "EISEI_MEIJIN_III": {
+      "kernel_bytes": 1411072,
+      "prefix_crc": 3997507486,
+      "body_crc": 3591617143,
+      "data_shift": 294912,
+      "nk_words_differing": 3562,
+      "nk_words_moved": 1031,
+      "romhdr": 2350282616,
+      "romhdr_crc": 2165676358,
+      "ram_start": 2350284800,
+      "ram_free": 2350321664,
+      "ram_end": 2364473344,
+      "coredll_toc": 2350282732,
+      "sndcore_toc": 0,
+      "dsound_toc": 0,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 31850496,
+        "wsegacd.dll": 30605312
+      },
+      "dll_words_compared": {
+        "coredll.dll": 26779,
+        "wsegacd.dll": 4836
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "sound": "KITAHEI_GOLD",
+      "core": "EISEI_MEIJIN_III",
+      "nk_words_moved_text": 2526,
+      "nk_link_metadata_words": 5,
+      "kernel_sha256": "a7732659338338da63e797de99805609ab89e7a5351a15046750cc874a2ee936",
+      "dll_values_checked": [
+        "coredll.dll",
+        "disc's sound DLLs"
+      ],
+      "disc_dll_sha256": {
+        "dsound.dll": "f396a9238dd4e9c86bb135dcc88feff89072d85e542ec8e80abc8e3917a96e18",
+        "sndcore.dll": "7f2a90b8495f1ca759aa032106689d8f206964453059758d5a591d9418d55949"
+      }
+    },
+    "SUPER_PRODUCERS": {
+      "kernel_bytes": 821248,
+      "prefix_crc": 3293039110,
+      "body_crc": 4143554921,
+      "data_shift": -294912,
+      "nk_words_differing": 3562,
+      "nk_words_moved": 1031,
+      "romhdr": 2349692836,
+      "romhdr_crc": 2335490131,
+      "ram_start": 2349694976,
+      "ram_free": 2349731840,
+      "ram_end": 2364473344,
+      "coredll_toc": 2349692952,
+      "sndcore_toc": 0,
+      "dsound_toc": 0,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 32768000,
+        "wsegacd.dll": 32440320
+      },
+      "dll_words_compared": {
+        "coredll.dll": 26779,
+        "wsegacd.dll": 4836
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "sound": "KITAHEI_GOLD",
+      "core": "EISEI_MEIJIN_III",
+      "nk_words_moved_text": 2526,
+      "nk_link_metadata_words": 5,
+      "kernel_sha256": "45ffe778a6d07b8b66e45f94bfd777ba8f070a640136d1e3324c23c877ff993f",
+      "dll_values_checked": [
+        "coredll.dll",
+        "disc's sound DLLs"
+      ],
+      "disc_dll_sha256": {
+        "dsound.dll": "f396a9238dd4e9c86bb135dcc88feff89072d85e542ec8e80abc8e3917a96e18",
+        "sndcore.dll": "7f2a90b8495f1ca759aa032106689d8f206964453059758d5a591d9418d55949"
+      }
+    }
+  }
+}
