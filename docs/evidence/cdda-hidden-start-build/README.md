@@ -24,6 +24,7 @@ private: read in place, with no program bytes, listings or disc data here.
 | 6, four programs | `kui-host-tests.txt` | `tests/test_games_native_early_rows_route.py` with the packaged file | Records `09e40bd9bdfdb63a` and `1d99ab5846065f86`, as in the study. Marionette Handler 2 and Seventh Cross (Japan) answer the same with the route's flag and without it |
 | 7 | `trial-route.jsonl` | `trial_routes.sh` with the packaged file | Both games take `f82e93563063`. A wrong or missing file is refused with its text and nothing is started |
 | 8 | `vga.txt` | `make test-game-vga`, `tools/check_native_test_vga.py` | Pass |
+| 8 | `stage-stack.txt` | `../cdda-cleopatra-build/stage_stack.py` against the everyday reader | The largest frame is the same, 2,468 bytes. Only the restart binding's frames changed |
 | Other routes | `kui-host-tests.txt` | The pd 2.02 and B1 route tests, `make test-games-native-cdda-route` | Pass |
 
 Also: the everyday reader, Yamazaki's, Cleopatra Fortune's and reader `g` were rebuilt after the reader commits and are
