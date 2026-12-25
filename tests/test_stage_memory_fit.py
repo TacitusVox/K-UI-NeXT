@@ -91,6 +91,13 @@ OPTIONS = [
          [(0x002182, 0x0040, 0x003C)]),
     ], says="Yamazaki's row"),
     # --plasma-e
+    # Reader M's fourth disc, docs/cdda-nine-mb-programs-study.md 7.2: Plasma
+    # Sword (E). Its switch needs TOY_SG2=1, so it goes with --sg2.
+    Option('--plasma-e', 'TOY_PLASMA_E', [
+        ('T7005D  50', 'V1.001', 'E', 9518936, 0xF28415D1, '_kui_memory_fit_plasma_pal',
+         [(0x7F6FA0, 0x7000, 0x5000), (0x7F6FA2, 0x0017, 0x0016), (0x85368C, 0x0900, 0x3F40),
+          (0x85368E, 0x0900, 0x8C92), (0x8536AC, 0x06B4, 0x368C), (0x8536AE, 0x8C0A, 0x8C86)]),
+    ], says="Plasma Sword (E)'s row"),
     # --sound-rows
     # --rogue-spear
     # --v-rally

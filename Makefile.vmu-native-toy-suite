@@ -174,6 +174,9 @@ TOY_REDLINE ?= 0
 # pressings, and Plasma Sword US): their memory-fit rows and extension bit 2;
 # stage and entry only.
 TOY_SG2 ?= 0
+# docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe) in reader M:
+# its memory-fit row; stage only.
+TOY_PLASMA_E ?= 0
 # docs/cdda-e1-allocator-spec.md 3.7 (rule E1): the CD music reader also
 # takes syMalloc2.01 records (family 5) and publishes bit 31; on H2-A's recipe.
 TOY_HEAP_V201 ?= 0
@@ -1778,6 +1781,17 @@ $(STAGE_OBJ) $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SG2),0)
 $(error TOY_SG2 must be 0 or 1)
 endif
+ifeq ($(TOY_PLASMA_E),1)
+# docs/cdda-nine-mb-programs-study.md 7.2: Plasma Sword (Europe)'s row in the
+# memory-fit catalog, beside design M's three.
+ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)
+$(error TOY_PLASMA_E is reader M's: it needs TOY_SG2=1, TOY_HEAP_CALL=1, TOY_BURRRN=0 and TOY_HEAP_DIRECT=0)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_PLASMA_E),0)
+$(error TOY_PLASMA_E must be 0 or 1)
+endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 # docs/cdda-looney-tunes-l1-spec.md 3.2: Looney Tunes Space Race (EU)'s row in
 # the memory-fit catalog, identified and applied by the stage like the others.
@@ -1901,6 +1915,9 @@ ifeq ($(TOY_MEMORY_FIT_OWN_SIZE),1)
 endif
 ifeq ($(TOY_SG2),1)
 	@printf '%s\n' 'TOY_SG2=1' >> $@.tmp
+endif
+ifeq ($(TOY_PLASMA_E),1)
+	@printf '%s\n' 'TOY_PLASMA_E=1' >> $@.tmp
 endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp

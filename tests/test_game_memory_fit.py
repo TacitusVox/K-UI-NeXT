@@ -34,6 +34,8 @@ OPTIONS = {
     # reader Y, docs/cdda-yamazaki-study.md 7.2
     "--yamazaki": "KUI_NATIVE_YAMAZAKI_FIT",
     # --plasma-e
+    # reader M's fourth disc, docs/cdda-nine-mb-programs-study.md 7.2
+    "--plasma-e": "KUI_NATIVE_PLASMA_E",
     # --sound-rows
     # --rogue-spear
     # --v-rally

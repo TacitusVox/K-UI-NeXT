@@ -63,6 +63,19 @@ static const struct kui_game_vga_edit kui_memory_fit_plasma_us[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
+/* Plasma Sword (Europe) with CD music On: the same six halfwords as design
+ * M's, at this program's places (docs/cdda-nine-mb-programs-study.md). */
+static const struct kui_game_vga_edit kui_memory_fit_plasma_pal[] = {
+    {0x7f6fa0, 0x7000, 0x5000},
+    {0x7f6fa2, 0x0017, 0x0016},
+    {0x85368c, 0x0900, 0x3f40},
+    {0x85368e, 0x0900, 0x8c92},
+    {0x8536ac, 0x06b4, 0x368c},
+    {0x8536ae, 0x8c0a, 0x8c86},
+};
+#endif
+
 #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
 /* Viva Rock Vegas (Europe) with CD music On: docs/cdda-viva-stack-spec.md 2,
  * in trial reader V′ only. One halfword: the pool's RAM-end literal (one
@@ -123,6 +136,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T1207N", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
         kui_memory_fit_plasma_us,
         sizeof(kui_memory_fit_plasma_us) / sizeof(kui_memory_fit_plasma_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
+    {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u,
+        kui_memory_fit_plasma_pal,
+        sizeof(kui_memory_fit_plasma_pal) / sizeof(kui_memory_fit_plasma_pal[0]),
         NULL, 0, NULL, 0},
 #endif
 #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
