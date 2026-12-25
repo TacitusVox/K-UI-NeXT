@@ -12,10 +12,18 @@
 #include "kui/armada_ce_stream_native.h"
 #include "kui/armada_ce_stream_transport.h"
 #include "kui/armada_ce_stream_trace.h"
+#if KUI_ARMADA_CE_STREAM_MANATEE
+/* KUI_CE_CDDA_OUTPUT=manatee (docs/wince-cdda-manatee.md): the game has no
+ * DirectSound. No native buffer is made and no native sound call is sent; the
+ * music's ring lies in the stream pool, and the output plays it through the
+ * free sound memory beside the game's own sound driver. */
+#include "kui/armada_ce_stream_manatee.h"
+#else
 #if !KUI_ARMADA_CE_STREAM_PLAYER_TEST
 #define KUI_ARMADA_CE_STREAM_OWNER_WORD_SCOPE static __attribute__((noinline,noclone))
 #endif
 #include "kui/armada_ce_stream_owner_word.h"
+#endif
 #include <stddef.h>
 
 #if !defined(KUI_ARMADA_CE_STREAM) || KUI_ARMADA_CE_STREAM != 1 || !defined(KUI_RETAIL_CE)
@@ -32,13 +40,25 @@
 #define RAW_BEGIN KUI_ARMADA_CE_STREAM_SOURCE_BEGIN
 #define STAGE_BEGIN (RAW_BEGIN+RAW_BYTES)
 #define CACHE_BEGIN (STAGE_BEGIN+KUI_ARMADA_CE_STREAM_STAGE_BYTES)
+#if KUI_ARMADA_CE_STREAM_MANATEE
+/* The ring takes the head cache's place in the source bank. */
+#define RING_BEGIN CACHE_BEGIN
+#define RING_BYTES KUI_ARMADA_CE_STREAM_PLAY_RING_BYTES
+#define TAIL_BYTES RING_BYTES
+_Static_assert(!(KUI_ARMADA_CE_STREAM_STAGE_BYTES%32u) && !(RAW_BYTES%32u) && !(RING_BYTES%64u) &&
+    RING_BYTES>=KUI_ARMADA_CE_STREAM_START_BYTES+KUI_ARMADA_CE_STREAM_GUARD_BYTES,
+    "the ring is taken in whole units and holds more than a start");
+#else
 #define CACHE_BYTES KUI_ARMADA_CE_STREAM_START_BYTES
+#define TAIL_BYTES CACHE_BYTES
+#endif
 #define BUFFER_SOFTWARE 8u
 #define DEVICE_VOICES 16u
 #define DEVICE_OWNER_OFFSET 24u
 #define DEVICE_CS_OFFSET 88u
 #define WORKER_TOKEN UINT32_C(0x5354524d)
 #define STEP_MS 20u
+#define SOUNDING_STEP_MS 10u /* The ring in sound memory lasts 184 ms. */
 #define SOURCE_STEP_MS 1u
 /* One whole unaligned batch, initial reception setup, and bounded token
  * slack (at most4096 additional token-clock bytes). Token-only iterations
@@ -51,7 +71,7 @@
  * keeps its eager whole-job behavior before native playback starts. */
 #define SOURCE_PLAYING_PUMPS 32u
 #define COPY_PAGES ((KUI_ARMADA_CE_STREAM_STAGE_BYTES+4095u)/4096u+1u)
-_Static_assert(RAW_BYTES+KUI_ARMADA_CE_STREAM_STAGE_BYTES+CACHE_BYTES<=KUI_ARMADA_CE_STREAM_SOURCE_BYTES,
+_Static_assert(RAW_BYTES+KUI_ARMADA_CE_STREAM_STAGE_BYTES+TAIL_BYTES<=KUI_ARMADA_CE_STREAM_SOURCE_BYTES,
     "raw, carry staging and checked head cache must fit the existing source bank");
 _Static_assert(COPY_PAGES*4096u>=KUI_ARMADA_CE_STREAM_STAGE_BYTES+4095u,
     "copy witnesses must cover every page of an unaligned refill");
@@ -90,6 +110,9 @@ struct stream_player {
     uint32_t stop_requested_epoch,stop_voice_mask;
 #endif
     uint32_t source_pumps_left,source_budget_yielded;
+#if KUI_ARMADA_CE_STREAM_MANATEE
+    uint32_t sounding; /* The output holds a play: stop it before the worker ends. */
+#endif
 };
 static struct stream_player player;
 /* Keep the audited offsets within player identical to the proven controller.
@@ -110,7 +133,11 @@ static uint32_t step_delay(void) {
         player.model.state==KUI_ARMADA_CE_STREAM_PLAYING;
     bool eof=!player.model.infinite && player.model.fetch==player.model.finite_end;
     return filling && (player.read_active || player.model.read.id ||
-        (player.model.staged<64u && !eof))?SOURCE_STEP_MS:STEP_MS;
+        (player.model.staged<64u && !eof))?SOURCE_STEP_MS:
+#if KUI_ARMADA_CE_STREAM_MANATEE
+        player.model.native_running?SOUNDING_STEP_MS:
+#endif
+        STEP_MS;
 }
 static uint32_t word(uint32_t address) {
 #if KUI_ARMADA_CE_STREAM_PLAYER_TEST
@@ -212,18 +239,26 @@ static bool fault(uint32_t why,uint32_t address,uint32_t observed,uint32_t expec
     }
     return false;
 }
+#if !KUI_ARMADA_CE_STREAM_MANATEE
 static uint32_t call(uint32_t target,uint32_t a0,uint32_t a1,uint32_t a2,uint32_t a3) {
     uint32_t args[8]={a0,a1,a2,a3,0,0,0,0};
     return kui_armada_ce_excerpt_ce_call(target,args);
 }
+#endif
 static bool binding_valid(const struct kui_armada_ce_excerpt_binding *b) {
     if(!b || b->owner_process<KUI_ARMADA_CE_LIVE_PROCESS_BASE || b->owner_process>=(KUI_ARMADA_CE_LIVE_PROCESS_BASE+32u*KUI_ARMADA_CE_LIVE_PROCESS_STRIDE) ||
        (b->owner_process-KUI_ARMADA_CE_LIVE_PROCESS_BASE)%KUI_ARMADA_CE_LIVE_PROCESS_STRIDE ||
        b->owner_slot<0x02000000u || b->owner_slot>0x40000000u || (b->owner_slot&0x01ffffffu)) return false;
+#if KUI_ARMADA_CE_STREAM_MANATEE
+    return b->enter_cs && b->leave_cs && b->revalidate &&
+        !((b->enter_cs|b->leave_cs|b->revalidate)&1u);
+#else
     const uint32_t *words=(const uint32_t *)b;
     for(unsigned i=2;i<sizeof(*b)/4u;i++) if(!words[i] || (words[i]&1u)) return false;
     return true;
+#endif
 }
+#if !KUI_ARMADA_CE_STREAM_MANATEE
 static bool pointer(uint32_t address,uint32_t bytes,uint32_t *explicit_address) {
     uint32_t slot=address&0xfe000000u;
     if(address<0x10000u || address>=0x80000000u || (address&3u) || !bytes ||
@@ -287,6 +322,7 @@ static bool object(uint32_t address,uint32_t vtable,uint32_t *page,uint32_t why)
         return fault(why,address,mapped.page_word,*page,mapped.page_word);
     *page=mapped.page_word;return true;
 }
+#endif
 /* Own native references keep the objects alive. Every step still verifies
  * process/handle, object PFNs and the exact published method words. A control
  * generation additionally repeats the full kernel/module/code binder. */
@@ -302,6 +338,9 @@ static bool guard(void) {
     observed=word(player.binding.owner_process+8u);
     if(observed!=player.native.api.owner_handle)
         return fault(STREAM_FAULT_HANDLE,player.binding.owner_process+8u,observed,player.native.api.owner_handle,0u);
+#if KUI_ARMADA_CE_STREAM_MANATEE
+    return true; /* No native object is held. */
+#else
 #if KUI_ARMADA_CE_STREAM_RESTART
     /* The device keeps the player's copy of its method table from the moment
      * the player holds it. */
@@ -327,6 +366,7 @@ static bool guard(void) {
             return fault(STREAM_FAULT_METHOD,address,actual,expected[i],mapped.page_word);
     }
     return true;
+#endif
 }
 static void capture_mail(struct stream_mail *out) {
     uint32_t sr=mask_begin();copy_bytes(out,(const void *)&player.mail,sizeof(*out));mask_end(sr);
@@ -378,8 +418,24 @@ int kui_armada_ce_excerpt_queue(const struct kui_armada_ce_excerpt_binding *unus
 #endif
     return kui_armada_ce_stream_needs_deferred();
 }
+#if KUI_ARMADA_CE_STREAM_MANATEE
+static uint32_t most(uint32_t value,uint32_t limit) {return value<limit?value:limit;}
+#endif
 void kui_armada_ce_excerpt_snapshot(struct kui_armada_ce_excerpt_snapshot *out) {
-#if KUI_ARMADA_CE_STREAM_RESTART
+#if KUI_ARMADA_CE_STREAM_MANATEE
+    /* The report's row "DRIVER PHASE GAP EVENTS MORE" (armada_ce_excerpt_entry.c;
+     * docs/wince-cdda-manatee.md says how to read it). */
+    const struct kui_ce_manatee *m=&kui_ce_manatee;
+    if(!out) return;
+    copy_bytes(out,&player.stats,sizeof(*out));
+    out->buffer=m->version;
+    out->caps_flags=(m->phase<<28)|(m->family<<24)|most(m->keys,0xffffffu);
+    out->caps_bytes=(most(m->gap_ms,0xffffu)<<16)|most(m->lead_least,0xffffu);
+    out->free_voices=(most(m->dry,255u)<<24)|(most(m->lost,255u)<<16)|
+        (most(m->takes,255u)<<8)|most(m->drops,255u);
+    out->pcm_crc32=(most(m->skipped,0xffffu)<<16)|(most(m->timeouts+m->faults,255u)<<8)|
+        most(m->clock,255u);
+#elif KUI_ARMADA_CE_STREAM_RESTART
     if(!out) return;
     copy_bytes(out,&player.stats,sizeof(*out));
     /* The report's one page has no free row. A caller state that stopped the
@@ -458,6 +514,11 @@ static bool fresh_identity(void) {
     if(!player.worker_started) player.native.api=fresh;
     return true;
 }
+#if KUI_ARMADA_CE_STREAM_MANATEE
+static bool create_buffer(void) {
+    player.stats.buffer=RING_BEGIN;player.stats.caps_bytes=RING_BYTES;return true;
+}
+#else
 static bool create_buffer(void) {
     uint32_t wave[5]={0x00020001u,44100u,176400u,0x00100004u,0};
     uint32_t desc[5]={20u,BUFFER_SOFTWARE,KUI_ARMADA_CE_STREAM_RING_BYTES,0u,(uint32_t)(uintptr_t)wave};
@@ -487,6 +548,7 @@ static bool create_buffer(void) {
        caps[2]!=KUI_ARMADA_CE_STREAM_RING_BYTES) {refuse(KUI_ARMADA_CE_EXCERPT_CAPS);return false;}
     return true;
 }
+#endif
 static bool drain_cancelled_read(void) {
     if(!player.cleanup_epoch) return true;
     /* An ambiguous native consumer lease forbids even integer storage work.
@@ -539,6 +601,49 @@ static void trace_observation(uint32_t now,uint32_t ready,uint32_t delta,uint32_
         flags,active?&supply:NULL,underrun);
     mask_end(saved);
 }
+#if KUI_ARMADA_CE_STREAM_MANATEE
+/* The output's own visit, wherever the worker has just filled the ring or may
+ * have spent long on the card. It never waits. */
+static bool feed(void) {
+    uint32_t now;
+    if(!player.model.native_running) return true;
+    if(!clock_now(&now)) return false;
+    kui_ce_manatee_pump(player.model.produced,now);return true;
+}
+static bool observe(void) {
+    if(!player.model.native_running) return true;
+    uint32_t now,dry=kui_ce_manatee.dry;
+    if(!clock_now(&now)) return false;
+    player.now_ms=now;
+    kui_ce_manatee_pump(player.model.produced,now);
+    /* The byte at the speaker is the play cursor, and the next byte the
+     * output takes is the frontier: what lies between may be read again. */
+    uint32_t play=kui_ce_manatee_play_cursor(),frontier=kui_ce_manatee_take_cursor();
+    uint32_t elapsed=now-player.model.last_ms,ready=ready_bytes(),staged=player.model.staged;
+    uint32_t state=(uint32_t)player.model.state;
+    uint32_t delta=play>=player.model.last_play?play-player.model.last_play:
+        RING_BYTES-player.model.last_play+play;
+    uint32_t allowance=kui_armada_ce_stream_cursor_allowance(&player.model,now);
+    player.copied_frontier=frontier;
+    player.last_model_result=kui_armada_ce_stream_observe(&player.model,player.model.ring_epoch,
+        play,frontier,now);
+    /* A ring that ran dry was silent, whether the PCM ring still held audio
+     * (ready: the visit came late) or not. */
+    bool silent=kui_ce_manatee.dry!=dry || player.last_model_result==KUI_ARMADA_CE_STREAM_UNDERRUN;
+    if(silent) kui_armada_ce_stream_trace_event(KUI_ARMADA_CE_STREAM_TRACE_UNDERRUN,
+        now,player.source_total,ready,elapsed);
+    if(player.last_model_result>=KUI_ARMADA_CE_STREAM_CURSOR &&
+       player.last_model_result<=KUI_ARMADA_CE_STREAM_UNDERRUN) {
+        player.recovery[1]=play;player.recovery[2]=delta;
+        player.recovery[3]=allowance;
+        player.recovery[4]=elapsed;publish();
+        player.recovery[0]=11u+player.last_model_result;
+    }
+    player.stats.play_cursor=play;player.stats.write_cursor=frontier;++player.stats.position_ok;
+    trace_observation(now,ready,delta,staged,state,true,silent);
+    return true;
+}
+#else
 static bool observe(void) {
     if(!player.model.native_running) return true;
 #if KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
@@ -594,6 +699,7 @@ static bool observe(void) {
         observed_state,observed_running,player.last_model_result==KUI_ARMADA_CE_STREAM_UNDERRUN);
     return valid && released;
 }
+#endif
 static bool control(void) {
     struct stream_mail mail;capture_mail(&mail);
     if(mail.epoch==player.applied_epoch) return true;
@@ -628,7 +734,7 @@ static bool control(void) {
     }
     publish();player.applied_epoch=mail.epoch;return true;
 }
-#if KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if (KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP) && !KUI_ARMADA_CE_STREAM_MANATEE
 /* Device+112 is the callback's active-port mask (decimal byte offset), not
  * the allocation mask at+108. CS+88 stabilizes app-side allocation; the IRQ
  * mask makes this RAM-only snapshot indivisible with the older callback.
@@ -671,7 +777,12 @@ static bool worms_stop_voices(uint32_t *owned,uint32_t *pending) {
 static bool stopped(void) {
     if(!player.model.stop_needed) return true;
     cancel_read();
-#if KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if KUI_ARMADA_CE_STREAM_MANATEE
+    /* False: the bus did not allow it now, and the channels still sound. The
+     * next visit fills the ring and asks again. */
+    if(!kui_ce_manatee_stop()) return true;
+    player.sounding=0u;bool ok=true;
+#elif KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
     uint32_t owned=0u,pending=0u;
     if(!worms_stop_voices(&owned,&pending)) {refuse(KUI_ARMADA_CE_EXCERPT_COPY);return false;}
     player.stop_voice_mask|=owned;
@@ -708,7 +819,7 @@ static bool stopped(void) {
     }
     ++player.stats.stop_ok;return player.last_model_result==KUI_ARMADA_CE_STREAM_OK;
 }
-#if KUI_WINCE_CDDA_WORMS
+#if KUI_WINCE_CDDA_WORMS && !KUI_ARMADA_CE_STREAM_MANATEE
 /* Exact software PCM16 stereo path: constructor flags8 gives a separate
  * host ring; native deinterleave copies into scratch before queuing DMA.
  * A single invocation can still hold the source slice beginning at+116.
@@ -772,6 +883,42 @@ static enum worms_copy_result worms_copy_ticket(
     return WORMS_COPY_OK;
 }
 #endif
+#if KUI_ARMADA_CE_STREAM_MANATEE
+static bool refill(void) {
+    if(!mail_current()) return true;
+    if(player.model.staged<64u && (player.model.read.id ||
+       player.model.infinite || player.model.fetch!=player.model.finite_end)) return true;
+    struct kui_armada_ce_stream_refill ticket;
+    enum kui_armada_ce_stream_result planned=
+        kui_armada_ce_stream_refill_plan(&player.model,KUI_ARMADA_CE_STREAM_STAGE_BYTES,&ticket);
+    if(planned==KUI_ARMADA_CE_STREAM_NOTHING || planned==KUI_ARMADA_CE_STREAM_STATE ||
+       planned==KUI_ARMADA_CE_STREAM_BUSY) return true;
+    if(planned!=KUI_ARMADA_CE_STREAM_OK) {refuse(KUI_ARMADA_CE_EXCERPT_COPY);return false;}
+    /* The plan holds only bytes the speaker is past: the output reads none
+     * of them before the producer's count below. */
+    volatile uint8_t *target=(volatile uint8_t *)(uintptr_t)(RING_BEGIN+ticket.ring_offset);
+    copy_bytes((void *)target,(const void *)(uintptr_t)(STAGE_BEGIN+player.stage_head),ticket.audio_bytes);
+    for(uint32_t i=ticket.audio_bytes;i<ticket.bytes;i++) target[i]=0;
+#if KUI_ARMADA_CE_STREAM_PLAYER_TEST
+    extern void kui_armada_ce_stream_player_test_ring_copied(void);
+    kui_armada_ce_stream_player_test_ring_copied();
+#endif
+    uint32_t sr=mask_begin();bool current=mail_current(),ok=current;
+    if(current) {
+        player.last_model_result=kui_armada_ce_stream_refill_complete(&player.model,&ticket,true);
+        ok=player.last_model_result==KUI_ARMADA_CE_STREAM_OK;
+        if(ok) player.stage_head=player.model.staged?player.stage_head+ticket.audio_bytes:0u;
+        if(ok) kui_armada_ce_stream_trace_ring_progress(player.now_ms);
+    }
+    mask_end(sr);
+    if(!current) {
+        /* A newer command revoked the ticket: nothing was counted. */
+        player.model.refill=(struct kui_armada_ce_stream_refill){0};return true;
+    }
+    if(!ok) refuse(KUI_ARMADA_CE_EXCERPT_COPY);
+    return ok;
+}
+#else
 static bool refill(void) {
     if(!mail_current()) return true;
     /* Checked prefixes can refill while the rest of the source job runs.
@@ -895,6 +1042,7 @@ static bool refill(void) {
     if(!ok) refuse(KUI_ARMADA_CE_EXCERPT_COPY);
     return ok && released;
 }
+#endif
 static bool drain_refill(void) {
     /* One staged job is smaller than the ring. A native ticket ends at the
      * ring boundary, so its wrapped remainder may need one more ticket.
@@ -906,6 +1054,7 @@ static bool drain_refill(void) {
     }
     return true;
 }
+#if !KUI_ARMADA_CE_STREAM_MANATEE
 /* A selection's first checked PCM stays in the unused source-bank tail.
  * Only this owner worker reads/writes its metadata. It contains no padding,
  * and changes of range revoke the old prefix before any new bytes replace it. */
@@ -918,6 +1067,7 @@ static bool cache_contains(void) {
     return player.cache_bytes<=CACHE_BYTES && player.model.fetch<=player.cache_bytes &&
         player.read.bytes<=player.cache_bytes-player.model.fetch;
 }
+#endif
 static bool source_append(const void *from,uint32_t available,bool done,bool physical) {
     if(!mail_current()) return true;
     if(kui_armada_ce_stream_read_validate(&player.model,&player.read)!=KUI_ARMADA_CE_STREAM_OK) return false;
@@ -933,6 +1083,7 @@ static bool source_append(const void *from,uint32_t available,bool done,bool phy
        available>KUI_ARMADA_CE_STREAM_STAGE_BYTES-player.stage_head-player.model.staged) return false;
     copy_bytes((void *)(uintptr_t)(STAGE_BEGIN+player.stage_head+player.model.staged),from,available);
     uint32_t cache_add=0;
+#if !KUI_ARMADA_CE_STREAM_MANATEE
     if(physical && player.model.fetch==player.cache_bytes && player.cache_bytes<CACHE_BYTES) {
         cache_add=available;
         if(cache_add>CACHE_BYTES-player.cache_bytes) cache_add=CACHE_BYTES-player.cache_bytes;
@@ -940,6 +1091,7 @@ static bool source_append(const void *from,uint32_t available,bool done,bool phy
          * A late command may leave unadvertised bytes, never a false hit. */
         copy_bytes((void *)(uintptr_t)(CACHE_BEGIN+player.cache_bytes),from,cache_add);
     }
+#endif
 #if KUI_ARMADA_CE_STREAM_PLAYER_TEST
     extern void kui_armada_ce_stream_player_test_source_copied(void);
     kui_armada_ce_stream_player_test_source_copied();
@@ -967,7 +1119,9 @@ static bool source_append(const void *from,uint32_t available,bool done,bool phy
 static bool source_run(bool cache_only) {
     struct kui_armada_ce_stream_transport_snapshot progress;
     if(!mail_current()) return true;
+#if !KUI_ARMADA_CE_STREAM_MANATEE
     cache_key();
+#endif
     if(!player.read_active) {
         enum kui_armada_ce_stream_result planned=player.model.read.id?
             kui_armada_ce_stream_read_validate(&player.model,&player.read):
@@ -975,9 +1129,11 @@ static bool source_run(bool cache_only) {
         if(planned==KUI_ARMADA_CE_STREAM_NOTHING || planned==KUI_ARMADA_CE_STREAM_STATE ||
            planned==KUI_ARMADA_CE_STREAM_BUSY) return true;
         if(planned!=KUI_ARMADA_CE_STREAM_OK) return false;
+#if !KUI_ARMADA_CE_STREAM_MANATEE
         if(cache_contains())
             return source_append((const void *)(uintptr_t)(CACHE_BEGIN+(uint32_t)player.model.fetch),
                 player.read.bytes,true,false);
+#endif
         if(cache_only) return true;
         /* Even the preparatory cancellation fence can touch the bus. Do
          * not admit it or a replacement physical job after this step's
@@ -1060,6 +1216,29 @@ static bool source_run(bool cache_only) {
     return source_append((const void *)(uintptr_t)(RAW_BEGIN+player.read.skip),available,done,true);
 }
 static bool source(void) {return source_run(false);}
+#if KUI_ARMADA_CE_STREAM_MANATEE
+static bool start(void) {
+    if(!kui_armada_ce_stream_can_start(&player.model) || !mail_current()) return true;
+    uint32_t started_ms;
+    if(!clock_now(&started_ms)) return false;
+    player.now_ms=started_ms;
+    /* The cursor stays at the ring's first byte until the channels sound. */
+    player.sounding=1u;publish();
+    kui_ce_manatee_start((const uint8_t *)(uintptr_t)RING_BEGIN,RING_BYTES);
+    player.last_model_result=kui_armada_ce_stream_start_complete(&player.model,player.model.epoch,
+        started_ms,true);
+    if(player.last_model_result!=KUI_ARMADA_CE_STREAM_OK) {
+        refuse(KUI_ARMADA_CE_EXCERPT_PLAY);return false;
+    }
+    kui_ce_manatee_pump(player.model.produced,started_ms);
+    ++player.stats.play_ok;
+    uint32_t latency=started_ms-player.start_ms;
+    if(latency>65535u) latency=65535u;
+    kui_armada_ce_stream_trace_event(KUI_ARMADA_CE_STREAM_TRACE_START,
+        started_ms,player.source_total,ready_bytes(),latency);
+    return true;
+}
+#else
 static bool prime_cache(void) {
     /* At most seven cached jobs form the existing start reserve. Each keeps
      * its normal native lock, mapping witnesses and epoch publication checks;
@@ -1111,6 +1290,7 @@ static bool start(void) {
         ((player.start_cached/64u)<<16)|latency);
     return true;
 }
+#endif
 static void step(uint32_t sr,uint32_t fpscr) {
     bool native_allowed=false;
     player.source_pumps_left=SOURCE_PLAYING_PUMPS;player.source_budget_yielded=0u;
@@ -1132,7 +1312,7 @@ static void step(uint32_t sr,uint32_t fpscr) {
     kui_armada_ce_stream_restart_visit();
 #endif
     if(!observe() || !control() || !stopped()) goto failed;
-#if KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP || KUI_ARMADA_CE_STREAM_MANATEE
     if(player.model.stop_needed) {player.stats.status=KUI_ARMADA_CE_EXCERPT_QUEUED;return;}
 #endif
     update_priority(player.model.state==KUI_ARMADA_CE_STREAM_PREFILL ||
@@ -1142,9 +1322,14 @@ static void step(uint32_t sr,uint32_t fpscr) {
         if(!player.stats.buffer && !create_buffer()) goto failed;
         /* Start a cached reserve before admitting the next physical read:
          * an outstanding source ticket deliberately blocks Play admission. */
+#if !KUI_ARMADA_CE_STREAM_MANATEE
         if(!prime_cache() || !start()) goto failed;
+#endif
         uint32_t before=player.source_total;
         if(!drain_refill() || !source() || !drain_refill() || !start()) goto failed;
+#if KUI_ARMADA_CE_STREAM_MANATEE
+        if(!feed()) goto failed;
+#endif
         /* Once a job has been admitted and drained, lend its replacement to
          * SCI immediately. Waiting for the next fully guarded native visit
          * leaves the transport idle through the yield and position call.
@@ -1155,6 +1340,9 @@ static void step(uint32_t sr,uint32_t fpscr) {
              * before yielding: the next visit observes consumption first
              * and cannot count bytes left only in staging as fresh audio. */
             if(!source() || !drain_refill()) goto failed;
+#if KUI_ARMADA_CE_STREAM_MANATEE
+            if(!feed()) goto failed;
+#endif
         }
     }
     switch(player.model.state) {
@@ -1174,6 +1362,9 @@ failed:
      * under an ambiguous consumer lease. Pumping and native Stop remain
      * forbidden; the existing IRQ/DATA route can fence the revoked block. */
     cancel_read();
+#if KUI_ARMADA_CE_STREAM_MANATEE
+    (void)native_allowed; /* The worker stops the output before it ends. */
+#else
     if(native_allowed && player.stats.status!=KUI_ARMADA_CE_EXCERPT_CONTEXT &&
        player.stats.status!=KUI_ARMADA_CE_EXCERPT_IDENTITY &&
        player.native.status!=KUI_ARMADA_CE_STREAM_NATIVE_CONTEXT &&
@@ -1181,6 +1372,7 @@ failed:
         player.stats.last_hresult=call(player.binding.stop,player.stats.buffer,0,0,0);
         if(!player.stats.last_hresult) ++player.stats.stop_ok;
     }
+#endif
     if(player.stats.status<KUI_ARMADA_CE_EXCERPT_ARGUMENT) refuse(KUI_ARMADA_CE_EXCERPT_COPY);
 }
 void kui_armada_ce_excerpt_attempt(uint32_t sr,uint32_t fpscr) {
@@ -1215,7 +1407,13 @@ uint32_t kui_armada_ce_stream_worker(uint32_t argument) {
             /* Revocation may leave one physical reception in flight. Drain
              * only that cancelled lease, one bounded pump per worker visit.
              * No native buffer operation or new source request occurs here. */
+#if KUI_ARMADA_CE_STREAM_MANATEE
+            /* A ring left alone would sound for ever. */
+            if(player.sounding && kui_ce_manatee_stop()) player.sounding=0u;
+            if(!player.sounding && drain_cancelled_read()) return UINT32_MAX;
+#else
             if(player.native.consumer_cs || drain_cancelled_read()) return UINT32_MAX;
+#endif
             if(!kui_armada_ce_stream_native_sleep(&player.native,NULL,STEP_MS))
                 return UINT32_MAX;
             continue;

@@ -14,9 +14,12 @@ wsegacd.dll with its RAM end. The method is World Party's group's
   addresses that move with a module's base or with the data block. coredll's
   debug-directory TimeDateStamp (link metadata, located from the module's own
   debug directory, nothing the module reads) may differ and is reported. A
-  kernel without sndcore.dll or dsound.dll in ROM is refused: Super Runabout's
-  kernels, whose game plays its sound through its own driver without
-  DirectSound;
+  kernel without sndcore.dll or dsound.dll in ROM belongs to a game that plays
+  its sound through Sega's MANATEE driver without DirectSound (MANATEE_NAMES:
+  Super Runabout, Resident Evil 2). Its module plays the CD music through that
+  driver (KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md); in place of
+  the two DLLs' ROM table entries its record has mapledev.dll's, which only the
+  game's process loads. Under any other name such a kernel is refused;
 - the ROM header: its address, the CRC32 of its 84 bytes, RAM start and free,
   and the reference's RAM end and OEM globals, so the pool and controller
   placements below RAM end hold unchanged;
@@ -45,10 +48,13 @@ HEADER = ROOT / 'include/kui/wince_cdda_bam4_kernels.h'
 REFERENCE_SHA256 = '2a8d24738bb5ba0687fa56ad33e814fe798158f9cb8cacfd4a8a20dea6bbb35d'
 LABEL = "Bust-A-Move 4's"
 NAMES = ('BUST_A_MOVE_4', 'PUZZLE_BOBBLE_4', 'VIRTUA_COP_2', 'CAESARS_PALACE_2000',
-         'CAESARS_PALACE_2000_PAL', 'GET_COLONY', 'MARIONETTE_COMPANY_2', 'HELLO_KITTY_MAGICAL_BLOCK')
+         'CAESARS_PALACE_2000_PAL', 'GET_COLONY', 'MARIONETTE_COMPANY_2', 'HELLO_KITTY_MAGICAL_BLOCK',
+         'SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2')
+# No DirectSound: the CD music plays through the game's own MANATEE driver.
+MANATEE_NAMES = ('SUPER_RUNABOUT', 'SUPER_RUNABOUT_JPN', 'RESIDENT_EVIL_2', 'BIOHAZARD_2')
 
 
-def derive(reference, rom, raw):
+def derive(reference, rom, raw, manatee=False):
     nk = compare_nk(reference, rom, LABEL)
     shift = nk['shift']
     for address, count in ((WIN32_RECORD, 3), (CALLBACK_SENTINEL, 1)):
@@ -57,21 +63,39 @@ def derive(reference, rom, raw):
     h = rom.header
     if h['ram_end'] != RAM_END or (h['driver_globals_address'], h['driver_globals_bytes']) != OEM:
         raise ValueError("RAM end or OEM globals differ from %s: other pool placement" % LABEL)
-    for name in ('sndcore.dll', 'dsound.dll'):
-        if name not in rom.modules:
-            raise ValueError(name + ' is not in the kernel ROM: no DirectSound to bind')
+    sound = ('sndcore.dll', 'dsound.dll')
+    for name in sound:
+        if (name in rom.modules) == manatee:
+            raise ValueError(name + (' is in the kernel ROM: a game with DirectSound' if manatee else
+                                     ' is not in the kernel ROM: no DirectSound to bind'))
+    if manatee:
+        owner = game_module(rom)
+    names = tuple(name for name in DLLS if not manatee or name not in sound)
     dlls = {name: compare_dll(reference, rom, name, shift, LABEL, allow_stamps=name == 'coredll.dll')
-            for name in DLLS}
+            for name in names}
     return dict(
         kernel_bytes=len(raw), prefix_crc=crc32(raw[:2048]), body_crc=crc32(raw[2048:]),
         data_shift=shift, nk_words_differing=nk['differing'], nk_words_moved=nk['moved'],
         romhdr=rom.header_address, romhdr_crc=crc32(rom.address_read(rom.header_address, 84)),
         ram_start=h['ram_start'], ram_free=h['ram_free'], ram_end=h['ram_end'],
-        coredll_toc=dlls['coredll.dll']['toc'], sndcore_toc=dlls['sndcore.dll']['toc'],
-        dsound_toc=dlls['dsound.dll']['toc'],
+        coredll_toc=dlls['coredll.dll']['toc'],
+        **({'sndcore_toc': 0, 'dsound_toc': 0, 'mapledev_toc': owner} if manatee else
+           {'sndcore_toc': dlls['sndcore.dll']['toc'], 'dsound_toc': dlls['dsound.dll']['toc']}),
         coredll_debug_stamps=dlls['coredll.dll']['stamps'],
-        dll_bases={name: dlls[name]['base'] for name in DLLS},
-        dll_words_compared={name: dlls[name]['words_compared'] for name in DLLS})
+        dll_bases={name: dlls[name]['base'] for name in names},
+        dll_words_compared={name: dlls[name]['words_compared'] for name in names})
+
+
+def game_module(rom):
+    """mapledev.dll's ROM table entry: the maple API that games load and no program or
+    driver of the kernel's own imports, so the process it is loaded in is the game's."""
+    if 'mapledev.dll' not in rom.modules:
+        raise ValueError('mapledev.dll is not in the kernel ROM')
+    for name, module in rom.modules.items():
+        if name.endswith('.exe') and name != 'nk.exe' or name in ('wsegacd.dll', 'maple.dll', 'ddi.dll', 'timer.dll'):
+            if any(d['dll'].lower() == 'mapledev.dll' for d in rom.imports(module)):
+                raise ValueError(name + ' imports mapledev.dll: it does not mark the game')
+    return rom.modules['mapledev.dll']['toc_address']
 
 
 def header_values(text=None):
@@ -115,7 +139,7 @@ def main():
         if name not in NAMES:
             parser.error("Unknown Bust-A-Move 4 group kernel " + name)
         raw = Path(path).read_bytes()
-        values = derive(reference, ROMInventory(Path(path)), raw)
+        values = derive(reference, ROMInventory(Path(path)), raw, name in MANATEE_NAMES)
         values['kernel_sha256'] = hashlib.sha256(raw).hexdigest()
         report['kernels'][name] = values
         stamp = values['coredll_debug_stamps']
@@ -127,7 +151,7 @@ def main():
     if args.check_header:
         recorded = header_values()
         for name, values in report['kernels'].items():
-            want = {key: values[key] for key in HEADER_KEYS}
+            want = {key: values[key] for key in HEADER_KEYS + (('mapledev_toc',) if name in MANATEE_NAMES else ())}
             want['kernel_sha256'] = values['kernel_sha256']
             if recorded[name] != want:
                 raise SystemExit('Header values for %s differ: %s against %s' % (name, recorded[name], want))

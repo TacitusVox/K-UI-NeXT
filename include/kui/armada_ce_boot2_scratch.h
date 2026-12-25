@@ -8,7 +8,7 @@
  *
  * Virtua Cop 2 (HDR-0061), Hello Kitty Lovely Fruit Park (HDR-0055), Get!!
  * Colonies (HDR-0071), Hello Kitty: Magical Block (HDR-0070) and Hello Kitty no
- * Waku Waku Cookies (HDR-0090), all Japanese, run Sega's play-history recorder
+ * Waku Waku Cookies (HDR-0090) and Hundred Swords (HDR-0124, HDR-0127), all Japanese, run Sega's play-history recorder
  * ("AIPf" over the flash manager "fmMng") in their IP.BIN bootstrap 2, the code
  * K-UI runs before the game entry; their bootstraps are the same code (docs/
  * wince-cdda-armada-group-test.md). The recorder sets its stack to 0x8cfc0000, the end
@@ -33,6 +33,10 @@
 #if KUI_WINCE_CDDA_WWP
 #if KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_HELLO_KITTY_COOKIES
 #define KUI_ARMADA_CE_BOOT2_SCRATCH_IP_CRC UINT32_C(0xeca0b521) /* Hello Kitty no Waku Waku Cookies JPN */
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_HUNDRED_SWORDS
+#define KUI_ARMADA_CE_BOOT2_SCRATCH_IP_CRC UINT32_C(0x6d76fc2a) /* Hundred Swords JPN, HDR-0124 */
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_HUNDRED_SWORDS_KEY_VERSION
+#define KUI_ARMADA_CE_BOOT2_SCRATCH_IP_CRC UINT32_C(0xd4a29994) /* Hundred Swords JPN, HDR-0127 */
 #endif
 #elif KUI_WINCE_CDDA_BAM4
 #if KUI_WINCE_CDDA_BAM4_KERNEL == KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2

@@ -29,6 +29,11 @@
 #define KUI_WINCE_CDDA_WORMS_KERNEL_KITAHEI_GOLD 4
 #define KUI_WINCE_CDDA_WORMS_KERNEL_EISEI_MEIJIN_III 5
 #define KUI_WINCE_CDDA_WORMS_KERNEL_SUPER_PRODUCERS 6
+/* No DirectSound: this game plays all its sound through Sega's MANATEE driver,
+ * and so does its CD music (KUI_CE_CDDA_OUTPUT=manatee,
+ * docs/wince-cdda-manatee.md). Its record has mapledev.dll's ROM table entry in
+ * place of the two sound DLLs'. */
+#define KUI_WINCE_CDDA_WORMS_KERNEL_UNDERCOVER 7
 #ifndef KUI_WINCE_CDDA_WORMS_KERNEL
 #define KUI_WINCE_CDDA_WORMS_KERNEL KUI_WINCE_CDDA_WORMS_KERNEL_WORMS_ARMAGEDDON
 #endif
@@ -153,6 +158,23 @@
 #define KUI_WINCE_CDDA_WORMS_SHA256_BYTES \
     0x45,0xff,0xe7,0x78,0xa6,0xd0,0x7b,0x8b,0x66,0xe4,0x5f,0x94,0xbf,0xd7,0x77,0xba, \
     0x8f,0x07,0x0a,0x64,0x01,0x36,0xd1,0xe3,0x32,0x4c,0x23,0xc8,0x77,0xff,0x99,0x3f
+#elif KUI_WINCE_CDDA_WORMS_KERNEL == KUI_WINCE_CDDA_WORMS_KERNEL_UNDERCOVER
+/* Undercover A.D. 2025 Kei (Japan, T39001M) */
+#define KUI_WINCE_CDDA_WORMS_DATA_SHIFT (-0x10000)
+#define KUI_WINCE_CDDA_WORMS_ROMHDR 0x8c10f8cc
+#define KUI_WINCE_CDDA_WORMS_ROMHDR_CRC 0xb47ec48e
+#define KUI_WINCE_CDDA_WORMS_RAM_START 0x8c110000
+#define KUI_WINCE_CDDA_WORMS_RAM_FREE 0x8c119000
+#define KUI_WINCE_CDDA_WORMS_COREDLL_TOC 0x8c10f940
+#define KUI_WINCE_CDDA_WORMS_SNDCORE_TOC 0x0
+#define KUI_WINCE_CDDA_WORMS_DSOUND_TOC 0x0
+#define KUI_WINCE_CDDA_WORMS_MAPLEDEV_TOC 0x8c10fb20
+#define KUI_WINCE_CDDA_WORMS_KERNEL_BYTES 1050624
+#define KUI_WINCE_CDDA_WORMS_PREFIX_CRC 0x4c2bba9b
+#define KUI_WINCE_CDDA_WORMS_BODY_CRC 0xbe05b5c5
+#define KUI_WINCE_CDDA_WORMS_SHA256_BYTES \
+    0xde,0x89,0x65,0x25,0x50,0x18,0x14,0x82,0xa1,0xed,0xc1,0x3f,0x69,0xd0,0x5e,0x30, \
+    0xfa,0x23,0x4b,0x30,0x28,0x36,0x0e,0xa5,0xa4,0xa5,0x83,0xc5,0xde,0x98,0xa6,0xd4
 #else
 #error "Unknown kernel of Worms Armageddon's CD music group"
 #endif

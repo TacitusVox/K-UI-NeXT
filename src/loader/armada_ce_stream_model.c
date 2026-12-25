@@ -2,7 +2,7 @@
 #include "kui/armada_ce_stream_model.h"
 #include <stddef.h>
 
-#define R KUI_ARMADA_CE_STREAM_RING_BYTES
+#define R KUI_ARMADA_CE_STREAM_PLAY_RING_BYTES
 #define S KUI_ARMADA_CE_STREAM_SECTOR_BYTES
 #define G KUI_ARMADA_CE_STREAM_GUARD_BYTES
 /* The drive's PLAY repeat field holds 0..15, and 15 repeats indefinitely.

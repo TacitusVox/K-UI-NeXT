@@ -13,7 +13,16 @@
 /* Start with seven complete batches, about1.5 seconds of fresh PCM. This
  * adds75,264 bytes beyond RC7's actual five-batch188,160-byte start, giving
  * transient source deficits more reserve without requiring the whole ring. */
+#if KUI_ARMADA_CE_STREAM_MANATEE
+/* KUI_CE_CDDA_OUTPUT=manatee has no DirectSound buffer. The ring the model
+ * keeps lies in the stream pool, in the place of the head cache: 1.57 seconds,
+ * of which 1.07 are filled before a start. */
+#define KUI_ARMADA_CE_STREAM_PLAY_RING_BYTES 277440u
+#define KUI_ARMADA_CE_STREAM_START_BYTES (5u*KUI_ARMADA_CE_STREAM_BATCH_BYTES)
+#else
+#define KUI_ARMADA_CE_STREAM_PLAY_RING_BYTES KUI_ARMADA_CE_STREAM_RING_BYTES
 #define KUI_ARMADA_CE_STREAM_START_BYTES (7u*KUI_ARMADA_CE_STREAM_BATCH_BYTES)
+#endif
 #define KUI_ARMADA_CE_STREAM_GUARD_BYTES 4096u
 #define KUI_ARMADA_CE_STREAM_MAX_OBSERVE_MS 999u
 enum kui_armada_ce_stream_state {

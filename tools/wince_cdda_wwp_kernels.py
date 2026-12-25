@@ -33,6 +33,12 @@ checks that, and derives what include/kui/wince_cdda_wwp_kernels.h records:
 - the load prefix's and the body's CRC32 (the stage's admission), the size and
   the SHA-256.
 
+The kernels in MANATEE_NAMES hold no dsound.dll: the game plays its sound through
+Sega's MANATEE driver. Its module plays the CD music through that driver
+(KUI_CE_CDDA_OUTPUT=manatee, docs/wince-cdda-manatee.md); the record has
+mapledev.dll's ROM table entry in place of the two sound DLLs', which only the
+game's process loads (game_module in tools/wince_cdda_bam4_kernels.py).
+
 Kernels are private inputs: only their SHA-256 and the derived values are
 written. Usage:
   wince_cdda_wwp_kernels.py --reference WWP.BIN NAME=KERNEL.BIN ... [--output JSON] [--check-header]
@@ -58,7 +64,9 @@ NAMES = ('WORMS_WORLD_PARTY', 'DUCATI_WORLD', 'CHAMPIONSHIP_SURFER', 'NEXT_TETRI
          'QBERT', 'TOMB_RAIDER_CHRONICLES', 'ARCADE_HITS_2', 'QUARTERBACK_CLUB_2001',
          'URBAN_CHAOS', 'SPIRIT_OF_SPEED_1937', 'HELLO_KITTY_COOKIES', 'NET_DE_PARA',
          'GUNSHIP_ELITE', 'MISS_MOONLIGHT', 'SNO_CROSS', 'RAINBOW_SIX', 'KISS_PSYCHO_CIRCUS',
-         'NIGHTMARE_CREATURES_2')
+         'NIGHTMARE_CREATURES_2', 'HUNDRED_SWORDS', 'HUNDRED_SWORDS_KEY_VERSION')
+# No DirectSound: the CD music plays through the game's own MANATEE driver.
+MANATEE_NAMES = ('HUNDRED_SWORDS', 'HUNDRED_SWORDS_KEY_VERSION')
 DLLS = ('coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
 RAM_END = 0x8cfd0000
 OEM = (0x8cfd0000, 0x30000)
@@ -297,7 +305,13 @@ def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
     if not h['ram_free'] < end - POOL_BYTES < end <= ram_end or end != RAM_END and end > STAGE_BEGIN:
         raise ValueError("The stream pool below this RAM end is not clear of the kernel and K-UI's stage")
     build = sound_build(name)
-    if build == 'WORLD_PARTY':
+    manatee = name in MANATEE_NAMES
+    if manatee:
+        from wince_cdda_bam4_kernels import game_module
+        if 'dsound.dll' in rom.modules:
+            raise ValueError('dsound.dll is in the kernel ROM: a game with DirectSound')
+        dlls = {dll: compare_dll(reference, rom, dll, shift) for dll in ('coredll.dll', 'wsegacd.dll')}
+    elif build == 'WORLD_PARTY':
         dlls = {dll: compare_dll(reference, rom, dll, shift) for dll in DLLS}
     else:
         if sound_reference is None:
@@ -306,7 +320,8 @@ def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
         dlls = {'coredll.dll': compare_dll(reference, rom, 'coredll.dll', shift)}
         sound_shift = compare_nk(sound_reference, rom, label)['shift']
         dlls.update({dll: compare_dll(sound_reference, rom, dll, sound_shift, label) for dll in SOUND_DLLS})
-    check_sound(rom, sound_contract(build))
+    if not manatee:
+        check_sound(rom, sound_contract(build))
     return dict(
         kernel_bytes=len(raw), prefix_crc=crc32(raw[:2048]), body_crc=crc32(raw[2048:]),
         data_shift=shift, nk_words_differing=nk['differing'], nk_words_moved=nk['moved'],
@@ -314,10 +329,11 @@ def derive(reference, rom, raw, name=NAMES[0], sound_reference=None):
         ram_start=h['ram_start'], ram_free=h['ram_free'], ram_end=h['ram_end'],
         **({'oem_bytes': oem_bytes} if ram_end != RAM_END else {}),
         **({'pool_end': end} if name in POOL_ENDS else {}),
-        coredll_toc=dlls['coredll.dll']['toc'], sndcore_toc=dlls['sndcore.dll']['toc'],
-        dsound_toc=dlls['dsound.dll']['toc'],
-        dll_bases={name: dlls[name]['base'] for name in DLLS},
-        dll_words_compared={name: dlls[name]['words_compared'] for name in DLLS},
+        coredll_toc=dlls['coredll.dll']['toc'],
+        **({'sndcore_toc': 0, 'dsound_toc': 0, 'mapledev_toc': game_module(rom)} if manatee else
+           {'sndcore_toc': dlls['sndcore.dll']['toc'], 'dsound_toc': dlls['dsound.dll']['toc']}),
+        dll_bases={dll: dlls[dll]['base'] for dll in DLLS if dll in dlls},
+        dll_words_compared={dll: dlls[dll]['words_compared'] for dll in DLLS if dll in dlls},
         **({'sound': build} if build != 'WORLD_PARTY' else {}))
 
 
@@ -396,7 +412,8 @@ def main():
         recorded = header_values()
         for name, values in report['kernels'].items():
             want = {key: values[key] for key in HEADER_KEYS + (RAM_END_KEYS if name in OTHER_RAM_ENDS else ()) +
-                    (POOL_END_KEYS if name in POOL_ENDS else ())}
+                    (POOL_END_KEYS if name in POOL_ENDS else ()) +
+                    (('mapledev_toc',) if name in MANATEE_NAMES else ())}
             want['kernel_sha256'] = values['kernel_sha256']
             if 'sound' in values:
                 want['sound'] = values['sound']
