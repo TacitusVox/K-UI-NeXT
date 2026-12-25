@@ -3,12 +3,15 @@
 """Check the actual boot image, including its SD envelope and SH-4 callers."""
 from pathlib import Path
 import argparse
+import hashlib
 import struct
+import subprocess
 import sys
 
 from test_sci2_gui_link import ROOT, relocations, symbols
 
 sys.path.insert(0, str(ROOT / "tools"))
+import rebuild_boot_v3
 import runtime_package
 
 COMMON = {
@@ -26,9 +29,33 @@ WRITERS = {
 }
 
 
+# KOS copies the next program into place with these six instructions.
+KOS_COPY_LOOP = bytes.fromhex("06633221ff721542fa8d0471")
+
+
+def check_measuring(directory, elf, payload):
+    """What the measuring program times is the disc's own code: KOS's copy
+    loop, instruction for instruction, and the starter's own object."""
+    places = {}
+    for row in subprocess.check_output(["readelf", "--wide", "--syms", elf], text=True).splitlines():
+        fields = row.split()
+        if len(fields) == 8 and fields[7] in ("_copy_loop", "__arch_exec_template"):
+            places[fields[7]] = int(fields[1], 16) - runtime_package.ADDRESS
+    template, ours = places["__arch_exec_template"] + 12, payload.find(KOS_COPY_LOOP, places["_copy_loop"])
+    assert payload[template:template + 12] == KOS_COPY_LOOP, "KOS copies in another way now"
+    assert ours - places["_copy_loop"] in range(0, 20, 4) and payload.count(KOS_COPY_LOOP) == 2, places
+    assert (directory / "src/bootstage/stage1_load.o").read_bytes() == \
+        (ROOT / "build/stage1/stage1_load.o").read_bytes()
+    assert hashlib.sha256((ROOT / "build/stage1/stage1.bin").read_bytes()).hexdigest() == rebuild_boot_v3.STAGE_SHA, \
+        "the starter built here is not the one on the disc"
+    assert payload.count(b"Boot disc measuring\0") == 1 and b"K-UI Bootloader v4\0" not in payload
+    print("PASS the measured copy loop is KOS's and the measured check is the burned starter's")
+
+
 def check(variant):
     directory = ROOT / "build/boot5" / variant
-    rw = variant in ("rw", "v4")
+    rw = variant in ("rw", "v4", "measure")
+    pictures = variant in ("v4", "measure")
     elf = directory / "bootstrap.elf"
     linked = symbols(elf)
     missing = (COMMON | (WRITERS if rw else set())) - linked
@@ -38,6 +65,7 @@ def check(variant):
         "kui_sci2_legacy_", "kui_games_", "kui_disc_launcher_", "kui_sci2_trial",
     ))}
     assert not forbidden, ("legacy or launch code survived boot link", forbidden)
+    assert (variant == "measure") == any(s.startswith(("kui_measure_", "kui_disc_measure_")) for s in linked)
     if not rw:
         assert not linked & WRITERS, ("writer in read-only image", linked & WRITERS)
         assert not any(s.startswith("sci2_sh4_tx_") for s in linked)
@@ -72,8 +100,11 @@ def check(variant):
     assert info["memory_bytes"] == memory
     assert b" CD bootstrap build " + info["build"].encode() + b"\0" in payload
     assert (b"SCI2 / Card tools" if rw else b"SCI2 / Read only") in payload
-    assert (b"K-UI Bootloader v4\0" if variant == "v4" else b"K-UI Bootloader v3\0") in payload
-    if variant == "v4":
+    if variant == "measure":
+        check_measuring(directory, elf, payload)
+    else:
+        assert (b"K-UI Bootloader v4\0" if variant == "v4" else b"K-UI Bootloader v3\0") in payload
+    if pictures:
         from build_boot_v4 import ART, frame
         import zlib
         for name in ART:
@@ -89,5 +120,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Link checks require Python assertions")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=("ro", "rw", "v4"))
+    parser.add_argument("variant", choices=("ro", "rw", "v4", "measure"))
     check(parser.parse_args().variant)

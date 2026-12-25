@@ -180,7 +180,9 @@ void kui_boot_ui_draw(uint16_t *frame,const struct kui_boot_ui *ui,
     kui_boot_splash_draw_dimmed(frame);
     box(frame,32,24,576,76,PANEL);
     box(frame,32,24,5,76,ORANGE);
-#if KUI_BOOT_V4
+#if KUI_MEASURE_PROGRAM
+    text(frame,48,34,366,WHITE,"Boot disc measuring",true);
+#elif KUI_BOOT_V4
     text(frame,48,34,366,WHITE,"K-UI Bootloader v4",true);
 #else
     text(frame,48,34,366,WHITE,"K-UI Bootloader " KUI_BOOTLOADER_VERSION,true);

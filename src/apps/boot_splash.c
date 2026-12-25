@@ -76,3 +76,11 @@ void kui_boot_splash_draw_dimmed(uint16_t *frame) {
     for(unsigned i=0;i<640u*480u;i++)
         frame[i]=pixels?(uint16_t)((pixels[i]&0xe79cu)>>2):0;
 }
+#if KUI_MEASURE_PROGRAM
+#include "../bootmeasure/boot_measure.h"
+const uint8_t *kui_boot_splash_scene(unsigned index,size_t *bytes) {
+    if(index>=sizeof(scenes)/sizeof(scenes[0])) return NULL;
+    *bytes=scenes[index].size;
+    return scenes[index].data;
+}
+#endif

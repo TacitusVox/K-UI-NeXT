@@ -21,6 +21,9 @@
 #ifndef KUI_SD_RUNTIME
 #include "kui/boot_ui.h"
 #endif
+#if KUI_MEASURE_PROGRAM
+#include "../bootmeasure/boot_measure.h"
+#endif
 #ifdef KUI_SD_RUNTIME
 #include "storage_session.h"
 #if KUI_SCI2_SPECIAL_GUI
@@ -917,6 +920,9 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
     if(!report_blocked)
 #endif
     {
+#if KUI_MEASURE_PROGRAM
+        if(result==KUI_REPORT_SAVED) kui_measure_saved(path+2);
+#endif
         if(result==KUI_REPORT_SAVED) kui_log("Report saved: %s",path+2);
         else {
 #if KUI_SCI2_BOOT
@@ -933,6 +939,20 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
     salvage_session_observe_errors();
 #endif
     mutex_lock(&lock);saving_report=false;mutex_unlock(&lock);
+}
+#endif
+#if KUI_MEASURE_PROGRAM
+/* The card part is saved before the drive is touched: a drive that does not
+ * let go of a command halts the card too, and nothing could be saved then. */
+static void measure_operation(void) {
+    const unsigned device=kui_storage_selected();
+    bool good=kui_measure_card(device);
+    kui_sd_set_params(device,true);
+    save_report("boot disc measuring, first part",good?"complete":"incomplete",true);
+    if(kui_cancelled() || kui_boot_storage_halted()) return;
+    good&=kui_measure_disc();
+    kui_sd_set_params(device,true);
+    save_report("boot disc measuring",good?"complete":"incomplete",true);
 }
 #endif
 #ifdef KUI_SD_RUNTIME
@@ -5294,6 +5314,9 @@ static void *worker(void *unused) {
 #endif
             }
             if(action == 3) save_report("manual","see operation log",false);
+#if KUI_MEASURE_PROGRAM
+            if(action==KUI_MEASURE_ACTION) measure_operation();
+#endif
 #ifdef KUI_SD_RUNTIME
             if(action==108u)screenshot_operation();
 #endif
@@ -6187,6 +6210,10 @@ static void *worker(void *unused) {
         salvage_session_observe_errors();
 #else
         if(action==1 || action==7) (void)kui_disc_stop();
+#if KUI_MEASURE_PROGRAM
+        if(action==KUI_MEASURE_ACTION) kui_measure_finish();
+        else
+#endif
         kui_log("Operation ended. View Log; saving a report is a separate write action.");
 #endif
         mutex_lock(&lock);
@@ -6246,6 +6273,9 @@ static void wait_vblank(void) {
 static uint16_t *boot_canvas;
 static bool boot_canvas_tried;
 static void draw_boot(void) {
+#if KUI_MEASURE_PROGRAM
+    if(kui_measure_quiet) return;
+#endif
     /* Keep the displayed frame until something visible changes. In particular,
      * reading another 32 KiB must not copy/dim 600 KiB of VRAM and wait for
      * vertical blank again. Each changed frame fully repaints the back buffer. */
@@ -7046,6 +7076,9 @@ static void update_boot_start(void) {
 #endif
 int main(void) {
     kui_storage_boot_begin();
+#if KUI_MEASURE_PROGRAM
+    kui_measure_mark(KUI_MEASURE_MAIN);
+#endif
 #ifdef KUI_SD_RUNTIME
     if(kui_update_bank_capability[8]!=1u || kui_update_engine_capability[8]!=KUI_UPDATE_ENGINE_CURRENT) return 1;
 #endif
@@ -7152,8 +7185,17 @@ int main(void) {
 #else
     draw_boot();
 #endif
+#if KUI_MEASURE_PROGRAM
+    kui_measure_mark(KUI_MEASURE_PICTURE);
+#endif
     (void)kui_disc_stop();
+#if KUI_MEASURE_PROGRAM
+    kui_measure_mark(KUI_MEASURE_STOP);
+#endif
     kui_vmu_lcd_startup();
+#if KUI_MEASURE_PROGRAM
+    kui_measure_mark(KUI_MEASURE_VMU);
+#endif
     /* A slow STOP must not consume the interval in which input can cancel
      * automatic startup, nor expire the chime before its worker starts. */
 #ifdef KUI_SD_RUNTIME
@@ -7175,6 +7217,16 @@ int main(void) {
         snprintf(boot_notice,sizeof(boot_notice),"Diagnostics unavailable; boot and recovery still work.");
 #endif
     }
+#if KUI_MEASURE_PROGRAM
+    /* Started from the card only. As a disc this is just the boot menu. */
+    if(boot_worker_available && kui_storage_boot_from_card()) {
+        boot_ui.autoboot_until=0;
+        boot_ui.page=KUI_BOOT_LOG;boot_ui.return_page=KUI_BOOT_HOME;
+        mutex_lock(&lock);
+        pending=KUI_MEASURE_ACTION;busy=true;cancel_requested=false;ui_hz_busy=2;
+        mutex_unlock(&lock);
+    }
+#endif
 #ifdef KUI_SD_RUNTIME
     kui_memory_log("runtime ready");
     memory_valid=kui_memory_snapshot(&memory_status);

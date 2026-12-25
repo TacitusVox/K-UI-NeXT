@@ -1179,3 +1179,18 @@ void kui_disc_probe(void) {
     kui_log("DISC PROBE PASS: both TOCs, %u samples", passed);
     kui_log("Samples only; full-disc accuracy and compatibility unproven");
 }
+
+#if KUI_MEASURE_PROGRAM
+#include "../bootmeasure/boot_measure.h"
+bool kui_disc_measure_begin(void) {
+    cd_check_drive_status_t drive;
+    memset(&drive,0,sizeof(drive));
+    return syscall_gdrom_check_drive(&drive)==0 &&
+        set_mode(KUI_DATA_BYTES,drive.disc_type==CD_CDROM_XA?2048:1024);
+}
+bool kui_disc_measure_read(uint32_t fad,unsigned sectors,void *out) {
+    read_params=(cd_read_params_t){.start_sec=fad,.num_sec=sectors,.buffer=out,.is_test=0};
+    return command_run_deadlines(CD_CMD_PIOREAD,&read_params,10000u,2000u,true,NULL) &&
+        transfer_complete(fad,(size_t)sectors*KUI_DATA_BYTES);
+}
+#endif
