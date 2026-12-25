@@ -38,7 +38,8 @@ OPTIONS = {
     # --rogue-spear
     # --v-rally
     # --seventh-cross
-    # --coaster2
+    # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
+    "--coaster2": "KUI_NATIVE_COASTER2_FIT",
     # --stunt-gp
     # --large-fit
     # --speed-devils

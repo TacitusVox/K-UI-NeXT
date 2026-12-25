@@ -96,6 +96,11 @@ OPTIONS = [
     # --v-rally
     # --seventh-cross
     # --coaster2
+    # docs/cdda-jet-coaster-dream-2-study.md 8.2: Jet Coaster Dream 2 (J).
+    Option('--coaster2', 'TOY_COASTER2_FIT', [
+        ('T41201M', 'V1.003', 'J', 2162400, 0x9CAE595A, '_kui_memory_fit_jet_coaster_dream_2_jp',
+         [(0x00022E, 0x003A, 0x0035)]),
+    ], says="Jet Coaster Dream 2's row"),
     # --stunt-gp
     # --large-fit
     # --speed-devils

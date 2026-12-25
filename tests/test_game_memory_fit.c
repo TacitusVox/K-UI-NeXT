@@ -102,6 +102,13 @@ static const struct spec_entry spec[] = {
     /* --v-rally */
     /* --seventh-cross */
     /* --coaster2 */
+#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
+    /* docs/cdda-jet-coaster-dream-2-study.md 8.2: the 3D vertex table 327,680
+     * bytes smaller. */
+    {"T41201M   ", "V1.003", 'J', 2162400u, 0x9cae595au,
+        "461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad",
+        EDITS({0x00022E, 0x003A, 0x0035}), LITERALS({0x00022C, 0x003a9800u, 0x00359800u})},
+#endif
     /* --stunt-gp */
     /* --large-fit */
 };

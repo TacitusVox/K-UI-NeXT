@@ -98,6 +98,18 @@ static const struct kui_game_vga_edit kui_memory_fit_yamazaki_jp[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
+/* Jet Coaster Dream 2 (Japan) with CD music On:
+ * docs/cdda-jet-coaster-dream-2-study.md. One halfword: the literal at
+ * 8C01022C (one load reads it), the 3D vertex table's size, from 0x3A9800 to
+ * 0x359800 bytes, so that the vertex buffer asked for after it fits beside
+ * the reader's lease. The game's 3D library reaches at most 54,611 entries
+ * of 64 bytes, 0x3554C0 bytes. */
+static const struct kui_game_vga_edit kui_memory_fit_jet_coaster_dream_2_jp[] = {
+    {0x00022e, 0x003a, 0x0035},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -141,6 +153,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"HDR-0050", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
         kui_memory_fit_yamazaki_jp,
         sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
+    {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
+        kui_memory_fit_jet_coaster_dream_2_jp,
+        sizeof(kui_memory_fit_jet_coaster_dream_2_jp) / sizeof(kui_memory_fit_jet_coaster_dream_2_jp[0]),
         NULL, 0, NULL, 0},
 #endif
 };
