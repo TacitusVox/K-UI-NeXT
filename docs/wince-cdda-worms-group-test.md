@@ -13,8 +13,9 @@ Armageddon's CD music adapter on its other kernels, in the pattern of
 |---|---|---|
 | `39b80e305947` | Worms Armageddon (US and PAL) | the reference, `ce-cdda-worms.kui` unchanged |
 | `018e747e54e5` | Sega Rally 2 (US, MK-51019) | this build, `ce-cdda-018e747e54e5.kui` |
+| `562da08daac5` | Space Griffon VF-9 (JPN) | record since 25 Dec 2026, host checked |
+| `3bc1b35610c9` | NFL Quarterback Club 2000 (US, T-8101N) | record since 25 Dec 2026, with a [DirectSound build](evidence/wince-cdda-worms-sound-build-2026-12-24.md) of its own; [module](wince-cdda-four-us-games-test.md), host checked |
 | `bbea2717ffdb`, `085f114ce0c7` | Sega Rally 2 (PAL) | kernels not at hand; CHD images |
-| `562da08daac5` | Space Griffon VF-9 (JPN) | kernel not at hand |
 
 Sega Rally 2 (JPN) has another `nk.exe` and DirectSound build (S15).
 
@@ -34,11 +35,14 @@ is found by its structure; RAM ends at `0x8cef0000`, so the pool stays at
 Derived values: [evidence](evidence/wince-cdda-worms-kernels-2026-12-24.json).
 
 The disc also carries `DSOUND.DLL`, the same file as Worms Armageddon's disc,
-and no `SNDCORE.DLL`. In the data session of 19 Nov 2026 the game had loaded
-the disc's `dsound.dll` ([session 1](wince-data-session-1.md)), so the binder
-should pair it with the ROM's `sndcore.dll`. The binder identifies each module
-on its own, but **no console run has exercised that pair**. It is this test's
-main question.
+and `SNDCORE.DLL` (19,297 bytes, sector 547,033). That copy was left out of the
+startup bundle by its size budget, so it was not compared; its size is that of
+the copy on Worms Armageddon's disc. (Until 25 Dec 2026 this page said that the
+disc has no `SNDCORE.DLL`. That was wrong.) In the data session of 19 Nov 2026
+the game had loaded the disc's `dsound.dll`
+([session 1](wince-data-session-1.md)). Which `sndcore.dll` it runs with is not
+known. The binder identifies each module on its own and takes either copy, if
+the disc's is Worms Armageddon's.
 
 Its IP.BIN has the standard bootstrap 2: from `0x3700` on it differs from
 Worms Armageddon's only in the library banner, so Virtua Cop 2's scratch
