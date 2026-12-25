@@ -2478,6 +2478,8 @@ static enum kui_shell_action files_space_delete(struct kui_shell *s) {
     snprintf(path,sizeof(path),"%s",s->files_path);
     files_begin(s,KUI_FILES_OP_DELETE_MARKED,path);
     s->space_review=false;s->files_free_known=false;
+    /* B from Library options then reads the Games list again. */
+    if(s->files_from_games) s->games_rows_stale=true;
     files_refresh(s);
     files_say(s,false,"Deleting...");
     s->files_running=true;
@@ -3311,7 +3313,7 @@ static enum kui_shell_action games_delete_begin(struct kui_shell *s) {
             if(!kui_files_join(folder,root,name))problem=unusable;
             else if(kui_files_protected(folder))problem="K-UI needs this to start; it cannot be deleted.";
             else if(e->variant_2048_path[0] && !kui_files_within(e->variant_2048_path,folder))
-                problem="This game has a second copy in another folder. Use File Manager.";
+                problem="This game has a second copy in another folder. Use Card space.";
         }
     }
     if(problem) {
@@ -3993,7 +3995,11 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             /* Back to the full list with the marks kept. */
             s->space_review=false;s->space_selected=0;s->space_want=true;files_quiet(s);return KUI_SHELL_NONE;
         }
-        if(s->page==KUI_SHELL_FILES_SPACE) {files_quiet(s);s->page=KUI_SHELL_FILES;return KUI_SHELL_NONE;}
+        if(s->page==KUI_SHELL_FILES_SPACE) {
+            files_quiet(s);
+            s->page=s->files_from_games?KUI_SHELL_GAMES_ADVANCED:KUI_SHELL_FILES;
+            s->files_from_games=false;return KUI_SHELL_NONE;
+        }
         if(s->page==KUI_SHELL_FILES) {
             if(s->files_screenshots && !strcmp(s->files_path,"/KUI/screenshots")) {
                 s->files_screenshots=false;
@@ -4479,6 +4485,15 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 return KUI_SHELL_NONE;
             }
             if(s->games_advanced_selected==KUI_GAMES_OPTION_QUERY) {s->games_query_draft=s->games_query;s->page=KUI_SHELL_GAMES_QUERY;s->games_query_selected=0;return KUI_SHELL_NONE;}
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_SPACE) {
+                if(!kui_files_path_valid(s->games_path)) {
+                    snprintf(s->games_activity_notice,sizeof(s->games_activity_notice),"K-UI cannot use this name; rename it on a computer.");
+                    break;
+                }
+                snprintf(s->files_path,sizeof(s->files_path),"%s",s->games_path);
+                s->files_screenshots=s->files_free_known=s->files_game_done=false;s->files_from_games=true;
+                return files_space_open(s);
+            }
             if(s->games_advanced_selected>=KUI_GAMES_OPTION_EDIT) {
                 if(!games_edit_target(s)) {snprintf(s->games_activity_notice,sizeof(s->games_activity_notice),"Select a game first.");break;}
                 if(s->games_advanced_selected==KUI_GAMES_OPTION_IDENTITY) {s->confirm_games_identity=true;return KUI_SHELL_NONE;}

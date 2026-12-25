@@ -1938,7 +1938,7 @@ static void settings_scroll_rendering(void) {
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(pixels[1+164*640+602]==thumb && pixels[1+377*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
-    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"11 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
+    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"12 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
     reset(KUI_SHELL_GAMES_EXTRA_OPTIONS);render(&view);
     assert(pixels[1+174*640+602]==thumb && pixels[1+347*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
@@ -4729,7 +4729,7 @@ static void games_disc_group_controls(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
     s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
     render(&view);
-    assert(strstr(drawn,"11 options") && strstr(drawn,"Refresh library"));
+    assert(strstr(drawn,"12 options") && strstr(drawn,"Refresh library"));
     assert(!strstr(drawn,"Rebuild library") && !strstr(drawn,"Scan for changes"));
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
@@ -6121,6 +6121,36 @@ static void space_mark(void) {
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.path,"/Games"));
     puts("PASS Card space: marks, refusals, the question, the delete and its result");
 }
+/* Card space for the folder Games shows; B leads back to Library options. */
+static void games_space(void) {
+    struct kui_shell_view v={0};
+    assert(KUI_GAMES_OPTION_SPACE==KUI_GAMES_OPTION_QUERY+1 && KUI_GAMES_OPTION_EDIT==KUI_GAMES_OPTION_SPACE+1);
+    reset(KUI_SHELL_GAMES);snprintf(s.games_path,sizeof(s.games_path),"/Games/RPG");
+    s.page=KUI_SHELL_GAMES_ADVANCED;s.games_advanced_selected=KUI_GAMES_OPTION_SPACE;s.games_rows_stale=false;s.files_free_known=true;
+    render(&v);assert(strstr(drawn,"Card space\n") && strstr(drawn,"The largest folders here; mark several and delete them"));
+    /* A folder without games works too: no row is needed. */
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_SPACE);
+    assert(s.files_from_games && !s.files_free_known && s.files_job.op==KUI_FILES_OP_SIZES && !strcmp(s.files_job.source,"/Games/RPG"));
+    space_measured(true,"Measured 3 items");space_fill(3);kui_shell_set_space(&s,&space_table,40);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games && !s.games_rows_stale);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    /* After a delete B reads the Games list again. */
+    s.page=KUI_SHELL_GAMES_ADVANCED;press(KUI_SHELL_A,false);
+    space_measured(true,"Measured 3 items");kui_shell_set_space(&s,&space_table,41);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,41);
+    assert(!s.games_rows_stale && press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.games_rows_stale);
+    struct kui_app_status status={.complete=true,.passed=true};
+    kui_shell_set_files_status(&s,&status);kui_shell_set_space(&s,&space_table,42);
+    assert(s.page==KUI_SHELL_FILES_SPACE && s.files_from_games && !s.files_game_done);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && s.files_from_games);space_measured(true,"Measured 2 items");
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+    /* A path File Manager cannot take. */
+    s.page=KUI_SHELL_GAMES_ADVANCED;s.games_advanced_selected=KUI_GAMES_OPTION_SPACE;snprintf(s.games_path,sizeof(s.games_path),"/Games/bad:name");
+    s.games_loading=false;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    assert(!strcmp(s.games_activity_notice,"K-UI cannot use this name; rename it on a computer."));
+    puts("PASS Card space from Games: door, way back, list read again after a delete");
+}
 /* Library options, "Delete this game": the game's one folder, on File
  * Manager's own page, and back to Games afterwards. */
 static enum kui_shell_action game_delete_press(const char *root,const char *path,const char *second,const char *group) {
@@ -6170,7 +6200,7 @@ static void games_delete_controls(void) {
     game_delete_refused("/Games",NULL,NULL,"0123456789abcdef0123456789abcdef","This is a set of discs. Open it and choose a disc.");
     game_delete_refused("/Games","/Games/loose.cdi",NULL,NULL,"This game has no folder of its own. Use File Manager.");
     game_delete_refused("/Games",NULL,"/Games/Game 1-2048/disc.gdi",NULL,
-        "This game has a second copy in another folder. Use File Manager.");
+        "This game has a second copy in another folder. Use Card space.");
     game_delete_refused("/","/KUI/apps/games/disc.gdi",NULL,NULL,"K-UI needs this to start; it cannot be deleted.");
     game_delete_refused("/Games","/Other/Game 1/disc.gdi",NULL,NULL,unusable);
     game_delete_refused("/Games","/Games",NULL,NULL,unusable);
@@ -9519,7 +9549,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_page_keys();games_delete_controls();space_rows();space_mark();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();games_delete_controls();space_rows();space_mark();games_space();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9585,7 +9615,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); space_mark(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); space_mark(); games_space(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");
