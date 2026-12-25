@@ -15,7 +15,8 @@ unsigned kui_b5_rows(const struct kui_b5_ui *ui, enum kui_b5_page page, bool fro
     (void)from_card;
     switch(page) {
         case KUI_B5_HOME: return 6;
-        case KUI_B5_DIAGNOSTICS: return 2;
+        case KUI_B5_DIAGNOSTICS: return ui->rehearsal ? 3 : 2;
+        case KUI_B5_REHEARSAL: return KUI_B5_REHEARSAL_ROWS;
         case KUI_B5_FAULT: return ui->can_retry ? 2 : 1;
         default: return 0;
     }
@@ -88,8 +89,21 @@ enum kui_b5_action kui_b5_input(struct kui_b5_ui *ui, unsigned pressed, bool bus
         if(pressed & KUI_B5_B) { ui->page = KUI_B5_HOME; return KUI_B5_NONE; }
         if(!a) return KUI_B5_NONE;
         if(*selected == 0) return KUI_B5_CHECK_CARD;
+        if(*selected == 2) { go(ui, KUI_B5_REHEARSAL); return KUI_B5_NONE; }
         open_log(ui);
         return KUI_B5_NONE;
+    case KUI_B5_REHEARSAL:
+        if(pressed & KUI_B5_B) { ui->page = KUI_B5_DIAGNOSTICS; return KUI_B5_NONE; }
+        if(!a) return KUI_B5_NONE;
+        switch(*selected) {
+            case 0: return KUI_B5_REHEARSE_START;
+            case 1: return KUI_B5_REHEARSE_TAKEOVER;
+            case 2: ui->old_exec = !ui->old_exec; return KUI_B5_NONE;
+            case 3: ui->old_clear = !ui->old_clear; return KUI_B5_NONE;
+            case 4: return KUI_B5_DRILL;
+            case 5: return KUI_B5_PULL;
+            default: return KUI_B5_HAND_LOG;
+        }
     default: break;
     }
     /* The first page. */

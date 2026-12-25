@@ -50,6 +50,49 @@ static enum kui_boot_fault open_card(unsigned port, bool answered, struct kui_me
     return KUI_BOOT_FAULT_CARD_START;
 }
 
+/* ---- the fault drill's planted faults (rehearsal page only) ---- */
+static struct {
+    enum kui_boot_plant kind;
+    unsigned left;              /* sessions still to be spoiled */
+    struct kui_media_ops real;
+    uint32_t blocks;            /* read in this session */
+    bool fired, failing;
+} plant;
+static unsigned restarts;
+void kui_boot_plant(enum kui_boot_plant what) {
+    plant.kind = what;
+    plant.left = what == KUI_BOOT_PLANT_READ_TWICE ? 2u : what == KUI_BOOT_PLANT_NONE ? 0u : 1u;
+}
+unsigned kui_boot_restarts(void) { return restarts; }
+static uint64_t planted_blocks(void *ctx) { (void)ctx; return plant.real.blocks(plant.real.ctx); }
+static int planted_read(void *ctx, uint32_t block, size_t count, uint8_t *data) {
+    (void)ctx;
+    if(plant.failing) return -1;
+    /* 300 KiB into a session: past the directories and tables, inside a
+     * program file's body. */
+    plant.blocks += (uint32_t)count;
+    bool now = !plant.fired && plant.blocks >= 600u && plant.left;
+    if(now) plant.fired = true;
+    if(now && plant.kind != KUI_BOOT_PLANT_WRONG_BIT) {
+        plant.left--;
+        plant.failing = true;       /* as a card that stopped answering */
+        return -1;
+    }
+    int result = plant.real.read(plant.real.ctx, block, count, data);
+    if(now && !result) {
+        plant.left--;
+        data[count * 256u] ^= 0x04u;
+    }
+    return result;
+}
+static void planted(struct kui_media_ops *raw) {
+    if(!plant.left) return;
+    plant.real = *raw;
+    plant.blocks = 0;
+    plant.fired = plant.failing = false;
+    *raw = (struct kui_media_ops){NULL, planted_blocks, planted_read, NULL, NULL};
+}
+
 /* One port. A failed read ends the session; the card is started again from
  * nothing and the whole file is read again, each file at most twice. No bad
  * block is passed on and nothing is patched. */
@@ -66,6 +109,7 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
             return fault;
         }
         answered = true;
+        planted(&raw);
         struct kui_boot_files rest = {.main = files->main > first ? files->main - first : 0u,
             .optional = files->optional > first ? files->optional - first : 0u};
         for(unsigned i = first; i < KUI_BOOT_FILES; i++) {
@@ -91,7 +135,7 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
         if(fault != KUI_BOOT_FAULT_READ && end == KUI_BOOT_FAULT_NONE) {
             /* The card was read; it has no program that can be started. What
              * could not be read before is the more useful thing to say. */
-            if(unread && fault == KUI_BOOT_FAULT_FILE_MISSING) {
+            if(unread && fault >= KUI_BOOT_FAULT_FILE_MISSING) {
                 out->path = unread;
                 return KUI_BOOT_FAULT_READ;
             }
@@ -115,6 +159,7 @@ static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files 
         }
         hooks->log("%s: %s could not be read (try %u); the card is started again", kui_storage_name(port),
             files->path[at] + 3, tries[at]);
+        restarts++;
     }
 }
 
@@ -126,6 +171,7 @@ enum kui_boot_fault kui_boot_load(unsigned transport_filter, const struct kui_bo
        !files->path[files->main]) return KUI_BOOT_FAULT_READ;
     enum kui_boot_fault verdict = KUI_BOOT_FAULT_NO_DEVICE;
     const char *path = files->path[files->main];
+    restarts = 0;
     /* A card without a program on one port must not hide a program on
      * another: only a checked program chooses the port. A card that answered
      * and could not be read is not left for another port. When nothing
@@ -153,6 +199,7 @@ enum kui_boot_fault kui_boot_load(unsigned transport_filter, const struct kui_bo
         }
     }
 done:
+    kui_boot_plant(KUI_BOOT_PLANT_NONE);
     kui_media_set(NULL);
     kui_sd_set_params(KUI_STORAGE_AUTO, true);
     if(verdict != KUI_BOOT_FAULT_NONE) {

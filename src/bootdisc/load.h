@@ -50,6 +50,19 @@ enum kui_boot_fault kui_boot_load_files(const struct kui_media_ops *raw, unsigne
 /* The console part (session.c): every port in turn. */
 enum kui_boot_fault kui_boot_load(unsigned transport_filter, const struct kui_boot_files *files,
     const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out, unsigned *transport);
+/* The fault drill of the rehearsal page: the next call of kui_boot_load()
+ * has one fault planted in what the card port hands the loader, 300 KiB
+ * into a session, which lies inside a program file. Set
+ * from that page only; every call of kui_boot_load() ends with none. */
+enum kui_boot_plant {
+    KUI_BOOT_PLANT_NONE,
+    KUI_BOOT_PLANT_READ_ONCE,   /* that read fails in one session */
+    KUI_BOOT_PLANT_READ_TWICE,  /* and in the next one too */
+    KUI_BOOT_PLANT_WRONG_BIT,   /* that read succeeds with one bit changed */
+};
+void kui_boot_plant(enum kui_boot_plant what);
+/* How often the last kui_boot_load() started a card again after a failed read. */
+unsigned kui_boot_restarts(void);
 /* Diagnostics: every program file of every port asked for, read with all
  * checks and timed; nothing is kept or started. False: halted. */
 bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks *hooks);

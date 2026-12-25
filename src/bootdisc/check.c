@@ -110,6 +110,15 @@ enum kui_boot_fault kui_boot_scan_end(const struct kui_boot_scan *scan,
     return KUI_BOOT_FAULT_NO_RECORD;
 }
 
+void kui_boot_origin_log(struct kui_boot_origin *record, uint32_t address, uint32_t bytes, uint32_t crc) {
+    if(!record) return;
+    word *w = (word *)(void *)record;
+    w[9] = address;
+    w[10] = bytes;
+    w[11] = crc;
+    w[12] = kui_boot_origin_check(w);
+}
+
 void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport) {
     if(scan->transport_records != 1u || transport >= KUI_STORAGE_AUTO) return;
     word *w = (word *)(payload + scan->transport_at);

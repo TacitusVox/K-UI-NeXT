@@ -62,6 +62,11 @@ struct kui_boot_origin *kui_boot_scan_origin(const struct kui_boot_scan *scan, u
 /* Fill in who starts the program and what for, and seal the record. */
 void kui_boot_origin_fill(struct kui_boot_origin *record, enum kui_boot_origin_kind origin,
     enum kui_boot_request request, uint32_t buttons);
+/* A log handed over in memory (2.10): where it lies, its length and its
+ * checksum. Seals the record again. */
+#define KUI_BOOT_LOG_ADDRESS 0x8cd00000u
+#define KUI_BOOT_LOG_MAX 115500u
+void kui_boot_origin_log(struct kui_boot_origin *record, uint32_t address, uint32_t bytes, uint32_t crc);
 /* Tell the loaded program its port. Only after kui_boot_scan_end. */
 void kui_boot_scan_patch(const struct kui_boot_scan *scan, uint8_t *payload, unsigned transport);
 #endif

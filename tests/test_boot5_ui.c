@@ -211,6 +211,32 @@ int main(int argc, char **argv) {
     page(&ui, &view, "disc-diagnostics-1");
     ui.selected[KUI_B5_DIAGNOSTICS] = 1; ui.transport = KUI_STORAGE_AUTO;
     page(&ui, &view, "disc-diagnostics-2");
+    /* The rehearsal page: only when today's disc started the program. */
+    assert(kui_b5_rows(&ui, KUI_B5_DIAGNOSTICS, true) == 2);
+    ui.rehearsal = true;
+    assert(kui_b5_rows(&ui, KUI_B5_DIAGNOSTICS, true) == 3);
+    ui.selected[KUI_B5_DIAGNOSTICS] = 2;
+    view.from_card = true;
+    view.status = "Started from the card. Diagnostics has the Rehearsal page.";
+    page(&ui, &view, "disc-diagnostics-3");
+    assert(kui_b5_input(&ui, KUI_B5_A, false, false, true) == KUI_B5_NONE && ui.page == KUI_B5_REHEARSAL);
+    static const enum kui_b5_action rehearsal_actions[KUI_B5_REHEARSAL_ROWS] = {KUI_B5_REHEARSE_START,
+        KUI_B5_REHEARSE_TAKEOVER, KUI_B5_NONE, KUI_B5_NONE, KUI_B5_DRILL, KUI_B5_PULL, KUI_B5_HAND_LOG};
+    for(unsigned row = 0; row < KUI_B5_REHEARSAL_ROWS; row++) {
+        assert(ui.selected[KUI_B5_REHEARSAL] == row);
+        snprintf(name, sizeof(name), "disc-rehearsal-%u", row + 1);
+        page(&ui, &view, name);
+        bool exec = ui.old_exec, clear = ui.old_clear;
+        assert(kui_b5_input(&ui, KUI_B5_A, false, false, true) == rehearsal_actions[row] && ui.page == KUI_B5_REHEARSAL);
+        /* Only rows three and four change a switch, and only their own. */
+        assert(ui.old_exec == (row == 2 ? !exec : exec) && ui.old_clear == (row == 3 ? !clear : clear));
+        if(row == 3) page(&ui, &view, "disc-rehearsal-as-today");
+        (void)kui_b5_input(&ui, KUI_B5_DOWN, false, false, true);
+    }
+    assert(ui.old_exec && ui.old_clear && ui.selected[KUI_B5_REHEARSAL] == 0);
+    assert(kui_b5_input(&ui, KUI_B5_B, false, false, true) == KUI_B5_NONE && ui.page == KUI_B5_DIAGNOSTICS);
+    ui.rehearsal = ui.old_exec = ui.old_clear = false;
+    view.from_card = false;
     char rows[KUI_B5_LOG_ROWS][KUI_B5_ROW_BYTES];
     ui.page = KUI_B5_LOG;
     view.log_lines = sizeof(sample) / sizeof(sample[0]);

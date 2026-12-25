@@ -281,6 +281,33 @@ int main(int argc, char **argv) {
     free(newer);
     puts("PASS takeover file: read again after a failed read, left after two, K-UI starts");
 
+    /* The fault drill's planted faults: in what the port hands the loader,
+     * 300 KiB into a session; the card itself is sound. */
+    script_clear();
+    kui_boot_plant(KUI_BOOT_PLANT_READ_ONCE);
+    RESULT(run(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NONE, RUNTIME, KUI_STORAGE_SCI);
+    assert(sessions == 2 && kui_boot_restarts() == 1 && whole(kui, 600000u, 4096));
+    kui_boot_plant(KUI_BOOT_PLANT_READ_TWICE);
+    RESULT(run(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NONE, RECOVERY, KUI_STORAGE_SCI);
+    assert(sessions == 3 && kui_boot_restarts() == 2 && told_count(RUNTIME, KUI_BOOT_FAULT_READ) == 2);
+    kui_boot_plant(KUI_BOOT_PLANT_WRONG_BIT);
+    RESULT(run(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NONE, RECOVERY, KUI_STORAGE_SCI);
+    assert(sessions == 1 && !kui_boot_restarts() && told_count(RUNTIME, KUI_BOOT_FAULT_CHECKSUM) == 1);
+    /* Without a spare, the file that could not be read is what is said. */
+    disk = card;
+    store(RECOVERY, NULL, 0);
+    writes_seen = 0;
+    kui_boot_plant(KUI_BOOT_PLANT_READ_TWICE);
+    RESULT(run(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_READ, RUNTIME, KUI_STORAGE_SCI);
+    assert(sessions == 3 && kui_boot_restarts() == 2);
+    kui_boot_plant(KUI_BOOT_PLANT_WRONG_BIT);
+    RESULT(run(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_CHECKSUM, RUNTIME, KUI_STORAGE_SCI);
+    assert(sessions == 1 && !kui_boot_restarts());
+    /* Nothing stays planted: the next start is clean. */
+    RESULT(run(KUI_STORAGE_SCI, KUI_BOOT_MODE_NORMAL), KUI_BOOT_FAULT_NONE, RUNTIME, KUI_STORAGE_SCI);
+    assert(sessions == 1 && !kui_boot_restarts() && whole(kui, 600000u, 4096));
+    puts("PASS fault drill: a planted failed read once and twice, a planted wrong bit, and nothing left planted");
+
     /* Check the card: every file with all checks, nothing kept. */
     script_clear();
     port_disk[KUI_STORAGE_SCI] = card;
@@ -288,7 +315,7 @@ int main(int argc, char **argv) {
     log_text[0] = 0;
     assert(kui_boot_check_card(KUI_STORAGE_SCI, &session_hooks) && sessions == 1 && !open_now);
     assert(strstr(log_text, "KUI/runtime.kui: whole, build 0123456789ab, 600000 bytes") &&
-        strstr(log_text, "KUI/recovery.kui: whole") && strstr(log_text, "KUI/boot.kui: file missing") &&
+        strstr(log_text, "KUI/recovery.kui: file missing") && strstr(log_text, "KUI/boot.kui: file missing") &&
         strstr(log_text, "KUI/tools.kui: file missing"));
     sessions = 0;
     fail_read_in[0] = inside;

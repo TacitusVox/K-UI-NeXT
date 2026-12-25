@@ -15,7 +15,10 @@
 #include "kui/boot_image.h"
 #include "load.h"
 #include "origin.h"
+#include "rehearse.h"
 #include "ui.h"
+#include "kui/core.h"
+#include <kos/mm.h>
 #include <kos.h>
 #include <kos/sem.h>
 #include <inttypes.h>
@@ -259,7 +262,8 @@ static bool menu_drawn;
 static bool same_ui(const struct kui_b5_ui *a, const struct kui_b5_ui *b) {
     return a->page == b->page && a->return_page == b->return_page && a->confirm == b->confirm &&
         !memcmp(a->selected, b->selected, sizeof(a->selected)) && a->transport == b->transport &&
-        a->scroll == b->scroll && a->can_retry == b->can_retry;
+        a->scroll == b->scroll && a->can_retry == b->can_retry && a->old_exec == b->old_exec &&
+        a->old_clear == b->old_clear && a->rehearsal == b->rehearsal;
 }
 /* The frame on show is kept until something on it changes. */
 static void draw_menu(void) {
@@ -380,6 +384,56 @@ static struct kui_boot_origin origin;
 static bool takeover_open;
 static const char *takeover_path = "0:/KUI/bootdisc.kui";
 static enum kui_boot_request takeover_request = KUI_BOOT_REQUEST_NONE;
+/* Set from the rehearsal page only (2.10). */
+static bool rehearse_no_start;  /* read and check, then stop before the hand-over */
+static bool rehearse_save_log;  /* the tools program is asked to save the log it is handed */
+extern bool kui_boot5_library_shutdown;
+
+/* The log, handed to the next boot program in memory: this program may not
+ * be able to write. Only when nothing of this program lies that high. */
+static void log_hand_over(struct kui_boot_origin *record) {
+    if(!record) return;
+    if((uintptr_t)mm_sbrk(0) >= KUI_BOOT_LOG_ADDRESS) {
+        kui_log("The log is not handed over: memory is in use at its place");
+        return;
+    }
+    char *to = (char *)KUI_BOOT_LOG_ADDRESS;
+    uint32_t used = 0;
+    mutex_lock(&lock);
+    for(unsigned i = 0; i < line_count; i++) {
+        const char *line = log_row(i);
+        uint32_t bytes = (uint32_t)strlen(line);
+        if(used + bytes + 1u > KUI_BOOT_LOG_MAX) break;
+        memcpy(to + used, line, bytes);
+        used += bytes;
+        to[used++] = '\n';
+    }
+    mutex_unlock(&lock);
+    kui_boot_origin_log(record, KUI_BOOT_LOG_ADDRESS, used, kui_crc32(0, to, used));
+}
+/* First thing in main(): the log of the program that started this one. */
+static void log_take(void) {
+    if(origin.log_address != KUI_BOOT_LOG_ADDRESS || !origin.log_bytes || origin.log_bytes > KUI_BOOT_LOG_MAX) return;
+    const char *from = (const char *)KUI_BOOT_LOG_ADDRESS;
+    if(kui_crc32(0, from, origin.log_bytes) != origin.log_crc) {
+        kui_log("A log was handed over and its checksum is wrong: not shown");
+        return;
+    }
+    kui_log("--- the log of the program that started this one ---");
+    for(uint32_t at = 0; at < origin.log_bytes;) {
+        char line[LINE_BYTES];
+        uint32_t bytes = 0;
+        while(at + bytes < origin.log_bytes && from[at + bytes] != '\n' && bytes < sizeof(line) - 1u) bytes++;
+        memcpy(line, from + at, bytes);
+        line[bytes] = 0;
+        mutex_lock(&lock);
+        append_log_locked(line);
+        mutex_unlock(&lock);
+        at += bytes;
+        if(at < origin.log_bytes && from[at] == '\n') at++;
+    }
+    kui_log("--- its end; this program's own log follows ---");
+}
 
 static const char *load_what(bool sentence) {
     return load.mode == KUI_BOOT_MODE_RECOVERY ? (sentence ? "The spare K-UI" : "the spare K-UI") :
@@ -473,6 +527,15 @@ static void start(enum kui_boot_mode mode) {
             kui_boot_loaded_free(&image);
             continue;
         }
+        if(fault == KUI_BOOT_FAULT_NONE && rehearse_no_start) {
+            kui_log("Rehearsal: %s is whole, build %s, after %u restart(s) of the card. Nothing was started.",
+                image.path + 3, image.header.build, kui_boot_restarts());
+            kui_boot_loaded_free(&image);
+            snprintf(notice, sizeof(notice), "Read whole. Nothing was started. Y shows the log.");
+            if(ui.page == KUI_B5_FAULT) ui.page = KUI_B5_REHEARSAL;
+            menu_drawn = false;
+            return;
+        }
         if(fault == KUI_BOOT_FAULT_NONE) {
             kui_log("Checked. Starting %s build %s", kui_storage_name(transport), image.header.build);
             if(load_cancelled()) {
@@ -484,7 +547,20 @@ static void start(enum kui_boot_mode mode) {
                     kui_log("Takeover: %s goes on from here", image.path + 3);
                     kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_TAKEOVER, takeover_request, 0);
                 } else if(image.role == KUI_BOOT_ROLE_TOOLS)
-                    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, KUI_BOOT_REQUEST_TOOLS_MENU, 0);
+                    kui_boot_origin_fill(image.origin, KUI_BOOT_ORIGIN_MENU, rehearse_save_log ?
+                        KUI_BOOT_REQUEST_SAVE_LOG : KUI_BOOT_REQUEST_TOOLS_MENU, 0);
+#if !KUI_BOOT5_TOOLS
+                /* The rehearsal page's two switches: today's disc's way. */
+                if(ui.rehearsal && (ui.old_exec || ui.old_clear))
+                    kui_log("Rehearsal: hand-over %s, clearing %s", ui.old_exec ? "as today's disc" : "new",
+                        ui.old_clear ? "as today's disc" : "none");
+                kui_boot5_library_shutdown = ui.rehearsal && ui.old_clear;
+                log_hand_over(image.origin);
+                if(ui.rehearsal && ui.old_exec && !kui_boot_storage_halted())
+                    kui_boot_rehearse_exec(image.payload, image.header.payload_bytes);
+#else
+                log_hand_over(image.origin);
+#endif
                 fault = kui_boot_hand_over(&image, kui_log);
             }
         }
@@ -539,12 +615,81 @@ static void check_card(void) {
     if(!sound || kui_boot_storage_halted()) show_halted();
     else snprintf(notice, sizeof(notice), "Check ended. Up and Down scroll the log.");
 }
+
+/* The rehearsal page's fault drill (2.10): K-UI is read five times, once
+ * clean and four times with one planted fault, and nothing is started.
+ * Each run says what it expected and what happened. */
+static void drill(void) {
+    static const struct kui_boot_hooks hooks = {kui_log, check_cancelled, NULL, NULL};
+    static const char *const what[5] = {"no fault", "one read fails once", "one read fails twice",
+        "one bit of the first file is wrong", "the first file is missing"};
+    static const char *const expected[5] = {"K-UI whole", "the card is started again and the same file is whole",
+        "given up after two reads; the next file, or the page", "its checksum is wrong; the next file, or the page",
+        "the next file is whole"};
+    (void)kui_b5_input(&ui, KUI_B5_Y, false, false, false);     /* the log page; B comes back here */
+    mutex_lock(&lock); busy = true; mutex_unlock(&lock);
+    check_stop = false;
+    (void)latch_take();
+    kui_log("Fault drill: %s. Nothing is started.", kui_b5_port_name(ui.transport));
+    draw_menu();
+    const char *first = NULL;       /* the file a clean start loads */
+    char first_build[13] = "";
+    unsigned passed = 0, run = 0;
+    for(; run < 5 && !check_stop && !kui_boot_storage_halted(); run++) {
+        struct kui_boot_files files;
+        struct kui_boot_loaded image;
+        unsigned port;
+        (void)kui_boot_files_for(KUI_BOOT_MODE_NORMAL, &files);
+        if(run == 4) {
+            /* A name no card has, before the others. */
+            for(unsigned i = KUI_BOOT_FILES - 1u; i; i--) { files.path[i] = files.path[i - 1u]; files.role[i] = files.role[i - 1u]; }
+            files.path[0] = "0:/KUI/no-such-file.kui";
+            files.role[0] = KUI_BOOT_ROLE_KUI;
+            files.main++;
+        }
+        kui_boot_plant(run == 1 ? KUI_BOOT_PLANT_READ_ONCE : run == 2 ? KUI_BOOT_PLANT_READ_TWICE :
+            run == 3 ? KUI_BOOT_PLANT_WRONG_BIT : KUI_BOOT_PLANT_NONE);
+        if(run) kui_log("Drill %u of 4: %s. Expected: %s.", run, what[run], expected[run]);
+        enum kui_boot_fault fault = kui_boot_load(ui.transport, &files, &hooks, &image, &port);
+        unsigned again = kui_boot_restarts();
+        bool same = fault == KUI_BOOT_FAULT_NONE && first && !strcmp(image.path, first) &&
+            !strcmp(image.header.build, first_build);
+        bool other = fault == KUI_BOOT_FAULT_NONE && first && strcmp(image.path, first);
+        bool as_expected =
+            run == 0 ? fault == KUI_BOOT_FAULT_NONE && !again :
+            run == 1 ? same && again == 1u :
+            run == 2 ? again == 2u && (other || (fault == KUI_BOOT_FAULT_READ && first && !strcmp(image.path, first))) :
+            run == 3 ? !again && (other || (fault == KUI_BOOT_FAULT_CHECKSUM && first && !strcmp(image.path, first))) :
+            same && !again;
+        if(fault == KUI_BOOT_FAULT_STOPPED) break;
+        kui_log("%s%s%s: %s, %u restart(s) of the card. %s", run ? "Happened: " : "Clean read: ",
+            image.path ? image.path + 3 : "", fault == KUI_BOOT_FAULT_NONE ? " whole" : "",
+            fault == KUI_BOOT_FAULT_NONE ? image.header.build : kui_boot_fault_name(fault), again,
+            as_expected ? "AS EXPECTED." : "NOT AS EXPECTED.");
+        if(!run && fault == KUI_BOOT_FAULT_NONE) {
+            first = image.path;
+            snprintf(first_build, sizeof(first_build), "%s", image.header.build);
+        }
+        kui_boot_loaded_free(&image);
+        if(!run && !as_expected) { kui_log("The drill needs a card whose K-UI starts. Stopped."); break; }
+        passed += run && as_expected;
+    }
+    kui_boot_plant(KUI_BOOT_PLANT_NONE);
+    if(check_stop) kui_log("Fault drill stopped.");
+    else kui_log("Fault drill ended: %u of 4 as expected.", passed);
+    mutex_lock(&lock); busy = false; mutex_unlock(&lock);
+    if(kui_boot_storage_halted()) show_halted();
+    else snprintf(notice, sizeof(notice), "Fault drill: %u of 4 as expected. Up and Down scroll the log.", passed);
+}
 #endif
 
 int main(void) {
     kui_storage_boot_begin();
     ui_thread = thd_get_current();
     vid_set_mode(DM_640x480 | DM_MULTIBUFFER, PM_RGB565);
+    /* Before anything is allocated: what the starting program left. */
+    kui_boot_origin_take(&origin);
+    log_take();
     kui_log("Running " KUI_RELEASE_SHORT " %s build " KUI_BUILD_ID, KUI_ROLE);
     kui_clock_start(kui_log);
     kui_log("Video: %ux%u %s %s, buffered",
@@ -557,7 +702,6 @@ int main(void) {
     /* The start table of docs/boot-disc-plan.md 2.3. The disc starts K-UI
      * at once, and so does a program the disc handed over to. Started from a
      * card by anything else, or as the tools program, this is a menu. */
-    kui_boot_origin_take(&origin);
     bool taken_over = !KUI_BOOT5_TOOLS && kui_storage_boot_from_card() && origin.origin == KUI_BOOT_ORIGIN_TAKEOVER;
     bool acts_as_disc = !KUI_BOOT5_TOOLS && (!kui_storage_boot_from_card() || taken_over);
     takeover_open = acts_as_disc && !taken_over;
@@ -571,6 +715,10 @@ int main(void) {
         "Started from a card: the menu; nothing starts by itself");
     snprintf(notice, sizeof(notice), KUI_BOOT5_TOOLS ? "Left and Right choose the card port." :
         "Started from the card. Start K-UI reads KUI/runtime.kui.");
+    /* The rehearsal page: only for the disc program that today's disc
+     * started from a card. The CD's starter never leads to it. */
+    ui.rehearsal = !KUI_BOOT5_TOOLS && kui_storage_boot_from_card() && origin.origin == KUI_BOOT_ORIGIN_NONE;
+    if(ui.rehearsal) snprintf(notice, sizeof(notice), "Started from the card. Diagnostics has the Rehearsal page.");
     bool stop_at_menu = taken_over && origin.request == KUI_BOOT_REQUEST_STOP_AT_MENU;
     if(stop_at_menu) {
         acts_as_disc = false;
@@ -598,6 +746,20 @@ int main(void) {
         kui_log("No worker thread: only Start K-UI and the log remain.");
         snprintf(notice, sizeof(notice), "The tools are not available. Start K-UI still works.");
     }
+    /* Asked by the disc program's rehearsal page, which cannot write: save
+     * the log it handed over, on the port this program was loaded from. */
+    if(worker_available && origin.origin == KUI_BOOT_ORIGIN_MENU && origin.request == KUI_BOOT_REQUEST_SAVE_LOG &&
+       ui.transport < KUI_STORAGE_AUTO) {
+        kui_log("Asked to save the log: writing it to the card on %s", kui_b5_port_name(ui.transport));
+        kui_sd_set_params(ui.transport, true);
+        mutex_lock(&lock);
+        pending = 3u;
+        busy = true;
+        cancel_requested = false;
+        ui_hz_busy = 2;
+        mutex_unlock(&lock);
+        (void)kui_b5_input(&ui, KUI_B5_Y, false, true, false);      /* the log page */
+    }
 #endif
     unsigned previous = menu_buttons();
     uint64_t last_draw = 0;
@@ -617,17 +779,33 @@ int main(void) {
         }
         static enum kui_boot_mode last_mode = KUI_BOOT_MODE_NORMAL;
         enum kui_boot_mode mode = requested == KUI_B5_START_SPARE ? KUI_BOOT_MODE_RECOVERY :
-            requested == KUI_B5_START_TOOLS ? KUI_BOOT_MODE_TOOLS :
+            requested == KUI_B5_START_TOOLS || requested == KUI_B5_HAND_LOG ? KUI_BOOT_MODE_TOOLS :
+            requested == KUI_B5_REHEARSE_START || requested == KUI_B5_REHEARSE_TAKEOVER ? KUI_BOOT_MODE_AUTOBOOT :
             requested == KUI_B5_RETRY ? last_mode : KUI_BOOT_MODE_NORMAL;
         switch(requested) {
         case KUI_B5_STOP:
             mutex_lock(&lock); if(busy) cancel_requested = true; mutex_unlock(&lock);
             break;
         case KUI_B5_START_KUI: case KUI_B5_START_SPARE: case KUI_B5_START_TOOLS: case KUI_B5_RETRY:
+        case KUI_B5_REHEARSE_START: case KUI_B5_REHEARSE_TAKEOVER: case KUI_B5_PULL: case KUI_B5_HAND_LOG:
             mutex_lock(&lock); bool free_now = !busy && !pending; mutex_unlock(&lock);
             if(!free_now) break;
-            /* Try again takes whatever card is in the slot now. */
+            /* Try again takes whatever card is in the slot now, and keeps
+             * what the failed start was: a rehearsal stays one. */
             if(requested == KUI_B5_RETRY) (void)kui_boot_card_forget();
+            else {
+                rehearse_no_start = requested == KUI_B5_PULL;
+                rehearse_save_log = requested == KUI_B5_HAND_LOG;
+                /* As the disc would: the takeover file is looked for once more. */
+                takeover_open = requested == KUI_B5_REHEARSE_START || requested == KUI_B5_REHEARSE_TAKEOVER;
+                takeover_path = requested == KUI_B5_REHEARSE_TAKEOVER ? "0:/KUI/bootdisc-test.kui" : "0:/KUI/bootdisc.kui";
+                takeover_request = requested == KUI_B5_REHEARSE_TAKEOVER ? KUI_BOOT_REQUEST_STOP_AT_MENU :
+                    KUI_BOOT_REQUEST_NONE;
+                if(takeover_open) ui.transport = KUI_STORAGE_AUTO;      /* the disc asks every port */
+                if(takeover_open) kui_log("Rehearsal: the automatic start, as the disc makes it%s",
+                    requested == KUI_B5_REHEARSE_TAKEOVER ? ", through KUI/bootdisc-test.kui" : "");
+                if(requested == KUI_B5_PULL) kui_log("Rehearsal: K-UI is read and not started. Pull the card when you like.");
+            }
             last_mode = mode;
             (void)latch_take();     /* what was pressed in the menu does not stop the start */
             start(mode);
@@ -636,8 +814,9 @@ int main(void) {
             last_draw = 0;
             break;
 #if !KUI_BOOT5_TOOLS
-        case KUI_B5_CHECK_CARD:
-            check_card();
+        case KUI_B5_CHECK_CARD: case KUI_B5_DRILL:
+            if(requested == KUI_B5_DRILL) drill();
+            else check_card();
             previous = menu_buttons();
             held_navigation = 0;
             last_draw = 0;

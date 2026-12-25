@@ -14,7 +14,8 @@
 #define KUI_B5_FILES 4u
 
 enum kui_b5_page { KUI_B5_HOME, KUI_B5_DIAGNOSTICS, KUI_B5_DISC, KUI_B5_LOG, KUI_B5_HELP,
-    KUI_B5_FAULT, KUI_B5_CONFIRM, KUI_B5_PAGES };
+    KUI_B5_FAULT, KUI_B5_CONFIRM, KUI_B5_REHEARSAL, KUI_B5_PAGES };
+#define KUI_B5_REHEARSAL_ROWS 7u
 enum kui_b5_button { KUI_B5_UP = 1u, KUI_B5_DOWN = 2u, KUI_B5_LEFT = 4u, KUI_B5_RIGHT = 8u,
     KUI_B5_A = 16u, KUI_B5_B = 32u, KUI_B5_X = 64u, KUI_B5_Y = 128u, KUI_B5_START = 256u };
 enum kui_b5_action { KUI_B5_NONE,
@@ -24,6 +25,12 @@ enum kui_b5_action { KUI_B5_NONE,
     KUI_B5_RETRY,           /* the start that failed, once more */
     KUI_B5_CHECK_CARD,      /* read every program file with all checks; start nothing */
     KUI_B5_PROBE, KUI_B5_WRITE_TEST, KUI_B5_SAVE_LOG, KUI_B5_BENCH,     /* tools program */
+    /* The rehearsal page (docs/boot-disc-plan.md 2.10). */
+    KUI_B5_REHEARSE_START,      /* the automatic start, as the disc makes it */
+    KUI_B5_REHEARSE_TAKEOVER,   /* the same, through the test takeover file */
+    KUI_B5_DRILL,               /* four loads with one planted fault each; nothing is started */
+    KUI_B5_PULL,                /* one load without a start, for pulling the card */
+    KUI_B5_HAND_LOG,            /* hand the log to the tools program, which saves it */
     KUI_B5_STOP };
 
 struct kui_b5_ui {
@@ -33,6 +40,11 @@ struct kui_b5_ui {
     unsigned transport, scroll;
     bool tools;         /* the tools program: its own first page */
     bool can_retry;     /* the fault page offers Try again */
+    /* Only the disc program started from a card by today's disc has the
+     * rehearsal page, and only that page sets the two switches. */
+    bool rehearsal;
+    bool old_exec;      /* hand over with the library's routine, as today's disc */
+    bool old_clear;     /* clear sound and video memory at the hand-over, as today's disc */
 };
 
 struct kui_b5_file_fault {

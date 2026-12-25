@@ -4,6 +4,7 @@
 never writes to a card, and the tools program. docs/boot-disc-plan.md 2.12."""
 import argparse
 import struct
+import subprocess
 import sys
 
 from test_sci2_boot_link import COMMON, KOS_COPY_LOOP, ROOT, WRITERS, check_cache_purge
@@ -14,6 +15,12 @@ import runtime_package
 from sh4_mini import Machine
 
 TRANSPORT = struct.pack("<5I", 0x5349554b, 0x544f4f42, 1, 3, 0xfffffffc)
+
+
+def undefined(path):
+    """The names an object file asks the linker for."""
+    out = subprocess.run(["sh-elf-nm", "-u", str(path)], check=True, capture_output=True, text=True).stdout
+    return {line.split()[-1].lstrip("_") for line in out.splitlines() if line.strip()}
 
 
 def origin_record(role):
@@ -31,7 +38,15 @@ def check(variant):
     missing = ((COMMON - {"arch_exec", "kui_boot_image_read_mode", "kui_bootstrap_start", "kui_bootstrap_measure"})
                | {"kui_boot_exec", "kui_boot_load", "kui_boot_load_files", "kui_boot_hand_over"}
                | (WRITERS if tools else {"kui_boot_check_card"})) - linked
-    assert not linked & {"arch_exec", "arch_exec_at", "_arch_exec_template"}, "the library's hand-over is linked"
+    # The library's hand-over is in the disc program for the rehearsal page's
+    # switch alone, and one file refers to it; the tools program has none.
+    assert ("arch_exec" in linked) == (not tools), "the library's hand-over"
+    # The objects of this link, from its map: the folder may hold older ones.
+    objects = [ROOT / line.split()[1] for line in (directory / "bootstrap.map").read_text().splitlines()
+               if line.startswith("LOAD build/boot5/") and line.endswith(".o")]
+    assert len(objects) > 50
+    users = sorted(str(path.relative_to(directory)) for path in objects if "arch_exec" in undefined(path))
+    assert users == ([] if tools else ["src/bootdisc/rehearse.o"]), users
     # The loader is the new one: version 4's reads the file a second way.
     assert not linked & {"kui_boot_image_read_mode", "kui_runtime_read", "kui_bootstrap_load", "kui_bootstrap_start",
                          "kui_bootstrap_measure"}, "version 4's loader is linked"
@@ -90,7 +105,8 @@ def check(variant):
     check_cache_purge(elf, payload)
     # The copy loop of the new hand-over is KallistiOS's, instruction for instruction.
     loop = Machine.symbols(elf)["_kui_boot_exec_template_loop"] - runtime_package.ADDRESS
-    assert payload[loop:loop + 12] == KOS_COPY_LOOP and payload.count(KOS_COPY_LOOP) == 1
+    # The disc program also carries the library's own, for the rehearsal page.
+    assert payload[loop:loop + 12] == KOS_COPY_LOOP and payload.count(KOS_COPY_LOOP) == (1 if tools else 2)
     assert payload.count(TRANSPORT) == 1 and payload.index(TRANSPORT) % 4 == 0
     # One origin record, blank, with this program's role, at a multiple of four.
     role = 2 if variant == "tools5" else 1

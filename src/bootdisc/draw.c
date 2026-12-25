@@ -80,10 +80,29 @@ static const struct row disc_home[6] = {
         NULL, "Nothing is written."}},
     {"Help", "HELP", {"File names, buttons, and", "what to do when K-UI does", "not start."}},
 };
-static const struct row disc_diagnostics[2] = {
+static const struct row disc_diagnostics[3] = {
     {"Check the card", "CHECK THE CARD", {"Reads every K-UI file on the", "card with all checks and", "times each one.",
         NULL, "Starts nothing and writes", "nothing."}},
     {"Show the log", "THE LOG", {"Everything this program has", "done since it started.", NULL, "Y opens it from any page."}},
+    {"Rehearsal", "REHEARSAL", {"Tests of this program before", "it is burned. Only shown when", "today's disc started it",
+        "from the card."}},
+};
+/* Labels two and three are written out by menu(): they show a switch. */
+static const struct row disc_rehearsal[KUI_B5_REHEARSAL_ROWS] = {
+    {"Start like the disc", "START LIKE THE DISC", {"The automatic start of the", "new disc: KUI/boot.kui,",
+        "KUI/runtime.kui, then the", "spare, and the hand-over.", NULL, "B stops it, X starts the spare."}},
+    {"Start: test takeover", "TEST TAKEOVER FILE", {"The same start, through", "KUI/bootdisc-test.kui: a boot",
+        "program of 4.2 MiB that", "stops at its menu and says", "how it was started."}},
+    {"", "HAND-OVER", {"New: this program's own", "routine. As today: the", "library's, as disc version 4.",
+        NULL, "Change it only if K-UI does", "not appear with New."}},
+    {"", "CLEARING", {"None: sound and video memory", "are left as they are.", "As today: both are cleared,",
+        "as disc version 4 does.", NULL, "Change it only if asked."}},
+    {"Fault drill", "FAULT DRILL", {"Reads K-UI five times with", "planted faults and says what", "it expected and what it got.",
+        NULL, "Starts nothing. About half", "a minute."}},
+    {"Pull the card", "PULL THE CARD", {"Reads K-UI and starts", "nothing. Pull the card before", "A, or while the bar fills.",
+        "Then put it back and choose", "Try again."}},
+    {"Save log", "SAVE THE LOG", {"Starts Card tools from", "KUI/tools.kui and hands it", "this log. Card tools saves",
+        "it and shows the file name."}},
 };
 static const struct row tools_home[6] = {
     {"Start K-UI", "START K-UI", {"Reads KUI/runtime.kui from", "the card, then the spare", "KUI/recovery.kui if needed."}},
@@ -100,14 +119,19 @@ static const struct row tools_home[6] = {
 
 static void menu(uint16_t *f, const struct kui_b5_ui *ui, const struct kui_b5_view *v) {
     const struct row *rows = ui->page == KUI_B5_DIAGNOSTICS ? disc_diagnostics :
-        ui->tools ? tools_home : disc_home;
+        ui->page == KUI_B5_REHEARSAL ? disc_rehearsal : ui->tools ? tools_home : disc_home;
     unsigned count = kui_b5_rows(ui, ui->page, v->from_card), selected = ui->selected[ui->page];
+    /* Seven rows stand closer together than six. */
+    unsigned pitch = count > 6u ? 31u : 36u, high = pitch - 2u;
     box(f, 32, 112, 280, 224, PANEL);
     box(f, 320, 112, 288, 224, PANEL);
     for(unsigned i = 0; i < count; i++) {
-        unsigned y = 116 + i * 36;
-        if(i == selected) { box(f, 38, y, 268, 34, SELECTED); box(f, 38, y, 4, 34, ORANGE); }
-        text(f, 50, y + 5, 300, i == selected ? WHITE : MUTED, rows[i].label, true);
+        unsigned y = 116 + i * pitch;
+        const char *label = rows[i].label;
+        if(ui->page == KUI_B5_REHEARSAL && i == 2) label = ui->old_exec ? "Hand-over: as today" : "Hand-over: new";
+        if(ui->page == KUI_B5_REHEARSAL && i == 3) label = ui->old_clear ? "Clearing: as today" : "Clearing: none";
+        if(i == selected) { box(f, 38, y, 268, high, SELECTED); box(f, 38, y, 4, high, ORANGE); }
+        text(f, 50, y + (high - 24u) / 2u, 300, i == selected ? WHITE : MUTED, label, true);
     }
     const struct row *row = &rows[selected < count ? selected : 0];
     text(f, 336, 126, 598, HIGHLIGHT, row->heading, false);
@@ -211,6 +235,7 @@ void kui_b5_draw(uint16_t *frame, const struct kui_b5_ui *ui, const struct kui_b
     snprintf(status, sizeof(status), "%s", view->stopping ? "Stopping..." : view->status ? view->status : "");
     switch(ui->page) {
     case KUI_B5_HOME:
+    case KUI_B5_REHEARSAL:
     case KUI_B5_DIAGNOSTICS: menu(frame, ui, view); break;
     case KUI_B5_HELP: help(frame, ui->tools); break;
     case KUI_B5_DISC: disc_page(frame); break;
@@ -245,6 +270,7 @@ void kui_b5_draw(uint16_t *frame, const struct kui_b5_ui *ui, const struct kui_b
         ui->page == KUI_B5_HELP || ui->page == KUI_B5_DISC ? "B Back   Y Log" :
         ui->page == KUI_B5_FAULT ? "Up/Down Select   A Choose   B Boot menu   Y Log" :
         ui->page == KUI_B5_DIAGNOSTICS ? "Up/Down Select   A Choose   Left/Right Port   B Back" :
+        ui->page == KUI_B5_REHEARSAL ? "Up/Down Select   A Choose   B Back   Y Log" :
         ui->tools ? "Up/Down Select   A Choose   Left/Right Port   Y Log" :
         "Up/Down Select   A Choose   X Spare K-UI   Y Log";
     text(frame, 44, 425, 598, WHITE, keys, false);
