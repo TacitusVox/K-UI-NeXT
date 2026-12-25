@@ -423,7 +423,8 @@ static uint32_t most(uint32_t value,uint32_t limit) {return value<limit?value:li
 #endif
 void kui_armada_ce_excerpt_snapshot(struct kui_armada_ce_excerpt_snapshot *out) {
 #if KUI_ARMADA_CE_STREAM_MANATEE
-    /* The report's row "DRIVER PHASE GAP EVENTS MORE" (armada_ce_excerpt_entry.c). */
+    /* The report's row "DRIVER PHASE GAP EVENTS MORE" (armada_ce_excerpt_entry.c;
+     * docs/wince-cdda-manatee.md says how to read it). */
     const struct kui_ce_manatee *m=&kui_ce_manatee;
     if(!out) return;
     copy_bytes(out,&player.stats,sizeof(*out));
@@ -432,8 +433,8 @@ void kui_armada_ce_excerpt_snapshot(struct kui_armada_ce_excerpt_snapshot *out) 
     out->caps_bytes=(most(m->gap_ms,0xffffu)<<16)|most(m->lead_least,0xffffu);
     out->free_voices=(most(m->dry,255u)<<24)|(most(m->lost,255u)<<16)|
         (most(m->takes,255u)<<8)|most(m->drops,255u);
-    out->pcm_crc32=(most(m->again,255u)<<24)|(most(m->clock,255u)<<16)|
-        (most(m->timeouts,255u)<<8)|most(m->faults,255u);
+    out->pcm_crc32=(most(m->skipped,0xffffu)<<16)|(most(m->timeouts+m->faults,255u)<<8)|
+        most(m->clock,255u);
 #elif KUI_ARMADA_CE_STREAM_RESTART
     if(!out) return;
     copy_bytes(out,&player.stats,sizeof(*out));
