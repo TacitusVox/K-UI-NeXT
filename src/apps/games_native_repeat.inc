@@ -178,6 +178,10 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     if(native_cache_cart_route)kui_sha256_update(&hash,cart_route_text,sizeof(cart_route_text));
     static const char exp_route_text[]="Expendable lease route 1";
     if(native_cache_exp_route)kui_sha256_update(&hash,exp_route_text,sizeof(exp_route_text));
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    static const char b1_route_text[]="B1 arena route 1";
+    if(native_cache_b1_route)kui_sha256_update(&hash,b1_route_text,sizeof(b1_route_text));
+#endif
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));
     for(unsigned i=0u;i<sizeof(identity)/sizeof(identity[0]);++i) {
