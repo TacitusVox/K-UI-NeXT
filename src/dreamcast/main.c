@@ -7899,19 +7899,23 @@ int main(void) {
          * What is unpainted in the pass that queues the turn came from the
          * job before it (a held direction that repeats just as a turn ends),
          * so it is painted in that pass. Held for the new turn, it would be
-         * held again by each turn that follows in the same way. */
+         * held again by each turn that follows in the same way. The same
+         * holds for a shown turn: its busy cap would skip that page, so
+         * what it publishes in a pass that does not paint is remembered. */
         bool quiet=!was_busy && kui_ui_quiet_job(is_busy,quiet_job_started,t);
-        bool hold=quiet && !(quiet_job_queued && (games_ui_changed || quiet_changed));
+        bool owed=quiet_job_queued && (games_ui_changed || quiet_changed);
+        bool hold=quiet && !owed;
         quiet_job_queued=false;
         bool shown=is_busy && !quiet;
         bool changed=!hold && (pressed || games_ui_changed || quiet_changed);
-        quiet_changed=hold && (quiet_changed || games_ui_changed);
         bool due = kui_ui_menu_flow_redraw_due(flow_motion,shown,was_busy,hz,
             changed,t,last_draw);
         /* An unchanged idle screen is checked at this cadence but repainted
          * only for these events, a changed view or the 1 s refresh. */
         bool force_draw = changed || flow_motion || shown!=was_busy;
         if(hold && !flow_motion) due=false;
+        if(owed) due=true;
+        quiet_changed=(hold || (shown && quiet_job_started && !due)) && (quiet_changed || games_ui_changed);
 #else
         bool shown=is_busy;
         bool due = kui_ui_redraw_due(is_busy,was_busy,hz,t,last_draw);

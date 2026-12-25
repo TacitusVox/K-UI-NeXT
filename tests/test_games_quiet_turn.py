@@ -213,6 +213,8 @@ static void after_a_shown_job(void) {
     /* The next turn starts in the pass that sees this one end. */
     pass(200,0,true,false,false);
     assert(busy && was_busy && slept==33u);
+    /* The page that pass took is painted in it, whatever the busy cap. */
+    assert(painted==before+1u && frames[before].forced && frames[before].busy && frames[before].page==2u);
     until(3000);
     assert(painted>before && !frames[painted-1u].busy && frames[painted-1u].page==3u);
     puts("PASS quiet page turn: one queued as a shown job ends is shown too");
@@ -275,16 +277,12 @@ static void held_any_length(void) {
         }
         if(11000u-last>gap) gap=(unsigned)(11000u-last);
         if(gap>worst) worst=gap;
-        /* Never longer without a new page than the busy cap allowed before. */
-        assert(gap<=700u);
-        /* A turn that ends inside its quiet time has its page painted. */
-        if(length<=100u) {
-            if(pages*100u/turns<fewest) fewest=pages*100u/turns;
-            assert(pages+1u>=arrived && arrived+1u>=turns);
-        }
+        /* Every page that arrived is painted, quiet turn or shown turn. */
+        if(pages*100u/turns<fewest) fewest=pages*100u/turns;
+        assert(gap<=450u && pages+1u>=arrived && arrived+1u>=turns);
     }
     printf("model: held direction, 1 to 160 ms jobs: never more than %u ms without a new page; "
-        "up to 100 ms at least %u%% of the turns painted\n",worst,fewest);
+        "at least %u%% of the turns painted\n",worst,fewest);
     puts("PASS quiet page turn: a held direction keeps painting new pages whatever the length of the job");
 }
 int main(void) {
