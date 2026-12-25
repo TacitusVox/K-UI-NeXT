@@ -1,0 +1,67 @@
+Fixed discs on their own reader files (room 7,704,576; same record with no limit)
+ok  007 reader everyday 1897440c59f4 READY and READY again (from the stored record) record 89db0b0431480f6e digest e8bdec82 | room 4,700,000: READY
+ok  008 reader everyday 1897440c59f4 READY and READY again (from the stored record) record ad2bbbce24812a5c digest 33f8f313 | room 4,700,000: READY
+ok  1018 reader sm 1b8a1fb3dd39 READY and READY again (from the stored record) record 8aed6e060393f5ed digest 165182b8 | room 4,700,000: READY
+ok  1019 reader sm 1b8a1fb3dd39 READY and READY again (from the stored record) record 4a8c7aa6b8f1323d digest 549afdf6 | room 4,700,000: READY
+ok  131 reader sm 1b8a1fb3dd39 READY and READY again (no stored record; made again) record b759332098d86024 digest 3455ab60 | room 4,700,000: READY
+ok  571 reader sm 1b8a1fb3dd39 READY and READY again (from the stored record) record e5b57fb8a4cce01b digest f9eca229 | room 4,700,000: READY
+ok  573 reader sm 1b8a1fb3dd39 READY and READY again (no stored record; made again) record 98c5514143553b2c digest f619ca56 | room 4,700,000: READY
+ok  1230 reader m 9279b5b7d51b READY and READY again (no stored record; made again) record e9b5c6c0742efb7d digest 5e42e69a | room 4,700,000: READY
+ok  1231 reader m 9279b5b7d51b READY and READY again (no stored record; made again) record 8ec69d2b1ee9800e digest 82492be2 | room 4,700,000: READY
+ok  891 reader m 9279b5b7d51b READY and READY again (no stored record; made again) record 68a328a3fb04bb23 digest c8ca9c7e | room 4,700,000: READY
+ok  890 reader m 9279b5b7d51b READY and READY again (no stored record; made again) record a8a2dbfbda09738c digest 884fcf07 | room 4,700,000: READY
+ok  714 reader w f82e93563063 READY and READY again (no stored record; made again) record 09e40bd9bdfdb63a digest 0184fe78 | room 4,700,000: READY
+ok  1108 reader w f82e93563063 READY and READY again (no stored record; made again) record 1d99ab5846065f86 digest 453ca49c | room 4,700,000: READY
+ok  1146 reader t 2d1c156bc592 READY and READY again (from the stored record) record ff52c72de4577640 digest 397e6fa5 | room 4,700,000: READY
+ok  launcher-sdo reader everyday 1897440c59f4 READY and READY again (no stored record; made again) record 1cbe6c1a3e0cbfe3 digest 71e79d30 | room 4,700,000: READY
+ok  662 reader everyday 1897440c59f4 READY and READY again (no stored record; made again) record 57ec35c0576139e6 digest 8b8612a0 | room 4,700,000: READY
+ok  1098 reader rows 4f931ddd3515 READY and READY again (from the stored record) record 95cf94bd0959ca27 digest fe0eaada | room 4,700,000: UNCHECKED
+ok  581 reader rows 4f931ddd3515 READY and READY again (no stored record; made again) record 50a961c1c2bf35aa digest 31da25b7 | room 4,700,000: READY
+ok  582 reader rows 4f931ddd3515 READY and READY again (no stored record; made again) record 82b7e8771d3df04d digest f005be52 | room 4,700,000: READY
+ok  1252 reader rows 4f931ddd3515 READY and READY again (no stored record; made again) record 429b28e3c795f7b7 digest 2532c9e6 | room 4,700,000: READY
+ok  607 reader rows 4f931ddd3515 READY and READY again (from the stored record) record e47fc7302056ab97 digest 0783b702 | room 4,700,000: READY
+ok  464 reader rows 4f931ddd3515 READY and READY again (from the stored record) record 705a068c180f71d7 digest ebc52b6b | room 4,700,000: READY
+ok  1218 reader rows 4f931ddd3515 READY and READY again (from the stored record) record 48c3faa339d5858b digest d0a8fedf | room 4,700,000: READY
+ok  1219 reader rows 4f931ddd3515 READY and READY again (from the stored record) record 8bb6b98d757eed4d digest 77b7f089 | room 4,700,000: READY
+ok  1220 reader rows 4f931ddd3515 READY and READY again (from the stored record) record 6aa9a42496c76857 digest 79a1258f | room 4,700,000: READY
+ok  1314 reader vr 597176e37754 READY and READY again (from the stored record) record 1a47888acb0ba9ad digest 8d2d7814 | room 4,700,000: READY
+ok  1393 reader vr 597176e37754 READY and READY again (from the stored record) record 872fa8aa4c09bc91 digest 81b5907e | room 4,700,000: READY
+ok  launcher-rs reader r 1a35e65b2b25 READY and READY again (from the stored record) record 9caac2984eb780fc digest f09155e5 | room 4,700,000: READY
+28 discs, 0 bad
+
+== a card with the records the earlier K-UI wrote with its reader: own
+032-T9502M-AIRFORCE-DELTA reader j: READY, old record used, same answer and record as on a fresh card
+033-T9501N-AIRFORCE-DELTA reader j: READY, old record used, same answer and record as on a fresh card
+1147-T30801M-SHUTOKOU-BATTLE reader b1: READY, old record used, same answer and record as on a fresh card
+1280-HDR-0013-SUPER-SPEED-RACING reader cart: READY, old record used, same answer and record as on a fresh card
+1322-T40201D-50-TOKYO-HIGHWAY-CHAL reader b1: READY, old record used, same answer and record as on a fresh card
+1324-T40202N-TOKYO-XTREME-RACER reader b1: READY, old record used, same answer and record as on a fresh card
+1358-T-8101D-50-TRICKSTYLE reader b1: READY, old record used, same answer and record as on a fresh card
+1359-T-8102N-TRICKSTYLE reader b1: READY, old record used, same answer and record as on a fresh card
+1398-T36501M-VIGILANTE8-SECOND-BAT reader h: READY, old record used, same answer and record as on a fresh card
+156-T16603M-CLEOPATRA-FORTUNE reader pd202: READY, old record used, same answer and record as on a fresh card
+170-T36901M-COOL-BOARDERS-BURRRN reader g: READY, old record used, same answer and record as on a fresh card
+220-T9501N-50-DEADLY-SKIES reader j: READY, old record used, same answer and record as on a fresh card
+424-T15104N-EXPENDABLE reader exp: READY, old record used, same answer and record as on a fresh card
+449-T18805M-FIRE-PROWRESTLING-D reader b1: READY, old record used, same answer and record as on a fresh card
+455-MK-51007-CART-RACING reader cart: READY, old record used, same answer and record as on a fresh card
+457-T-45003D50-VIVA-ROCK-VEGAS reader v: READY, old record used, same answer and record as on a fresh card
+473-HDR-0050-YAMAZAKI reader y: READY, old record used, same answer and record as on a fresh card
+662-T2106M-L-O-L reader everyday: READY, old record not used, same answer and record as on a fresh card
+663-T42401M-LAKEMASTERSPRO-DREAMCA reader c: READY, old record used, same answer and record as on a fresh card
+742-T15101D-50-MILLENNIUM-SOLDIER reader exp: READY, old record used, same answer and record as on a fresh card
+launcher-rs reader r: READY, old record not used, same answer and record as on a fresh card
+21 discs with an old record on the card; 0 differ
+
+== a card with the records the earlier K-UI wrote with its reader: all
+1218-T17702D-50-SPEED-DEVILS reader rows: READY, old record not used, same answer and record as on a fresh card
+1219-T17702M-SPEED-DEVILS reader rows: READY, old record not used, same answer and record as on a fresh card
+1220-T17702N-SPEED-DEVILS reader rows: READY, old record not used, same answer and record as on a fresh card
+1280-HDR-0013-SUPER-SPEED-RACING reader cart: READY, old record not used, same answer and record as on a fresh card
+455-MK-51007-CART-RACING reader cart: READY, old record not used, same answer and record as on a fresh card
+464-T40214D-50-FREESTYLE-SCOOTER reader rows: READY, old record not used, same answer and record as on a fresh card
+473-HDR-0050-YAMAZAKI reader y: READY, old record not used, same answer and record as on a fresh card
+571-T-9702D-50-HYDRO-THUNDER reader sm: READY, old record not used, same answer and record as on a fresh card
+607-T41201M-JETCOASTER-DREAM2 reader rows: READY, old record not used, same answer and record as on a fresh card
+662-T2106M-L-O-L reader everyday: READY, old record not used, same answer and record as on a fresh card
+10 discs with an old record on the card; 0 differ

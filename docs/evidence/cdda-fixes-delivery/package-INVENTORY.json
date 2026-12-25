@@ -1,0 +1,257 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip",
+  "prepared": "2026-12-25 04:39 CST (America/Chicago)",
+  "round": "CD music: Cleopatra Fortune and the fixes of the studies of 24 December (docs/cdda-fixes-delivery.md)",
+  "packaged_at": "1b2ef2a5175b843f7e2717018d40ed0e85eb34ac",
+  "gui": {
+    "build": "e842d183f6c4",
+    "replaced": true,
+    "status": "replaces 805766aa1783; every disc that is not in the README keeps its reader and its route"
+  },
+  "changed": [
+    {
+      "path": "1-NEW/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4112636,
+      "sha256": "963d1a470215ee93cc753a61502097532c25deab4969ea553fdca016f759bed6",
+      "runtime": {
+        "format": 1,
+        "build": "e842d183f6c4",
+        "payload_bytes": 4112572,
+        "memory_bytes": 8131972,
+        "crc32": "346daa15"
+      }
+    },
+    {
+      "path": "1-NEW/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4112636,
+      "sha256": "963d1a470215ee93cc753a61502097532c25deab4969ea553fdca016f759bed6",
+      "runtime": {
+        "format": 1,
+        "build": "e842d183f6c4",
+        "payload_bytes": 4112572,
+        "memory_bytes": 8131972,
+        "crc32": "346daa15"
+      }
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-rows.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-rows.kui",
+      "bytes": 376892,
+      "sha256": "36fca73e32b428bd747f04520f78fe7363895b3b3fe56616d06d20647f5e384a",
+      "runtime": {
+        "format": 1,
+        "build": "4f931ddd3515",
+        "payload_bytes": 376828,
+        "memory_bytes": 376828,
+        "crc32": "b479612e"
+      },
+      "games": "Speed Devils x3, Jet Coaster Dream 2, Freestyle Scooter, Stunt GP, Incoming x2, Expendable (Japan)"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-sm.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-sm.kui",
+      "bytes": 377988,
+      "sha256": "74c449c0a39cd8618bfbe22c2dfea666efc09e2d5052b66b2801ec1d2ebfcd9a",
+      "runtime": {
+        "format": 1,
+        "build": "1b8a1fb3dd39",
+        "payload_bytes": 377924,
+        "memory_bytes": 377924,
+        "crc32": "a3f7a91d"
+      },
+      "games": "Hydro Thunder x2, Centipede, Roadsters x2"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-m.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-m.kui",
+      "bytes": 376980,
+      "sha256": "3795ad9954fee1f114cc7333f791ea5eecbca4eab9faa978af9b06f19a9446ee",
+      "runtime": {
+        "format": 1,
+        "build": "9279b5b7d51b",
+        "payload_bytes": 376916,
+        "memory_bytes": 376916,
+        "crc32": "7ffe63d9"
+      },
+      "games": "Star Gladiator 2 and its trial disc, Plasma Sword x2; replaces 914a28b493c2"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-w.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-w.kui",
+      "bytes": 376496,
+      "sha256": "4e539f954d0d4e158faacaa5d491411bfdc2dbfa2a2018ed2caf6ecb87ee659b",
+      "runtime": {
+        "format": 1,
+        "build": "f82e93563063",
+        "payload_bytes": 376432,
+        "memory_bytes": 376432,
+        "crc32": "9181b593"
+      },
+      "games": "Marionette Handler, Seventh Cross Evolution"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-t.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-t.kui",
+      "bytes": 376636,
+      "sha256": "9d91e1a0b97f874f8ead8788f0d4d5222cd496be8eea7d8cc70f52761d55e0d1",
+      "runtime": {
+        "format": 1,
+        "build": "2d1c156bc592",
+        "payload_bytes": 376572,
+        "memory_bytes": 376572,
+        "crc32": "cc4d00af"
+      },
+      "games": "Shutokou Battle, trial disc"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-r.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-r.kui",
+      "bytes": 376448,
+      "sha256": "3b1b9f0d4d4d0104ef98924713272f9abaaaa6a36c1bd45c54d2cf21cd3be050",
+      "runtime": {
+        "format": 1,
+        "build": "1a35e65b2b25",
+        "payload_bytes": 376384,
+        "memory_bytes": 376384,
+        "crc32": "d6b6a094"
+      },
+      "games": "Rogue Spear (Europe)"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-vr.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-vr.kui",
+      "bytes": 376144,
+      "sha256": "b7d90f4c61ade3da608f708fa4dea8e30579c7e59af5bea87dca266c8ed5311f",
+      "runtime": {
+        "format": 1,
+        "build": "597176e37754",
+        "payload_bytes": 376080,
+        "memory_bytes": 376080,
+        "crc32": "070ba6ab"
+      },
+      "games": "Test Drive V-Rally (US), V-Rally 2 Expert Edition (Europe)"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-pd202.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-pd202.kui",
+      "bytes": 376392,
+      "sha256": "6681ed9e9cfd5ac976920d38c657257c72e63b9934aa40558e53547c8e73c75a",
+      "runtime": {
+        "format": 1,
+        "build": "2109d2a0ef78",
+        "payload_bytes": 376328,
+        "memory_bytes": 376328,
+        "crc32": "aab37cdc"
+      },
+      "games": "Cleopatra Fortune (Japan)"
+    }
+  ],
+  "included_unchanged": [
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 375408,
+      "sha256": "873d408ba0f587c51f5496485646e5f266a1c249dcda897126739e92788844f3",
+      "runtime": {
+        "format": 1,
+        "build": "1897440c59f4",
+        "payload_bytes": 375344,
+        "memory_bytes": 375344,
+        "crc32": "a06fca2a"
+      },
+      "games": "the everyday CD music reader; here for 4 Wheel Thunder x2, L.O.L. and Speed Devils Online (US)"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-s.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-s.kui",
+      "bytes": 375476,
+      "sha256": "2aefc249cc0c2c19998a246ff9232c48019a1e22751eb9475c475ed67e482521",
+      "runtime": {
+        "format": 1,
+        "build": "5708ddc599b8",
+        "payload_bytes": 375412,
+        "memory_bytes": 375412,
+        "crc32": "23b04c67"
+      },
+      "games": "Looney Tunes Space Race (Europe); the file of its ZIP of 24 December"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-b1.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-b1.kui",
+      "bytes": 375692,
+      "sha256": "3a32140ac738528680d1ff1f63bc44545b4e87cd8ec6216bbe03b9172bd88a87",
+      "runtime": {
+        "format": 1,
+        "build": "9b45e89e94cc",
+        "payload_bytes": 375628,
+        "memory_bytes": 375628,
+        "crc32": "75b6a64f"
+      },
+      "games": "the six games of round B1; the file of the six-game ZIP"
+    },
+    {
+      "path": "1-NEW/KUI/apps/games/retail-native-cdda-y.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-y.kui",
+      "bytes": 375472,
+      "sha256": "a10b32db87e5e4ccd08609c209f817cfa89062f85a0268887ae42fb06eb07d6b",
+      "runtime": {
+        "format": 1,
+        "build": "091554d03891",
+        "payload_bytes": 375408,
+        "memory_bytes": 375408,
+        "crc32": "0fcf14dc"
+      },
+      "games": "Yamazaki (Japan); the file of its ZIP"
+    }
+  ],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/boot.kui",
+      "card_path": "KUI/boot.kui",
+      "bytes": 4039932,
+      "sha256": "a25c06ab943a0f2288f66ee6e3e81bafbaec73ed51b5ad741ad7094f7b79981e",
+      "runtime": {
+        "format": 1,
+        "build": "9697e21d4a05",
+        "payload_bytes": 4039868,
+        "memory_bytes": 8057572,
+        "crc32": "ab202555"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/runtime.kui",
+      "card_path": "KUI/runtime.kui",
+      "bytes": 4039932,
+      "sha256": "a25c06ab943a0f2288f66ee6e3e81bafbaec73ed51b5ad741ad7094f7b79981e",
+      "runtime": {
+        "format": 1,
+        "build": "9697e21d4a05",
+        "payload_bytes": 4039868,
+        "memory_bytes": 8057572,
+        "crc32": "ab202555"
+      }
+    },
+    {
+      "path": "2-BACK/KUI/apps/games/retail-native-cdda-m.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda-m.kui",
+      "bytes": 380372,
+      "sha256": "f64a4fc78d18b01b816bf45d306f151b3c114a5ee07bb926bb765e93cbcadcdb",
+      "runtime": {
+        "format": 1,
+        "build": "914a28b493c2",
+        "payload_bytes": 380308,
+        "memory_bytes": 380308,
+        "crc32": "53b8770e"
+      },
+      "games": "the older file m, for the older K-UI"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, STREAM.TXT, banks, settings, cards, saves and games"
+  },
+  "excluded": "KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

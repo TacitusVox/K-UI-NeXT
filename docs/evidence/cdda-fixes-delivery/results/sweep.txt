@@ -1,0 +1,80 @@
+All 426 programs on the everyday reader 1897440c59f4, before 5f607914 and after 16b7f9e7: every field of every answer
+== every program held whole
+before 426 programs; first {'READY': 203, 'UNSUPPORTED': 156, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15} repeat {'READY': 203, 'UNSUPPORTED': 156, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15}
+after 426 programs; first {'READY': 204, 'UNSUPPORTED': 153, 'READER_TOO_OLD': 10, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15} repeat {'READY': 204, 'UNSUPPORTED': 153, 'READER_TOO_OLD': 10, 'POOL_STAGE': 2, 'POOL_OVERLAP': 42, 'POOL_SMALL': 15}
+5 programs differ in any field; 3 in the answer
+* 1108-T41301N-SEVENTH-CROSS-EVOLUTION 1709892
+    first UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest result
+       before - Native reader: SDK not recognized; the stage would stop
+       after - 
+    repeat UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest result
+       before - Native reader: SDK not recognized; the stage would stop
+       after - 
+* 1146-6107134-SHUTOKOU-BATTLE 1089504
+    first UNSUPPORTED -> UNSUPPORTED | differ: asked_digest lines log_digest
+       before - Native reader: SDK not recognized; the stage would stop
+       after - Native reader: the game restarts through a second start-up copy; this reader does not follow it
+    repeat UNSUPPORTED -> UNSUPPORTED | differ: asked_digest lines log_digest
+       before - Native reader: SDK not recognized; the stage would stop
+       after - Native reader: the game restarts through a second start-up copy; this reader does not follow it
+* 573-T-9702N-HYDRO-THUNDER 1922582
+    first UNSUPPORTED -> READY | differ: asked asked_digest gmcache_skipped lines log_digest named record result sha_bytes
+       before - Native reader: SDK not recognized; the stage would stop
+       after 98c5514143553b2c Native reader: reviewed start-up pool / Native reader: controller pd 1.09
+    repeat UNSUPPORTED -> READY | differ: asked asked_digest gmcache_skipped lines log_digest named record result sha_bytes
+       before - Native reader: SDK not recognized; the stage would stop
+       after 98c5514143553b2c Native reader: reviewed start-up pool / Native reader: controller pd 1.09
+* 662-T2106M-L-O-L 5502328
+    first READY -> READY | differ: asked asked_digest builds gmcache_skipped lines log_digest scan_entries stored_key
+       before 57ec35c0576139e6 Native reader: data-word proof
+       after 57ec35c0576139e6 
+    repeat READY -> READY | differ: asked asked_digest card_opens card_read_bytes card_stats gmcache_skipped hit lines log_digest
+       before 57ec35c0576139e6 Native reader: data-word proof
+       after 57ec35c0576139e6 
+* 714-T2201M-MARIONETTE-HANDLER 1194948
+    first UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest result
+       before - Native reader: SDK not recognized; the stage would stop
+       after - 
+    repeat UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest result
+       before - Native reader: SDK not recognized; the stage would stop
+       after - 
+
+== room for a whole program 7,704,576 bytes
+before 426 programs; first {'READY': 203, 'UNSUPPORTED': 158, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 34, 'POOL_SMALL': 15, 'UNCHECKED': 6} repeat {'READY': 203, 'UNSUPPORTED': 158, 'READER_TOO_OLD': 8, 'POOL_STAGE': 2, 'POOL_OVERLAP': 34, 'POOL_SMALL': 15, 'UNCHECKED': 6}
+after 426 programs; first {'READY': 204, 'UNSUPPORTED': 155, 'READER_TOO_OLD': 10, 'POOL_STAGE': 2, 'POOL_OVERLAP': 34, 'POOL_SMALL': 15, 'UNCHECKED': 6} repeat {'READY': 204, 'UNSUPPORTED': 155, 'READER_TOO_OLD': 10, 'POOL_STAGE': 2, 'POOL_OVERLAP': 34, 'POOL_SMALL': 15, 'UNCHECKED': 6}
+5 programs differ in any field; 3 in the answer
+* 1108-T41301N-SEVENTH-CROSS-EVOLUTION 1709892
+    first UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest native result
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1709892 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after - Native VMU mapping: reading 1709892 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+    repeat UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest native result
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1709892 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after - Native VMU mapping: reading 1709892 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+* 1146-6107134-SHUTOKOU-BATTLE 1089504
+    first UNSUPPORTED -> UNSUPPORTED | differ: asked_digest lines log_digest native
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1089504 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after - Native reader: the game restarts through a second start-up copy; this reader does not follow it / Native VMU mapping: reading 1089504 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+    repeat UNSUPPORTED -> UNSUPPORTED | differ: asked_digest lines log_digest native
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1089504 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after - Native reader: the game restarts through a second start-up copy; this reader does not follow it / Native VMU mapping: reading 1089504 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+* 573-T-9702N-HYDRO-THUNDER 1922582
+    first UNSUPPORTED -> READY | differ: asked asked_digest gmcache_skipped lines log_digest named native record result sha_bytes
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1922582 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after 98c5514143553b2c Native reader: reviewed start-up pool / Native reader: controller pd 1.09 / Native VMU mapping: reading 1922582 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families / Native VMU mapping: resolved complete executable proof; live ownership remains checked
+    repeat UNSUPPORTED -> READY | differ: asked asked_digest gmcache_skipped lines log_digest named native record result sha_bytes
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1922582 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after 98c5514143553b2c Native reader: reviewed start-up pool / Native reader: controller pd 1.09 / Native VMU mapping: reading 1922582 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families / Native VMU mapping: resolved complete executable proof; live ownership remains checked
+* 662-T2106M-L-O-L 5502328
+    first READY -> READY | differ: asked asked_digest builds gmcache_skipped lines log_digest native scan_entries stored_key
+       before 57ec35c0576139e6 Native reader: data-word proof / Native VMU mapping: reading 5502328 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families / Native VMU mapping: resolved complete executable proof; live ownership remains checked
+       after 57ec35c0576139e6 Native VMU mapping: reading 5502328 executable bytes / Native VMU mapping: reviewed record; the stage checks the image
+    repeat READY -> READY | differ: asked asked_digest card_opens card_read_bytes card_stats gmcache_skipped hit lines log_digest native
+       before 57ec35c0576139e6 Native reader: data-word proof / Native VMU mapping: reading 5502328 executable bytes / Native reader mapping: reused proof for the verified executable and reader / Native VMU mapping: cached complete executable proof; live ownership remains checked
+       after 57ec35c0576139e6 Native VMU mapping: reading 5502328 executable bytes / Native VMU mapping: reviewed record; the stage checks the image
+* 714-T2201M-MARIONETTE-HANDLER 1194948
+    first UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest native result
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1194948 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after - Native VMU mapping: reading 1194948 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+    repeat UNSUPPORTED -> READER_TOO_OLD | differ: lines log_digest native result
+       before - Native reader: SDK not recognized; the stage would stop / Native VMU mapping: reading 1194948 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
+       after - Native VMU mapping: reading 1194948 executable bytes / Native VMU mapping: validating executable lifetime extent / Native VMU mapping: checking saved proof / Native VMU mapping: scanning SDK families
