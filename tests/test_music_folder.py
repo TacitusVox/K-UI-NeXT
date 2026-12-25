@@ -225,6 +225,7 @@ static void ui_stop(void) {
     mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);kui_music_pause();
     during_read=NULL;
 }
+static void ui_next(void) {during_read=NULL;music_step(1);}
 static void ui_job(void) {pending=5;during_read=NULL;}
 int main(void) {
     /* 1 MiB of these WAVs lasts 23.8 seconds and is read in one. */
@@ -318,9 +319,30 @@ int main(void) {
     /* RAM short for the next song: the same rule. */
     setup(mix,COUNT(mix),KUI_MUSIC_SEQUENCE);play("3.wav");ram_fails=3;run(80);
     check(heard("3 2 "),"no RAM for one song");
+    /* L and R step in the folder, from the newest press, and round its ends. */
+    struct file five[]={{.name="1.wav",.size=MIB},{.name="2.wav",.size=MIB},{.name="3.wav",.size=MIB},{.name="4.wav",.size=MIB},
+        {.name="5.wav",.size=MIB}};
+    setup(five,5,KUI_MUSIC_SEQUENCE);play("2.wav");run(1);
+    music_step(1);check(music_folder_waiting() && music_requested<0 && state().playing,"R waits for the worker, the song plays on");
+    run(2);check(heard("2 3 ") && !music_folder_waiting(),"R");
+    music_step(-1);music_step(-1);run(2);check(heard("2 3 1 "),"L twice");
+    music_step(-1);run(2);check(heard("2 3 1 5 "),"L from the first song");
+    music_step(1);music_step(-1);run(5);check(heard("2 3 1 5 "),"R and L cancel out");
+    music_step(1);during_read=ui_next;run(3);check(heard("2 3 1 5 2 "),"R again during the read");
+    run(26);check(heard("2 3 1 5 2 3 "),"and the folder goes on from there");
+    five[1].damaged=true;music_step(-1);run(3);check(heard("2 3 1 5 2 3 1 "),"L passes over a bad song backwards");
+    busy=true;music_step(1);run(60);check(heard("2 3 1 5 2 3 1 ") && music_folder.step==1,"during a rip the press waits");
+    busy=false;run(4);check(heard("2 3 1 5 2 3 1 3 "),"and is done after it");
+    kui_music_pause();publish_music();music_step(1);run(2);check(heard("2 3 1 5 2 3 1 3 4 ") && state().playing,"R plays a stopped folder on");
+    kui_music_set_playlist(KUI_MUSIC_NEXT,KUI_MUSIC_REPEAT);publish_music();music_step(1);run(60);
+    check(heard("2 3 1 5 2 3 1 3 4 5 "),"with Repeat one, R still steps");
+    /* After Stop, and with only one song, L and R are K-UI's own again. */
+    ui_stop();publish_music();music_step(1);check(music_requested>=0 && music_requested<(int)KUI_MUSIC_TRACKS,"after Stop");
+    setup(one,1,KUI_MUSIC_SEQUENCE);play("only.ogg");run(2);music_step(1);
+    check(music_requested>=0 && !music_folder_on(),"a folder with one song");
     kui_music_shutdown();assert(!held);
     if(failures) {printf("%u checks failed\n",failures);return 1;}
-    puts("PASS folder music: in order, shuffled and repeat one, one song in RAM, one card session a song, bad, deleted and added songs, busy worker, Stop, card out, unreadable songs and short RAM");
+    puts("PASS folder music: in order, shuffled and repeat one, one song in RAM, one card session a song, bad, deleted and added songs, busy worker, Stop, card out, unreadable songs, short RAM, L and R");
     return 0;
 }
 '''

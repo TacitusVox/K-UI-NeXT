@@ -1353,6 +1353,13 @@ static void music_playlist_changed(void) {
 static void music_step(int direction) {
     mutex_lock(&lock);
     if(!music_snapshot.enabled || !music_snapshot.volume) {mutex_unlock(&lock);return;}
+    /* A folder of the owner's songs steps in itself, unless it has only one. */
+    if(music_folder_on() && (music_folder_waiting() || !music_folder.known || music_folder.next[0])) {
+        if(music_folder.step*direction<99) music_folder.step+=direction;
+        music_cache_attempted=0;
+        mutex_unlock(&lock);
+        return;
+    }
     unsigned index=music_requested>=0?(unsigned)music_requested:music_snapshot.current_index;
     unsigned wanted=kui_music_next_index_in(&music_snapshot,index,direction);
     music_requested=(int)wanted;
