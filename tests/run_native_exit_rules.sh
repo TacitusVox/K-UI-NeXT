@@ -233,6 +233,10 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"
+        # The same, with round B1's arenas (docs/cdda-b1-build-spec.md 4): K-UI's build.
+        $cc $passive $flags -DKUI_NATIVE_B1_ARENA=1 tests/test_vmu_native_exit_rule_builder.c src/core/hash.c \
+            src/core/data.c -o "$out/test-exit-rule-builder-b1"
+        "$out/test-exit-rule-builder-b1"
         # The reviewed start-up pool rows' check (docs/cdda-f1-pool-table.md, 7.6 check 1);
         # with the zero tail, its extent's check and hash as well.
         $cc $passive $flags tests/test_vmu_native_heap_start_row.c $tail_check src/core/data.c -o "$out/test-heap-start-row"

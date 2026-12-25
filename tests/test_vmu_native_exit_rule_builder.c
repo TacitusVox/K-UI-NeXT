@@ -32,6 +32,9 @@
 #endif
 #define kui_vmu_native_heap_fixed_plan fake_fixed
 #define kui_vmu_native_heap_arena_plan fake_arena
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+#define kui_vmu_native_heap_b1_arena_plan fake_b1_arena
+#endif
 #define kui_vmu_native_heap_metadata_valid fake_metadata
 #define kui_vmu_native_early_p2_calls_valid fake_p2
 #define kui_vmu_native_exit_literal_pool_valid fake_pool
@@ -134,9 +137,10 @@ bool fake_layout_pd107(const void *image,size_t n,uint32_t address,struct kui_vm
 }
 #endif
 #endif
+static unsigned heap_calls;
 enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t address,
     struct kui_vmu_native_heap *h) {
-    (void)image;
+    (void)image;++heap_calls;
     if(io.heap!=KUI_VMU_NATIVE_HEAP_FOUND)return io.heap;
     *h=(struct kui_vmu_native_heap){.version=KUI_VMU_NATIVE_HEAP_VERSION,.bytes=sizeof(*h),
         .family=KUI_VMU_NATIVE_HEAP_TAIL32,.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2,.image_bytes=(uint32_t)n,
@@ -215,6 +219,19 @@ bool fake_arena(const void *image,size_t n,const uint8_t sha[32],uint32_t addres
         .entry_begin=UINT32_C(0x8c800000),.entry_bytes=0x100000u};
     return true;
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* Round B1's table (docs/cdda-b1-build-spec.md 4): whether it has a row for
+ * the program, and how often it was asked, always before the pool scan. */
+static bool b1_row;static unsigned b1_calls;
+bool fake_b1_arena(const void *image,size_t n,const uint8_t sha[32],uint32_t address,struct kui_vmu_native_heap *h,
+    struct kui_vmu_native_heap_call *c,struct kui_vmu_native_heap_fixed_hook *hook) {
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(!memcmp(whole,sha,32u) && !heap_calls);++b1_calls;
+    if(!b1_row)return false;
+    CHECK(fake_arena(image,n,sha,address,h,c,hook));
+    c->entry_begin=UINT32_C(0x8cd59000);c->entry_bytes=0x47000u;return true;
+}
+#endif
 bool fake_metadata(const struct kui_vmu_native_heap *h) {(void)h;return io.metadata;}
 #if KUI_NATIVE_HEAP_V201
 enum kui_vmu_native_heap_result fake_v201(const void *image,size_t n,uint32_t address,
@@ -799,6 +816,46 @@ int main(void) {
     }
     puts("Exit rule builder: the syMalloc 1.01 scan only with the pd 1.07 flag and no allocator found, only its "
         "FOUND taken, with release's save 6503 at 2 mod 4");
+#endif
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    /* Round B1 (docs/cdda-b1-build-spec.md 4): flag off, the table is never
+     * asked; flag on with a row, that arena's record and no pool scan; flag
+     * on without a row, the same record and the same passes as without it. */
+    {
+        const uint32_t B=KUI_VMU_NATIVE_RESOLUTION_B1_ARENA;
+        static const enum kui_vmu_native_heap_result scans[3]={
+            KUI_VMU_NATIVE_HEAP_NONE,KUI_VMU_NATIVE_HEAP_AMBIGUOUS,KUI_VMU_NATIVE_HEAP_FOUND};
+        for(unsigned c=0;c<96u;c++) {
+            const bool first=c&1u,deferred=(c>>1)&1u;const uint32_t rules=(c>>2)&1u?63u|P:(c>>3)&1u?63u:0u;
+            const unsigned scan=(c>>4)%3u;const bool row=c>=48u;
+            memset(&io,0,sizeof(io));io.heap=scans[scan];io.first_passes=first;io.deferred=deferred;
+            io.second_family=12u;io.third_family_plain=KUI_VMU_NATIVE_EXIT_FAMILY;
+            b1_row=row;b1_calls=heap_calls=0u;
+            struct kui_vmu_native_resolution plain;uint8_t old[sizeof(wire)];
+            memset(&plain,0,sizeof(plain));
+            const bool was=run(rules,&plain);const unsigned a=io.first_calls,b=io.second_calls,d=io.third_calls;
+            const bool proof=proof_out;const uint32_t bits=io.second_rules;
+            memcpy(old,wire,sizeof(wire));
+            CHECK(!b1_calls && heap_calls==1u);
+            heap_calls=0u;memset(&out,0,sizeof(out));
+            const bool now=run(rules|B,&out);
+            CHECK(b1_calls==1u);
+            if(!row) {
+                CHECK(heap_calls==1u && now==was && !memcmp(old,wire,sizeof(wire)) && proof_out==proof);
+                CHECK(io.first_calls==a && io.second_calls==b && io.third_calls==d && io.second_rules==bits);
+                CHECK(!was || !memcmp(&out,&plain,sizeof(out)));
+            } else {
+                CHECK(!heap_calls && io.first_calls==1u && io.first_windows==1u && !io.third_calls && !proof_out);
+                CHECK(!io.reviewed_gives && !io.row_calls && !io.routine_calls && !io.v201_calls);
+                if(first) CHECK(now && wire[20]==(deferred?5u:3u) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA &&
+                    out.call.entry_begin==UINT32_C(0x8cd59000) && out.call.entry_bytes==0x47000u);
+                else CHECK(!now && !io.second_calls);
+            }
+        }
+        b1_row=false;memset(&io,0,sizeof(io));
+    }
+    puts("Exit rule builder: round B1's table only with its flag and before any allocator scan; without a row, the "
+        "same record and passes as without the flag");
 #endif
     printf("Exit rule builder: %u checks passed; second pass only after a failed first, with the given bits, "
         "never for the deferred start-up, a program without an SDK allocator or the strict path; "
