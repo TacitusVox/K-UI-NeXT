@@ -98,6 +98,19 @@ static const struct kui_game_vga_edit kui_memory_fit_yamazaki_jp[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
+/* Seventh Cross Evolution (US) with CD music On:
+ * docs/cdda-hidden-start-study.md. No memory moves. One halfword: the high
+ * half of the mask at 8C124884, from 0xA0000000 to 0. The controller
+ * library's two start-up routines (8C1247CA and 8C124828, the only loads)
+ * OR it into the address of their one-byte lock; without it they store the
+ * cached address, as the 126 other programs with this interrupt routine
+ * do, and the reader's check of that address holds. */
+static const struct kui_game_vga_edit kui_memory_fit_seventh_cross_us[] = {
+    {0x114886, 0xa000, 0x0000},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -141,6 +154,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"HDR-0050", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
         kui_memory_fit_yamazaki_jp,
         sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
+    {"T41301N", "V1.000", 'U', 1709892u, 0x84379c0cu,
+        kui_memory_fit_seventh_cross_us,
+        sizeof(kui_memory_fit_seventh_cross_us) / sizeof(kui_memory_fit_seventh_cross_us[0]),
         NULL, 0, NULL, 0},
 #endif
 };

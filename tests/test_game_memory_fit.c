@@ -101,6 +101,13 @@ static const struct spec_entry spec[] = {
     /* --rogue-spear */
     /* --v-rally */
     /* --seventh-cross */
+#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
+    /* docs/cdda-hidden-start-study.md 7.3: the controller lock's address
+     * stays as the reader expects it with this interrupt routine. */
+    {"T41301N   ", "V1.000", 'U', 1709892u, 0x84379c0cu,
+        "876e0589320da3de94d6f5e022e56abab5136a5afb9df88c48efd5c226cffc26",
+        EDITS({0x114886, 0xA000, 0x0000}), LITERALS({0x114884, 0xa0000000u, 0x00000000u})},
+#endif
     /* --coaster2 */
     /* --stunt-gp */
     /* --large-fit */

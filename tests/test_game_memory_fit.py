@@ -37,7 +37,8 @@ OPTIONS = {
     # --sound-rows
     # --rogue-spear
     # --v-rally
-    # --seventh-cross
+    # reader W, docs/cdda-hidden-start-study.md 7.3
+    "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2
     # --stunt-gp
     # --large-fit

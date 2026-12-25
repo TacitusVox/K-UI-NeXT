@@ -154,6 +154,9 @@ TOY_SPACE_RACE_FIT ?= 0
 # docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
 # row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
 TOY_YAMAZAKI_FIT ?= 0
+# docs/cdda-hidden-start-study.md: Seventh Cross Evolution (US): its
+# memory-fit row, the controller library's lock pointer as family 2 has it.
+TOY_SEVENTH_CROSS_FIT ?= 0
 # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
 # is too small for a lease: the stage takes only their six reviewed arenas.
 TOY_B1_ARENA ?= 0
@@ -1817,6 +1820,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_YAMAZAKI_FIT),0)
 $(error TOY_YAMAZAKI_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
+# docs/cdda-hidden-start-study.md 7.3: Seventh Cross Evolution (US)'s row in
+# the memory-fit catalog, identified and applied by the stage like the others.
+ifneq ($(TOY_MEMORY_FIT),1)
+$(error TOY_SEVENTH_CROSS_FIT adds a memory-fit row: it needs TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SEVENTH_CROSS_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SEVENTH_CROSS_FIT),0)
+$(error TOY_SEVENTH_CROSS_FIT must be 0 or 1)
+endif
 ifeq ($(TOY_B1_ARENA),1)
 # docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
 # worker and both low readers keep the standard reader's bytes.
@@ -1930,6 +1944,9 @@ ifeq ($(TOY_SPACE_RACE_FIT),1)
 endif
 ifeq ($(TOY_YAMAZAKI_FIT),1)
 	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
+	@printf '%s\n' 'TOY_SEVENTH_CROSS_FIT=1' >> $@.tmp
 endif
 ifeq ($(TOY_B1_ARENA),1)
 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
