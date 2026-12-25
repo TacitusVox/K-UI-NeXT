@@ -20,6 +20,10 @@ are private: they are read in place, and nothing of them is kept here but addres
     B2_CORPUS=DIR bash launch_records.sh WORK > WORK/rows.inc   # then copy it to src/apps/games_native_large_rows.inc
     python3 -I trial_routes.py TREE MAKELOG OUT
 
+Since the merge with the shared reader "rows", `launch_records.sh` makes all eight records of the table, this reader's four
+first, and also takes that reader's file (`../cdda-rows-build/`). `results/launch-records.txt` is from before the merge and
+shows this reader's four; their digests are the same in the merged table.
+
 `DIR` is the folder that holds `games/`. `checks.sh` takes about two minutes and leaves K-UI's `make -n` log in
 `SCRATCH/kui-n.log`; that is `MAKELOG`. The track map check is `../cdda-yamazaki-build/map_wire.sh MAKELOG m.log
 STANDARD.log READER`, where `STANDARD.log` is the log of the everyday reader's build.
