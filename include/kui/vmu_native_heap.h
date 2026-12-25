@@ -296,6 +296,15 @@ bool kui_vmu_native_heap_fixed_plan(const void *image,size_t n,const uint8_t sha
 bool kui_vmu_native_heap_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
     struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
     struct kui_vmu_native_heap_fixed_hook *hook);
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* Round B1 (docs/cdda-b1-build-spec.md 2, 4): the same checks, arguments and
+ * results for six programs that do link an SDK allocator, whose own pool is
+ * too small for a lease. A separate table: neither function answers for the
+ * other's programs. */
+bool kui_vmu_native_heap_b1_arena_plan(const void *image,size_t n,const uint8_t sha256[32],uint32_t load,
+    struct kui_vmu_native_heap *owner,struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_fixed_hook *hook);
+#endif
 
 /* The caller must exclude allocator mutation across the entire check; the
  * reader must return cached owner state coherently, without changing it.
