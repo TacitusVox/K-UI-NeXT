@@ -15,6 +15,7 @@
 #include "kui/game_metadata.h"
 #include "kui/smash_native_child.h"
 #include "kui/native_direct_start.h"
+#include "kui/native_short_start.h"
 #include "kui/smash_menu_loader.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_menu_return.h"
@@ -1833,6 +1834,27 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         }
     }
 #endif
+#if KUI_NATIVE_SHORT_START
+    /* Short start (docs/cdda-4-wheel-thunder-study.md, section 5): with the
+     * CD music reader, a reviewed boot file starts without the unused bytes
+     * at its end. From here on the boot CRC, the record, the launch check and
+     * the launch map all see the program alone, from the same sector. */
+    const struct kui_native_short_start *shorter=NULL;
+    static const char short_text[]="This disc's game program is not the reviewed one, so CD music cannot"
+        " start it. Set CD music Off";
+    if(cdda_reader && !smash_native && !patched
+#if KUI_NATIVE_DIRECT_START
+       && !direct
+#endif
+      ) {
+        shorter=kui_native_short_start_candidate(&metadata,map->ip_crc32);
+        if(shorter) {
+            metadata.boot_bytes=map->boot_bytes=shorter->program_bytes;
+            log("CD music: this disc's program starts without its unused last %u bytes",
+                shorter->file_bytes-shorter->program_bytes);
+        }
+    }
+#endif
     r=kui_game_image_check(image,map->boot_lba,(map->boot_bytes+2047u)/2048u,KUI_GAME_SECTOR_MODE1);
     if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
     const uint32_t boot_end=map->boot_lba+(map->boot_bytes+2047u)/2048u;
@@ -2140,6 +2162,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         problem=direct_text_b;goto done;
     }
 #endif
+#if KUI_NATIVE_SHORT_START
+    /* The shortened program's hash, from the same read of the program. */
+    if(shorter && source_proof.complete &&
+       !kui_native_short_start_program(shorter,map->boot_bytes,source_proof.sha256)) {
+        log("CD music: the shortened program is not the reviewed one");
+        problem=short_text;goto done;
+    }
+#endif
     /* A C-L trial reader runs only its listed pressing, checked whole. */
     if(trial && cache!=NATIVE_CACHE_CANCELLED) {
         if(source_proof.complete && (source_proof.crc32!=trial->crc ||
@@ -2187,6 +2217,13 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(direct && !source_proof.complete) {
             log("CD music: %s was not hashed in full",direct->target);
             problem=direct_text_b;goto done;
+        }
+#endif
+#if KUI_NATIVE_SHORT_START
+        /* Nor does a short start. */
+        if(shorter && !source_proof.complete) {
+            log("CD music: the shortened program was not hashed in full");
+            problem=short_text;goto done;
         }
 #endif
     }

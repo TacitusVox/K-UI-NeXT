@@ -171,6 +171,7 @@ RUNTIME_OBJECTS += build/dc/src/core/vmu_emulation_settings.o
 RUNTIME_OBJECTS += build/dc/src/core/vmu_import_plan.o build/dc/src/core/vmu_game_candidates.o
 RUNTIME_OBJECTS += build/dc/src/core/native_vmu_standard.o build/dc/src/core/smash_native_child.o
 RUNTIME_OBJECTS += build/dc/src/core/native_direct_start.o
+RUNTIME_OBJECTS += build/dc/src/core/native_short_start.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_native_menu.o build/dc/src/core/smash_menu_capsule.o \
     build/dc/src/core/smash_menu_loader.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_genesis_save_header.o
@@ -375,6 +376,11 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_START_ROWS=1
 # K-UI only; K-UI withdraws the route by 0, with no new reader.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_START=1
 build/dc/src/apps/games_retail.o: include/kui/native_direct_start.h
+# Short start (docs/cdda-4-wheel-thunder-study.md, section 5): with the CD
+# music reader, a reviewed boot file (4 Wheel Thunder, Europe and US) starts
+# without the unused bytes at its end. K-UI only; withdrawn by 0.
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_SHORT_START=1
+build/dc/src/apps/games_retail.o: include/kui/native_short_start.h
 # The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) are K-UI's
 # alone: its layout proof, record builder and launch check. Never in a
 # reader's recipe: a reader replays K-UI's record and keeps its bytes.
