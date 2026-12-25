@@ -90,6 +90,8 @@ as it was from version 3 to version 4. Two working discs prove those bytes, and 
    the slow way and the fast way, the load in whole pieces against today's. One visit, no video
    needed; one video of a normal cold start (power button to K-UI's first screen, nothing pressed)
    would add the two times the program cannot see itself. Rows 3 and 11 come along.
+   *Built on 25 December: [the measuring program](boot-disc-measure.md). It only measures; rows 3
+   and 11 wait for your pick.*
 2. **The new start.** Rows 4, 5, 7, 10 and what is left of 8, run through Card tools with the
    "as if from the CD" switch: one start of K-UI without a button, the fault drill, the card pulled
    once.
@@ -131,7 +133,7 @@ Today's disc is not touched by any of this and keeps working whatever the new on
 | 6 | One message, "runtime file I/O failed or file missing", for quite different causes: no KUI folder, a card layout the disc does not accept, two partitions it cannot choose between. | Sure (code). | The log page says a little more. | Today row 3; new disc row 11. |
 | 7 | A card that carries any partition of a kind the disc does not know (an old FAT16 one as on cards of 2 GB or less, a swap or an extended partition) is refused as a whole, under the message of fault 6. | Sure for the disc (code). Whether K-UI itself would take such a card was not checked, so the repair is a plain message, not a wider rule. | Another card, or reformat on a PC. | New disc row 11. |
 | 8 | A nudge left or right on the first menu page switches the card port from Auto to a single one; the next start fails as "unavailable" until it is set back. | Sure (code). | Left/right back to Auto, or power off and on. | Today row 3; new disc row 11. |
-| 9 | K-UI is at 96.4 % of the 4 MiB limit: 149,572 bytes are free. A larger K-UI would be refused. It is a ceiling, not a trap: the packing tool already refuses to make such a file (code), and the games' return to K-UI has the same limit. | Sure (code). | Keep K-UI under 4 MiB. | Row 10 for the disc; the games' side is separate work. |
+| 9 | K-UI is at 96.4 % of the 4 MiB limit: 149,572 bytes are free. (K-UI e842d183f6c4 of the same day, with the CD music fixes: 98.1 %, 81,732 bytes free.) A larger K-UI would be refused. It is a ceiling, not a trap: the packing tool already refuses to make such a file (code), and the games' return to K-UI has the same limit. | Sure (code). | Keep K-UI under 4 MiB. | Row 10 for the disc; the games' side is separate work. |
 | 10 | A waits for nothing and starts `runtime.kui`; waiting starts `boot.kui`. Harmless while both are the same file. | Sure (code). | Nothing to do. | None needed. |
 | 11 | Dead weight: about 0.13 MB of program that cannot run or is rarely wanted, and 2.6 MB of memory cleared on every start for four tests. | Sure for the sizes (PC); the time it costs is an estimate. | None. | New disc row 9. |
 

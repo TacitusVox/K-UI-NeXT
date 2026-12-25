@@ -55,6 +55,8 @@ is finished and pushed.
 
 **Done on 25 December 2026:** [the K-UI boot disc, what to pick before the next CD is
 burned](boot-disc-study.md). Nothing is built until the owner has picked from it.
+The owner has approved its first step alone, [a program that only
+measures](boot-disc-measure.md), run from the card.
 
 What it can start from:
 

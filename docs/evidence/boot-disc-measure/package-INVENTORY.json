@@ -1,0 +1,47 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Boot-Disc-Measure-25DEC2026-1206-CST-41dda8ed342f.zip",
+  "prepared": "2026-12-25 12:06 CST (America/Chicago)",
+  "round": "boot disc, step 1: measure, change nothing (docs/boot-disc-measure.md)",
+  "packaged_at": "41dda8ed342fc9e49e1633202ae4f47175a3cec5",
+  "gui": {
+    "replaced": false,
+    "status": "any K-UI; the program does not start it, it only times how it loads"
+  },
+  "changed": [
+    {
+      "path": "1-NEW/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1053644,
+      "sha256": "b243c9d815aae9eb40a9508dbe78c6c74e1c3a38208590af164fe5804d15017d",
+      "runtime": {
+        "format": 1,
+        "build": "41dda8ed342f",
+        "payload_bytes": 1053580,
+        "memory_bytes": 3866684,
+        "crc32": "37238266"
+      }
+    }
+  ],
+  "included_unchanged": [],
+  "files_to_go_back": [
+    {
+      "path": "2-BACK/KUI/tools.kui",
+      "card_path": "KUI/tools.kui",
+      "bytes": 1043160,
+      "sha256": "2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e",
+      "runtime": {
+        "format": 1,
+        "build": "f846ecf18e03",
+        "payload_bytes": 1043096,
+        "memory_bytes": 3839748,
+        "crc32": "02b51c36"
+      }
+    }
+  ],
+  "retained": {
+    "everything else": "both K-UI files, every reader, banks, settings, cards, saves and games"
+  },
+  "excluded": "K-UI, readers, KUPs, activation records, banks, settings, game and user data",
+  "console": "not run on a console; host checks only"
+}

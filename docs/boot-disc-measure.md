@@ -1,0 +1,93 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# The boot disc measuring program
+
+Written 25 December 2026 (CST). Step 1 of the [boot disc study](boot-disc-study.md): "Measure, change nothing." The
+owner approved it that morning ("Menus plus measuring"). Host work only: nothing here has run on a console.
+
+Tags: [code]; [count] a host run; [record] an earlier document; [estimate].
+
+## In short
+
+- **What it is:** a special build of Card tools, one file, `KUI/tools.kui`. Started from the card, it runs by itself,
+  times what the version 4 boot disc does at every start, saves its log twice and ends on one page. About a minute
+  [estimate].
+- **What it changes:** nothing but its own two report folders under `KUI/probes`.
+- **It does not hold the new menus.** They are in the CD music line's ZIP of the same day
+  ([record](cdda-fixes-delivery.md)), K-UI `e842d183f6c4`, which had merged them. A second K-UI from the same source
+  would only have been another build name, so none was built. The two ZIPs have no file in common.
+- **What it decides:** which rows of the study's list are worth a new disc, above all row 8 (a quicker jump, a tidier
+  load) and row 6 (K-UI on the disc). It also shows for the first time whether a program started from the card can read
+  the boot CD, which row 6 needs.
+
+## What it times
+
+| Line on the last page | What is timed | For |
+|---|---|---|
+| Start | this program's own start: up to `main`, the first picture, the stop of a drive at rest, the VMU picture | rows 7, 9 |
+| Copy 1 MiB | KallistiOS's copy loop with both caches off, as every hand-over runs it; the same loop with the source cached; the store queues | row 8 |
+| Check 1 MiB | K-UI's checksum; the starter's, which reads round the cache | rows 8, 9 |
+| Unpack a picture | each of the three pictures | row 9 |
+| Clear | 2 MiB of sound memory, 8 MiB of video memory, 1 MiB of RAM | rows 8, 9 |
+| Load K-UI | the card's `KUI/runtime.kui`, read and checked: twice as today, twice in whole 128 KiB pieces | row 8 |
+| CD copy 1 to 3 | each copy of the boot program on the disc, through the starter's own loader: 16 sectors a command, every piece checked | row 6 |
+| Drive | from rest until the disc is ready, both tables of contents read; the stop of a turning disc; a second stop | rows 6, 8 |
+
+The log holds more: both passes of each memory figure, the card's start, finding and mounting the volume, the search
+for the card record, the first command of every CD copy, and the card driver's own counters for every load.
+
+## How to read the numbers
+
+- Copy and check are for 1 MiB. K-UI is 3.9 times as large; the boot program is just under 1 MiB.
+- "main" counts from KallistiOS's own clock. The clearing of the program's memory comes before it: for this program
+  about 2.7 times the figure for 1 MiB of RAM.
+- The real hand-over and the starter run without interrupts, these measurements with them. That costs a few percent at
+  most [estimate]; the lower of two passes is taken. The CD check and the pictures are single runs.
+- K-UI's checksum is timed on a cold cache. Today's load finds half of each piece still cached, so its checksum costs
+  perhaps 10 % less [estimate].
+- A boot start does not begin with a disc at rest, so "ready after" is not part of it. The starter's own drive set-up
+  is not timed.
+- Two times cannot be seen from inside: from the power button to the program's first instruction, and from the jump to
+  K-UI's first screen. One video of a normal cold start shows both.
+
+## Safety
+
+The card part ends with a saved report before the drive is touched. A drive that does not let go of a command halts the
+card as well, and by then the first half is already on the card. B stops at any moment. The drive is used through its
+adapter's own deadlines and is left stopped. All buffers are the program's own; nothing jumps anywhere.
+
+## The build and its checks
+
+`make -f config/sci2-bootstrap.mk boot-measure`, source `41dda8ed`. `KUI_MEASURE_PROGRAM` exists only in this variant.
+
+- The `ro`, `rw` and `v4` programs and K-UI's own objects rebuild to the same bytes with and without the change, and
+  the reader inputs are unchanged [count].
+- The timed copy loop is KallistiOS's instruction for instruction. The starter built here has the hash of the one on
+  the burned disc, and the program links that starter's own object [count].
+- `tests/test_boot_measure.py` runs the whole job on the rebuilt version 4 disc, with the real drive adapter, card
+  loader, file system and pictures: two card formats, sixteen faults, eight missing buffers, B at sixty moments
+  [count]. Only the console's own chips are played by stand-ins, so caches, store queues, sound and video are unproven.
+- 43 Python tests that read the changed files, and the drive, boot menu, starter and boot card tests, pass [count].
+- [One independent read](evidence/boot-disc-measure/independent-read.md): seven points about what a number means, all
+  answered; no crash and no danger to the card found.
+
+## The package
+
+`KUI-Boot-Disc-Measure-25DEC2026-1206-CST-41dda8ed342f.zip`, 1,830,221 bytes, SHA-256
+`b88a7d55696a46f72fcfe59ebc76d5bec66fb24df1561309facaaaabe652728f`.
+
+| File | Build | Bytes | SHA-256 |
+|---|---|---:|---|
+| `1-NEW/KUI/tools.kui` | `41dda8ed342f`, payload CRC-32 `37238266` | 1,053,644 | `b243c9d8…5017d` |
+| `2-BACK/KUI/tools.kui` | `f846ecf18e03`, version 4's Card tools, unchanged | 1,043,160 | `2d028f7a…bc67e` |
+
+A clean checkout of `41dda8ed` and the working checkout built the same file [count]. Main was at `5bd21d3b`, which this
+branch contains.
+
+[README](evidence/boot-disc-measure/package-README.txt),
+[inventory](evidence/boot-disc-measure/package-INVENTORY.json),
+[hashes](evidence/boot-disc-measure/package-SHA256SUMS.txt).
+
+## Next
+
+The owner runs it once and sends the report. Then each row of the study's list gets its measured figure, and the owner
+picks. Until then nothing for a new disc is built.
