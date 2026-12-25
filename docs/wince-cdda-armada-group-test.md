@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # WinCE CD music: Armada's group, Hello Kitty Lovely Fruit Park (25 Dec 2026)
 
-**Status: module built and host checked at `6e93738e0484`, not delivered.
-Console: not run.** Roadmap step S11 ([roadmap](wince-roadmap.md)), second
+**Status: module built and host checked at `6e93738e0484`; delivered with build
+`4273cae13c8c` ([all games' test](wince-cdda-all-games-test.md)). Console: not
+run.** Roadmap step S11 ([roadmap](wince-roadmap.md)), second
 half: Star Trek: Armada's CD music adapter on its other kernels, in the pattern
 of [Bust-A-Move 4's group](wince-cdda-bam4-group-test.md). The module has
 [SCI3](wince-sci3.md) and [the music by runs](wince-music-runs.md).
@@ -48,14 +49,16 @@ MAP before Windows CE starts. The module therefore has the stage's repair of the
 map and work pages, tied to this disc's IP.BIN by its CRC32 (`22291cb2`), as Virtua
 Cop 2's module has for its own.
 
-**This concerns other modules too.** The IP.BIN files at hand show the same
-recorder on these discs:
+**This concerned other modules too.** The IP.BIN files at hand show the same
+recorder on these discs. Since `6cf1ee1` the modules of the first three have the
+repair as well, each for its own IP.BIN; `KUI_CE_CDDA_BOOT2_SCRATCH=0` rebuilds
+the shipped ones:
 
 | Disc (JPN) | IP.BIN CRC32 | CD music pool |
 |---|---|---|
-| Get!! Colonies (HDR-0071) | `423ee20c` | Bust-A-Move 4's: **the shipped module has no repair** |
-| Hello Kitty: Magical Block (HDR-0070) | `6ab42c7a` | Bust-A-Move 4's: **the shipped module has no repair** |
-| Hello Kitty no Waku Waku Cookies (HDR-0090) | `eca0b521` | World Party's: needs the repair |
+| Get!! Colonies (HDR-0071) | `423ee20c` | Bust-A-Move 4's: the shipped module has no repair; repaired since `6cf1ee1` |
+| Hello Kitty: Magical Block (HDR-0070) | `6ab42c7a` | Bust-A-Move 4's: the shipped module has no repair; repaired since `6cf1ee1` |
+| Hello Kitty no Waku Waku Cookies (HDR-0090) | `eca0b521` | World Party's: repaired since `6cf1ee1` |
 | Virtua Cop 2 (HDR-0061) | `3f7f1c3d` | has it, console-tested |
 | Super Producers (T14303M) | `047b504c` | below `0x8cef0000`, clear of the recorder |
 | Sega Rally 2 (HDR-0010) | `8ccefa63` | below `0x8cef0000`; an older form of the recorder with the same addresses, not read closely |
@@ -65,7 +68,7 @@ Swords (`d4a29994`, `6d76fc2a`), Marionette Company (`6450a759`), Morita no
 Saikyo Reversi (`133c5ce9`) and Shougi (`af26f088`), Super Robot Wars Alpha
 (`03d68c77`) and Daisessen (`276a66dd`), which have no CD music module. Get!!
 Colonies', Magical Block's and Waku Waku Cookies' recorder differs from Virtua Cop
-2's in one byte and two version strings. Neither of the first two has been
+2's in one byte (the final FPSCR value, `0x60f8`) and two build dates. Neither of the first two has been
 played with CD music On ([record](wince-cdda-bam4-group-test.md)); from the code,
 both modules should stop where Virtua Cop 2's first one did.
 

@@ -24,7 +24,10 @@ The owner tested two games with CD music On, using module build
   own bootstrap
   ([below](#virtua-cop-2s-bootstrap-2-uses-the-pools-top-as-scratch)).
 - **Not tested:** Caesars Palace 2000 (US and PAL), Get!! Colonies,
-  Marionette Company 2 and Hello Kitty: Magical Block.
+  Marionette Company 2 and Hello Kitty: Magical Block. Get!! Colonies' and
+  Magical Block's discs have Virtua Cop 2's bootstrap 2 as well, so these builds
+  should stop at the same place; the builds of 24 December 2026 have the repair
+  ([record](wince-cdda-all-games-test.md)).
 
 ## The group
 
@@ -295,7 +298,7 @@ Gates, from the committed tree:
   `test-wince-packaged-prepare --bam4-kernel` runs the production
   preparation with the real kernel and this module, with raw and 2048-byte
   DATA.
-- **Host test.** `test-armada-ce-boot2-scratch` (in
+- **Host test.** `tests/test_armada_ce_boot2_scratch.c` (in
   `test-wince-cdda-bam4-group`) passes 219 checks:
   - the map and work pages reinstalled, and idempotent;
   - another IP.BIN unchanged;
