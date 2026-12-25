@@ -151,6 +151,249 @@
       },
       "sound": "URBAN_CHAOS",
       "kernel_sha256": "c625a8811ab29ce9c6a14fd1522e1995ab7003522b36f4f2069f3eaae7175c24"
+    },
+    "HELLO_KITTY_COOKIES": {
+      "kernel_bytes": 1288192,
+      "prefix_crc": 2934146024,
+      "body_crc": 2064328428,
+      "data_shift": -540672,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350159132,
+      "romhdr_crc": 706947494,
+      "ram_start": 2350161920,
+      "ram_free": 2350219264,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350159248,
+      "sndcore_toc": 2350159760,
+      "dsound_toc": 2350159792,
+      "dll_bases": {
+        "coredll.dll": 31588352,
+        "sndcore.dll": 30474240,
+        "dsound.dll": 30408704,
+        "wsegacd.dll": 31129600
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6881,
+        "wsegacd.dll": 4956
+      },
+      "sound": "ARCADE_HITS_2",
+      "kernel_sha256": "76f0d197dc6bc186da5a51dc93c7cd76fd1394003587ff478b5f3ad119fe3135"
+    },
+    "NET_DE_PARA": {
+      "kernel_bytes": 2232320,
+      "prefix_crc": 374773655,
+      "body_crc": 3780265083,
+      "data_shift": 409600,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351103532,
+      "romhdr_crc": 973999250,
+      "ram_start": 2351108096,
+      "ram_free": 2351169536,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351103648,
+      "sndcore_toc": 2351104320,
+      "dsound_toc": 2351104352,
+      "dll_bases": {
+        "coredll.dll": 29753344,
+        "sndcore.dll": 28180480,
+        "dsound.dll": 28114944,
+        "wsegacd.dll": 29229056
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6901,
+        "wsegacd.dll": 4996
+      },
+      "sound": "NET_DE_PARA",
+      "kernel_sha256": "6f6a72907071088aff4be2db799c5f3ce06a36d2dd1e077780426f9637d4cc8c"
+    },
+    "GUNSHIP_ELITE": {
+      "kernel_bytes": 1355776,
+      "prefix_crc": 3451797651,
+      "body_crc": 824788595,
+      "data_shift": -475136,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350227244,
+      "romhdr_crc": 2928680424,
+      "ram_start": 2350231552,
+      "ram_free": 2350284800,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350227360,
+      "sndcore_toc": 2350227936,
+      "dsound_toc": 2350227968,
+      "dll_bases": {
+        "coredll.dll": 31522816,
+        "sndcore.dll": 30343168,
+        "dsound.dll": 30277632,
+        "wsegacd.dll": 30998528
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "e6f4e1b3830e72767b5aa359ef888b1b52ec54c4bc02ec489428a22fad32f727"
+    },
+    "MISS_MOONLIGHT": {
+      "kernel_bytes": 2977792,
+      "prefix_crc": 2455500232,
+      "body_crc": 3707243556,
+      "data_shift": 1146880,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351848768,
+      "romhdr_crc": 2294120845,
+      "ram_start": 2351853568,
+      "ram_free": 2351906816,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351848884,
+      "sndcore_toc": 2351849396,
+      "dsound_toc": 2351849428,
+      "dll_bases": {
+        "coredll.dll": 31653888,
+        "sndcore.dll": 30539776,
+        "dsound.dll": 30474240,
+        "wsegacd.dll": 31195136
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3948,
+        "dsound.dll": 6909,
+        "wsegacd.dll": 4996
+      },
+      "sound": "GUNSHIP_ELITE",
+      "kernel_sha256": "e4a4e5f9e588b73e3a25801a3e07cb2f4b6e12fa4507f4e6cfc616838d9dcdea"
+    },
+    "SNO_CROSS": {
+      "kernel_bytes": 1323008,
+      "prefix_crc": 708191059,
+      "body_crc": 320351932,
+      "data_shift": -507904,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350194972,
+      "romhdr_crc": 1378215443,
+      "ram_start": 2350198784,
+      "ram_free": 2350252032,
+      "ram_end": 2365390848,
+      "coredll_toc": 2350195088,
+      "sndcore_toc": 2350195568,
+      "dsound_toc": 2350195600,
+      "dll_bases": {
+        "coredll.dll": 31653888,
+        "sndcore.dll": 30605312,
+        "dsound.dll": 30539776,
+        "wsegacd.dll": 31260672
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6901,
+        "wsegacd.dll": 4996
+      },
+      "sound": "SNO_CROSS",
+      "kernel_sha256": "b68a732a30ce51452873455cd546d7fdb978ab2f1e09f88542a97e039d4dd5a7"
+    },
+    "RAINBOW_SIX": {
+      "kernel_bytes": 1189888,
+      "prefix_crc": 1560945129,
+      "body_crc": 2846418032,
+      "data_shift": -638976,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350061684,
+      "romhdr_crc": 1465642014,
+      "ram_start": 2350063616,
+      "ram_free": 2350120960,
+      "ram_end": 2354053120,
+      "oem_bytes": 196608,
+      "coredll_toc": 2350061800,
+      "sndcore_toc": 2350062312,
+      "dsound_toc": 2350062344,
+      "dll_bases": {
+        "coredll.dll": 31457280,
+        "sndcore.dll": 30343168,
+        "dsound.dll": 30277632,
+        "wsegacd.dll": 30998528
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6881,
+        "wsegacd.dll": 4956
+      },
+      "sound": "ARCADE_HITS_2",
+      "kernel_sha256": "f9fc0db1cda92e2aaa424b108bb49043699bd2bd9ad7accf5c13c6d700686727"
+    },
+    "KISS_PSYCHO_CIRCUS": {
+      "kernel_bytes": 1202176,
+      "prefix_crc": 199033985,
+      "body_crc": 2664042708,
+      "data_shift": -622592,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2350074636,
+      "romhdr_crc": 741685138,
+      "ram_start": 2350075904,
+      "ram_free": 2350137344,
+      "ram_end": 2365521920,
+      "oem_bytes": 65536,
+      "pool_end": 2365390848,
+      "coredll_toc": 2350074752,
+      "sndcore_toc": 2350075264,
+      "dsound_toc": 2350075296,
+      "dll_bases": {
+        "coredll.dll": 31588352,
+        "sndcore.dll": 30474240,
+        "dsound.dll": 30408704,
+        "wsegacd.dll": 31129600
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6897,
+        "wsegacd.dll": 4956
+      },
+      "sound": "KISS_PSYCHO_CIRCUS",
+      "kernel_sha256": "0fe894cfd69748d1f6e63c5800815cd2cda000a899fc6bb3c49f60d9cd96bfb4"
+    },
+    "NIGHTMARE_CREATURES_2": {
+      "kernel_bytes": 2424832,
+      "prefix_crc": 3729610169,
+      "body_crc": 470779179,
+      "data_shift": 589824,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351296008,
+      "romhdr_crc": 1269336485,
+      "ram_start": 2351300608,
+      "ram_free": 2351349760,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351296124,
+      "sndcore_toc": 2351296700,
+      "dsound_toc": 2351296732,
+      "dll_bases": {
+        "coredll.dll": 31522816,
+        "sndcore.dll": 30343168,
+        "dsound.dll": 30277632,
+        "wsegacd.dll": 30998528
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6881,
+        "wsegacd.dll": 4956
+      },
+      "sound": "ARCADE_HITS_2",
+      "kernel_sha256": "5908b5d30c5f8f3fd3661214cdbbae3459374dfec0136dbbf6226a7745f5527b"
     }
   }
 }

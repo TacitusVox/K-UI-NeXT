@@ -10,6 +10,9 @@ number, the same import (DLL and name or ordinal), the same function again, or
 an address in the module's data or constant tables (those that moved are
 listed). Ranges that differ anywhere in the module are listed too.
 
+The C library's block functions jump through a table of 16 bytes among the code:
+its bytes must be equal and the code each entry reaches is followed.
+
 A method table is found by its content: --methods gives the reference RVAs of
 its functions in slot order.
 
@@ -58,7 +61,36 @@ class Code:
                     self.literals |= {at // 2, at // 2 + 1}
             elif word >> 12 == 9:
                 self.literals.add((self.pc_word(self.start + 2 * i, word) - self.start) // 2)
+        self.tables = {}
+        for i, word in enumerate(self.half):
+            if word >> 12 == 0xd and i not in self.literals:
+                table = self.table(i)
+                if table is not None:
+                    self.tables[table] = self.raw[table - self.start:table - self.start + 16]
         self.imports = self.read_imports()
+
+    def table(self, i):
+        """The RVA in .text that the mov.l at half-word i loads for a mov.b @(r0,Rm) just after it."""
+        word = self.half[i]
+        at = self.pc_long(self.start + 2 * i, word)
+        if at - self.start + 4 > len(self.raw):
+            return None
+        rva, read = self.long(at) - self.base, 0x000c | (word >> 8 & 15) << 4
+        if self.start <= rva < self.start + len(self.raw) and any(
+                self.half[j] & 0xf0ff == read for j in range(i + 1, min(i + 7, len(self.half)))):
+            return rva
+        return None
+
+    def jumps(self, rva):
+        """The places a braf at rva reaches through such a table, in entry order; None without one."""
+        register = self.at(rva) >> 8 & 15
+        for at in range(rva - 2, max(rva - 0x60, self.start), -2):
+            i = (at - self.start) // 2
+            if self.half[i] >> 12 == 0xd and i not in self.literals and self.table(i) is not None:
+                extended = 0x600c | register << 8 | register << 4  # extu.b Rn,Rn
+                unsigned = any(self.at(k) == extended for k in range(at, rva, 2))
+                return [rva + 4 + (entry if unsigned else signed(entry, 8)) for entry in self.tables[self.table(i)]]
+        return None
 
     @staticmethod
     def pc_long(rva, word):
@@ -147,6 +179,9 @@ class Comparison:
         u, v = u - a.base, v - b.base
         if u in a.imports or v in b.imports:
             return a.imports.get(u) == b.imports.get(v)
+        if u in a.tables or v in b.tables:
+            self.moved[u].add(v)
+            return a.tables.get(u) == b.tables.get(v)
         if u >= a.data_rva or v >= b.data_rva or min(u, v) < 0x1900 - 0x1000 + a.start:
             self.moved[u].add(v)
             return (u >= a.data_rva) == (v >= b.data_rva)
@@ -187,6 +222,11 @@ class Comparison:
                     todo.append((p + 4 + 2 * signed(x & 255, 8), q + 4 + 2 * signed(y & 255, 8)))
                 elif x != y:
                     return False
+                elif x & 0xf0ff == 0x0023 and a.jumps(p) is not None:  # braf through a byte table
+                    if b.jumps(q) is None or not self.slot(p + 2, q + 2):
+                        return False
+                    todo.extend(zip(a.jumps(p), b.jumps(q)))
+                    break
                 elif x == 0x000b or x & 0xf0ff == 0x402b:  # rts, jmp
                     if not self.slot(p + 2, q + 2):
                         return False

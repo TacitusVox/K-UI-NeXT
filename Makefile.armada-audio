@@ -25,7 +25,9 @@ endif
 ARMADA_AUDIO_SCIA := $(filter-out %/src/loader/sci_stream.o %/src/loader/sci_sd_bus.o,$(ARMADA_AUDIO_SCIA)) \
     $(ARMADA_AUDIO_DIR)/scia/src/experimental/sci3/sci3.o
 endif
-ARMADA_AUDIO_FLAGS := $(RETAIL_SCIA_DEFS) -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 $(ARMADA_AUDIO_EXTRA_FLAGS)
+# Slots in the background reader's own map (KUI_CE_CDDA_MAP_SLOTS, Makefile.armada-stream).
+ARMADA_AUDIO_MAP_SLOTS ?= 64
+ARMADA_AUDIO_FLAGS := $(patsubst -DKUI_RETAIL_MANIFEST_SLOTS=64,-DKUI_RETAIL_MANIFEST_SLOTS=$(ARMADA_AUDIO_MAP_SLOTS),$(RETAIL_SCIA_DEFS)) -DKUI_RETAIL_CE=1 -DKUI_CE_SCI_RESUME_FIX=1 -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 $(ARMADA_AUDIO_EXTRA_FLAGS)
 ARMADA_AUDIO_BINS := $(addprefix $(ARMADA_AUDIO_DIR)/resident-,scif.bin sci.bin ide.bin scia.bin)
 ARMADA_AUDIO_BIN_FLAGS := -DKUI_RETAIL_CE_SCIF_BIN='"$(ARMADA_AUDIO_DIR)/resident-scif.bin"' \
     -DKUI_RETAIL_CE_SCI_BIN='"$(ARMADA_AUDIO_DIR)/resident-sci.bin"' \

@@ -17,7 +17,11 @@ int main(void) {
     assert(kui_wince_cdda_seed_pool(KUI_WINCE_CDDA_WORMS_WORLD_PARTY)==0x8cf50000u);
     assert(blank[2]==0x8cf50040u && blank[4]==0x8cfbf000u);
     memcpy(seed,blank,sizeof(seed));
-    assert(pool==KUI_WINCE_CDDA_WWP_RAM_END-0x80000u && KUI_ARMADA_CE_EXCERPT_POOL_END==pool+0x80000u);
+    assert(pool==KUI_WINCE_CDDA_WWP_POOL_END-0x80000u && KUI_ARMADA_CE_EXCERPT_POOL_END==pool+0x80000u);
+    /* A RAM end below World Party's takes the pool with it; one above does not. */
+    const uint32_t ram_end=KUI_WINCE_CDDA_WWP_RAM_END;
+    assert(KUI_ARMADA_CE_EXCERPT_POOL_END==(ram_end>0x8cfd0000u?0x8cfd0000u:ram_end));
+    assert(KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END==ram_end);
     struct kui_armada_ce_excerpt_pool_limits limits={stage+0x20000u,stage+0x30000u,true};
     assert(kui_armada_ce_excerpt_pool_limits_valid(&limits)==KUI_ARMADA_CE_EXCERPT_POOL_OK);
     limits.stage_end=stage-1u;

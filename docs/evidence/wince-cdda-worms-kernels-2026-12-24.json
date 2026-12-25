@@ -110,6 +110,43 @@
         "wsegacd.dll": 0
       },
       "kernel_sha256": "562da08daac5c92b2677fee6441d9a3bb515cedda1654d7d5c5b59f386908a0b"
+    },
+    "QUARTERBACK_CLUB_2000": {
+      "kernel_bytes": 1071104,
+      "prefix_crc": 589203203,
+      "body_crc": 1202152791,
+      "data_shift": -32768,
+      "nk_words_differing": 1031,
+      "nk_words_moved": 1031,
+      "romhdr": 2349943288,
+      "romhdr_crc": 1100963846,
+      "ram_start": 2349944832,
+      "ram_free": 2349993984,
+      "ram_end": 2364473344,
+      "coredll_toc": 2349943404,
+      "sndcore_toc": 2349943852,
+      "dsound_toc": 2349943884,
+      "coredll_debug_stamps": [],
+      "dll_bases": {
+        "coredll.dll": 31981568,
+        "sndcore.dll": 30998528,
+        "dsound.dll": 30932992,
+        "wsegacd.dll": 31653888
+      },
+      "dll_words_compared": {
+        "coredll.dll": 26819,
+        "sndcore.dll": 3617,
+        "dsound.dll": 7405,
+        "wsegacd.dll": 4880
+      },
+      "dll_words_straddled": {
+        "coredll.dll": 0,
+        "sndcore.dll": 0,
+        "dsound.dll": 0,
+        "wsegacd.dll": 0
+      },
+      "sound": "QUARTERBACK_CLUB_2000",
+      "kernel_sha256": "3bc1b35610c9a5f8d7bf8fca79832a8f8158c9a9d97ac3e2171843f2961adfdc"
     }
   }
 }

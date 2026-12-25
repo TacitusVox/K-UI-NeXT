@@ -43,8 +43,10 @@ def stream_layout(*, worms=False):
 
 
 def wwp_pool_move():
-    """How far the selected kernel's own RAM end moves World Party's pool (0 for most)."""
-    return WWP_KERNEL["ram_end"] - POOL_END if WWP_KERNEL and "ram_end" in WWP_KERNEL else 0
+    """How far the selected kernel's own RAM end moves World Party's pool (0 for most,
+    and for one whose record keeps the pool's end below a higher RAM end)."""
+    record = WWP_KERNEL or {}
+    return record.get("pool_end", record.get("ram_end", POOL_END)) - POOL_END
 
 
 def moved_startup_literals(pool):
@@ -213,10 +215,11 @@ def stream_owner_bodies(*, bam4=False, worms=False, wwp=False):
     if sum((bam4, worms, wwp)) > 1:
         raise ValueError('Select only one WinCE title profile')
     bodies = dict(STREAM_OWNER_BODIES)
-    if bam4 or worms or wwp:
+    if bam4 or worms or wwp or ARMADA_KERNEL:
         # WWP's NK globals and process/page contracts were reviewed against
         # its complete supplied kernel; matching BAM4 values are intentional.
-        current, negated_base = 0x8c1d1890, 0x73e25920
+        # Another kernel of Armada's group moves Armada's own by its data shift.
+        current, negated_base = armada_current_process(), -armada_process_base() & 0xffffffff
         if wwp:
             # Another kernel of the group moves both by its data block shift.
             current, negated_base = wwp_current_process(), -wwp_process_base() & 0xffffffff
@@ -295,11 +298,51 @@ SMALL_STACK_KERNEL = 'VIRTUA_COP_2'
 SMALL_STACK_GUARD_LITERALS = ((0x25a, LOW_LIMIT, CE_CDDA_SMALL_STACK_BOTTOM),
                               (0x26a, LOW_LIMIT + 4, CE_CDDA_SMALL_STACK_BOTTOM + 4))
 CDDA_VMU_LOW_LIMIT, CDDA_VMU_LOW_REGION_BYTES = 0x8c00dc00, 0xf60 - 0x800
+# KUI_CE_CDDA_MAP_SLOTS=96 (the build's MAP_SLOTS record): the background
+# reader's own map holds 96 slots of 12 bytes after its 252-byte head, not 64.
+# In its initializer only the three constants of that size change: the most
+# tracks, the room for extents and the bytes copied.
+MAP_SLOTS, LARGER_MAP_SLOTS = 64, 96
+LARGER_MAP_CONSTANTS = ((0x64, 0xe13f, 0xe15f), (0x78, 0x7140, 0x7160),
+                        (0xa0, 252 + 12 * MAP_SLOTS, 252 + 12 * LARGER_MAP_SLOTS))
 # Virtual VMU On timing diagnostic only (ARMADA_CDDA_VMU_TIMING=1, --timing):
 # the reader region gains the four movie-timing words, rounded to its 32-byte
 # alignment. Never a delivery layout.
 CDDA_VMU_TIMING_REGION_BYTES = CDDA_VMU_LOW_REGION_BYTES + 0x20
 CDDA_VMU_TIMING = False
+# Another kernel of Armada's group (--armada-kernel NAME): its record from
+# include/kui/wince_cdda_armada_kernels.h. None audits Armada's own kernel.
+ARMADA_KERNEL = None
+ARMADA_CURRENT_PROCESS, ARMADA_PROCESS_BASE, ARMADA_ROMHDR = 0x8c145890, 0x8c14e6e0, 0x8c141420
+
+
+def armada_kernel_record(name):
+    """The selected group kernel's record, as tools/wince_cdda_armada_kernels.py checks it."""
+    import wince_cdda_armada_kernels
+    records = wince_cdda_armada_kernels.header_values()
+    if name not in records or name == wince_cdda_armada_kernels.NAMES[0]:
+        raise ValueError('Unknown kernel of Armada\'s group other than its own: ' + name)
+    return dict(records[name], name=name)
+
+
+def armada_profile_name():
+    return "armada-group:" + ARMADA_KERNEL["name"].lower() if ARMADA_KERNEL else "armada-us"
+
+
+def armada_current_process():
+    shift = ARMADA_KERNEL['data_shift'] if ARMADA_KERNEL else 0
+    return (ARMADA_CURRENT_PROCESS + shift) & 0xffffffff
+
+
+def armada_process_base():
+    shift = ARMADA_KERNEL['data_shift'] if ARMADA_KERNEL else 0
+    return (ARMADA_PROCESS_BASE + shift) & 0xffffffff
+
+
+def armada_romhdr_p2():
+    return ((ARMADA_KERNEL['romhdr'] if ARMADA_KERNEL else ARMADA_ROMHDR) & 0x1fffffff) | 0xa0000000
+
+
 # Another kernel of World Party's group (--wwp-kernel NAME): its record from
 # include/kui/wince_cdda_wwp_kernels.h. None audits World Party's own kernel.
 WWP_KERNEL = None
@@ -401,19 +444,19 @@ def worms_romhdr_p2():
 
 # A module for another kernel of a sound group carries, at payload 0x300,
 # "KUICDK01", version 1, 64 bytes, the group's sound profile (World Party 4,
-# Worms Armageddon 3, Bust-A-Move 4 2), the kernel's size, the stream pool's start, zero and the
-# kernel's SHA-256 (src/loader/retail_entry.S). Every other stream module has
-# none there.
+# Worms Armageddon 3, Bust-A-Move 4 2, Armada 1), the kernel's size, the stream
+# pool's start, zero and the kernel's SHA-256 (src/loader/retail_entry.S).
+# Every other stream module has none there.
 CDDA_KERNEL_CAPABILITY_OFFSET = 0x300
 
 
 def audit_cdda_kernel_capability(directory):
     entry = inspect_elf((Path(directory) / "entry.elf").read_bytes(), 0x8c010000, 0x8c112000)
     record = region(entry["payload"], CDDA_KERNEL_CAPABILITY_OFFSET, 64, "CD music kernel capability")
-    if sum(map(bool, (WWP_KERNEL, WORMS_KERNEL, BAM4_KERNEL))) > 1:
+    if sum(map(bool, (WWP_KERNEL, WORMS_KERNEL, BAM4_KERNEL, ARMADA_KERNEL))) > 1:
         raise ValueError("Select one sound group's kernel")
     kernel, profile = ((WWP_KERNEL, 4) if WWP_KERNEL else (WORMS_KERNEL, 3) if WORMS_KERNEL else
-                       (BAM4_KERNEL, 2))
+                       (BAM4_KERNEL, 2) if BAM4_KERNEL else (ARMADA_KERNEL, 1))
     # The record carries its sound profile's pool, by which K-UI admits it; a
     # kernel with another RAM end has its own pool, checked in the linked stage.
     pool_begin = 0x8ce70000 if WORMS_KERNEL else POOL_BEGIN
@@ -436,6 +479,27 @@ STREAM_BUS_VALID_SPAN_OFFSET = 0x126
 # check compares these 16 bytes; the delivered 67b0df9469cc module has them).
 ALL_ON_CAPABILITY_OFFSET = 0x150
 ALL_ON_CAPABILITY = b"KUIAVM01" + struct.pack("<2I", 1, 4096)
+
+
+# The generic Windows CE module's record of a larger map ("KUICEM01", version 1,
+# the slots) at payload 0x140, by which K-UI prepares such a map. A stream
+# module carries it only with a kernel record, beside which K-UI looks for it.
+CE_MAP_CAPABILITY_OFFSET = 0x140
+
+
+def audit_ce_map_capability(directory, map_slots):
+    entry = inspect_elf((Path(directory) / "entry.elf").read_bytes(), 0x8c010000, 0x8c112000)
+    record = region(entry["payload"], CE_MAP_CAPABILITY_OFFSET, 16, "map capability")
+    if map_slots == MAP_SLOTS:
+        if any(record):
+            raise ValueError("A stream module with the 64-slot map carries a map record")
+        return None
+    if not (WWP_KERNEL or WORMS_KERNEL or BAM4_KERNEL):
+        raise ValueError("Only another kernel's stream module can have the larger map")
+    if record != b"KUICEM01" + struct.pack("<2I", 1, map_slots):
+        raise ValueError("The larger map's record is missing or changed")
+    return {"payload_offset": hex(CE_MAP_CAPABILITY_OFFSET), "magic": "KUICEM01", "version": 1,
+            "slots": map_slots}
 
 
 def audit_all_on_capability(directory):
@@ -813,7 +877,7 @@ BAM4_STAGE_LINKED_TARGETS = (
 
 
 def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, small_stack=False,
-                       vram=False, runs=False):
+                       vram=False, runs=False, map_slots=MAP_SLOTS):
     """Keep the complete startup proof, selecting the admitted ROM header."""
     if sum((bam4, worms, wwp)) > 1:
         raise ValueError('Select only one WinCE title profile')
@@ -835,6 +899,16 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
             if body[at:at + 4] != struct.pack('<I', original):
                 raise ValueError('Reader stack-guard pin differs from the reviewed literal')
             body[at:at + 4] = struct.pack('<I', moved)
+        bodies[key] = bytes(body)
+    if map_slots != MAP_SLOTS:
+        if map_slots != LARGER_MAP_SLOTS:
+            raise ValueError('Unreviewed size of the background reader\'s map')
+        key = ('resident', '_kui_retail_resident_init')
+        body = bytearray(bodies[key])
+        for at, original, larger in LARGER_MAP_CONSTANTS:
+            if body[at:at + 2] != struct.pack('<H', original):
+                raise ValueError("Initializer pin differs from the reviewed map constant")
+            body[at:at + 2] = struct.pack('<H', larger)
         bodies[key] = bytes(body)
     if wwp or vram:
         key = ('resident', '_kui_retail_resident_init')
@@ -861,6 +935,14 @@ def stream_boot_bodies(*, bam4=False, worms=False, wwp=False, photo_hold=True, s
             if body[offset:offset + 4] != struct.pack('<I', original):
                 raise ValueError('Title startup pin no longer matches reviewed linked literal')
             body[offset:offset + 4] = bytes(4)
+        bodies[key] = bytes(body)
+    elif ARMADA_KERNEL:
+        # Another kernel of Armada's group: its ROM header, and nothing else.
+        key = ('stage', '_kui_retail_stage_relay')
+        body = bytearray(bodies[key])
+        if body[0x234:0x238] != struct.pack('<I', ARMADA_ROMHDR | 0x20000000):
+            raise ValueError('Group startup pin no longer matches reviewed Armada ROMHDR literal')
+        body[0x234:0x238] = struct.pack('<I', armada_romhdr_p2())
         bodies[key] = bytes(body)
     if not photo_hold:
         key = ('stage', '_kui_retail_stage_relay')
@@ -1259,11 +1341,11 @@ def audit_stream_owner_code(image, locals, sizes, *, bam4=False, worms=False, ww
         raise ValueError("Native worker retains the entry binder's cache-array observer")
     return {"complete_owner_reader_bodies_pinned": len(bodies),
             "kernel_profile": worms_profile_name() if worms else wwp_profile_name() if wwp else
-                              bam4_profile_name() if bam4 else "armada-us",
+                              bam4_profile_name() if bam4 else armada_profile_name(),
             "current_process_p1": hex(worms_current_process() if worms else wwp_current_process() if wwp else
-                                      bam4_current_process() if bam4 else 0x8c145890),
+                                      bam4_current_process() if bam4 else armada_current_process()),
             "process_base_p1": hex(worms_process_base() if worms else wwp_process_base() if wwp else
-                                   bam4_process_base() if bam4 else 0x8c14e6e0),
+                                   bam4_process_base() if bam4 else armada_process_base()),
             "irq_mask_covers_both_walks_and_native_sample": True,
             "entire_saved_sr_restored": True, "ttb_and_sr_rechecked": True,
             "sr_stability_mask": "0x700000f0", "arithmetic_status_flags_do_not_refuse": True,
@@ -1442,7 +1524,7 @@ def audit_stream_terminal_snapshot(image, locals_, *, worms=False, restart=False
 
 def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans, stage, stage_spans,
                           *, bam4=False, worms=False, wwp=False, small_stack=False, vram=False,
-                          runs=False):
+                          runs=False, map_slots=MAP_SLOTS):
     """Pin startup quiescence and the exact post-verification arming path.
 
     This intentionally checks complete compiled bodies, not a source-text
@@ -1471,7 +1553,7 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
     if vram and not (small_stack or runs):
         raise ValueError('The video-memory reader needs the small-stack layout, or SCI3 with the music by runs')
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
-                                small_stack=small_stack, vram=vram, runs=runs)
+                                small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     reservation_end = CE_CDDA_SMALL_STACK_BOTTOM if small_stack else LOW_LIMIT
     required = STREAM_BOOT_REQUIRED | ({('resident', '_purge.lto_priv.0')} if wwp or vram else set())
@@ -1511,7 +1593,7 @@ def audit_stream_boot_arm(controller, controller_spans, resident, resident_spans
         raise ValueError("Missing stream bootstrap reviewed body pins")
     return {"entry_slot": slot, "descriptor_address": hex(descriptor),
             "romhdr_p2": hex(worms_romhdr_p2() if worms else wwp_romhdr_p2() if wwp else
-                              bam4_romhdr_p2() if bam4 else 0xac141420),
+                              bam4_romhdr_p2() if bam4 else armada_romhdr_p2()),
             "preserves_controller_zero_check": True, "attach_only_after_relay": True,
             "bootstrap_audio_and_bus_gated": True, "complete_linked_body_pins": pinned,
             "photo_hold_frames": photo_frames, "only_final_photo_hold_removed": not photo_hold,
@@ -1527,12 +1609,13 @@ def recorded_reader_fixes(directory):
     return fields['READER_FIXES'] == '1'
 
 
-# Virtua Cop 2 (JPN)'s bootstrap 2 uses the map and work pages at the top of
-# the pool as scratch (include/kui/armada_ce_boot2_scratch.h). Only its module
-# carries the stage's repair, and its resume path calls it exactly once: after
-# the cache switch and immediately before the relay. Every other module's
-# resume path calls the relay alone.
-BOOT2_SCRATCH_KERNEL = 'VIRTUA_COP_2'
+# The bootstrap 2 of Virtua Cop 2 (JPN) and of Hello Kitty Lovely Fruit Park
+# (JPN), the same code, uses the map and work pages at the top of the pool as
+# scratch (include/kui/armada_ce_boot2_scratch.h). Only their modules carry the
+# stage's repair, and their resume path calls it exactly once: after the cache
+# switch and immediately before the relay. Every other module's resume path
+# calls the relay alone.
+BOOT2_SCRATCH_KERNELS = (('bam4', 'VIRTUA_COP_2'), ('armada', 'HELLO_KITTY_LOVELY_FRUIT_PARK'))
 BOOT2_SCRATCH_SYMBOL = '_kui_retail_stage_boot2_scratch'
 RESUME_SYMBOL, RELAY_SYMBOL = '_kui_retail_game_resume', '_kui_retail_stage_relay'
 SH_NOP, SH_JSR_R0, SH_JMP_R0, SH_OCBP_R0 = 0x0009, 0x400b, 0x402b, 0x00a3
@@ -1623,6 +1706,17 @@ def recorded_small_stack(directory):
     return value == '1'
 
 
+def recorded_map_slots(directory):
+    """The slots of the background reader's own map that a stream build recorded (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return MAP_SLOTS
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('MAP_SLOTS', str(MAP_SLOTS))
+    if value not in (str(MAP_SLOTS), str(LARGER_MAP_SLOTS)):
+        raise ValueError('Stream build has an invalid MAP_SLOTS record: ' + str(directory))
+    return int(value)
+
+
 def recorded_boot2_scratch(directory):
     """Whether a stream build recorded the bootstrap-2 scratch repair (its reader-config)."""
     path = Path(directory) / 'reader-config'
@@ -1635,7 +1729,7 @@ def recorded_boot2_scratch(directory):
 
 
 def audit_boot2_scratch(stage, *, expected):
-    """Pin the resume path's calls: the relay alone, or Virtua Cop 2's repair and then the relay."""
+    """Pin the resume path's calls: the relay alone, or the bootstrap-2 repair and then the relay."""
     symbols, payload, end = stage['symbols'], stage['payload'], stage['memory_end']
     repair = symbols.get(BOOT2_SCRATCH_SYMBOL)
     carried = sorted(name for name in symbols if 'boot2_scratch' in name)
@@ -1766,9 +1860,11 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("Embedded controller is missing, misaligned or different")
     seed_address = audit_seed(stage,stream=stream, worms=worms)
     boot2_scratch = recorded_boot2_scratch(directory)
-    if boot2_scratch and not (stream and bam4 and not cdda_vmu and BAM4_KERNEL and
-                              BAM4_KERNEL['name'] == BOOT2_SCRATCH_KERNEL):
-        raise ValueError("The bootstrap-2 scratch repair belongs only to Virtua Cop 2's kernel module")
+    boot2_kernel = (('bam4', BAM4_KERNEL['name']) if bam4 and BAM4_KERNEL else
+                    ('armada', ARMADA_KERNEL['name']) if ARMADA_KERNEL else None)
+    if boot2_scratch and not (stream and not cdda_vmu and boot2_kernel in BOOT2_SCRATCH_KERNELS):
+        raise ValueError("The bootstrap-2 scratch repair belongs only to Virtua Cop 2's and "
+                         "Hello Kitty Lovely Fruit Park's kernel modules")
     boot2_scratch = audit_boot2_scratch(stage, expected=boot2_scratch)
     small_stack = recorded_small_stack(directory)
     if small_stack and not (stream and bam4 and not cdda_vmu and BAM4_KERNEL and
@@ -1812,6 +1908,11 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     resident_spans = function_sizes(resident_elf, kinds=(1, 2))
     if sci3:
         name_single_purge(resident["symbols"], resident_spans)
+    map_slots = recorded_map_slots(directory)
+    if map_slots != MAP_SLOTS and not sci3:
+        raise ValueError("Only SCI3's reader has room for the larger map")
+    if stream and (resident_spans.get("_manifest") or (0, 0))[1] != 252 + 12 * map_slots:
+        raise ValueError("The background reader's map differs from the build's record")
     stream_bus = audit_stream_bus(controller, controller_locals, resident,
                                    resident_spans, worms=worms,
                                    cdda_vmu=cdda_vmu, runs=runs) if stream else None
@@ -1822,7 +1923,8 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     stream_boot_arm = audit_stream_boot_arm(controller, controller_sizes, resident,
                           resident_spans, stage,
                           function_sizes(stage_elf, kinds=(1, 2)), bam4=bam4, worms=worms,
-                          wwp=wwp, small_stack=small_stack, vram=vram, runs=runs) if stream and not cdda_vmu else (
+                          wwp=wwp, small_stack=small_stack, vram=vram, runs=runs,
+                          map_slots=map_slots) if stream and not cdda_vmu else (
                           "not established for the combined CD music and virtual A2 build" if cdda_vmu else None)
     if resident["symbols"].get("_kui_armada_ce_bind_probe") != controller_base:
         raise ValueError("Resident controller call target moved")
@@ -1865,7 +1967,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("Excerpt entry is not covered by bounded masked-stack audit")
     return {"controller_entry": hex(controller_base), "controller_memory_end": hex(controller["memory_end"]),
             "title_profile": worms_profile_name() if worms else wwp_profile_name() if wwp else
-                             bam4_profile_name() if bam4 else "armada-us",
+                             bam4_profile_name() if bam4 else armada_profile_name(),
             "stream_profile": stream, "stream_controller_contract": stream_contract,
             "controller_payload_bytes": len(controller["payload"]), "controller_unresolved_symbols": 0,
             "controller_integer_instructions": instructions, "exact_authored_deferred_bridge": True,
@@ -1904,16 +2006,18 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "stream_bus": stream_bus, "stream_boot_arm": stream_boot_arm,
             "all_on_capability": audit_all_on_capability(directory) if cdda_vmu else None,
             "cdda_kernel_capability": audit_cdda_kernel_capability(directory) if stream else None,
+            "reader_map_slots": map_slots,
+            "map_capability": audit_ce_map_capability(directory, map_slots) if stream else None,
             "terminal_snapshot": terminal_snapshot, "drive_status_projection": drive_projection,
             "linked_direct_calls": direct_calls}
 
 
 def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=False, small_stack=False,
-                          vram=False, runs=False):
+                          vram=False, runs=False, map_slots=MAP_SLOTS):
     """Reject entry-slot, gate, every compiled guard and ordering bit."""
     STREAM_BASE, _, _, _ = stream_layout(worms=worms)
     bodies = stream_boot_bodies(bam4=bam4, worms=worms, wwp=wwp, photo_hold=photo_hold,
-                                small_stack=small_stack, vram=vram, runs=runs)
+                                small_stack=small_stack, vram=vram, runs=runs, map_slots=map_slots)
     relocations = stream_boot_relocs(wwp=wwp, photo_hold=photo_hold, vram=vram, runs=runs)
     fixtures = {}
     for image_name, image_base in (("controller", STREAM_BASE),
@@ -1983,7 +2087,7 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
             args.extend((changed_image if changed_name == owner and changed_image is not None else fixture,
                          changed_spans if changed_name == owner and changed_spans is not None else spans))
         return audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, small_stack=small_stack,
-                                     vram=vram, runs=runs)
+                                     vram=vram, runs=runs, map_slots=map_slots)
     proof = check_boot()
     assert proof["entry_slot"] == 52 and proof["preserves_controller_zero_check"]
     assert proof["attach_only_after_relay"] and proof["bootstrap_audio_and_bus_gated"]
@@ -1997,6 +2101,8 @@ def stream_boot_self_test(*, bam4=False, worms=False, wwp=False, photo_hold=Fals
         cases.append(("Small-stack guard literal", {"small_stack": False, "vram": False}))
     if vram and not wwp:  # World Party's purge has moved either way; its pool guard tells them apart
         cases.append(("Video-memory reader's purge relocation", {"small_stack": small_stack, "vram": False}))
+    if map_slots != MAP_SLOTS:
+        cases.append(("Larger map's constants", {"small_stack": small_stack, "vram": vram}))
     for label, without in cases:
         try:
             audit_stream_boot_arm(*args, bam4=bam4, worms=worms, wwp=wwp, runs=runs, **without)
@@ -2583,6 +2689,7 @@ def self_test():
         checks += stream_boot_self_test(**profile, runs=True, vram=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True)
     checks += stream_boot_self_test(bam4=True, small_stack=True, vram=True)
+    checks += stream_boot_self_test(wwp=True, runs=True, map_slots=LARGER_MAP_SLOTS)
     for profile in ({"bam4": True}, {"worms": True}, {"wwp": True}):
         try:
             check(Path('/nonexistent-cdda-profile-audit'), **profile)
@@ -2764,10 +2871,13 @@ def main():
     parser.add_argument("--bam4-kernel", metavar="NAME",
                         help="With --bam4: another kernel of Bust-A-Move 4's group "
                              "(include/kui/wince_cdda_bam4_kernels.h)")
+    parser.add_argument("--armada-kernel", metavar="NAME",
+                        help="With --stream and no title profile: another kernel of Armada's group "
+                             "(include/kui/wince_cdda_armada_kernels.h)")
     parser.add_argument('--wwp-drive-link', type=Path, metavar='ELF',
                         help='Emit one checked WWP scalar linker assignment from the controller ELF')
     args = parser.parse_args()
-    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL
+    global CDDA_VMU_TIMING, WWP_KERNEL, BAM4_KERNEL, WORMS_KERNEL, ARMADA_KERNEL
     WWP_KERNEL = wwp_kernel_record(args.wwp_kernel) if args.wwp_kernel else None
     if args.wwp_drive_link:
         if args.directory or args.self_test or args.stream or args.bam4 or args.worms or args.wwp:
@@ -2788,6 +2898,9 @@ def main():
         parser.error('--worms-kernel applies only to --worms')
     if args.bam4_kernel and not args.bam4:
         parser.error('--bam4-kernel applies only to --bam4')
+    if args.armada_kernel and (not args.stream or args.bam4 or args.worms or args.wwp or args.cdda_vmu):
+        parser.error("--armada-kernel applies only to Armada's --stream profile")
+    ARMADA_KERNEL = armada_kernel_record(args.armada_kernel) if args.armada_kernel else None
     WORMS_KERNEL = worms_kernel_record(args.worms_kernel) if args.worms_kernel else None
     CDDA_VMU_TIMING = args.timing
     BAM4_KERNEL = bam4_kernel_record(args.bam4_kernel) if args.bam4_kernel else None

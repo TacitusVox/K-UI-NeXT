@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Synthetic maps only; no disc, bootstrap or kernel bytes. Built for the
  * Virtua Cop 2 module's profile: Bust-A-Move 4's sound group with Virtua Cop
- * 2's kernel record (KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2). */
+ * 2's kernel record (KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2). And for Hello
+ * Kitty Lovely Fruit Park's: Armada's group with that kernel's record. */
 #define KUI_ARMADA_CE_STREAM 1
 #include "kui/armada_ce_boot2_scratch.h"
 #include <assert.h>
@@ -11,11 +12,25 @@
 static unsigned checks;
 #define CHECK(x) do { assert(x); ++checks; } while(0)
 
+#if KUI_WINCE_CDDA_BAM4
+#define TEST_DISC "Virtua Cop 2"
+#define TEST_KERNEL_BYTES KUI_WINCE_CDDA_BAM4_KERNEL_BYTES
+#define TEST_IP_CRC UINT32_C(0x3f7f1c3d)
+_Static_assert(KUI_WINCE_CDDA_BAM4_KERNEL==KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2,
+               "The repair belongs to this kernel's module");
+#else
+#define TEST_DISC "Hello Kitty Lovely Fruit Park"
+#define TEST_KERNEL_BYTES KUI_WINCE_CDDA_ARMADA_KERNEL_BYTES
+#define TEST_IP_CRC UINT32_C(0x22291cb2)
+_Static_assert(KUI_WINCE_CDDA_ARMADA_KERNEL==KUI_WINCE_CDDA_ARMADA_KERNEL_HELLO_KITTY_LOVELY_FRUIT_PARK,
+               "The repair belongs to this kernel's module");
+#endif
+
 static struct kui_retail_manifest full_map(void) {
     const unsigned count=6u;
     struct kui_retail_manifest map={.card_sectors=1000000u,.partition_start=1u,
         .partition_end=1000000u,.track_count=count,.extent_count=count,.session_lba=45000u,
-        .boot_lba=45010u,.boot_bytes=KUI_WINCE_CDDA_BAM4_KERNEL_BYTES,
+        .boot_lba=45010u,.boot_bytes=TEST_KERNEL_BYTES,
         .storage_transport=KUI_STORAGE_SCI,.reader=KUI_RETAIL_READER_STANDARD,
         .flags=KUI_RETAIL_IMAGE_BOOT_CRC,.ip_crc32=KUI_ARMADA_CE_BOOT2_SCRATCH_IP_CRC};
     strcpy(map.title,"Synthetic");strcpy(map.product,"OTHER");strcpy(map.bootfile,"0WINCEOS.BIN");
@@ -86,7 +101,7 @@ static bool untouched(void) {
 
 #define REPAIR(ip) kui_armada_ce_boot2_scratch_repair(map,work,sizeof(work),&seed,&stage,(ip))
 int main(void) {
-    CHECK(KUI_WINCE_CDDA_BAM4_KERNEL==KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2);
+    CHECK(KUI_ARMADA_CE_BOOT2_SCRATCH_IP_CRC==TEST_IP_CRC);
     CHECK(KUI_ARMADA_CE_STREAM_MAP_BEGIN==0x8cfbf000u && KUI_ARMADA_CE_STREAM_WORK_BEGIN==0x8cfc0000u &&
           KUI_ARMADA_CE_STREAM_GUARD_END==0x8cfd0000u);
     CHECK(KUI_ARMADA_CE_BOOT2_SCRATCH_STACK_TOP==KUI_ARMADA_CE_STREAM_WORK_BEGIN &&
@@ -146,6 +161,6 @@ int main(void) {
     CHECK(untouched());
     /* KUI_ARMADA_CE_BOOT2_SCRATCH_COPY_CHANGED (the map reads back different
      * after the copy) needs failing RAM; the stage stops on it all the same. */
-    printf("PASS bootstrap-2 scratch repair: Virtua Cop 2's IP.BIN reinstalls the map and work pages from a proven stage copy; another IP.BIN changes nothing; a damaged, refused or mismatched copy and missing arguments change nothing and name their reason (%u checks)\n",checks);
+    printf("PASS bootstrap-2 scratch repair: " TEST_DISC "'s IP.BIN reinstalls the map and work pages from a proven stage copy; another IP.BIN changes nothing; a damaged, refused or mismatched copy and missing arguments change nothing and name their reason (%u checks)\n",checks);
     return 0;
 }

@@ -8,7 +8,7 @@
  * build (SOUND in their record, kui/wince_cdda_wwp_sound.h). Otherwise they
  * differ only in placement: where the kernel's data block lies, as a shift from
  * World Party's, where the ROM header and the three sound DLLs' ROM table
- * entries are, RAM start and free and, for two kernels, RAM end. tools/wince_cdda_wwp_kernels.py derives
+ * entries are, RAM start and free and, for some kernels, RAM end. tools/wince_cdda_wwp_kernels.py derives
  * these from each kernel; docs/evidence/wince-cdda-wwp-kernels-2026-11-21.json
  * records them.
  *
@@ -20,7 +20,9 @@
  * map of every module here carry for K-UI, which only recognises them by it: a
  * kernel with another RAM end (RAM_END and OEM_BYTES in its record) has its pool
  * below that end, and its stage moves the map's addresses there
- * (src/loader/retail_stage.c). A module built for a kernel
+ * (src/loader/retail_stage.c). Where RAM end lies above World Party's, K-UI's
+ * stage and its stack are in the way: such a record has POOL_END too, which
+ * keeps the pool in World Party's place. A module built for a kernel
  * other than World Party's is ce-cdda-<first 12 hex digits of its SHA-256>.kui
  * and carries the KUICDK01 record at payload 0x300 (src/loader/retail_entry.S). */
 #define KUI_WINCE_CDDA_WWP_PROFILE 4
@@ -50,6 +52,9 @@
 #define KUI_WINCE_CDDA_WWP_KERNEL_GUNSHIP_ELITE 20
 #define KUI_WINCE_CDDA_WWP_KERNEL_MISS_MOONLIGHT 21
 #define KUI_WINCE_CDDA_WWP_KERNEL_SNO_CROSS 22
+#define KUI_WINCE_CDDA_WWP_KERNEL_RAINBOW_SIX 23
+#define KUI_WINCE_CDDA_WWP_KERNEL_KISS_PSYCHO_CIRCUS 24
+#define KUI_WINCE_CDDA_WWP_KERNEL_NIGHTMARE_CREATURES_2 25
 #ifndef KUI_WINCE_CDDA_WWP_KERNEL
 #define KUI_WINCE_CDDA_WWP_KERNEL KUI_WINCE_CDDA_WWP_KERNEL_WORMS_WORLD_PARTY
 #endif
@@ -436,6 +441,63 @@
 #define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
     0xb6,0x8a,0x73,0x2a,0x30,0xce,0x51,0x45,0x28,0x73,0x45,0x5c,0xd5,0x46,0xd7,0xfd, \
     0xb9,0x78,0xab,0x2f,0x1e,0x09,0xf8,0x85,0x42,0xa9,0x7e,0x03,0x9d,0x4d,0xd5,0xa7
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_RAINBOW_SIX
+/* Tom Clancy's Rainbow Six (US, T40401N): RAM end 0x8c500000 */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0x9c000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c131874
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x575bec1e
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c132000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c140000
+#define KUI_WINCE_CDDA_WWP_RAM_END 0x8c500000
+#define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x30000
+#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c1318e8
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c131ae8
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c131b08
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1189888
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0x5d0a21e9
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0xa9a8e470
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0xf9,0xfc,0x0d,0xb1,0xcd,0xa9,0x2e,0x2a,0xaa,0x42,0x4b,0x10,0x8b,0xb4,0x90,0x43, \
+    0x69,0x9b,0xd2,0xbd,0x9a,0xd7,0xac,0xcf,0x5c,0x13,0xc6,0xd7,0x00,0x68,0x67,0x27
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_KISS_PSYCHO_CIRCUS
+/* KISS Psycho Circus: The Nightmare Child (US, T41901N) */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT (-0x98000)
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c134b0c
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x2c353792
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c135000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c144000
+#define KUI_WINCE_CDDA_WWP_RAM_END 0x8cff0000
+#define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x10000
+#define KUI_WINCE_CDDA_WWP_POOL_END 0x8cfd0000
+#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_KISS_PSYCHO_CIRCUS
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c134b80
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c134d80
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c134da0
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 1202176
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0x0bdd0481
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0x9eca10d4
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0x0f,0xe8,0x94,0xcf,0xd6,0x97,0x48,0xd1,0xf6,0xe6,0x3c,0x58,0x00,0x81,0x5c,0xd2, \
+    0xcd,0xa0,0x00,0xa8,0x99,0xfc,0x6b,0xb3,0xc4,0x9f,0x60,0xd9,0xcd,0x96,0xbf,0xb4
+#elif KUI_WINCE_CDDA_WWP_KERNEL == KUI_WINCE_CDDA_WWP_KERNEL_NIGHTMARE_CREATURES_2
+/* Nightmare Creatures II (US, T9504M): 89 tracks, so its reader has the
+ * larger map (KUI_CE_CDDA_MAP_SLOTS, Makefile.armada-stream) */
+#define KUI_WINCE_CDDA_WWP_DATA_SHIFT 0x90000
+#define KUI_WINCE_CDDA_WWP_ROMHDR 0x8c25ee08
+#define KUI_WINCE_CDDA_WWP_ROMHDR_CRC 0x4ba889a5
+#define KUI_WINCE_CDDA_WWP_RAM_START 0x8c260000
+#define KUI_WINCE_CDDA_WWP_RAM_FREE 0x8c26c000
+#define KUI_WINCE_CDDA_WWP_SOUND KUI_WINCE_CDDA_WWP_SOUND_ARCADE_HITS_2
+#define KUI_WINCE_CDDA_WWP_COREDLL_TOC 0x8c25ee7c
+#define KUI_WINCE_CDDA_WWP_SNDCORE_TOC 0x8c25f0bc
+#define KUI_WINCE_CDDA_WWP_DSOUND_TOC 0x8c25f0dc
+#define KUI_WINCE_CDDA_WWP_KERNEL_BYTES 2424832
+#define KUI_WINCE_CDDA_WWP_PREFIX_CRC 0xde4d55b9
+#define KUI_WINCE_CDDA_WWP_BODY_CRC 0x1c0f852b
+#define KUI_WINCE_CDDA_WWP_SHA256_BYTES \
+    0x59,0x08,0xb5,0xd3,0x0c,0x5f,0x8f,0x3f,0xd3,0x66,0x12,0x14,0xcd,0xbb,0xae,0x34, \
+    0x59,0x37,0x4d,0xfe,0xc0,0x13,0x6d,0xbb,0xf6,0x22,0x6a,0x77,0x45,0xf5,0x52,0x7b
 #else
 #error "Unknown World Party group kernel"
 #endif
@@ -444,6 +506,9 @@
 #ifndef KUI_WINCE_CDDA_WWP_RAM_END
 #define KUI_WINCE_CDDA_WWP_RAM_END 0x8cfd0000
 #define KUI_WINCE_CDDA_WWP_OEM_BYTES 0x30000
+#endif
+#ifndef KUI_WINCE_CDDA_WWP_POOL_END
+#define KUI_WINCE_CDDA_WWP_POOL_END KUI_WINCE_CDDA_WWP_RAM_END
 #endif
 #ifndef KUI_WINCE_CDDA_WWP_SOUND
 #define KUI_WINCE_CDDA_WWP_SOUND 0

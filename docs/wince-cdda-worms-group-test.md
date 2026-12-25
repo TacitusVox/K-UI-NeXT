@@ -13,8 +13,9 @@ Armageddon's CD music adapter on its other kernels, in the pattern of
 |---|---|---|
 | `39b80e305947` | Worms Armageddon (US and PAL) | the reference, `ce-cdda-worms.kui` unchanged |
 | `018e747e54e5` | Sega Rally 2 (US, MK-51019) | this build, `ce-cdda-018e747e54e5.kui` |
+| `562da08daac5` | Space Griffon VF-9 (JPN) | record since 25 Dec 2026, host checked |
+| `3bc1b35610c9` | NFL Quarterback Club 2000 (US, T-8101N) | record since 25 Dec 2026, with a [DirectSound build](evidence/wince-cdda-worms-sound-build-2026-12-24.md) of its own; [module](wince-cdda-four-us-games-test.md), host checked |
 | `bbea2717ffdb`, `085f114ce0c7` | Sega Rally 2 (PAL) | kernels not at hand; CHD images |
-| `562da08daac5` | Space Griffon VF-9 (JPN) | kernel not at hand |
 
 Sega Rally 2 (JPN) has another `nk.exe` and DirectSound build (S15).
 
@@ -34,11 +35,14 @@ is found by its structure; RAM ends at `0x8cef0000`, so the pool stays at
 Derived values: [evidence](evidence/wince-cdda-worms-kernels-2026-12-24.json).
 
 The disc also carries `DSOUND.DLL`, the same file as Worms Armageddon's disc,
-and no `SNDCORE.DLL`. In the data session of 19 Nov 2026 the game had loaded
-the disc's `dsound.dll` ([session 1](wince-data-session-1.md)), so the binder
-should pair it with the ROM's `sndcore.dll`. The binder identifies each module
-on its own, but **no console run has exercised that pair**. It is this test's
-main question.
+and `SNDCORE.DLL` (19,297 bytes, sector 547,033). That copy was left out of the
+startup bundle by its size budget, so it was not compared; its size is that of
+the copy on Worms Armageddon's disc. (Until 25 Dec 2026 this page said that the
+disc has no `SNDCORE.DLL`. That was wrong.) In the data session of 19 Nov 2026
+the game had loaded the disc's `dsound.dll`
+([session 1](wince-data-session-1.md)). Which `sndcore.dll` it runs with is not
+known. The binder identifies each module on its own and takes either copy, if
+the disc's is Worms Armageddon's.
 
 Its IP.BIN has the standard bootstrap 2: from `0x3700` on it differs from
 Worms Armageddon's only in the library banner, so Virtua Cop 2's scratch
@@ -84,3 +88,59 @@ ships, because it requires the recorded kernels and the shipped files to agree.
 With CD music On: is there music at the title and menus, does it play and
 change over two stages, are speech and engine sounds right, and is there any
 lag or gap against CD music Off?
+
+## Three games with an older build of the system (25 Dec 2026)
+
+**Status: modules built and host checked at `c6899548ce2a`, not delivered.
+Console: not run.** Roadmap step S15, the "WebTV/CE2-B" part. The modules have
+[SCI3](wince-sci3.md) and [the music by runs](wince-music-runs.md).
+
+| Kernel | Game (Japan) | CD audio tracks | Its sound DLLs |
+|---|---|---|---|
+| `f567fb8938cc` | Kitahei Gold (T39801M) | 11 (4 to 14) | in the ROM and on the disc |
+| `a77326593383` | Eisei Meijin III (T9503M) | 7 (4 to 10) | on the disc only |
+| `45ffe778a6d0` | Super Producers (T14303M) | 15 (4 to 18) | on the disc only |
+
+These kernels carry an earlier link of Worms Armageddon's Windows CE. The review
+([record](evidence/wince-cdda-worms-older-build-2026-12-25.md)) found the
+functions the reader and the player use unchanged but for a debug message; only
+their places differ. So they are records of this group, sound profile 3, which the
+installed K-UI already admits. Their records name the `dsound.dll` and
+`coredll.dll` builds, whose places are in `include/kui/wince_cdda_worms_dlls.h`.
+Derived values: [evidence](evidence/wince-cdda-worms-kernels-2026-12-25.json).
+
+All three programs (`KITAHEI.EXE`, `EISEI3.EXE`, `SUPERDC.EXE`) import
+DirectSoundCreate. In [data session 1](wince-data-session-1.md) Kitahei Gold and
+Super Producers ran on the generic reader and had loaded the disc's `dsound.dll`.
+Kitahei Gold's and Eisei Meijin III's bootstrap 2 is the standard one. Super
+Producers' has the play-history recorder, whose scratch lies above this group's
+pool ([list](wince-cdda-armada-group-test.md#its-bootstrap-2-writes-into-the-stream-pool)).
+
+| Module (`c6899548ce2a`) | Bytes | Payload CRC | SHA-256 |
+|---|---|---|---|
+| `ce-cdda-f567fb8938cc.kui` | 137,908 | `7EF71918` | `aa70301e3fcb8a29...` |
+| `ce-cdda-a77326593383.kui` | 137,876 | `91C8F357` | `0811f5d0588243a4...` |
+| `ce-cdda-45ffe778a6d0.kui` | 137,876 | `47F6E9DA` | `91a16d576def06bc...` |
+
+- **The modules.** The linked instruction, loader layout, call and stream checks
+  pass for each with `--worms-kernel`.
+- **K-UI admission.** `test-wince-packaged-prepare --worms-kernel` with each module
+  and its real kernel, raw and 2048-byte DATA: 932,701, 930,923 and 930,599 checks.
+  It refuses a kernel with one bit changed.
+- **Host.** The group's tests run for all six kernels (runtime admission, sound
+  binder, native lease). Where the ROM has no sound DLL, the binder test uses the
+  disc's form and refuses the pair when one of its witnesses changes.
+- **Existing readers.** All 24 Windows CE recipes, built from `c689954` with the label
+  `cecompare000`, match the payload digests recorded for `main`.
+- **Not run:** the console and the games' own programs. No console run of a CD music
+  module has had both sound DLLs from a disc yet; Eisei Meijin III and Super
+  Producers depend on it.
+
+**Questions for the console test,** CD music On: is there music at the title and in
+the game, does it stop and change with the scene, and are the voices right? Super
+Producers first: its movies are the ones the slow window was tuned on
+([record](wince-slow-window-test.md)), so say whether they still run without a hang.
+
+Sega Rally 2 (JPN) is an earlier link still. It fits but for one thing: its
+DirectSound keeps a stopped buffer's voices, and the player waits for them to be
+given back ([record](evidence/wince-cdda-worms-older-build-2026-12-25.md#sega-rally-2-jpn-an-earlier-link-not-only-a-matter-of-values)).

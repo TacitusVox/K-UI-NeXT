@@ -31,10 +31,11 @@
 #define KUI_ARMADA_CE_EXCERPT_RAM_START KUI_BAM4_CE_RAM_START
 #define KUI_ARMADA_CE_EXCERPT_RAM_FREE KUI_BAM4_CE_RAM_FREE
 #else
-#define KUI_ARMADA_CE_EXCERPT_ROMHDR UINT32_C(0x8c141420)
-#define KUI_ARMADA_CE_EXCERPT_ROMHDR_CRC UINT32_C(0x7ddd77a1)
-#define KUI_ARMADA_CE_EXCERPT_RAM_START UINT32_C(0x8c142000)
-#define KUI_ARMADA_CE_EXCERPT_RAM_FREE UINT32_C(0x8c150000)
+#include "kui/wince_cdda_armada_kernel.h"
+#define KUI_ARMADA_CE_EXCERPT_ROMHDR KUI_ARMADA_CE_ROMHDR
+#define KUI_ARMADA_CE_EXCERPT_ROMHDR_CRC KUI_ARMADA_CE_ROMHDR_CRC
+#define KUI_ARMADA_CE_EXCERPT_RAM_START KUI_ARMADA_CE_RAM_START
+#define KUI_ARMADA_CE_EXCERPT_RAM_FREE KUI_ARMADA_CE_RAM_FREE
 #endif
 #define KUI_ARMADA_CE_EXCERPT_RAM_END_WORD (KUI_ARMADA_CE_EXCERPT_ROMHDR+28u)
 #define KUI_ARMADA_CE_EXCERPT_STAGE_BEGIN UINT32_C(0x8ce10000)
@@ -45,11 +46,17 @@
 #elif defined(KUI_WINCE_CDDA_WWP) && KUI_WINCE_CDDA_WWP == 1
 #define KUI_ARMADA_CE_EXCERPT_POOL_BEGIN KUI_WWP_CE_POOL_BEGIN
 #define KUI_ARMADA_CE_EXCERPT_POOL_END KUI_WWP_CE_POOL_END
+#define KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END KUI_WWP_CE_RAM_END
 #define KUI_ARMADA_CE_EXCERPT_OEM_BYTES KUI_WWP_CE_OEM_BYTES
 #else
 #define KUI_ARMADA_CE_EXCERPT_POOL_BEGIN UINT32_C(0x8cf50000)
 #define KUI_ARMADA_CE_EXCERPT_POOL_END UINT32_C(0x8cfd0000)
 #define KUI_ARMADA_CE_EXCERPT_OEM_BYTES UINT32_C(0x00030000)
+#endif
+/* RAM end in the kernel's own ROM header. The pool ends there, except for a
+ * kernel whose record keeps it lower (kui/wince_cdda_wwp_kernels.h). */
+#ifndef KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END
+#define KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END KUI_ARMADA_CE_EXCERPT_POOL_END
 #endif
 #define KUI_ARMADA_CE_EXCERPT_SEED_WORDS 16u
 #define KUI_ARMADA_CE_EXCERPT_SEED_BYTES 64u
@@ -195,8 +202,8 @@ static inline bool kui_armada_ce_excerpt_pool_header_valid(const uint8_t *header
         kui_armada_ce_excerpt_crc32(header,bytes)==KUI_ARMADA_CE_EXCERPT_ROMHDR_CRC &&
         kui_armada_ce_excerpt_le32(header+20u)==KUI_ARMADA_CE_EXCERPT_RAM_START &&
         kui_armada_ce_excerpt_le32(header+24u)==KUI_ARMADA_CE_EXCERPT_RAM_FREE &&
-        kui_armada_ce_excerpt_le32(header+28u)==KUI_ARMADA_CE_EXCERPT_POOL_END &&
-        kui_armada_ce_excerpt_le32(header+60u)==KUI_ARMADA_CE_EXCERPT_POOL_END &&
+        kui_armada_ce_excerpt_le32(header+28u)==KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END &&
+        kui_armada_ce_excerpt_le32(header+60u)==KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END &&
         kui_armada_ce_excerpt_le32(header+64u)==KUI_ARMADA_CE_EXCERPT_OEM_BYTES;
 }
 /* Every rejection leaves out unchanged. No caller memory, PCM, original
@@ -215,7 +222,7 @@ static inline enum kui_armada_ce_excerpt_pool_status kui_armada_ce_excerpt_pool_
     if(in->seed[KUI_ARMADA_CE_EXCERPT_SEED_PCM_CRC32]!=in->pcm_crc32)
         return KUI_ARMADA_CE_EXCERPT_POOL_PCM_CRC;
     const struct kui_armada_ce_excerpt_pool_plan plan={
-        KUI_ARMADA_CE_EXCERPT_RAM_END_WORD,KUI_ARMADA_CE_EXCERPT_POOL_END,
+        KUI_ARMADA_CE_EXCERPT_RAM_END_WORD,KUI_ARMADA_CE_EXCERPT_KERNEL_RAM_END,
         KUI_ARMADA_CE_EXCERPT_POOL_BEGIN,KUI_ARMADA_CE_EXCERPT_POOL_BEGIN,
         KUI_ARMADA_CE_EXCERPT_POOL_END,KUI_ARMADA_CE_EXCERPT_PCM_BEGIN,
         KUI_ARMADA_CE_EXCERPT_PCM_BYTES,in->pcm_crc32,KUI_ARMADA_CE_EXCERPT_SECTORS,

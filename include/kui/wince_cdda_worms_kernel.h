@@ -9,10 +9,11 @@
  * contract. Whole-kernel admission must precede use.
  *
  * Another kernel of the group (kui/wince_cdda_worms_kernels.h, selected by
- * KUI_WINCE_CDDA_WORMS_KERNEL) carries this nk.exe build: its NK globals below
- * move by its data block's shift; its ROM header, RAM start and free and the
- * sound DLLs' ROM table entries are its own. Only a full-stream CD music
- * module is built for another kernel (Makefile.armada-stream). */
+ * KUI_WINCE_CDDA_WORMS_KERNEL) carries this nk.exe build, or the older one
+ * whose entry function alone differs: its NK globals below move by its data
+ * block's shift; its ROM header, RAM start and free and the sound DLLs' ROM
+ * table entries (zero where the ROM has none) are its own. Only a full-stream
+ * CD music module is built for another kernel (Makefile.armada-stream). */
 #if KUI_WINCE_CDDA_WORMS_KERNEL != KUI_WINCE_CDDA_WORMS_KERNEL_WORMS_ARMAGEDDON && !KUI_ARMADA_CE_STREAM
 #error "Another kernel of Worms Armageddon's group has a full-stream CD music module only"
 #endif

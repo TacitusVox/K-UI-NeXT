@@ -18,10 +18,54 @@ static const uint32_t generic_handle=0x12345679u;
 #if defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 static const uint32_t generic_app_offset[5]={0xa4c90u,0xad240u,0xa4d78u,0x127ba8u,0xd215cu};
 static const uint32_t generic_app_bytes[5]={32u,12u,12u,4u,4u};
+/* Each DLL build's values, spelled out apart from kui/wince_cdda_worms_dlls.h. */
+#if KUI_WINCE_CDDA_WORMS_CORE == KUI_WINCE_CDDA_WORMS_CORE_KITAHEI_GOLD
+static const uint32_t generic_api_rva[11]={0x83d8u,0x7eccu,0x7dbcu,0x7eecu,0x7e30u,
+    0x7be8u,0x7f64u,0x7f6cu,0x82fcu,0x8390u,0x7fc4u};
+static const uint32_t worms_core[2][4]={{0x1000u,0x23000u,0x24000u,0x26000u},{0x2153fu,0x12cu,0x11a8u,0x218u}};
+_Static_assert(KUI_ARMADA_CE_LIVE_COREDLL_SPAN==0x29000u && KUI_ARMADA_CE_LIVE_ENTER_RVA==0x8550u &&
+    KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x85b4u,"Kitahei Gold's coredll.dll");
+#else
 static const uint32_t generic_api_rva[11]={0x8900u,0x83f4u,0x82e4u,0x8414u,0x8358u,
     0x8110u,0x848cu,0x8494u,0x8824u,0x88b8u,0x84ecu};
+static const uint32_t worms_core[2][4]={{0x1000u,0x1c000u,0x1d000u,0x1e000u},
+    {KUI_WINCE_CDDA_WORMS_CORE==KUI_WINCE_CDDA_WORMS_CORE_EISEI_MEIJIN_III?0x1a04fu:0x1a0efu,0xecu,0xfe0u,0x218u}};
+_Static_assert(KUI_ARMADA_CE_LIVE_COREDLL_SPAN==0x21000u && KUI_ARMADA_CE_LIVE_ENTER_RVA==0x8a78u &&
+    KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x8adcu,"Worms Armageddon's coredll.dll places");
+#endif
+#if KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_KITAHEI_GOLD
+static const uint32_t generic_buffer_rva[8]={0x2670u,0x2768u,0x293cu,0x3660u,
+    0x2ad8u,0x3568u,0x28acu,0x27b0u};
+static const uint32_t worms_dsound_size[4]={0x7256u,0x400u,0x610u,0x760u};
+static const uint32_t worms_dsound_identity[3]={0x14c4u,0x1850u,0x2ad8u};
+#define WORMS_PLAY_CRC 0x95d1cc5fu
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x900cu && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x9010u &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a4u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x11a4u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2e1cu,
+    "Kitahei Gold's dsound.dll");
+#elif KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_QUARTERBACK_CLUB_2000
+static const uint32_t generic_buffer_rva[8]={0x2750u,0x2848u,0x2a1cu,0x3750u,
+    0x2bb8u,0x3658u,0x298cu,0x2890u};
+static const uint32_t worms_dsound_size[4]={0x73b6u,0x400u,0x610u,0x770u};
+static const uint32_t worms_dsound_identity[3]={0x1598u,0x1924u,0x2bb8u};
+#define WORMS_PLAY_CRC 0x17ca5406u
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x900cu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f0cu,
+    "NFL Quarterback Club 2000's dsound.dll");
+/* No copy of this build is known from a disc, so one is refused. */
+#define GENERIC_DISC_COPY 0
+#else
 static const uint32_t generic_buffer_rva[8]={0x2744u,0x283cu,0x2a10u,0x3744u,
     0x2bacu,0x364cu,0x2980u,0x2884u};
+static const uint32_t worms_dsound_size[4]={0x73a6u,0x400u,0x610u,0x770u};
+static const uint32_t worms_dsound_identity[3]={0x1598u,0x1924u,0x2bacu};
+#define WORMS_PLAY_CRC 0x17ca5406u
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x900cu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f00u,
+    "Worms Armageddon's dsound.dll");
+#endif
 #else
 static const uint32_t generic_api_rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877cu,0x852cu,
     0x88acu,0x88b4u,0x8c44u,0x8cd8u,0x890cu};
@@ -59,6 +103,17 @@ static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u
 #define WWP_INIT_CRC 0x8303faf9u
 _Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1194u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x11dcu,
     "Bang! Gunship Elite's method tables");
+#elif KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_KISS_PSYCHO_CIRCUS
+static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3b08u,
+    0x30c0u,0x39f4u,0x2e98u,0x2cb0u};
+static const uint32_t wwp_sizes[2][4]={{0x6bc6u,0x460u,0x5a8u,0x806u},{0x3da0u,0x118cu,0x3e0u,0x4bcu}};
+static const uint32_t wwp_identity_rva[2][3]={{0x16e8u,0x1ad4u,0x30c0u},{0x10d8u,0x11c8u,0x12b8u}};
+#define WWP_INIT_CRC 0x69fe7f3fu
+_Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1194u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x11dcu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x810cu && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x3380u,
+    "KISS Psycho Circus's method tables, object holder and SetCurrentPosition");
+/* No copy of this build is known from a disc, so one is refused. */
+#define GENERIC_DISC_COPY 0
 #else
 static const uint32_t generic_buffer_rva[8]={0x2b7cu,0x2c68u,0x2f28u,0x3afcu,
     0x30c0u,0x39e8u,0x2e98u,0x2cb0u};
@@ -78,6 +133,9 @@ static const uint32_t generic_buffer_rva[8]={0x2910u,0x29fcu,0x2cbcu,0x39acu,
     0x2e54u,0x3898u,0x2c2cu,0x2a44u};
 #endif
 #endif
+#ifndef GENERIC_DISC_COPY
+#define GENERIC_DISC_COPY 1
+#endif
 static void no_application_reads(struct test_memory *m,unsigned owner) {
     for(unsigned range=0;range<5u;range++) for(unsigned at=0;at<generic_app_bytes[range];at+=4u) {
         uint32_t address=physical(m,owner_slot(owner)|generic_app_offset[range])+at;
@@ -85,6 +143,8 @@ static void no_application_reads(struct test_memory *m,unsigned owner) {
     }
 }
 static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) {
+    /* A kernel without a ROM table entry for them has only the disc's sound DLLs. */
+    if(!KUI_ARMADA_CE_LIVE_DSOUND_TOC && !disk) disk=1u;
     const uint32_t nodes[3]={TEST_DS_NODE,TEST_SN_NODE,TEST_CORE_NODE};
     const uint32_t bases[3]={TEST_DS_BASE,TEST_SN_BASE,TEST_CORE_BASE};
     const uint32_t tables[3]=KUI_ARMADA_CE_LIVE_TABLE_RVAS;
@@ -99,13 +159,14 @@ static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) 
     const uint32_t (*identity_rva)[3]=wwp_identity_rva;
     memcpy(sizes,wwp_sizes,sizeof(wwp_sizes));
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
-    static const uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},
-        {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x1c000u,0x1d000u,0x1e000u}};
-    static const uint32_t sizes[3][4]={{0x73a6u,0x400u,0x610u,0x770u},
-        {0x3885u,0x1184u,0x378u,0x494u},{0x1a0efu,0xecu,0xfe0u,0x218u}};
-    static const uint32_t identity_rva[2][3]={{0x1598u,0x1924u,0x2bacu},{0x1110u,0x1200u,0x12f4u}};
-    static const uint32_t identity_crc[2][3]={{0x3486e9e0u,0x06c05de7u,0x17ca5406u},
+    uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},{0x1000u,0x5000u,0x7000u,0x8000u},{0}};
+    uint32_t sizes[3][4]={{0},{0x3885u,0x1184u,0x378u,0x494u},{0}};
+    uint32_t identity_rva[2][3]={{0},{0x1110u,0x1200u,0x12f4u}};
+    static const uint32_t identity_crc[2][3]={{0x3486e9e0u,0x06c05de7u,WORMS_PLAY_CRC},
         {0x5e7cdea8u,0xa437a283u,0x05db23f8u}};
+    memcpy(rva[2],worms_core[0],sizeof(rva[2]));memcpy(sizes[2],worms_core[1],sizeof(sizes[2]));
+    memcpy(sizes[0],worms_dsound_size,sizeof(sizes[0]));
+    memcpy(identity_rva[0],worms_dsound_identity,sizeof(identity_rva[0]));
 #else
     static const uint32_t rva[3][4]={{0x1000u,0x8000u,0x9000u,0xa000u},
         {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x2e000u,0x2f000u,0x31000u}};
@@ -218,6 +279,7 @@ int main(void) {
      * though no application's code, holder or import entries exist. */
     for(unsigned owner=0;owner<32u;owner++) for(unsigned disk=0;disk<3u;disk++) {
         generic_fixture(&m,owner,disk);
+        if(disk && !GENERIC_DISC_COPY) {expect(&m,KUI_ARMADA_CE_LIVE_MODULE);++cases;continue;}
         assert(bind(&m,&sound)==KUI_ARMADA_CE_LIVE_OK);
         assert(sound.owner_process==owner_process(owner) && sound.device==(owner_slot(owner)|TEST_DEVICE));
         assert(sound.direct_sound_create==ds_alias(owner,KUI_ARMADA_CE_LIVE_CREATE_RVA));
@@ -270,7 +332,7 @@ int main(void) {
     /* The native reader retains its owner/TTB/page witnesses with no physical
      * DLL/object reads, while metadata-only destination discovery is unchanged. */
     static struct generic_native_fixture native;
-    memset(&native,0,sizeof(native));generic_fixture(&native.memory,4u,2u);
+    memset(&native,0,sizeof(native));generic_fixture(&native.memory,4u,GENERIC_DISC_COPY?2u:0u);
     assert(kui_armada_ce_stream_initial_owner(TEST_TTB,TEST_CCR,0x400880f0u,
         generic_table,&native,&native.owner));
     assert(kui_armada_ce_live_sound_bind_with_value_reader(TEST_TTB,TEST_CCR,
