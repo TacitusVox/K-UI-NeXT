@@ -23,7 +23,7 @@ tail_end = "        thd_sleep(33);\n#endif\n"
 tail = loop[tail_at:loop.index(tail_end, tail_at) + len(tail_end)]
 # Both are empty before this rule existed; the model then fails, not this file.
 ended = re.search(r"if\(!busy\) quiet_job_started=0;", loop)
-queued = re.search(r"quiet_job_started=action==54[^;]*;", loop)
+queued = re.search(r"quiet_job_started=action==54[^;]*;(\s*quiet_job_queued=quiet_job_started!=0;)?", loop)
 if queued:
     # The time belongs to the job queued in the same block, under the lock,
     # and nothing else in the loop sets it.
@@ -31,6 +31,8 @@ if queued:
     assert start < queued.start() < start + 700
     assert loop.index("mutex_lock(&lock);") < ended.start() < start
     assert len(re.findall(r"quiet_job_started\s*=[^=]", main)) == 3
+    # "Queued in this pass" is set there and ended by the tail of every pass.
+    assert len(re.findall(r"quiet_job_queued\s*=[^=]", main)) == (3 if queued.group(1) else 0)
 
 program = r'''
 #include "kui/ui_rate.h"
@@ -57,7 +59,7 @@ static void sq_wait(void) {++waits;}
 static bool busy,was_busy;
 static unsigned ui_hz_busy;
 static uint64_t last_draw,quiet_job_started;
-static bool quiet_changed;
+static bool quiet_job_queued,quiet_changed;
 static struct {bool games_turning,games_folder_turn,games_refresh,games_seek,games_flow_edge_pending;} shell;
 
 /* The screen. An idle check that is not forced paints only a changed view. */
@@ -89,7 +91,7 @@ static struct {uint64_t rows_at,ends_at;bool rows;} job;
 static uint64_t press_at;
 static unsigned turns,arrived;
 static void reset(void) {
-    clock_ms=1000;busy=was_busy=quiet_changed=false;ui_hz_busy=KUI_OPT_UI_FULL;
+    clock_ms=1000;busy=was_busy=quiet_job_queued=quiet_changed=false;ui_hz_busy=KUI_OPT_UI_FULL;
     last_draw=990;quiet_job_started=0;memset(&shell,0,sizeof(shell));memset(&job,0,sizeof(job));
     memset(&sci_video_quiet,0,sizeof(sci_video_quiet));
     painted=1;page=1;turns=arrived=waits=0;frames[0]=(struct frame){990,true,false,1};
@@ -143,6 +145,7 @@ static void which_jobs(void) {
         quiet_job_started=777;
         queue(action,1234);
         assert(quiet_job_started==(action==54u && bits==1u?1234u:0u));
+        assert(quiet_job_queued==(quiet_job_started!=0));
         busy=true;head();assert(quiet_job_started==(action==54u && bits==1u?1234u:0u));
         busy=false;head();assert(!quiet_job_started);
     }
@@ -233,14 +236,67 @@ static void held(void) {
     }
     puts("PASS quiet page turn: a held direction paints every page once and no WORKING frame");
 }
+/* The held direction repeats in the very pass that sees a turn end. */
+static void queued_as_a_turn_ends(void) {
+    for(unsigned length=1;length<=110u;length++) {
+        reset();
+        pass(length,0,true,false,false);
+        while(clock_ms<job.ends_at) pass(0,0,false,false,false);
+        assert(painted==1u && !was_busy);
+        /* This pass takes the first turn's page and queues the second turn:
+         * the page is painted now, as the old page of the running turn. */
+        pass(length,0,true,false,false);
+        assert(busy && !was_busy && !quiet_changed && slept==KUI_UI_QUIET_JOB_POLL_MS);
+        assert(painted==2u && frames[1].forced && frames[1].busy && frames[1].page==2u);
+        until(3000);
+        assert(painted>=3u && frames[2].forced && !frames[2].busy && frames[2].page==3u);
+        assert(painted==3u || frames[3].at-frames[2].at>=1000u);
+    }
+    puts("PASS quiet page turn: a turn queued in the pass that brings the page before it paints that page at once");
+}
+/* A held direction, whatever the length of the job: 10 s at each repeat. */
+static void held_any_length(void) {
+    static const struct {unsigned delay,interval;} speeds[]={{250,80},{180,50},{400,120}};
+    unsigned worst=0,fewest=100;
+    for(unsigned speed=0;speed<3;speed++) for(unsigned length=1;length<=160u;length++) {
+        reset();
+        unsigned previous=0;uint64_t repeat=0;
+        while(clock_ms<11000u) {
+            unsigned pressed=kui_ui_navigation_repeat_configured(8,clock_ms==1000u?8:0,&previous,&repeat,clock_ms,
+                speeds[speed].delay,speeds[speed].interval);
+            pass(pressed?length:0,1,true,false,false);
+        }
+        unsigned seen=1,pages=0,gap=0;uint64_t last=1000;
+        for(unsigned i=1;i<painted;i++) if(frames[i].page!=seen) {
+            assert(frames[i].page>seen);
+            seen=frames[i].page;++pages;
+            if(frames[i].at-last>gap) gap=(unsigned)(frames[i].at-last);
+            last=frames[i].at;
+        }
+        if(11000u-last>gap) gap=(unsigned)(11000u-last);
+        if(gap>worst) worst=gap;
+        /* Never longer without a new page than the busy cap allowed before. */
+        assert(gap<=700u);
+        /* A turn that ends inside its quiet time has its page painted. */
+        if(length<=100u) {
+            if(pages*100u/turns<fewest) fewest=pages*100u/turns;
+            assert(pages+1u>=arrived && arrived+1u>=turns);
+        }
+    }
+    printf("model: held direction, 1 to 160 ms jobs: never more than %u ms without a new page; "
+        "up to 100 ms at least %u%% of the turns painted\n",worst,fewest);
+    puts("PASS quiet page turn: a held direction keeps painting new pages whatever the length of the job");
+}
 int main(void) {
-    (void)quiet_job_started;(void)quiet_changed;
+    (void)quiet_job_started;(void)quiet_job_queued;(void)quiet_changed;
     unchanged();
     short_turns();
     long_turns();
     nothing_new();
     after_a_shown_job();
     held();
+    queued_as_a_turn_ends();
+    held_any_length();
     which_jobs();
     return 0;
 }

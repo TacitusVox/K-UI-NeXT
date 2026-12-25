@@ -6920,9 +6920,10 @@ int main(void) {
     uint64_t repeat_at = 0;
     struct kui_ui_screenshot screenshot={0};
     /* When the running job is a plain Games page turn: when it was queued,
-     * and whether it has published something not yet painted (ui_rate.h). */
+     * whether that was in this pass of the loop, and whether it has
+     * published something not yet painted (ui_rate.h). */
     uint64_t quiet_job_started=0;
-    bool quiet_changed=false;
+    bool quiet_job_queued=false,quiet_changed=false;
 #endif
     for(;;) {
         unsigned buttons = controller_buttons();
@@ -7666,6 +7667,7 @@ int main(void) {
              * listing, folder, refresh, favorite, letter jump or Flow edge. */
             quiet_job_started=action==54 && shell.games_turning && !shell.games_folder_turn &&
                 !shell.games_refresh && !shell.games_seek && !shell.games_flow_edge_pending?input_at:0;
+            quiet_job_queued=quiet_job_started!=0;
             if(is_capture_action(action)) {
                 kui_capture_display_start(&capture_display,
                     disc_snapshot.state==KUI_DISC_IDENTITY_READY?disc_snapshot.title:NULL);
@@ -7893,17 +7895,23 @@ int main(void) {
          * is held, and when it ends the new page is painted once. One that
          * lasts longer gets the ordinary start frame then. Not while the
          * screen still shows an earlier operation. A pending video-quiet
-         * request below still gets its frame. */
+         * request below still gets its frame.
+         * What is unpainted in the pass that queues the turn came from the
+         * job before it (a held direction that repeats just as a turn ends),
+         * so it is painted in that pass. Held for the new turn, it would be
+         * held again by each turn that follows in the same way. */
         bool quiet=!was_busy && kui_ui_quiet_job(is_busy,quiet_job_started,t);
+        bool hold=quiet && !(quiet_job_queued && (games_ui_changed || quiet_changed));
+        quiet_job_queued=false;
         bool shown=is_busy && !quiet;
-        bool changed=!quiet && (pressed || games_ui_changed || quiet_changed);
-        quiet_changed=quiet && (quiet_changed || games_ui_changed);
+        bool changed=!hold && (pressed || games_ui_changed || quiet_changed);
+        quiet_changed=hold && (quiet_changed || games_ui_changed);
         bool due = kui_ui_menu_flow_redraw_due(flow_motion,shown,was_busy,hz,
             changed,t,last_draw);
         /* An unchanged idle screen is checked at this cadence but repainted
          * only for these events, a changed view or the 1 s refresh. */
         bool force_draw = changed || flow_motion || shown!=was_busy;
-        if(quiet && !flow_motion) due=false;
+        if(hold && !flow_motion) due=false;
 #else
         bool shown=is_busy;
         bool due = kui_ui_redraw_due(is_busy,was_busy,hz,t,last_draw);
