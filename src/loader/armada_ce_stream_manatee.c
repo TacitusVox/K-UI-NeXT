@@ -196,10 +196,13 @@ static bool same(struct bus *b) {
         sound(b, 0xf8u, &state) && family_of(version, state) == M.family;
 }
 /* The two channels by the driver's own records: 1 read, with whether the game
- * uses each; 0 the records do not prove them, or leave no two; -1 the bus. */
+ * uses each; 0 the records do not prove them, or leave no two; -1 the bus. A
+ * game may take the two stream ports away while the ring sounds: neither
+ * channel is then called the game's, and one that still names the ring is
+ * keyed off (quiet). */
 static int records(struct bus *b, bool busy[2]) {
     uint32_t word, other;
-    busy[0] = busy[1] = true;
+    busy[0] = busy[1] = false;
     if(M.family == 2u) {
         /* MIDI voices, one-shot ports and stream ports, 64 in all, the stream
          * ports the top channels from the base word on. */

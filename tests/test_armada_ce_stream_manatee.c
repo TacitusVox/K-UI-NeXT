@@ -397,6 +397,37 @@ int main(void) {
             poke(0x12068u, 0x00801e00u);
             run(2000u, 1u, 30u);
             assert(M.phase == KUI_CE_MANATEE_RUN && !bad);
+            /* The game takes all but one stream port away while the ring
+             * sounds. The driver has not touched the two channels: the ring
+             * is keyed off and the music waits; a channel that the driver has
+             * given to a sound of the game's stays as it is. */
+            for(unsigned round = 0; round < 3u; ++round) {
+                checking = false;
+                poke(0x12060u, 48u | 15u << 8 | 1u << 16);
+                poke(0x12068u, 0x00801f80u);
+                if(round == 1u)*reg(chan(0), 0u) = 0x4001u;
+                if(round == 2u) {
+                    assert(kui_ce_manatee_stop() && !voice[0].on && !voice[1].on);
+                    begin();
+                }
+                visit();
+                assert(M.phase == KUI_CE_MANATEE_WAIT && !M.keyed && !voice[1].on && voice[0].on == (round == 1u));
+                assert(*reg(chan(0), 0u) == (round == 1u ? 0x4001u : *reg(chan(0), 0u)));
+                const unsigned after = stores;
+                run(300u, 1u, 30u);
+                assert(stores == after);
+                if(round == 1u) {
+                    *reg(chan(0), 0u) = 0u;
+                    voice[0].on = false;
+                }
+                poke(0x12060u, 48u | 12u << 8 | 4u << 16);
+                poke(0x12068u, 0x00801e00u);
+                run(2000u, 1u, 30u);
+                checking = true;
+                run(2000u, 1u, 30u);
+                assert(M.phase == KUI_CE_MANATEE_RUN && !bad);
+            }
+            sane();
             assert(kui_ce_manatee_stop());
         }
         printf("PASS MANATEE output on build %06x: %lu frames heard in place, longest masked stretch %.1f us, ring %u ms\n",
