@@ -1098,16 +1098,30 @@ static bool prepare_sdk_coherence_hook(void) {
     if(kui_vmu_native_cached_lock(config.driver.family)) return true;
     const uint32_t *table=kui_vmu_native_trace_exports;
     unsigned kind=config.layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?0u:1u;
+#if KUI_NATIVE_PD202
+    /* docs/cdda-cleopatra-study.md 4.3: this file has pd 2.02's gate in the
+     * variable gate's place, and its wrapper loads the call at +0x32. */
+    if(kind) return false;
+    kind=kui_vmu_native_pd202(config.driver.family)?1u:0u;
+    uint32_t pc=config.layout.initializer_wrapper+(kind?50u:
+        config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1?34u:42u),op,word;
+#else
     uint32_t pc=config.layout.initializer_wrapper+(kind?46u:
         config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1?34u:42u),op,word;
+#endif
     uint32_t begin=physical(config.driver.load_address),bytes=config.driver.image_bytes;
     if(table[0]!=UINT32_C(0x4b545231) || table[1]!=2u || table[2]!=40u ||
        !ram(pc,10u,2u) || physical(pc)<begin || bytes<10u ||
        physical(pc)-begin>bytes-10u || !read_value(NULL,pc,2u,&op) || (op&0xff00u)!=0xd300u)
         return false;
     const uint16_t uniform[4]={0x66f2u,0x6573u,0x430bu,0x54f1u};
+#if KUI_NATIVE_PD202
+    const uint16_t variable[3]={0x430bu,0x0009u,0x1f01u};
+    for(unsigned i=0;i<(kind?3u:4u);i++)
+#else
     const uint16_t variable[4]={0x67f2u,0x56f1u,0x430bu,0x54f3u};
     for(unsigned i=0;i<4u;i++)
+#endif
         if(!read_value(NULL,pc+2u+2u*i,2u,&word) || word!=(kind?variable[i]:uniform[i]))
             return false;
     uint32_t slot=((pc+4u)&~3u)+4u*(op&255u);

@@ -2542,6 +2542,12 @@ native-pd202-submit-host-tests:
 	 tests/test_native_pd202_worker_host.c $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/test-pd202-worker
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-pd202-worker
 	$(if $(PD202_WORKER),python3 tests/test_native_pd202_hook_tail.py '$(PD202_WORKER)')
+# Commit 3: the lock gate's shapes, and the linked gate with PD202_WORKER.
+# PD202_PROGRAM names the game's own file, read in place.
+.PHONY: native-pd202-lock-gate-host-tests
+native-pd202-lock-gate-host-tests:
+	HOST_CC="$(HOST_CC)" python3 tests/test_native_pd202_lock_gate.py $(if $(PD202_WORKER),--worker '$(PD202_WORKER)') \
+	 $(if $(PD202_PROGRAM),--program '$(PD202_PROGRAM)')
 toy-wire-save-host-test:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_survey.py
 # Whether those tests notice a defect: each of a list, in a copy of the sources.

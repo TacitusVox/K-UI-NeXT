@@ -83,6 +83,19 @@ C(\name):
      * defined by MOV.W before use; explicit48's complete initializer first
      * defines it at+24. The call-target register R3 is likewise redefined
      * before use (in this uniform prefix, or at explicit48 initializer+16). */
+    .if \kind == 2
+    /* docs/cdda-cleopatra-study.md 4.3: pd 2.02's own first six
+     * instructions. R0, R2 and R3 are set before use behind them. */
+    sts.l pr,@-r15
+    add #-20,r15
+    mov.l r4,@(16,r15)
+    mov.l r5,@(12,r15)
+    mov.l r6,@(8,r15)
+    mov.l r7,@(4,r15)
+    mov.l @(12,r0),r0
+    jmp @r0
+    nop
+    .else
     mov.l r14,@-r15
     .if \kind == 0
     mov.l @(4,r0),r14
@@ -104,6 +117,7 @@ C(\name):
     mov.l @(12,r0),r0
     jmp @r0
     nop
+    .endif
     .endif
 .Lbad_sr\@:
     mov.l @(24,r0),r6
@@ -175,4 +189,10 @@ C(\name):
     .size C(\name),.-C(\name)
     .endm
     SDK_GATE kui_vmu_native_sdk_coherence_uniform_gate,0
+#if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
+    /* This build has pd 2.02's gate in the variable gate's place of the
+     * 40-byte table (src/loader/vmu_native_trace_hooks.S). */
+    SDK_GATE kui_vmu_native_sdk_coherence_pd202_gate,2
+#else
     SDK_GATE kui_vmu_native_sdk_coherence_variable_gate,1
+#endif

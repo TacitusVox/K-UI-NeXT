@@ -889,12 +889,18 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
         if(l->indices[i]>=24u) return false;
         rings[count++]=(struct span){l->rx_slots[l->indices[i]],0x800u};
     }
+#if KUI_NATIVE_PD202
+    /* pd 2.02's wrapper is 104 bytes long (docs/cdda-cleopatra-study.md 4.3). */
+    const uint32_t wrapper_bytes=kui_vmu_native_pd202(d->family)?104u:uniform?52u:56u;
+#else
+#define wrapper_bytes (uniform?52u:56u)
+#endif
     const struct span protected[]={
         {d->manager_initial,0x1100u},{d->manager_cell,4u},{d->lock_cell,5u},
         {l->gun_flag,kui_vmu_native_has_gun(d->family)?4u:0u},{l->timer1_callback,8u},{l->timer2_callback,8u},
         {l->input_array,l->inputs*4u},{l->index_array,(uniform?1u:l->inputs)*4u},
         {d->submit,12u},{d->initializer,12u},{l->initializer,12u},
-        {l->initializer_wrapper,uniform?52u:56u},{l->initializer_call,4u},
+        {l->initializer_wrapper,wrapper_bytes},{l->initializer_call,4u},
         {d->completion_call,4u},{d->consumer,2u},{d->gate,2u},{d->ready,2u}};
     for(unsigned i=0;i<count;i++) {
         bool inside;
@@ -907,6 +913,9 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
     }
     return true;
 }
+#if !KUI_NATIVE_PD202
+#undef wrapper_bytes
+#endif
 static bool layout_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out
     LAYOUT_RULES_ARG(uint32_t rules) LAYOUT_RULES_ARG(uint32_t *rule)) {
