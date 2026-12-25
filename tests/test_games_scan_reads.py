@@ -26,7 +26,7 @@ SOURCES = """
 """.split()
 MINIZ_FLAGS = ("-DMINIZ_NO_ARCHIVE_APIS", "-DMINIZ_NO_STDIO", "-DMINIZ_NO_TIME", "-DMINIZ_NO_ZLIB_APIS",
                "-DMINIZ_NO_MALLOC", "-DLZO_CFG_NO_UNALIGNED=1")
-CASES = ("scan", "limits", "inspect")
+CASES = ("scan", "limits", "inspect", "crowded")
 
 
 def build(tree, base):

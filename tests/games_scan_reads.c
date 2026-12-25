@@ -33,6 +33,8 @@ static struct {
     unsigned long fail_at;       /* the card read that fails, and all after it */
     unsigned root_opens;         /* times the scanned folder was opened */
     unsigned limit_logs;         /* "holds N items; the limit is" lines */
+    unsigned settled_logs;       /* "shown as a folder" lines */
+    char settled[256];
     char last_log[256];
     unsigned failures;
 } test;
@@ -50,6 +52,7 @@ static void require(bool ok,const char *what) {
 static void log_line(const char *format,...) {
     va_list args;va_start(args,format);vsnprintf(test.last_log,sizeof(test.last_log),format,args);va_end(args);
     if(strstr(test.last_log,"the limit is 1024 per folder"))++test.limit_logs;
+    if(strstr(test.last_log,"shown as a folder")) {++test.settled_logs;snprintf(test.settled,sizeof(test.settled),"%s",test.last_log);}
 }
 /* One fault in one folder, from the moment that folder is opened. */
 enum fault_kind {FAULT_NONE,FAULT_OPEN,FAULT_READ_ENTRY,FAULT_CLOSE,FAULT_CALLOC,FAULT_REALLOC};
@@ -543,6 +546,111 @@ static void inspect_case(void) {
     ram_clear();kui_games_storage_hold(false);
 }
 
+/* Folders whose first look can never succeed: too many items for its budget,
+ * or an image name too long to hold. They are settled as plain folders. */
+#define CROWD_GAMES 50u
+static void fill(const char *folder,unsigned items) {
+    char path[400];
+    for(unsigned i=0;i<items;i++) {snprintf(path,sizeof(path),"0:%s/note %04u.txt",folder,i);put_file(path,"x",1);}
+}
+static const struct kui_games_entry *row(const char *name) {
+    static struct kui_games_page page;
+    for(unsigned offset=0;;offset+=KUI_GAMES_ROWS) {
+        if(!kui_games_library_rows(GAMES,"",offset,KUI_GAMES_VIEW_LIST,&page,log_line,NULL))return NULL;
+        for(unsigned i=0;i<page.count;i++)if(!strcmp(page.entries[i].name,name))return &page.entries[i];
+        if(!page.has_more)return NULL;
+    }
+}
+static bool plain(const char *name) {const struct kui_games_entry *entry=row(name);return entry && entry->directory && !entry->disabled;}
+/* A look into this one folder alone, so that the fault is the only cause. */
+static bool look(const char *folder,bool *directory,bool *needs_card) {
+    static struct kui_games_page page;
+    kui_games_cache_clear();test.settled_logs=0;
+    bool ok=kui_games_list(folder,0,&page,log_line,cancel);
+    *directory=ok && page.count==1u && page.entries[0].directory;
+    *needs_card=!kui_games_cache_complete(folder);
+    return ok;
+}
+static void crowded_case(void) {
+    char path[512],selected[KUI_GAMES_FILE_CAP],long_name[135];
+    static const char *const settled[]={"Shelf A","Shelf B","Overfull game","Long name","Inner raw","Inner 2048","Direct and inner"};
+    enum {SETTLED=sizeof(settled)/sizeof(settled[0])};
+    own_mount(true);make_folder("0:" GAMES);
+    for(unsigned i=0;i<CROWD_GAMES;i++) {snprintf(path,sizeof(path),GAMES "/Game %02u",i);seed_game(path);}
+    for(unsigned shelf=0;shelf<2u;shelf++) {
+        snprintf(path,sizeof(path),"0:" GAMES "/%s",settled[shelf]);make_folder(path);
+        for(unsigned i=0;i<520u;i++) {snprintf(path,sizeof(path),"0:" GAMES "/%s/Shelved %04u",settled[shelf],i);make_folder(path);}
+    }
+    seed_game(GAMES "/Overfull game");fill(GAMES "/Overfull game",516u); /* 520 with the image */
+    memset(long_name,'n',130);strcpy(long_name+130,".gdi");
+    make_folder("0:" GAMES "/Long name");snprintf(path,sizeof(path),"0:" GAMES "/Long name/%s",long_name);put_file(path,fixture.gdi,fixture.gdi_bytes);
+    make_folder("0:" GAMES "/Inner raw");seed_game(GAMES "/Inner raw/extracted");fill(GAMES "/Inner raw/extracted",516u);
+    make_folder("0:" GAMES "/Inner 2048");seed_game(GAMES "/Inner 2048/extracted");
+    make_folder("0:" GAMES "/Inner 2048/extracted-2048");fill(GAMES "/Inner 2048/extracted-2048",512u);
+    seed_game(GAMES "/Direct and inner");make_folder("0:" GAMES "/Direct and inner/extracted");fill(GAMES "/Direct and inner/extracted",512u);
+    seed_game(GAMES "/Just fits");fill(GAMES "/Just fits",507u);     /* 511 items: the last the budget can see the end of */
+    make_folder("0:/One");seed_game("/One/Full");fill("/One/Full",508u); /* 512 */
+    make_folder("0:/Fault");seed_game("/Fault/Game");fill("/Fault/Game",516u);
+    make_folder("0:/Small");seed_game("/Small/Game");
+    own_mount(false);kui_games_storage_hold(true);
+
+    test.settled_logs=0;
+    count_begin();bool ok=first_page(GAMES);count_end();
+    unsigned logs=test.settled_logs;
+    check(ok && shown.total==CROWD_GAMES+SETTLED+1u,"the library opens: ok=%d total=%u \"%s\"",ok,shown.total,shown.message);
+    check(logs==SETTLED,"each settled folder is named once in the log (%u of %u)",logs,(unsigned)SETTLED);
+    for(unsigned i=0;i<SETTLED;i++) {
+        check(plain(settled[i]),"%s is a plain folder",settled[i]);
+        snprintf(path,sizeof(path),GAMES "/%s",settled[i]);
+        require(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK,"open session");
+        check(!kui_games_single_image(path,selected,NULL),"%s has no single image",settled[i]);
+        require(kui_games_storage_done(true),"end lookup");
+    }
+    const struct kui_games_entry *fits=row("Just fits");
+    check(fits && !fits->directory,"a game folder with 511 items is still a game");
+    unsigned files=0;check(saved_records(&files) && files==1u,"the library is saved (%u)",files);
+    kui_games_storage_hold(true);
+    check(first_page(GAMES "/Shelf A") && shown.total==0u,"a shelf of 520 empty folders opens: total=%u \"%s\"",shown.total,shown.message);
+    static struct kui_games_page inside;
+    ok=kui_games_list(GAMES "/Shelf A",0,&inside,log_line,cancel);
+    check(ok && inside.total==520u,"browsing the shelf lists its 520 folders: %u",inside.total);
+    ok=kui_games_list(GAMES "/Long name",0,&inside,log_line,cancel);
+    check(ok && inside.count==1u && inside.entries[0].disabled && !strcmp(inside.entries[0].name,"[Name too long]"),"the long image name shows as a row");
+    ram_clear();
+
+    static const struct {const char *folder;const char *reason;} single[]={
+        {"/One","Games folder Full: shown as a folder; it holds 512 or more items"},
+        {"/Fault","Games folder Game: shown as a folder; it holds 512 or more items"}};
+    bool directory,needs;
+    for(unsigned i=0;i<2u;i++) {
+        ok=look(single[i].folder,&directory,&needs);
+        check(ok && directory && !needs && test.settled_logs==1u && !strcmp(test.settled,single[i].reason),
+            "%s settled: %d %d %d \"%s\"",single[i].folder,ok,directory,needs,test.settled);
+        count_begin();ok=kui_games_list(single[i].folder,0,&inside,log_line,cancel);count_end();
+        check(ok && !test.reads,"a second visit to %s reads nothing (%lu)",single[i].folder,test.reads);
+    }
+    /* Everything that may pass on a retry must stay unresolved, unlogged. */
+    static const struct {enum fault_kind kind;const char *root,*folder;unsigned entry;const char *what;} faults[]={
+        {FAULT_OPEN,"/Fault","/Fault/Game",0,"open"},{FAULT_READ_ENTRY,"/Fault","/Fault/Game",3,"entry 3"},
+        {FAULT_READ_ENTRY,"/Fault","/Fault/Game",512,"entry 512 of 520"},{FAULT_CLOSE,"/Fault","/Fault/Game",0,"close"},
+        {FAULT_CALLOC,"/Fault","/Fault/Game",0,"index allocation"},{FAULT_REALLOC,"/Small","/Small/Game",0,"names allocation"},
+        {FAULT_CLOSE,"/Small","/Small/Game",0,"close of a small folder"}};
+    for(unsigned i=0;i<sizeof(faults)/sizeof(faults[0]);i++) {
+        fault_set(faults[i].kind,faults[i].folder,faults[i].entry,1);
+        ok=look(faults[i].root,&directory,&needs);
+        check(ok && fault.fired==1u && directory && needs && !test.settled_logs,"fault at %s stays a retry: ok=%d fired=%u folder=%d unresolved=%d logs=%u",
+            faults[i].what,ok,fault.fired,directory,needs,test.settled_logs);
+        fault_set(FAULT_NONE,"",0,0);
+        ok=kui_games_list(faults[i].root,0,&inside,log_line,cancel);
+        check(ok && kui_games_cache_complete(faults[i].root),"and is settled by the next look after %s",faults[i].what);
+    }
+    /* A stop inside the overfull folder settles nothing either. */
+    kui_games_cache_clear();test.settled_logs=0;count_begin();test.stop_at=300;ok=kui_games_list("/Fault",0,&inside,log_line,cancel);test.stop_at=0;count_end();
+    check(!ok && !test.settled_logs && !kui_games_cache_complete("/Fault"),"a stop inside the folder settles nothing");
+    printf("EVIDENCE crowded: %u rows, %u folders settled, one log line each; 7 passing faults and a stop stay retries\n",CROWD_GAMES+SETTLED+1u,(unsigned)SETTLED);
+    ram_clear();kui_games_storage_hold(false);
+}
+
 int main(int argc,char **argv) {
     if(argc!=4) {fprintf(stderr,"usage: %s <image> <case> <fixture folder>\n",argv[0]);return 2;}
     require(!setvbuf(stdout,NULL,_IONBF,0),"unbuffered output");
@@ -555,6 +663,7 @@ int main(int argc,char **argv) {
     if(!strcmp(argv[2],"scan"))scan_case();
     else if(!strcmp(argv[2],"limits"))limits_case();
     else if(!strcmp(argv[2],"inspect"))inspect_case();
+    else if(!strcmp(argv[2],"crowded"))crowded_case();
     else {fprintf(stderr,"unknown case %s\n",argv[2]);return 2;}
     require(!fclose(test.image),"close image");
     if(test.failures) {printf("%u checks failed\n",test.failures);return 1;}
