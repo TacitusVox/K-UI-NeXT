@@ -8,6 +8,16 @@ Tags: [code] read in this repository at `8f2bfe5d`; [program] read in the owner'
 run ([evidence](evidence/cdda-nine-mb-programs-study/README.md)); [console] the owner's runs; [record] an earlier
 document; [inference]; [estimate].
 
+**Second reader, 25 December 2026 (UTC).** The recommendation stands.
+
+- **Checked:** all ten outputs came out the same again. Read again in the programs by other means: the first four waits
+  and what masks interrupts in them (in the J only), the memory row and the second start of Plasma Sword (Europe), every user of the
+  pool's end word, and the stack depth. Counted again: the 263 map slots, the numbers of the trial's report, and the
+  file sizes. The places and values of the spec were compared with the source, and the patch was applied to it.
+- **Corrected, small things only:** the line numbers and the pin move once Cleopatra Fortune's build is on the main line
+  (7.1, 7.2); what check 3 of 7.4 can and cannot say; which numbers have no script in the evidence (section 3); one
+  more reading of "no page" (8.3); and one point that is not established (section 10).
+
 ## In short
 
 - **One new reader file can serve all four discs.** It fits: this was measured with trial builds.
@@ -192,6 +202,11 @@ reads are served, and how lost bytes are handled ([run readers](cdda-run-readers
 | Picture on VGA | The reader's list has all four. None of the six halfwords lies in a VGA patch [host] | No clash |
 | Copies on the card | US: section 2.2. Europe: its number of pieces is not known. J: whether its copy is sound is not known | K-UI's count; the scan |
 
+Three numbers in this table have no script in the evidence folder: the later blocks, the seven files (the `.NJ` files
+under `CAPLOGO/`) and the stack. The second reader got the seven files' size again from the discs' file lists, and the
+9,460 bytes from a walk of his own, the same in all four programs. The walk follows direct calls only. A call through a
+table is not in it.
+
 ## 4. The options
 
 | | What | For and against | Verdict |
@@ -259,7 +274,9 @@ trial's used about 650, and the lines take 281 at most.
 ### 7.1 Base and names
 
 - **Base:** the main line at `8f2bfe5d` or later. Fetch and check it first. The line numbers below are those of
-  `8f2bfe5d`.
+  `8f2bfe5d`. Cleopatra Fortune's build (branch `cleopatra-build`, `60eafdb1`) goes to the main line before this one. It
+  moves some of these lines, by 9 in `games_retail.c` and by 14 in `vmu_native_passive.c`, so go by the names. The patch
+  applies there too: checked with `git apply --check`, not built.
 - **Recipe:** `docs/evidence/cdda-run-fix/recipes/standard` with the `build.sh` beside it, and one more part on the
   line: `TOY_SG2=1 TOY_LONG_MAP=1 TOY_PLASMA_E=1 TOY_FREEZE_ROWS=1`.
 - **Reader file:** `KUI/apps/games/retail-native-cdda-m.kui`, the path M has now. The new file replaces the old one.
@@ -332,7 +349,8 @@ first 12 digits are the reader's build.
 - It changes texts only, no route. Tests: `tests/test_native_track_capacity.c`, `tests/test_games_native_cdda_route.py`
   (R5). Both are in the patch, and both passed on the trial tree [host].
 
-**K3, the reader-inputs pin** in `config/distribution.json` (now `c0267822…`), after check 1 has passed.
+**K3, the reader-inputs pin** in `config/distribution.json` (`c0267822…` at `8f2bfe5d`, `0639adaf…` with Cleopatra
+Fortune's build), after check 1 has passed.
 
 ### 7.3 What must not change
 
@@ -347,8 +365,9 @@ first 12 digits are the reader's build.
    [Yamazaki delivery](cdda-yamazaki-delivery.md), its own reader `091554d03891`, and any delivered since. No Windows CE
    recipe reads a changed file (`wince_inputs.py`).
 2. The new reader against the table in section 5: same room, 224 slots, extension bits 4.
-3. `bash rerun.sh` from the evidence folder says `same` ten times. Then its four program checks run on the final file:
-   `fit_rows.c`, `trial_row.c`, `second_start.py`, `freeze_rows.py`.
+3. `bash rerun.sh` from the evidence folder says `same` ten times. It builds from `8f2bfe5d` and the patch, not from your
+   tree, so it only shows that the tools still work. Then, as the check of the build itself, its four program checks
+   run on the final file: `fit_rows.c`, `trial_row.c`, `second_start.py`, `freeze_rows.py`.
 4. The repository's tests named in 7.2, and `tests/test_native_extension_word.py`.
 5. All 426 programs, before and after (`routes_all.sh`, with 890 added to M's line). Only the four may differ, and
    only by M's file; 890 goes from refused to READY.
@@ -422,7 +441,7 @@ or of a page that says it could not save.
 | Still picture, report saved, A and B equal | The game stands in the wait that the table names | By the wait: the drive, then the reader's answers; picture memory, then the load before it; a transfer, then picture transfers beside the reader; `8C020000`-`8C02161C`, then the file `CAP_LOGO.BIN` is needed from you. High effort |
 | Still picture, report saved, A and B differ | It moves, very slowly. If N and LBA move too, the disc reads are slow. If they stand, the frames are slow | Row `CD E`, and the file that part 5 of `facts.txt` names for the LBA. High effort |
 | Row `CD E` with an ST other than 0 | A sector is stored wrong | Scan the copy, then copy it again |
-| No page after a minute of holding | Interrupts are off, or a bus hangs. The sound-bus wait is the first suspect | A study of the reader's own writes to sound memory beside that copy. No launch |
+| No page after a minute of holding | Interrupts are off, a bus hangs, or the controller is no longer read. The sound-bus wait is the first suspect, the logo's own program the second | A study of the reader's own writes to sound memory beside that copy. No launch |
 | The console restarts by itself | A processor error | On the J, the scan first. Else the six halfwords |
 | `MEMORY FIT: NOT APPLIED` at the start | The program is not the one in the row | The disc's CRC-32 |
 | Another stop page | It names itself | From the page |
@@ -454,6 +473,8 @@ or of a page that says it could not save.
 - How many pieces Plasma Sword (Europe) is in.
 - Anything of these four discs on today's base: only the trial has run, and on the older one.
 - The 224-slot map, the second start with DIRECT32, and the four report lines on a console.
+- The reader's handling of Europe's second controller start. It has a branch for this controller library (pd 1.09), and
+  that branch has never run on a console [code, record].
 - Saving games, the reset buttons, a second launch in a row, Virtual VMU On.
 
 ## 11. What it shares with other causes

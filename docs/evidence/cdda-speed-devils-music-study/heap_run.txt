@@ -1,0 +1,796 @@
+== boot
+-- us: the routines left out of this run: 29, of them able to reach the pool's request routine: 0; that routine is reached from the mode change only through the work area's: True
+  the program as it is
+    release 8c376400 from 8c01d738
+  calls_of_the_work_area's_routine_before_block_0: 0
+  the pool when block 0 is asked for, without the lease        free  13147168  largest request  13147136
+  the reader's lease: 290816 bytes at 8c376400
+  with the lease                                               free  12856320  largest request  12856288
+    request    419840 from 8c01e124 -> 8cf99800
+  8c01e0c0 returned 8cf99800
+  block_0_begins_at: 8cf99800
+  its_size: 00066800
+  requests refused in this run: 0
+  the new rows
+    release 8c376400 from 8c01d738
+  calls_of_the_work_area's_routine_before_block_0: 0
+  the pool when block 0 is asked for, without the lease        free  13147168  largest request  13147136
+  the reader's lease: 290816 bytes at 8c376400
+  with the lease                                               free  12856320  largest request  12856288
+    request    550912 from 8c01e124 -> 8cf79800
+  8c01e0c0 returned 8cf79800
+  block_0_begins_at: 8cf79800
+  its_size: 00086800
+  requests refused in this run: 0
+-- pal: the routines left out of this run: 29, of them able to reach the pool's request routine: 0; that routine is reached from the mode change only through the work area's: True
+  the program as it is
+    release 8c376620 from 8c01d738
+  calls_of_the_work_area's_routine_before_block_0: 0
+  the pool when block 0 is asked for, without the lease        free  13146624  largest request  13146592
+  the reader's lease: 290816 bytes at 8c376620
+  with the lease                                               free  12855776  largest request  12855744
+    request    419840 from 8c01e2c4 -> 8cf99800
+  8c01e260 returned 8cf99800
+  block_0_begins_at: 8cf99800
+  its_size: 00066800
+  requests refused in this run: 0
+  the new rows
+    release 8c376620 from 8c01d738
+  calls_of_the_work_area's_routine_before_block_0: 0
+  the pool when block 0 is asked for, without the lease        free  13146624  largest request  13146592
+  the reader's lease: 290816 bytes at 8c376620
+  with the lease                                               free  12855776  largest request  12855744
+    request    550912 from 8c01e2c4 -> 8cf79800
+  8c01e260 returned 8cf79800
+  block_0_begins_at: 8cf79800
+  its_size: 00086800
+  requests refused in this run: 0
+-- jp: the routines left out of this run: 27, of them able to reach the pool's request routine: 0; that routine is reached from the mode change only through the work area's: True
+  the program as it is
+    release 8c3764c0 from 8c01d734
+  calls_of_the_work_area's_routine_before_block_0: 0
+  the pool when block 0 is asked for, without the lease        free  13146976  largest request  13146944
+  the reader's lease: 290816 bytes at 8c3764c0
+  with the lease                                               free  12856128  largest request  12856096
+    request    419840 from 8c01e104 -> 8cf99800
+  8c01e0a0 returned 8cf99800
+  block_0_begins_at: 8cf99800
+  its_size: 00066800
+  requests refused in this run: 0
+  the new rows
+    release 8c3764c0 from 8c01d734
+  calls_of_the_work_area's_routine_before_block_0: 0
+  the pool when block 0 is asked for, without the lease        free  13146976  largest request  13146944
+  the reader's lease: 290816 bytes at 8c3764c0
+  with the lease                                               free  12856128  largest request  12856096
+    request    550912 from 8c01e104 -> 8cf79800
+  8c01e0a0 returned 8cf79800
+  block_0_begins_at: 8cf79800
+  its_size: 00086800
+  requests refused in this run: 0
+== cycles
+-- us: no reader
+  the menus, first visit                                       free    291392  largest request    291360
+  a request of 131072 bytes here: granted
+  race 1, all blocks taken                                     free    156416  largest request    155840
+  the menus after race 1                                       free    291392  largest request    291360
+  a request of 131072 bytes here: granted
+  race 2, all blocks taken                                     free    156416  largest request    155840
+  the menus after race 2                                       free    291392  largest request    291360
+  a request of 131072 bytes here: granted
+  race 3, all blocks taken                                     free    156416  largest request    155840
+  the menus after race 3                                       free    291392  largest request    291360
+  requests refused in this run: 0
+-- us: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c376400
+  the menus, first visit                                       free       544  largest request       512
+    request   9437184 from 8c01e132 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 1, all blocks taken                                     free   9302784  largest request   9302208
+  the menus after race 1                                       free       544  largest request       288
+    request   9437184 from 8c01e132 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 2, all blocks taken                                     free   9302784  largest request   9302208
+  the menus after race 2                                       free       544  largest request       288
+    request   9437184 from 8c01e132 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 3, all blocks taken                                     free   9302784  largest request   9302208
+  the menus after race 3                                       free       544  largest request       288
+  requests refused in this run: 3
+-- us: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c376400
+  the menus, first visit                                       free      2592  largest request      2560
+  a request of 131072 bytes here: refused
+  race 1, all blocks taken                                     free    129760  largest request    129184
+  the menus after race 1                                       free      2592  largest request      2560
+  a request of 131072 bytes here: refused
+  race 2, all blocks taken                                     free    129760  largest request    129184
+  the menus after race 2                                       free      2592  largest request      2560
+  a request of 131072 bytes here: refused
+  race 3, all blocks taken                                     free    129760  largest request    129184
+  the menus after race 3                                       free      2592  largest request      2560
+  requests refused in this run: 0
+-- us: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376400
+  the menus, first visit                                       free     61344  largest request     61312
+  race 1, all blocks taken                                     free     62176  largest request     61600
+  the menus after race 1                                       free     61344  largest request     61312
+  race 2, all blocks taken                                     free     62176  largest request     61600
+  the menus after race 2                                       free     61344  largest request     61312
+  race 3, all blocks taken                                     free     62176  largest request     61600
+  the menus after race 3                                       free     61344  largest request     61312
+  requests refused in this run: 0
+-- pal: no reader
+  the menus, first visit                                       free    290848  largest request    290816
+  a request of 131072 bytes here: granted
+  race 1, all blocks taken                                     free    155872  largest request    155296
+  the menus after race 1                                       free    290848  largest request    290816
+  a request of 131072 bytes here: granted
+  race 2, all blocks taken                                     free    155872  largest request    155296
+  the menus after race 2                                       free    290848  largest request    290816
+  a request of 131072 bytes here: granted
+  race 3, all blocks taken                                     free    155872  largest request    155296
+  the menus after race 3                                       free    290848  largest request    290816
+  requests refused in this run: 0
+-- pal: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c376620
+  the menus, first visit                                       free         0  largest request         0
+    request   9437184 from 8c01e2d2 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 1, all blocks taken                                     free   9302240  largest request   9301664
+    request    266240 from 8c01e368 -> 00000000   REFUSED
+  the menus after race 1                                       free    266272  largest request    265792
+    request   9437184 from 8c01e2d2 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 2, all blocks taken                                     free   9302240  largest request   9301664
+    request    266240 from 8c01e368 -> 00000000   REFUSED
+  the menus after race 2                                       free    266272  largest request    265792
+    request   9437184 from 8c01e2d2 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 3, all blocks taken                                     free   9302240  largest request   9301664
+    request    266240 from 8c01e368 -> 00000000   REFUSED
+  the menus after race 3                                       free    266272  largest request    265792
+  requests refused in this run: 6
+-- pal: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c376620
+  the menus, first visit                                       free         0  largest request         0
+  a request of 131072 bytes here: refused
+  race 1, all blocks taken                                     free    127168  largest request    126592
+  the menus after race 1                                       free         0  largest request         0
+  a request of 131072 bytes here: refused
+  race 2, all blocks taken                                     free    127168  largest request    126592
+  the menus after race 2                                       free         0  largest request         0
+  a request of 131072 bytes here: refused
+  race 3, all blocks taken                                     free    127168  largest request    126592
+  the menus after race 3                                       free         0  largest request         0
+  requests refused in this run: 0
+-- pal: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376620
+  the menus, first visit                                       free     60800  largest request     60768
+  race 1, all blocks taken                                     free     61632  largest request     61056
+  the menus after race 1                                       free     60800  largest request     60768
+  race 2, all blocks taken                                     free     61632  largest request     61056
+  the menus after race 2                                       free     60800  largest request     60768
+  race 3, all blocks taken                                     free     61632  largest request     61056
+  the menus after race 3                                       free     60800  largest request     60768
+  requests refused in this run: 0
+-- jp: no reader
+  the menus, first visit                                       free    291200  largest request    291168
+  a request of 131072 bytes here: granted
+  race 1, all blocks taken                                     free    156224  largest request    155648
+  the menus after race 1                                       free    291200  largest request    291168
+  a request of 131072 bytes here: granted
+  race 2, all blocks taken                                     free    156224  largest request    155648
+  the menus after race 2                                       free    291200  largest request    291168
+  a request of 131072 bytes here: granted
+  race 3, all blocks taken                                     free    156224  largest request    155648
+  the menus after race 3                                       free    291200  largest request    291168
+  requests refused in this run: 0
+-- jp: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus, first visit                                       free       352  largest request       320
+    request   9437184 from 8c01e112 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 1, all blocks taken                                     free   9302592  largest request   9302016
+    request    266240 from 8c01e1a8 -> 00000000   REFUSED
+  the menus after race 1                                       free    266624  largest request    266144
+    request   9437184 from 8c01e112 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 2, all blocks taken                                     free   9302592  largest request   9302016
+    request    266240 from 8c01e1a8 -> 00000000   REFUSED
+  the menus after race 2                                       free    266624  largest request    266144
+    request   9437184 from 8c01e112 -> 00000000   REFUSED
+  a request of 131072 bytes here: granted
+  race 3, all blocks taken                                     free   9302592  largest request   9302016
+    request    266240 from 8c01e1a8 -> 00000000   REFUSED
+  the menus after race 3                                       free    266624  largest request    266144
+  requests refused in this run: 6
+-- jp: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus, first visit                                       free      2400  largest request      2368
+  a request of 131072 bytes here: refused
+  race 1, all blocks taken                                     free    129568  largest request    128992
+  the menus after race 1                                       free      2400  largest request      2368
+  a request of 131072 bytes here: refused
+  race 2, all blocks taken                                     free    129568  largest request    128992
+  the menus after race 2                                       free      2400  largest request      2368
+  a request of 131072 bytes here: refused
+  race 3, all blocks taken                                     free    129568  largest request    128992
+  the menus after race 3                                       free      2400  largest request      2368
+  requests refused in this run: 0
+-- jp: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus, first visit                                       free     61152  largest request     61120
+  race 1, all blocks taken                                     free     61984  largest request     61408
+  the menus after race 1                                       free     61152  largest request     61120
+  race 2, all blocks taken                                     free     61984  largest request     61408
+  the menus after race 2                                       free     61152  largest request     61120
+  race 3, all blocks taken                                     free     61984  largest request     61408
+  the menus after race 3                                       free     61152  largest request     61120
+  requests refused in this run: 0
+== pictures
+-- us: no reader
+  the menus, before the pictures                               free    291392  largest request    291360
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    picture 1, 131072 bytes, sent from 8c39d620: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8c39d62c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8c39d620: its own data, right to the last byte
+  loader B (8c015bb0): the same pictures again, as for another skin
+    picture 1, 131072 bytes, sent from 8c39d620: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8c39d62c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8c39d620: its own data, right to the last byte
+  the menus, after the pictures                                free    291392  largest request    291360
+  requests refused in this run: 0
+-- us: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c376400
+  the menus, before the pictures                               free       544  largest request       512
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    request    131072 from 8c01e506 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  loader B (8c015bb0): the same pictures again, as for another skin
+    request    131072 from 8c01e506 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  the menus, after the pictures                                free       544  largest request       512
+  requests refused in this run: 2
+-- us: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c376400
+  the menus, before the pictures                               free      2592  largest request      2560
+  boot_block_begins_at: 8cf9a000
+  boot_block_bytes: 00066000
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    request    131072 from 8c01e506 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  loader B (8c015bb0): the same pictures again, as for another skin
+    request    131072 from 8c01e506 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  the menus, after the pictures                                free      2592  largest request      2560
+  requests refused in this run: 2
+-- us: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376400
+  the menus, before the pictures                               free     61344  largest request     61312
+  boot_block_begins_at: 8cf79800
+  boot_block_bytes: 00086800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    picture 1, 131072 bytes, sent from 8cfe0000: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8cfe000c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8cfe0000: its own data, right to the last byte
+  loader B (8c015bb0): the same pictures again, as for another skin
+    picture 1, 131072 bytes, sent from 8cfe0000: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8cfe000c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8cfe0000: its own data, right to the last byte
+  the menus, after the pictures                                free     61344  largest request     61312
+  requests refused in this run: 0
+-- pal: no reader
+  the menus, before the pictures                               free    290848  largest request    290816
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    picture 1, 131072 bytes, sent from 8c39d620: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8c39d62c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8c39d620: its own data, right to the last byte
+  loader B (8c015bb0): the same pictures again, as for another skin
+    picture 1, 131072 bytes, sent from 8c39d620: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8c39d62c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8c39d620: its own data, right to the last byte
+  the menus, after the pictures                                free    290848  largest request    290816
+  requests refused in this run: 0
+-- pal: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c376620
+  the menus, before the pictures                               free         0  largest request         0
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    request    131072 from 8c01e6a6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  loader B (8c015bb0): the same pictures again, as for another skin
+    request    131072 from 8c01e6a6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  the menus, after the pictures                                free         0  largest request         0
+  requests refused in this run: 2
+-- pal: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c376620
+  the menus, before the pictures                               free         0  largest request         0
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    request    131072 from 8c01e6a6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  loader B (8c015bb0): the same pictures again, as for another skin
+    request    131072 from 8c01e6a6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  the menus, after the pictures                                free         0  largest request         0
+  requests refused in this run: 2
+-- pal: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376620
+  the menus, before the pictures                               free     60800  largest request     60768
+  boot_block_begins_at: 8cf79800
+  boot_block_bytes: 00086800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    picture 1, 131072 bytes, sent from 8cfe0000: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8cfe000c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8cfe0000: its own data, right to the last byte
+  loader B (8c015bb0): the same pictures again, as for another skin
+    picture 1, 131072 bytes, sent from 8cfe0000: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8cfe000c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8cfe0000: its own data, right to the last byte
+  the menus, after the pictures                                free     60800  largest request     60768
+  requests refused in this run: 0
+-- jp: no reader
+  the menus, before the pictures                               free    291200  largest request    291168
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    picture 1, 131072 bytes, sent from 8c39d620: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8c39d62c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8c39d620: its own data, right to the last byte
+  loader B (8c015bb0): the same pictures again, as for another skin
+    picture 1, 131072 bytes, sent from 8c39d620: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8c39d62c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8c39d620: its own data, right to the last byte
+  the menus, after the pictures                                free    291200  largest request    291168
+  requests refused in this run: 0
+-- jp: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus, before the pictures                               free       352  largest request       320
+  boot_block_begins_at: 8cf99800
+  boot_block_bytes: 00066800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    request    131072 from 8c01e4e6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  loader B (8c015bb0): the same pictures again, as for another skin
+    request    131072 from 8c01e4e6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  the menus, after the pictures                                free       352  largest request       320
+  requests refused in this run: 2
+-- jp: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus, before the pictures                               free      2400  largest request      2368
+  boot_block_begins_at: 8cf9a000
+  boot_block_bytes: 00066000
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    request    131072 from 8c01e4e6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  loader B (8c015bb0): the same pictures again, as for another skin
+    request    131072 from 8c01e4e6 -> 00000000   REFUSED
+    131072 bytes cleared at 00000000, which is not RAM
+    131072 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 1, 131072 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+    18444 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 2, 18432 bytes, sent from 0000000c: not RAM, the console's boot ROM. WRONG PICTURE
+    16384 bytes of the file copied to 00000000, which is not RAM: lost
+    picture 3, 16384 bytes, sent from 00000000: not RAM, the console's boot ROM. WRONG PICTURE
+  the menus, after the pictures                                free      2400  largest request      2368
+  requests refused in this run: 2
+-- jp: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus, before the pictures                               free     61152  largest request     61120
+  boot_block_begins_at: 8cf79800
+  boot_block_bytes: 00086800
+  boot_block_handed_out: 00011008
+  loader A (8c015740): a picture file of three pages
+    picture 1, 131072 bytes, sent from 8cfe0000: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8cfe000c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8cfe0000: its own data, right to the last byte
+  loader B (8c015bb0): the same pictures again, as for another skin
+    picture 1, 131072 bytes, sent from 8cfe0000: its own data, right to the last byte
+    picture 2, 18432 bytes, sent from 8cfe000c: its own data, right to the last byte
+    picture 3, 16384 bytes, sent from 8cfe0000: its own data, right to the last byte
+  the menus, after the pictures                                free     61152  largest request     61120
+  requests refused in this run: 0
+== pages
+-- us  ENGLISH  files   1756336   1869204   3757316   1279360, most held at once   5626520: 14 of 14 loads got memory in 5808128
+-- us  FRENCH   files   1890988   1887652   3915216   1279360, most held at once   5806204: 14 of 14 loads got memory in 5808128
+-- us  GERMAN   files   1890988   1887080   3898676   1279360, most held at once   5789664: 14 of 14 loads got memory in 5808128
+-- us  ITALIAN  files   1890988   1888244   3904028   1279360, most held at once   5795016: 14 of 14 loads got memory in 5808128
+-- us  JAPANESE files   1756368   1665776   3980236   1279360, most held at once   5736604: 14 of 14 loads got memory in 5808128
+-- us  SPANISH  files   1890988   1888328   3913104   1279360, most held at once   5804092: 14 of 14 loads got memory in 5808128
+   the smallest block that holds the largest (FRENCH): 5806212, 1916 less than the rows leave
+-- pal ENGLISH  files   1756336   1887264   3912592   1279360, most held at once   5799856: 14 of 14 loads got memory in 5808128
+-- pal FRENCH   files   1756336   1887712   3896088   1279360, most held at once   5783800: 14 of 14 loads got memory in 5808128
+-- pal GERMAN   files   1756336   1887140   3879548   1279360, most held at once   5766688: 14 of 14 loads got memory in 5808128
+-- pal ITALIAN  files   1756336   1888304   3884900   1279360, most held at once   5773204: 14 of 14 loads got memory in 5808128
+-- pal JAPANESE files   1756368   1665776   3917588   1279360, most held at once   5673956: 14 of 14 loads got memory in 5808128
+-- pal SPANISH  files   1756336   1888388   3893976   1279360, most held at once   5782364: 14 of 14 loads got memory in 5808128
+   the smallest block that holds the largest (ENGLISH): 5799864, 8264 less than the rows leave
+-- jp  ENGLISH  files   1756336   1869204   3757316   1279360, most held at once   5626520: 14 of 14 loads got memory in 5808128
+-- jp  FRENCH   files   1890988   1887652   3915216   1279360, most held at once   5806204: 14 of 14 loads got memory in 5808128
+-- jp  GERMAN   files   1890988   1887080   3898676   1279360, most held at once   5789664: 14 of 14 loads got memory in 5808128
+-- jp  ITALIAN  files   1890988   1888244   3904028   1279360, most held at once   5795016: 14 of 14 loads got memory in 5808128
+-- jp  JAPANESE files   1756368   1665776   3917676   1279360, most held at once   5674044: 14 of 14 loads got memory in 5808128
+-- jp  SPANISH  files   1890988   1888328   3913104   1279360, most held at once   5804092: 14 of 14 loads got memory in 5808128
+   the smallest block that holds the largest (FRENCH): 5806212, 1916 less than the rows leave
+== recorder
+-- us: no reader
+  every mode but 1, 5 cars
+  channel_1_used_before: 00000000
+  recorder: 8c3a25b0
+  channel_1_used_after: 00083eaa
+  mode 1, one car and a ghost
+  channel_1_used_before: 00083eaa
+  ghost: 8c425f3c
+  recorder: 8c44b26c
+  channel_1_used_after: 000ceb1e
+  requests refused in this run: 0
+-- us: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376400
+  every mode but 1, 5 cars
+  channel_1_used_before: 00000000
+  recorder: 8c270000
+  channel_1_used_after: 0000ebaa
+  mode 1, one car and a ghost
+  channel_1_used_before: 0000ebaa
+  ghost: 8c290000
+  recorder: 8c270000
+  channel_1_used_after: 0002aa1e
+  requests refused in this run: 0
+-- pal: no reader
+  every mode but 1, 5 cars
+  channel_1_used_before: 00000000
+  recorder: 8c3a25b0
+  channel_1_used_after: 00083eaa
+  mode 1, one car and a ghost
+  channel_1_used_before: 00083eaa
+  ghost: 8c425f3c
+  recorder: 8c44b26c
+  channel_1_used_after: 000ceb1e
+  requests refused in this run: 0
+-- pal: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376620
+  every mode but 1, 5 cars
+  channel_1_used_before: 00000000
+  recorder: 8c270000
+  channel_1_used_after: 0000ebaa
+  mode 1, one car and a ghost
+  channel_1_used_before: 0000ebaa
+  ghost: 8c290000
+  recorder: 8c270000
+  channel_1_used_after: 0002aa1e
+  requests refused in this run: 0
+-- jp: no reader
+  every mode but 1, 5 cars
+  channel_1_used_before: 00000000
+  recorder: 8c3a25b0
+  channel_1_used_after: 00083eaa
+  mode 1, one car and a ghost
+  channel_1_used_before: 00083eaa
+  ghost: 8c425f3c
+  recorder: 8c44b26c
+  channel_1_used_after: 000ceb1e
+  requests refused in this run: 0
+-- jp: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c3764c0
+  every mode but 1, 5 cars
+  channel_1_used_before: 00000000
+  recorder: 8c270000
+  channel_1_used_after: 0000ebaa
+  mode 1, one car and a ghost
+  channel_1_used_before: 0000ebaa
+  ghost: 8c290000
+  recorder: 8c270000
+  channel_1_used_after: 0002aa1e
+  requests refused in this run: 0
+== fonts
+-- us: 562408 bytes at 8c26aab0 hold both race buffers: True
+  the reader's lease: 290816 bytes at 8c376400
+  the menus                                                    free     61344  largest request     61312
+  a race                                                       free     62176  largest request     61600
+  the menus again                                              free     61344  largest request     61312
+  pictures_released_that_were_never_loaded: 0
+  slot_for_font_1: 0
+  slot_for_font_2: 1
+  slot_for_font_3: 2
+  slot_for_font_4: 3
+  slot_for_font_5: 4
+  slot_for_font_6: 5
+  slot_for_font_7: 6
+  slot_for_font_8: 7
+  slot_for_font_9: 8
+  slot_for_font_10: 9
+  slot_for_font_11: a
+  requests refused in this run: 0
+-- pal: 562408 bytes at 8c26acd0 hold both race buffers: True
+  the reader's lease: 290816 bytes at 8c376620
+  the menus                                                    free     60800  largest request     60768
+  a race                                                       free     61632  largest request     61056
+  the menus again                                              free     60800  largest request     60768
+  pictures_released_that_were_never_loaded: 0
+  slot_for_font_1: 0
+  slot_for_font_2: 1
+  slot_for_font_3: 2
+  slot_for_font_4: 3
+  slot_for_font_5: 4
+  slot_for_font_6: 5
+  slot_for_font_7: 6
+  slot_for_font_8: 7
+  slot_for_font_9: 8
+  slot_for_font_10: 9
+  slot_for_font_11: a
+  requests refused in this run: 0
+-- jp: 562408 bytes at 8c26ab74 hold both race buffers: True
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus                                                    free     61152  largest request     61120
+  a race                                                       free     61984  largest request     61408
+  the menus again                                              free     61152  largest request     61120
+  pictures_released_that_were_never_loaded: 0
+  slot_for_font_1: 0
+  slot_for_font_2: 1
+  slot_for_font_3: 2
+  slot_for_font_4: 3
+  slot_for_font_5: 4
+  slot_for_font_6: 5
+  slot_for_font_7: 6
+  slot_for_font_8: 7
+  slot_for_font_9: 8
+  slot_for_font_10: 9
+  slot_for_font_11: a
+  requests refused in this run: 0
+== storm
+-- us: no reader
+  the menus                                                    free    291392  largest request    291360
+  2398 small requests of 16 to 8192 bytes, up to 24575 bytes live at once: 0 refused
+  2474 small requests of 16 to 8192 bytes, up to 24571 bytes live at once: 0 refused
+  2479 small requests of 16 to 8192 bytes, up to 24576 bytes live at once: 0 refused
+  2408 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 0 refused
+  2491 small requests of 16 to 9216 bytes, up to 36861 bytes live at once: 0 refused
+  2518 small requests of 16 to 9216 bytes, up to 36863 bytes live at once: 0 refused
+  2438 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 0 refused
+  2501 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 0 refused
+  2527 small requests of 16 to 16384 bytes, up to 49146 bytes live at once: 0 refused
+  after them                                                   free    291392  largest request    291360
+  requests refused in this run: 0
+-- us: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376400
+  the menus                                                    free     61344  largest request     61312
+  2398 small requests of 16 to 8192 bytes, up to 24575 bytes live at once: 0 refused
+  2474 small requests of 16 to 8192 bytes, up to 24571 bytes live at once: 0 refused
+  2479 small requests of 16 to 8192 bytes, up to 24576 bytes live at once: 0 refused
+  2447 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 19 refused
+  2547 small requests of 16 to 9216 bytes, up to 36862 bytes live at once: 43 refused
+  2563 small requests of 16 to 9216 bytes, up to 36862 bytes live at once: 32 refused
+  2613 small requests of 16 to 16384 bytes, up to 49141 bytes live at once: 137 refused
+  2767 small requests of 16 to 16384 bytes, up to 49130 bytes live at once: 205 refused
+  2923 small requests of 16 to 16384 bytes, up to 49146 bytes live at once: 345 refused
+  after them                                                   free     61344  largest request     61312
+  requests refused in this run: 0
+-- pal: no reader
+  the menus                                                    free    290848  largest request    290816
+  2398 small requests of 16 to 8192 bytes, up to 24575 bytes live at once: 0 refused
+  2474 small requests of 16 to 8192 bytes, up to 24571 bytes live at once: 0 refused
+  2479 small requests of 16 to 8192 bytes, up to 24576 bytes live at once: 0 refused
+  2408 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 0 refused
+  2491 small requests of 16 to 9216 bytes, up to 36861 bytes live at once: 0 refused
+  2518 small requests of 16 to 9216 bytes, up to 36863 bytes live at once: 0 refused
+  2438 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 0 refused
+  2501 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 0 refused
+  2527 small requests of 16 to 16384 bytes, up to 49146 bytes live at once: 0 refused
+  after them                                                   free    290848  largest request    290816
+  requests refused in this run: 0
+-- pal: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376620
+  the menus                                                    free     60800  largest request     60768
+  2398 small requests of 16 to 8192 bytes, up to 24575 bytes live at once: 0 refused
+  2474 small requests of 16 to 8192 bytes, up to 24571 bytes live at once: 0 refused
+  2479 small requests of 16 to 8192 bytes, up to 24576 bytes live at once: 0 refused
+  2433 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 9 refused
+  2571 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 58 refused
+  2557 small requests of 16 to 9216 bytes, up to 36860 bytes live at once: 28 refused
+  2684 small requests of 16 to 16384 bytes, up to 49148 bytes live at once: 206 refused
+  2849 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 299 refused
+  2896 small requests of 16 to 16384 bytes, up to 49143 bytes live at once: 326 refused
+  after them                                                   free     60800  largest request     60768
+  requests refused in this run: 0
+-- jp: no reader
+  the menus                                                    free    291200  largest request    291168
+  2398 small requests of 16 to 8192 bytes, up to 24575 bytes live at once: 0 refused
+  2474 small requests of 16 to 8192 bytes, up to 24571 bytes live at once: 0 refused
+  2479 small requests of 16 to 8192 bytes, up to 24576 bytes live at once: 0 refused
+  2408 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 0 refused
+  2491 small requests of 16 to 9216 bytes, up to 36861 bytes live at once: 0 refused
+  2518 small requests of 16 to 9216 bytes, up to 36863 bytes live at once: 0 refused
+  2438 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 0 refused
+  2501 small requests of 16 to 16384 bytes, up to 49152 bytes live at once: 0 refused
+  2527 small requests of 16 to 16384 bytes, up to 49146 bytes live at once: 0 refused
+  after them                                                   free    291200  largest request    291168
+  requests refused in this run: 0
+-- jp: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c3764c0
+  the menus                                                    free     61152  largest request     61120
+  2398 small requests of 16 to 8192 bytes, up to 24575 bytes live at once: 0 refused
+  2474 small requests of 16 to 8192 bytes, up to 24571 bytes live at once: 0 refused
+  2479 small requests of 16 to 8192 bytes, up to 24576 bytes live at once: 0 refused
+  2489 small requests of 16 to 9216 bytes, up to 36862 bytes live at once: 55 refused
+  2549 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 38 refused
+  2570 small requests of 16 to 9216 bytes, up to 36864 bytes live at once: 47 refused
+  2667 small requests of 16 to 16384 bytes, up to 49149 bytes live at once: 193 refused
+  2827 small requests of 16 to 16384 bytes, up to 49150 bytes live at once: 267 refused
+  2808 small requests of 16 to 16384 bytes, up to 49147 bytes live at once: 239 refused
+  after them                                                   free     61152  largest request     61120
+  requests refused in this run: 0
+== pal60
+-- pal: no reader
+  the menus                                                    free    290848  largest request    290816
+  after change 1                                               free    290848  largest request    290816
+  after test picture 1                                         free    290848  largest request    290816
+  after change 2                                               free    290848  largest request    290816
+  after test picture 2                                         free    290848  largest request    290816
+  requests refused in this run: 0
+-- pal: the lease, the program as it is
+  the reader's lease: 290816 bytes at 8c376620
+  the menus                                                    free         0  largest request         0
+  after change 1                                               free         0  largest request         0
+  after test picture 1                                         free         0  largest request         0
+  after change 2                                               free         0  largest request         0
+  after test picture 2                                         free         0  largest request         0
+  requests refused in this run: 0
+-- pal: the lease, the rows of 5b
+  the reader's lease: 290816 bytes at 8c376620
+  the menus                                                    free         0  largest request         0
+  after change 1                                               free         0  largest request         0
+  after test picture 1                                         free         0  largest request         0
+  after change 2                                               free         0  largest request         0
+  after test picture 2                                         free         0  largest request         0
+  requests refused in this run: 0
+-- pal: the lease, the new rows
+  the reader's lease: 290816 bytes at 8c376620
+  the menus                                                    free     60800  largest request     60768
+  after change 1                                               free     60800  largest request     60768
+  after test picture 1                                         free     60800  largest request     60768
+  after change 2                                               free     60800  largest request     60768
+  after test picture 2                                         free     60800  largest request     60768
+  requests refused in this run: 0
+== sixty
+-- pal: the program as it is, an NTSC console
+  the main menu starts
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 1
+  options page, 60 Hz
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000000
+  the_game's_own_50_Hz_timing: 00000000
+  picture_mode_changes_so_far: 2
+  options page, 50 Hz
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 3
+  the main menu again
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 3
+  requests refused in this run: 0
+-- pal: the program as it is, a PAL console
+  the main menu starts
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 0
+  options page, 60 Hz
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000000
+  the_game's_own_50_Hz_timing: 00000000
+  picture_mode_changes_so_far: 1
+  options page, 50 Hz
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 2
+  the main menu again
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 2
+  requests refused in this run: 0
+-- pal: with the 60 Hz row, an NTSC console
+  the main menu starts
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000000
+  the_game's_own_50_Hz_timing: 00000000
+  picture_mode_changes_so_far: 0
+  options page, 60 Hz
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000000
+  the_game's_own_50_Hz_timing: 00000000
+  picture_mode_changes_so_far: 0
+  options page, 50 Hz
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000001
+  the_game's_own_50_Hz_timing: 00000001
+  picture_mode_changes_so_far: 1
+  the main menu again
+  standard_(0_is_60_Hz,_1_is_50_Hz): 00000000
+  the_game's_own_50_Hz_timing: 00000000
+  picture_mode_changes_so_far: 2
+  requests refused in this run: 0

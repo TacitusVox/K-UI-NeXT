@@ -1,0 +1,18 @@
+== Hydro Thunder (US, V1.002) at the call that starts its heap, 8C0A897C; the delay slot adds 32 to R4
+  seed 0 R4 8c3f1ce0 R5 00c0e300 PR 8c0a895e R15 8c00f32c unknown bits in R4/R5/PR/R15 0 0 0 0
+  seed 1 R4 8c3f1ce0 R5 00c0e300 PR 8c0a895e R15 8c00f32c unknown bits in R4/R5/PR/R15 0 0 0 0
+  seed 2 R4 8c3f1ce0 R5 00c0e300 PR 8c0a895e R15 8c00f32c unknown bits in R4/R5/PR/R15 0 0 0 0
+  seed 3 R4 8c3f1ce0 R5 00c0e300 PR 8c0a895e R15 8c00f32c unknown bits in R4/R5/PR/R15 0 0 0 0
+  seed 4 R4 8c3f1ce0 R5 00c0e300 PR 8c0a895e R15 8c00f32c unknown bits in R4/R5/PR/R15 0 0 0 0
+  seed 5 R4 8c3f1ce0 R5 00c0e300 PR 8c0a895e R15 8c00f32c unknown bits in R4/R5/PR/R15 0 0 0 0
+== Hydro Thunder (E): lease of 0x47000 taken when the heap start 8C09643A returns, then every request of the pool
+break 8c09642e at step 12810220: r4 ffd80004 r5 80000000 pr 8c09641c
+hit 8c09642e at step 12810220: r0 8c3f32c0
+lease calls at step 12810472: placeholder -> 8c43a320, lease -> 8c3f3300, release
+release 8c3f3300 from 8c09643e (step 12810255)
+allocate 00bc5ce0 from 8c09643e -> 8c43a320 (step 12810313)
+allocate 00047000 from 8c09643e -> 8c3f3300 (step 12810366)
+release 8c43a320 from 8c09643e (step 12810414)
+allocate 00100800 from 8c09742c -> 8ceff800 (step 46432434)
+allocate 00186a00 from 8c096590 -> 8cd78de0 (step 46432608)
+end: step limit at pc 8c1c3142 after 212810220 steps; jumps taken [0]

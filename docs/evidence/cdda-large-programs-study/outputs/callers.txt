@@ -1,0 +1,39 @@
+581-T40701D-50-INCOMING: allocate 8c096e4e; forwarders 8c096e4a; 8 sites
+  load 8c048294 jsr 8c048298 R4 0x4000
+  load 8c04f70e jsr 8c04f712 R4 None
+  load 8c050444 jsr 8c050446 R4 0x3a9800
+  load 8c050e3e jsr 8c050e42 R4 None
+  load 8c051406 jsr 8c05140e R4 computed then shifted
+  load 8c05164e jsr 8c051656 R4 computed then shifted
+  bsr 8c0970da R4 computed
+  load 8c0997ee jsr 8c0997f2 R4 computed then shifted then changed
+582-T12503N-INCOMING: allocate 8c096f4e; forwarders 8c096f4a; 8 sites
+  load 8c048390 jsr 8c048394 R4 0x4000
+  load 8c04f80a jsr 8c04f80e R4 None
+  load 8c050540 jsr 8c050542 R4 0x3a9800
+  load 8c050f42 jsr 8c050f46 R4 None
+  load 8c051504 jsr 8c05150c R4 computed then shifted
+  load 8c051756 jsr 8c05175e R4 computed then shifted
+  bsr 8c0971da R4 computed
+  load 8c0998ee jsr 8c0998f2 R4 computed then shifted then changed
+1098-T15003M-EXPENDABLE: allocate 8c0b4d0e; forwarders 8c0b4d0a; 7 sites
+  load 8c014b3c jsr 8c014b3e R4 0x26b800
+  load 8c01550a jsr 8c01550e R4 None
+  load 8c015af6 jsr 8c015afe R4 computed then shifted
+  load 8c015dda jsr 8c015dde R4 0x4000
+  load 8c034b40 jsr 8c034b44 R4 None
+  bsr 8c0b4f9a R4 computed
+  load 8c0b754e jsr 8c0b7552 R4 computed then shifted then changed
+424-T15104N-EXPENDABLE: allocate 8c0ba7ce; forwarders 8c0ba7ca; 6 sites
+  load 8c014c14 jsr 8c014c16 R4 0x258000
+  load 8c015806 jsr 8c01580a R4 None
+  load 8c015dda jsr 8c015de2 R4 computed then shifted
+  load 8c0160e6 jsr 8c0160ea R4 0x4000
+  load 8c036502 jsr 8c036506 R4 None
+  bsr 8c0baa5a R4 computed
+662-T2106M-L-O-L: allocate 8c072e26; forwarders none; 1 sites
+  word 8c0dfcf4 names 8c072e26 and no code loads it
+662-T2106M-L-O-L: the two wrappers 8c072e12 8c072e1c; forwarders none; 3 sites
+  load 8c021730 jsr 8c021738 R4 computed
+  bsr 8c073106 R4 computed
+  load 8c075722 jsr 8c075726 R4 computed then shifted then changed

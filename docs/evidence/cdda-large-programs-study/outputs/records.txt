@@ -1,0 +1,40 @@
+581-T40701D-50-INCOMING: 11448614 bytes, live program proved 11448614, without its last bytes
+  record on 11448608 bytes: yes, layout rule 0
+  driver family 2 submit 8C0B5C1C | layout version 2 form 0 start-up call 8C050258 rx AC47FBC0 tx AC48BBE0
+  heap family 3 layout 2 initializer 8C096DA0 slot 8C050318 allocate 8C096E4E release 8C096F00
+  heap cells: begin 8CAA5FB4 copy 8CAA5FBC bytes 8CAA5FB8 sentinel 8CAA5F90 cursor 8CAA5FB0 dispatch 00000000 table 00000000
+  start-up call 8C05022C load 8C050220 return 8C050230 | pool 8CAFB120-8D000000, 5263072 bytes
+  exits family 10 count 3 | pool meets program no, stage (0x47000) no, (0x37000) no
+  SCI family 1 vector 8C0B5308
+582-T12503N-INCOMING: 11454022 bytes, live program proved 11454022, without its last bytes
+  record on 11454016 bytes: yes, layout rule 0
+  driver family 2 submit 8C0B5D1C | layout version 2 form 0 start-up call 8C050354 rx AC4810C0 tx AC48D0E0
+  heap family 3 layout 2 initializer 8C096EA0 slot 8C050414 allocate 8C096F4E release 8C097000
+  heap cells: begin 8CAA74D4 copy 8CAA74DC bytes 8CAA74D8 sentinel 8CAA74B0 cursor 8CAA74D0 dispatch 00000000 table 00000000
+  start-up call 8C050328 load 8C05031C return 8C05032C | pool 8CAFC640-8D000000, 5257664 bytes
+  exits family 10 count 3 | pool meets program no, stage (0x47000) no, (0x37000) no
+  SCI family 1 vector 8C0B5408
+662-T2106M-L-O-L: 5502328 bytes, live program proved 5502328
+  record on 5502328 bytes: yes, data-word proof, layout rule 0
+  driver family 1 submit 8C0CA840 | layout version 2 form 0 start-up call 8C0102AA rx AC4A6400 tx AC4B2420
+  heap family 1 layout 1 initializer 8C072D44 slot 8C010350 allocate 8C072E26 release 8C072EF4
+  heap cells: begin 8C4DE3FC copy 8C4DE404 bytes 8C4DE400 sentinel 8C4DE3D8 cursor 8C4DE3F8 dispatch 8C4DE3D4 table 8C0DFCF4
+  start-up call 8C010290 load 8C010284 return 8C010294 | pool 8C54F580-8C780000, 2296448 bytes
+  exits family 4 count 2 | pool meets program no, stage (0x47000) no, (0x37000) no
+  SCI family 1 vector 8C0C9B18
+1098-T15003M-EXPENDABLE: 4932582 bytes, live program proved 4932582, without its last bytes
+  record on 4932576 bytes: yes, layout rule 0
+  driver family 2 submit 8C0E2CFC | layout version 2 form 0 start-up call 8C014972 rx AC13FB00 tx AC14BB20
+  heap family 3 layout 2 initializer 8C0B4C60 slot 8C014A24 allocate 8C0B4D0E release 8C0B4DC0
+  heap cells: begin 8C44F15C copy 8C44F164 bytes 8C44F160 sentinel 8C44F138 cursor 8C44F158 dispatch 00000000 table 00000000
+  start-up call 8C014946 load 8C01493A return 8C01494A | pool 8C4C43E0-8D000000, 11779104 bytes
+  exits family 7 count 2 | pool meets program no, stage (0x47000) no, (0x37000) no
+  SCI family 1 vector 8C0E23E8
+424-T15104N-EXPENDABLE: 4936230 bytes, live program proved 4936230, without its last bytes
+  record on 4936224 bytes: yes, data-word proof, layout rule 0
+  driver family 2 submit 8C0E4B5C | layout version 2 form 0 start-up call 8C014A1E rx AC13E580 tx AC14A5A0
+  heap family 3 layout 2 initializer 8C0BA720 slot 8C014ADC allocate 8C0BA7CE release 8C0BA880
+  heap cells: begin 8C45023C copy 8C450244 bytes 8C450240 sentinel 8C450218 cursor 8C450238 dispatch 00000000 table 00000000
+  start-up call 8C0149F2 load 8C0149E6 return 8C0149F6 | pool 8C4C5220-8D000000, 11775456 bytes
+  exits family 10 count 3 | pool meets program no, stage (0x47000) no, (0x37000) no
+  SCI family 1 vector 8C0E4248

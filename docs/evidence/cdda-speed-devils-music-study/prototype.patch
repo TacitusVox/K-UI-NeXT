@@ -1,0 +1,526 @@
+--- a/Makefile
++++ b/Makefile
+@@ -193,6 +193,7 @@
+ 	python3 tests/test_game_memory_fit.py --viva
+ 	python3 tests/test_game_memory_fit.py --space-race
+ 	python3 tests/test_game_memory_fit.py --yamazaki
++	python3 tests/test_game_memory_fit.py --speed-devils
+ 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude -Isrc/loader $(VIVA_STACK_CACHE_FLAGS) \
+ 		tests/test_vmu_native_resolution_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c \
+ 		-o build/test-native-viva-stack-cache-off
+@@ -2034,6 +2035,7 @@
+ .PHONY: test-game-tv60
+ test-game-tv60:
+ 	python3 tests/test_game_tv60.py
++	python3 tests/test_game_tv60.py --speed-devils
+ 
+ test: test-game-tv60
+ 
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -154,6 +154,9 @@
+ # docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
+ # row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
+ TOY_YAMAZAKI_FIT ?= 0
++# docs/cdda-speed-devils-music-study.md 7: Speed Devils (E, J, U): twenty
++# memory-fit halfwords per program in place of fix 5b's, and PAL's 60 Hz row.
++TOY_SPEED_DEVILS_FIT ?= 0
+ # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
+ # is too small for a lease: the stage takes only their six reviewed arenas.
+ TOY_B1_ARENA ?= 0
+@@ -1787,6 +1790,18 @@
+ else ifneq ($(TOY_YAMAZAKI_FIT),0)
+ $(error TOY_YAMAZAKI_FIT must be 0 or 1)
+ endif
++ifeq ($(TOY_SPEED_DEVILS_FIT),1)
++# docs/cdda-speed-devils-music-study.md 7.2, 7.3: Speed Devils' lists in the
++# memory-fit and the 60 Hz catalog, identified and applied by the stage like
++# the others.
++ifneq ($(TOY_MEMORY_FIT)$(TOY_TV60),11)
++$(error TOY_SPEED_DEVILS_FIT needs TOY_MEMORY_FIT=1 and TOY_TV60=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SPEED_DEVILS_FIT=1
++$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc include/kui/game_tv60_catalog.inc $(BUILD)/toy-suite-config
++else ifneq ($(TOY_SPEED_DEVILS_FIT),0)
++$(error TOY_SPEED_DEVILS_FIT must be 0 or 1)
++endif
+ ifeq ($(TOY_B1_ARENA),1)
+ # docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
+ # worker and both low readers keep the standard reader's bytes.
+@@ -1895,6 +1910,9 @@
+ ifeq ($(TOY_YAMAZAKI_FIT),1)
+ 	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
+ endif
++ifeq ($(TOY_SPEED_DEVILS_FIT),1)
++	@printf '%s\n' 'TOY_SPEED_DEVILS_FIT=1' >> $@.tmp
++endif
+ ifeq ($(TOY_B1_ARENA),1)
+ 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+ endif
+--- a/include/kui/game_memory_fit_catalog.inc
++++ b/include/kui/game_memory_fit_catalog.inc
+@@ -8,6 +8,66 @@
+  * 0x008C) in all three. Channel 0 asks for 2 KiB less (low half 0x6800 to
+  * 0x6000) in US and JP only: on a French console PAL has no proven spare. */
+ 
++#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
++/* Speed Devils with CD music On, the file that shows the menus' pictures:
++ * docs/cdda-speed-devils-music-study.md 7.2. Twenty halfwords per program,
++ * in place of fix 5b's two (one in PAL).
++ * Races: channel 1 (US 8C01E19C) asks 0x008b0000 bytes, 327,680 less. The
++ * race recorder's buffer (480,000 bytes, or 96,000 in time attack) and the
++ * ghost's (96,000) no longer come out of it: the two call sites load a
++ * fixed address, 8C270000 and 8C290000, from a padding word behind their
++ * routines. Both lie in the menu engine's font pictures (562,408 bytes),
++ * which no race uses and every menu start clears.
++ * Menus: channel 0 asks 131,072 bytes more; nothing hands those out, and
++ * they are the top 128 KiB of RAM, 8CFE0000. The two picture loaders use
++ * that address for the 128 KiB they asked the pool for: the request's
++ * literal, its call (jsr to mov) and the three releases (jsr to nop). The
++ * menu engine's page block asks 5,808,128 bytes for 6,000,000. */
++static const struct kui_game_vga_edit kui_memory_fit_speed_devils_us[] = {
++    /* races */
++    {0x00e19e, 0x0090, 0x008b}, {0x050fee, 0x4c0b, 0xd0a8},
++    {0x05117e, 0x4c0b, 0xd044}, {0x051290, 0x0009, 0x0000},
++    {0x051292, 0x0009, 0x8c27}, {0x053800, 0x4c0b, 0xd02e},
++    {0x0538bc, 0x0009, 0x0000}, {0x0538be, 0x0009, 0x8c29},
++    /* menus */
++    {0x00e19a, 0x0006, 0x0008}, {0x0057e8, 0xe4fa, 0x0000},
++    {0x0057ea, 0x8c01, 0x8cfe}, {0x00575c, 0x430b, 0x6033},
++    {0x0057c4, 0x430b, 0x0009}, {0x005b40, 0x420b, 0x0009},
++    {0x005c38, 0xe4fa, 0x0000}, {0x005c3a, 0x8c01, 0x8cfe},
++    {0x005bd0, 0x430b, 0x6033}, {0x005eb0, 0x430b, 0x0009},
++    {0x0a4300, 0x8d80, 0xa000}, {0x0a4302, 0x005b, 0x0058},
++};
++
++static const struct kui_game_vga_edit kui_memory_fit_speed_devils_pal[] = {
++    /* races */
++    {0x00e33e, 0x0090, 0x008b}, {0x05114e, 0x4c0b, 0xd0a8},
++    {0x0512de, 0x4c0b, 0xd044}, {0x0513f0, 0x0009, 0x0000},
++    {0x0513f2, 0x0009, 0x8c27}, {0x053960, 0x4c0b, 0xd02e},
++    {0x053a1c, 0x0009, 0x0000}, {0x053a1e, 0x0009, 0x8c29},
++    /* menus */
++    {0x00e33a, 0x0006, 0x0008}, {0x0057e8, 0xe69a, 0x0000},
++    {0x0057ea, 0x8c01, 0x8cfe}, {0x00575c, 0x430b, 0x6033},
++    {0x0057c4, 0x430b, 0x0009}, {0x005b40, 0x420b, 0x0009},
++    {0x005c38, 0xe69a, 0x0000}, {0x005c3a, 0x8c01, 0x8cfe},
++    {0x005bd0, 0x430b, 0x6033}, {0x005eb0, 0x430b, 0x0009},
++    {0x0a6260, 0x8d80, 0xa000}, {0x0a6262, 0x005b, 0x0058},
++};
++
++static const struct kui_game_vga_edit kui_memory_fit_speed_devils_jp[] = {
++    /* races */
++    {0x00e17e, 0x0090, 0x008b}, {0x05098e, 0x4c0b, 0xd0a8},
++    {0x050b1e, 0x4c0b, 0xd044}, {0x050c30, 0x0009, 0x0000},
++    {0x050c32, 0x0009, 0x8c27}, {0x0531a0, 0x4c0b, 0xd02e},
++    {0x05325c, 0x0009, 0x0000}, {0x05325e, 0x0009, 0x8c29},
++    /* menus */
++    {0x00e17a, 0x0006, 0x0008}, {0x0057e8, 0xe4da, 0x0000},
++    {0x0057ea, 0x8c01, 0x8cfe}, {0x00575c, 0x430b, 0x6033},
++    {0x0057c4, 0x430b, 0x0009}, {0x005b40, 0x420b, 0x0009},
++    {0x005c38, 0xe4da, 0x0000}, {0x005c3a, 0x8c01, 0x8cfe},
++    {0x005bd0, 0x430b, 0x6033}, {0x005eb0, 0x430b, 0x0009},
++    {0x0a4220, 0x8d80, 0xa000}, {0x0a4222, 0x005b, 0x0058},
++};
++#else
+ static const struct kui_game_vga_edit kui_memory_fit_speed_devils_us[] = {
+     {0x00e198, 0x6800, 0x6000},
+     {0x00e19e, 0x0090, 0x008c},
+@@ -21,6 +81,7 @@
+     {0x00e178, 0x6800, 0x6000},
+     {0x00e17e, 0x0090, 0x008c},
+ };
++#endif
+ 
+ #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+ /* Star Gladiator 2 (J, trial and retail) and Plasma Sword (U) with CD music
+--- a/include/kui/game_tv60_catalog.inc
++++ b/include/kui/game_tv60_catalog.inc
+@@ -20,6 +20,17 @@
+     {0x0f61e6, 0x8b02, 0x0009},
+ };
+ 
++#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
++/* Speed Devils PAL: docs/cdda-speed-devils-music-study.md 5. The game starts
++ * in the console's own standard, then its main menu applies its stored 50/60
++ * choice, which is 50 until someone changes it (8C07DF7E loads it for the
++ * routine at 8C01DD68). The menu now asks for 60 there; the routine then has
++ * nothing to change. The options page still works. */
++static const struct kui_game_vga_edit kui_tv60_speed_devils_pal[] = {
++    {0x06df7e, 0x6430, 0xe401},
++};
++#endif
++
+ static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
+     {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
+         kui_tv60_giga_wing_pal, sizeof(kui_tv60_giga_wing_pal) / sizeof(kui_tv60_giga_wing_pal[0]),
+@@ -27,4 +38,9 @@
+     {"T-45006D50", "V1.002", 'E', 2092772u, 0x1679bbc1u,
+         kui_tv60_monaco_online_pal, sizeof(kui_tv60_monaco_online_pal) / sizeof(kui_tv60_monaco_online_pal[0]),
+         NULL, 0, NULL, 0},
++#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
++    {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
++        kui_tv60_speed_devils_pal, sizeof(kui_tv60_speed_devils_pal) / sizeof(kui_tv60_speed_devils_pal[0]),
++        NULL, 0, NULL, 0},
++#endif
+ };
+--- a/tests/test_game_memory_fit.c
++++ b/tests/test_game_memory_fit.c
+@@ -19,8 +19,12 @@
+  * Built with -DKUI_NATIVE_YAMAZAKI_FIT=1 (docs/cdda-yamazaki-study.md 7.2,
+  * reader Y's catalog) it also checks Yamazaki (J)'s row; its optional
+  * arguments are then the six Speed Devils files, then Yamazaki's
+- * 1ST_READ.BIN and IP.BIN. With more than one of these switches the
+- * catalog holds all their rows and the arguments follow its order. */
++ * 1ST_READ.BIN and IP.BIN.
++ * Built with -DKUI_NATIVE_SPEED_DEVILS_FIT=1 (docs/cdda-speed-devils-music-study.md
++ * 7.2) Speed Devils' three rows are the twenty halfwords of that page; its
++ * optional arguments are the six Speed Devils files.
++ * With more than one of these switches the catalog holds all their rows and
++ * the arguments follow its order. */
+ #include <assert.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -43,9 +47,39 @@
+      * Yamazaki: the same, with the 3D work area's size literal. */
+     uint32_t cut, pad, end_word, literal;
+ };
++#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
++static const struct spec_edit spec_us[] = {
++    {0x00E19E, 0x0090, 0x008B}, {0x050FEE, 0x4C0B, 0xD0A8}, {0x05117E, 0x4C0B, 0xD044},
++    {0x051290, 0x0009, 0x0000}, {0x051292, 0x0009, 0x8C27}, {0x053800, 0x4C0B, 0xD02E},
++    {0x0538BC, 0x0009, 0x0000}, {0x0538BE, 0x0009, 0x8C29}, {0x00E19A, 0x0006, 0x0008},
++    {0x0057E8, 0xE4FA, 0x0000}, {0x0057EA, 0x8C01, 0x8CFE}, {0x00575C, 0x430B, 0x6033},
++    {0x0057C4, 0x430B, 0x0009}, {0x005B40, 0x420B, 0x0009}, {0x005C38, 0xE4FA, 0x0000},
++    {0x005C3A, 0x8C01, 0x8CFE}, {0x005BD0, 0x430B, 0x6033}, {0x005EB0, 0x430B, 0x0009},
++    {0x0A4300, 0x8D80, 0xA000}, {0x0A4302, 0x005B, 0x0058}};
++static const struct spec_edit spec_pal[] = {
++    {0x00E33E, 0x0090, 0x008B}, {0x05114E, 0x4C0B, 0xD0A8}, {0x0512DE, 0x4C0B, 0xD044},
++    {0x0513F0, 0x0009, 0x0000}, {0x0513F2, 0x0009, 0x8C27}, {0x053960, 0x4C0B, 0xD02E},
++    {0x053A1C, 0x0009, 0x0000}, {0x053A1E, 0x0009, 0x8C29}, {0x00E33A, 0x0006, 0x0008},
++    {0x0057E8, 0xE69A, 0x0000}, {0x0057EA, 0x8C01, 0x8CFE}, {0x00575C, 0x430B, 0x6033},
++    {0x0057C4, 0x430B, 0x0009}, {0x005B40, 0x420B, 0x0009}, {0x005C38, 0xE69A, 0x0000},
++    {0x005C3A, 0x8C01, 0x8CFE}, {0x005BD0, 0x430B, 0x6033}, {0x005EB0, 0x430B, 0x0009},
++    {0x0A6260, 0x8D80, 0xA000}, {0x0A6262, 0x005B, 0x0058}};
++static const struct spec_edit spec_jp[] = {
++    {0x00E17E, 0x0090, 0x008B}, {0x05098E, 0x4C0B, 0xD0A8}, {0x050B1E, 0x4C0B, 0xD044},
++    {0x050C30, 0x0009, 0x0000}, {0x050C32, 0x0009, 0x8C27}, {0x0531A0, 0x4C0B, 0xD02E},
++    {0x05325C, 0x0009, 0x0000}, {0x05325E, 0x0009, 0x8C29}, {0x00E17A, 0x0006, 0x0008},
++    {0x0057E8, 0xE4DA, 0x0000}, {0x0057EA, 0x8C01, 0x8CFE}, {0x00575C, 0x430B, 0x6033},
++    {0x0057C4, 0x430B, 0x0009}, {0x005B40, 0x420B, 0x0009}, {0x005C38, 0xE4DA, 0x0000},
++    {0x005C3A, 0x8C01, 0x8CFE}, {0x005BD0, 0x430B, 0x6033}, {0x005EB0, 0x430B, 0x0009},
++    {0x0A4220, 0x8D80, 0xA000}, {0x0A4222, 0x005B, 0x0058}};
++/* The edits, and the two size words after them. */
++#define SPEED_DEVILS(k, words, channel0) spec_##k, sizeof spec_##k / sizeof spec_##k[0], words, 550912u, 9109504u
++#else
+ static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
+ static const struct spec_edit spec_pal[] = {{0x00E33E, 0x0090, 0x008C}};
+ static const struct spec_edit spec_jp[] = {{0x00E178, 0x6800, 0x6000}, {0x00E17E, 0x0090, 0x008C}};
++#define SPEED_DEVILS(k, words, channel0) spec_##k, sizeof spec_##k / sizeof spec_##k[0], words, channel0, 9175040u
++#endif
+ #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+ static const struct spec_edit spec_sg2_trial_jp[] = {
+     {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
+@@ -69,13 +103,13 @@
+ static const struct spec_entry spec[] = {
+     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
+         "622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd",
+-        spec_us, 2, 0x00E198, 417792u, 9175040u, 0, 0, 0, 0},
++        SPEED_DEVILS(us, 0x00E198, 417792u), 0, 0, 0, 0},
+     {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
+         "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a",
+-        spec_pal, 1, 0x00E338, 419840u, 9175040u, 0, 0, 0, 0},
++        SPEED_DEVILS(pal, 0x00E338, 419840u), 0, 0, 0, 0},
+     {"T17702M   ", "V1.005", 'J', 3564678u, 0x6d8d7037u,
+         "ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7",
+-        spec_jp, 2, 0x00E178, 417792u, 9175040u, 0, 0, 0, 0},
++        SPEED_DEVILS(jp, 0x00E178, 417792u), 0, 0, 0, 0},
+ #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
+     /* docs/cdda-sg2-plasma-study.md 6.1. */
+     {"6107181   ", "V1.000", 'J', 9513816u, 0x780dcabau,
+--- a/tests/test_game_memory_fit.py
++++ b/tests/test_game_memory_fit.py
+@@ -7,13 +7,16 @@
+        test_game_memory_fit.py --viva [the six above, then VIVA_1ST_READ VIVA_IP]
+        test_game_memory_fit.py --space-race [the six above, then SPACERACE.BIN SPACE_RACE_IP]
+        test_game_memory_fit.py --yamazaki [the six above, then YAMAZAKI_1ST_READ YAMAZAKI_IP]
++       test_game_memory_fit.py --speed-devils [the six above]
+ The originals are the owner's files and are never committed. Without them
+ only the synthetic cases run. --sg2 builds the catalog as trial reader M
+ does (-DKUI_NATIVE_SG2=1, docs/cdda-sg2-plasma-study.md 7.1); --viva as
+ trial reader V′ does (-DKUI_NATIVE_VIVA_STACK=1, docs/cdda-viva-stack-spec.md 2);
+ --space-race as trial reader S does (-DKUI_NATIVE_SPACE_RACE_FIT=1,
+ docs/cdda-looney-tunes-l1-spec.md 3.2); --yamazaki as reader Y does
+-(-DKUI_NATIVE_YAMAZAKI_FIT=1, docs/cdda-yamazaki-study.md 7.2)."""
++(-DKUI_NATIVE_YAMAZAKI_FIT=1, docs/cdda-yamazaki-study.md 7.2);
++--speed-devils with -DKUI_NATIVE_SPEED_DEVILS_FIT=1
++(docs/cdda-speed-devils-music-study.md 7.2)."""
+ import os, subprocess, sys, tempfile
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+@@ -26,13 +29,14 @@
+     viva = args[:1] == ["--viva"]
+     space_race = args[:1] == ["--space-race"]
+     yamazaki = args[:1] == ["--yamazaki"]
+-    if sg2 or viva or space_race or yamazaki:
++    speed_devils = args[:1] == ["--speed-devils"]
++    if sg2 or viva or space_race or yamazaki or speed_devils:
+         args = args[1:]
+     if len(args) not in (0, 12 if sg2 else 8 if viva or space_race or yamazaki else 6):
+         sys.exit(__doc__)
+     with tempfile.TemporaryDirectory() as tmp:
+         binary = os.path.join(tmp, "game-memory-fit")
+-        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror"] + (["-DKUI_NATIVE_SG2=1"] if sg2 else []) + (["-DKUI_NATIVE_VIVA_STACK=1"] if viva else []) + (["-DKUI_NATIVE_SPACE_RACE_FIT=1"] if space_race else []) + (["-DKUI_NATIVE_YAMAZAKI_FIT=1"] if yamazaki else []) + [
++        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror"] + (["-DKUI_NATIVE_SG2=1"] if sg2 else []) + (["-DKUI_NATIVE_VIVA_STACK=1"] if viva else []) + (["-DKUI_NATIVE_SPACE_RACE_FIT=1"] if space_race else []) + (["-DKUI_NATIVE_YAMAZAKI_FIT=1"] if yamazaki else []) + (["-DKUI_NATIVE_SPEED_DEVILS_FIT=1"] if speed_devils else []) + [
+                         "-I", os.path.join(ROOT, "include"),
+                         os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
+                         os.path.join(ROOT, "tests/test_game_memory_fit.c"), "-o", binary], check=True)
+@@ -40,7 +44,7 @@
+         sys.stdout.write(r.stdout)
+         if r.returncode:
+             sys.exit("FAIL: test_game_memory_fit")
+-    print("test_game_memory_fit" + (" --sg2" if sg2 else "") + (" --viva" if viva else "") + (" --space-race" if space_race else "") + (" --yamazaki" if yamazaki else "") + ": ok" + ("" if args else " (synthetic only)"))
++    print("test_game_memory_fit" + (" --sg2" if sg2 else "") + (" --viva" if viva else "") + (" --space-race" if space_race else "") + (" --yamazaki" if yamazaki else "") + (" --speed-devils" if speed_devils else "") + ": ok" + ("" if args else " (synthetic only)"))
+ 
+ 
+ if __name__ == "__main__":
+--- a/tests/test_game_tv60.c
++++ b/tests/test_game_tv60.c
+@@ -2,7 +2,10 @@
+ /* docs/pal-60hz-tv-catalog.md, check 1. Synthetic cases always run. With
+  * the four optional arguments (Giga Wing 1ST_READ.BIN and IP.BIN, Monaco
+  * 1ST_READ.BIN and IP.BIN; the owner's files, never committed) it also runs
+- * the original-backed cases. */
++ * the original-backed cases.
++ * Built with -DKUI_NATIVE_SPEED_DEVILS_FIT=1 (docs/cdda-speed-devils-music-study.md
++ * 7.3) the catalog also holds Speed Devils PAL's row; the arguments are then
++ * six: the four above, then its 1ST_READ.BIN and IP.BIN. */
+ #include <assert.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -19,11 +22,18 @@
+ static const struct spec_edit spec_giga[] = {{0x01D400, 0xE43A, 0xE438}, {0x01D402, 0xE33A, 0xE338}};
+ static const struct spec_edit spec_monaco[] = {
+     {0x0BED7E, 0x8832, 0x88FF}, {0x0FCE5A, 0x8B51, 0x0009}, {0x0F61E6, 0x8B02, 0x0009}};
++#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
++static const struct spec_edit spec_speed_devils[] = {{0x06DF7E, 0x6430, 0xE401}};
++#endif
+ static const struct spec_entry spec[] = {
+     {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
+         "c100cf78ffbad77407fd1a29f0d002f0c9827f2d5fc7828dcc203c651b04c240", spec_giga, 2},
+     {"T-45006D50", "V1.002", 'E', 2092772u, 0x1679bbc1u,
+         "daa1baecf40a2358b79934a050615ec5601ef0c708c68f196d3749cb020e63ad", spec_monaco, 3},
++#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
++    {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
++        "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a", spec_speed_devils, 1},
++#endif
+ };
+ #define SPEC_COUNT (sizeof spec / sizeof spec[0])
+ 
+--- a/tests/test_game_tv60.py
++++ b/tests/test_game_tv60.py
+@@ -2,6 +2,9 @@
+ """docs/pal-60hz-tv-catalog.md, check 1: the host test and its mutations.
+ 
+ Usage: test_game_tv60.py [GIGA_1ST_READ GIGA_IP MONACO_1ST_READ MONACO_IP]
++       test_game_tv60.py --speed-devils [the four above, then SPEED_DEVILS_PAL_1ST_READ SPEED_DEVILS_PAL_IP]
++--speed-devils builds the catalog with -DKUI_NATIVE_SPEED_DEVILS_FIT=1
++(docs/cdda-speed-devils-music-study.md 7.3).
+ The originals are the owner's files and are never committed. Each mutant
+ (the cable check dropped, the region check dropped, one expected value
+ altered) is compiled from a changed copy of the header and must fail."""
+@@ -22,8 +25,12 @@
+      "{0x0f61e6, 0x8b02, 0x0009}", "{0x0f61e6, 0x8b03, 0x0009}"),
+ ]
+ 
++SPEED_DEVILS = ("Speed Devils expected value altered", "game_tv60_catalog.inc",
++                "{0x06df7e, 0x6430, 0xe401}", "{0x06df7e, 0x6431, 0xe401}")
++FLAGS = []
++
+ def build(include, out):
+-    cmd = [CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror", "-I", include,
++    cmd = [CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror"] + FLAGS + ["-I", include,
+            "-I", os.path.join(ROOT, "include"), os.path.join(ROOT, "src/core/hash.c"),
+            os.path.join(ROOT, "src/core/data.c"), os.path.join(ROOT, "tests/test_game_tv60.c"), "-o", out]
+     subprocess.run(cmd, check=True)
+@@ -33,7 +40,12 @@
+ 
+ def main():
+     args = sys.argv[1:]
+-    if len(args) not in (0, 4):
++    speed_devils = args[:1] == ["--speed-devils"]
++    if speed_devils:
++        args = args[1:]
++        FLAGS.append("-DKUI_NATIVE_SPEED_DEVILS_FIT=1")
++        MUTANTS.append(SPEED_DEVILS)
++    if len(args) not in (0, 6 if speed_devils else 4):
+         sys.exit(__doc__)
+     with tempfile.TemporaryDirectory() as tmp:
+         base = os.path.join(tmp, "base")
+@@ -55,7 +67,7 @@
+             if r.returncode == 0:
+                 sys.exit("FAIL: mutant survived: " + name)
+             print("mutant failed as required:", name)
+-    print("test_game_tv60: ok" + ("" if args else " (synthetic only)"))
++    print("test_game_tv60" + (" --speed-devils" if speed_devils else "") + ": ok" + ("" if args else " (synthetic only)"))
+ 
+ if __name__ == "__main__":
+     main()
+--- a/tests/test_stage_memory_fit.py
++++ b/tests/test_stage_memory_fit.py
+@@ -3,7 +3,7 @@
+ """docs/cdda-speed-devils-5b-spec.md, check 3: the memory-fit catalog in a
+ linked build.
+ 
+-usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva | --space-race | --yamazaki]
++usage: test_stage_memory_fit.py --build DIR [--tools PREFIX] [--sg2 | --viva | --space-race | --yamazaki | --speed-devils]
+ 
+ DIR is a TOY_MEMORY_FIT=1 build. Checks: the table and the three edit lists
+ are in the stage with the spec's values and reach the packaged module; the
+@@ -29,6 +29,10 @@
+ docs/cdda-yamazaki-study.md 7.2): the table holds Yamazaki (J)'s row after
+ the three above, with its one halfword. It adds no line text. Without it the
+ build must not be TOY_YAMAZAKI_FIT=1.
++--speed-devils: DIR is a TOY_SPEED_DEVILS_FIT=1 build
++(docs/cdda-speed-devils-music-study.md 7.2): the three rows above hold that
++page's twenty halfwords each. It adds no line text. Without it the build must
++not be TOY_SPEED_DEVILS_FIT=1.
+ (tests/test_stage_tv60.py and tests/test_stage_hook_putback.py --build are
+ run separately.)"""
+ import argparse
+@@ -73,6 +77,32 @@
+     ('HDR-0050', 'V1.005', 'J', 911140, 0xD6A1CBD6, '_kui_memory_fit_yamazaki_jp',
+      [(0x002182, 0x0040, 0x003C)]),
+ ]
++SPEED_DEVILS = [
++    ('T17702N', 'V1.004', 'U', 3564486, 0x5CC79176, '_kui_memory_fit_speed_devils_us',
++     [(0x00E19E, 0x0090, 0x008B), (0x050FEE, 0x4C0B, 0xD0A8), (0x05117E, 0x4C0B, 0xD044),
++      (0x051290, 0x0009, 0x0000), (0x051292, 0x0009, 0x8C27), (0x053800, 0x4C0B, 0xD02E),
++      (0x0538BC, 0x0009, 0x0000), (0x0538BE, 0x0009, 0x8C29), (0x00E19A, 0x0006, 0x0008),
++      (0x0057E8, 0xE4FA, 0x0000), (0x0057EA, 0x8C01, 0x8CFE), (0x00575C, 0x430B, 0x6033),
++      (0x0057C4, 0x430B, 0x0009), (0x005B40, 0x420B, 0x0009), (0x005C38, 0xE4FA, 0x0000),
++      (0x005C3A, 0x8C01, 0x8CFE), (0x005BD0, 0x430B, 0x6033), (0x005EB0, 0x430B, 0x0009),
++      (0x0A4300, 0x8D80, 0xA000), (0x0A4302, 0x005B, 0x0058)]),
++    ('T17702D 50', 'V1.004', 'E', 3565030, 0x18EB83DA, '_kui_memory_fit_speed_devils_pal',
++     [(0x00E33E, 0x0090, 0x008B), (0x05114E, 0x4C0B, 0xD0A8), (0x0512DE, 0x4C0B, 0xD044),
++      (0x0513F0, 0x0009, 0x0000), (0x0513F2, 0x0009, 0x8C27), (0x053960, 0x4C0B, 0xD02E),
++      (0x053A1C, 0x0009, 0x0000), (0x053A1E, 0x0009, 0x8C29), (0x00E33A, 0x0006, 0x0008),
++      (0x0057E8, 0xE69A, 0x0000), (0x0057EA, 0x8C01, 0x8CFE), (0x00575C, 0x430B, 0x6033),
++      (0x0057C4, 0x430B, 0x0009), (0x005B40, 0x420B, 0x0009), (0x005C38, 0xE69A, 0x0000),
++      (0x005C3A, 0x8C01, 0x8CFE), (0x005BD0, 0x430B, 0x6033), (0x005EB0, 0x430B, 0x0009),
++      (0x0A6260, 0x8D80, 0xA000), (0x0A6262, 0x005B, 0x0058)]),
++    ('T17702M', 'V1.005', 'J', 3564678, 0x6D8D7037, '_kui_memory_fit_speed_devils_jp',
++     [(0x00E17E, 0x0090, 0x008B), (0x05098E, 0x4C0B, 0xD0A8), (0x050B1E, 0x4C0B, 0xD044),
++      (0x050C30, 0x0009, 0x0000), (0x050C32, 0x0009, 0x8C27), (0x0531A0, 0x4C0B, 0xD02E),
++      (0x05325C, 0x0009, 0x0000), (0x05325E, 0x0009, 0x8C29), (0x00E17A, 0x0006, 0x0008),
++      (0x0057E8, 0xE4DA, 0x0000), (0x0057EA, 0x8C01, 0x8CFE), (0x00575C, 0x430B, 0x6033),
++      (0x0057C4, 0x430B, 0x0009), (0x005B40, 0x420B, 0x0009), (0x005C38, 0xE4DA, 0x0000),
++      (0x005C3A, 0x8C01, 0x8CFE), (0x005BD0, 0x430B, 0x6033), (0x005EB0, 0x430B, 0x0009),
++      (0x0A4220, 0x8D80, 0xA000), (0x0A4222, 0x005B, 0x0058)]),
++]
+ VIVA_LINES = (b'VIVA STACK AT RAM TOP\0', b'VIVA STACK WITHOUT ITS RECORD\0')
+ LINES = (b'MEMORY FIT: \0', b'MEMORY FIT: NOT APPLIED - \0')
+ EXTENSION_AT = 64 + 0x0F0      # the module's 64-byte header, then the payload offset
+@@ -86,9 +116,10 @@
+     parser.add_argument('--viva', action='store_true')
+     parser.add_argument('--space-race', action='store_true')
+     parser.add_argument('--yamazaki', action='store_true')
++    parser.add_argument('--speed-devils', action='store_true')
+     args = parser.parse_args()
+-    require(args.sg2 + args.viva + args.space_race + args.yamazaki <= 1,
+-            '--sg2, --viva, --space-race and --yamazaki are four readers')
++    require(args.sg2 + args.viva + args.space_race + args.yamazaki + args.speed_devils <= 1,
++            '--sg2, --viva, --space-race, --yamazaki and --speed-devils are five readers')
+     build = args.build
+     config = (build / 'toy-suite-config').read_text().split()
+     require('TOY_MEMORY_FIT=1' in config, 'not a TOY_MEMORY_FIT=1 build')
+@@ -98,7 +129,9 @@
+             'TOY_SPACE_RACE_FIT=1 build without --space-race, or --space-race without it')
+     require(('TOY_YAMAZAKI_FIT=1' in config) == args.yamazaki,
+             'TOY_YAMAZAKI_FIT=1 build without --yamazaki, or --yamazaki without it')
+-    spec = (SPEC + (SG2 if args.sg2 else []) + (VIVA if args.viva else []) + (SPACE_RACE if args.space_race else [])
++    require(('TOY_SPEED_DEVILS_FIT=1' in config) == args.speed_devils,
++            'TOY_SPEED_DEVILS_FIT=1 build without --speed-devils, or --speed-devils without it')
++    spec = ((SPEED_DEVILS if args.speed_devils else SPEC) + (SG2 if args.sg2 else []) + (VIVA if args.viva else []) + (SPACE_RACE if args.space_race else [])
+             + (YAMAZAKI if args.yamazaki else []))
+     module = (build / 'retail-toy-test-105.kui').read_bytes()
+     elf = build / 'stage.elf'
+@@ -164,7 +197,8 @@
+           + (', extension word KUIXRL02 version 1 bits 00000004' if args.sg2 else '')
+           + (", Viva's two line texts" if args.viva else '')
+           + (", Space Race's row" if args.space_race else '')
+-          + (", Yamazaki's row" if args.yamazaki else ''))
++          + (", Yamazaki's row" if args.yamazaki else '')
++          + (", Speed Devils' new rows" if args.speed_devils else ''))
+ 
+ 
+ if __name__ == '__main__':
+--- a/tests/test_stage_tv60.py
++++ b/tests/test_stage_tv60.py
+@@ -2,7 +2,7 @@
+ # SPDX-License-Identifier: GPL-3.0-only
+ """docs/pal-60hz-tv-catalog.md, check 3: the TV catalog in a linked build.
+ 
+-usage: test_stage_tv60.py --build DIR [--tools PREFIX]
++usage: test_stage_tv60.py --build DIR [--tools PREFIX] [--speed-devils]
+        test_stage_tv60.py --stage DIR --module KUI [--tools PREFIX]
+ 
+ DIR is a TOY_TV60=1 build, or (docs/startup-fixes-every-reader.md) a folder
+@@ -11,6 +11,9 @@
+ applies the TV profile after the VGA one with no SHA, no spans and the
+ stage's CRC; the stage main reads PCTRA, PDTRA and the region address
+ and stores the matched profile; the stage's memory ends below 8CF00000.
++--speed-devils: DIR is a TOY_SPEED_DEVILS_FIT=1 build
++(docs/cdda-speed-devils-music-study.md 7.3): the table also holds Speed Devils
++PAL's row, after the two above.
+ (tests/test_stage_hook_putback.py --build is run separately.)"""
+ import argparse
+ import struct
+@@ -29,6 +32,10 @@
+     ('T-45006D50', 'V1.002', 'E', 2092772, 0x1679BBC1, '_kui_tv60_monaco_online_pal',
+      [(0x0BED7E, 0x8832, 0x88FF), (0x0FCE5A, 0x8B51, 0x0009), (0x0F61E6, 0x8B02, 0x0009)]),
+ ]
++SPEED_DEVILS = [
++    ('T17702D 50', 'V1.004', 'E', 3565030, 0x18EB83DA, '_kui_tv60_speed_devils_pal',
++     [(0x06DF7E, 0x6430, 0xE401)]),
++]
+ PROFILE = 44  # sizeof(struct kui_game_vga_profile) on SH-4
+ 
+ 
+@@ -88,10 +95,15 @@
+     parser.add_argument('--stage', type=Path)
+     parser.add_argument('--module', type=Path)
+     parser.add_argument('--tools', default='sh-elf-')
++    parser.add_argument('--speed-devils', action='store_true')
+     args = parser.parse_args()
++    spec = SPEC + (SPEED_DEVILS if args.speed_devils else [])
+     if args.build and not args.stage and not args.module:
+         build = args.build
+-        require('TOY_TV60=1' in (build / 'toy-suite-config').read_text().split(), 'not a TOY_TV60=1 build')
++        config = (build / 'toy-suite-config').read_text().split()
++        require('TOY_TV60=1' in config, 'not a TOY_TV60=1 build')
++        require(('TOY_SPEED_DEVILS_FIT=1' in config) == args.speed_devils,
++                'TOY_SPEED_DEVILS_FIT=1 build without --speed-devils, or --speed-devils without it')
+         module = (build / 'retail-toy-test-105.kui').read_bytes()
+     elif args.stage and args.module and not args.build:
+         build = args.stage
+@@ -104,8 +116,8 @@
+     require(module.find(image) >= 0, 'stage.bin is not in the packaged module')
+ 
+     profiles, psize, _ = table['_kui_game_tv60_profiles']
+-    require(psize == PROFILE * len(SPEC), f'profile table is {psize} bytes')
+-    for i, (product, version, area, size, crc, edits_name, edits) in enumerate(SPEC):
++    require(psize == PROFILE * len(spec), f'profile table is {psize} bytes')
++    for i, (product, version, area, size, crc, edits_name, edits) in enumerate(spec):
+         at = profiles + i * PROFILE - STAGE
+         (p_product, p_version, p_area, p_bytes, p_crc, p_edits, p_count,
+          p_sha, p_adler, p_spans, p_span_count) = struct.unpack_from('<IIBxxxIIIIIIII', image, at)
+@@ -155,7 +167,7 @@
+ 
+     end = table['__retail_stage_bss_end'][0]
+     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
+-    print(f'PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end {end:08X}')
++    print(f'PASS TV catalog linked: {len(spec)} entries, {sum(len(e[6]) for e in spec)} edits, handoff order, identify loads, stage end {end:08X}')
+ 
+ 
+ if __name__ == '__main__':

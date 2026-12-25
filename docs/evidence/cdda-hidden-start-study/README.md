@@ -47,8 +47,9 @@ It takes about ten minutes. One step can be run alone: its commands are in `run.
 ## What to know before trusting it
 
 - **The texts in `outputs/` come from one run of `run.sh`** from an empty folder, with the finished reader builds of
-  earlier rounds as `STANDARD_BUILD` and `DIRECT_BUILD`. `movie_work.txt` and the last two lines of `counts.txt` were
-  added after it, with the commands `run.sh` now holds.
+  earlier rounds as `STANDARD_BUILD` and `DIRECT_BUILD`. A second reader found that `run.sh` as first written stopped at
+  step 2 (`records` answers 1 when a program has no record), corrected it, and ran all of it again from an empty folder:
+  all 12 texts are the same.
 - **`model.sh` runs the game's code, not the reader's.** It makes the allocator calls the reader's stage makes, in the
   same order. It has no interrupts, no drive and no graphics chip. For Marionette Handler it steps over the graphics set-up
   (`8C018846` to `8C018A70`) and one wait in the library, so what the skipped part does is read, not run. The emulator is
@@ -58,7 +59,9 @@ It takes about ten minutes. One step can be run alone: its commands are in `run.
   reader's memory back. That is the fault, not an error of the model. Step 8 is the same start with the reader's code.
 - **`restart_callers.py`** runs a linked handler from another reader build. The patch does not change that handler's source
   (`src/loader/vmu_native_passive_hooks.S`); its block is 8 bytes longer, and the new words come after the ones the
-  handler reads. The real reader still has to be built and run through the same tests (the study's host check 3).
+  handler reads. `outputs/restart_callers.txt` is the same with a `TOY_HEAP_DIRECT=1` build and with reader `g`'s (recipe `g`
+  needed a correction in the script, made by the second reader). The real reader still has to be built and run through the
+  same tests (the study's host check 3).
 - **`counts.py`** counts a routine as named when a load that is followed by a call, or a branch, reaches it. "Neither" also
   holds programs whose library is too old or too new for these two routines.
 - **`reach.py`** follows calls whose target is a constant. The calls it could not follow are counted in the text.

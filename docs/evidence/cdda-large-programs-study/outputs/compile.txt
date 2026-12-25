@@ -1,0 +1,9 @@
+== the reader's stage
+stage-standard: compiles, 164268 bytes of code and data, 516335 of zeroed memory
+stage-direct-tail: compiles, 164836 bytes of code and data, 516339 of zeroed memory
+stage-proposed: compiles, 165032 bytes of code and data, 516339 of zeroed memory
+== K-UI (the new rows of games_native_large_rows.inc are in both)
+games_retail-without: compiles, 141658 bytes of code and data, 5299 of zeroed memory
+games_retail-proposed: compiles, 141966 bytes of code and data, 5299 of zeroed memory
+vmu_native_program-without: compiles, 4180 bytes of code and data, 0 of zeroed memory
+vmu_native_program-proposed: compiles, 4392 bytes of code and data, 0 of zeroed memory

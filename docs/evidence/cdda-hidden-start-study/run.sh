@@ -20,7 +20,8 @@ python3 -I "$H/facts.py" "$S/base" "$C" > "$O/facts.txt"
 B2_CORPUS=$C python3 -c 'import sys;sys.path.insert(0,sys.argv[1]);import corpus
 for c in corpus.load().values(): print(c["id"].split("-")[0]+"\t"+c["path"])' "$V/cdda-b2-study-2026-12-05" > "$S/all.tsv"
 "$S/h/layout_steps" < "$S/all.tsv" > "$S/steps.txt"
-"$S/h/records" 37ff < "$S/all.tsv" > "$S/records.all"
+"$S/h/records" 37ff < "$S/all.tsv" > "$S/records.all" || true   # answers 1: many programs have no record
+[ "$(grep -c ' whole file ' "$S/records.all")" = "$(wc -l < "$S/all.tsv")" ]
 python3 -I "$H/counts.py" "$S/base" "$S/all.tsv" "$S/steps.txt" "$S/records.all" > "$O/counts.txt"
 { echo "== Why K-UI refuses the two today (../cdda-b2-seven-games-study/layout_steps.c; the line numbers are vmu_native_layout.c's)"
   python3 -I -c 'import re,sys

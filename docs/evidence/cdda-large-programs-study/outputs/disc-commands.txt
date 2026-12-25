@@ -1,0 +1,78 @@
+581-T40701D-50-INCOMING: system-call stubs 0:8c054afc 1:8c054b10 2:8c054b24 3:8c054b38 4:8c054b4c 5:8c054b60 6:8c054b74 7:8c054b88 8:8c054b9c 9:8c054bb0 10:8c054bc4
+  command 16 PIOREAD       requested at 8c0a27b6 in the routine at 8c0a27b4
+  command 19 GETTOC2       requested at 8c0a2a28 in the routine at 8c0a2a18
+  command 20 PLAY tracks   requested at 8c0a29bc in the routine at 8c0a29a6
+  command 21 PLAY sectors  requested at 8c0a29de in the routine at 8c0a29c8
+  command 22 PAUSE         requested at 8c0a29f0 in the routine at 8c0a29ea
+  command 23 RELEASE       requested at 8c0a2a0c in the routine at 8c0a29fa
+  command 24 INIT          requested at 8c0a294e in the routine at 8c0a2948
+  command 27 SEEK          requested at 8c0a293c in the routine at 8c0a292a
+  command 28 DMA stream    requested at 8c0a2806 in the routine at 8c0a27f6
+  command 34 GETSCD        requested at 8c0a2a4a in the routine at 8c0a2a34
+  command 36 REQ STAT      requested at 8c0a2a7e in the routine at 8c0a2a6a
+  command 40 GET VERSION   requested at 8c0a2a9c in the routine at 8c0a2a8a
+582-T12503N-INCOMING: system-call stubs 0:8c054c1c 1:8c054c30 2:8c054c44 3:8c054c58 4:8c054c6c 5:8c054c80 6:8c054c94 7:8c054ca8 8:8c054cbc 9:8c054cd0 10:8c054ce4
+  command 16 PIOREAD       requested at 8c0a28b6 in the routine at 8c0a28b4
+  command 19 GETTOC2       requested at 8c0a2b28 in the routine at 8c0a2b18
+  command 20 PLAY tracks   requested at 8c0a2abc in the routine at 8c0a2aa6
+  command 21 PLAY sectors  requested at 8c0a2ade in the routine at 8c0a2ac8
+  command 22 PAUSE         requested at 8c0a2af0 in the routine at 8c0a2aea
+  command 23 RELEASE       requested at 8c0a2b0c in the routine at 8c0a2afa
+  command 24 INIT          requested at 8c0a2a4e in the routine at 8c0a2a48
+  command 27 SEEK          requested at 8c0a2a3c in the routine at 8c0a2a2a
+  command 28 DMA stream    requested at 8c0a2906 in the routine at 8c0a28f6
+  command 34 GETSCD        requested at 8c0a2b4a in the routine at 8c0a2b34
+  command 36 REQ STAT      requested at 8c0a2b7e in the routine at 8c0a2b6a
+  command 40 GET VERSION   requested at 8c0a2b9c in the routine at 8c0a2b8a
+1098-T15003M-EXPENDABLE: system-call stubs 0:8c06b7b0 1:8c06b7c4 2:8c06b7d8 3:8c06b7ec 4:8c06b800 5:8c06b814 6:8c06b828 7:8c06b83c 8:8c06b850 9:8c06b864 10:8c06b878
+  command 16 PIOREAD       requested at 8c0c859a in the routine at 8c0c8598
+  command 19 GETTOC2       requested at 8c0c880c in the routine at 8c0c87fc
+  command 20 PLAY tracks   requested at 8c0c87a0 in the routine at 8c0c878a
+  command 21 PLAY sectors  requested at 8c0c87c2 in the routine at 8c0c87ac
+  command 22 PAUSE         requested at 8c0c87d4 in the routine at 8c0c87ce
+  command 23 RELEASE       requested at 8c0c87f0 in the routine at 8c0c87de
+  command 24 INIT          requested at 8c0c8732 in the routine at 8c0c872c
+  command 27 SEEK          requested at 8c0c8720 in the routine at 8c0c870e
+  command 28 DMA stream    requested at 8c0c85ea in the routine at 8c0c85da
+  command 34 GETSCD        requested at 8c0c882e in the routine at 8c0c8818
+  command 36 REQ STAT      requested at 8c0c8862 in the routine at 8c0c884e
+  command 40 GET VERSION   requested at 8c0c8880 in the routine at 8c0c886e
+662-T2106M-L-O-L: system-call stubs 0:8c0ae848 1:8c0ae85c 2:8c0ae870 3:8c0ae884 4:8c0ae898 5:8c0ae8ac 6:8c0ae8c0 7:8c0ae8d4 8:8c0ae8e8 9:8c0ae8fc 10:8c0ae910
+  command 16 PIOREAD       requested at 8c0a67d6 in the routine at 8c0a67d4
+  command 19 GETTOC2       requested at 8c0a6a48 in the routine at 8c0a6a38
+  command 20 PLAY tracks   requested at 8c0a69dc in the routine at 8c0a69c6
+  command 21 PLAY sectors  requested at 8c0a69fe in the routine at 8c0a69e8
+  command 22 PAUSE         requested at 8c0a6a10 in the routine at 8c0a6a0a
+  command 23 RELEASE       requested at 8c0a6a2c in the routine at 8c0a6a1a
+  command 24 INIT          requested at 8c0a696e in the routine at 8c0a6968
+  command 27 SEEK          requested at 8c0a695c in the routine at 8c0a694a
+  command 28 DMA stream    requested at 8c0a6826 in the routine at 8c0a6816
+  command 34 GETSCD        requested at 8c0a6a6a in the routine at 8c0a6a54
+  command 36 REQ STAT      requested at 8c0a6a9e in the routine at 8c0a6a8a
+  command 40 GET VERSION   requested at 8c0a6abc in the routine at 8c0a6aaa
+424-T15104N-EXPENDABLE: system-call stubs 0:8c06db08 1:8c06db1c 2:8c06db30 3:8c06db44 4:8c06db58 5:8c06db6c 6:8c06db80 7:8c06db94 8:8c06dba8 9:8c06dbbc 10:8c06dbd0
+  command 16 PIOREAD       requested at 8c0cc9c6 in the routine at 8c0cc9c4
+  command 19 GETTOC2       requested at 8c0ccc38 in the routine at 8c0ccc28
+  command 20 PLAY tracks   requested at 8c0ccbcc in the routine at 8c0ccbb6
+  command 21 PLAY sectors  requested at 8c0ccbee in the routine at 8c0ccbd8
+  command 22 PAUSE         requested at 8c0ccc00 in the routine at 8c0ccbfa
+  command 23 RELEASE       requested at 8c0ccc1c in the routine at 8c0ccc0a
+  command 24 INIT          requested at 8c0ccb5e in the routine at 8c0ccb58
+  command 27 SEEK          requested at 8c0ccb4c in the routine at 8c0ccb3a
+  command 28 DMA stream    requested at 8c0cca16 in the routine at 8c0cca06
+  command 34 GETSCD        requested at 8c0ccc5a in the routine at 8c0ccc44
+  command 36 REQ STAT      requested at 8c0ccc8e in the routine at 8c0ccc7a
+  command 40 GET VERSION   requested at 8c0cccac in the routine at 8c0ccc9a
+583-T15001M-INCOMING: system-call stubs 0:8c069d50 1:8c069d64 2:8c069d78 3:8c069d8c 4:8c069da0 5:8c069db4 6:8c069dc8 7:8c069ddc 8:8c069df0 9:8c069e04 10:8c069e18
+  command 16 PIOREAD       requested at 8c0b3118 in the routine at 8c0b3116
+  command 19 GETTOC2       requested at 8c0b338c in the routine at 8c0b337c
+  command 20 PLAY tracks   requested at 8c0b3320 in the routine at 8c0b330a
+  command 21 PLAY sectors  requested at 8c0b3342 in the routine at 8c0b332c
+  command 22 PAUSE         requested at 8c0b3354 in the routine at 8c0b334e
+  command 23 RELEASE       requested at 8c0b3370 in the routine at 8c0b335e
+  command 24 INIT          requested at 8c0b32b2 in the routine at 8c0b32ac
+  command 27 SEEK          requested at 8c0b32a0 in the routine at 8c0b328e
+  command 28 DMA stream    requested at 8c0b316c in the routine at 8c0b315c
+  command 34 GETSCD        requested at 8c0b33ae in the routine at 8c0b3398
+  command 36 REQ STAT      requested at 8c0b33e2 in the routine at 8c0b33ce
+  command 40 GET VERSION   requested at 8c0b3400 in the routine at 8c0b33ee

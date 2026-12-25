@@ -1,0 +1,47 @@
+== the model's own first test on this reader
+done: calls 2799 irqs 92 default 0 dma_bad 0 cpu_bad 0 mism 0 worst call 4688.9 us worst irq 2738.4 us; runs 44 shorts 0 blocks 2865 returned 0; overruns 197 re
+== sound banks, copy 300 us a sector, interrupts masked: 0
+poll every 20 us, copy 300 us a sector, card's first gap up to 600 clocks
+  18 sectors: one request    29.6 ms (1.25 MB/s) | one a sector    29.9 ms (1.66 ms each, 1.23 MB/s) | worst call 1.50/1.79 ms irq 0.17/0.02 ms | wrong 0 overruns 24
+ 118 sectors: one request   184.0 ms (1.31 MB/s) | one a sector   182.9 ms (1.55 ms each, 1.32 MB/s) | worst call 2.60/1.79 ms irq 0.52/0.06 ms | wrong 0 overruns 104
+ 176 sectors: one request   273.8 ms (1.32 MB/s) | one a sector   271.6 ms (1.54 ms each, 1.33 MB/s) | worst call 3.29/1.79 ms irq 0.52/0.06 ms | wrong 0 overruns 154
+ 425 sectors: one request   659.5 ms (1.32 MB/s) | one a sector   653.8 ms (1.54 ms each, 1.33 MB/s) | worst call 3.58/1.79 ms irq 0.52/0.07 ms | wrong 0 overruns 367
+ 474 sectors: one request   736.2 ms (1.32 MB/s) | one a sector   729.0 ms (1.54 ms each, 1.33 MB/s) | worst call 2.47/1.79 ms irq 0.55/0.07 ms | wrong 0 overruns 404
+ 841 sectors: one request  1304.6 ms (1.32 MB/s) | one a sector  1296.5 ms (1.54 ms each, 1.33 MB/s) | worst call 1.47/2.28 ms irq 0.61/0.07 ms | wrong 0 overruns 711
+== sound banks, copy 300 us a sector, interrupts masked: 1
+poll every 20 us, copy 300 us a sector with interrupts masked, card's first gap up to 600 clocks
+  18 sectors: one request    29.6 ms (1.25 MB/s) | one a sector    30.4 ms (1.69 ms each, 1.21 MB/s) | worst call 1.50/1.79 ms irq 0.17/0.02 ms | wrong 0 overruns 24
+ 118 sectors: one request   184.0 ms (1.31 MB/s) | one a sector   187.0 ms (1.58 ms each, 1.29 MB/s) | worst call 2.60/1.79 ms irq 0.52/0.06 ms | wrong 0 overruns 107
+ 176 sectors: one request   273.8 ms (1.32 MB/s) | one a sector   277.3 ms (1.58 ms each, 1.30 MB/s) | worst call 3.29/1.79 ms irq 0.52/0.06 ms | wrong 0 overruns 157
+ 425 sectors: one request   659.5 ms (1.32 MB/s) | one a sector   667.2 ms (1.57 ms each, 1.30 MB/s) | worst call 3.58/1.79 ms irq 0.52/0.07 ms | wrong 0 overruns 372
+ 474 sectors: one request   736.2 ms (1.32 MB/s) | one a sector   748.3 ms (1.58 ms each, 1.30 MB/s) | worst call 2.47/2.29 ms irq 0.55/0.07 ms | wrong 0 overruns 408
+ 841 sectors: one request  1304.6 ms (1.32 MB/s) | one a sector  1324.1 ms (1.57 ms each, 1.30 MB/s) | worst call 1.47/2.29 ms irq 0.61/0.07 ms | wrong 0 overruns 721
+== sound banks, copy 1000 us a sector, interrupts masked: 1
+poll every 20 us, copy 1000 us a sector with interrupts masked, card's first gap up to 600 clocks
+  18 sectors: one request    29.6 ms (1.25 MB/s) | one a sector    32.9 ms (1.83 ms each, 1.12 MB/s) | worst call 1.50/1.79 ms irq 0.17/0.14 ms | wrong 0 overruns 20
+ 118 sectors: one request   184.0 ms (1.31 MB/s) | one a sector   195.0 ms (1.65 ms each, 1.24 MB/s) | worst call 2.60/1.79 ms irq 0.52/0.28 ms | wrong 0 overruns 74
+ 176 sectors: one request   273.8 ms (1.32 MB/s) | one a sector   291.1 ms (1.65 ms each, 1.24 MB/s) | worst call 3.29/1.79 ms irq 0.52/0.29 ms | wrong 0 overruns 109
+ 425 sectors: one request   659.5 ms (1.32 MB/s) | one a sector   713.3 ms (1.68 ms each, 1.22 MB/s) | worst call 3.58/2.28 ms irq 0.52/0.29 ms | wrong 0 overruns 246
+ 474 sectors: one request   736.2 ms (1.32 MB/s) | one a sector   794.6 ms (1.68 ms each, 1.22 MB/s) | worst call 2.47/2.28 ms irq 0.55/0.29 ms | wrong 0 overruns 269
+ 841 sectors: one request  1304.6 ms (1.32 MB/s) | one a sector  1408.4 ms (1.67 ms each, 1.22 MB/s) | worst call 1.47/2.28 ms irq 0.61/0.29 ms | wrong 0 overruns 471
+== sound banks, copy 2000 us a sector, interrupts masked: 1
+poll every 20 us, copy 2000 us a sector with interrupts masked, card's first gap up to 600 clocks
+  18 sectors: one request    29.6 ms (1.25 MB/s) | one a sector    46.8 ms (2.60 ms each, 0.79 MB/s) | worst call 1.50/1.79 ms irq 0.17/0.14 ms | wrong 0 overruns 18
+ 118 sectors: one request   184.0 ms (1.31 MB/s) | one a sector   288.2 ms (2.44 ms each, 0.84 MB/s) | worst call 2.60/1.79 ms irq 0.52/0.17 ms | wrong 0 overruns 63
+ 176 sectors: one request   273.8 ms (1.32 MB/s) | one a sector   427.7 ms (2.43 ms each, 0.84 MB/s) | worst call 3.29/1.79 ms irq 0.52/0.17 ms | wrong 0 overruns 90
+ 425 sectors: one request   659.5 ms (1.32 MB/s) | one a sector  1017.5 ms (2.39 ms each, 0.86 MB/s) | worst call 3.58/1.79 ms irq 0.52/0.17 ms | wrong 0 overruns 190
+ 474 sectors: one request   736.2 ms (1.32 MB/s) | one a sector  1132.5 ms (2.39 ms each, 0.86 MB/s) | worst call 2.47/1.79 ms irq 0.55/0.17 ms | wrong 0 overruns 204
+ 841 sectors: one request  1304.6 ms (1.32 MB/s) | one a sector  1996.1 ms (2.37 ms each, 0.86 MB/s) | worst call 1.47/1.79 ms irq 0.61/0.17 ms | wrong 0 overruns 341
+== banks beside music that never stops (which a drive cannot do), 4 runs of 20 s
+-- one request each
+seed 1: 20.9 s, reads 49 (0 aborted) 1.31 MB/s worst read 737 ms | audio 133.5 KB/s, dry 288 times (4417 ms), wrong bytes 0, heartbeat visits 3722 worst 1.31 ms 
+seed 2: 20.9 s, reads 49 (0 aborted) 1.31 MB/s worst read 738 ms | audio 141.3 KB/s, dry 244 times (3785 ms), wrong bytes 0, heartbeat visits 3819 worst 1.31 ms 
+seed 3: 20.9 s, reads 49 (0 aborted) 1.31 MB/s worst read 738 ms | audio 136.3 KB/s, dry 284 times (4393 ms), wrong bytes 0, heartbeat visits 3783 worst 1.31 ms 
+seed 4: 20.9 s, reads 49 (0 aborted) 1.31 MB/s worst read 739 ms | audio 140.8 KB/s, dry 255 times (3876 ms), wrong bytes 0, heartbeat visits 3861 worst 1.31 ms 
+fails 0
+-- a sector at a time
+seed 1: 20.1 s, reads 48 (0 aborted) 1.29 MB/s worst read 761 ms | audio 120.1 KB/s, dry 388 times (5920 ms), wrong bytes 0, heartbeat visits 3376 worst 1.31 ms 
+seed 2: 20.2 s, reads 48 (0 aborted) 1.29 MB/s worst read 764 ms | audio 116.6 KB/s, dry 419 times (6418 ms), wrong bytes 0, heartbeat visits 3323 worst 1.31 ms 
+seed 3: 20.1 s, reads 48 (0 aborted) 1.29 MB/s worst read 767 ms | audio 111.4 KB/s, dry 438 times (6696 ms), wrong bytes 0, heartbeat visits 3225 worst 1.31 ms 
+seed 4: 20.2 s, reads 48 (0 aborted) 1.28 MB/s worst read 763 ms | audio 117.0 KB/s, dry 413 times (6389 ms), wrong bytes 0, heartbeat visits 3337 worst 1.31 ms 
+fails 0

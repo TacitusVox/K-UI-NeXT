@@ -10,6 +10,13 @@ host run ([evidence](evidence/cdda-hidden-start-study/README.md));
 [console] the owner's runs; [record] an earlier document; [inference];
 [estimate].
 
+**Second reader, 25 December 2026 (UTC):** the finding, the fix and the odds
+stand. The whole evidence run was repeated and all 12 texts came out the same.
+The callers, the pool starts, the lock's number and the reader's checks were
+read again in both programs and in the source with other tools. Corrected:
+the build's base (7.1), three existing tests that need a change (7.2), host
+check 3 (7.6), and two of the evidence scripts. Section 13 has the details.
+
 ## In short
 
 - **What was thought:** nothing in these two programs leads to the routine
@@ -169,6 +176,8 @@ The five-caller row passes the reader's own host tests with this program:
 15 starts from the 5 callers, with the game's interrupts open and shut, leave
 the pool and the reader's memory as after the first start. A changed word of
 the routine or of any caller refuses the row [host: `restart_callers.txt`].
+The second reader ran the same test on the finished reader `g`, whose recipe is
+nearer to the new reader's, with the same answers.
 
 ### 3.2 Seventh Cross Evolution keeps a lock where the reader does not expect it
 
@@ -222,7 +231,7 @@ game's system library." No other program's answer moves [host:
 | **The new restart piece** | **First console use. The largest risk** | not used |
 | Leaving the game | Ends on the reader's return page, then a restart [code] | Ends on the reader's stop page, error 100 [code]. Both games leave to the console's menu; do not try it |
 | Sound driver | 1.01.3b, the same file as KOF Dream Match 1999, whose CD music plays [record] | 1.01.40, the same file as Tetsuman Menkyokaiden, which played in Test 88 [record] |
-| Sound channels the reader borrows | The game sends the driver "stop everything" at each mode. Marionette Handler 2 does the same from seven places and plays [program, console], but its driver is newer | 16 handles over 8 ports and three music players; the two the reader takes are not reached in ordinary play [inference] |
+| Sound channels the reader borrows | The game sends the driver "stop everything" at each mode. Marionette Handler 2 does the same from seven places and plays [program, console], but its driver is newer. KOF Dream Match 1999 has the same driver, calls the same library routine and plays with music [program, record] | 16 handles over 8 ports and three music players; the two the reader takes are not reached in ordinary play [inference] |
 | Disc calls | Tracks 4 to 15 by number, with a loop count from the game's table, from one place [program] | By number too: from the event scripts, one six-second piece in the main part (track 5), and the staff roll's song (track 4) [program] |
 | Files read straight into sound memory | No: it lacks the sample library that does that [program] | The same |
 | Copy on the card | 16 tracks; the map takes 160 entries, tracks plus pieces | 17 tracks |
@@ -263,9 +272,12 @@ form is Yamazaki's (`0849b06e`, `091554d0`, `56dcaa41`, `805766aa`).
 
 - **Reader:** the everyday CD music reader's recipe, `1897440c59f4`
   (`docs/evidence/cdda-run-fix/recipes/standard` with the `build.sh` beside
-  it), on the `main` of the day.
-- **K-UI:** the `main` of the day, with Yamazaki's round (`805766aa1783`) and
-  whatever has been delivered since.
+  it), on the regular-games branch of the day,
+  `claude/hopeful-franklin-iw92h9`. Not on `main`: `origin/main` did not hold
+  `8f2bfe5d` or reader Y's files when this was checked.
+- **K-UI:** the same branch, with Yamazaki's round (`805766aa1783`) and
+  whatever has been delivered since. Current `main` is merged in as
+  `check_gui_lines.py` asks (check 9).
 - **Reader file:** `KUI/apps/games/retail-native-cdda-w.kui`. The letter is
   free today.
 
@@ -297,8 +309,22 @@ form is Yamazaki's (`0849b06e`, `091554d0`, `56dcaa41`, `805766aa`).
   five.
 - `src/loader/vmu_native_passive_hooks.S`: no change. Its DIRECT32 branch is
   already there.
-- Tests: `tests/native_heap_restart/harness.c` (the number of rows) and a new
-  test from `restart_callers.py`, beside `tests/test_native_heap_routine.py`.
+- Tests, new: one from `restart_callers.py`, beside
+  `tests/test_native_heap_routine.py`.
+- Tests, changed. The patch holds only the first; the other three must be made
+  in this commit [host, second reader]:
+  - `tests/native_heap_restart/harness.c`: the number of rows.
+  - `tests/test_games_native_witness.py`: **it fails with the patch as it
+    is.** It lists every place that sets `KUI_NATIVE_HEAP_RESTART_DIRECT`. Add
+    the two new ones (`$(STAGE_OBJ)` and `NATIVE_FLAGS`) after reader
+    `g`'s. It then passes, and no pinned code moves.
+  - `tests/test_native_heap_restart.py`: it learns a build's switches from
+    the build's record and looks for `TOY_HEAP_DIRECT=1`, which the new reader
+    does not have. For `TOY_HEAP_CALLERS=1` it must set both macros and
+    `DIRECT`, and take a block of 14 words whose last two are the first return
+    again.
+  - `tests/test_native_heap_routine.py`: skip on a `TOY_HEAP_CALLERS=1` build.
+    Its two programs' rows are not in it.
 
 ### 7.3 Commit 2, reader: Seventh Cross Evolution's memory row
 
@@ -359,7 +385,7 @@ refuses these games now still does; at most the text differs [code].
 
 1. Every accepted and delivered reader rebuilds to its bytes: Yamazaki's list
    of 30, and every reader delivered since. No Windows CE recipe reads a
-   changed file (`wince_inputs.py`). On paper, with the switches off, all 283
+   changed file (`wince_inputs.py` in `docs/evidence/cdda-yamazaki-build/`). On paper, with the switches off, all 283
    build commands and nine compiled objects are the same [host:
    `reader_objects.txt`].
 2. The new reader against the everyday recipe with the same label. The entry
@@ -367,10 +393,16 @@ refuses these games now still does; at most the text differs [code].
    `vmu_native_passive.o` and `native_passive_hooks.o` differ, by about 100
    bytes and 16 of data, where about 1,850 are free [record]. Report the room
    left.
-3. The restart tests on the new reader's own linked worker: the two existing
-   ones, and the new one with the owner's program.
+3. The restart tests on the new reader's own linked worker, each with the
+   owner's programs: the new one, `test_native_heap_restart.py` (Unreal
+   Tournament) and `test_native_heap_call.py` (three games). Not
+   `test_native_heap_routine.py`: Heisei's and Spec Ops' rows are not in this
+   reader, and it fails there. A skipped test does not count: without the
+   build and the programs they all say OK and test nothing.
 4. The memory row: its two tests on the owner's program, and every row refuses
    the other programs.
+   `tests/test_games_native_witness.py` passes after commit 1, and again after
+   commit 6.
 5. The layout tests (`tests/test_vmu_native_layout_rules.c`): both
    programs pass; a changed hash, a changed size and the switch at 0 refuse.
    `tests/test_games_native_cache.c` and `tests/test_games_native_witness.py`
@@ -382,7 +414,7 @@ refuses these games now still does; at most the text differs [code].
 7. K-UI's launch path with the packaged file: both games take it; a wrong or
    missing file is refused with its text.
 8. VGA: `make test-game-vga` and `tools/check_native_test_vga.py`. Stage size
-   and stack as for reader Y (`stage_stack.py`).
+   and stack as for reader Y (`stage_stack.py`, in the same folder as check 1's).
 9. K-UI: `python3 tools/check_gui_lines.py` first;
    `tools/stage_distribution.py --verify-gui`; the launch tests; `boot.kui`
    equals `runtime.kui`. Then the ledger, `docs/gui-lines.json`.
@@ -482,7 +514,9 @@ reader file is not on the card.
   model steps over it. It asks the pool for nothing large [program].
 - What the driver's "stop everything" command does to the two channels the
   reader borrows, on driver 1.01.3b. If it silences them, the music would be
-  missing until the game asks for the next track.
+  missing until the game asks for the next track. KOF Dream Match 1999 speaks
+  against it: the same driver, the same library routine, and its music plays.
+  That does not prove it, since the moment of the call differs.
 - When Seventh Cross Evolution's event scripts play the CD: the scripts are on
   the disc and were not on hand.
 - How full either game's pool gets in play.
@@ -522,3 +556,40 @@ replay has no console run behind it.
 **Size** [estimate]: reader about 120 changed lines, K-UI about 135, tests about
 200; one reader build and one K-UI build. The three patches above are the
 first two of those.
+
+## 13. What the second reader checked and changed
+
+**Checked, and right:**
+
+- All of `outputs/`: made again from an empty folder, no text differs.
+- With a scanner written for this read, not the author's: what names the two
+  start-up routines, the pool starts, the restart routine (five loads, no branch)
+  and Seventh Cross Evolution's number (two loads). No fixed address of either
+  game lies in the reader's memory.
+- By reading the disassembly: Marionette Handler's main loop, the restart
+  routine and its five callers; Seventh Cross Evolution's lock start-up. The
+  changed number is used for the lock's address only, not for a buffer.
+- In the reader's source: the lock check and its code (31), that nothing in the
+  start-up checks the changed halfword, that the row is applied after the hash
+  and the record's check, and the restart steps with their codes.
+- `CD HR N` is 0 in every saved report that has the row.
+- The three patches also land in the right places on Cleopatra Fortune's branch
+  (`60eafdb1`), some with fuzz.
+- With CD music Off or Virtual VMU On the new rows are not asked, so no route
+  there changes [code].
+
+**Changed:**
+
+- 7.1: the base is the regular-games branch, not `main`.
+- 7.2 and 7.6: three existing tests need a change that the page did not name.
+  One fails with the patch. Host check 3 asked for a test that cannot pass on
+  the new reader.
+- `run.sh` stopped at step 2: a host program answers 1 when some program has no
+  record, and many of the 426 have none. It now runs through.
+- `restart_callers.py` did not run on reader `g`, though the README offered it.
+  It does now.
+- Sections 5 and 10: KOF Dream Match 1999 calls the same "stop everything"
+  routine and plays.
+
+**Not checked by the second reader:** no reader and no K-UI was built. The
+room in the new reader's worker is the author's figure from single objects.

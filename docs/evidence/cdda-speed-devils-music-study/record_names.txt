@@ -1,0 +1,9 @@
+pal: record 48c3faa339d5858bcef3058ea2855c6fb57b8faf14e28577bd814c4125944e9f, whole program named (3565030 bytes): True; places in the program: 87
+   the two size words             nearest: 8c01e33a to 8c01d818, 2850 bytes
+   every other changed halfword   nearest: 8c01575c to 8c010000, 22364 bytes
+jp: record 8bb6b98d757eed4de01bc352b84c2feb2e1629d4e437ac39a79723b8536a8aaa, whole program named (3564678 bytes): True; places in the program: 86
+   the two size words             nearest: 8c01e17a to 8c01d7f8, 2434 bytes
+   every other changed halfword   nearest: 8c01575c to 8c010000, 22364 bytes
+us: record 6aa9a42496c76857a7f72f878708ab3a5431ddb670188989e96bda88783cb1ed, whole program named (3564486 bytes): True; places in the program: 86
+   the two size words             nearest: 8c01e19a to 8c01d818, 2434 bytes
+   every other changed halfword   nearest: 8c01575c to 8c010000, 22364 bytes

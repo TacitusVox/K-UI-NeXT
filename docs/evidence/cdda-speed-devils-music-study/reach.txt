@@ -1,0 +1,91 @@
+us: the font pictures 8c26aab0 to 8c2f3f98; the two recorders 8c1c9774 and 8c1c9524
+   the race buffers inside the font pictures' memory: recorder True, ghost True
+   start      8c020980 reaches 2398 routines; name the font pictures:  0; name a recorder: 30
+   race       8c059a60 reaches 2008 routines; name the font pictures:  0; name a recorder: 53
+   exit       8c060d22 reaches  424 routines; name the font pictures:  0; name a recorder:  0
+   end        8c020ae0 reaches  723 routines; name the font pictures:  0; name a recorder:  0
+   menu_start 8c07b2b8 reaches 1627 routines; name the font pictures:  3; name a recorder:  0
+   menus      8c07b5a0 reaches 1211 routines; name the font pictures:  3; name a recorder:  0
+   menu_end   8c07affc reaches 1338 routines; name the font pictures:  0; name a recorder:  0
+   loads of an address in that memory in the whole program: 8c0bab42 8c0bb58c 8c0bb5a0 8c0bb60e, each its first byte: True; the race's four states reach none of them, nor the slot search, the start and the release: True
+   words that name an address from 8cfe0000 to the end of memory: loaded by code 0d000000 at 8c01d720, 0cffffff at 8c0b153a, 0cff0000 at 8c10933a; start values of the transfer registers 7; pairs of instructions that only look like such a word 4; other data 0
+      that list has 84 registers, 13 of them switch a transfer on or start it; not zero there: 0
+   while racing (8c059a60):
+      the disc library's open                8c0df8f6  not reached
+      the game's stream, open by path        8c017480  not reached
+        open                                 8c017520  not reached
+        open by area                         8c017620  not reached
+      its plain file open                    8c0c1bc0  not reached
+        read                                 8c0c1de4  not reached
+      picture loader A                       8c015740  not reached
+      picture loader B                       8c015bb0  not reached
+      the race start's music call            8c046418  not reached
+      the sound library's stream, open       8c0c6d60  not reached
+      the disc library's read                8c0df2a4  reached: 8c0df2a4 <- 8c0c8fe0 <- 8c0c66ee <- 8c0bd6c0 <- 8c0aca80 <- 8c059a60
+      and only through the sound library's routine that plays a sound straight from the disc (8c0c8fe0): True; the disc's sound folder: 30 DAT, 1 DRV, 1 FOB, 1 FPB, 30 OSB, 1 SCC
+   the race start asks for the music (8c046418 <- 8c0609e2 <- 8c020980); 15 calls come after that; of them able to open or read a file: 0
+      the sound library's stream open is reached from the main switch: False; words that name it 0, branches to it 0
+   picture loader A (8c015740) reaches 149 routines: the other loader False, itself again False; asks for the shared buffer: True
+   picture loader B (8c015bb0) reaches 86 routines: the other loader False, itself again False; asks for the shared buffer: True
+   the recorder and the ghost are started at: 8c060aca 8c060ad2 (both in the race start: True)
+pal: the font pictures 8c26acd0 to 8c2f41b8; the two recorders 8c1c9994 and 8c1c9744
+   the race buffers inside the font pictures' memory: recorder True, ghost True
+   start      8c020b20 reaches 2382 routines; name the font pictures:  0; name a recorder: 30
+   race       8c059bc0 reaches 2047 routines; name the font pictures:  0; name a recorder: 53
+   exit       8c060e82 reaches  463 routines; name the font pictures:  0; name a recorder:  0
+   end        8c020c80 reaches  707 routines; name the font pictures:  0; name a recorder:  0
+   menu_start 8c07b418 reaches 1669 routines; name the font pictures:  3; name a recorder:  0
+   menus      8c07b700 reaches 1251 routines; name the font pictures:  3; name a recorder:  0
+   menu_end   8c07b15c reaches 1379 routines; name the font pictures:  0; name a recorder:  0
+   loads of an address in that memory in the whole program: 8c0ac262 8c0accac 8c0accc0 8c0acd2e, each its first byte: True; the race's four states reach none of them, nor the slot search, the start and the release: True
+   words that name an address from 8cfe0000 to the end of memory: loaded by code 0d000000 at 8c01d720, 0cffffff at 8c0b349a, 0cff0000 at 8c109daa; start values of the transfer registers 7; pairs of instructions that only look like such a word 4; other data 0
+      that list has 84 registers, 13 of them switch a transfer on or start it; not zero there: 0
+   while racing (8c059bc0):
+      the disc library's open                8c0dfaf6  not reached
+      the game's stream, open by path        8c017480  not reached
+        open                                 8c017520  not reached
+        open by area                         8c017620  not reached
+      its plain file open                    8c0c1dc0  not reached
+        read                                 8c0c1fe4  not reached
+      picture loader A                       8c015740  not reached
+      picture loader B                       8c015bb0  not reached
+      the race start's music call            8c046578  not reached
+      the sound library's stream, open       8c0c6f60  not reached
+      the disc library's read                8c0df4a4  reached: 8c0df4a4 <- 8c0c91e0 <- 8c0c68ee <- 8c0bd8c0 <- 8c0ae9e0 <- 8c059bc0
+      and only through the sound library's routine that plays a sound straight from the disc (8c0c91e0): True; the disc's sound folder: 30 DAT, 1 DRV, 1 FOB, 1 FPB, 30 OSB, 1 SCC
+   the race start asks for the music (8c046578 <- 8c060b42 <- 8c020b20); 15 calls come after that; of them able to open or read a file: 0
+      the sound library's stream open is reached from the main switch: False; words that name it 0, branches to it 0
+   picture loader A (8c015740) reaches 144 routines: the other loader False, itself again False; asks for the shared buffer: True
+   picture loader B (8c015bb0) reaches 81 routines: the other loader False, itself again False; asks for the shared buffer: True
+   the recorder and the ghost are started at: 8c060c2a 8c060c32 (both in the race start: True)
+jp: the font pictures 8c26ab74 to 8c2f405c; the two recorders 8c1c97f4 and 8c1c95a4
+   the race buffers inside the font pictures' memory: recorder True, ghost True
+   start      8c020980 reaches 2307 routines; name the font pictures:  0; name a recorder: 30
+   race       8c059520 reaches 1965 routines; name the font pictures:  0; name a recorder: 52
+   exit       8c0606c2 reaches  399 routines; name the font pictures:  0; name a recorder:  0
+   end        8c020ae0 reaches  656 routines; name the font pictures:  0; name a recorder:  0
+   menu_start 8c07ac98 reaches 1624 routines; name the font pictures:  3; name a recorder:  0
+   menus      8c07af80 reaches 1207 routines; name the font pictures:  3; name a recorder:  0
+   menu_end   8c07a9dc reaches 1334 routines; name the font pictures:  0; name a recorder:  0
+   loads of an address in that memory in the whole program: 8c0baa62 8c0bb4ac 8c0bb4c0 8c0bb52e, each its first byte: True; the race's four states reach none of them, nor the slot search, the start and the release: True
+   words that name an address from 8cfe0000 to the end of memory: loaded by code 0d000000 at 8c01d71c, 0cffffff at 8c0b145a, 0cff0000 at 8c1093ba; start values of the transfer registers 7; pairs of instructions that only look like such a word 4; other data 0
+      that list has 84 registers, 13 of them switch a transfer on or start it; not zero there: 0
+   while racing (8c059520):
+      the disc library's open                8c0df976  not reached
+      the game's stream, open by path        8c017480  not reached
+        open                                 8c017520  not reached
+        open by area                         8c017620  not reached
+      its plain file open                    8c0c1ae0  not reached
+        read                                 8c0c1d04  not reached
+      picture loader A                       8c015740  not reached
+      picture loader B                       8c015bb0  not reached
+      the race start's music call            8c045e18  not reached
+      the sound library's stream, open       8c0c6c80  not reached
+      the disc library's read                8c0df324  reached: 8c0df324 <- 8c0c8f00 <- 8c0c660e <- 8c0bd5e0 <- 8c0ac9a0 <- 8c059520
+      and only through the sound library's routine that plays a sound straight from the disc (8c0c8f00): True; the disc's sound folder: 30 DAT, 1 DRV, 1 FOB, 1 FPB, 30 OSB, 1 SCC
+   the race start asks for the music (8c045e18 <- 8c060382 <- 8c020980); 15 calls come after that; of them able to open or read a file: 0
+      the sound library's stream open is reached from the main switch: False; words that name it 0, branches to it 0
+   picture loader A (8c015740) reaches 320 routines: the other loader False, itself again False; asks for the shared buffer: True
+   picture loader B (8c015bb0) reaches 259 routines: the other loader False, itself again False; asks for the shared buffer: True
+   the recorder and the ghost are started at: 8c06046a 8c060472 (both in the race start: True)
+AS THE PAGE SAYS
