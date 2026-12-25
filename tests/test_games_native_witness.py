@@ -454,6 +454,10 @@ def main():
         toy.count("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
     assert "entry_asm.o" not in callers and "ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)" \
         "$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)" in callers
+    # Shutokou Battle's trial reader (docs/cdda-shutokou-trial-study.md 7.2):
+    # one more call row, on the stage alone, on top of TOY_HEAP_DIRECT.
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_TWIN") == \
+        {"Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += "]}
     assert re.findall(r"^GUI_RESTART_DIRECT_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
          "build/dc/src/apps/games_retail.o"]

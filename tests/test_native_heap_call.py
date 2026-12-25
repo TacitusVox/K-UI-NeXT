@@ -213,7 +213,7 @@ class CallRowTests(unittest.TestCase):
             # three rows above are the first three, as they were.
             out, shas = (U32 * 7 * 8)(), (ctypes.c_uint8 * 32 * 8)()
             n = lib.harness_call_rows_all(out, shas)
-            self.assertEqual(n, 4)
+            self.assertEqual(n, 5 if T.TWIN else 4)
             self.assertEqual([(list(r), bytes(h)) for r, h in list(zip(out, shas))[:3]],
                              [([x["bytes"], x["startup"], x["slot"], x["load"], x["pr"], x["reg"], x["delay"]],
                                x["sha"]) for x in rows()])

@@ -97,6 +97,11 @@ if CALLERS:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
 if DIRECT:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1")
+# docs/cdda-shutokou-trial-study.md: a TOY_TWIN_START build has the fifth call
+# row and its R2 proof.
+TWIN = bool(_CONFIG and _CONFIG.exists() and "TOY_TWIN_START=1" in _CONFIG.read_text())
+if TWIN:
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_TWIN=1")
 V201_STARTUP = os.environ.get("KUI_V201_STARTUP")          # Ms. Pac-Man Maze Madness (US)
 V201_CONTROL = os.environ.get("KUI_V201_CONTROL_BUILD")    # the same recipe without TOY_HEAP_V201
 BLOCK_WORDS = 14 if CALLERS else 12 if DIRECT else 10 if ROUTINE else 9

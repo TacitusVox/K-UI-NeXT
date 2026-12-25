@@ -138,6 +138,18 @@ static bool native_start_ok(const struct kui_native_heap_start_row *s) {
 }
 #endif
 #if KUI_NATIVE_HEAP_RESTART_CALL
+#if KUI_NATIVE_HEAP_RESTART_TWIN
+/* docs/cdda-shutokou-trial-study.md: a second slot's call in H2-A's R2
+ * form: five instructions between the load and the JSR. */
+static bool native_call_r2_ok(const struct kui_native_heap_call_row *c) {
+    if(native_restart_half(c->load)>>8!=0xd2u || c->load+12u!=c->pr-4u ||
+       native_restart_literal(c->load,native_restart_half(c->load))!=c->slot ||
+       native_restart_half(c->pr-4u)!=0x420bu || native_restart_half(c->pr-2u)!=c->delay) return false;
+    for(unsigned i=0;i<5u;i++)
+        if(native_restart_half(c->load+2u+2u*i)!=kui_native_heap_start_r2[i]) return false;
+    return true;
+}
+#endif
 /* docs/cdda-f1-later-round-2-spec.md 3.5, in RAM before any patch:
  * native_restart_init_ok (the record's startup slot is the row's, the second
  * slot holds the initializer, the initializer's six instructions); then the
@@ -147,6 +159,9 @@ static bool native_start_ok(const struct kui_native_heap_start_row *s) {
  * slot. */
 static bool native_call_ok(const struct kui_native_heap_call_row *c) {
     if(!native_restart_init_ok(c->startup_slot,c->slot)) return false;
+#if KUI_NATIVE_HEAP_RESTART_TWIN
+    if(c->reg==2u) return native_call_r2_ok(c);
+#endif
     const uint32_t reg=c->reg,between=reg==3u?4u:0u;
     const uint16_t op=native_restart_half(c->load);
     if((reg!=0u && reg!=3u) || (op&0xff00u)!=(0xd000u|reg<<8) ||

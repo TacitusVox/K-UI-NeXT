@@ -216,6 +216,9 @@ TOY_ROUTE_BIND_CACHED ?= 0
 # (bit 22); the CD music reader's stage, worker, handler and entry; built on
 # the call rows' reader.
 TOY_HEAP_DIRECT ?= 0
+# docs/cdda-shutokou-trial-study.md: Shutokou Battle (Japan, trial)'s call row,
+# a second copy of the whole system start-up. On top of TOY_HEAP_DIRECT.
+TOY_TWIN_START ?= 0
 TOY_BURRRN ?= 0
 # docs/cdda-hidden-start-study.md: Marionette Handler (Japan) starts its
 # heap again before every mode: one heap routine row with five callers on a
@@ -1702,6 +1705,18 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_HEAP_DIRECT),0)
 $(error TOY_HEAP_DIRECT must be 0 or 1)
 endif
+ifeq ($(TOY_TWIN_START),1)
+# docs/cdda-shutokou-trial-study.md 7.2: the fifth call row, in H2-A's R2
+# form. The stage alone proves it; the handler, the worker and the published
+# bits are TOY_HEAP_DIRECT's.
+ifneq ($(TOY_HEAP_DIRECT),1)
+$(error TOY_TWIN_START replays a DIRECT32 initializer: it needs TOY_HEAP_DIRECT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_TWIN=1
+$(STAGE_OBJ): include/kui/native_heap_restart.h $(BUILD)/toy-suite-config
+else ifneq ($(TOY_TWIN_START),0)
+$(error TOY_TWIN_START must be 0 or 1)
+endif
 ifeq ($(TOY_GD_SOUND_READ),1)
 # docs/cdda-sound-memory-read-spec.md 4.1 to 4.6: guest() lets the map decide
 # a VALIDATE destination outside main RAM, the start keeps a read's physical
@@ -1938,6 +1953,9 @@ ifeq ($(TOY_SG2),1)
 endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
+endif
+ifeq ($(TOY_TWIN_START),1)
+	@printf '%s\n' 'TOY_TWIN_START=1' >> $@.tmp
 endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 	@printf '%s\n' 'TOY_SPACE_RACE_FIT=1' >> $@.tmp
