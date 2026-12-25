@@ -366,10 +366,11 @@ static void scan_case(void) {
         "Refresh %lu card reads, %lu writes, at most %u fetches over %u pages\n",
         SCAN_GAMES+SCAN_SHELVES+1u+SCAN_PAIRS,first_reads,first_fetches,refresh_reads,refresh_writes,refresh_fetches,pages);
     /* Every folder is opened, and its descriptor is found twice more. None
-     * of those searches may fetch the listed folder from the card again:
-     * what remains is the listing's own passes and one fill of the memo. */
-    check(first_fetches<=10u,"first scan fetches each listed directory sector a few times, not once per search (%u)",first_fetches);
-    check(first_reads<=24u*SCAN_GAMES,"first scan stays within its card read budget (%lu)",first_reads);
+     * of those searches may fetch the listed folder from the card again, and
+     * neither may the listing's own passes over it. Measured: at most twice
+     * (six times while the passes ran outside the memo). */
+    check(first_fetches<=3u,"first scan fetches each listed directory sector once or twice, not once per pass or search (%u)",first_fetches);
+    check(first_reads<=7u*SCAN_GAMES,"first scan stays within its card read budget (%lu)",first_reads);
     /* Each page's breadcrumb write ends the memo, so a Refresh fetches the
      * listed folder about once per page, not three times per game. */
     check(refresh_fetches<=pages+10u,"Refresh fetches each listed directory sector about once per page (%u)",refresh_fetches);
@@ -394,11 +395,15 @@ static void scan_case(void) {
         kui_games_storage_hold(true);
     }
     /* A card that fails at any of these reads ends the scan the same way:
-     * the storage message, nothing saved, and the next request succeeds. */
+     * the storage message, nothing saved, and the next request succeeds.
+     * The points lie in the first two thirds of the scan. A card that fails
+     * only in about the last 95 reads (FAT32) shows the page; a sweep of
+     * every third read found that span the same length with and without
+     * the listing's memo. */
     unsigned long healthy=first_reads,failed_scans=0;
     for(unsigned part=1;part<=8u;part++) {
         forget_saved();kui_games_storage_hold(true);
-        count_begin();test.fail_at=healthy*part/9u+1u;bool failed=!first_page(GAMES);test.fail_at=0;count_end();
+        count_begin();test.fail_at=healthy*part/12u+1u;bool failed=!first_page(GAMES);test.fail_at=0;count_end();
         bool said=!strcmp(shown.message,"Cannot load Games library; scan or check storage.") && !shown.count;
         bool idle=!kui_media_read_cache_active();
         ram_clear();ok=first_page(GAMES);
@@ -407,7 +412,7 @@ static void scan_case(void) {
         if(failed)++failed_scans;
         check(failed && said && idle && ok && files==1u && resumed.hash==rows.hash && resumed_saved==first_saved,
             "card failing at read %lu: refused=%d message=\"%s\" memo closed=%d; then ok=%d files=%u",
-            healthy*part/9u+1u,failed,shown.message,idle,ok,files);
+            healthy*part/12u+1u,failed,shown.message,idle,ok,files);
         kui_games_storage_hold(true);
     }
     /* A folder that cannot be opened once is asked again and is a game. */

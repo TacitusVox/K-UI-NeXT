@@ -516,7 +516,7 @@ static bool list_with(const char *root,unsigned offset,struct kui_games_page *ou
     }
     enum kui_games_storage_result storage=kui_games_storage_open(log);
     if(storage==KUI_GAMES_STORAGE_NO_CARD) {kui_games_cache_clear();snprintf(out->message,sizeof(out->message),"SD card unavailable");return false;}
-    DIR dir;bool opened=false,ok=false;
+    DIR dir;bool opened=false,ok=false,scoped=false;
     struct variant *pairs=NULL;unsigned pair_count=0;
     struct selector_index *selectors=NULL;
     struct cached_entry *draft=NULL;unsigned draft_capacity=0,draft_count=0;bool bounded=false,retry=false;
@@ -530,6 +530,10 @@ static bool list_with(const char *root,unsigned offset,struct kui_games_page *ou
         if(!cached_page(offset,out,log,cancel)) {problem="Games browse stopped";goto done;}
         ok=true;goto done;
     }
+    /* The passes below each read the listed folder from its first sector to
+     * its last, and resolving a row searches it again. They share one memo;
+     * the scopes opened further in count as part of this one. */
+    kui_games_storage_lookup_begin();scoped=true;
     FRESULT r=f_opendir(&dir,path);
     if(r!=FR_OK) {
         problem=(r==FR_NO_PATH || r==FR_NO_FILE) && !strcmp(out->root,"/Games")?
@@ -635,6 +639,7 @@ done:
     free(pairs);
     if(stopped(cancel)) {ok=false;problem="Games browse stopped";}
     if(opened && f_closedir(&dir)!=FR_OK) {ok=false;problem="Cannot close Games folder";}
+    if(scoped) kui_games_storage_lookup_end();
     if(ok && mounted) mounted(ctx,log,cancel);
     if(stopped(cancel)) {ok=false;problem="Games browse stopped";}
     /* A stop leaves the filesystem consistent; any other failure reconnects. */
