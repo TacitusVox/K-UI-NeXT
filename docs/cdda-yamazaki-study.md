@@ -11,6 +11,10 @@ owner's program; [host] a host run
 ([evidence](evidence/cdda-odd-yamazaki/README.md)); [console] the owner's
 runs; [record] an earlier document; [inference]; [estimate].
 
+A second reader repeated every check on 25 December 2026 (UTC) and
+corrected this page: the walk of section 3, the load area, and the soft
+reset. The recommendation did not change.
+
 ## In short
 
 - **Why it fails today:** the game's memory pool cannot hold both the
@@ -94,9 +98,16 @@ have [host: `work-area.txt`].
    counts a 4-byte float as 8.) A second pass takes every read the script
    cannot place as a possible base pointer: 2,592 uses, the same bounds,
    and the same 37 writes.
+   - Both passes dropped a base value without saying so where two paths
+     met and only one held it. A third pass keeps it: 2,619 uses, the
+     same bounds, the same 37 writes (`work-area-maybe.txt`).
+   - No called routine takes a base value in a register the walk does
+     not follow into it. The one such register, r8, never holds one.
 4. **The four routines that fill the area** (`8C074818`, `8C0748DA`,
    `8C07498E`, `8C074A9A`) write one entry a point. `8C084176` skips a
-   model with more points than the count. That is their only way in. So
+   model with more points than the count. That is their only way in
+   (`8C084D80`, `8C084176`, `8C08418A`, `8C084D60`, each the one caller of
+   the next), and the test and the fill read the same field. So
    they stop at 0x10000 × 32 = 0x200000 bytes.
 5. **Chunk models** take their start and their number of points as signed
    halfwords. All 18 routines that fill the area step one entry a point,
@@ -111,8 +122,8 @@ the game sized it at 64 bytes an entry, and the library uses 32.
 
 ### What is not proved
 
-- **Below the block.** A chunk model with a negative start would read or
-  write under the base. The code allows it; only the disc's data rules it
+- **Below the block.** A chunk model with a negative start or a negative
+  point number would read or write under the base. The code allows it; only the disc's data rules it
   out. The same model would already break the game with no reader, where
   request 4 sits right under the block. The fix does not change that:
   the same request 4 sits there. [inference]
@@ -158,7 +169,7 @@ large model it draws today.
 | Dry rings | 16 in 42 s on kit D. One cause may be the game reading the boot ROM for its points every frame, which the fix ends. Another may be the longer map's place in the cache [inference]. The run settles it |
 | The game's own memory moves | Request 3 sits 0x40000 higher and request 4 with it. The game could read memory it never wrote. Speed Devils' menu pictures were garbled after such a change, cause not established [record] |
 | Movies and music together | `OPENING.SFD` and `ENDING.SFD` are large reads. Not read here |
-| Soft reset | Whether it repeats the pool's set-up was not read. If it does, the reader stops on its page |
+| Soft reset | It does not repeat the pool's set-up [program]. A+B+X+Y+Start (`8C0100D6`), like the program's five other shut-downs, closes the SDK (`8C0137F0`) and leaves to the console's menu (`8C06FA78`). `8C012118` and `8C013724` are each called from one place at start-up. The exit beside the reader was not run |
 | Virtual VMU | Not part of this |
 | K-UI's checks | The route, sound driver and exits passed with kit D [console]. The new reader publishes every rule bit kit D did (`FFA407FF` against `FFA003FF`) [record]. The host checks repeat it |
 
@@ -169,7 +180,7 @@ large model it draws today.
 | **A. Ask for less work area** | One halfword in a new reader file for this disc; one K-UI row; one launch | **Recommended.** The bound is read from the code |
 | B. The 0x37000 lease | A new layout with the long map | No. Still 184,480 bytes short |
 | C. A smaller vertex buffer (request 1) | A cut of 250,016 of 2,819,680 bytes | No. What a scene uses is not in the program; it needs a console measurement |
-| D. A fixed home outside the pool (the B1 form) | A free place in the load area `8C2F9740`-`8C93D9A0`, below the pool. That needs a RAM-map run, then a B1 row and the long map in the B1 reader | Possible, dearer. The program gives itself the whole area, to 4 KiB below the pool (`8C0106DC`), so its use must be mapped first. The fallback if A fails |
+| D. A fixed home outside the pool (the B1 form) | A free place in the load area `8C2F9740`-`8C93D9A0`, below the pool. That needs a RAM-map run, then a B1 row and the long map in the B1 reader | Possible, dearer. The program uses both ends: it loads files from the bottom up [inference], and puts the movie player's work buffer at the top, ending 4 KiB below the pool (`8C010684`) [program]. How much lies free between them was not read, so it must be mapped first. The fallback if A fails |
 | E. The pool grows down into the load area | Four literals (`8C013830`, `8C013840`, `8C010B00`, `8C0106DC`) | As D: the same map first |
 | F. Put the row and the long map in the standard reader | It would change an accepted reader for every game | No |
 
@@ -269,7 +280,7 @@ One ZIP by manual copy: `boot.kui`, `runtime.kui` and
   the owner's rule of 13 December.
 - **Do:** let the opening movie run, then play a few minutes with music,
   into the first 3D scenes and through at least two pieces of music. Save
-  the report. Do not press A+B+X+Y+Start.
+  the report. Do not press A+B+X+Y+Start: it leaves the game.
 - **Bring back:** the video, `STREAM.TXT` and `launch-timing.txt`.
 
 | What the owner sees | What it means | Next |
@@ -290,8 +301,10 @@ RAM-map run.
 - The game past its start-up: the model has no interrupts and no drive.
 - The long map with SCI3 and runs on the console.
 - Whether kit D's dry rings came from the boot ROM reads.
-- Whether the soft reset repeats the pool's set-up.
-- Whether the disc holds a chunk model with a negative start.
+- The game's exit to the console's menu beside this reader.
+- Whether the disc holds a chunk model with a negative start or point
+  number.
+- How much of the load area below the pool is free.
 - How a movie and the music share the card.
 - Rogue Spear (EU).
 

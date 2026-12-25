@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """How far into its 3D work area Yamazaki's program can reach.
 
-usage: B2_CORPUS=<bundle> python3 work_area.py [-v]
+usage: B2_CORPUS=<bundle> python3 work_area.py [-v] [--any-slot] [--maybe]
+
+--maybe (added by the second reader): where two paths meet and only one holds a base value, the plain walk
+drops it and says nothing. With --maybe the value is kept, with its range. It also prints the saved registers
+that hold a base value at a call, against those the called routines read before they write them.
 
 Follows every value derived from the work area's base (the word at 8C2B4E8C) through the library's routines,
 from each routine's entry, over every branch, with an interval for each register and stack slot. Prints, for
@@ -52,17 +56,18 @@ def join(x, y, wide):
     if x == y: return x
     if x is None or y is None:
         z = x or y
-        return ('b', -INF, INF) if z[0] == 'b' and KEEP else None
+        return z if z[0] == 'b' and KEEP else None
     if x[0] != y[0]:
         z = x if x[0] == 'b' else y if y[0] == 'b' else None
-        return ('b', -INF, INF) if z and KEEP else None
+        return z if z and KEEP else None
     lo, hi = min(x[1], y[1]), max(x[2], y[2])
     if wide:
         if lo < x[1]: lo = -INF
         if hi > x[2]: hi = INF
     if x[0] == 'i' and (abs(lo) >= INF or hi >= INF): return None
     return (x[0], lo, hi)
-KEEP = False
+KEEP = '--maybe' in sys.argv
+held = {}  # call -> (target, saved registers that hold a base value)
 ANYSLOT = '--any-slot' in sys.argv
 access, kept, passed, notes = {}, {}, {}, set()
 
@@ -244,6 +249,7 @@ def analyse(entry, init):
             if kind == 'call':
                 args = {k: n.r[k] for k in range(4, 8) if n.r[k] is not None and n.r[k][0] == 'b'}
                 others = {k: n.r[k] for k in list(range(0, 4)) + list(range(8, 15)) if n.r[k] is not None and n.r[k][0] == 'b'}
+                if others: held.setdefault((pc, target), set()).update(k for k in others if k >= 8)
                 if args: passed.setdefault((pc, target), {}).update(args)
                 for k in range(8): n.r[k] = None
             if q not in state: state[q] = n; todo.append(q); continue
@@ -253,6 +259,46 @@ def analyse(entry, init):
             new.m = {k: join(old.m[k], n.m[k], w) for k in old.m if k in n.m}
             if new.r != old.r or new.m != old.m: state[q] = new; todo.append(q)
     return state
+
+def reg_use(o):
+    """(read, written) general registers of one instruction; a push of a saved register is not a read"""
+    n = o >> 8 & 15; m = o >> 4 & 15; t = o >> 12; d = o & 15
+    if t in (0xD, 9, 0xE): return set(), {n}
+    if t == 7: return {n}, {n}
+    if t == 6: return {m}, {n} | ({m} if d in (4, 5, 6) else set())
+    if t == 2: return ({n} if d == 6 and n == 15 else {n, m}), ({n} if d in (4, 5, 6, 9, 10, 11, 13) else set())
+    if t == 3: return {n, m}, ({n} if d in (4, 8, 10, 11, 12, 14, 15) else set())
+    if t == 4:
+        lds = d in (10, 11, 14) or o & 255 in (0x11, 0x15)
+        return ({n, m} if d in (12, 13, 15) else {n}), (set() if lds else {n})
+    if t == 0:
+        if d in (4, 5, 6): return {0, n, m}, set()
+        if d in (12, 13, 14): return {0, m}, {n}
+        if d in (2, 10) or o & 255 == 0x29: return set(), {n}
+        return ({n} if d == 3 else {n, m} if d == 15 else set()), set()
+    if t == 1: return {n, m}, set()
+    if t == 5: return {m}, {n}
+    if t == 8: return ({0, m} if n in (0, 1) else {m} if n in (4, 5) else {0} if n == 8 else set()), ({0} if n in (4, 5) else set())
+    if t == 0xF and 6 <= d <= 11:
+        return ({0, m} if d == 6 else {0, n} if d == 7 else {m} if d in (8, 9) else {n}), ({m} if d == 9 else {n} if d == 11 else set())
+    return (set(), {0}) if t == 0xC and n in (4, 5, 6, 7) else ({0}, set()) if t == 0xC else (set(), set())
+def reads_first(entry):
+    """the registers r8 to r14 that a routine can read before it writes them"""
+    st = {}; todo = [(entry, frozenset())]; bad = set()
+    while todo:
+        pc, w = todo.pop()
+        if pc in st:
+            if st[pc] <= w: continue
+            w &= st[pc]
+        st[pc] = w; o = half(pc); w = set(w)
+        for p in [pc] + ([pc + 2] if delayed(o) else []):
+            rd_, wr_ = reg_use(half(p)); bad |= {x for x in rd_ if 8 <= x <= 14 and x not in w}; w |= wr_
+        if o & 0xF0FF in (0x400B, 0x402B):
+            for k in range(pc - 2, pc - 24, -2):
+                q = half(k)
+                if q >> 12 == 0xD and q >> 8 & 15 == o >> 8 & 15: JUMP[pc] = word((k & ~3) + 4 + 4 * (q & 255)); break
+        todo += [(q, frozenset(w)) for q, _, _ in flow(pc, None) if LO <= q < HI]
+    return bad
 
 LOOPSTOP = set()
 def analyse_loop(head, init):
@@ -365,6 +411,14 @@ if __name__ == '__main__':
         print('  %08X -> %s %s' % (pc, '%08X' % t if t else '?', ' '.join('r%d=%s..%s' % (k, f(v[1]), f(v[2])) for k, v in args.items())))
     print('notes: %d' % len(notes))
     for n in sorted(notes): print('  ' + n)
+
+    if KEEP:
+        regs = {}
+        for (pc, t), k in held.items(): regs.setdefault(t, set()).update(k)
+        print('\ncalls with a base value in r8 to r14: %d, to %d known routines' % (len(held), len([t for t in regs if t])))
+        rf = {t: reads_first(t) for t in regs if t}
+        print('  routines that read one of r8 to r14 before writing it: ' + (' '.join('%08X:%s' % (t, ','.join('r%d' % x for x in sorted(v))) for t, v in sorted(rf.items()) if v) or 'none'))
+        print('  of those, reached with a base value in that register: ' + (' '.join('%08X' % t for t, v in sorted(rf.items()) if v & regs[t]) or 'none'))
 
     # ---- the chunk models' routines, reached through tables, so not by the walk above
     REC = 0x8C2B598C
