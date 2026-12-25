@@ -68,6 +68,9 @@ R3 = ("The file at the CD music reader's path is not one K-UI can use."
 R4 = "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off"
 R5 = re.compile(r"CD music reader map exceeds 160 slots: 99 tracks \+ (\d+) pieces need (\d+)\."
                 r" Copy the game again, then delete the old copy\. Set CD music Off and Background loading Off")
+# The data files fit and the audio files do not, but would in one piece each: the file to copy again.
+R12 = re.compile(r"CD music reader map exceeds 160 slots: 60 tracks \+ (\d+) pieces need (\d+)\."
+                 r" Track 3 is in (\d+) pieces: copy its file again, then delete the old one\.")
 R6 = "This game's pool is too small for the CD music reader's worker." + BOTH
 R7 = "The CD music reader can't recognize this game's system library." + BOTH
 R8 = "This game's program is still too large for the CD music reader." + BOTH
@@ -987,6 +990,21 @@ def audit(module_file=None, cart_file=None):
             assert found and int(found[1]) > 160 - 99 and int(found[2]) == 99 + int(found[1]), full.refusal
             refused(full, full.refusal, admitted=True, module_line=module_line)
             row("R5 data pieces exceed the map (99 tracks, fragmented data track)", full)
+            # R12: 60 tracks, the data track in pieces. The audio files are counted, one piece each. On exFAT
+            # only: FAT32's small clusters make so many pieces that the data files do not fit either.
+            if kind == "exfat":
+                copyable, _ = fixture("60-fragmented", tracks=60, data_sectors=128, fragmented=True)
+                [again] = cards.launches(copyable, "cdda-reader", "off", [(CDDA_PATH, host["module"])],
+                                         [("ready", "whole", CDDA | NEW_X)])
+                found = R12.fullmatch(again.refusal or "")
+                assert found, again.refusal
+                pieces_now, need, data = map(int, found.groups())
+                assert data > 41 and pieces_now == data + 59 and need == 60 + pieces_now, again.refusal
+                assert 60 + data + 2 <= 160, "the data files fit"
+                assert f"Retail boot: track 3 is in {data} pieces on the card" in again.log
+                refused(again, again.refusal, admitted=True, module_line=module_line)
+                assert not again.route["builds"], "the map was refused before the SDK check"
+                row("R12 audio files exceed the map, one fragmented data track (60 tracks)", again)
 
             def us_toy_reader(standard, music, size, crc, package, first=21):
                 """The US Toy Commander, Virtual VMU Off: 0x800 keeps its adapter; 0x801 takes the reader."""
