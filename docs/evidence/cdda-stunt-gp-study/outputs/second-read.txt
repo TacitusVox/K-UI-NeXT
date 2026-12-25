@@ -1,0 +1,33 @@
+== the stack
+the start code sets it at 8C00F400 and marks it from 8C00C000 up: 13312 bytes
+deepest way down by direct calls: 17328 bytes, to 8C00B050; it ends in 8C0B8420 > 8C0C85BC > 8C0C86AE
+from there down to the end of the reader's low part (8C008000): 12368 bytes
+the largest single frames: 16500, 4148, 1584, 1064, 992
+calls through a register that were not followed: 166
+
+== the ways out
+the function that leaves the game, 8C03C878, is used at 8C03C8A4 8C03EF2C 8C03EF34 8C05E958
+the button check 8C05E990 is used at 8C05AF3C
+it looks at five buttons, A B Start X Y; of the 32 ways to press them it acts on 1: all five
+  in a race:                       back to the first screen, by 8C053EE6 8C04F800 8C06BC04
+  in the menus, first screen:      LEAVES THE GAME
+  in the menus, another screen:    back to the first screen, by 8C06BC04
+
+== if memory runs short
+the file loader's own buffer       request at 8C03CCB6, answer tested
+the archive that stays in memory   request at 8C03CF58, answer NOT tested
+the wrapper 8C04A500               request at 8C04A52C, answer NOT tested
+no buffer: 8C03EF32; 64 failed reads in a row: 8C03EF2A
+both go straight to the way out, 8C03C878, in 3 and 3 instructions: nothing is shown
+
+== second starts
+the pool                       8C0B428C, used at 8C03C74E
+the hardware                   8C03C70E, used at 8C05AD08
+the controllers                8C03EA3C, used at 8C01F756 8C03C77A
+the sound                      8C0609AC, used at 8C04FC80
+the one-time set-up around it  8C04FC50, used at 8C05AEBA
+the controllers' stop          8C03E9D6, used at 8C03C79C
+the controllers' start, flag 8C09B058 clear: starts them; set: returns at once
+
+== the memory that a controller transfer may use
+the library opens it with a fixed number, at 8C0C9D48 8C0C9FA8 8C0CA45C: 0C000000..0D000000

@@ -53,8 +53,8 @@ Made against 8f2bfe5d, after reader Y's (0849b06e).
 + * docs/cdda-jet-coaster-dream-2-study.md. One halfword: the literal at
 + * 8C01022C (one load reads it), the 3D vertex table's size, from 0x3A9800 to
 + * 0x359800 bytes, so that the vertex buffer asked for after it fits beside
-+ * the reader's lease. The game's 3D library uses at most the table's first
-+ * 0x200000 bytes. */
++ * the reader's lease. The game's 3D library reaches at most 54,611 entries
++ * of 64 bytes, 0x3554C0 bytes. */
 +static const struct kui_game_vga_edit kui_memory_fit_jet_coaster_dream_2_jp[] = {
 +    {0x00022e, 0x003a, 0x0035},
 +};

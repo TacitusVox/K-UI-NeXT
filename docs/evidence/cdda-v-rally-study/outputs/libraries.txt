@@ -1,0 +1,43 @@
+103 programs of discs heard with CD music, or copies of them
+  hardware start, the borrowed call  1314 8C20C484  1393 8C20BE44   42 bytes of code, the same in 76 of them
+  controllers, start                 1314 8C20647C  1393 8C205E3C  158 bytes of code, the same in 87 of them
+  controllers, submit                1314 8C2222AC  1393 8C221C6C  140 bytes of code, the same in 87 of them
+  picture mode                       1314 8C210560  1393 8C20FF20  270 bytes of code, the same in 26 of them
+  exit                               1314 8C207434  1393 8C206DF4   26 bytes of code, the same in 46 of them
+  memory cards, start                1314 8C224498  1393 8C223E58  282 bytes of code, the same in 84 of them
+  disc, start                        1314 8C20A46C  1393 8C209E2C   34 bytes of code, the same in 87 of them
+  disc, read a file                  1314 8C205DC6  1393 8C205786  142 bytes of code, the same in 87 of them
+  disc, contents                     1314 8C20ADD2  1393 8C20A792   42 bytes of code, the same in 77 of them
+  disc, ask for the status           1314 8C20AE94  1393 8C20A854  144 bytes of code, the same in 87 of them
+  disc, play tracks                  1314 8C20AF64  1393 8C20A924  230 bytes of code, the same in 87 of them
+  disc, pause                        1314 8C20B212  1393 8C20ABD2  170 bytes of code, the same in 87 of them
+  disc, resume                       1314 8C20B2CE  1393 8C20AC8E  248 bytes of code, the same in 87 of them
+  sound, start                       1314 8C0BD3D2  1393 8C0BCDFE   42 bytes of code, the same in 15 of them
+  sound, load the driver             1314 8C0BD4EA  1393 8C0BCF16  322 bytes of code, the same in 11 of them
+  sound, its interrupt               1314 8C0BCFE2  1393 8C0BCA0E  162 bytes of code, the same in 11 of them
+  sound, open a port                 1314 8C0BBF82  1393 8C0BB9AE  262 bytes of code, the same in 11 of them
+  sound, play a port                 1314 8C0BBAC4  1393 8C0BB4F0  422 bytes of code, the same in 11 of them
+  sound, CD volume                   1314 8C0BCCFC  1393 8C0BC728   38 bytes of code, the same in 17 of them
+  sound, copy to its memory          1314 8C09F346  1393 8C09EDAA  248 bytes of code, the same in 11 of them
+discs whose sound library matches in at least one of its routines:
+  1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD
+  1217-T41704N-SPECOPS-OMEGA-SQUAD
+  1352-HDR-0052-TOY-RANGER
+  1354-MK-5102050-TOY-COMMANDER
+  1355-MK-57020-TOY-COMMANDER
+  1398-T36501M-VIGILANTE8-SECOND-BATTLE
+  1399-T13002D-VIGILANTE-8-SECOND-OFFENSE
+  1400-T13002N-VIGILANTE-8-SECOND-OFFENSE
+  1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR
+  1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR
+  206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX
+  207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX
+  681-T12501D-50-MDK2
+  682-T12502N-MDK2
+  962-T8107D-50-REVOLT
+  963-T-8101M-RE-VOLT
+  964-T-8109N-RE-VOLT
+the same version of the movie library: 1216 1217 1370 1398 1399 1400 1432 1433 206 207 428 430
+the same version of the its file library: 1216 1217 1370 1398 1399 1400 1432 1433 152 206 207 425 428 430 663
+the same AUDIO64.DRV, on the disc or in the program: 1216 1217 1398 1432 1433 206 207
+the same MANATEE2.DRV, on the disc or in the program: 063 066 067 095 1216 1217 1398 1399 1400 1432 1433 152 153 160 161 206 207

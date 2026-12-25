@@ -1,0 +1,4 @@
+T15110N V1.001: row found by product, version, area, size and CRC-32 4F65A454; six halfwords checked; 6 bytes changed; edited program 05060CBC; refused with the other disc's header, another CRC-32, another size or any one halfword different, and then nothing is written
+T15105D 50 V0.002: row found by product, version, area, size and CRC-32 9AD00B70; six halfwords checked; 6 bytes changed; edited program 2E87C2B4; refused with the other disc's header, another CRC-32, another size or any one halfword different, and then nothing is written
+without the switch: the catalog compiles to the same object as today's
+without the switch (-DKUI_NATIVE_VRALLY=0): the catalog compiles to the same object as today's

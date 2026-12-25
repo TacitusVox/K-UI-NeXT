@@ -1,0 +1,6 @@
+December, rule E1 (the list was added to this recipe): retail-native-cdda-36d3b303a1cd.kui
+  15868 bytes, 4 copies in the file; 1090 zero already, 14778 not
+  a zero at a random place of the 16384 lands on it 96.9%, and changes a byte 90.2%
+today, the everyday reader: retail-native-cdda-1897440c59f4.kui
+  14304 bytes, 4 copies in the file; 999 zero already, 13305 not
+  a zero at a random place of the 16384 lands on it 90.4% with its stack of 512 bytes, and changes a byte 81.2% (at most 84.3% with the stack)

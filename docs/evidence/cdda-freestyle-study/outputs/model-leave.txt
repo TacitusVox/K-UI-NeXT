@@ -1,0 +1,6 @@
+     12.58 ms  heap start 8C1C0D20 14938848 bytes; the reader keeps the first 290816
+    642.89 ms  the game gives back 8CFFB000, 20512 bytes, from 8C0A524A; pool 8C1C0D20-8D000000; the reader's test: accepted; on a block of the reader's own part: refused
+   1550.03 ms  @8C0A7E20 leaves r4 00000001 r5 00000001 r6 00000000 r7 00000E20 r0 00000000 pr 8C0A7E94 sp 8C00F358
+   1550.17 ms  the game gives back 8CDF7FE0, 32800 bytes, from 8C0A404E; pool 8C1C0D20-8D000000; the reader's test: accepted; on a block of the reader's own part: refused
+   1583.56 ms  === MENU VECTOR (8C0000E0) r4 00000001 from 8C0A4FCA
+END at 1583.56 ms: pc 8C0A4FCA pr 8C0A4FCA sp 8C00F348 vbr 8C00F400 sr 600001F0; requests 36 polls 43911 server calls 43975 stops 0; vblanks 95 maple 57 TA params 424 ARM reset writes 2; unknown io r 0 w 82
