@@ -2068,7 +2068,7 @@ WWP_GROUP_KERNELS := $(shell sed -n 's/^\#define KUI_WINCE_CDDA_WWP_KERNEL_\([A-
 WWP_GROUP_TESTS := $(foreach k,$(WWP_GROUP_KERNELS),build/wwp-group/runtime-$(k) build/wwp-group/sound-$(k) build/wwp-group/native-$(k) build/wwp-group/pool-$(k))
 .PHONY: test-wince-cdda-wwp-group
 test-wince-cdda-wwp-group: $(WWP_GROUP_TESTS) build/wwp-group/boot2-scratch-HELLO_KITTY_COOKIES
-	@test $(words $(WWP_GROUP_KERNELS)) -ge 26
+	@test $(words $(WWP_GROUP_KERNELS)) -ge 31
 	@for t in $(WWP_GROUP_TESTS); do ASAN_OPTIONS=detect_leaks=0 ./$$t >/dev/null || { echo "FAIL $$t"; exit 1; }; done
 	ASAN_OPTIONS=detect_leaks=0 ./build/wwp-group/boot2-scratch-HELLO_KITTY_COOKIES
 	python3 -c "import sys; sys.path.insert(0, 'tools'); import wince_cdda_wwp_kernels as w; r = w.header_values(); assert list(r) == list(w.NAMES); assert r['WORMS_WORLD_PARTY']['kernel_sha256'] == w.REFERENCE_SHA256 and r['WORMS_WORLD_PARTY']['data_shift'] == 0"
