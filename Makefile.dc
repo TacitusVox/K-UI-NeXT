@@ -598,6 +598,28 @@ build/dc/b1-arena.config: force-b1-arena-config
 	@printf 'b1-arena=%s\n' '$(GUI_B1_ARENA)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Rogue Spear (Europe) (docs/cdda-rogue-spear-study.md 6.3): its place in the
+# arena record, its reader r and its direct start past the launcher. It builds
+# on round B1's record, and goes with it. K-UI withdraws it by 0.
+GUI_ROGUE_SPEAR ?= $(GUI_B1_ARENA)
+GUI_ROGUE_SPEAR_OBJECTS := build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/native_direct_start.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_ROGUE_SPEAR),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_ROGUE_SPEAR=1 needs GUI_B1_ARENA=1)
+endif
+$(GUI_ROGUE_SPEAR_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
+else ifneq ($(GUI_ROGUE_SPEAR),0)
+$(error GUI_ROGUE_SPEAR is 0 or 1)
+endif
+$(GUI_ROGUE_SPEAR_OBJECTS): Makefile.dc build/dc/rogue-spear.config
+.PHONY: force-rogue-spear-config
+force-rogue-spear-config:
+build/dc/rogue-spear.config: force-rogue-spear-config
+	@mkdir -p $(@D)
+	@printf 'rogue-spear=%s\n' '$(GUI_ROGUE_SPEAR)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): every object of K-UI knows the
 # family-6 record form. Its discovery and layout are the record builder's
 # alone, asked for Cleopatra Fortune's own reader. K-UI withdraws it by 0.

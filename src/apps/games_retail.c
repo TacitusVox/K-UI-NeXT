@@ -1344,6 +1344,13 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                 log("CD music: this program takes the B1 arena reader");
             }
 #endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+            /* Its record is round B1's kind (docs/cdda-rogue-spear-study.md 6.3). */
+            if(trial && trial->reader==&trial_r) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes Rogue Spear's reader");
+            }
+#endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
             if(trial && trial->reader==&trial_pd202) {
                 native_cache_pd202_route=true;

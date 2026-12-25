@@ -60,6 +60,14 @@ static const struct cdda_trial_reader trial_s={
 static const struct cdda_trial_reader trial_b1={
     "0:/KUI/apps/games/retail-native-cdda-b1.kui","9b45e89e94cc",375628u,0x75b6a64fu};
 #endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+/* Rogue Spear (Europe) (docs/cdda-rogue-spear-study.md 6): the standard
+ * reader with SCI3, runs and their fixes, round B1's fixed places, the
+ * 224-slot track map and this program's own place, carry and memory row. It
+ * runs no other program. */
+static const struct cdda_trial_reader trial_r={
+    "0:/KUI/apps/games/retail-native-cdda-r.kui","1a35e65b2b25",376384u,0xd6b6a094u};
+#endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
  * reader with SCI3, runs and their fixes, and the pd 2.02 controller driver.
