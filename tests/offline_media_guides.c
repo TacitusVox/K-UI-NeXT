@@ -37,6 +37,25 @@ void __wrap_kui_media_report_add(struct kui_media_report_writer *w,const struct 
     assert(!strcmp(row->product,discs[idx].product));
     detail[idx]++;
 }
+/* The list of finished games is the one thing a complete scan would write
+ * here. Check its records in RAM for the same reason. */
+static unsigned marked[DISC_COUNT];
+bool __wrap_kui_media_marks_append(const struct kui_media_mark *marks,unsigned count,bool restart,kui_log_fn log) {
+    (void)log;
+    assert(marks && count && count<=DISC_COUNT && !restart);
+    for(unsigned i=0;i<count;i++) {
+        unsigned game=0;
+        for(;game<DISC_COUNT;game++) {
+            char path[96];
+            snprintf(path,sizeof(path),"/Games/%s/disc.gdi",discs[game].folder);
+            if(kui_crc32(0,path,strlen(path))==marks[i].path_crc)break;
+        }
+        assert(game<DISC_COUNT);
+        assert(marks[i].check==KUI_MEDIA_MARK_CHECK(marks[i].path_crc,KUI_GAMES_MEDIA_MANUAL));
+        marked[game]++;
+    }
+    return true;
+}
 static void prepare(bool edges) {
     static const char *const tracks[]={"disc.gdi","track01.bin","track02.raw","track03.bin"};
     kui_games_storage_hold(true);
@@ -115,6 +134,7 @@ static void test_read_only(void) {
         assert(kui_games_media_run(&selected,&out,ignore_line,cancelled,NULL));
         assert(out.complete && out.passed && !card_open && !mock.online);
         assert(strstr(out.lines[2],"K-UI quick guide ready") && detail[i]==1);
+        assert(!marked[i]);
     }
     assert(decoded==expected_pages);
     struct kui_games_media_job all={.kinds=KUI_GAMES_MEDIA_MANUAL,.all=true};
@@ -134,7 +154,7 @@ static void test_read_only(void) {
     assert(!strcmp(out.lines[2],"Could not update the game list. Used the saved one."));
     assert(strstr(out.lines[3],guides));
     assert(reports==DISC_COUNT+1);
-    for(unsigned i=0;i<DISC_COUNT;i++)assert(detail[i]==2);
+    for(unsigned i=0;i<DISC_COUNT;i++)assert(detail[i]==2 && marked[i]==1);
     assert(!connections && !covers && !clips && !pages && !pdfs);
     printf("PASS %u cold guide lookups, %u JPEG pages decoded, %u single scans, one complete library scan, no network or card writes\n",
            DISC_COUNT,decoded,DISC_COUNT);
