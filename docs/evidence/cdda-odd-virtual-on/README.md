@@ -18,7 +18,7 @@ disassembly.
 | `match.py` | Finds the US routines the study read in the Japanese program |
 | `names.py` | The fixed RAM addresses each program names |
 
-    B2_CORPUS=<corpus folder> docs/evidence/cdda-odd-virtual-on/run.sh <scratch folder>
+    B2_CORPUS=<corpus folder> bash docs/evidence/cdda-odd-virtual-on/run.sh <scratch folder>
 
 It needs the checkout's `.deps` link, for the switches in K-UI's own make
 lines.
@@ -39,6 +39,11 @@ Results, at source `4bb02759`:
   instructions in both programs.
 - `outputs/fixed-addresses.txt`: `code` counts literal words that a load
   names. Words nothing loads are listed too; those are mostly chance.
+  `ACC00000` is the graphics library's built-in default vertex buffer.
+  The game's start-up replaces it with `8CF00000`.
+
+A second reader reran `run.sh` on 25 December (UTC): every output came out
+the same. The corrections are in the study.
 
 The rows go in through the arena plan's test hook, so this is a model of
 the build, not the build. The build repeats it with the real table.

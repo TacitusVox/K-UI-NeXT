@@ -74,10 +74,15 @@ owner's runs; [record] an earlier document; [inference]; [estimate].
   exported table at `8C0125DC` (US) [inference].
 - **A mode change loads another overlay.** It does not repeat the
   hardware init.
-- Before the call, the program reads 32 bytes at `0CE7D000` and may copy
-  up to 0x2400 bytes from there into its own low area. That is inside the
-  reader's start-up window. It only reads there before the hook. It
-  writes there only when it leaves.
+- Before the call, the program compares 32 bytes at `0CE7D000` with a mark
+  of its own. If they match, it copies 0x2400 bytes from `0CE7D020` to
+  `8C010100`. On a normal start they do not match. Then it clears those
+  0x2400 bytes and copies 0x200 bytes from `0CE7F420` to `8C010300`
+  [program: `8C16F3A0`-`8C16F430`]. These sources are inside the reader's
+  start-up window. It only reads there before the hook. It writes there
+  only when it leaves: the shut-down puts 0x200 bytes back at `0CE7F420`.
+- Before the call it also clears `8CCF0000`-`8CCF9F5C` (US, `8C0D2748`).
+  Neither home is there.
 
 ## 3. Memory
 
@@ -89,7 +94,7 @@ at `8C270000` and called every frame [program]. The map is the US disc's,
 |---|---|---|
 | `8C1A0000`-`8C260000`, 6 pages | US: the gap between the file end and the overlays. No address in it is named by the US program. Japan: its own program, to `8C24CC2C` | **US: yes.** Japan: no, only 141 KiB are left |
 | `8C720000`-`8C8E0000`, 14 pages | Above the overlay's base. Only the overlay files decide it | No. Unread files |
-| `8CC40000`-`8CCC0000`, 4 pages | The same | No |
+| `8CC40000`-`8CCC0000`, 4 pages | The same. The graphics library's built-in default for its vertex buffer, `8CC00000`, is just below it; the game's start-up replaces that default | No |
 | `8CF20000`-`8CFC0000`, 5 pages | The unused part of the graphics library's vertex buffer, `8CF00000`-`8CFBE000` | **Japan: yes.** US: a second choice |
 
 **The US home, `8C1D9000`-`8C220000`.** It leaves 232 KiB below and 320
@@ -98,7 +103,8 @@ program. If the overlays are the same code for both discs, they cannot
 use that part at a fixed address [inference].
 
 **The Japanese home, `8CF77000`-`8CFBE000`.** The buffer is filled from
-its low end each frame. By default one list has all of it. The mapped US
+its low end each frame. The game asks for one buffer, not two halves, and
+gives one list all of it [program: `8C012EB6`, `8C02D67E`]. The mapped US
 session wrote only the first page, at most 131,072 bytes. The home leaves
 the list 487,424 bytes, about 3.7 times as much. A setter can move the
 buffer's start lower and another can split it. The main program calls
@@ -109,12 +115,21 @@ reader, and the game may hang with no page.
 [inference]. Both programs name the same fixed addresses there: overlay
 `8C270000`, `8CCD8000`, pool `8CCE0000`, `8CCF0000`, `8CCFB000`,
 `8CD00000`, `8CE00000`, `8CE01000`, `8CE34480`, `8CFC0000`, and the
-vertex buffer's two ends. The routines compared, vertex buffer included,
+vertex buffer's two ends. Both also name `8CC00000`, the default that
+start-up replaces. The routines compared, vertex buffer included,
 have the same instructions [host]. The low gap does not carry over.
 
 **A place above the start-up window is new.** No B1 row uses one. K-UI's
-own placement check passes it [host]. The B1 reader ends its window for a
-moved stack at the start-up stage in that case [code, `b1-build`].
+own placement check passes it [host]. That check takes the window as
+`8CE00000`-`8CF00000`. The linker script lets the stage's memory reach
+`8CFE0000`, so the check alone does not prove the Japanese home. The
+linked file does: in B1's reader the stage's memory ends at `8CED7F68`
+[read in the linker map of B1's first build], and its stack starts at
+`8CFF0000` and goes down, held above `8CFE0000` [code]. The home lies
+between the two.
+The new reader's own map must show the same (check 6). The B1 reader ends
+its window for a moved stack at the start-up stage in that case [code,
+`b1-build`].
 
 ## 4. Controller, stack, serial port, sound
 
@@ -138,7 +153,9 @@ moved stack at the start-up stage in that case [code, `b1-build`].
 - **No sign of the split that made Bangai-O silent.** Bangai-O has the
   same driver file, but its own start-up set 0 MIDI voices, 64 one-shot
   and 0 stream ports ([study](cdda-stream-ports-study.md)). Virtual-On's
-  sound start-up (`8C0D99DC` / `8C1807E4`) makes no such call [program].
+  sound start-up (`8C0D99DC` / `8C1807E4`) makes no such call, and no
+  sound routine in either main program loads the number of the driver's
+  split command, 0x8D [program].
   So the driver's default should stand [inference]. If the report still
   says "no two stream ports", the existing port-split list is the fix.
 - The US driver comes out of `sound.mrg`, as the first piece loaded to
@@ -301,6 +318,7 @@ repeat key text gets a new number.
    odd address; another SHA-256. MagForce's own fixtures stay unchanged.
 6. An arena above the start-up window: the stage's clear, the moved-stack
    window and the game's memory clear do not reach it or cross the stage.
+   The stage's memory (`__retail_stage_bss_end`) ends below `8CF00000`.
    Read this in the linked reader, since no reader has used one yet.
 7. All 426 programs through the production route, before and after: only
    these two move.
@@ -330,7 +348,7 @@ report (both triggers with A+B+X+Y).
 | Plays, but silent | The report names the reason, most likely the sound driver | A sound study, no memory change |
 | Error 11 page | The start-up ran again: an overlay used reset mode 1 | Note what was pressed |
 | Hang with no page, US | Most likely an overlay uses the gap | Try the vertex buffer home |
-| Hang with no page, Japan, in a busy scene | Most likely the vertex list reached the reader | Try a smaller lease |
+| Hang with no page, Japan, in a busy scene | Most likely the vertex list reached the reader | A smaller lease, which needs a design of its own |
 
 ### Stop rules
 
