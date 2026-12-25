@@ -1,0 +1,146 @@
+1204-T-8112D-50-SOUTH-PARK-RALLY
+  today's pass: no, refused at line 777
+  rule bit 1 (family 12): no, line 777
+  rule bit 2 (family 13): no, line 777
+  rule bit 4 (family 14): no, line 777
+  rule bit 8 (family 15): no, line 777
+  rule bit 10 (family 16): no, line 777
+  rule bit 20 (family 17): no, line 777
+  rule bit 40 (family 18): no, line 777
+  rule bit 80 (family 19): no, line 777
+  rule bit 100 (family 20): no, line 777
+  rule bit 200 (family 21): no, line 777
+  rule bit 400 (family 22): no, line 777
+  rule bit 1000 (family 24): no, line 777
+  rule bit 2000 (family 25): no, line 777
+  data-word pass: no, line 777
+  early pair at 8C013530
+  8C013530 loads 8C0000E0 from 8C01354C
+  8C013540 loads 8C0000E0 from 8C01354C
+  8C0B59EA loads 8C008300 from 8C0B59FC
+1205-T-8116N-SOUTH-PARK-RALLY
+  today's pass: no, refused at line 777
+  rule bit 1 (family 12): no, line 777
+  rule bit 2 (family 13): no, line 777
+  rule bit 4 (family 14): no, line 777
+  rule bit 8 (family 15): no, line 777
+  rule bit 10 (family 16): no, line 777
+  rule bit 20 (family 17): no, line 777
+  rule bit 40 (family 18): no, line 777
+  rule bit 80 (family 19): no, line 777
+  rule bit 100 (family 20): no, line 777
+  rule bit 200 (family 21): no, line 777
+  rule bit 400 (family 22): no, line 777
+  rule bit 1000 (family 24): no, line 777
+  rule bit 2000 (family 25): no, line 777
+  data-word pass: no, line 777
+  early pair at 8C013530
+  8C013530 loads 8C0000E0 from 8C01354C
+  8C013540 loads 8C0000E0 from 8C01354C
+  8C0B526A loads 8C008300 from 8C0B527C
+454-T9105M-FISHEYESWILD
+  today's pass: yes, refused at line 0
+  rule bit 1 (family 12): no, line 1006
+  rule bit 2 (family 13): no, line 1006
+  rule bit 4 (family 14): no, line 1006
+  rule bit 8 (family 15): no, line 1006
+  rule bit 10 (family 16): no, line 1006
+  rule bit 20 (family 17): no, line 1006
+  rule bit 40 (family 18): no, line 1006
+  rule bit 80 (family 19): no, line 1006
+  rule bit 100 (family 20): no, line 1006
+  rule bit 200 (family 21): no, line 1006
+  rule bit 400 (family 22): no, line 1006
+  rule bit 1000 (family 24): no, line 1006
+  rule bit 2000 (family 25): no, line 1006
+  data-word pass: yes, line 0
+  loader prologue at 8C03B81C
+  PVR pair at 8C139B7C
+  8C03B88E loads 8C008300 from 8C03B8BC
+  8C139B96 loads 8C008300 from 8C139BD4
+  8C139BA2 loads 8C0000E0 from 8C139BE0
+  8C139BAA loads 8C0000E0 from 8C139BE0
+  8C139BBA loads 8C0000E0 from 8C139BE0
+989-T44303N-REELFISHINGWILD
+  today's pass: yes, refused at line 0
+  rule bit 1 (family 12): no, line 1006
+  rule bit 2 (family 13): no, line 1006
+  rule bit 4 (family 14): no, line 1006
+  rule bit 8 (family 15): no, line 1006
+  rule bit 10 (family 16): no, line 1006
+  rule bit 20 (family 17): no, line 1006
+  rule bit 40 (family 18): no, line 1006
+  rule bit 80 (family 19): no, line 1006
+  rule bit 100 (family 20): no, line 1006
+  rule bit 200 (family 21): no, line 1006
+  rule bit 400 (family 22): no, line 1006
+  rule bit 1000 (family 24): no, line 1006
+  rule bit 2000 (family 25): no, line 1006
+  data-word pass: yes, line 0
+  loader prologue at 8C03C368
+  PVR pair at 8C13A5BC
+  8C03C3DA loads 8C008300 from 8C03C408
+  8C13A5D6 loads 8C008300 from 8C13A614
+  8C13A5E2 loads 8C0000E0 from 8C13A620
+  8C13A5EA loads 8C0000E0 from 8C13A620
+  8C13A5FA loads 8C0000E0 from 8C13A620
+757-T9701D-MORTAL-KOMBAT-GOLD
+  today's pass: no, refused at line 777
+  rule bit 1 (family 12): no, line 777
+  rule bit 2 (family 13): no, line 777
+  rule bit 4 (family 14): no, line 777
+  rule bit 8 (family 15): no, line 777
+  rule bit 10 (family 16): no, line 777
+  rule bit 20 (family 17): no, line 777
+  rule bit 40 (family 18): no, line 777
+  rule bit 80 (family 19): no, line 777
+  rule bit 100 (family 20): no, line 777
+  rule bit 200 (family 21): no, line 777
+  rule bit 400 (family 22): no, line 777
+  rule bit 1000 (family 24): no, line 777
+  rule bit 2000 (family 25): no, line 777
+  data-word pass: no, line 777
+  early pair at 8C044A54
+  8C044A54 loads 8C0000E0 from 8C044A70
+  8C044A64 loads 8C0000E0 from 8C044A70
+  8C05E460 loads 8C008300 from 8C05E518
+758-T-9701N-MORTAL-KOMBAT-GOLD
+  today's pass: no, refused at line 777
+  rule bit 1 (family 12): no, line 777
+  rule bit 2 (family 13): no, line 777
+  rule bit 4 (family 14): no, line 777
+  rule bit 8 (family 15): no, line 777
+  rule bit 10 (family 16): no, line 777
+  rule bit 20 (family 17): no, line 777
+  rule bit 40 (family 18): no, line 777
+  rule bit 80 (family 19): no, line 777
+  rule bit 100 (family 20): no, line 777
+  rule bit 200 (family 21): no, line 777
+  rule bit 400 (family 22): no, line 777
+  rule bit 1000 (family 24): no, line 777
+  rule bit 2000 (family 25): no, line 777
+  data-word pass: no, line 777
+  early pair at 8C044A54
+  8C044A54 loads 8C0000E0 from 8C044A70
+  8C044A64 loads 8C0000E0 from 8C044A70
+  8C05E460 loads 8C008300 from 8C05E518
+759-T-9701N-MORTAL-KOMBAT-GOLD
+  today's pass: no, refused at line 777
+  rule bit 1 (family 12): no, line 777
+  rule bit 2 (family 13): no, line 777
+  rule bit 4 (family 14): no, line 777
+  rule bit 8 (family 15): no, line 777
+  rule bit 10 (family 16): no, line 777
+  rule bit 20 (family 17): no, line 777
+  rule bit 40 (family 18): no, line 777
+  rule bit 80 (family 19): no, line 777
+  rule bit 100 (family 20): no, line 777
+  rule bit 200 (family 21): no, line 777
+  rule bit 400 (family 22): no, line 777
+  rule bit 1000 (family 24): no, line 777
+  rule bit 2000 (family 25): no, line 777
+  data-word pass: no, line 777
+  early pair at 8C0444D4
+  8C0444D4 loads 8C0000E0 from 8C0444F0
+  8C0444E4 loads 8C0000E0 from 8C0444F0
+  8C05D8C0 loads 8C008300 from 8C05D938

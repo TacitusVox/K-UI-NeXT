@@ -1,0 +1,8 @@
+id	tracks	audio	data	least slots	data pieces allowed: map route (64)	CD music reader (160)
+1204	13	10	3	16	51	147
+1205	13	10	3	16	51	147
+454	21	18	3	24	43	139
+989	21	18	3	24	43	139
+757	53	50	3	56	11	107
+758	53	50	3	56	11	107
+759	53	50	3	56	11	107
