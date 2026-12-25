@@ -1754,10 +1754,21 @@ static void new_pages_rendering(void) {
     reset(KUI_SHELL_HOME);v.app_status=NULL;
     render(&v);
     assert(strstr(drawn,"SD game library") && !strstr(drawn,"Inserted:"));
-    s.games_listing.count=2;s.games_selected=1;
+    /* The saved row is named before Games was ever opened, by its file name;
+     * its title appears once the same row of the same list is loaded. */
+    assert(!strstr(drawn,"Last highlighted"));
+    struct kui_games_selection last={"/Games","Skies (USA)"};kui_shell_set_games_selection(&s,&last);
+    render(&v);assert(strstr(drawn,"Last highlighted") && strstr(drawn,"Skies (USA)"));
+    strcpy(s.games_listing.root,"/Games");s.games_listing.count=2;s.games_selected=1;
+    strcpy(s.games_listing.entries[1].name,"Skies (USA)");
     strcpy(s.games_listing.entries[1].title,"Skies of Arcadia");
     render(&v);assert(strstr(drawn,"Last highlighted") && strstr(drawn,"Skies of Arcadia"));
-    s.games_listing.entries[1].disabled=true;render(&v);assert(!strstr(drawn,"Last highlighted"));
+    s.games_selected=0;strcpy(s.games_listing.entries[0].title,"Another game");
+    render(&v);assert(strstr(drawn,"Skies (USA)") && !strstr(drawn,"Another game"));
+    s.games_selected=1;strcpy(s.games_listing.root,"/Games/Other");
+    render(&v);assert(strstr(drawn,"Skies (USA)") && !strstr(drawn,"Skies of Arcadia"));
+    kui_games_selection_default(&last);kui_shell_set_games_selection(&s,&last);
+    render(&v);assert(!strstr(drawn,"Last highlighted"));
     s.home_selected=home_index(KUI_SHELL_NETWORK);
     strcpy(v.network.adapter,"Dreamcast BBA");strcpy(v.network.link,"Link up");
     render(&v);assert(strstr(drawn,"Last known network") && strstr(drawn,"Dreamcast BBA") && strstr(drawn,"Link up"));

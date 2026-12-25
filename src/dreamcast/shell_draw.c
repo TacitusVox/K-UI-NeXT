@@ -671,13 +671,15 @@ static void home(struct paint *p, const struct kui_shell *s,const struct kui_she
     art_icon(p,372,178,chosen->art);
     const char *detail[3]={chosen->details[0],chosen->details[1],chosen->details[2]};
     char outcome[48];
-    if(chosen->page==KUI_SHELL_GAMES && s->games_selected<s->games_listing.count &&
-       s->games_selected<KUI_GAMES_ROWS) {
-        const struct kui_games_entry *row=&s->games_listing.entries[s->games_selected];
-        if(!row->disabled && (row->title[0] || row->name[0])) {
-            detail[1]="Last highlighted";
-            detail[2]=row->title[0]?row->title:row->name;
-        }
+    if(chosen->page==KUI_SHELL_GAMES && s->games_last.name[0]) {
+        /* The remembered row, known from boot on. Its title is known only
+         * while its own list is loaded; until then show the file name. */
+        const struct kui_games_page *l=&s->games_listing;
+        const struct kui_games_entry *row=s->games_selected<l->count && s->games_selected<KUI_GAMES_ROWS?
+            &l->entries[s->games_selected]:NULL;
+        detail[1]="Last highlighted";
+        detail[2]=row && row->title[0] && !row->disabled && !l->group[0] &&
+            !strcmp(l->root,s->games_last.root) && !strcmp(row->name,s->games_last.name)?row->title:s->games_last.name;
     } else if(chosen->page==KUI_SHELL_DISC_TOOLS && v->outcome!=KUI_SHELL_OUTCOME_NONE) {
         const char *job=v->capture_mode==KUI_CAPTURE_VERIFY?"Verify":v->capture_mode==KUI_CAPTURE_RESUME?"Resume":"Copy";
         const char *state=v->outcome==KUI_SHELL_OUTCOME_COMPLETE?"complete":
