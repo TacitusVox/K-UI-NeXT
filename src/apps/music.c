@@ -271,9 +271,15 @@ bool kui_music_preview_play(const int16_t *samples, size_t count, unsigned rate,
 }
 static void notice_locked(const char *text) {
     snprintf(music.status.message,sizeof(music.status.message),"%s",text);
+    music.status.problem=false;
 }
+static void problem_locked(const char *text) {notice_locked(text);music.status.problem=true;}
 static void report(const char *text) {
-    lock_audio();notice_locked(text);kui_log_fn log=music.log;unlock_audio();
+    lock_audio();notice_locked(text);
+    /* With a song still loaded, a failed load is not why the menu is silent. */
+    music.status.problem=(!music.status.loaded || music.playback_failed) &&
+        strncmp(text,"Load cancelled",14) && !kui_storage_session_stopped(text);
+    kui_log_fn log=music.log;unlock_audio();
     if(log) log("Music: %s",text);
 }
 const char *kui_music_track_name(unsigned index) {return index<KUI_MUSIC_TRACKS?titles[index]:"Selected song";}
@@ -334,16 +340,21 @@ static unsigned walk(const struct kui_music_status *s,unsigned mask,unsigned cur
     }
     return current;
 }
+/* A skipped song is still a choice when nothing else is left. */
+static unsigned step(const struct kui_music_status *s,unsigned mask,unsigned current,int direction) {
+    unsigned next=walk(s,mask&~s->skipped_mask,current,direction);
+    return next==current?walk(s,mask,current,direction):next;
+}
 unsigned kui_music_next_index_in(const struct kui_music_status *s,unsigned current,int direction) {
     if(!s) return current;
-    return walk(s,available(s)|(s->cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX)),current,direction);
+    return step(s,available(s)|(s->cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX)),current,direction);
 }
 static void update_next_locked(void) {
     struct kui_music_status *s=&music.status;
     unsigned next=s->current_index;
     if(music.queued) next=music.feed_index;
-    else if(!s->loaded) next=walk(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
-    else if(s->adpcm && s->mode!=KUI_MUSIC_REPEAT) next=walk(s,available(s),s->current_index,1);
+    else if(!s->loaded) next=step(s,available(s),KUI_MUSIC_CUSTOM_INDEX,1);
+    else if(s->adpcm && s->mode!=KUI_MUSIC_REPEAT) next=walk(s,available(s)&~s->skipped_mask,s->current_index,1);
     s->next_index=next;
     const char *title=next<KUI_MUSIC_TRACKS?titles[next]:s->title;
     memcpy(s->next_title,title,strlen(title)+1u);
@@ -354,10 +365,15 @@ bool kui_music_set_playlist(unsigned collection,unsigned mode) {
     bool changed=music.status.collection!=collection;
     if(changed || music.status.mode!=mode) {
         music.status.collection=collection;music.status.mode=mode;
+        music.status.skipped_mask=0;
         order_locked();update_next_locked();
     }
     unlock_audio();
     return changed;
+}
+void kui_music_skip(unsigned index) {
+    if(index>=KUI_MUSIC_TRACKS) return;
+    lock_audio();music.status.skipped_mask|=1u<<index;update_next_locked();unlock_audio();
 }
 static void set_loop_locked(unsigned index) {
     const struct cached_track *t=&music.tracks[index];
@@ -466,24 +482,24 @@ void kui_music_release_audio(void) {
 }
 static void resume_locked(void) {
 #ifdef KUI_ON_CONSOLE
-    if(!music.thread) {notice_locked("Audio service unavailable; restart K-UI");return;}
+    if(!music.thread) {problem_locked("Audio service unavailable; restart K-UI");return;}
 #endif
     if(!music.status.enabled || !music.status.loaded || music.status.playing || music.playback_failed) return;
     if(!music.status.volume) {music.muted=true;notice_locked("Muted");return;}
     unsigned channels=music.tracks[music.status.current_index].wav.channels;
     if(!initialize_streams_locked(channels)) {
-        music.playback_failed=true;notice_locked("Audio initialization failed; choose Music again");return;
+        music.playback_failed=true;problem_locked("Audio initialization failed; choose Music again");return;
     }
     unsigned buffer=music.status.adpcm?ADPCM_STREAM_BYTES:MUSIC_STREAM_BYTES;
     /* KOS reads at most half the per-channel ring in a single callback.
      * Larger PCM buffers live only as long as the active stream. */
     if(!music.status.adpcm && !(music.pcm_buffers=malloc(channels*buffer+31u))) {
-        music.playback_failed=true;notice_locked("Not enough RAM for PCM buffers");return;
+        music.playback_failed=true;problem_locked("Not enough RAM for PCM buffers");return;
     }
     music.stream=snd_mem_available()<music.stream_channels*buffer?SND_STREAM_INVALID:snd_stream_alloc(stream_data,buffer);
     if(music.stream==SND_STREAM_INVALID) {
         free(music.pcm_buffers);music.pcm_buffers=NULL;
-        music.playback_failed=true;notice_locked("Audio stream unavailable; choose Music again");return;
+        music.playback_failed=true;problem_locked("Audio stream unavailable; choose Music again");return;
     }
     music.next_buffer=0;
 #if KUI_SCI2_STORAGE_GUI
@@ -558,7 +574,7 @@ void kui_music_service(void) {
        ((preview.cancel && preview.cancel()) || snd_stream_poll(preview.stream)<0))
         preview_stop_locked();
     if(music.status.playing && snd_stream_poll(music.stream)<0) {
-        pause_locked();music.playback_failed=true;notice_locked("Audio stopped after a playback error; choose Music again");
+        pause_locked();music.playback_failed=true;problem_locked("Audio stopped after a playback error; choose Music again");
     }
     unlock_audio();
 #if KUI_SCI2_STORAGE_GUI
@@ -600,7 +616,7 @@ void kui_music_init(kui_log_fn log) {
 #ifdef KUI_ON_CONSOLE
     kthread_attr_t attrs={.stack_size=32u*1024u,.label="kui-audio"};
     music.thread=thd_create_ex(&attrs,audio_worker,NULL);
-    if(!music.thread) {lock_audio();music.playback_failed=true;notice_locked("Audio service unavailable");unlock_audio();}
+    if(!music.thread) {lock_audio();music.playback_failed=true;problem_locked("Audio service unavailable");unlock_audio();}
 #endif
 }
 void kui_music_set_config(bool enabled,unsigned volume_percent) {
@@ -794,7 +810,7 @@ out:
     /* The first cached Ogg keeps its staging arena as the shared decoder arena. */
     if(format==MUSIC_VORBIS && !music.arena) {music.arena=staging;staging=NULL;}
     release_file_locked(staging);music.status.loading_bytes=0;music.status.missing_mask&=~(1u<<index);
-    music.status.invalid_mask&=~(1u<<index);
+    music.status.invalid_mask&=~(1u<<index);music.status.skipped_mask&=~(1u<<index);
     trim_arena_locked();cache_status_locked();update_next_locked();
     /* Custom loads also select their new PCM in this same transaction. Leaving
      * the old loop visible after freeing its selected file would let a Resume
@@ -827,7 +843,7 @@ static bool select_locked(unsigned index) {
      * codec tables in the shared arena; it neither allocates nor reads SD. */
     if(track->format==MUSIC_VORBIS && (!music.arena || !kui_ogg_reopen(&music.ogg,track->file,track->size,
        arena_workspace(music.arena),KUI_OGG_WORKSPACE_BYTES))) {
-        unload_locked();music.playback_failed=true;notice_locked("Cached Ogg did not reopen; choose another song");
+        unload_locked();music.playback_failed=true;problem_locked("Cached Ogg did not reopen; choose another song");
         return false;
     }
     /* The callback borrows the selected cache slot. Never hold a second
@@ -860,7 +876,7 @@ void kui_music_clear_cache(void) {
     }
     release_file_locked(music.arena);music.arena=NULL;
     /* The card may have changed; look for missing songs again. */
-    unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=0;update_next_locked();
+    unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=music.status.invalid_mask=music.status.skipped_mask=0;update_next_locked();
     notice_locked("Music stopped; song cache released");
     unlock_audio();
 }

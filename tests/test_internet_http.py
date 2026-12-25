@@ -20,7 +20,7 @@ PAGE = (DATA * 6)[:56410]
 PAGE_SPLIT = 17796
 PREFIX = b"HTTP/1.1 200 OK\r\n"
 LENGTH = b"Content-Length: " + str(len(DATA)).encode() + b"\r\n\r\n"
-OK, MISSING, LIMITED, STOPPED, ERROR, LARGE, RANGE_IGNORED, CONNECT_FAILED, NOT_MODIFIED, SERVER_ERROR, IDLE_TIMEOUT = range(11)
+OK, MISSING, LIMITED, STOPPED, ERROR, LARGE, RANGE_IGNORED, CONNECT_FAILED, NOT_MODIFIED, SERVER_ERROR, IDLE_TIMEOUT, WRITE_FAILED = range(12)
 
 
 ALT_HOST = "other.example.invalid"
@@ -107,6 +107,8 @@ class Origin(BaseHTTPRequestHandler):
             "/downgrade": b"HTTP/1.1 307 Moved\r\nLocation: http://bad.invalid/x\r\n\r\nignored",
             "/missing": b"HTTP/1.1 404 Missing\r\n\r\nlogin page",
             "/limit": b"HTTP/1.1 429 Too Many Requests\r\n\r\nretry after",
+            "/denied": b"HTTP/1.1 403 Forbidden\r\n\r\nlogin page",
+            "/bad-request": b"HTTP/1.1 400 Bad Request\r\n\r\nerror page",
         }
         if self.path.startswith("/range"):
             assert self.headers["Range"] == "bytes=1024-"
@@ -150,6 +152,35 @@ class QuietServer(ThreadingHTTPServer):
     def handle_error(self, *args):
         # Clients deliberately abandon rejected and oversized responses.
         pass
+
+
+def failure_cases(work, server):
+    # A scan goes on past ERROR and stops for WRITE_FAILED and LIMITED. Each
+    # cause must keep its own result and message, also when the socket cannot
+    # be released afterwards.
+    output = work / "failed-body"
+    cases = [
+        (HOST, "denied", ERROR, "Website returned HTTP 403", {}),
+        (HOST, "bad-request", ERROR, "Website returned HTTP 400", {}),
+        (HOST, "truncated", ERROR, "HTTPS connection ended early", {}),
+        ("unlisted.example.invalid", "ok", ERROR, "ertificate", {}),
+        (HOST, "ok", ERROR, "DNS lookup failed: " + HOST, {"DNS_DOWN": 1}),
+        (HOST, "ok", ERROR, "Could not release network socket", {"CLOSE_FAILS": 1}),
+        (HOST, "limit", LIMITED, "Website returned HTTP 429", {}),
+        (HOST, "limit", LIMITED, "Website returned HTTP 429", {"CLOSE_FAILS": 1}),
+        *[(HOST, path, WRITE_FAILED, "Cannot save downloaded media to storage", options)
+          for path in ("ok", "chunk", "close", "truncated")
+          for options in ({"CARD_FULL": 300}, {"CARD_FULL": 300, "CLOSE_FAILS": 1}, {"CARD_FULL": 300, "PAGE": 1})],
+    ]
+    for host, path, expected, message, options in cases:
+        env = dict(os.environ, **{"KUI_TEST_" + key: str(value) for key, value in options.items()})
+        reply = subprocess.run([work / "client", f"https://{host}/{path}", output, str(len(DATA)),
+                                str(server.server_port)], env=env, capture_output=True, timeout=10)
+        assert reply.returncode == expected + 10, (path, options, reply.stdout, reply.stderr)
+        assert message in reply.stdout.decode(), (path, options, reply.stdout)
+        assert DATA.startswith(output.read_bytes()), path
+        assert output.stat().st_size <= (300 if "CARD_FULL" in options else len(DATA)), path
+    return len(cases)
 
 
 def validation_cases(work, server):
@@ -442,7 +473,8 @@ def test():
                     assert output.read_bytes() == (DATA if expected == OK else b"")
                     if mode == "persistent":
                         assert f"{HOST}:443".encode() in reply.stdout
-                validations = validation_cases(work, server) + page_cases(work, server) + book_cases(work, server)
+                validations = validation_cases(work, server) + page_cases(work, server) + book_cases(work, server) + \
+                    failure_cases(work, server)
             finally:
                 server.shutdown()
                 thread.join()

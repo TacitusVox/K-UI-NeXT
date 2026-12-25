@@ -3,6 +3,7 @@
 """Compare all three streamed thumbnails with the existing area/alpha filter."""
 import binascii
 from pathlib import Path
+import random
 import struct
 import subprocess
 import sys
@@ -70,6 +71,23 @@ with tempfile.TemporaryDirectory() as temp:
     gray16=plain_rows(b"".join(struct.pack(">H",(x*913+y*579)%65536) for x in range(w)) for y in range(h))
     check(head(16,0)+gray16,"match")
     check(head(16,0)+chunk(b"tRNS",b"\0\0")+gray16,"match")
+    # Every filter type on every pixel size, all rows of one type (so also
+    # the first row and the first pixel) and then mixed, on random bytes.
+    noise=random.Random(4)
+    formats=[(1,0),(2,0),(4,0),(8,0),(16,0),(8,2),(16,2),(1,3),(2,3),(4,3),(8,3),(8,4),(16,4),(8,6),(16,6)]
+    sizes=set()
+    for bits,kind in formats:
+        per_pixel=bits*(1,0,3,1,2,0,4)[kind]
+        sizes.add((per_pixel+7)//8)
+        for w,h in ((163,31),(1,161)):
+            stride=(w*per_pixel+7)//8
+            for filters in ([0],[1],[2],[3],[4],[4,3,2,1,0,3,1,4]):
+                rows=b"".join(bytes([filters[y%len(filters)]])+noise.randbytes(stride) for y in range(h))
+                data=MAGIC+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,bits,kind,0,0,0))
+                if kind==3:
+                    data+=chunk(b"PLTE",noise.randbytes(3<<bits))
+                check(data+chunk(b"IDAT",zlib.compress(rows))+chunk(b"IEND",b""),"match")
+    assert sizes=={1,2,3,4,6,8}
     rgb=encode(192,174,3)
     check(rgb[:33]+chunk(b"tRNS",b"\0"*6)+rgb[33:],"match")
 

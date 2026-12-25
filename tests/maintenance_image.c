@@ -9,7 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-static FILE *image;static uint64_t blocks_count;static const char *fault;static unsigned reads,writes;static bool injected,payload,comparison,readonly,bios_image;static FATFS fs;
+static FILE *image;static uint64_t blocks_count;static const char *fault;static unsigned reads,writes,card_reads;static bool injected,payload,comparison,readonly,bios_image;static FATFS fs;
 static uint8_t source_storage[KUI_MAINTENANCE_BIOS_BYTES];
 static const char *selected="0:/KUI/backups/system/selected image.bin";
 static char deep_path[KUI_FILES_PATH_CAP+2u];
@@ -17,7 +17,7 @@ static bool is(const char *name){return fault&&!strcmp(fault,name);}
 static uint64_t blocks(void *ctx){(void)ctx;return blocks_count;}
 static uint8_t byte(uint32_t offset){return (uint8_t)(((offset*97u)^(offset>>8))&255);}
 static bool content(const uint8_t *data,size_t n){if(n<32)return false;for(unsigned i=0;i<32;i++)if(data[i]!=byte(i))return false;return true;}
-static int rd(void *ctx,uint32_t block,size_t n,uint8_t *data){(void)ctx;if(fseeko(image,(off_t)block*512,SEEK_SET)||fread(data,512,n,image)!=n)return -1;if(payload&&content(data,n*512)&&(is("readback-fail")||is("readback-corrupt"))){injected=true;if(is("readback-fail"))return -1;data[20]^=1;}
+static int rd(void *ctx,uint32_t block,size_t n,uint8_t *data){(void)ctx;++card_reads;if(fseeko(image,(off_t)block*512,SEEK_SET)||fread(data,512,n,image)!=n)return -1;if(payload&&content(data,n*512)&&(is("readback-fail")||is("readback-corrupt"))){injected=true;if(is("readback-fail"))return -1;data[20]^=1;}
     if(comparison&&content(data,n*512)){
         if(is("media-fail")){injected=true;return -1;}
         unsigned first_pass_reads=2*(bios_image?KUI_MAINTENANCE_BIOS_BYTES:KUI_MAINTENANCE_FLASH_BYTES)/4096;
@@ -97,6 +97,19 @@ static void check_comparison(const struct kui_maintenance_source *src){
         else assert(injected);
     }
 }
+/* The lowest free number is taken, whatever holds the others, and finding it
+ * does not read the folder once per earlier backup. */
+static void check_numbers(const struct kui_maintenance_source *src){
+    struct kui_app_status out;char path[96];FIL file;
+    kui_maintenance_execute(1,src,&out,logline,cancel,NULL);assert(out.passed&&strstr(out.message,"/flash-0001/"));
+    for(unsigned i=2;i<=300;i++)if(i!=57&&i!=120){snprintf(path,sizeof(path),"0:/KUI/backups/system/flash-%04u",i);assert(f_mkdir(path)==FR_OK);}
+    assert(f_open(&file,"0:/KUI/backups/system/FLASH-0120",FA_WRITE|FA_CREATE_NEW)==FR_OK&&f_close(&file)==FR_OK);
+    assert(f_mkdir("0:/KUI/backups/system/bios-0057")==FR_OK&&f_mkdir("0:/KUI/backups/system/flash-057")==FR_OK);
+    kui_maintenance_execute(1,src,&out,logline,cancel,NULL);assert(out.passed&&strstr(out.message,"/flash-0057/"));
+    kui_maintenance_execute(2,src,&out,logline,cancel,NULL);assert(out.passed&&strstr(out.message,"/bios-0001/"));
+    card_reads=0;kui_maintenance_execute(1,src,&out,logline,cancel,NULL);assert(out.passed&&strstr(out.message,"/flash-0301/"));
+    printf("MEASURE settings backup after 300, %u card reads\n",card_reads);fflush(stdout);assert(card_reads<2000u);
+}
 int main(int argc,char **argv){if(argc!=3&&argc!=4)return 2;bool prepare=argc==4&&!strcmp(argv[3],"prepare");
     comparison=!strncmp(argv[2],"compare-",8);bios_image=!strncmp(argv[2],"compare-bios-",13);readonly=comparison&&!prepare;
     const char *separator=comparison?strchr(argv[2]+8,'-'):NULL;
@@ -105,6 +118,7 @@ int main(int argc,char **argv){if(argc!=3&&argc!=4)return 2;bool prepare=argc==4
     for(uint32_t i=0;i<sizeof(source_storage);i++)source_storage[i]=byte(i);
     struct stat st;assert(stat(argv[1],&st)==0);blocks_count=(uint64_t)st.st_size/512;image=fopen(argv[1],readonly?"rb":"r+b");assert(image);kui_media_set(&media);assert(kui_mount(&fs,logline));const struct kui_maintenance_source src={NULL,ident,source_read};struct kui_app_status out;unsigned action=is("inspect")?0:is("bios")?2:1;
     if(comparison){if(prepare){comparison=false;prepare_comparison();}else check_comparison(&src);goto done;}
+    if(is("numbers")){check_numbers(&src);goto done;}
     kui_maintenance_execute(action,&src,&out,logline,cancel,NULL);
     bool good=is("good")||is("inspect")||is("bios");assert(out.passed==good);
     if(good){assert(out.complete&&!out.errors);if(is("inspect"))assert(!writes&&!reads);else{char path[128];snprintf(path,sizeof(path),"0:/KUI/backups/system/%s-0001/image.bin",action==2?"bios":"flash");check_file(path,action==2?KUI_MAINTENANCE_BIOS_BYTES:KUI_MAINTENANCE_FLASH_BYTES);

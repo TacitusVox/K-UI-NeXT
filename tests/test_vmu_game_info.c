@@ -18,6 +18,7 @@ static unsigned checks,opens,releases,metadata_reads,labels,writes;
 struct entry {char path[192];uint8_t *bytes;size_t length;bool read_error;};
 static struct entry files[40];static unsigned file_count;
 static char directories[20][6];static unsigned directory_count,directory_index;
+static bool lookup;static unsigned lookups;
 static bool mounted,directory_open,release_error,open_error,identity_error,swap_after_label;
 static unsigned card_cid=1,cancel_after,cancel_calls;
 static int name_error;static char nickname[49];
@@ -75,7 +76,11 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     (void)log;CHECK(!mounted);++opens;if(open_error) return KUI_GAMES_STORAGE_NO_CARD;
     mounted=true;return KUI_GAMES_STORAGE_OK;
 }
-bool kui_games_storage_release(void) {CHECK(mounted && !directory_open);mounted=false;++releases;return !release_error;}
+/* The binding scan alone runs in the sector memo: a card's own records and
+ * its name are read from the device. The scopes do not nest. */
+void kui_games_storage_lookup_begin(void) {CHECK(mounted && !lookup);lookup=true;++lookups;}
+void kui_games_storage_lookup_end(void) {CHECK(mounted && lookup && !directory_open);lookup=false;}
+bool kui_games_storage_release(void) {CHECK(mounted && !directory_open && !lookup);mounted=false;++releases;return !release_error;}
 const struct kui_volume *kui_media_volume(void) {return &volume;}
 bool kui_sd_vmu_profile_identity(struct kui_vmu_sd_identity *out) {
     CHECK(mounted);++identity_reads;memset(out,0,sizeof(*out));if(identity_error) return false;
@@ -88,6 +93,7 @@ FRESULT f_stat(const TCHAR *path,FILINFO *info) {
 FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
     CHECK(mounted && !directory_open && mode==FA_READ);
     CHECK(!strstr(path,"card.vmd") && !strstr(path,"card.journal"));
+    CHECK(lookup==(strstr(path,"/game.bin")!=NULL));
     int at=find(path);if(at<0) return FR_NO_FILE;CHECK(files[at].bytes);
     memset(file,0,sizeof(*file));file->obj.id=(WORD)(at+1);file->obj.objsize=files[at].length;return FR_OK;
 }
@@ -115,7 +121,7 @@ FRESULT f_sync(FIL *file) {(void)file;++writes;CHECK(false);return FR_DISK_ERR;}
 FRESULT f_mkdir(const TCHAR *path) {(void)path;++writes;CHECK(false);return FR_DISK_ERR;}
 int kui_vmu_game_candidates_list(const char *product,const struct kui_vmu_game_candidates_storage *storage,
     struct kui_vmu_game_candidates_view *out,kui_log_fn log,kui_cancel_fn stop) {
-    (void)log;(void)stop;CHECK(mounted && !directory_open && storage && product);++candidate_reads;
+    (void)log;(void)stop;CHECK(mounted && !directory_open && !lookup && storage && product);++candidate_reads;
     *out=candidate_view;
     if(candidate_result==KUI_VMU_GAME_CANDIDATES_OK) {
         snprintf(out->key,sizeof(out->key),"%s",product);out->storage=*storage;
@@ -135,7 +141,7 @@ int kui_vmu_game_candidates_set_default(const char *product,const struct kui_vmu
     candidate_view.default_index=index;++candidate_view.sequence;++default_writes;return KUI_VMU_GAME_CANDIDATES_OK;
 }
 int kui_vmu_library_label(const char *path,const uint8_t expected[16],char out[49],kui_cancel_fn stop) {
-    (void)stop;CHECK(mounted && !directory_open && strstr(path,"/card.vmd"));++labels;
+    (void)stop;CHECK(mounted && !directory_open && !lookup && strstr(path,"/card.vmd"));++labels;
     char identity_path[192];size_t prefix=(size_t)(strrchr(path,'/')-path);
     CHECK(prefix+14<sizeof(identity_path));memcpy(identity_path,path,prefix);strcpy(identity_path+prefix,"/identity.bin");
     int at=find(identity_path);CHECK(at>=0 && !memcmp(expected,files[at].bytes,16));
@@ -144,7 +150,7 @@ int kui_vmu_library_label(const char *path,const uint8_t expected[16],char out[4
 }
 static struct kui_vmu_game_info result;
 static void run(const char *key,bool native) {
-    kui_vmu_game_info_run(key,native,&result,NULL,cancel);CHECK(!mounted && !directory_open && !writes);
+    kui_vmu_game_info_run(key,native,&result,NULL,cancel);CHECK(!mounted && !directory_open && !lookup && !writes);
 }
 int main(void) {
     clear();run(" alpha-1 ",true);CHECK(result.known && result.enabled && !strcmp(result.product,"ALPHA-1"));
@@ -182,6 +188,17 @@ int main(void) {
     clear();card(5,"ALPHA-1",false);run("ALPHA-1",true);CHECK(result.known && !strcmp(result.label,"Game card ALPHA-1"));
     clear();card(5,"ALPHA-1",false);card(6,"ALPHA-1",false);run("ALPHA-1",true);
     CHECK(!result.known && strstr(result.notice,"Several"));
+    /* Each way out of the scan closes its scope once. */
+    unsigned scopes=lookups;
+    clear();card(5,"BETA-1",false);card(6,"BETA-2",false);files[find(KUI_VMU_GAME_CARD_ROOT "/p0006/game.bin")].read_error=true;
+    run("ALPHA-1",true);CHECK(!result.known && strstr(result.notice,"game binding") && lookups==scopes+1u);
+    for(cancel_after=2u;;cancel_after++) {
+        unsigned wanted=cancel_after;scopes=lookups;
+        clear();card(5,"BETA-1",false);card(6,"BETA-2",false);cancel_after=wanted;run("ALPHA-1",true);
+        CHECK(lookups<=scopes+1u);if(result.known) break;
+        CHECK(strstr(result.notice,"cancelled"));
+    }
+    CHECK(lookups==scopes+1u);
     clear();card(5,"BETA-1",false);run("ALPHA-1",true);CHECK(result.known && !strcmp(result.label,"Automatic game card"));
     clear();card(5,"ALPHA-1",false);name_error=KUI_VMU_LIBRARY_INVALID;run("ALPHA-1",true);CHECK(!result.known);
     clear();card(5,"ALPHA-1",false);swap_after_label=true;run("ALPHA-1",true);CHECK(!result.known && strstr(result.notice,"changed"));

@@ -8,7 +8,10 @@ enum kui_media_kind { KUI_MEDIA_COVER, KUI_MEDIA_MANUAL, KUI_MEDIA_PREVIEW };
 enum kui_media_result {
     KUI_MEDIA_INSTALLED, KUI_MEDIA_EXISTING, KUI_MEDIA_MISSING, KUI_MEDIA_UNIDENTIFIED,
     KUI_MEDIA_STOPPED, KUI_MEDIA_LIMITED, KUI_MEDIA_ERROR, KUI_MEDIA_ORIGINAL, KUI_MEDIA_ORIGINAL_EXISTING,
-    KUI_MEDIA_CONNECT_FAILED, KUI_MEDIA_OWNER, KUI_MEDIA_GUIDE
+    KUI_MEDIA_CONNECT_FAILED, KUI_MEDIA_OWNER, KUI_MEDIA_GUIDE,
+    /* Inside the downloader only. The site or the connection failed for this
+     * file and no other source may be tried. Callers see CONNECT_FAILED. */
+    KUI_MEDIA_TRANSFER_FAILED
 };
 enum kui_media_reason {
     KUI_MEDIA_REASON_NONE, KUI_MEDIA_REASON_DISC_ID, KUI_MEDIA_REASON_NO_RELEASE,
@@ -16,7 +19,8 @@ enum kui_media_reason {
     KUI_MEDIA_REASON_INVALID_ASSET, KUI_MEDIA_REASON_LOCAL_PATH,
     KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW, KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW,
     KUI_MEDIA_REASON_LOOSE_BIN, KUI_MEDIA_REASON_AVC_MODULE, KUI_MEDIA_REASON_AVC_MEMORY,
-    KUI_MEDIA_REASON_AVC_LIMIT, KUI_MEDIA_REASON_AVC_BUSY, KUI_MEDIA_REASON_INVALID_GUIDE
+    KUI_MEDIA_REASON_AVC_LIMIT, KUI_MEDIA_REASON_AVC_BUSY, KUI_MEDIA_REASON_INVALID_GUIDE,
+    KUI_MEDIA_REASON_PREVIEW_MEMORY
 };
 static inline const char *kui_media_reason_text(enum kui_media_reason reason) {
     switch(reason) {
@@ -35,6 +39,7 @@ static inline const char *kui_media_reason_text(enum kui_media_reason reason) {
     case KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW: return "Downloaded preview is damaged or unsupported";
     case KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW: return "Installed preview is damaged or unsupported. File kept.";
     case KUI_MEDIA_REASON_INVALID_GUIDE: return "Damaged K-UI guide. Copy the guide pack again.";
+    case KUI_MEDIA_REASON_PREVIEW_MEMORY: return "Not enough memory to convert this preview";
     case KUI_MEDIA_REASON_LOCAL_PATH: return "Cannot use this game's media path";
     default: return "";
     }
@@ -53,8 +58,12 @@ bool kui_media_local_fallback(const struct kui_games_entry *entry, enum kui_medi
     char out[KUI_GAMES_FILE_CAP]);
 struct kui_media_index;
 /* Open and validate the upgrade or original on mounted storage. Only FR_OK
- * leaves the file open. FR_INVALID_OBJECT means malformed preview data. */
-FRESULT kui_media_open_preview(FIL *file, const char *canonical_path, struct kui_media_index *index);
+ * leaves the file open. FR_INVALID_OBJECT means malformed preview data.
+ * Each name searched can be a walk of the whole media folder, so the optional
+ * cancel is asked before each of them. FR_TIMEOUT means it stopped the search:
+ * the card is fine, and nothing is known about the clip. */
+FRESULT kui_media_open_preview(FIL *file, const char *canonical_path, struct kui_media_index *index,
+    kui_cancel_fn cancel);
 /* Original PDF when the provider does not offer page images. */
 bool kui_media_original_path(const struct kui_games_entry *entry, enum kui_media_kind kind,
     char out[KUI_GAMES_FILE_CAP]);

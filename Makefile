@@ -1209,6 +1209,29 @@ build/render-shell: $(DRIVE_CONTROLS) $(SALVAGE_DISPLAY) include/kui/games_selec
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(STORAGE_TEST_MODEL) src/core/wifi_text.c src/core/destination.c src/core/files_path.c src/core/data.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c src/core/theme.c src/core/shell.c src/core/clock.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/apps/system_settings.c src/core/salvage_display.c src/core/drive_controls.c tests/render_shell.c -o $@
 
+# The renderer's pixel check: every menu page under every look, one recorded
+# digest per look. A drawing change that moves a pixel fails here.
+SHELL_PIXEL_SOURCES = $(STORAGE_TEST_MODEL) src/core/wifi_text.c src/core/destination.c src/core/files_path.c src/core/data.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c src/core/theme.c src/core/shell.c src/core/clock.c src/core/viewport.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/apps/system_settings.c src/core/salvage_display.c src/core/drive_controls.c tests/test_shell_pixels.c
+build/test-shell-pixels: $(SHELL_PIXEL_SOURCES) tests/render_shell.c src/dreamcast/shell_art.inc src/dreamcast/shell_font_data.inc src/dreamcast/shell_font_ja_data.inc include/kui/shell.h include/kui/shell_font.h include/kui/japanese_text.h include/kui/theme.h include/kui/games.h include/kui/viewport.h include/kui/hash.h include/kui/media_container.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(SHELL_PIXEL_SOURCES) -o $@
+
+# The renderer's private helpers against the plain loops they replaced.
+SHELL_PRIMITIVE_SOURCES = $(filter-out src/dreamcast/shell_draw.c src/core/viewport.c tests/test_shell_pixels.c,$(SHELL_PIXEL_SOURCES)) tests/test_shell_primitives.c
+build/test-shell-primitives: $(SHELL_PRIMITIVE_SOURCES) src/dreamcast/shell_draw.c src/dreamcast/shell_art.inc src/dreamcast/shell_font_data.inc src/dreamcast/shell_font_ja_data.inc include/kui/shell.h include/kui/shell_font.h include/kui/japanese_text.h include/kui/theme.h include/kui/games.h include/kui/media_container.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast $(EXPORT_CODEC_FLAGS) $(SHELL_PRIMITIVE_SOURCES) -o $@
+
+.PHONY: test-shell-primitives
+test: test-shell-primitives
+test-shell-primitives: build/test-shell-primitives
+	./build/test-shell-primitives
+
+.PHONY: test-shell-pixels
+test: test-shell-pixels
+test-shell-pixels: build/test-shell-pixels
+	./build/test-shell-pixels
+
 build/test-bench-adapter: tests/test_bench_adapter.c src/dreamcast/bench.c src/dreamcast/capture_dma.h src/dreamcast/platform.h include/kui/bench.h include/kui/capture.h include/kui/options.h include/kui/settings.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/stubs -Isrc/dreamcast src/dreamcast/bench.c tests/test_bench_adapter.c -o $@
@@ -1376,6 +1399,8 @@ build/test-vmu-app: tests/test_vmu_app.c src/apps/vmu_sd_pin.h $(CORE) $(DESTINA
 build/test-vmu-menu-backup: tests/test_vmu_menu_backup.c tests/test_vmu_app.c $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c src/apps/vmu_collection.inc include/kui/apps.h include/kui/vmu_import.h include/kui/vmu_read_bounded.h $(wildcard tests/vmu_stubs/dc/*.h tests/vmu_stubs/dc/maple/*.h)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -DKUI_VMU_CAPTURE_TEST_WRAP_CRC=1 $(INCLUDES) -Itests/vmu_stubs -Isrc/dreamcast $(CORE) $(DESTINATION) src/core/storage_probe.c $(FATFS) $(VMU_MANAGEMENT) src/core/hash.c src/apps/vmu.c tests/test_vmu_menu_backup.c -Wl,--wrap=kui_crc32,--wrap=kui_vmu_image_pack -o $@
+
+build/test-vmu-app build/test-vmu-menu-backup build/test-vmu-image-compat build/maintenance-image: include/kui/numbered_folder.h
 
 .PHONY: test-vmu-menu-backup
 test-vmu-menu-backup: build/test-vmu-menu-backup
@@ -1637,19 +1662,19 @@ build/test-games-activity: tests/test_games_activity.c src/core/games_activity.c
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $^ -o $@
 
-GAMES_COVERS_WRAP = -Wl,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read,--wrap=f_sync
+GAMES_COVERS_WRAP = -Wl,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read,--wrap=f_sync,--wrap=malloc
 build/test-games-group: tests/test_games_group.c src/core/games_group.c include/kui/games_group.h src/core/destination.c src/core/data.c
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/games_group.c src/core/destination.c src/core/data.c tests/test_games_group.c -o $@
 
-GAMES_LIBRARY_WRAP = -Wl,--wrap=f_open,--wrap=f_close,--wrap=f_read,--wrap=f_write,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_readdir,--wrap=f_stat,--wrap=f_mkdir,--wrap=f_unlink,--wrap=f_rename
+GAMES_LIBRARY_WRAP = -Wl,--wrap=f_open,--wrap=f_close,--wrap=f_read,--wrap=f_write,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_readdir,--wrap=f_stat,--wrap=f_mkdir,--wrap=f_unlink,--wrap=f_rename,--wrap=malloc,--wrap=calloc
 build/games-library-image: tests/games_library_image.c $(GAMES_COVERS) $(GAMES_ACTIVITY) $(GAMES_LIBRARY_EXTRA) src/apps/games_library.c src/core/games_group.c include/kui/games_library.h include/kui/games_group.h $(CORE) $(FATFS)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast $(GAMES_COVERS) $(GAMES_ACTIVITY) $(GAMES_LIBRARY_EXTRA) src/apps/games_library.c src/core/games_group.c $(CORE) $(FATFS) tests/games_library_image.c $(GAMES_LIBRARY_WRAP) -lm -o $@
 
 # Cold load, grouping and display order against a frozen previous copy.
 GAMES_LIBRARY_DIFFERENTIAL = src/apps/internet_cover.c src/core/destination.c src/core/games_group.c src/core/games_metadata.c src/core/games_activity.c \
-    src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/hash.c src/core/data.c
+    src/core/games_query.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/hash.c src/core/data.c
 build/test-games-library-differential: tests/test_games_library_differential.c src/apps/games_library.c $(GAMES_LIBRARY_DIFFERENTIAL) include/kui/games_library.h include/kui/games_group.h include/kui/games_metadata.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -ffunction-sections -fdata-sections tests/test_games_library_differential.c $(GAMES_LIBRARY_DIFFERENTIAL) -Wl,--gc-sections -o $@
@@ -1669,7 +1694,7 @@ build/games-image: tests/games_image.c $(GAMES) $(CORE) $(FATFS) include/kui/gam
 
 FILES = src/apps/files.c src/apps/files_picture.c src/core/files_path.c src/core/destination.c src/core/storage_probe.c \
         src/apps/cover_image.c src/core/game_cover.c src/core/pvr_texture.c
-FILES_WRAP = -Wl,--wrap=f_unlink,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read
+FILES_WRAP = -Wl,--wrap=f_unlink,--wrap=f_open,--wrap=f_close,--wrap=f_opendir,--wrap=f_closedir,--wrap=f_write,--wrap=f_read,--wrap=f_mkdir,--wrap=f_rename,--wrap=malloc
 build/test-files: tests/test_files.c src/core/files_path.c src/core/destination.c src/core/data.c include/kui/files.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/files_path.c src/core/destination.c src/core/data.c tests/test_files.c -o $@
@@ -1734,7 +1759,7 @@ build/test-games-query: tests/test_games_query.c src/core/games_query.c include/
 GAMES_METADATA_TEST = src/core/games_metadata.c src/core/games_activity.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/data.c
 build/test-games-metadata: tests/test_games_metadata.c $(GAMES_METADATA_TEST) include/kui/games_metadata.h include/kui/games_activity.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_games_metadata.c $(GAMES_METADATA_TEST) -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_games_metadata.c $(GAMES_METADATA_TEST) -Wl,--wrap=kui_games_activity_key -o $@
 
 .PHONY: test-v3-medium
 test-v3-medium: export ASAN_OPTIONS=detect_leaks=0
@@ -1761,8 +1786,11 @@ test-v3-medium: build/test-shell build/test-shell-font build/test-ui-rate build/
 	python3 tests/test_frontend_job_fences.py
 	python3 tests/test_games_flow_dispatch.py
 	python3 tests/test_games_layout_dispatch.py
+	python3 tests/test_games_cache_jobs.py
+	python3 tests/test_games_selection_store.py
 	python3 tests/test_menu_lookup_dispatch.py
 	python3 tests/test_menu_frame_cache.py
+	python3 tests/test_menu_frame_dispatch.py
 	python3 tests/test_games_tiles_dispatch.py
 	python3 tests/test_games_letter_step.py
 	python3 tests/test_browser_images.py
@@ -1873,6 +1901,7 @@ test-bba-media: build/test-compact-cover
 test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-preview test-internet-extra build/test-preview-prefix build/test-internet-adapters build/test-internet-cover build/test-internet-dns build/test-dreampi build/bba-media-integration build/games-covers-image build/test-media-container build/test-bba-session build/test-games-media-batch build/test-media-download
 	./build/test-hover-clip
 	python3 tests/test_games_hover_dispatch.py
+	python3 tests/test_manual_view.py
 	python3 tests/test_cover_png_rows.py
 	python3 tests/test_cover_jpeg.py
 	./build/test-preview-prefix
@@ -2242,14 +2271,18 @@ test-vmu-menu: build/test-shell build/test-ui-rate build/test-vmu-app build/test
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_library.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_delete.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_delete_dispatch.py
+	python3 tests/test_vmu_backups_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_wizard.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_vmu_game_info.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_lookup_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_frame_cache.py
+	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_frame_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_games_tiles_dispatch.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_games_letter_step.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_audio_dispatch.py
+	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_menu_pad_input.py
 	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_music_dispatch.py
+	ASAN_OPTIONS=detect_leaks=0 python3 tests/test_music_retry.py
 	python3 tests/test_vmu_menu_installer.py
 build/test-games-vmu-card: tests/test_games_vmu_card.c src/apps/games_vmu_card.inc $(VMU_GAME_CARD_SOURCES) include/kui/vmu_game_card_service.h include/kui/vmu_game_card.h
 	@mkdir -p $(@D)

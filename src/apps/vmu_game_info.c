@@ -118,6 +118,9 @@ static bool dedicated_card(struct kui_vmu_game_info *out,kui_cancel_fn cancel) {
     unsigned count=0,visited=0;DIR directory;FILINFO info;FRESULT r=f_opendir(&directory,KUI_VMU_GAME_CARD_ROOT);
     if(r==FR_NO_FILE || r==FR_NO_PATH) {free(pairs);return true;}
     if(r!=FR_OK) {free(pairs);unavailable(out,"Cannot open the virtual VMU folder.");return false;}
+    /* Every binding is opened by path below the same folder. Remember its
+     * sectors for this scan only, not for the chosen card's own checks. */
+    kui_games_storage_lookup_begin();
     bool ok=true;
     while((r=f_readdir(&directory,&info))==FR_OK && info.fname[0]) {
         if(stopped(out,cancel)) {ok=false;break;}
@@ -139,6 +142,7 @@ static bool dedicated_card(struct kui_vmu_game_info *out,kui_cancel_fn cancel) {
         if(found) {unavailable(out,"Several virtual VMUs claim this game; inspect VMU tools.");ok=false;break;}
         found=pairs[i];
     }
+    kui_games_storage_lookup_end();
     free(pairs);
     if(ok && found) ok=named_card(found,NULL,false,out,cancel);
     return ok;

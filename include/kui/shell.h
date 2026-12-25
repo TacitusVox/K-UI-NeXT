@@ -485,6 +485,9 @@ struct kui_shell {
      * rows arrive. Only the new request owns games_path/games_group. */
     bool games_turning,games_folder_turn;
     unsigned games_shown_page,games_shown_selected;
+    /* B stopped the list job, and whether the rows on screen are still true:
+     * together they keep those rows instead of the job's empty reply. */
+    bool games_stopping,games_shown_known;
     bool games_scanning; /* Box art progress, then results until dismissed. */
     bool games_scan_details,games_scan_retry,games_scan_retryable;
     unsigned games_scan_count;
@@ -524,6 +527,9 @@ struct kui_shell {
     bool games_vmu_default_clear,games_vmu_pick_pending_launch,games_vmu_default_saving,games_vmu_pick_check;
     enum kui_shell_page games_vmu_pick_return;
     bool games_launch_cdda, games_retail_scrambled;
+    /* The last press was X Manual on the launch page. games_media_notice is
+     * that page's to show only while this holds. */
+    bool games_launch_manual;
     struct kui_game_ram_patches games_launch_patches;
     unsigned games_patch_selected, games_patch_digit;
     bool games_patch_editing;
@@ -577,6 +583,13 @@ struct kui_shell {
     /* A copy, move, delete, rename or new folder runs until its status is
      * installed; the browser shows its progress meanwhile. */
     bool files_running;
+    /* The second question before saves are moved, renamed or deleted. It is
+     * drawn on the FILES_CONFIRM page; X goes ahead, A and B keep them. */
+    bool files_saves_asked;
+    /* The card's free space, measured with the first listing of a visit, on
+     * Refresh and after every run. Not known, so not shown, during a run. */
+    bool files_free_known;
+    uint64_t files_free_bytes, files_total_bytes;
     /* System tools uses the same safe listing as File Manager, with files
      * visible. A regular copy/move picker still chooses folders only. */
     bool files_pick_compare, files_pick_import, system_compare_bios;
@@ -796,6 +809,14 @@ bool kui_shell_games_cdda_ready(const struct kui_shell *shell);
  * exact compatibility result. Unavailable audio is reported separately. */
 const char *kui_shell_games_cdda_status(const struct kui_shell *shell);
 bool kui_shell_games_launch_ready(const struct kui_shell *shell);
+/* Why A cannot launch this game yet: the virtual VMU card lookup is still
+ * running or failed. NULL when the lookup does not hold the launch back. */
+const char *kui_shell_games_launch_hold(const struct kui_shell *shell);
+/* Whether a manual or preview that is ready may open from this page: the
+ * media page, or the launch page whose X asked for it. */
+bool kui_shell_media_page(const struct kui_shell *shell);
+/* What the launch page says after its X Manual, or NULL for nothing. */
+const char *kui_shell_launch_manual_notice(const struct kui_shell *shell);
 bool kui_shell_games_patches_ready(const struct kui_shell *shell);
 /* The virtual card slot belongs to the native Background module, the only
  * route here with a per-game virtual card. */
@@ -828,6 +849,9 @@ void kui_shell_set_storage_test_result(struct kui_shell *shell,
     const struct kui_storage_test_result *result);
 void kui_shell_set_storage_test_history(struct kui_shell *shell,
     const struct kui_storage_test_history *history);
+/* What the job's source holds, when moving, renaming or deleting it would
+ * take saves away. */
+enum kui_files_saves kui_shell_files_saves(const struct kui_shell *shell);
 /* The job may be confirmed: its check succeeded and still matches. */
 bool kui_shell_files_ready(const struct kui_shell *shell);
 /* DEST_LIST reads browse_path and browser_page (offset = page * PAGE_SIZE).

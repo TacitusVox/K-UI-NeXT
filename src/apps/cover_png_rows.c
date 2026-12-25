@@ -142,25 +142,33 @@ static bool expand_row(struct png *p, const uint8_t *row) {
     return true;
 }
 
+/* One loop per filter type; bytes left of the row's first pixel count as 0. */
+static void unfilter(uint8_t *row, const uint8_t *prev, unsigned bytes, unsigned bpp, unsigned filter) {
+    unsigned i;
+    switch(filter) {
+    case 1:
+        for(i=bpp; i<bytes; ++i) row[i] = (uint8_t)(row[i]+row[i-bpp]);
+        break;
+    case 2:
+        for(i=0; i<bytes; ++i) row[i] = (uint8_t)(row[i]+prev[i]);
+        break;
+    case 3:
+        for(i=0; i<bpp; ++i) row[i] = (uint8_t)(row[i]+prev[i]/2);
+        for(; i<bytes; ++i) row[i] = (uint8_t)(row[i]+(row[i-bpp]+prev[i])/2);
+        break;
+    case 4:
+        for(i=0; i<bpp; ++i) row[i] = (uint8_t)(row[i]+prev[i]);
+        for(; i<bytes; ++i) row[i] = (uint8_t)(row[i]+paeth(row[i-bpp],prev[i],prev[i-bpp]));
+        break;
+    default: break;
+    }
+}
+
 static bool finish_row(struct png *p) {
     uint8_t *row = source_row(p,false);
     const uint8_t *prev = source_row(p,true);
     /* The unused previous slot starts zero for the first scanline. */
-    if(p->filter) {
-        for(unsigned i=0; i<p->stride; ++i) {
-            int a = i < p->filter_bpp ? 0 : row[i-p->filter_bpp];
-            int b = prev[i];
-            int c = i < p->filter_bpp ? 0 : prev[i-p->filter_bpp];
-            int delta;
-            switch(p->filter) {
-            case 1: delta = a; break;
-            case 2: delta = b; break;
-            case 3: delta = (a+b)/2; break;
-            default: delta = paeth(a,b,c); break;
-            }
-            row[i] = (uint8_t)(row[i]+delta);
-        }
-    }
+    unfilter(row,prev,p->stride,p->filter_bpp,p->filter);
     if(p->expanded) {
         if(!expand_row(p,row)) return false;
         row=p->expanded;

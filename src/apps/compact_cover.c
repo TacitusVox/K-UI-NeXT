@@ -129,19 +129,18 @@ enum kui_compact_result kui_compact_cover_encode(FIL *source, FIL *dest, bool sm
     free(file);
     return result;
 }
-static bool read_header(FIL *file, uint8_t header[KUI_COMPACT_COVER_HEADER]) {
-    return f_size(file) == KUI_COMPACT_COVER_BYTES && f_lseek(file,0) == FR_OK &&
-        read_exact(file,header,KUI_COMPACT_COVER_HEADER) && !memcmp(header,"KCT1",4);
-}
-bool kui_compact_cover_pixels(FIL *file, enum kui_cover_size size, uint16_t *pixels) {
+enum kui_compact_result kui_compact_cover_pixels(FIL *file, enum kui_cover_size size, uint16_t *pixels) {
     uint8_t header[KUI_COMPACT_COVER_HEADER];
-    if((unsigned)size > KUI_COVER_SIZE_SMALL || !read_header(file,header)) return false;
+    if((unsigned)size > KUI_COVER_SIZE_SMALL || f_size(file) != KUI_COMPACT_COVER_BYTES) return KUI_COMPACT_INVALID;
+    if(f_lseek(file,0) != FR_OK || !read_exact(file,header,sizeof(header))) return KUI_COMPACT_ERROR;
+    if(memcmp(header,"KCT1",4)) return KUI_COMPACT_INVALID;
     unsigned count = kui_cover_edge(size)*kui_cover_edge(size);
     uint8_t *b = (uint8_t *)pixels;
     if(f_lseek(file,KUI_COMPACT_COVER_HEADER + plane_offset(size)) != FR_OK ||
-        !read_exact(file,b,2u*count) || kui_crc32_capture(0,b,2u*count) != le32(header+4+4*size)) return false;
+        !read_exact(file,b,2u*count)) return KUI_COMPACT_ERROR;
+    if(kui_crc32_capture(0,b,2u*count) != le32(header+4+4*size)) return KUI_COMPACT_INVALID;
     for(unsigned j=0; j<count; ++j) pixels[j] = (uint16_t)(b[2*j] | b[2*j+1] << 8);
-    return true;
+    return KUI_COMPACT_OK;
 }
 /* Read from file offset zero in 16-sector bursts. Keeping the header and plane
  * boundaries inside the buffer avoids a partial sector on every FatFs read.

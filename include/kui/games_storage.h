@@ -25,6 +25,9 @@ enum kui_games_storage_result kui_games_storage_refresh(kui_log_fn log);
  * storage error; a stop is not an error); otherwise unmount and disconnect.
  * False only when an unmount this call performed failed. */
 bool kui_games_storage_done(bool keep);
+/* True only when the card answers that this path does not exist. A card
+ * that cannot answer proves nothing. */
+bool kui_games_storage_absent(const char *path,kui_log_fn log);
 void kui_games_storage_hold(bool hold);
 /* Unmount and disconnect now if a session is open. False if unmount failed. */
 bool kui_games_storage_release(void);
@@ -41,9 +44,12 @@ unsigned kui_games_storage_jobs(void);
  * the open session memoizes single-sector reads (kui_media_read_cache_*),
  * keeping them across lookups only while the card is unchanged. Call only
  * around those read-only lookups, never around image inspection or
- * verification. Releasing the session discards and frees the sectors. */
+ * verification. Releasing the session discards and frees the sectors.
+ * Scopes nest: pair every begin with one end, and only the outermost end
+ * stops the memo, so a helper may open a scope inside its caller's. */
 void kui_games_storage_lookup_begin(void);
 void kui_games_storage_lookup_end(void);
-/* Release optional cached sector storage under memory pressure or before discovery. */
+/* Release optional cached sector storage under memory pressure or before
+ * discovery. This closes every open scope; their own ends then do nothing. */
 void kui_games_storage_lookup_discard(void);
 #endif
