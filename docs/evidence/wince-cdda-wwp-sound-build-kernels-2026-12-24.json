@@ -364,6 +364,36 @@
       },
       "sound": "KISS_PSYCHO_CIRCUS",
       "kernel_sha256": "0fe894cfd69748d1f6e63c5800815cd2cda000a899fc6bb3c49f60d9cd96bfb4"
+    },
+    "NIGHTMARE_CREATURES_2": {
+      "kernel_bytes": 2424832,
+      "prefix_crc": 3729610169,
+      "body_crc": 470779179,
+      "data_shift": 589824,
+      "nk_words_differing": 1014,
+      "nk_words_moved": 1014,
+      "romhdr": 2351296008,
+      "romhdr_crc": 1269336485,
+      "ram_start": 2351300608,
+      "ram_free": 2351349760,
+      "ram_end": 2365390848,
+      "coredll_toc": 2351296124,
+      "sndcore_toc": 2351296700,
+      "dsound_toc": 2351296732,
+      "dll_bases": {
+        "coredll.dll": 31522816,
+        "sndcore.dll": 30343168,
+        "dsound.dll": 30277632,
+        "wsegacd.dll": 30998528
+      },
+      "dll_words_compared": {
+        "coredll.dll": 46009,
+        "sndcore.dll": 3944,
+        "dsound.dll": 6881,
+        "wsegacd.dll": 4956
+      },
+      "sound": "ARCADE_HITS_2",
+      "kernel_sha256": "5908b5d30c5f8f3fd3661214cdbbae3459374dfec0136dbbf6226a7745f5527b"
     }
   }
 }

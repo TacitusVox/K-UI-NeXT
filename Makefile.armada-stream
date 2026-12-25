@@ -278,9 +278,9 @@ endif
 # same number, and the package carries the generic module's KUICEM01 record of
 # it at payload 0x140, by which K-UI prepares such a map. Only for a module with
 # a kernel record, where K-UI looks for it. The complete map that the music
-# plays from holds 256 slots either way. 64 by default: every module builds
-# unchanged.
-KUI_CE_CDDA_MAP_SLOTS ?= 64
+# plays from holds 256 slots either way. The kernels whose discs need it have it
+# by default; every other module builds unchanged.
+KUI_CE_CDDA_MAP_SLOTS ?= $(if $(filter NIGHTMARE_CREATURES_2,$(KUI_WINCE_CDDA_WWP_KERNEL)),96,64)
 ifeq ($(KUI_CE_CDDA_MAP_SLOTS),96)
 ifeq ($(findstring -DKUI_WINCE_CDDA_KERNEL_RECORD=1,$(ARMADA_AUDIO_EXTRA_ENTRY_FLAGS)),)
 $(error KUI_CE_CDDA_MAP_SLOTS=96 needs a module for another kernel of a sound group (KUI_WINCE_CDDA_WWP_KERNEL and the like))
