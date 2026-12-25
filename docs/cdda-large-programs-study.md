@@ -249,7 +249,8 @@ without a build. It gave the same answers on this study's source and on the newe
 | `TOY_LARGE_FIT=1` | commits R2, R3 | the rows |
 
 - **Reader file:** `0:/KUI/apps/games/retail-native-cdda-lp.kui`. The name is free. If one file is built for all plain
-  memory rows (section 10), it takes that file's name.
+  memory rows (section 10), it takes that file's name. **Built on 25 December as that shared file:**
+  `retail-native-cdda-rows.kui` ([record](cdda-fixes-delivery.md)). There is no `lp` file.
 - **Why not the everyday file:** `TOY_DIRECT_TAIL=1` makes a reader tell K-UI that it handles the 6 bytes. An earlier
   decision keeps that out of the everyday reader ([merge spec](cdda-r3-merge-spec.md), 3), and its bytes are accepted.
 

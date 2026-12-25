@@ -1,0 +1,143 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# CD music: Cleopatra Fortune and the fixes that needed no launch first
+
+Written 25 December 2026 (CST). The owner approved this round the day before ("Cleopatra and fixes") and asked for one
+ZIP: "Send the zip when everything is done". Host work only: nothing here has run on a console.
+
+Tags: [code]; [count] a host run; [console]; [record] an earlier document; [inference]; [estimate].
+
+## In short
+
+- **What it holds:** a fix for 29 discs, one K-UI, eight new reader files. The causes are in the
+  [study pages](cdda-what-is-left.md); each was read twice before anything was built.
+- **Nothing was left out.** Speed Devils Online (US) is in the K-UI too, but its launch waits for the files of the
+  European disc: whether all of its pictures fit is not known yet.
+- **Every other game keeps its reader file and its answer** [count: 426 programs, 32 readers].
+- **It replaces three ZIPs of 24 December:** Looney Tunes, round B1's six games, and Yamazaki. Their reader files are
+  inside, unchanged. Deep Fighter's ZIP stays on its own.
+- **Odds:** they differ by disc, from 0.25 to 0.88 for a start with music [estimate]. The table is
+  [here](evidence/cdda-fixes-delivery/results/independent-reads.md).
+
+## The files
+
+K-UI `e842d183f6c4`: `KUI/boot.kui` and `KUI/runtime.kui`, 4,112,636 bytes each, payload CRC-32 `346DAA15`, SHA-256
+`963d1a47…9bed6`. All reader files are in `KUI/apps/games/`.
+
+| File | Build | Size | Payload CRC-32 | Discs |
+|---|---|---:|---|---|
+| `retail-native-cdda-rows.kui` | `4f931ddd3515` | 376,892 | `B479612E` | Speed Devils (U, E, J), Jet Coaster Dream 2, Freestyle Scooter, Stunt GP, Incoming (U, E), Expendable (J) |
+| `retail-native-cdda-sm.kui` | `1b8a1fb3dd39` | 377,988 | `A3F7A91D` | Hydro Thunder (E, U), Centipede, Roadsters (U, E) |
+| `retail-native-cdda-m.kui` | `9279b5b7d51b` | 376,980 | `7FFE63D9` | Star Gladiator 2 and its trial, Plasma Sword (U, E); replaces `914a28b493c2` |
+| `retail-native-cdda-w.kui` | `f82e93563063` | 376,496 | `9181B593` | Marionette Handler, Seventh Cross Evolution |
+| `retail-native-cdda-t.kui` | `2d1c156bc592` | 376,636 | `CC4D00AF` | Shutokou Battle trial |
+| `retail-native-cdda-r.kui` | `1a35e65b2b25` | 376,448 | `D6B6A094` | Rogue Spear (E) |
+| `retail-native-cdda-vr.kui` | `597176e37754` | 376,144 | `070BA6AB` | Test Drive V-Rally (U), V-Rally 2 Expert Edition (E) |
+| `retail-native-cdda-pd202.kui` | `2109d2a0ef78` | 376,392 | `AAB37CDC` | Cleopatra Fortune (J, V2.001) |
+| `retail-native-cdda.kui` | `1897440c59f4`, unchanged | 375,408 | `A06FCA2A` | every other game; here 4 Wheel Thunder (U, E), L.O.L., Speed Devils Online (U) |
+| `retail-native-cdda-s.kui`, `-b1.kui`, `-y.kui` | `5708ddc599b8`, `9b45e89e94cc`, `091554d03891`, unchanged | | | Looney Tunes (E); round B1's six; Yamazaki |
+
+All new readers use the SCI3 card driver with runs, as the owner asked on 21 December. Against `805766aa1783`, K-UI's
+table grows from 25 rows to 46. Two discs leave an older file: Centipede kit I's, and Rogue Spear kit D's [count].
+
+## The source
+
+Each group was built on a branch of its own, one behaviour change for each commit, and merged without rebasing, because
+a reader is named after the commit that added its recipe.
+
+| Merge | Group | Study |
+|---|---|---|
+| (before, `691b5806`) | Cleopatra Fortune | [page](cdda-cleopatra-study.md) |
+| `5c352b94` | the shared file of game rows | [Speed Devils](cdda-speed-devils-music-study.md), [Jet Coaster Dream 2](cdda-jet-coaster-dream-2-study.md), [Freestyle](cdda-freestyle-study.md), [Stunt GP](cdda-stunt-gp-study.md), [Incoming, Expendable, L.O.L.](cdda-large-programs-study.md) |
+| `9ec97d23` | games that load into sound memory | [page](cdda-sound-memory-games-study.md) |
+| `92702598` | the 9 MB programs | [page](cdda-nine-mb-programs-study.md) |
+| `f28b48dc` | Marionette Handler, Seventh Cross, Shutokou trial | [page](cdda-hidden-start-study.md), [page](cdda-shutokou-trial-study.md) |
+| `72292bf8` | Rogue Spear and the V-Rally discs | [page](cdda-rogue-spear-study.md), [page](cdda-v-rally-study.md) |
+| `faca3f16` | K-UI only: 4 Wheel Thunder, Speed Devils Online | [page](cdda-4-wheel-thunder-study.md), [page](cdda-speed-devils-online-study.md) |
+| `8b1f17b6` | all of them, with the repairs after the reads | below |
+| `32afa3e3` | the K-UI menu line `claude/great-darwin-yjmgfi`, 38 commits of 25 December | [its own page](menu-changes-2026-12-25.md) |
+
+`e7ef7cd1` is the reader-inputs hash, now `b91d6b4a…`. The K-UI was built from `e842d183`. The two later code
+commits, `1b2ef2a5` and `f1f01552`, change tests only.
+
+**The menu merge had one conflict,** in the menu's music player. Two things met there: this line keeps the part of a
+built-in song it has already read; the other line drops all songs when a song has to be alone in memory. Both are kept.
+The rule is now: when the songs are dropped, the kept part goes too.
+
+## The independent reads
+
+Seven readers read the groups before the K-UI was built. None had built what they read. **All seven said: ready, with
+notes. No reader file had to change.** They tried 331 deliberate mistakes; the tests missed 50 of them. The odds, first
+suspects and everything they left unchecked are on [one page](evidence/cdda-fixes-delivery/results/independent-reads.md).
+
+What they asked for became seven commits in K-UI and its tests:
+
+| Commit | What it repairs |
+|---|---|
+| `9d363251` | A missing or wrong reader file of one game was refused without naming the file. Now the text names it |
+| `172255ff` | The problem report lists 21 more reader files, so it shows which of them are on the card |
+| `a274cac2` | A disc with more than 80 tracks was told to "use a reader with more map slots", which nobody can do. Now it says what to do |
+| `2441a9de` | A test for the refusal that names the file to copy again |
+| `a3f77fd9` | A test that every K-UI object is built with its game's switch, and that all of each SHA-256 is compared |
+| `b52e86c2` | `make` runs the test of the reviewed launch records. Before, nothing ran it |
+| `0d77cfef` | One evidence README had a command that did not work |
+
+Not repaired: the other mistakes that no test found. They are listed on the reads' page.
+
+## Host checks
+
+One result file each: [evidence](evidence/cdda-fixes-delivery/README.md).
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Accepted and delivered readers rebuild to their bytes | Pass: 32 of 32, the same SHA-256 |
+| 2 | Windows CE readers | Pass: 24 of 24 recipes give the recorded payload. All of them read files that changed here |
+| 3 | The new readers rebuild to the packed bytes | Pass: 7 of 7. Cleopatra Fortune's is among the 32 |
+| 4 | The other files that ship with K-UI | Pass: 22 of 22 are the same before and after. Three Smash Pack files and `tools.kui` could only be compared with each other, not with a stored build |
+| 5 | All 426 programs, before and after, on the everyday reader | Pass: five answers differ, and all five are discs of this round |
+| 6 | Each fixed disc with its own file, first and repeat launch | Pass: 28 of 28 READY. Speed Devils Online (US) passes its own check |
+| 7 | Every row of K-UI's table through the real launcher | Pass: 46 rows. 87 wrong files and 46 missing files are refused |
+| 8 | Older launch records on a card | Pass: the same answers |
+| 9 | The built K-UI | Pass: every line of `gui-lines.json`; 1,556 admission checks; the launch records; the largest program held whole; Deep Fighter's reader `f6419bb24044` is taken |
+| 10 | The repository's own tests | Pass, after three old tests were repaired that no longer linked beside the menu line (`1b2ef2a5`, `f1f01552`): every part of `make test` and `make test-images`, 143 single commands, 36 image scripts, 1,853 Python tests. 140 of those were skipped: they need an original program, a linked reader or a tool |
+
+Check 5 ran on `16b7f9e7`, before the repairs and the menu merge. The sources of the launch check have not changed since;
+only texts and menu files did [code].
+
+**Memory.** This K-UI is 71,732 bytes larger than `805766aa1783`. About 7.76 MB are free after start, and about 5.1 to
+5.5 MB after some use [inference, from the December logs]. The largest program that must be held whole, Expendable (J),
+needs 4.93 MB. It fits, but not by much. If a large game is refused for memory after long use of the menus, a cold boot
+helps, and the README asks for one before each launch. K-UI's file has 81,668 bytes left below its limit of 4,194,304
+[count], so the next menu work should look at its size first.
+
+## The console round
+
+- **36 discs in two rounds,** one launch each. Round 1 has 18 discs, one or more for each new piece. Round 2 has their
+  other versions, each only after its first disc has played.
+- **No control** ([why](evidence/cdda-fixes-delivery/CONTROL.txt)): the changes reach named discs only, and checks 1, 2
+  and 5 cover the rest. That is the owner's rule of 13 December.
+- **Bring back:** `launch-timing.txt` first, `STREAM.TXT`, the page 2/2 photos, `RESULTS.txt`. For a refusal: its text
+  and `diagnostics.txt`.
+- The menus of the other thread are in this K-UI, and they have not run on a console either. The README warns about
+  "Delete this game" and "Card space", which delete games from the card after a question.
+
+How to read a result is on each disc's study page. Two reports look wrong and are right: 4 Wheel Thunder shows its
+shortened program (U 3,629,088 bytes, `7375AAB7`; E 3,629,280, `3AD7C449`).
+
+## Delivery
+
+- **ZIP:** `KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip`, 14,948,903 bytes, SHA-256
+  `ceee0a638e8cd213125d96900905658d4821ef056d81ce601b9e955f87dfeb3f`. The archive is not in the repository; its README,
+  inventory and hashes are [here](evidence/cdda-fixes-delivery/).
+- **Inside:** `1-NEW/` with the K-UI and twelve reader files; `2-BACK/` with K-UI `9697e21d4a05`, the last one the
+  owner's console has run, and the older file `m` that belongs to it.
+- **Status:** sent to the owner on 25 December 2026. Not run yet.
+
+## Not established
+
+- Anything on a console.
+- The 426 programs with Virtual VMU On or with CD music Off, exits to the console's menu, saves, and long play.
+- Whether Speed Devils Online (US) has room for all of its pictures and sounds. If its files show that something does not
+  fit, a further change is known (the study's option E) and waits for the owner's word.
+- Why Star Gladiator 2 stops at the logo. Its new reader is made to say where it stands.
+- "Set CD music Off" is in every refusal text, but Freestyle Scooter and the five sound-memory discs stop with CD music
+  Off as well.

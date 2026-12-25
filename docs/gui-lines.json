@@ -32,12 +32,12 @@
     }
   ],
   "installed": {
-    "build": "805766aa1783",
-    "source": "805766aa1783141510ab4dad365f928f4f34f226",
+    "build": "e842d183f6c4",
+    "source": "e842d183f6c4f9c0b22f28186bebd86d9d955df8",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "24 December 2026 (CST). KUI-CD-Music-Yamazaki-24DEC2026-1927-CST-805766aa1783.zip: K-UI 24bbf42dda98 plus one route (docs/cdda-yamazaki-delivery.md): Yamazaki (Japan) goes to a CD music reader of its own, retail-native-cdda-y.kui (091554d03891), in place of kit D's. The ZIP also holds the six-game reader 9b45e89e94cc unchanged. Every other game keeps its reader file and its route. Host verified. Console: not run yet; 24bbf42dda98 has not run there either.",
-    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at 805766aa with build ID 805766aa1783 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
+    "delivered": "25 December 2026 (CST). KUI-CD-Music-All-Fixes-25DEC2026-0439-CST-e842d183f6c4.zip: K-UI 805766aa1783 plus Cleopatra Fortune, the fixes of the studies of 24 December and the menu work of 25 December (docs/cdda-fixes-delivery.md). 29 discs get a fix; seven new CD music readers and Cleopatra Fortune's come with it, and the readers of the Looney Tunes, six-game and Yamazaki ZIPs unchanged. Every other game keeps its reader file and its route. Host verified. Console: not run yet; 805766aa1783 and 24bbf42dda98 have not run there either.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, then cold boot from CD. Built with docs/evidence/cdda-group-e-round-1/kui_build.sh in a clean worktree at e842d183 with build ID e842d183f6c4 and NATIVE_STANDARD_MANIFEST=docs/evidence/sci4-test-kui/vga-standard-sci4-test.h, so that it admits every Standard module the card's 90dc5a7618f5 admits.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
@@ -63,14 +63,18 @@
       "The runs' three fixes' reader pins and the reworded refusals (docs/cdda-run-fix.md).",
       "Round B1 (docs/cdda-b1-delivery.md): the second arena table 4def9fa8, the builder's arena question 8113004c, the exit rules for an arena fda80770, the route trial_b1 d1615790 (GUI_B1_ARENA); the reader-inputs record 5198a20b; merged as 8481403e.",
       "Deep Fighter's reader recipe and tests f6419bb2 (no K-UI change).",
-      "Yamazaki (docs/cdda-yamazaki-delivery.md): reader Y's switch and row 0849b06e, its recipe 091554d0, K-UI's route trial_y 56dcaa41, the reader-inputs record 805766aa; merged as 6e21c0e4."
+      "Yamazaki (docs/cdda-yamazaki-delivery.md): reader Y's switch and row 0849b06e, its recipe 091554d0, K-UI's route trial_y 56dcaa41, the reader-inputs record 805766aa; merged as 6e21c0e4.",
+      "Cleopatra Fortune (docs/cdda-cleopatra-study.md): the pd 2.02 controller driver and its layout b1582ae8, exit rule 26 3c64d70c, its start-up row and route a2eb65f4, reader pd202 2109d2a0ef78; merged as 691b5806.",
+      "The fixes that needed no launch first (docs/cdda-fixes-delivery.md): the shared reader of game rows 5c352b94, the sound-memory games 9ec97d23, the 9 MB programs 92702598, Marionette Handler, Seventh Cross and the Shutokou trial f28b48dc, Rogue Spear and the V-Rally discs 72292bf8, 4 Wheel Thunder and Speed Devils Online faca3f16; layout rules D16 to D19 (12 to 15); merged with the repairs after seven independent reads as 8b1f17b6.",
+      "claude/great-darwin-yjmgfi at 4a864227, merged as 32afa3e3: the menu work of 25 December (docs/menu-changes-2026-12-25.md): one Scan games, Card space, Delete this game, folders of the owner's own songs, faster lists.",
+      "The reader-inputs record e7ef7cd1 (b91d6b4a)."
     ],
-    "check_gui_lines": "Passes at 805766aa1783: every active line is contained (claude/project-thread-f3qmr9 lacks two docs commits only); docs/evidence/cdda-yamazaki-build/results/check-gui-lines.txt.",
+    "check_gui_lines": "Passes at e842d183f6c4: every active line is contained (claude/project-thread-f3qmr9 lacks two docs commits only); docs/evidence/cdda-fixes-delivery/results/check-gui-lines.txt.",
     "previous": {
-      "build": "24bbf42dda98",
-      "source": "24bbf42dda98b8724310bb9fd7439badbab8784d",
+      "build": "805766aa1783",
+      "source": "805766aa1783141510ab4dad365f928f4f34f226",
       "line": "claude/hopeful-franklin-iw92h9",
-      "history": "24 December 2026 (CST). KUI-CD-Music-Six-Games-24DEC2026-1859-CST-24bbf42dda98.zip: K-UI 9697e21d4a05 plus round B1 (docs/cdda-b1-delivery.md), which sends six refused games to a CD music reader of their own, retail-native-cdda-b1.kui (9b45e89e94cc). Every other game keeps its reader file and its route. Host verified. Console: not run yet."
+      "history": "24 December 2026 (CST). KUI-CD-Music-Yamazaki-24DEC2026-1927-CST-805766aa1783.zip: K-UI 24bbf42dda98 plus one route (docs/cdda-yamazaki-delivery.md): Yamazaki (Japan) goes to a CD music reader of its own, retail-native-cdda-y.kui (091554d03891), in place of kit D's. The ZIP also holds the six-game reader 9b45e89e94cc unchanged. Every other game keeps its reader file and its route. Host verified. Console: not run yet; 24bbf42dda98 has not run there either. The last K-UI that the owner's console has run is 9697e21d4a05."
     }
   },
   "test_builds": [

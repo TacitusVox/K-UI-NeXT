@@ -205,7 +205,8 @@ applies at `d6d839b8`, `0378d052` and `691b5806`. Where lines have moved, `patch
   `TOY_MEMORY_FIT=1` is in that folder's `build.sh`, `TOY_PORT_SPLIT=1` in the recipe. It is on the SCI3 card driver
   already, as the owner asked on 21 December.
 - **Reader file:** `KUI/apps/games/retail-native-cdda-gp.kui`. The name is free. If the file is shared (section 10),
-  it takes the shared file's name, and one recipe turns on each disc's switch.
+  it takes the shared file's name, and one recipe turns on each disc's switch. **Built on 25 December as the shared
+  file:** `retail-native-cdda-rows.kui` ([record](cdda-fixes-delivery.md)). There is no `gp` file.
 - **K-UI:** no new switch. The change sits under `GUI_LARGE_ROWS`, which is on.
 
 ### 6.2 Reader commits, one behavior each

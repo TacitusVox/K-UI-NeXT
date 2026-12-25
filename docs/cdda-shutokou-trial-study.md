@@ -338,8 +338,8 @@ Do not press A+B+X+Y+Start. On the "press start" screen that leaves the game, an
 | No CD music; PLAY 0 | The game did not ask. It asks once the cars are side by side, at the finish and on the result screen | If the battle got that far, a host check |
 | CD music in the first battle, none in the second | The interrupt entries or the timer after the restart. `LS` in row `CD T` counts, from bit 21, how often the entries were put back | One diagnosis |
 | The start-up stops with 9 and 5C | The row did not match the program in memory | A host check |
-| "This game's own CD music reader is missing or unreadable on this card" | The reader file is not on the card | Copy it |
-| "This game's own CD music reader does not match this K-UI" | Another file with that name | Copy both from one ZIP |
+| "This game's own CD music reader file is missing or unreadable" | The reader file is not on the card | Copy it |
+| "This game's own CD music reader file does not match this K-UI" | Another file with that name | Copy both from one ZIP |
 | "This CD music reader's map cannot hold this game's audio files" | The music files lie in more pieces on your card than the reader has room for | Copy the game's folder to the card anew, with much room free. No build |
 
 ## 8. What can be shared

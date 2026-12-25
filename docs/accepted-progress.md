@@ -3154,3 +3154,17 @@ the files of the round: "Okay yeah if these look good, merge the new run reader 
   `check-run-fix-readers.sh` beside it. The readers above stay valid as fallback.
 - Not accepted, not run: the fixed build of S (`5708ddc599b8`, Looney Tunes Space Race EU).
 - The whole line goes to Main with this entry (pull request 45). CD music readers stay manual-copy only.
+
+## Delivered, not accepted: CD music readers of 24 and 25 December 2026
+
+Sent to the owner in one ZIP with K-UI `e842d183f6c4`. **None has run on a console.** Record:
+[cdda-fixes-delivery.md](cdda-fixes-delivery.md).
+
+- Readers: rows `4f931ddd3515`, sm `1b8a1fb3dd39`, m `9279b5b7d51b`, w `f82e93563063`, t `2d1c156bc592`, r `1a35e65b2b25`,
+  vr `597176e37754`, pd202 `2109d2a0ef78`; and from the ZIPs before it b1 `9b45e89e94cc`, y `091554d03891`, s `5708ddc599b8`.
+- **When the reader-inputs hash moves,** these are rebuilt and compared too, beside the accepted ones:
+  [accepted-readers.txt](evidence/cdda-fixes-delivery/results/accepted-readers.txt) and
+  [new-readers.txt](evidence/cdda-fixes-delivery/results/new-readers.txt) name each folder and SHA-256.
+- The accepted readers above keep their bytes: 32 of 32 rebuilt the same, and 24 of 24 Windows CE recipes.
+- File `m` replaces `914a28b493c2`, on which the Star Gladiator 2 trial played on 19 December. That build stays the way
+  back for the trial.
