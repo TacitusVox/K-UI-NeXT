@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Direct start's reviewed rows (docs/cdda-f2-handover-spec.md, 5.1 and 5.2;
- * docs/cdda-looney-tunes-round-a-spec.md, 2.1).
+ * docs/cdda-looney-tunes-round-a-spec.md, 2.1;
+ * docs/cdda-rogue-spear-study.md, 6.3).
  * K-UI's objects only; no reader's recipe compiles this file. */
 #include "kui/native_direct_start.h"
 #include "kui/retail_image.h"
@@ -31,6 +32,19 @@ _Static_assert(LT_EU_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
 _Static_assert(sizeof(LT_EU_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
     sizeof(LT_EU_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(LT_EU_TARGET)<=17u,
     "direct start target name fits the boot file fields");
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+/* Rogue Spear (EU, T45002D-05 V1.001): 1ST_READ.BIN is a launcher;
+ * RELEASE.BIN in the root directory is the game program. */
+#define RS_EU_TARGET "RELEASE.BIN"
+#define RS_EU_TARGET_BYTES 3215524u
+#define RS_EU_LAUNCHER_BYTES 169120u
+_Static_assert(RS_EU_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
+    RS_EU_TARGET_BYTES<=KUI_RETAIL_EXEC_MAX_BYTES && RS_EU_TARGET_BYTES<=KUI_RETAIL_IMAGE_BOOT_MAX,
+    "direct start target within K-UI's boot program limits");
+_Static_assert(sizeof(RS_EU_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
+    sizeof(RS_EU_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(RS_EU_TARGET)<=17u,
+    "direct start target name fits the boot file fields");
+#endif
 static const struct kui_native_direct_start rows[]={
     {"T15125N","V1.000","U",UINT32_C(0xfe2b9b73),UT_US_LAUNCHER_BYTES,
      {0x3b,0xc9,0x93,0xb6,0xb4,0x80,0xfe,0xeb,0xbc,0x83,0xd1,0xd6,0xc9,0x28,0x75,0x8c,
@@ -44,6 +58,14 @@ static const struct kui_native_direct_start rows[]={
      LT_EU_TARGET,LT_EU_TARGET_BYTES,
      {0x91,0x83,0xb3,0x40,0xdf,0x1c,0x14,0x26,0xfc,0x6f,0x3f,0xcd,0x98,0xe1,0x5e,0xd5,
       0x62,0x3c,0xb2,0x28,0xb4,0xf8,0x46,0xf9,0x5b,0x8b,0x34,0xcd,0xb8,0xb9,0x5c,0x10}},
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    {"T45002D-05","V1.001","E",UINT32_C(0x61798ecf),RS_EU_LAUNCHER_BYTES,
+     {0x08,0x54,0x77,0x57,0x33,0xe5,0xb0,0xe5,0x82,0x4c,0x38,0x22,0x91,0xd8,0xe3,0x4c,
+      0x1a,0xbf,0x95,0xc6,0xcd,0xa4,0x82,0xfc,0x25,0x94,0xd1,0x89,0x7e,0xe3,0x22,0xcc},
+     RS_EU_TARGET,RS_EU_TARGET_BYTES,
+     {0xd9,0x21,0x1e,0x59,0x3e,0xd3,0x76,0xaa,0x9f,0x65,0x5b,0x22,0x06,0x9f,0xff,0xde,
+      0xb8,0x84,0xe2,0x92,0x23,0xaf,0xba,0x2e,0x01,0x80,0xbd,0x07,0xe8,0x81,0x12,0x1d}},
+#endif
 };
 const struct kui_native_direct_start *kui_native_direct_start_candidate(const struct kui_game_metadata *m) {
     if(!m || !m->ip_valid || !m->boot_valid || !m->native_gd || m->windows_ce ||

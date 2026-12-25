@@ -8,6 +8,7 @@ usage: test_games_native_b1_route.py [--module retail-native-cdda-b1.kui] [--mod
 - the six trial rows are exactly the programs of the B1 arena table outside a further switch (size and SHA-256, src/core/vmu_native_heap.c);
   the route's flag is cleared wherever the CART and Expendable flags are, and set for trial_b1 and trial_r alone;
 - Rogue Spear (docs/cdda-rogue-spear-study.md 6.3): its place is the table's one row under KUI_NATIVE_ROGUE_SPEAR;
+  its trial row has that program's checksums and its launcher's size, as K-UI's direct start row has both;
 - with --module, trial_b1's build, payload size and CRC-32 are that file's; --module-r does the same for trial_r;
 - tests/test_games_native_b1_route.c with K-UI's switches: the selector, the repeat key and, with PROGRAMS, each
   program's launch check with the route (ready with its arena, replayed on the next launch) and without it
@@ -56,6 +57,14 @@ def tables(module, module_r, programs):
     require(len(spear) == 1 and [x[0] for x in of(spear[0])] == [3215524], 'Rogue Spear\'s place')
     table = re.sub(r'\n#if .*?\n#endif(?=\n)', '', table, flags=re.S)
     plans = of(table)
+    row = re.search(r'\{"T45002D-05","V1.001","E",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&trial_r\}', trials)
+    direct = (ROOT / 'src/core/native_direct_start.c').read_text()
+    start = re.search(r'\{"T45002D-05","V1.001","E",UINT32_C\(0x61798ecf\),RS_EU_LAUNCHER_BYTES,\s*\{([^}]*)\},\s*'
+                      r'RS_EU_TARGET,RS_EU_TARGET_BYTES,\s*\{([^}]*)\}\}', direct)
+    require(row and start and trials.count('&trial_r}') == 1 and int(row[1]) == 169120 and
+            f'RS_EU_LAUNCHER_BYTES {row[1]}u' in direct and 'RS_EU_TARGET_BYTES 3215524u' in direct and
+            'RS_EU_TARGET "RELEASE.BIN"' in direct and {(3215524, sha(row[3]))} == of(spear[0]) and
+            sha(start[2]) == sha(row[3]), 'Rogue Spear\'s two rows')
     require(len(rows) == 6 and set(rows) == plans, f'{len(rows)} trial rows, {len(plans)} arena rows')
     for name, file, given in (('trial_b1', 'b1', module), ('trial_r', 'r', module_r)):
         reader = re.search(name + r'=\{\s*"([^"]+)","([0-9a-f]{12})",(\d+)u,0x([0-9a-f]{8})u\}', trials)
@@ -69,7 +78,8 @@ def tables(module, module_r, programs):
     for path in programs:
         data = Path(path).read_bytes()
         key = len(data), hashlib.sha256(data).digest()
-        require(rows.get(key) == zlib.crc32(data) or key in of(spear[0]), f'{path}: no row')
+        own = {**rows, (3215524, sha(row[3])): int(row[2], 16)}
+        require(own.get(key) == zlib.crc32(data), f'{path}: no row')
     retail = (ROOT / 'src/apps/games_retail.c').read_text()
     cleared = re.findall(r'native_cache_cart_route=native_cache_exp_route=false;\n#if defined\(KUI_NATIVE_B1_ARENA\) && '
                          r'KUI_NATIVE_B1_ARENA\n    native_cache_b1_route=false;\n#endif\n', retail)
