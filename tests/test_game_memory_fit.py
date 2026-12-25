@@ -40,7 +40,8 @@ OPTIONS = {
     "--sound-rows": "KUI_NATIVE_SOUND_ROWS",
     # --rogue-spear
     # --v-rally
-    # --seventh-cross
+    # reader W, docs/cdda-hidden-start-study.md 7.3
+    "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2
     "--coaster2": "KUI_NATIVE_COASTER2_FIT",
     # --stunt-gp

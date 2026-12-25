@@ -442,11 +442,14 @@ def main():
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
     # C-L kit G (docs/cdda-cl-batch1-port.md): Cool Boarders Burrrn's own
     # trial reader, TOY_BURRRN, also sets it on its stage and worker, and
-    # never on its entry, so that reader does not publish bit 22.
+    # never on its entry, so that reader does not publish bit 22. Nor does
+    # Marionette Handler's reader (docs/cdda-hidden-start-study.md 7.2,
+    # TOY_HEAP_CALLERS), which has it on its stage and worker.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT") == \
         {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ",
                                            "NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 ",
+                                           "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
                                            "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
                                            "$(BUILD)/entry_asm.o: private FLAGS += "]}
     burrrn = toy[toy.index("ifeq ($(TOY_BURRRN),1)"):]
@@ -455,6 +458,23 @@ def main():
     assert "entry_asm.o" not in burrrn
     assert "$(TOY_HEAP_DIRECT)" in burrrn and toy.index("ifeq ($(TOY_BURRRN),1)") < \
         toy.index("ifeq ($(TOY_HEAP_DIRECT),1)")
+    callers = toy[toy.index("ifeq ($(TOY_HEAP_CALLERS),1)"):]
+    callers = callers[:callers.index("else ifneq ($(TOY_HEAP_CALLERS),0)")]
+    assert callers.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1") == 2 == \
+        toy.count("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
+    assert "entry_asm.o" not in callers and "ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)" \
+        "$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)" in callers
+    # Shutokou Battle's trial reader (docs/cdda-shutokou-trial-study.md 7.2):
+    # one more call row, on the stage alone, on top of TOY_HEAP_DIRECT.
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_TWIN") == \
+        {"Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += "]}
+    # K-UI's part (7.4) is on the four objects that know the row. Its launch
+    # check asks for the reader's bits 24 and 22.
+    assert switch_sites("KUI_NATIVE_TWIN_START") == \
+        {"Makefile.dc": ["$(GUI_TWIN_START_OBJECTS): CPPFLAGS += "]}
+    assert re.findall(r"^GUI_TWIN_START_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \\\n    "
+         "build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o"]
     assert re.findall(r"^GUI_RESTART_DIRECT_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
          "build/dc/src/apps/games_retail.o"]

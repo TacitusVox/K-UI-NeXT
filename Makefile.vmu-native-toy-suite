@@ -163,6 +163,9 @@ TOY_COASTER2_FIT ?= 0
 # docs/cdda-speed-devils-music-study.md 7: Speed Devils (E, J, U): twenty
 # memory-fit halfwords per program in place of fix 5b's, and PAL's 60 Hz row.
 TOY_SPEED_DEVILS_FIT ?= 0
+# docs/cdda-hidden-start-study.md: Seventh Cross Evolution (US): its
+# memory-fit row, the controller library's lock pointer as family 2 has it.
+TOY_SEVENTH_CROSS_FIT ?= 0
 # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
 # is too small for a lease: the stage takes only their six reviewed arenas.
 TOY_B1_ARENA ?= 0
@@ -236,7 +239,14 @@ TOY_ROUTE_BIND_CACHED ?= 0
 # (bit 22); the CD music reader's stage, worker, handler and entry; built on
 # the call rows' reader.
 TOY_HEAP_DIRECT ?= 0
+# docs/cdda-shutokou-trial-study.md: Shutokou Battle (Japan, trial)'s call row,
+# a second copy of the whole system start-up. On top of TOY_HEAP_DIRECT.
+TOY_TWIN_START ?= 0
 TOY_BURRRN ?= 0
+# docs/cdda-hidden-start-study.md: Marionette Handler (Japan) starts its
+# heap again before every mode: one heap routine row with five callers on a
+# DIRECT32 initializer. Stage and worker; bit 22 stays off, as in TOY_BURRRN.
+TOY_HEAP_CALLERS ?= 0
 # docs/cdda-sound-memory-read-spec.md 4.5: the CD music reader delivers a
 # game's disc read into sound memory (the low resident's three edits, the
 # worker's sound map, the stage's bind); needs TOY_CDDA_SPARE=1 and
@@ -1684,6 +1694,19 @@ NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 else ifneq ($(TOY_BURRRN),0)
 $(error TOY_BURRRN must be 0 or 1)
 endif
+ifeq ($(TOY_HEAP_CALLERS),1)
+# docs/cdda-hidden-start-study.md 7.2: the DIRECT32 replay, and Marionette
+# Handler's row in place of Spec Ops' and Heisei's. K-UI sends no other
+# program with a DIRECT32 second start here, so bit 22 is not published.
+ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)
+$(error TOY_HEAP_CALLERS needs TOY_HEAP_ROUTINE=1 and TOY_HEAP_CALL=1, without TOY_HEAP_DIRECT, TOY_BURRRN or TOY_GD_SOUND_READ)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1
+$(STAGE_OBJ): include/kui/native_heap_restart.h
+NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1
+else ifneq ($(TOY_HEAP_CALLERS),0)
+$(error TOY_HEAP_CALLERS must be 0 or 1)
+endif
 # Paired pd 1.09 computed-layout reader, separate from the restart and GD sound experiments.
 ifeq ($(TOY_AIRFORCE),1)
 ifneq ($(TOY_EARLY_P2_FORM3)$(TOY_HEAP_CALL)$(TOY_DISC_CHECK_PASS)$(TOY_EARLY_SDK)$(TOY_HEAP_DIRECT)$(TOY_GD_SOUND_READ),111100)
@@ -1710,6 +1733,18 @@ $(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_HEAP_DIRECT),0)
 $(error TOY_HEAP_DIRECT must be 0 or 1)
+endif
+ifeq ($(TOY_TWIN_START),1)
+# docs/cdda-shutokou-trial-study.md 7.2: the fifth call row, in H2-A's R2
+# form. The stage alone proves it; the handler, the worker and the published
+# bits are TOY_HEAP_DIRECT's.
+ifneq ($(TOY_HEAP_DIRECT),1)
+$(error TOY_TWIN_START replays a DIRECT32 initializer: it needs TOY_HEAP_DIRECT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART_TWIN=1
+$(STAGE_OBJ): include/kui/native_heap_restart.h $(BUILD)/toy-suite-config
+else ifneq ($(TOY_TWIN_START),0)
+$(error TOY_TWIN_START must be 0 or 1)
 endif
 ifeq ($(TOY_GD_SOUND_READ),1)
 # docs/cdda-sound-memory-read-spec.md 4.1 to 4.6: guest() lets the map decide
@@ -1924,6 +1959,17 @@ $(STAGE_OBJ): include/kui/native_direct_tail.h include/kui/game_memory_fit_catal
 else ifneq ($(TOY_LARGE_FIT),0)
 $(error TOY_LARGE_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
+# docs/cdda-hidden-start-study.md 7.3: Seventh Cross Evolution (US)'s row in
+# the memory-fit catalog, identified and applied by the stage like the others.
+ifneq ($(TOY_MEMORY_FIT),1)
+$(error TOY_SEVENTH_CROSS_FIT adds a memory-fit row: it needs TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_SEVENTH_CROSS_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_SEVENTH_CROSS_FIT),0)
+$(error TOY_SEVENTH_CROSS_FIT must be 0 or 1)
+endif
 ifeq ($(TOY_B1_ARENA),1)
 # docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
 # worker and both low readers keep the standard reader's bytes.
@@ -2021,6 +2067,9 @@ endif
 ifeq ($(TOY_LONG_MAP),1)
 	@printf '%s\n' 'TOY_LONG_MAP=1' >> $@.tmp
 endif
+ifeq ($(TOY_HEAP_CALLERS),1)
+	@printf '%s\n' 'TOY_HEAP_CALLERS=1' >> $@.tmp
+endif
 ifeq ($(TOY_LAKE13),1)
 	@printf '%s\n' 'TOY_LAKE13=1' >> $@.tmp
 endif
@@ -2054,6 +2103,9 @@ endif
 ifeq ($(TOY_VIVA_STACK),1)
 	@printf '%s\n' 'TOY_VIVA_STACK=1' >> $@.tmp
 endif
+ifeq ($(TOY_TWIN_START),1)
+	@printf '%s\n' 'TOY_TWIN_START=1' >> $@.tmp
+endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 	@printf '%s\n' 'TOY_SPACE_RACE_FIT=1' >> $@.tmp
 endif
@@ -2068,6 +2120,9 @@ ifeq ($(TOY_SPEED_DEVILS_FIT),1)
 endif
 ifeq ($(TOY_LARGE_FIT),1)
 	@printf '%s\n' 'TOY_LARGE_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
+	@printf '%s\n' 'TOY_SEVENTH_CROSS_FIT=1' >> $@.tmp
 endif
 ifeq ($(TOY_B1_ARENA),1)
 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp

@@ -87,6 +87,21 @@ static const struct cdda_trial_reader trial_rows={
  * others stop or restart without one. */
 static const struct cdda_trial_reader trial_sm={
     "0:/KUI/apps/games/retail-native-cdda-sm.kui","1b8a1fb3dd39",377924u,0xa3f7a91du};
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* Marionette Handler (Japan) and Seventh Cross Evolution (US)
+ * (docs/cdda-hidden-start-study.md): the standard reader with one heap
+ * restart row and one memory-fit row. It runs no other program. */
+static const struct cdda_trial_reader trial_w={
+    "0:/KUI/apps/games/retail-native-cdda-w.kui","f82e93563063",376432u,0x9181b593u};
+#endif
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+/* Shutokou Battle's trial disc (Japan) (docs/cdda-shutokou-trial-study.md):
+ * the standard reader with the DIRECT32 replay and one second-call row. It
+ * runs no other program. The route names the file: another reader with the
+ * same published bits may not have the row. */
+static const struct cdda_trial_reader trial_t={
+    "0:/KUI/apps/games/retail-native-cdda-t.kui","2d1c156bc592",376572u,0xcc4d00afu};
+#endif
 /* The same readers with SCI3 and runs (docs/cdda-run-readers.md), and then
  * with the runs' three fixes (docs/cdda-run-fix.md): the same path takes
  * each of these files, so an earlier reader goes back on the card
@@ -314,6 +329,22 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T15003M","V1.001","J",4932582u,0xd1f8f4f2u,
             {0xa8,0xa0,0xf3,0x73,0x53,0xf2,0xf4,0xe3,0x8e,0xde,0xd8,0x16,0xcf,0xf7,0xbc,0xc6,
              0x51,0xaa,0x70,0xc3,0x48,0x1f,0xca,0x36,0x46,0x02,0x9d,0xfd,0x42,0xab,0xbd,0xe2},&trial_rows},
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+        /* Marionette Handler, Japan */
+        {"T2201M","V1.002","J",1194948u,0x2a88ba17u,
+            {0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
+             0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02},&trial_w},
+        /* Seventh Cross Evolution, US */
+        {"T41301N","V1.000","U",1709892u,0x84379c0cu,
+            {0x87,0x6e,0x05,0x89,0x32,0x0d,0xa3,0xde,0x94,0xd6,0xf5,0xe0,0x22,0xe5,0x6a,0xba,
+             0xb5,0x13,0x6a,0x5a,0xfb,0x9d,0xf8,0x8c,0x48,0xef,0xd5,0xc2,0x26,0xcf,0xfc,0x26},&trial_w},
+#endif
+#if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
+        /* Shutokou Battle, Japan, trial disc */
+        {"6107134","V1.002","J",1089504u,0x8001924au,
+            {0xe7,0xd6,0x1e,0x11,0xa1,0xe9,0x17,0xc7,0x65,0x2d,0xce,0x94,0x4e,0x75,0x33,0x81,
+             0x73,0xff,0x0b,0x82,0x9c,0xa0,0xeb,0x04,0x62,0x5f,0x0b,0x9b,0xad,0xa7,0xea,0x41},&trial_t},
+#endif
     };
     for(unsigned i=0;i<sizeof(trials)/sizeof(trials[0]);++i) {
         const struct cdda_trial *t=&trials[i];

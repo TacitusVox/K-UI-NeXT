@@ -144,6 +144,11 @@ static bool native_cache_cart_route,native_cache_exp_route;
  * it takes the ordinary descriptor. */
 static bool native_cache_b1_route;
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* The reader that has the rows of rules D17's and D18's programs
+ * (docs/cdda-hidden-start-study.md), set and cleared where the others are. */
+static bool native_cache_early_rows_route;
+#endif
 static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
     return (native_cache_cart_route || native_cache_exp_route)?
         kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,at):
@@ -1111,6 +1116,12 @@ admit:
         (!dual || !rows_allowed || !heap_v201 || !proof ||
          layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D10 || native_cache_cart_route)) ||
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+       /* Both programs stop under any reader without their rows: one at its
+        * second heap start, one at the controller driver's lock pointer. */
+       ((layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17 || layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D18) &&
+        !native_cache_early_rows_route) ||
+#endif
 #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && KUI_NATIVE_EXIT_RULES
        /* The exact record is valid only on the proved zero-tail path. */
        (work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J &&
@@ -1172,11 +1183,22 @@ admit:
     }
 #endif
 #if defined(KUI_NATIVE_TWIN_START) && KUI_NATIVE_TWIN_START
-    /* A twin start-up row's record (docs/cdda-early-sdk-leftovers-spec.md
-     * 3.5), fresh or stored. */
-    if(log && kui_vmu_native_twin_start_row(work->resolution.driver.image_sha256,
-        work->resolution.driver.image_bytes))
-        log("Native reader: twin start-up, first copy");
+    /* A twin start-up row's record (docs/cdda-shutokou-trial-study.md),
+     * fresh or stored: the game starts cold through its first start-up copy
+     * and again, at each restart, through the second, with its own slot for
+     * the same DIRECT32 initializer. Only for a reader that publishes bits
+     * 24 and 22: any other combined reader stops at the first restart. */
+    if(dual && kui_vmu_native_twin_start_row(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes)) {
+        if(!kui_native_heap_restart_call_allowed(package->data,package->info.payload_bytes,dual) ||
+           !kui_native_heap_restart_direct_allowed(package->data,package->info.payload_bytes,dual)) {
+            if(log)log("Native reader: the game restarts through a second start-up copy; this reader does not follow it");
+            native_cache_standalone(boot,map,standalone);
+            result=NATIVE_CACHE_UNSUPPORTED;
+            goto finished;
+        }
+        if(log)log("Native reader: two start-up copies");
+    }
 #endif
 #if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
     /* A listed DIRECT32 restart row (docs/cdda-f1-later-round-2b-spec.md
@@ -1229,6 +1251,9 @@ admit:
 #endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D10?"D10":
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17?"D17":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D18?"D18":
 #endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
@@ -1356,6 +1381,10 @@ admit:
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
            layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+           /* Nor D17's or D18's: no read asks for one. */
+           layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D17 && layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D18 &&
 #endif
 #if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
            !kui_vmu_native_exit_crt_zero_bss(boot,program_bytes,&work->resolution.exits) &&

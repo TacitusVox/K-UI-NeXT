@@ -179,7 +179,11 @@ OPTIONS = [
     ], says="the sound-memory games' rows"),
     # --rogue-spear
     # --v-rally
-    # --seventh-cross
+    # Reader W, docs/cdda-hidden-start-study.md 7.3: Seventh Cross Evolution (U).
+    Option('--seventh-cross', 'TOY_SEVENTH_CROSS_FIT', [
+        ('T41301N', 'V1.000', 'U', 1709892, 0x84379C0C, '_kui_memory_fit_seventh_cross_us',
+         [(0x114886, 0xA000, 0x0000)]),
+    ], says="Seventh Cross Evolution's row"),
     # --coaster2
     # docs/cdda-jet-coaster-dream-2-study.md 8.2: Jet Coaster Dream 2 (J).
     Option('--coaster2', 'TOY_COASTER2_FIT', [
