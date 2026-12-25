@@ -349,7 +349,11 @@ static bool schema(const struct kui_vmu_native_resolution *r) {
     return d->version==KUI_VMU_NATIVE_DISCOVERY_VERSION && d->bytes==sizeof(*d) &&
         kui_vmu_native_family_valid(d->family) && d->requirements==KUI_VMU_NATIVE_REQUIREMENTS &&
         d->image_bytes>=0x300u && d->image_bytes<=UINT32_C(0xc00000) &&
-        (d->gate_register==12u || d->gate_register==13u) &&
+        kui_vmu_native_gate_register_valid(d) &&
+#if KUI_NATIVE_PD202
+        /* pd 2.02 and its exit pair are one reviewed combination, both ways. */
+        (d->family==KUI_VMU_NATIVE_FAMILY_PD202_V1)==(r->exits.family==KUI_VMU_NATIVE_EXIT_PD202_PAIR) &&
+#endif
         (r->layout.version==KUI_VMU_NATIVE_LAYOUT_VERSION ||
          r->layout.version==KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION
 #if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE

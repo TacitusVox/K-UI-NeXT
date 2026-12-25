@@ -41,11 +41,26 @@
     !defined(KUI_NATIVE_EXIT_RULE_FORMS) || !KUI_NATIVE_EXIT_RULE_FORMS)
 #error "KUI_NATIVE_PD107 needs KUI_NATIVE_EARLY_SDK, KUI_NATIVE_HEAP_V201 and KUI_NATIVE_EXIT_RULE_FORMS"
 #endif
+#ifndef KUI_NATIVE_PD202
+#define KUI_NATIVE_PD202 0
+#endif
+/* docs/cdda-cleopatra-study.md 4.2: pd 2.02 (Cleopatra Fortune). Full
+ * manager offsets, an uncached lock pointer, a light-gun flag and a server
+ * at level 15. Its submit window sits at 2 mod 4 and makes its own values:
+ * no R12 or R14 fact. Its gate loads the MMIO base in R3. Only K-UI with
+ * KUI_NATIVE_PD202_DISCOVERY builds such a record; a reader without
+ * KUI_NATIVE_PD202 refuses it at schema(). */
+#define KUI_VMU_NATIVE_FAMILY_PD202_V1 6u
+#if KUI_NATIVE_PD202 && !KUI_NATIVE_PD107
+#error "KUI_NATIVE_PD202 needs KUI_NATIVE_PD107 and what that needs"
+#endif
 static inline bool kui_vmu_native_early_server(uint32_t family) {
     return family-KUI_VMU_NATIVE_FAMILY_EARLY_V1<2u;
 }
 static inline bool kui_vmu_native_family_valid(uint32_t family) {
-#if KUI_NATIVE_PD107
+#if KUI_NATIVE_PD202
+    return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<6u;
+#elif KUI_NATIVE_PD107
     return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<5u;
 #elif KUI_NATIVE_EARLY_SDK
     return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<4u;
@@ -87,11 +102,36 @@ static inline bool kui_vmu_native_has_gun(uint32_t family) {
 static inline bool kui_vmu_native_cached_lock(uint32_t family) {
     return family==KUI_VMU_NATIVE_FAMILY_EARLY_V1 || kui_vmu_native_pd109(family);
 }
+#if KUI_NATIVE_PD202
+static inline bool kui_vmu_native_pd202(uint32_t family) {
+    return family==KUI_VMU_NATIVE_FAMILY_PD202_V1;
+}
+#else
+#define kui_vmu_native_pd202(family) false
+#endif
+/* The submit window's place in its long word: 2 mod 4 for pd 1.09, pd 1.07
+ * and pd 2.02. */
+#define kui_vmu_native_submit_phase(family) \
+    ((kui_vmu_native_pd109(family) || kui_vmu_native_pd202(family))?2u:0u)
+#if KUI_NATIVE_PD202
+/* The submit's start value and the register that names the manager cell. pd
+ * 2.02 has neither: its window's own MOV #1 and literal, which the stage
+ * checks word for word, make both, so the frame gives today's answer for
+ * families 1 to 5 and the window's for family 6. */
+#define kui_vmu_native_start_value(frame,family) \
+    (kui_vmu_native_pd202(family)?1u:kui_vmu_native_pd109(family)?(frame)->r13:(frame)->r12)
+#define kui_vmu_native_manager_register(frame,driver) \
+    (kui_vmu_native_pd202((driver).family)?(driver).manager_cell:(frame)->r14)
+#else
 /* The submit's start value: R13 for pd 1.09, R12 otherwise. Any frame
  * with r12 and r13 fields. */
 #define kui_vmu_native_start_value(frame,family) \
     (kui_vmu_native_pd109(family)?(frame)->r13:(frame)->r12)
+#define kui_vmu_native_manager_register(frame,driver) ((frame)->r14)
+#endif
 #else
+#define kui_vmu_native_pd202(family) false
+#define kui_vmu_native_manager_register(frame,driver) ((frame)->r14)
 #define kui_vmu_native_pd109(family) false
 #define kui_vmu_native_pd107(family) false
 #define kui_vmu_native_caller_level_server(family) kui_vmu_native_early_server(family)
@@ -107,9 +147,14 @@ static inline bool kui_vmu_native_deferred_maple_startup(uint32_t family,uint32_
 }
 /* Bytes from the Maple server entry to its completion call. */
 static inline uint32_t kui_vmu_native_server_span(uint32_t family) {
-    return kui_vmu_native_pd109(family)?0x38u:
+    return kui_vmu_native_pd202(family)?0x64u:kui_vmu_native_pd109(family)?0x38u:
         kui_vmu_native_early_server(family)?0x3au:0x4au;
 }
+/* The register the gate and ready code load the MMIO base in: R12 or R13,
+ * and R3 for pd 2.02 alone. */
+#define kui_vmu_native_gate_register_valid(d) \
+    (kui_vmu_native_pd202((d)->family)?(d)->gate_register==3u: \
+     ((d)->gate_register==12u || (d)->gate_register==13u))
 /* Discovery is never authority to patch or reserve game RAM. These three
  * capabilities must be supplied independently on every actual launch. */
 #define KUI_VMU_NATIVE_NEEDS_MEMORY 1u

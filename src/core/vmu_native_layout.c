@@ -1500,6 +1500,10 @@ bool kui_vmu_native_discover_layout(const void *image,size_t n,uint32_t load,
     return kui_vmu_native_discover_layout_prefixed(image,n,load,driver,out,NULL);
 }
 #endif
+/* What a program adds to a raw buffer pointer before it masks it with ~31:
+ * 31, so up; pd 2.02's root masks alone, so down (docs/cdda-cleopatra-study.md
+ * 1.2: MOV #-32, then AND). */
+#define RAW_ROUND(d) (kui_vmu_native_pd202((d)->family)?0u:31u)
 static bool bind_failure(struct kui_vmu_native_layout_diagnostic *diag,uint32_t code,
     uint32_t address,uint32_t value,uint32_t expected) {
     if(diag) *diag=(struct kui_vmu_native_layout_diagnostic){code,address,value,expected};
@@ -1559,11 +1563,11 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
         SCHEMA(l->input_values[0],0x8c1b4504u);SCHEMA(l->indices[0],0xc040u);
         tx+=rx;rx+=32u;
     }
-    SCHEMA(l->rx_base,(((uniform?rx:l->input_array)+31u)&~31u)|0xa0000000u);
-    if(uniform) {SCHEMA(l->tx_base,((tx+31u)&~31u)|0xa0000000u);}
+    SCHEMA(l->rx_base,(((uniform?rx:l->input_array)+RAW_ROUND(d))&~31u)|0xa0000000u);
+    if(uniform) {SCHEMA(l->tx_base,((tx+RAW_ROUND(d))&~31u)|0xa0000000u);}
 #else
-    SCHEMA(l->rx_base,(((uniform?l->input_values[0]:l->input_array)+31u)&~31u)|0xa0000000u);
-    if(uniform) {SCHEMA(l->tx_base,((l->indices[0]+31u)&~31u)|0xa0000000u);}
+    SCHEMA(l->rx_base,(((uniform?l->input_values[0]:l->input_array)+RAW_ROUND(d))&~31u)|0xa0000000u);
+    if(uniform) {SCHEMA(l->tx_base,((l->indices[0]+RAW_ROUND(d))&~31u)|0xa0000000u);}
 #endif
     SPAN(d->load_address,d->image_bytes,4u);SPAN(d->manager_cell,4u,4u);SPAN(d->lock_cell,5u,4u);
     SPAN(out->lease_address,out->lease_bytes,32u);
