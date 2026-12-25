@@ -100,6 +100,14 @@ test-sci4-physical:
 	python3 tests/test_sci4_physical_account.py
 test: test-sci4-physical
 
+# The pack-disc hand-over hook (docs/pack-hook-proof-spec.md, section 6):
+# authored data only. tests/test_pack_hook_original.py is run by hand with
+# the owner's transfer file.
+.PHONY: test-pack-hook
+test-pack-hook:
+	python3 tests/test_pack_hook_stub.py
+test: test-pack-hook
+
 .PHONY: test-ce-virtual-vram-copy test-ce-crc16-factoring test-package-universal-loader test-universal-loader test-gui-launch-preparation
 test-ce-virtual-vram-copy:
 	@mkdir -p build/universal-loader-tests
