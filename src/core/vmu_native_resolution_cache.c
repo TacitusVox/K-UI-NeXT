@@ -628,8 +628,16 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     if(b1_arena) {
         struct kui_vmu_native_heap_fixed_hook hook;
         const struct kui_vmu_native_patch_window window={r->driver.submit,12u};
-        if(kui_vmu_native_heap_b1_arena_plan(image,n,r->driver.image_sha256,load,&r->heap,&r->call,&hook))
-            return kui_vmu_native_exit_discover_guarded(image,n,load,&window,1u,&r->exits) && schema(r);
+        if(kui_vmu_native_heap_b1_arena_plan(image,n,r->driver.image_sha256,load,&r->heap,&r->call,&hook)) {
+            if(kui_vmu_native_exit_discover_guarded(image,n,load,&window,1u,&r->exits)) return schema(r);
+            /* Commit 5: where today's check refuses, the rule pass with the
+             * same window and K-UI's rule bits (Fire Pro Wrestling D's exits
+             * need it). Never for the deferred start-up, as below. */
+            const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+            return bits &&
+                !kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call) &&
+                kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits) && schema(r);
+        }
     }
 #endif
     enum kui_vmu_native_heap_result heap=kui_vmu_native_heap_discover(image,n,load,&r->heap);

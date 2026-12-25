@@ -849,13 +849,24 @@ int main(void) {
                 CHECK(!io.reviewed_gives && !io.row_calls && !io.routine_calls && !io.v201_calls);
                 if(first) CHECK(now && wire[20]==(deferred?5u:3u) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA &&
                     out.call.entry_begin==UINT32_C(0x8cd59000) && out.call.entry_bytes==0x47000u);
-                else CHECK(!now && !io.second_calls);
+                else if(!rules || deferred) CHECK(!now && !io.second_calls);
+                else {
+                    /* The rule pass: the submit window alone, the rule bits
+                     * alone, and its family's record. */
+                    CHECK(io.second_calls==1u && io.second_windows==1u && io.second_rules==63u);
+                    CHECK(now && wire[20]==6u && out.exits.family==12u && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
+                }
+                CHECK(!first || !io.second_calls);
             }
         }
+        /* Both passes refuse: no record, and no proof pass. */
+        io.first_passes=io.deferred=false;io.second_family=0u;b1_row=true;heap_calls=0u;
+        CHECK(!run(63u|P|B,&out) && io.second_calls==1u && !io.third_calls && !heap_calls && !proof_out);
         b1_row=false;memset(&io,0,sizeof(io));
     }
     puts("Exit rule builder: round B1's table only with its flag and before any allocator scan; without a row, the "
-        "same record and passes as without the flag");
+        "same record and passes as without the flag; with one, the rule pass only after today's check, never for the "
+        "deferred start-up, and no proof pass");
 #endif
     printf("Exit rule builder: %u checks passed; second pass only after a failed first, with the given bits, "
         "never for the deferred start-up, a program without an SDK allocator or the strict path; "
