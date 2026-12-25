@@ -136,6 +136,24 @@ static const struct kui_game_vga_edit kui_memory_fit_rogue_spear_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+/* Test Drive V-Rally (US) and V-Rally 2 Expert Edition (E) with CD music On:
+ * docs/cdda-v-rally-study.md, in their own reader only. The game gives its
+ * memory-card library work memory for eight 1 MB cards. With memory for eight
+ * 256 KB cards it asks its heap for 0x59000 bytes less: the library's capacity
+ * goes from 122 to 33 (one immediate) and the buffer from 0x7A100 to 0x21100
+ * bytes (one literal). The word at the program's end, where the game's heap
+ * starts, goes up by the lease's 0x47000 bytes: the reader gets the place. */
+static const struct kui_game_vga_edit kui_memory_fit_vrally_us[] = {
+    {0x0ade54, 0xe47a, 0xe421}, {0x0ade74, 0xa100, 0x1100}, {0x0ade76, 0x0007, 0x0002},
+    {0x23cd2c, 0xfa80, 0x6a80}, {0x23cd2e, 0x8c35, 0x8c3a},
+};
+static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
+    {0x0ad880, 0xe47a, 0xe421}, {0x0ad8a0, 0xa100, 0x1100}, {0x0ad8a2, 0x0007, 0x0002},
+    {0x23c6ec, 0xf360, 0x6360}, {0x23c6ee, 0x8c35, 0x8c3a},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -185,6 +203,16 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T45002D-05", "V1.001", 'E', 3215524u, 0xcda7d79cu,
         kui_memory_fit_rogue_spear_eu,
         sizeof(kui_memory_fit_rogue_spear_eu) / sizeof(kui_memory_fit_rogue_spear_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    {"T15110N", "V1.001", 'U', 2401060u, 0x4f65a454u,
+        kui_memory_fit_vrally_us,
+        sizeof(kui_memory_fit_vrally_us) / sizeof(kui_memory_fit_vrally_us[0]),
+        NULL, 0, NULL, 0},
+    {"T15105D 50", "V0.002", 'E', 2399460u, 0x9ad00b70u,
+        kui_memory_fit_vrally2_eu,
+        sizeof(kui_memory_fit_vrally2_eu) / sizeof(kui_memory_fit_vrally2_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 };

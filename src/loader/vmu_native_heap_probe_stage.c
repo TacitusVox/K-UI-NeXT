@@ -1313,6 +1313,20 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
      * Any other launch stops here: nothing is scanned, no pool is used. */
     if(!mapping_cached || !native_arena) relay_stopped("B1 READER WITHOUT ITS RECORD",exec_bytes);
 #endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    /* docs/cdda-v-rally-study.md: these two places are the start of the
+     * game's own heap. They are free only when the game's memory-fit row is
+     * the one matched above and will still apply at the hand-over. */
+    {
+        const uint32_t place=native_call.entry_begin&UINT32_C(0x1fffffff);
+        const struct kui_game_vga_edit *edits=place==UINT32_C(0x0c35fa80)?kui_memory_fit_vrally_us:
+            place==UINT32_C(0x0c35f360)?kui_memory_fit_vrally2_eu:NULL;
+        if(edits && (!native_memory_fit_profile || native_memory_fit_profile->edits!=edits ||
+           !kui_game_memory_fit_expected(native_memory_fit_profile,
+               (const uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes)))
+            relay_stopped("HEAP START NOT MOVED",exec_bytes);
+    }
+#endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {
         retail_display_line("NO MATCHING NATIVE CACHE - SCANNING");

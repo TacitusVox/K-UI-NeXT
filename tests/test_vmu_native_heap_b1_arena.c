@@ -2,7 +2,8 @@
 /* Round B1's arena table (docs/cdda-b1-build-spec.md 2 and 4, commit 1):
  * against synthetic images, with arbitrary test identities; then, by path,
  * against the reviewed programs, each of which every other row refuses:
- * round B1's six, and with KUI_NATIVE_ROGUE_SPEAR=1 Rogue Spear's.
+ * round B1's six, with KUI_NATIVE_ROGUE_SPEAR=1 Rogue Spear's, and with
+ * KUI_NATIVE_VRALLY=1 the two V-Rally programs'.
  * Neither table answers for the other's programs. No retail bytes are stored
  * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines. */
 #include <assert.h>
@@ -38,6 +39,11 @@ static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool p
 #if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
     /* docs/cdda-rogue-spear-study.md 6.2: RELEASE.BIN, a heap of its own. */
     {"1326",3215524u,0x8c212a98u,0x8c212bacu,0x8c2f90a4u,0x8c3d9500u,false},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    /* docs/cdda-v-rally-study.md 7.2. */
+    {"1314",2401060u,0x8c0b32a2u,0x8c0b3388u,0x8c20c484u,0x8c35fa80u,true},
+    {"1393",2399460u,0x8c0b2c72u,0x8c0b2d58u,0x8c20be44u,0x8c35f360u,true},
 #endif
 };
 #define ROWS ((unsigned)(sizeof(rows)/sizeof(rows[0])))

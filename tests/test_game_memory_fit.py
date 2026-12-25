@@ -39,6 +39,8 @@ OPTIONS = {
     # reader R, docs/cdda-rogue-spear-study.md 6.2 (R3, R4)
     "--rogue-spear": "KUI_NATIVE_ROGUE_SPEAR",
     # --v-rally
+    # reader vr, docs/cdda-v-rally-study.md 7.2 (R1, R2)
+    "--v-rally": "KUI_NATIVE_VRALLY",
     # --seventh-cross
     # --coaster2
     # --stunt-gp

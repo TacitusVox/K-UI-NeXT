@@ -241,7 +241,9 @@ native-heap-arena-host-tests:
 # is a file of ID<TAB>PATH lines for its six programs, in place; HOTD2_STARTUP
 # and CACHE_STARTUPS must be refused. Then the table of reader R, with Rogue
 # Spear's row (docs/cdda-rogue-spear-study.md 6.2); its programs are in
-# B1_ROGUE_SPEAR_STARTUPS, the same six and RELEASE.BIN as 1326.
+# B1_ROGUE_SPEAR_STARTUPS, the same six and RELEASE.BIN as 1326. Then the table of
+# reader vr with the two V-Rally rows (docs/cdda-v-rally-study.md 7.2); its
+# programs are in B1_VRALLY_STARTUPS, the same six, 1314 and 1393.
 native-heap-b1-arena-host-tests:
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 tests/test_vmu_native_heap_b1_arena.c \
@@ -250,6 +252,9 @@ native-heap-b1-arena-host-tests:
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_ROGUE_SPEAR=1 \
 	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-rogue-spear
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-rogue-spear $(if $(B1_ROGUE_SPEAR_STARTUPS),'$(B1_ROGUE_SPEAR_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_B1_ARENA=1 -DKUI_NATIVE_VRALLY=1 \
+	 tests/test_vmu_native_heap_b1_arena.c src/core/hash.c src/core/data.c -o $(BUILD)/test-heap-b1-arena-vrally
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-b1-arena-vrally $(if $(B1_VRALLY_STARTUPS),'$(B1_VRALLY_STARTUPS)' $(if $(HOTD2_STARTUP),'$(HOTD2_STARTUP)') $(CACHE_STARTUPS),)
 
 native-lifetime-prepared-host-tests:
 	@mkdir -p $(BUILD)
