@@ -159,6 +159,7 @@ These new app paths still need physical-console acceptance.
 - Music Player
   caches PCM16 WAV or Ogg Vorbis songs up to 6 MiB for background playback across apps.
   The developer `sd-update` includes an original one-minute WAV/Ogg sample.
+  A song is followed by the next song of its folder, in order, shuffled or repeated ([details](docs/music-folder.md)).
   Music Player supports custom-song cycling, explicit cache clearing and a separate audio-CD player.
   Since 1.5 the menu songs ship as Ogg Vorbis and share one decoder, and Harbor
   Lights joins the rotation as a sixth song. All six cached use 1.06 MiB of RAM,

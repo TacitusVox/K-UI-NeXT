@@ -24,7 +24,8 @@ Open **File Manager** from Home. It starts at the card's root.
   - a folder opens;
   - a `.gdi` opens its Games image details, where A launches it as usual;
     **B** comes back to the File Manager;
-  - a `.wav` or `.ogg` file plays through the Music Player in the background;
+  - a `.wav` or `.ogg` file plays through the Music Player in the background,
+    and the other songs of its folder follow ([details](music-folder.md));
   - a `.png`, `.jpg`, `.jpeg` or `.pvr` picture opens in a picture view;
   - anything else shows its details.
 - **B** goes up one folder, with the folder you left at the top of the page.
