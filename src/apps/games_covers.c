@@ -681,6 +681,17 @@ done:
     return ok;
 }
 
+bool kui_games_cover_cached(const struct kui_games_entry *entry,enum kui_cover_size size) {
+    if(!entry || !memchr(entry->group,0,sizeof(entry->group)) || !memchr(entry->cover_path,0,sizeof(entry->cover_path)) ||
+       (entry->custom_title && !memchr(entry->title,0,sizeof(entry->title))) ||
+       !memchr(entry->name,0,sizeof(entry->name)) || !memchr(entry->path,0,sizeof(entry->path))) return false;
+    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(same_cover(covers[i],entry) && covers[i]->result.size==size) {
+        covers[i]->used=++cover_clock;
+        return true;
+    }
+    return false;
+}
+
 bool kui_games_prefetch_titles(const struct kui_games_page *page,kui_log_fn log,kui_cancel_fn cancel) {
     if(!page) return false;
     bool opened=false,worked=false,failed=false;
