@@ -644,7 +644,7 @@ void kui_ce_manatee_start(const uint8_t *pcm, uint32_t bytes) {
     rewind_ring();
     M.phase = KUI_CE_MANATEE_WAIT;
 }
-bool kui_ce_manatee_stop(void) {
+static bool release(void) {
     struct bus b;
     uint32_t sr;
     if(M.keyed) {
@@ -659,9 +659,10 @@ bool kui_ce_manatee_stop(void) {
     M.phase = KUI_CE_MANATEE_OFF;
     return true;
 }
+bool kui_ce_manatee_stop(void) {return release();}
 void kui_ce_manatee_end(void) {
     M.over = 1u;
-    for(unsigned tries = 0; tries < 64u && !kui_ce_manatee_stop(); ++tries) {}
+    for(unsigned tries = 0; tries < 64u && !release(); ++tries) {}
 }
 void kui_ce_manatee_pump(uint64_t produced, uint32_t now) {
     struct bus b;
