@@ -3,6 +3,9 @@
 #include "kui/native_airforce.h"
 #endif
 #include "kui/vmu_native_layout.h"
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+#include "kui/native_pool_buffers.h"
+#endif
 #if KUI_NATIVE_MH2_LAYOUT && KUI_NATIVE_MH2_WRAPPER
 #include "kui/vmu_native_heap.h"
 #endif
@@ -44,6 +47,11 @@ static bool uefa_image(const struct kui_vmu_native_discovery *d) {
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT && \
     !(defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT && KUI_NATIVE_LAYOUT_RULES)
 #error "KUI_NATIVE_HOOK_ENTRY_ROOT needs KUI_NATIVE_ENTRY_ROOT and KUI_NATIVE_LAYOUT_RULES"
+#endif
+/* Layout rule D16 (docs/cdda-4-wheel-thunder-study.md) as well. */
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS && \
+    !(defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT && KUI_NATIVE_LAYOUT_RULES)
+#error "KUI_NATIVE_POOL_BUFFERS needs KUI_NATIVE_ENTRY_ROOT and KUI_NATIVE_LAYOUT_RULES"
 #endif
 #ifndef KUI_NATIVE_EARLY_SDK_DISCOVERY
 #define KUI_NATIVE_EARLY_SDK_DISCOVERY 0
@@ -672,6 +680,36 @@ static bool uniform_tail_root(const uint8_t *p,size_t n,uint32_t base,size_t cal
     *tx_slot=((base+(uint32_t)call+2u)&~3u)+4u*(u16(p+call-2u)&255u);
     return true;
 }
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* Rule D16 (docs/cdda-4-wheel-thunder-study.md 2.2 and 5): a listed
+ * program whose two controller buffers come from its own heap, so no literal
+ * names them. At the listed call: a JSR through the register that the upper
+ * wrapper's literal fills at most 16 bytes before it, with MOV #0,R4 in its
+ * delay slot; in the same 16 bytes the code loads the address of each cell;
+ * both cells lie inside the program. The buffers are the listed ones; the
+ * reader compares them with the cells before it uses them. */
+static unsigned uniform_pool_root(const uint8_t *p,size_t n,uint32_t base,
+    const struct kui_vmu_native_discovery *d,uint32_t upper,struct kui_vmu_native_layout *r,
+    uint32_t *rx,uint32_t *tx) {
+    if(base!=UINT32_C(0x8c010000) || d->image_bytes!=n) return 0u;
+    const struct kui_native_pool_buffers *row=kui_native_pool_buffers_image(n,d->image_sha256);
+    if(!row) return 0u;
+    const size_t call=row->call-base,cell=row->cell-base;
+    if(call<16u || call>n-4u || cell>n-8u || (u16(p+call)&0xf0ffu)!=0x400bu || u16(p+call+2u)!=0xe400u)
+        return 0u;
+    const unsigned reg=(u16(p+call)>>8)&15u;bool loaded=false,receive=false,send=false;
+    for(size_t back=2u;back<=16u;back+=2u) {
+        if(target(p,n,base,call-back,reg,upper)) loaded=true;
+        for(unsigned at=0;at<15u;at++) {
+            if(exact_literal(p,n,base,call-back,at,row->cell)) receive=true;
+            if(exact_literal(p,n,base,call-back,at,row->cell+4u)) send=true;
+        }
+    }
+    if(!loaded || !receive || !send) return 0u;
+    r->input_array=row->cell;r->index_array=row->cell+4u;r->initializer_call=row->call;
+    *rx=row->rx;*tx=row->tx;return 1u;
+}
+#endif
 static bool uniform_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool tail,bool r1,bool r5
     LAYOUT_RULES_ARG(bool store) LAYOUT_RULES_ARG(uint32_t unaligned)) {
@@ -812,6 +850,10 @@ static bool uniform_from_bound(const void *image,size_t n,
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
     if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
        (found=uniform_hook_roots(p,n,base,base+(uint32_t)upper_site,&r,&rx,&tx))>1u) return false;
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D16)
+        found=uniform_pool_root(p,n,base,d,base+(uint32_t)upper_site,&r,&rx,&tx);
 #endif
 #endif
 #endif
@@ -1003,6 +1045,13 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D10)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D10;
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
+       d->family==KUI_VMU_NATIVE_FAMILY_UNIFORM_V1 && kui_native_pool_buffers_image(n,d->image_sha256) &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D16)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D16;
 #endif
 #endif
     if(variable_found==uniform_found) return false;

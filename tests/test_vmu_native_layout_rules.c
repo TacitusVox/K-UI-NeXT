@@ -369,6 +369,9 @@ static void d13_tests(void) {
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
         ,KUI_VMU_NATIVE_LAYOUT_RULE_D10
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+        ,KUI_VMU_NATIVE_LAYOUT_RULE_D16
+#endif
         ,6u,7u,8u};
     for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D13!=others[i]);
     /* Found through each target register R0 to R3, by D13 only: the root,
@@ -435,6 +438,90 @@ static void d13_tests(void) {
     puts("Layout rules: D13's hook entry root through R0 to R3 only, found by its own pass alone, named by one or "
         "three words; refused for an interior word or branch, no naming word, R5 before R6, no PR push, another "
         "delay slot, R4 or above, another target, two roots; buffers 4-aligned");
+}
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* Rule D16 (docs/cdda-4-wheel-thunder-study.md 2.2 and 5): 4 Wheel Thunder's
+ * two programs, whose controller buffers come from the game's own heap. An
+ * authored image of each listed size with the row's digest in the driver
+ * record: at the row's call, R3 from the upper wrapper's literal, R2 and R1
+ * from the two cells' addresses, the two buffers read into R6 and R5, JSR
+ * @R3 and mode zero in its delay slot. */
+static const struct {uint32_t bytes,call,cell,rx,tx;} d16_values[2]={
+    {3629280u,0x8c01b1b4u,0x8c186108u,0x8ce486a0u,0x8ce3c680u},
+    {3629088u,0x8c01b19cu,0x8c186048u,0x8ce486a0u,0x8ce3c680u}};
+static const uint8_t d16_sha[2][32]={KUI_POOL_BUFFERS_EU_SHA,KUI_POOL_BUFFERS_US_SHA};
+static void d16_put(uint8_t *f,size_t at,uint16_t v) {f[at]=(uint8_t)v;f[at+1u]=(uint8_t)(v>>8);}
+static void d16_word(uint8_t *f,size_t at,uint32_t v) {d16_put(f,at,(uint16_t)v);d16_put(f,at+2u,(uint16_t)(v>>16));}
+static void d16_load(uint8_t *f,size_t at,unsigned reg,size_t slot) {
+    const size_t pc=(at+4u)&~(size_t)3u;CHECK(slot>=pc && !(slot&3u) && slot-pc<=1020u);
+    d16_put(f,at,(uint16_t)(0xd000u|reg<<8|((slot-pc)/4u)));
+}
+static void d16_tests(void) {
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D16==12u && raw_alignment(KUI_VMU_NATIVE_LAYOUT_RULE_D16)==4u);
+    CHECK(!memcmp(d16_sha[0],(const uint8_t[4]){0xfd,0xde,0x61,0x98},4u) &&
+        !memcmp(d16_sha[1],(const uint8_t[4]){0x0f,0x51,0x36,0xa1},4u));
+    unsigned refusals=0u;
+    for(unsigned i=0;i<2u;i++) {
+        const size_t n=d16_values[i].bytes,call=d16_values[i].call-BASE,pool=(call+0x40u)&~(size_t)3u;
+        const uint32_t cell=d16_values[i].cell;
+        uint8_t *f=calloc(n,1u);CHECK(f!=NULL);
+        d16_load(f,call-14u,3u,pool);d16_load(f,call-12u,2u,pool+4u);d16_load(f,call-10u,1u,pool+8u);
+        d16_put(f,call-8u,0x6622u);d16_put(f,call-6u,0x6512u);
+        d16_put(f,call-4u,0x0009u);d16_put(f,call-2u,0x0009u);
+        d16_put(f,call,0x430bu);d16_put(f,call+2u,0xe400u);
+        d16_word(f,pool,UPPER);d16_word(f,pool+4u,cell+4u);d16_word(f,pool+8u,cell);
+        struct kui_vmu_native_discovery d={.version=1u,.bytes=sizeof(d),.family=KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,
+            .image_bytes=(uint32_t)n,.load_address=BASE};
+        memcpy(d.image_sha256,d16_sha[i],32u);
+        struct kui_vmu_native_layout r;uint32_t rx,tx;
+#define D16(size_,base_,driver_) (memset(&r,0,sizeof(r)),rx=tx=0u, \
+        uniform_pool_root(f,(size_),(base_),(driver_),UPPER,&r,&rx,&tx))
+#define D16_OUT (r.input_array==cell && r.index_array==cell+4u && r.initializer_call==d16_values[i].call && \
+        rx==d16_values[i].rx && tx==d16_values[i].tx)
+        CHECK(D16(n,BASE,&d)==1u && D16_OUT);
+        CHECK(ram(rx,0xc020u,4u) && ram(tx,0x6020u,4u));
+        /* No other pass finds a root at this call. */
+        {
+            uint32_t a,b,c,e;
+            CHECK(!uniform_root(f,n,BASE,call,UPPER,&a,&b,&c,&e) && !uniform_r1_root(f,n,BASE,call,UPPER,&a,&b,&c,&e) &&
+                !uniform_r5_root(f,n,BASE,call,UPPER,&a,&b,&c,&e) &&
+                !uniform_store_root(f,n,BASE,call,UPPER,&a,&b,&c,&e) &&
+                !uniform_entry_root(f,n,BASE,call,UPPER,&a,&b,&c,&e));
+        }
+        /* One halfword changed at a time; each alone refuses. */
+        const struct {size_t at;uint16_t value;} words[]={
+            {call+2u,0xe401u},{call+2u,0x0009u},{call+2u,0xe500u}, /* the mode in R4 not zero, not set */
+            {call,0x420bu},{call,0x410bu},{call,0x432bu},{call,0x0009u}, /* another register; a jump; no call */
+            {call-14u,(uint16_t)(u16(f+call-14u)^0x0100u)},        /* the upper wrapper in another register */
+            {call-14u,0x0009u},{call-12u,0x0009u},{call-10u,0x0009u}}; /* each load missing */
+        for(size_t k=0;k<sizeof(words)/sizeof(words[0]);k++) {
+            const uint16_t saved=u16(f+words[k].at);CHECK(saved!=words[k].value);
+            d16_put(f,words[k].at,words[k].value);CHECK(!D16(n,BASE,&d) && !r.initializer_call && !rx && !tx);
+            ++refusals;d16_put(f,words[k].at,saved);
+        }
+        /* The upper wrapper's literal another routine; a cell that no load
+         * names, each of the two. */
+        for(unsigned k=0;k<3u;k++) {
+            const uint32_t saved=u32(f+pool+4u*k);
+            d16_word(f,pool+4u*k,saved+8u);CHECK(!D16(n,BASE,&d));++refusals;d16_word(f,pool+4u*k,saved);
+        }
+        /* A load of a cell more than 16 bytes before the call. */
+        d16_put(f,call-10u,0x0009u);d16_load(f,call-18u,1u,pool+8u);CHECK(!D16(n,BASE,&d));++refusals;
+        d16_put(f,call-18u,0u);d16_load(f,call-10u,1u,pool+8u);
+        /* Another program: its digest, its size, its load address; the other
+         * disc's digest on this size. */
+        struct kui_vmu_native_discovery other=d;other.image_sha256[31]^=1u;CHECK(!D16(n,BASE,&other));
+        other=d;memcpy(other.image_sha256,d16_sha[1u-i],32u);CHECK(!D16(n,BASE,&other));
+        other=d;other.image_bytes-=4u;CHECK(!D16(n,BASE,&other) && !D16(n-4u,BASE,&d) && !D16(n-4u,BASE,&other));
+        CHECK(!D16(n,BASE+0x10000u,&d));refusals+=6u;
+        CHECK(D16(n,BASE,&d)==1u && D16_OUT);
+        free(f);
+#undef D16
+#undef D16_OUT
+    }
+    printf("Layout rules: D16's two heap cells for 4 Wheel Thunder's two programs only, found by its own pass alone; "
+        "%u changes, each alone, refused\n",refusals);
 }
 #endif
 #endif
@@ -557,6 +644,9 @@ int main(void) {
     d9_tests();
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
     d13_tests();
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    d16_tests();
 #endif
 #endif
 #if KUI_NATIVE_PD107_DISCOVERY

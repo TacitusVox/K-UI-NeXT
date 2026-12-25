@@ -404,9 +404,13 @@ else ifneq ($(GUI_VPOINT),0)
 $(error GUI_VPOINT is 0 or 1)
 endif
 # 4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md, section 5): the two
-# programs' start-up rows. K-UI only, never a reader's recipe; withdrawn by 0.
+# programs' start-up rows and layout rule D16, a pass of D9's region. K-UI
+# only, never a reader's recipe; withdrawn by 0.
 GUI_POOL_BUFFERS ?= 1
 ifeq ($(GUI_POOL_BUFFERS),1)
+ifneq ($(GUI_ENTRY_ROOT),1)
+$(error GUI_POOL_BUFFERS=1 needs GUI_ENTRY_ROOT=1)
+endif
 $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_POOL_BUFFERS=1
 $(GUI_ENTRY_ROOT_OBJECTS): include/kui/native_pool_buffers.h
 else ifneq ($(GUI_POOL_BUFFERS),0)
