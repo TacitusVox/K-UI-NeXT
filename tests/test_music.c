@@ -32,7 +32,7 @@ static struct {
     struct {void *pointer;size_t bytes;} live[KUI_MUSIC_TRACKS+5];
     void *scratch;
     size_t scratch_bytes;
-    size_t bytes,peak;
+    size_t bytes,peak,high; /* high: peak since a test last cleared it. */
     unsigned allocations,frees;
     unsigned fail_at; /* 1 fails the next allocation, 2 the one after, ... */
 } heap;
@@ -53,6 +53,7 @@ void *__wrap_malloc(size_t bytes) {
     unsigned i=0;while(i<KUI_MUSIC_TRACKS+5 && heap.live[i].pointer) ++i;assert(i<KUI_MUSIC_TRACKS+5);
     heap.live[i].pointer=pointer;heap.live[i].bytes=bytes;
     heap.bytes+=bytes;++heap.allocations;if(heap.bytes>heap.peak) heap.peak=heap.bytes;
+    if(heap.bytes>heap.high) heap.high=heap.bytes;
     assert(heap.bytes<=KUI_MUSIC_CACHE_MAX);return pointer;
 }
 void __wrap_free(void *pointer) {
@@ -1191,6 +1192,59 @@ static void old_card_and_silence(void) {
     kui_music_shutdown();
     puts("PASS old-card fallback, true zero-volume suspension and explicit Stop");
 }
+/* The next song of a folder: the old song plays until the new file is known
+ * to be open and of a good size, and the two are never in RAM together. */
+static void folder_song(void) {
+    reset(1);init_classic();kui_music_set_config(true,20);
+    for(unsigned i=0;i<3u;i++) assert(kui_music_cache_menu(i,cancel));
+    source(1,5u*1024u*1024u);assert(kui_music_load_path("/Music/test.wav","One",cancel));
+    /* The song's end is counted, and only a selection starts the count anew. */
+    uint32_t duration=state().duration_ms;assert(duration>1000u);
+    fake_time+=duration-32u;kui_music_service();assert(!state().loops);
+    fake_time+=64u;kui_music_service();assert(state().loops==1u && state().elapsed_ms==32u && state().playing);
+    kui_music_pause();kui_music_resume();assert(state().loops==1u);
+    unsigned connects=fake.connects,closes=fake.closes;bool unplayable=true;
+#ifdef KUI_MUSIC_ALLOC_TEST
+    heap.high=0;
+#endif
+    source(1,6u*1024u*1024u-44u);unsigned alloc=fake.alloc;
+    assert(kui_music_load_alone("/Music/test.wav","Two",cancel,&unplayable) && !unplayable);
+    assert(state().playing && !strcmp(state().title,"Two") && !state().loops && fake.alloc==alloc+1u);
+    assert(state().cache_bytes==KUI_MUSIC_CUSTOM_MAX && state().cached_mask==1u<<KUI_MUSIC_CUSTOM_INDEX);
+    assert(fake.connects==connects && fake.closes==closes+1u);
+#ifdef KUI_MUSIC_ALLOC_TEST
+    assert(heap.high==KUI_MUSIC_CUSTOM_MAX && heap.bytes==KUI_MUSIC_CUSTOM_MAX);
+#endif
+    /* Gone, too large, or cancelled before the read: the song plays on. */
+    fake.missing=true;
+    assert(!kui_music_load_alone("/Music/test.wav","Gone",cancel,&unplayable) && unplayable);
+    fake.missing=false;fake.advertised_size=KUI_MUSIC_CUSTOM_MAX+1u;
+    assert(!kui_music_load_alone("/Music/test.wav","Large",cancel,&unplayable) && unplayable);
+    fake.advertised_size=0;fake.cancel=true;
+    assert(!kui_music_load_alone("/Music/test.wav","Stopped",cancel,&unplayable) && !unplayable);
+    fake.cancel=false;assert(state().playing && !strcmp(state().title,"Two"));
+    /* No song for this player, or a failed read: no song is left. */
+    fake.header[20]=3;
+    assert(!kui_music_load_alone("/Music/test.wav","Damaged",cancel,&unplayable) && unplayable);
+    assert(!state().loaded && !state().playing && !state().cache_bytes && state().problem);
+#ifdef KUI_MUSIC_ALLOC_TEST
+    assert(!heap.bytes && !heap.scratch);
+#endif
+    source(1,70000u);fake.short_read=true;
+    assert(!kui_music_load_alone("/Music/test.wav","Read error",cancel,&unplayable) && !unplayable);
+    fake.short_read=false;fake.ogg_file=ogg_mono;fake.size=sizeof(ogg_mono);
+    assert(kui_music_load_alone("/Music/test.ogg","Ogg",cancel,&unplayable));
+    assert(state().playing && state().compressed && state().cache_bytes==sizeof(ogg_mono)+ARENA_BYTES);
+    /* A second Ogg: one file and one decoder arena at any moment. */
+#ifdef KUI_MUSIC_ALLOC_TEST
+    heap.high=0;
+#endif
+    assert(kui_music_load_alone("/Music/test.ogg","Ogg 2",cancel,&unplayable) && state().playing);
+#ifdef KUI_MUSIC_ALLOC_TEST
+    assert(heap.high==sizeof(ogg_mono)+ARENA_BYTES);
+#endif
+    kui_music_shutdown();
+}
 int main(void) {
     bundled_adpcm();automatic_playlist();late_preload();resume_cancelled_read();protect_queued_song();stereo_and_native();old_card_and_silence();
 #if KUI_SCI2_STORAGE_GUI
@@ -1287,6 +1341,6 @@ int main(void) {
     assert(!fake.init && !thread_live);kui_music_shutdown();thread_fail=false;
 #endif
     cache_churn();compressed_music();bundled_ogg();missing_songs();silent_reason();
-    replacement_interleave();ui_status_during_refill();shared_mount_preload();nonblocking_requests();
+    replacement_interleave();ui_status_during_refill();shared_mount_preload();nonblocking_requests();folder_song();
     puts("PASS background music: independent polling, no playback I/O, preserved replacements, 1000 cached switches, 300 replacements/failures, exact 8MiB staging budget, allocation cleanup, replacement/resume interleaving, bundled Oggs sharing one decoder arena, 1.5 WAV fallback, missing songs skipped, shared-mount preload, nonblocking song requests");return 0;
 }

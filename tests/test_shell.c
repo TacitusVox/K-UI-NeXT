@@ -1754,10 +1754,21 @@ static void new_pages_rendering(void) {
     reset(KUI_SHELL_HOME);v.app_status=NULL;
     render(&v);
     assert(strstr(drawn,"SD game library") && !strstr(drawn,"Inserted:"));
-    s.games_listing.count=2;s.games_selected=1;
+    /* The saved row is named before Games was ever opened, by its file name;
+     * its title appears once the same row of the same list is loaded. */
+    assert(!strstr(drawn,"Last highlighted"));
+    struct kui_games_selection last={"/Games","Skies (USA)"};kui_shell_set_games_selection(&s,&last);
+    render(&v);assert(strstr(drawn,"Last highlighted") && strstr(drawn,"Skies (USA)"));
+    strcpy(s.games_listing.root,"/Games");s.games_listing.count=2;s.games_selected=1;
+    strcpy(s.games_listing.entries[1].name,"Skies (USA)");
     strcpy(s.games_listing.entries[1].title,"Skies of Arcadia");
     render(&v);assert(strstr(drawn,"Last highlighted") && strstr(drawn,"Skies of Arcadia"));
-    s.games_listing.entries[1].disabled=true;render(&v);assert(!strstr(drawn,"Last highlighted"));
+    s.games_selected=0;strcpy(s.games_listing.entries[0].title,"Another game");
+    render(&v);assert(strstr(drawn,"Skies (USA)") && !strstr(drawn,"Another game"));
+    s.games_selected=1;strcpy(s.games_listing.root,"/Games/Other");
+    render(&v);assert(strstr(drawn,"Skies (USA)") && !strstr(drawn,"Skies of Arcadia"));
+    kui_games_selection_default(&last);kui_shell_set_games_selection(&s,&last);
+    render(&v);assert(!strstr(drawn,"Last highlighted"));
     s.home_selected=home_index(KUI_SHELL_NETWORK);
     strcpy(v.network.adapter,"Dreamcast BBA");strcpy(v.network.link,"Link up");
     render(&v);assert(strstr(drawn,"Last known network") && strstr(drawn,"Dreamcast BBA") && strstr(drawn,"Link up"));
@@ -1880,6 +1891,11 @@ static void music_and_boot_rendering(void) {
     v.music_playing=false;v.music_paused=true;
     v.music_elapsed_seconds=UINT_MAX;render(&v);
     assert(strstr(drawn,"Paused\nMidnight Express") && strstr(drawn,"2:05 / 2:05"));
+    /* Between two songs of a folder the next one is read. */
+    v.music_paused=false;v.music_change_pending=true;v.music_title="Harbor.ogg";
+    v.music_duration_seconds=v.music_elapsed_seconds=0;render(&v);
+    assert(strstr(drawn,"Loading\nHarbor.ogg\n"));
+    v.music_change_pending=false;render(&v);assert(strstr(drawn,"Stopped\nHarbor.ogg\n"));
 }
 static void settings_context(void) {
     struct kui_shell_view view={0};
@@ -1922,7 +1938,7 @@ static void settings_scroll_rendering(void) {
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(pixels[1+164*640+602]==thumb && pixels[1+377*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
-    assert(strstr(drawn,"Scan from internet\n") && pixels[1+377*640+602]==thumb);
+    assert(strstr(drawn,"Artwork source\n") && strstr(drawn,"12 options") && !strstr(drawn,"Scan from internet") && pixels[1+377*640+602]==thumb);
     reset(KUI_SHELL_GAMES_EXTRA_OPTIONS);render(&view);
     assert(pixels[1+174*640+602]==thumb && pixels[1+347*640+602]==track);
     press(KUI_SHELL_UP,false);render(&view);
@@ -4280,8 +4296,7 @@ static void games_views(void) {
     kui_shell_set_games_listing(&s,&page);
     assert(strlen(s.games_listing.entries[0].title)==KUI_COVER_TITLE_CAP-1 && s.games_listing.entries[0].cover);
     assert(s.games_listing.entries[1].disabled && !s.games_listing.entries[1].cover);
-    /* Stop and completion show the same modal, without resetting the
-     * query, disc group, selected game or path. B wins over launch. */
+    /* Scan games opens the scan page. The third row starts nothing itself. */
     s.games_selected=0;s.games_page=3;s.games_filter=KUI_GAMES_FILTER_FAVORITES;
     strcpy(s.games_path,"/Games/Fighting");strcpy(s.games_listing.root,s.games_path);
     strcpy(s.games_group,"group-one");strcpy(s.games_listing.group,s.games_group);
@@ -4289,20 +4304,8 @@ static void games_views(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     press(KUI_SHELL_DOWN,false);press(KUI_SHELL_DOWN,false);assert(s.games_advanced_selected==2);
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_SCAN && s.page==KUI_SHELL_GAMES && s.games_scanning);
-    assert(press(KUI_SHELL_B|KUI_SHELL_A,true)==KUI_SHELL_STOP && s.games_scanning && s.page==KUI_SHELL_GAMES);
-    assert(press(KUI_SHELL_A|KUI_SHELL_START,false)==KUI_SHELL_NONE && s.games_scanning);
-    s.games_scan_count=1;
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_scan_details);
-    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE); /* No verified targets. */
-    s.games_scan_retryable=true;
-    assert(press(KUI_SHELL_X|KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.games_scan_details);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_scan_details);
-    assert(press(KUI_SHELL_X,false)==KUI_SHELL_GAMES_SCAN && !s.games_scan_details && s.games_scan_retry);
-    assert(press(KUI_SHELL_B|KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && !s.games_scanning && s.games_loading);
-    assert(!strcmp(s.games_path,"/Games/Fighting") && s.games_page==3 && s.games_seek && !strcmp(s.games_seek_name,"One"));
-    assert(!strcmp(s.games_group,"group-one") && s.games_filter==KUI_GAMES_FILTER_FAVORITES &&
-        s.games_query.activity==s.games_filter && !strcmp(s.games_query.text,"One"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_MEDIA);
+    assert(s.games_media_row==KUI_GAMES_MEDIA_ROW_START && s.games_media_all && !s.games_media_report);
 }
 static void games_art_source_controls(void) {
     reset(KUI_SHELL_GAMES);
@@ -4339,10 +4342,10 @@ static void games_media_controls(void) {
     s.games_advanced_selected=KUI_GAMES_OPTION_MEDIA;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
     assert(s.page==KUI_SHELL_GAMES_MEDIA && s.games_media_kinds==(KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL));
-    assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && !s.games_media_all);
+    assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && s.games_media_all);
     struct kui_shell_view view={0};
     render(&view);
-    assert(strstr(drawn,"Scan from internet") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
+    assert(strstr(drawn,"Games / Scan games") && strstr(drawn,"All of /Games") && strstr(drawn,"Start scan") && strstr(drawn,"Automatic"));
     assert(strstr(drawn,"Artwork mode") && strstr(drawn,"Missing only") && s.games_media_artwork_mode==KUI_ART_MISSING);
     /* Covers and the readable manual are included on the first button press. */
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
@@ -4364,12 +4367,22 @@ static void games_media_controls(void) {
     assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
     assert(s.games_media_kinds==(KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL) && s.games_generation==generation && s.games_selected==selected);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_CONNECTION;
-    press(KUI_SHELL_LEFT,false);assert(s.games_media_route==KUI_INTERNET_DREAMPI);
-    press(KUI_SHELL_RIGHT,false);assert(s.games_media_route==KUI_INTERNET_AUTO);
+    render(&view);assert(!strstr(drawn,"Reads the discs only"));
+    press(KUI_SHELL_LEFT,false);assert(s.games_media_offline && s.games_media_route==KUI_INTERNET_AUTO);
+    render(&view);assert(strstr(drawn,"Reads the discs only. Nothing is downloaded.") && !strstr(drawn,"Automatic"));
+    struct kui_games_media_job job;
+    kui_shell_media_job(&s,&job);assert(job.offline && job.route==KUI_INTERNET_AUTO && job.kinds==s.games_media_kinds);
+    press(KUI_SHELL_RIGHT,false);assert(!s.games_media_offline && s.games_media_route==KUI_INTERNET_AUTO);
+    kui_shell_media_job(&s,&job);assert(!job.offline);
     press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_BBA);
     press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_W5500);
     press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_WIFI);
-    press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_DREAMPI);
+    press(KUI_SHELL_A,false);assert(s.games_media_route==KUI_INTERNET_DREAMPI && !s.games_media_offline);
+    press(KUI_SHELL_A,false);assert(s.games_media_offline);
+    render(&view);assert(strstr(drawn,"Reads the discs only") && !strstr(drawn,"dials"));
+    press(KUI_SHELL_A,false);assert(!s.games_media_offline && s.games_media_route==KUI_INTERNET_AUTO);
+    press(KUI_SHELL_LEFT,false);assert(s.games_media_offline);
+    press(KUI_SHELL_LEFT,false);assert(!s.games_media_offline && s.games_media_route==KUI_INTERNET_DREAMPI);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_MANUAL;press(KUI_SHELL_A,false);assert(s.games_media_kinds==KUI_GAMES_MEDIA_ART);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_ART;press(KUI_SHELL_A,false);assert(!s.games_media_kinds);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_ARTWORK_MODE;
@@ -4379,7 +4392,50 @@ static void games_media_controls(void) {
     s.games_media_row=KUI_GAMES_MEDIA_ROW_MANUAL;press(KUI_SHELL_A,false);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_PREVIEW;press(KUI_SHELL_A,false);
     assert(s.games_media_kinds==(KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW));
-    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;press(KUI_SHELL_A,false);assert(s.games_media_all);
+    /* All of /Games, New or unfinished, Selected game, and round. */
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;
+    static const struct {const char *value,*hint;} scopes[]={
+        {"All of /Games","Checks every game in /Games again."},
+        {"New or unfinished","Skips games an earlier scan finished. Goes on after a stop."},
+        {"Selected game","Only the game highlighted in the Games list."}};
+    static const struct {unsigned key,at;} turns[]={{0,0},{KUI_SHELL_A,1},{KUI_SHELL_RIGHT,2},{KUI_SHELL_A,0},
+        {KUI_SHELL_LEFT,2},{KUI_SHELL_LEFT,1},{KUI_SHELL_LEFT,0},{KUI_SHELL_RIGHT,1}};
+    for(unsigned i=0;i<sizeof(turns)/sizeof(*turns);i++) {
+        unsigned at=turns[i].at;
+        struct kui_games_media_job job;
+        if(turns[i].key)assert(press(turns[i].key,false)==KUI_SHELL_NONE);
+        assert(s.games_media_all==(at!=2) && s.games_media_new==(at==1));
+        render(&view);assert(strstr(drawn,scopes[at].value) && strstr(drawn,scopes[at].hint) && !strstr(drawn,"..."));
+        for(unsigned n=0;n<3;n++)assert(n==at || (!strstr(drawn,scopes[n].value) && !strstr(drawn,scopes[n].hint)));
+        kui_shell_media_job(&s,&job);
+        assert(job.all==(at!=2) && job.unscanned==(at==1) && !job.retry_failed);
+        assert(job.artwork_mode==(at==1?KUI_ART_MISSING:KUI_ART_REDOWNLOAD) && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    }
+    /* Only Selected game needs a highlighted game. */
+    unsigned highlighted=s.games_selected;
+    for(unsigned i=0;i<2;i++) {
+        s.games_media_all=i==0;s.games_media_new=i==0;s.games_selected=s.games_listing.count;
+        s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
+        assert((press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD)==(i==0) && s.games_media_report==(i==0));
+        if(i==0)assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.games_media_report);
+        else {render(&view);assert(strstr(drawn,"Highlight a game in the Games list first."));}
+    }
+    s.games_selected=highlighted;s.games_media_all=s.games_media_new=true;
+    /* New or unfinished has one artwork mode. The other choice is kept. */
+    s.games_media_kinds|=KUI_GAMES_MEDIA_ART;
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_ARTWORK_MODE;
+    const unsigned sides[]={KUI_SHELL_A,KUI_SHELL_LEFT,KUI_SHELL_RIGHT};
+    for(unsigned i=0;i<3;i++)assert(press(sides[i],false)==KUI_SHELL_NONE && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    render(&view);
+    assert(strstr(drawn,"Missing only") && !strstr(drawn,"Redownload all") && strstr(drawn,"New or unfinished always uses Missing only."));
+    /* Retry does not take the choice over. */
+    struct kui_games_media_job retry;
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_RETRY;kui_shell_media_job(&s,&retry);
+    assert(retry.retry_failed && retry.all && !retry.unscanned);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;press(KUI_SHELL_LEFT,false);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_ARTWORK_MODE;render(&view);
+    assert(s.games_media_all && !s.games_media_new && strstr(drawn,"Redownload all") && strstr(drawn,"Downloads each provider cover again."));
+    s.games_media_kinds&=~KUI_GAMES_MEDIA_ART;
     s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
     render(&view);assert(strstr(drawn,"Dial DreamPi") && strstr(drawn,"Start scan dials"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
@@ -4392,6 +4448,21 @@ static void games_media_controls(void) {
     assert(s.games_media_report && s.games_rows_stale);
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.games_media_report);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.games_media_report);
+    /* The longest results and hints fit their lines. */
+    static const char *const ends[]={"Discs scanned. Connection is Off, so nothing was downloaded.",
+        "Discs scanned. No internet connection, nothing was downloaded.",
+        "Discs scanned. Connection failed; the rest was not downloaded."};
+    view.busy=false;
+    for(unsigned i=0;i<3;i++) {
+        struct kui_app_status end={.complete=true,.passed=true,.line_count=2,
+            .lines={"Not downloaded, needs a connection: 6000 files","Could not be read: 2000. Start scan tries them again."}};
+        strcpy(end.message,ends[i]);
+        view.app_status=&end;s.games_media_report=true;render(&view);
+        assert(strstr(drawn,ends[i]) && strstr(drawn,end.lines[0]) && strstr(drawn,end.lines[1]));
+    }
+    view.app_status=NULL;s.games_media_report=false;
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_ART;render(&view);
+    assert(strstr(drawn,"Cover and title from the disc; a box cover from the internet."));
     s.games_media_row=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL;assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_OPEN_MANUAL);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_PLAY_PREVIEW;assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_PLAY_PREVIEW);
     s.games_listing.entries[0].directory=true;
@@ -4415,11 +4486,24 @@ static void games_media_retry_controls(void) {
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && !s.games_media_report);
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_MEDIA_SCAN_DETAILS);
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && !s.games_media_details.open);
+    /* Connection Off: Retry says why and starts nothing. */
+    s.games_media_offline=true;
+    for(unsigned i=0;i<2;i++) {
+        unsigned route=s.games_media_route;
+        if(i)s.games_media_route=KUI_INTERNET_DREAMPI;
+        render(&v);assert(!s.games_media_notice[0] && strstr(drawn,"Retry needs a connection. Change Connection first."));
+        assert(!strstr(drawn,"Dials DreamPi to retry") && !strstr(drawn,"Skips the library scan."));
+        s.games_media_route=route;
+    }
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_media_report);
+    render(&v);assert(strstr(drawn,"Retry needs a connection. Change Connection first."));
+    kui_shell_media_job(&s,&job);assert(job.retry_failed && !job.offline);
+    s.games_media_offline=false;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD && s.games_media_report);
     kui_shell_media_job(&s,&job);
     assert(job.retry_failed && job.all && job.kinds==7 && job.artwork_mode==KUI_ART_MISSING);
     assert(!job.selected.path[0] && !job.selected_root[0] && job.route==KUI_INTERNET_AUTO);
-    assert(!s.games_media_all && !s.games_media_kinds && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    assert(s.games_media_all && !s.games_media_kinds && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
     v.busy=true;render(&v);assert(strstr(drawn,"Retrying failed downloads"));
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
     v.busy=false;
@@ -4434,6 +4518,7 @@ static void games_media_retry_controls(void) {
     assert(job.retry_failed && job.route==KUI_INTERNET_DREAMPI && !job.selected.path[0]);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_media_report);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
+    s.games_media_all=false;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
     kui_shell_media_job(&s,&job);
     assert(!job.retry_failed && !job.all && job.kinds==KUI_GAMES_MEDIA_ART && job.artwork_mode==KUI_ART_REDOWNLOAD);
@@ -4465,7 +4550,7 @@ static void games_media_report_controls(void) {
     kui_shell_set_media_details(d,first_request,KUI_MEDIA_REPORT_ERROR,NULL);
     assert(d->loading);
     kui_shell_set_media_details(d,d->request,KUI_MEDIA_REPORT_NONE,NULL);
-    render(&v);assert(strstr(drawn,"No internet scan report") && strstr(drawn,"A Retry"));
+    render(&v);assert(strstr(drawn,"No scan report saved") && strstr(drawn,"A Retry"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_SCAN_DETAILS);
     struct kui_media_report_page p={.count=4,.first=0,.total=49,.next=401};
     strcpy(p.scope,"All games");strcpy(p.kinds,"Artwork and previews");strcpy(p.status,"Complete");
@@ -4644,7 +4729,7 @@ static void games_disc_group_controls(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
     s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
     render(&view);
-    assert(strstr(drawn,"11 options") && strstr(drawn,"Refresh library"));
+    assert(strstr(drawn,"12 options") && strstr(drawn,"Refresh library"));
     assert(!strstr(drawn,"Rebuild library") && !strstr(drawn,"Scan for changes"));
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
@@ -4890,28 +4975,7 @@ static void games_rendering(void) {
     s.games_view=KUI_GAMES_VIEW_COMPACT;render(&view);
     assert(strstr(drawn,"GAME EIGHT TITLE") && strstr(drawn,"Game 8") && strstr(drawn,"Folder") && strstr(drawn,"A Open") && strstr(drawn,"X Favorite"));
     s.games_view=KUI_GAMES_VIEW_GALLERY;render(&view);assert(strstr(drawn,"GAME EIGHT") && strstr(drawn,"A Open") && strstr(drawn,"X Favorite"));
-    s.games_scanning=true;view.busy=true;render(&view);
-    assert(strstr(drawn,"Scanning for box art") && strstr(drawn,"B stops safely"));
-    struct kui_app_status result={.complete=true,.errors=1,.line_count=7,.message="Box art incomplete: 1 failed"};
-    strcpy(result.lines[1],"New covers: 1");strcpy(result.lines[2],"Unchanged since last scan: 4");
-    strcpy(result.lines[3],"No artwork found: 2");strcpy(result.lines[4],"Read or save failures: 1");
-    strcpy(result.lines[6],"Catalogue update failed. Previous catalogue kept.");
-    const struct kui_app_status *prior=view.app_status;
-    view.busy=false;view.app_status=&result;
-    for(unsigned mode=0;mode<KUI_GAMES_VIEW_COUNT;++mode) {
-        s.games_view=mode;render(&view);
-        assert(strstr(drawn,"Box art incomplete") && strstr(drawn,"New covers: 1") && strstr(drawn,"Unchanged") &&
-            strstr(drawn,"No artwork found: 2") && strstr(drawn,"Read or save failures: 1") &&
-            strstr(drawn,"Previous catalogue kept") && strstr(drawn,"B Return") && !strstr(drawn,"X Favorite"));
-    }
-    s.games_scan_count=1;s.games_scan_retryable=true;
-    strcpy(result.lines[KUI_GAMES_SCAN_DETAIL_START],"Retry  Disc 3/disc.gdi");
-    render(&view);assert(strstr(drawn,"A Failed items"));
-    s.games_scan_details=true;render(&view);
-    assert(strstr(drawn,"showing 1 of 1") && strstr(drawn,"Disc 3/disc.gdi") && strstr(drawn,"X Retry"));
-    s.games_scan_details=false;
-    view.app_status=prior;
-    s.games_scanning=false;view.busy=false;s.games_view=KUI_GAMES_VIEW_SAVED;
+    view.busy=false;s.games_view=KUI_GAMES_VIEW_SAVED;
     view.busy=true;render(&view);assert(strstr(drawn,"B Stop safely"));view.busy=false;
     reset(KUI_SHELL_GAMES_DETAIL);strcpy(s.games_selected_path,"/Games/Dead or Alive 2/Dead or Alive 2.gdi");
     strcpy(s.games_detail.path,s.games_selected_path);
@@ -4966,7 +5030,7 @@ static void games_rendering(void) {
     s.games_detail.stopped=true;render(&view);assert(strstr(drawn,"Inspection stopped"));
     reset(KUI_SHELL_GAMES_ADVANCED);render(&view);
     assert(strstr(drawn,"Game library") && strstr(drawn,"Browse SD folders") && strstr(drawn,"Developer tests"));
-    assert(strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
+    assert(strstr(drawn,"Scan games") && !strstr(drawn,"Scan box art") && !strstr(drawn,"Loader test") && !strstr(drawn,"Resident loader probe"));
     reset(KUI_SHELL_GAMES_TESTS);render(&view);
     assert(strstr(drawn,"Image read test") && strstr(drawn,"Loader read test") && !strstr(drawn,"A Launch"));
     assert(image_test_row_color==0xadd9);
@@ -5593,7 +5657,6 @@ static void files_controls(void) {
     kui_shell_set_files_listing(&s,&picked);
     assert(!strcmp(s.files_listing.entries[0].name,"Games") && s.files_listing.count==8);
     /* Crossing a storage chunk scrolls by one; reversing uses the cached rows. */
-    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
     assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.files_selected==0);
     for(unsigned i=1;i<8;i++)assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && s.files_selected==i);
     assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_FILES_LIST && s.files_request.seek==KUI_FILES_SEEK_NEXT);
@@ -5770,6 +5833,49 @@ static void files_controls(void) {
     kui_shell_set_files_listing(&s,&broken);assert(!s.files_listing.count);
     puts("PASS File Manager: continuous scrolling and cached reversals, open-with, protected items, copy/move/delete/rename/new folder flows");
 }
+/* LEFT and RIGHT turn the page that holds the highlighted row. */
+static void files_page_keys(void) {
+    static const char *const middle[]={"a.txt","b.txt","c.txt","d.txt","e.txt","f.txt","g.txt","h.txt"};
+    static const char *const last[]={"x.txt","y.txt"};
+    static const bool none[8]={false};
+    struct kui_files_page pages[3]={files_result("/",false,8,0,18,root_names,root_directories),
+        files_result("/",false,8,8,18,middle,none),files_result("/",false,2,16,18,last,none)};
+    reset(KUI_SHELL_FILES);
+    /* Nothing listed yet. */
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
+    kui_shell_set_files_listing(&s,&pages[0]);s.files_selected=3;
+    snprintf(s.files_notice,sizeof(s.files_notice),"Deleted old");
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.files_selected==3 && s.files_notice[0]);
+    assert(press(KUI_SHELL_RIGHT|KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.files_listing.count==8);
+    assert(press(KUI_SHELL_RIGHT,true)==KUI_SHELL_NONE && s.files_listing.count==8);
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_FILES_LIST && !s.files_notice[0]);
+    assert(s.files_request.seek==KUI_FILES_SEEK_NEXT && !strcmp(s.files_request.anchor,"song.ogg"));
+    assert(!s.files_request.anchor_directory && !strcmp(s.files_request.path,"/"));
+    kui_shell_set_files_listing(&s,&pages[1]);
+    assert(s.files_selected==0 && s.files_scroll.first==8 && !strcmp(kui_shell_files_row(&s,false,8)->name,"a.txt"));
+    s.files_selected=5;
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.anchor,"h.txt"));
+    kui_shell_set_files_listing(&s,&pages[2]);s.files_selected=1;
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.files_selected==1 && s.files_listing.count==2);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_FILES_LIST && s.files_request.seek==KUI_FILES_SEEK_PREVIOUS);
+    assert(!strcmp(s.files_request.anchor,"x.txt") && !s.files_request.anchor_directory);
+    kui_shell_set_files_listing(&s,&pages[1]);assert(s.files_selected==0);
+    /* Rows of two pages on screen: the page is the highlighted row's. */
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_FILES_LIST && s.files_scroll.pending_step);
+    struct kui_files_request step=s.files_request;
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE);
+    assert(s.files_scroll.pending_step==-1 && !memcmp(&step,&s.files_request,sizeof(step)));
+    kui_shell_set_files_listing(&s,&pages[0]);
+    assert(s.files_selected==7 && kui_shell_files_page(&s,false)->before==0);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.anchor,"song.ogg"));
+    /* A page that begins with a folder is asked for as one. */
+    struct kui_files_page folders=files_result("/",false,8,8,18,root_names,root_directories);
+    kui_shell_set_files_listing(&s,&folders);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.anchor,"Games"));
+    assert(s.files_request.anchor_directory);
+    puts("PASS File Manager pages: LEFT and RIGHT list the rows before and after, and stop at both ends");
+}
 /* Saves are asked about twice, and the button that answered the first
  * question never answers the second. */
 static void files_saves_open(const char *leaf,bool directory,unsigned action) {
@@ -5852,6 +5958,322 @@ static void files_saves_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed);
     puts("PASS File Manager saves: second question, safe default, different button");
 }
+/* Card space: the table the worker would give, 12 items of /Pictures or so. */
+static struct kui_files_sizes space_table;
+static void space_fill(unsigned count) {
+    memset(&space_table,0,sizeof(space_table));
+    snprintf(space_table.path,sizeof(space_table.path),"%s",s.files_path);
+    for(unsigned i=0;i<count;i++) {
+        struct kui_files_sized *r=&space_table.rows[i];
+        snprintf(r->name,sizeof(r->name),"Item %02u",i);r->bytes=(uint64_t)(100u-i)<<20;r->directory=!(i&1u);
+    }
+    space_table.count=space_table.items=count;
+    space_table.free_known=true;space_table.free_bytes=UINT64_C(21474836480);space_table.total_bytes=UINT64_C(63864569856);
+}
+static void space_measured(bool ready,const char *message) {
+    struct kui_files_preview preview={0};
+    preview.job=s.files_job;preview.ready=ready;preview.status.complete=true;preview.status.passed=ready;
+    snprintf(preview.status.message,sizeof(preview.status.message),"%s",message);
+    s.space_want=false;kui_shell_set_files_preview(&s,&preview);
+    assert(s.space_want && s.space_ready==ready && s.page==KUI_SHELL_FILES_SPACE);
+}
+static void space_open(void) {
+    reset(KUI_SHELL_FILES);files_root();files_select("Games");
+    press(KUI_SHELL_X,false);assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.files_action_selected==8);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_SPACE);
+    assert(s.files_job.op==KUI_FILES_OP_SIZES && !strcmp(s.files_job.source,s.files_path) && !s.files_from_games);
+}
+static void space_rows(void) {
+    struct kui_shell_view v={0};
+    reset(KUI_SHELL_FILES);files_root();press(KUI_SHELL_X,false);s.files_action_selected=8;render(&v);
+    assert(strstr(drawn,"Card space\n") && strstr(drawn,"Screenshot gallery\n"));
+    assert(strstr(drawn,"Measure this folder, largest first; mark items and delete them.\n"));
+    space_open();
+    struct kui_app_status live={0};snprintf(live.message,sizeof(live.message),"Measuring: 640 items, 12.4 GB");
+    v.busy=true;v.app_status=&live;render(&v);
+    assert(strstr(drawn,"Measuring: 640 items, 12.4 GB") && strstr(drawn,"B stops the measuring.") && !strstr(drawn,"Items "));
+    static const unsigned keys[]={KUI_SHELL_UP,KUI_SHELL_DOWN,KUI_SHELL_LEFT,KUI_SHELL_RIGHT,KUI_SHELL_A,KUI_SHELL_X,KUI_SHELL_R,KUI_SHELL_START};
+    for(unsigned i=0;i<8;i++) assert(press(keys[i],true)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_SPACE);
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);v.busy=false;v.app_status=NULL;
+    /* Stopped: only R and B act. */
+    space_measured(false,"Stopped while measuring");kui_shell_set_space(&s,NULL,1);
+    assert(!s.space_want);render(&v);assert(strstr(drawn,"Stopped while measuring") && !strstr(drawn,"Measuring..."));
+    for(unsigned i=0;i<6;i++) {assert(press(keys[i],false)==KUI_SHELL_NONE);assert(!s.space_want && !s.space_selected);}
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && s.files_job.op==KUI_FILES_OP_SIZES && !s.files_preview.status.complete);
+    /* Twelve rows in pages of eight. */
+    space_measured(true,"Measured 12 items");space_fill(12);space_table.unknown=2;space_table.rows[1].keep=KUI_FILES_KEEP_NEEDED;
+    kui_shell_set_space(&s,&space_table,2);render(&v);
+    assert(s.files_free_known && strstr(drawn,"20.0 GB free of 59.5 GB") && strstr(drawn,"Items 1-8 of 12   2 not measured"));
+    assert(strstr(drawn,"Item 00") && strstr(drawn,"Item 07") && !strstr(drawn,"Item 08") && strstr(drawn,"KEEP") && strstr(drawn,"100 MB"));
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && !s.space_selected);
+    for(unsigned i=0;i<7;i++) {press(KUI_SHELL_DOWN,false);assert(s.space_selected==i+1 && !s.space_want);}
+    press(KUI_SHELL_DOWN,false);assert(s.space_selected==8 && s.space_want);
+    kui_shell_set_space(&s,&space_table,2);assert(!s.space_want && s.space_selected==8 && s.space.first==8 && s.space.count==4);
+    render(&v);assert(strstr(drawn,"Items 9-12 of 12") && strstr(drawn,"Item 11") && !strstr(drawn,"Item 07"));
+    press(KUI_SHELL_RIGHT,false);assert(s.space_selected==11 && !s.space_want);
+    press(KUI_SHELL_RIGHT,false);press(KUI_SHELL_DOWN,false);assert(s.space_selected==11 && !s.space_want);
+    press(KUI_SHELL_LEFT,false);assert(s.space_selected==3 && s.space_want);
+    press(KUI_SHELL_LEFT,false);assert(!s.space_selected);
+    /* The largest 64 of more; a new table starts at its first row. */
+    space_fill(64);space_table.items=70;s.space_selected=60;s.space_want=true;
+    kui_shell_set_space(&s,&space_table,2);assert(s.space_selected==60 && s.space.first==56);
+    render(&v);assert(strstr(drawn,"Items 57-64 of 64   Largest 64 of 70"));
+    kui_shell_set_space(&s,&space_table,3);assert(!s.space_selected && !s.space.first && s.space_generation==3);
+    s.space_selected=60;space_fill(3);kui_shell_set_space(&s,&space_table,3);assert(s.space_selected==2 && s.space.count==3);
+    /* Empty folder, and a table that is gone. */
+    space_fill(0);kui_shell_set_space(&s,&space_table,4);render(&v);assert(strstr(drawn,"This folder is empty."));
+    /* No row to show, but the folder is not empty. */
+    space_table.unknown=2;kui_shell_set_space(&s,&space_table,4);render(&v);
+    assert(strstr(drawn,"The items here could not be measured.\n") && !strstr(drawn,"This folder is empty."));
+    space_table.items=6;kui_shell_set_space(&s,&space_table,4);render(&v);
+    assert(strstr(drawn,"Press R to measure this folder again.\n") && !strstr(drawn,"This folder is empty.") && !strstr(drawn,"could not be"));
+    kui_shell_set_space(&s,NULL,5);render(&v);assert(strstr(drawn,"Press R to measure this folder again."));
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_SPACE);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES && !strcmp(s.files_path,"/"));
+    /* A result that comes after leaving changes nothing. */
+    struct kui_files_preview late={.job=s.files_job,.ready=true};
+    s.space_want=false;kui_shell_set_files_preview(&s,&late);assert(!s.space_want);
+    memset(&s.space,0,sizeof(s.space));space_fill(4);kui_shell_set_space(&s,&space_table,6);assert(!s.space.count);
+    puts("PASS Card space: door, measuring, rows, pages, empty, stopped and gone");
+}
+static void space_mark(void) {
+    struct kui_shell_view v={0};
+    /* Nothing in the top folder of the card. */
+    space_open();space_measured(true,"Measured 12 items");space_fill(12);kui_shell_set_space(&s,&space_table,20);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.space_marked && s.files_notice_error);
+    render(&v);assert(strstr(drawn,"Top of the card: open a folder to mark items.\n"));
+    space_open();snprintf(s.files_path,sizeof(s.files_path),"/Games");press(KUI_SHELL_R,false);
+    space_measured(true,"Measured 20 items");space_fill(20);
+    space_table.rows[1].keep=KUI_FILES_KEEP_NEEDED;space_table.rows[2].keep=KUI_FILES_KEEP_SAVES;space_table.rows[3].keep=KUI_FILES_KEEP_NAME;
+    kui_shell_set_space(&s,&space_table,21);
+    render(&v);assert(strstr(drawn,"A Mark   X Delete marked   R Measure again") && !strstr(drawn,"DEL\n"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && !s.space_review && !strcmp(s.files_notice,"Mark items with A first."));
+    static const char *const kept[]={"K-UI needs this to start; it cannot be deleted.",
+        "This holds saves. Delete it in File Manager, which asks twice.","K-UI cannot use this name; rename it on a computer."};
+    for(unsigned i=0;i<3;i++) {
+        press(KUI_SHELL_DOWN,false);press(KUI_SHELL_A,false);
+        char line[96];snprintf(line,sizeof(line),"%s\n",kept[i]);render(&v);assert(strstr(drawn,line) && !s.space_marked);
+    }
+    /* Mark, unmark, and marks on two pages. */
+    press(KUI_SHELL_DOWN,false);press(KUI_SHELL_A,false);
+    assert(s.space_marked==1 && s.space_marks[0]==1u<<4 && s.space_marked_bytes==UINT64_C(96)<<20 && !s.files_notice[0]);
+    render(&v);assert(strstr(drawn,"1 marked, 96.0 MB") && strstr(drawn,"DEL\n"));
+    press(KUI_SHELL_A,false);assert(!s.space_marked && !s.space_marks[0] && !s.space_marked_bytes);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_RIGHT,false);
+    press(KUI_SHELL_A,false);assert(s.space_marked==1); /* The row is not here yet. */
+    kui_shell_set_space(&s,&space_table,21);press(KUI_SHELL_A,false);
+    assert(s.space_marked==2 && s.space_marks[0]==(1u<<4|1u<<12) && s.space_marked_bytes==UINT64_C(184)<<20);
+    /* The question: only the marked rows; X does not answer it; B keeps the marks. */
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.space_review && s.space_want && !s.space_selected);
+    kui_shell_set_space(&s,&space_table,21);assert(s.space.count==2 && s.space.total==2);
+    render(&v);assert(strstr(drawn,"DELETE THESE 2 ITEMS? 184 MB") && strstr(drawn,"This cannot be undone.   A Delete   B Cancel"));
+    assert(strstr(drawn,"Item 04") && strstr(drawn,"Item 12") && !strstr(drawn,"Item 05") && strstr(drawn,"A Delete   B Cancel   UP/DOWN Row"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_R,false)==KUI_SHELL_NONE && press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.space_review);
+    press(KUI_SHELL_DOWN,false);assert(s.space_selected==1);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.space_review && s.space_marked==2 && s.page==KUI_SHELL_FILES_SPACE && s.space_want);
+    kui_shell_set_space(&s,&space_table,21);assert(s.space.total==20 && s.space_marks[0]==(1u<<4|1u<<12));
+    /* A deletes: the marks, the table's number, and the folder go with the job. */
+    press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,21);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES_SPACE && s.files_running);
+    assert(s.files_job.op==KUI_FILES_OP_DELETE_MARKED && !strcmp(s.files_job.source,"/Games") && s.files_request.measure);
+    assert(s.space_marks[0]==(1u<<4|1u<<12) && s.space_generation==21);
+    struct kui_app_status live={.done=3,.total=40};snprintf(live.message,sizeof(live.message),"Deleting: 3 of 40 items");
+    v.busy=true;v.app_status=&live;render(&v);v.busy=false;v.app_status=NULL;
+    assert(strstr(drawn,"Deleting\n") && strstr(drawn,"Deleting: 3 of 40 items") && strstr(drawn,"B stops; items already deleted stay deleted."));
+    struct kui_app_status status={.complete=true,.errors=1,.line_count=1};
+    snprintf(status.message,sizeof(status.message),"Deleted 1 item, 96.0 MB");
+    snprintf(status.lines[0],sizeof(status.lines[0]),"1 changed or protected item kept; measure again.");
+    s.space_want=false;kui_shell_set_files_status(&s,&status);assert(s.space_want && !s.files_running);
+    uint32_t gone[2]={1u<<4,0};kui_files_sizes_drop(&space_table,gone);
+    /* The worker puts the free space of the listing after the delete into the table, or that it is unknown. */
+    space_table.free_known=false;kui_shell_set_space(&s,&space_table,22);
+    render(&v);assert(!strstr(drawn,"free of"));
+    space_table.free_known=true;space_table.free_bytes+=UINT64_C(10)<<30;kui_shell_set_space(&s,&space_table,22);
+    render(&v);assert(strstr(drawn,"30.0 GB free of 59.5 GB") && !strstr(drawn,"20.0 GB"));
+    assert(!s.space_marked && !s.space_marks[0] && !s.space_marked_bytes && !s.space_review && s.space.total==19);
+    render(&v);assert(strstr(drawn,"Deleted 1 item, 96.0 MB") && strstr(drawn,"1 changed or protected item kept; measure again.") && !strstr(drawn,"Item 04"));
+    press(KUI_SHELL_DOWN,false);render(&v);assert(strstr(drawn,"Items 1-8 of 19\n"));press(KUI_SHELL_UP,false);
+    kui_shell_set_files_status(&s,&status);
+    /* The last item of the folder is gone; the result still shows. */
+    space_fill(0);kui_shell_set_space(&s,&space_table,23);render(&v);
+    assert(strstr(drawn,"This folder is empty.") && strstr(drawn,"Deleted 1 item, 96.0 MB"));
+    /* One item, and measuring again drops the marks. */
+    space_fill(2);kui_shell_set_space(&s,&space_table,24);press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);
+    kui_shell_set_space(&s,&space_table,24);render(&v);assert(strstr(drawn,"DELETE THIS ITEM? 100 MB"));
+    press(KUI_SHELL_B,false);assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && !s.space_marked && !s.space_marks[0]);
+    /* A review whose table went away ends. */
+    space_measured(true,"Measured 2 items");kui_shell_set_space(&s,&space_table,24);press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);
+    kui_shell_set_space(&s,NULL,24);assert(!s.space_review && !s.space.present);
+    /* Stop before the worker began: nothing changed, and File Manager says that its rows were not read. */
+    press(KUI_SHELL_R,false);space_measured(true,"Measured 2 items");kui_shell_set_space(&s,&space_table,25);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,25);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN);
+    struct kui_files_page unread={0};
+    snprintf(unread.path,sizeof(unread.path),"%s",s.files_request.path);
+    snprintf(unread.message,sizeof(unread.message),"Stopped before listing; press R to list this folder again.");
+    kui_shell_set_files_listing(&s,&unread);
+    struct kui_app_status early={.complete=true,.stopped=true};
+    snprintf(early.message,sizeof(early.message),"Stopped before starting; nothing changed.");
+    kui_shell_set_files_status(&s,&early);kui_shell_set_space(&s,&space_table,25);
+    render(&v);assert(strstr(drawn,"Stopped before starting; nothing changed.") && s.space.total==2 && s.space_marked==1);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES);
+    render(&v);assert(strstr(drawn,"Stopped before listing; press R to list this folder again.") && !strstr(drawn,"Reading folder..."));
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_LIST && !strcmp(s.files_request.path,"/Games"));
+    puts("PASS Card space: marks, refusals, the question, the delete and its result");
+}
+/* Card space for the folder Games shows; B leads back to Library options. */
+static void games_space(void) {
+    struct kui_shell_view v={0};
+    assert(KUI_GAMES_OPTION_SPACE==KUI_GAMES_OPTION_QUERY+1 && KUI_GAMES_OPTION_EDIT==KUI_GAMES_OPTION_SPACE+1);
+    reset(KUI_SHELL_GAMES);snprintf(s.games_path,sizeof(s.games_path),"/Games/RPG");
+    s.page=KUI_SHELL_GAMES_ADVANCED;s.games_advanced_selected=KUI_GAMES_OPTION_SPACE;s.games_rows_stale=false;s.files_free_known=true;
+    render(&v);assert(strstr(drawn,"Card space\n") && strstr(drawn,"The largest folders here; mark several and delete them"));
+    /* A folder without games works too: no row is needed. */
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_SPACE);
+    assert(s.files_from_games && !s.files_free_known && s.files_job.op==KUI_FILES_OP_SIZES && !strcmp(s.files_job.source,"/Games/RPG"));
+    space_measured(true,"Measured 3 items");space_fill(3);kui_shell_set_space(&s,&space_table,40);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games && !s.games_rows_stale);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    /* After a delete B reads the Games list again. */
+    s.page=KUI_SHELL_GAMES_ADVANCED;press(KUI_SHELL_A,false);
+    space_measured(true,"Measured 3 items");kui_shell_set_space(&s,&space_table,41);
+    press(KUI_SHELL_A,false);press(KUI_SHELL_X,false);kui_shell_set_space(&s,&space_table,41);
+    assert(!s.games_rows_stale && press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.games_rows_stale);
+    struct kui_app_status status={.complete=true,.passed=true};
+    kui_shell_set_files_status(&s,&status);kui_shell_set_space(&s,&space_table,42);
+    assert(s.page==KUI_SHELL_FILES_SPACE && s.files_from_games && !s.files_game_done);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && s.files_from_games);space_measured(true,"Measured 2 items");
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+    /* A path File Manager cannot take. */
+    s.page=KUI_SHELL_GAMES_ADVANCED;s.games_advanced_selected=KUI_GAMES_OPTION_SPACE;snprintf(s.games_path,sizeof(s.games_path),"/Games/bad:name");
+    s.games_loading=false;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    assert(!strcmp(s.games_activity_notice,"K-UI cannot use this name; rename it on a computer."));
+    puts("PASS Card space from Games: door, way back, list read again after a delete");
+}
+/* Library options, "Delete this game": the game's one folder, on File
+ * Manager's own page, and back to Games afterwards. */
+static enum kui_shell_action game_delete_press(const char *root,const char *path,const char *second,const char *group) {
+    reset(KUI_SHELL_GAMES);s.games_view=KUI_GAMES_VIEW_LIST;
+    struct kui_games_page page={.count=3,.view=KUI_GAMES_VIEW_LIST,.total=3};
+    snprintf(s.games_path,sizeof(s.games_path),"%s",root);snprintf(page.root,sizeof(page.root),"%s",root);
+    for(unsigned i=0;i<3;i++) {
+        snprintf(page.entries[i].name,sizeof(page.entries[i].name),"Game %u",i);
+        snprintf(page.entries[i].path,sizeof(page.entries[i].path),"%.40s%sGame %u/disc.gdi",root,root[1]?"/":"",i);
+    }
+    page.entries[2].directory=true;
+    kui_shell_set_games_listing(&s,&page);
+    struct kui_games_entry *e=&s.games_listing.entries[1];
+    if(path) {memset(e->path,0,sizeof(e->path));memcpy(e->path,path,strlen(path));}
+    snprintf(e->variant_2048_path,sizeof(e->variant_2048_path),"%s",second?second:"");
+    snprintf(e->group,sizeof(e->group),"%s",group?group:"");
+    s.games_selected=1;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    s.games_advanced_selected=KUI_GAMES_OPTION_DELETE;
+    return press(KUI_SHELL_A,false);
+}
+static void game_delete_refused(const char *root,const char *path,const char *second,const char *group,const char *text) {
+    struct kui_shell_view v={0};
+    assert(game_delete_press(root,path,second,group)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    assert(!s.files_from_games && !s.files_job.source[0] && !strcmp(s.games_activity_notice,text));
+    char line[160];snprintf(line,sizeof(line),"%s\n",text);
+    render(&v);assert(strstr(drawn,line));
+}
+static void game_delete_checked(bool ready,const char *message) {
+    struct kui_files_preview preview={0};
+    preview.job=s.files_job;preview.ready=ready;preview.status.complete=true;preview.status.passed=ready;
+    preview.directory=ready;preview.files=31;preview.bytes=UINT64_C(1181116006);
+    snprintf(preview.status.message,sizeof(preview.status.message),"%s",message);
+    kui_shell_set_files_preview(&s,&preview);assert(kui_shell_files_ready(&s)==ready);
+}
+static void games_delete_controls(void) {
+    static const char unusable[]="K-UI cannot use this name; rename it on a computer.";
+    struct kui_shell_view v={0};
+    char path[KUI_GAMES_FILE_CAP];
+    /* Rows: the new one is the last that acts on the highlighted game. */
+    assert(KUI_GAMES_OPTION_DELETE==KUI_GAMES_OPTION_IDENTITY+1 && KUI_GAMES_OPTION_ART_SOURCE==KUI_GAMES_OPTION_DELETE+1);
+    /* A folder row or a disabled row is no game. */
+    game_delete_press("/Games",NULL,NULL,NULL);press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_GAMES_ADVANCED);
+    s.games_selected=2;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.games_activity_notice,"Select a game first."));
+    s.games_selected=1;s.games_listing.entries[1].disabled=true;s.games_activity_notice[0]=0;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.games_activity_notice,"Select a game first."));
+    game_delete_refused("/Games",NULL,NULL,"0123456789abcdef0123456789abcdef","This is a set of discs. Open it and choose a disc.");
+    game_delete_refused("/Games","/Games/loose.cdi",NULL,NULL,"This game has no folder of its own. Use File Manager.");
+    game_delete_refused("/Games",NULL,"/Games/Game 1-2048/disc.gdi",NULL,
+        "This game has a second copy in another folder. Use Card space.");
+    game_delete_refused("/","/KUI/apps/games/disc.gdi",NULL,NULL,"K-UI needs this to start; it cannot be deleted.");
+    game_delete_refused("/Games","/Other/Game 1/disc.gdi",NULL,NULL,unusable);
+    game_delete_refused("/Games","/Games",NULL,NULL,unusable);
+    memset(path,0,sizeof(path));memcpy(path,"/Games/",7);memset(path+7,'x',KUI_FILES_NAME_CAP);strcat(path,"/disc.gdi");
+    game_delete_refused("/Games",path,NULL,NULL,unusable);
+    /* The game's own folder is checked, whatever lies between it and the image. */
+    assert(game_delete_press("/","/Game 1/disc.gdi",NULL,NULL)==KUI_SHELL_FILES_CHECK && !strcmp(s.files_job.source,"/Game 1"));
+    assert(game_delete_press("/Games/RPG","/Games/RPG/Game 1/extracted/disc.gdi",
+        "/Games/RPG/Game 1/extracted-2048/disc.gdi",NULL)==KUI_SHELL_FILES_CHECK);
+    assert(!strcmp(s.files_job.source,"/Games/RPG/Game 1") && !strcmp(s.games_edit_path,"/Games/RPG/Game 1/extracted/disc.gdi"));
+    s.files_free_known=true;
+    assert(game_delete_press("/Games",NULL,NULL,NULL)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_CONFIRM);
+    assert(s.files_from_games && s.files_job.op==KUI_FILES_OP_DELETE && !strcmp(s.files_job.source,"/Games/Game 1"));
+    assert(!strcmp(s.files_path,"/Games") && !s.files_free_known && !strcmp(s.games_edit_path,"/Games/Game 1/disc.gdi"));
+    v.busy=true;render(&v);assert(strstr(drawn,"CHECKING..."));
+    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && press(KUI_SHELL_B,true)==KUI_SHELL_STOP);v.busy=false;
+    /* More than this game in the folder: only B, back to Library options. */
+    game_delete_checked(false,"This folder holds more than this game. Use File Manager.");
+    render(&v);assert(strstr(drawn,"CANNOT DELETE THIS ITEM") && strstr(drawn,"holds more than this game. Use File Manager.\n"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
+    assert(s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games && s.games_advanced_selected==KUI_GAMES_OPTION_DELETE);
+    /* The question. */
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK);game_delete_checked(true,"Ready to confirm");
+    render(&v);
+    assert(strstr(drawn,"DELETE THIS GAME?") && strstr(drawn,"Game 1\n") && strstr(drawn,"Holds 31 files and 0 folders, 1.1 GB"));
+    assert(strstr(drawn,"This cannot be undone.") && strstr(drawn,"Its saves, box art and settings stay on the card."));
+    assert(strstr(drawn,"B stops part way. Items already deleted stay deleted.") && !strstr(drawn,"read-only"));
+    s.files_preview.read_only=2;render(&v);
+    assert(strstr(drawn,"2 read-only items inside.") && strstr(drawn,"box art and settings stay") && !strstr(drawn,"Deleting may clear"));
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    /* A runs it on this page; the result waits for A or B. */
+    for(unsigned round=0;round<2;round++) {
+        assert(game_delete_press("/Games",NULL,NULL,NULL)==KUI_SHELL_FILES_CHECK);game_delete_checked(true,"Ready to confirm");
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES_CONFIRM && s.files_running);
+        assert(s.files_request.measure && s.files_request.seek==KUI_FILES_SEEK_FIRST && !strcmp(s.files_request.path,"/Games"));
+        struct kui_app_status live={.done=12,.total=32};
+        snprintf(live.message,sizeof(live.message),"Deleting: 12 of 32 items");
+        v.busy=true;v.app_status=&live;render(&v);
+        assert(strstr(drawn,"Deleting: 12 of 32 items") && strstr(drawn,"items already deleted stay deleted") && !strstr(drawn,"DELETE THIS"));
+        assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.files_from_games);
+        v.busy=false;v.app_status=NULL;
+        struct kui_app_status status={.complete=true,.passed=!round,.line_count=round};
+        snprintf(status.message,sizeof(status.message),"%s",round?"12 files and 0 folders deleted. Failed at track03.bin":"Deleted Game 1");
+        snprintf(status.lines[0],sizeof(status.lines[0]),"Cannot delete file (FatFs 1)");
+        kui_shell_set_files_status(&s,&status);
+        struct kui_files_page page=files_result("/Games",false,1,0,1,root_names,root_directories);
+        page.free_known=true;page.free_bytes=UINT64_C(21474836480);page.total_bytes=UINT64_C(63864569856);
+        kui_shell_set_files_listing(&s,&page);
+        assert(s.files_game_done && !s.files_running && s.page==KUI_SHELL_FILES_CONFIRM);
+        render(&v);
+        assert(strstr(drawn,status.message) && strstr(drawn,"20.0 GB free of 59.5 GB") && strstr(drawn,"A or B: back to Games"));
+        assert((strstr(drawn,"Cannot delete file (FatFs 1)")!=NULL)==(round!=0) && !strstr(drawn,"DELETE THIS") && !strstr(drawn,"A Delete"));
+        assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.files_game_done);
+        assert(press(round?KUI_SHELL_B:KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+        assert(!s.files_from_games && !s.files_game_done && !s.files_notice[0] && s.games_loading);
+        assert(s.games_seek && !strcmp(s.games_seek_name,"Game 1") && !s.games_shown_known);
+    }
+    /* Saves inside still ask the second question, and keeping them leads back. */
+    game_delete_press("/Games",NULL,NULL,NULL);game_delete_checked(true,"Ready to confirm");
+    s.files_preview.saves=KUI_FILES_SAVES_BACKUPS;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.files_saves_asked);
+    render(&v);assert(strstr(drawn,"THIS HOLDS SAVES. ARE YOU SURE?"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED && !s.files_from_games);
+    /* File Manager's own delete is as it was. */
+    reset(KUI_SHELL_FILES);files_root();files_select("Pictures");press(KUI_SHELL_X,false);s.files_action_selected=4;
+    s.files_from_games=true;assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && !s.files_from_games);
+    game_delete_checked(true,"Ready to confirm");render(&v);
+    assert(strstr(drawn,"DELETE THIS FOLDER?") && !strstr(drawn,"box art"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && s.page==KUI_SHELL_FILES);
+    struct kui_app_status status={.complete=true,.passed=true};
+    kui_shell_set_files_status(&s,&status);assert(!s.files_game_done);
+    puts("PASS Games delete: refusals, own folder, question, run, result, and Games read again");
+}
 /* Free space is asked for once a visit, on Refresh and after a run, and is
  * not shown while it is unknown or about to change. */
 static void files_free_space(void) {
@@ -5898,7 +6320,9 @@ static void files_rendering(void) {
     assert(strstr(drawn,"Games") && strstr(drawn,"readme.txt") && strstr(drawn,"DIR") && strstr(drawn,"TXT"));
     assert(strstr(drawn,"Items 1-8 of 12") && strstr(drawn,"Modified 2026-09-26 14:03") && strstr(drawn,"14.0 KB"));
     assert(strstr(drawn,"A Open   X Actions   Y New folder   R Refresh") && strstr(drawn,"B Up   START Home"));
-    assert(strstr(drawn,"UP/DOWN Scroll") && !strstr(drawn,"LEFT/RIGHT Page"));
+    assert(strstr(drawn,"B Up   START Home   UP/DOWN Row   LEFT/RIGHT Page\n"));
+    s.files_screenshots=true;render(&v);assert(strstr(drawn,"B Back   START Home   D-pad Rows and pages\n"));
+    s.files_screenshots=false;render(&v);
     assert(pixels[1+196*640+593]==0x675e && pixels[1+363*640+593]==0x318a);
     s.files_selected=7;assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_FILES_LIST);
     static const char *const more[]={"track01.raw","video.bin","zeta.txt","~temp"};
@@ -6581,6 +7005,126 @@ static void ripper_label_keyboard_purpose_controls(void) {
     assert(!strcmp(s.wifi_request.ssid,"Other network") && !strcmp(s.capture_folder_label,"Keep label"));
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_WIFI && !s.wifi_keyboard && !s.capture_label_keyboard);
     puts("PASS shell capture label keyboard isolation: File Manager, card nickname and Wi-Fi retain their own actions");
+}
+/* A view with no rows has no highlighted row, so it cannot replace the one
+ * that was remembered: a first list that was stopped or could not be read,
+ * and a tab that holds nothing. */
+static void games_selection_kept_without_rows(void) {
+    struct kui_games_selection remembered={"/Games/Arcade","Game10.gdi"},got;
+    for(unsigned stopped=0;stopped<2u;stopped++) {
+        reset(KUI_SHELL_HOME);kui_shell_set_games_selection(&s,&remembered);
+        s.home_selected=home_index(KUI_SHELL_GAMES);
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST);
+        if(stopped)assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+        struct kui_games_page none={.activity_notice=true};strcpy(none.root,remembered.root);
+        strcpy(none.message,stopped?"Games browse stopped.":"Cannot read this folder. Check storage or scan again.");
+        assert(kui_shell_set_games_found_rows(&s,&none,s.games_generation,0,s.games_view,0));
+        press(0,false);
+        assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&remembered));
+        /* The next tab has no message of its own. */
+        assert(press(KUI_SHELL_Y,false)==KUI_SHELL_GAMES_LIST);
+        none=(struct kui_games_page){.filter=s.games_filter,.query=s.games_query};strcpy(none.root,"/Games");
+        assert(kui_shell_set_games_rows(&s,&none,s.games_generation,0,s.games_view));
+        press(0,false);
+        assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&remembered));
+    }
+    puts("PASS Games selection: a list with no rows (stopped, unreadable, empty tab) keeps the remembered row");
+}
+/* X on Home: the remembered row is listed, then opened as A opens it. Only
+ * that row: a game that is gone is reported, never replaced by another. */
+static struct kui_games_page continue_page;
+static void continue_reply(unsigned selected) {
+    continue_page.filter=s.games_filter;continue_page.query=s.games_query;continue_page.view=s.games_view;
+    assert(kui_shell_set_games_found_rows(&s,&continue_page,s.games_generation,0,s.games_view,selected));
+}
+static void continue_from_home(const struct kui_games_selection *last,const char *root) {
+    reset(KUI_SHELL_HOME);s.games_view=KUI_GAMES_VIEW_LIST;kui_shell_set_games_selection(&s,last);
+    memset(&continue_page,0,sizeof(continue_page));continue_page.count=continue_page.total=3;
+    snprintf(continue_page.root,sizeof(continue_page.root),"%s",root);
+    for(unsigned i=0;i<3;i++) {
+        snprintf(continue_page.entries[i].name,sizeof(continue_page.entries[i].name),"Game%u",i);
+        snprintf(continue_page.entries[i].path,sizeof(continue_page.entries[i].path),"%.60s/Game%u/disc.gdi",root,i);
+    }
+    /* A tab and a search left from earlier could hide the game. */
+    s.games_filter=KUI_GAMES_FILTER_FAVORITES;strcpy(s.games_query.text,"zelda");
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES && s.games_loading);
+    assert(!strcmp(s.games_path,last->root) && !strcmp(s.games_seek_name,last->name) && s.games_seek);
+    assert(s.games_filter==KUI_GAMES_FILTER_ALL && !s.games_query.text[0]);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.games_loading);
+}
+static void home_continues_last_game(void) {
+    static const struct kui_games_selection last={"/Games/Arcade","Game1"};
+    struct kui_games_selection got;struct kui_shell_view v={0};
+    /* Nothing remembered: no key, no hint. Busy, or with another key: nothing. */
+    reset(KUI_SHELL_HOME);render(&v);assert(!strstr(drawn,"X Continue"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_HOME);
+    kui_shell_set_games_selection(&s,&last);render(&v);assert(strstr(drawn,"X Continue") && strstr(drawn,"Y Volume"));
+    assert(press(KUI_SHELL_X,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_HOME);
+    assert(press(KUI_SHELL_X|KUI_SHELL_Y,false)==KUI_SHELL_MUSIC_CYCLE && s.page==KUI_SHELL_HOME);
+    /* A single game: its launch page, from any Home row, and B leads back. */
+    for(unsigned row=0;row<2u;row++) {
+        continue_from_home(&last,last.root);
+        continue_reply(1);
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_INSPECT && s.page==KUI_SHELL_GAMES_DETAIL);
+        assert(!strcmp(s.games_selected_path,"/Games/Arcade/Game1/disc.gdi") && !s.games_from_files);
+        struct kui_games_detail d={.valid=true,.format=KUI_GAME_IMAGE_GDI,.native_gd=!row,.windows_ce=row,.tracks=3,
+            .boot_lba=45150,.boot_bytes=5000};
+        strcpy(d.path,s.games_selected_path);strcpy(d.product,"T-0001N");strcpy(d.boot_file,row?"0WINCEOS.BIN":"1ST_READ.BIN");
+        kui_shell_set_games_detail(&s,&d);
+        assert(kui_shell_games_detail_arrived(&s)==(row?KUI_SHELL_NONE:KUI_SHELL_VMU_GAME_INFO));
+        assert(s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM && kui_shell_games_continue(&s)==KUI_SHELL_NONE);
+        assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_DETAIL);
+        assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && s.games_selected==1);
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    }
+    /* A pair asks for the version, a disc set for the disc; a folder opens. */
+    continue_from_home(&last,last.root);
+    strcpy(continue_page.entries[1].variant_2048_path,"/Games/Arcade/Game1/2048.gdi");continue_reply(1);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_VARIANTS);
+    continue_from_home(&last,last.root);
+    strcpy(continue_page.entries[1].group,"0123456789abcdef0123456789abcdef");continue_reply(1);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+    assert(!strcmp(s.games_group,continue_page.entries[1].group) && !s.games_continue);
+    continue_from_home(&last,last.root);
+    strcpy(continue_page.entries[1].path,"/Games/Arcade/Game1");continue_page.entries[1].directory=true;continue_reply(1);
+    assert(kui_shell_games_continue(&s)==KUI_SHELL_GAMES_LIST && !strcmp(s.games_path,"/Games/Arcade/Game1") && !s.games_continue);
+    /* Gone. The search answers with the first row; a missing folder answers
+     * with /Games, even when that holds a row of the same name. */
+    for(unsigned folder=0;folder<2u;folder++) {
+        continue_from_home(&last,folder?"/Games":last.root);
+        strcpy(continue_page.entries[0].name,folder?"Game1":"Game0");
+        if(!folder)strcpy(continue_page.entries[1].name,"Renamed");
+        continue_reply(0);
+        assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && !s.games_loading);
+        assert(s.games_listing.count==3 && !strcmp(s.games_listing.message,"The last game was not found. Choose another game."));
+        render(&v);assert(strstr(drawn,"The last game was not found. Choose another game."));
+        /* The row shown instead was not chosen, so X does not open it later. */
+        press(0,false);assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
+        while(s.page!=KUI_SHELL_HOME) {
+            unsigned action=press(KUI_SHELL_B,false);
+            if(action==KUI_SHELL_GAMES_LIST) {strcpy(continue_page.root,"/Games");
+                strcpy(continue_page.entries[0].name,"Arcade");strcpy(continue_page.entries[0].path,"/Games/Arcade");
+                continue_page.entries[0].directory=true;continue_reply(0);}
+        }
+        if(folder)assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
+    }
+    /* Moving in the list is a choice again. */
+    continue_from_home(&last,last.root);strcpy(continue_page.entries[1].name,"Renamed");continue_reply(0);
+    press(KUI_SHELL_DOWN,false);press(0,false);
+    assert(kui_shell_games_selection(&s,&got) && !strcmp(got.name,"Renamed"));
+    /* Stopped, also when the complete list still arrives, and unreadable. */
+    continue_from_home(&last,last.root);assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    continue_reply(1);assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && s.games_selected==1);
+    continue_from_home(&last,last.root);
+    memset(&continue_page,0,sizeof(continue_page));strcpy(continue_page.root,last.root);
+    continue_page.activity_notice=true;strcpy(continue_page.message,"Cannot read this folder. Check storage or scan again.");
+    continue_reply(0);assert(kui_shell_games_continue(&s)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
+    assert(!strncmp(s.games_listing.message,"Cannot read",11));
+    assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&last));
+    /* A on Home only shows the list, as before. */
+    s.page=KUI_SHELL_HOME;s.home_selected=home_index(KUI_SHELL_GAMES);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && !s.games_continue);
+    puts("PASS Home X: last game to its launch page, versions, discs, folder, gone, stopped, unreadable, busy");
 }
 static void games_remembered_selection(void) {
     reset(KUI_SHELL_HOME);
@@ -7750,7 +8294,7 @@ static void launch_manual(void) {
         /* No manual: what to do, until the next press. */
         assert(press(KUI_SHELL_X,false)==KUI_SHELL_MEDIA_OPEN_MANUAL && !s.games_media_notice[0]);
         strcpy(s.games_media_notice,"Download this manual first");render(&view);
-        assert(strstr(drawn,missing) && strstr(drawn,"Scan from internet.") && !strstr(drawn,hint));
+        assert(strstr(drawn,missing) && strstr(drawn,"Games > START > Scan games.") && !strstr(drawn,hint));
         strcpy(s.games_media_notice,"Original PDF saved in KUI/media. Page images unavailable.");
         render(&view);assert(strstr(drawn,s.games_media_notice) && !strstr(drawn,missing));
         assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !kui_shell_media_page(&s));
@@ -9005,7 +9549,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();games_delete_controls();space_rows();space_mark();games_space();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9059,7 +9603,7 @@ int main(int argc,char **argv) {
     vmu_copy_all_controls();vmu_import_controls();vmu_bulk_import_rendering();
     vmu_collection_copy_controls();vmu_collection_controls();vmu_collection_rendering();
     games_screenshot_controls();
-    games_remembered_selection(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
+    games_remembered_selection(); home_continues_last_game(); games_selection_kept_without_rows(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
     selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }
@@ -9071,7 +9615,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); space_mark(); games_space(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

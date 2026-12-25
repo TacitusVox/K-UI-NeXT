@@ -358,6 +358,21 @@ static unsigned music_request_generation;
  * Zero again after a success, a new request, a playlist change or Clear cache. */
 static unsigned music_cache_attempted;
 static uint64_t music_retry_at;
+/* The owner's folder whose songs play one after another. Requires lock; only
+ * the worker writes the names. It lasts as long as no other song is asked for
+ * and nothing stops the music: each of those moves music_request_generation. */
+static struct {
+    char root[KUI_DEST_ROOT_CAP],name[KUI_DEST_NAME_CAP]; /* The song now, or the one to load. */
+    char next[KUI_DEST_NAME_CAP];   /* Once known; empty if there is no other. */
+    uint32_t seed;                  /* Of the shuffled order. */
+    unsigned generation,loops,songs,skipped;
+    int step;                       /* Songs to go on, or back, before the load. */
+    bool load,known,shuffled,back;
+} music_folder;
+static bool music_folder_on(void) {
+    return music_folder.root[0] && music_folder.generation==music_request_generation;
+}
+static bool music_folder_waiting(void) {return music_folder_on() && (music_folder.load || music_folder.step);}
 static struct kui_music_player_page music_listing;
 static struct kui_app_status player_status;
 static unsigned music_listing_generation,music_offset_pending;
@@ -428,10 +443,8 @@ static struct {
 } games_flow_request;
 static struct kui_games_entry games_art_entry,games_art_running_entry;
 static struct kui_games_cover_result games_art_result;
-static struct kui_app_status games_scan_status, games_media_status;
+static struct kui_app_status games_media_status;
 static uint64_t games_media_changed_ms;
-static struct kui_games_scan_review games_scan_review;
-static bool games_scan_retry_pending,games_scan_refreshed,games_scan_retained;
 static struct kui_games_media_job games_media_pending;
 static bool games_media_manual,games_media_readable,games_media_saved;
 static struct kui_media_report_page games_report_page;
@@ -495,6 +508,17 @@ static struct kui_files_request files_request_pending;
 static struct kui_files_job files_job_pending;
 static struct kui_files_preview files_totals_pending;
 static char files_picture_pending[KUI_FILES_PATH_CAP];
+/* Card space: the last folder measured. Only the worker changes or frees it,
+ * under lock; the UI loop reads it only while it holds lock and keeps no
+ * pointer. It lasts until the worker takes any other job. */
+static struct kui_files_sizes *space_table;
+static unsigned space_generation;
+/* What the person marked, and in which table: positions, never names. */
+static uint32_t space_marks_pending[2];
+static unsigned space_generation_pending;
+/* "Delete this game": the image Games listed, whose own folder the job
+ * deletes. Empty for every other File Manager job. */
+static char files_game_pending[KUI_FILES_PATH_CAP];
 static struct kui_files_page files_listing_result;
 static struct kui_files_preview files_preview_result;
 static struct kui_app_status files_status,files_result;
@@ -1077,13 +1101,17 @@ static void configure_music(struct kui_system_settings value,bool volume_only,bo
      * boot defaults to silence. A gain edit must not change that choice. */
     if(volume_only) value.music_enabled=status.enabled;
     if(!value.music_enabled || !value.music_volume) {
-        mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
+        /* Y on Home passes through Off, so a folder waits for the next level. */
+        mutex_lock(&lock);bool folder=music_folder_on();
+        music_requested=-1;++music_request_generation;
+        if(folder) music_folder.generation=music_request_generation;
+        mutex_unlock(&lock);
     }
     kui_music_set_config(value.music_enabled,value.music_volume);
     if(value.music_enabled && value.music_volume && (!volume_only || !status.volume) &&
        !status.loaded && !kui_cd_audio_owns_drive()) {
         mutex_lock(&lock);
-        if(music_requested<0 && status.next_index<KUI_MUSIC_TRACKS) {
+        if(music_requested<0 && !music_folder_waiting() && status.next_index<KUI_MUSIC_TRACKS) {
             music_requested=(int)status.next_index;
             ++music_request_generation;
         }
@@ -1150,6 +1178,127 @@ static bool music_cache(unsigned index) {
     (void)kui_games_storage_release();
     return kui_music_cache_menu(index,music_preload_cancelled);
 }
+/* A song that was chosen has started: its folder follows it. */
+static void music_folder_begin(void) {
+    struct kui_music_status status;
+    kui_music_status_copy(&status);
+    mutex_lock(&lock);
+    memset(&music_folder,0,sizeof(music_folder));
+    const char *slash=strrchr(music_path_pending,'/');
+    if(status.current_index==KUI_MUSIC_CUSTOM_INDEX && music_requested<0 && slash) {
+        snprintf(music_folder.root,sizeof(music_folder.root),"%.*s",
+            slash==music_path_pending?1:(int)(slash-music_path_pending),music_path_pending);
+        snprintf(music_folder.name,sizeof(music_folder.name),"%.*s",KUI_DEST_NAME_CAP-1,slash+1);
+        music_folder.seed=(uint32_t)timer_ms_gettime64();
+        music_folder.generation=music_request_generation;
+    }
+    mutex_unlock(&lock);
+}
+/* One read of the folder: a step to another song, or the name of the next. */
+static bool music_folder_look(bool shuffle) {
+    char found[KUI_DEST_NAME_CAP];unsigned songs;
+    mutex_lock(&lock);int step=music_folder.step;mutex_unlock(&lock);
+    bool ok=kui_music_folder_next(music_folder.root,music_folder.name,step<0,shuffle,music_folder.seed,
+        found,&songs,music_preload_cancelled);
+    mutex_lock(&lock);
+    if(ok) {
+        music_folder.songs=songs;
+        if(!step) {strcpy(music_folder.next,found);music_folder.known=true;}
+        else if(found[0]) {
+            strcpy(music_folder.name,found);
+            music_folder.back=step<0;music_folder.load=true;music_folder.known=false;
+            music_folder.step-=step<0?-1:1;
+        } else {
+            music_folder.step=0;music_folder.load=false;
+            music_folder.next[0]=0;music_folder.known=true;
+        }
+    }
+    mutex_unlock(&lock);
+    return ok;
+}
+static bool music_folder_cancelled(void) {
+    mutex_lock(&lock);
+    bool stop=busy || pending || video_preview || cancel_requested || !music_folder_on() || music_folder.step;
+    mutex_unlock(&lock);
+    return stop;
+}
+/* False only for a fault of the card or the RAM. */
+static bool music_folder_load(void) {
+    char path[KUI_DEST_ROOT_CAP];bool unplayable=false;
+    bool ok=kui_destination_join(path,music_folder.root,music_folder.name) &&
+        kui_music_load_alone(path,music_folder.name,music_folder_cancelled,&unplayable);
+    bool stopped=!ok && music_folder_cancelled();
+    struct kui_music_status status;kui_music_status_copy(&status);
+    mutex_lock(&lock);
+    bool on=music_folder_on();
+    if(ok) {
+        music_folder.load=music_folder.known=false;
+        music_folder.loops=music_folder.skipped=0;music_cache_attempted=0;
+    } else if(!stopped && unplayable) {
+        /* Say why on the Music page and go on in the same direction. */
+        player_status=(struct kui_app_status){.complete=true};
+        snprintf(player_status.message,sizeof(player_status.message),"%.*s. Skipped %.60s",
+            (int)strcspn(status.message,";:"),status.message,music_folder.name);
+        if(++music_folder.skipped<music_folder.songs) music_folder.step=music_folder.back?-1:1;
+        else {
+            music_folder.root[0]=0;
+            snprintf(player_status.message,sizeof(player_status.message),"No other song in this folder can be played.");
+        }
+    }
+    mutex_unlock(&lock);
+    /* Stop, or another choice, came while the last bytes were read. */
+    if(ok && !on) kui_music_pause();
+    return ok || stopped || unplayable;
+}
+/* The card did not answer, or the RAM is short. While the old song still
+ * plays, the end of its next round is soon enough to ask again. With no song
+ * left, the rule for K-UI's own songs holds. Three tries pass over a song. */
+static void music_folder_failed(void) {
+    struct kui_music_status status;kui_music_status_copy(&status);
+    mutex_lock(&lock);
+    bool loading=music_folder.load && !music_folder.step;
+    if(loading || !status.loaded) ++music_cache_attempted;
+    if(loading && !(music_cache_attempted%MUSIC_SONG_TRIES)) music_folder.step=music_folder.back?-1:1;
+    else if(status.loaded) {
+        strcpy(music_folder.next,loading?music_folder.name:"");
+        music_folder.load=false;music_folder.step=0;music_folder.known=true;
+    } else if(music_cache_attempted<MUSIC_SONG_TRIES)
+        music_retry_at=timer_ms_gettime64()+(music_cache_attempted==1u?5000u:15000u);
+    else music_folder.root[0]=0;
+    mutex_unlock(&lock);
+}
+/* A song changes only as it ends. If the worker is busy just then, the song
+ * plays once more and the change waits for its next end. */
+#define MUSIC_FOLDER_END_MS 3000u
+/* Returns true while a folder plays. */
+static bool music_folder_work(const struct kui_music_status *status) {
+    bool shuffle=status->mode==KUI_MUSIC_SHUFFLE;
+    mutex_lock(&lock);
+    if(!music_folder_on()) {mutex_unlock(&lock);return false;}
+    if(music_folder.shuffled!=shuffle) {music_folder.shuffled=shuffle;music_folder.known=false;}
+    if(!music_folder_waiting() && status->mode!=KUI_MUSIC_REPEAT && status->playing &&
+       status->loops!=music_folder.loops && status->elapsed_ms<MUSIC_FOLDER_END_MS) {
+        music_folder.loops=status->loops;music_folder.back=false;
+        /* With no other song, look for one that has been added since. */
+        if(music_folder.next[0]) {strcpy(music_folder.name,music_folder.next);music_folder.load=true;}
+        else music_folder.known=false;
+    }
+    bool work=music_folder_waiting() || !music_folder.known;
+    mutex_unlock(&lock);
+    if(!work) return true;
+    /* One card session, Games' own if it is open, for the song and the look
+     * at what follows it. */
+    kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    bool ok=kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK;
+    while(ok && music_folder.step && !music_preload_cancelled()) ok=music_folder_look(shuffle);
+    if(ok && music_folder.load) ok=music_folder_load();
+    if(ok && !music_folder.known && !music_folder.load && !music_folder.step) ok=music_folder_look(shuffle);
+    bool stopped=music_preload_cancelled();
+    if(!kui_games_storage_done(ok || stopped)) ok=false;
+    if(!ok && !stopped) music_folder_failed();
+    publish_music();
+    return true;
+}
 static void music_idle_work(void) {
     if(kui_cd_audio_owns_drive() || music_preload_cancelled()) return;
     struct kui_music_status status;
@@ -1161,7 +1310,7 @@ static void music_idle_work(void) {
     if(!status.enabled || !status.volume) return;
     static unsigned seen_generation;
     if(seen_generation!=generation) {seen_generation=generation;music_cache_attempted=0;}
-    if(music_retry_waiting()) return;
+    if(music_retry_waiting() || music_folder_work(&status)) return;
     if(wanted>=0) {
         /* A retained custom selection is RAM-only. Never feed it into
          * the bundled filename lookup, even if the mailbox is still pending. */
@@ -1236,6 +1385,13 @@ static void music_playlist_changed(void) {
 static void music_step(int direction) {
     mutex_lock(&lock);
     if(!music_snapshot.enabled || !music_snapshot.volume) {mutex_unlock(&lock);return;}
+    /* A folder of the owner's songs steps in itself, unless it has only one. */
+    if(music_folder_on() && (music_folder_waiting() || !music_folder.known || music_folder.next[0])) {
+        if(music_folder.step*direction<99) music_folder.step+=direction;
+        music_cache_attempted=0;
+        mutex_unlock(&lock);
+        return;
+    }
     unsigned index=music_requested>=0?(unsigned)music_requested:music_snapshot.current_index;
     unsigned wanted=kui_music_next_index_in(&music_snapshot,index,direction);
     music_requested=(int)wanted;
@@ -3085,9 +3241,6 @@ static void publish_cd_audio(void) {
     bool owns=kui_cd_audio_owns_drive();
     mutex_lock(&lock);cd_audio_snapshot=status;cd_drive_owned=owns;++cd_audio_generation;mutex_unlock(&lock);
 }
-static void games_scan_progress(const struct kui_app_status *status) {
-    mutex_lock(&lock);games_scan_status=*status;mutex_unlock(&lock);
-}
 static void games_media_progress(const struct kui_app_status *status) {
     mutex_lock(&lock);
     if(status->done!=games_media_status.done || status->total!=games_media_status.total ||
@@ -3683,13 +3836,28 @@ static bool games_action_changes_content(unsigned action) {
     /* FTP owns its mount and marks its first relevant write in that session. */
     return action==4 || action==5 || action==22 || action==62;
 }
-/* Whether a File Manager job can change what Games lists: the item it takes,
- * or the place and name the item gets, lies in the folder Games watches.
- * Details changes nothing; a job that cannot be read counts as a change. */
 /* The item lies in the folder, or, unless it is a new empty folder, holds it. */
 static bool files_item_reaches(const char *item,const char *folder,bool empty) {
     return kui_files_within(item,folder) || (!empty && kui_files_within(folder,item));
 }
+/* Worker: Card space's table is replaced (NULL: there is none now). The new
+ * generation makes the next view drop the marks, which were for the old table. */
+static void space_table_set(struct kui_files_sizes *table) {
+    mutex_lock(&lock);
+    struct kui_files_sizes *old=space_table;
+    space_table=table;++space_generation;
+    mutex_unlock(&lock);
+    free(old);
+}
+/* UI loop, lock held: the rows Card space asked for, from the table of its
+ * folder if there is one. */
+static void space_view_locked(void) {
+    kui_shell_set_space(&shell,space_table && !strcmp(space_table->path,shell.files_path)?space_table:NULL,
+        space_generation);
+}
+/* Whether a File Manager job can change what Games lists: the item it takes,
+ * or the place and name the item gets, lies in the folder Games watches.
+ * Details changes nothing; a job that cannot be read counts as a change. */
 static bool files_job_changes_games(const struct kui_files_job *job,const char *root) {
     /* Where Games keeps its saved lists and the generation files that say
      * which of them is current. Marking the list advances the generation
@@ -3705,7 +3873,7 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     bool empty=job->op==KUI_FILES_OP_MKDIR;
     if(!root[1] || files_item_reaches(job->source,root,empty) || files_item_reaches(job->source,saved,empty)) return true;
     switch(job->op) {
-    case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: return false;
+    case KUI_FILES_OP_DETAILS: case KUI_FILES_OP_DELETE: case KUI_FILES_OP_DELETE_MARKED: return false;
     case KUI_FILES_OP_MKDIR: memcpy(folder,job->source,sizeof(folder));break;
     case KUI_FILES_OP_RENAME: if(!kui_files_parent(folder,job->source)) return true;break;
     case KUI_FILES_OP_COPY: case KUI_FILES_OP_MOVE:
@@ -3714,6 +3882,22 @@ static bool files_job_changes_games(const struct kui_files_job *job,const char *
     default: return true;
     }
     return !kui_files_join(made,folder,job->name) || kui_files_within(made,root) || files_item_reaches(made,saved,empty);
+}
+/* What files_game_problem returns when the card did not answer. The delete
+ * tells it from a folder that changed by this address. */
+static const char files_game_unread[]="Cannot read the SD card";
+/* "Delete this game" only: NULL when the card itself shows that the job's
+ * folder holds this game and nothing else. Worker, before the check and again
+ * before the delete, each of which then connects to the card for itself. */
+static const char *files_game_problem(void) {
+    if(!files_game_pending[0])return NULL;
+    if(kui_games_storage_open(kui_log)!=KUI_GAMES_STORAGE_OK)return files_game_unread;
+    const char *problem=kui_games_folder_owns(files_job_pending.source,files_game_pending,kui_cancelled)?NULL:
+        kui_cancelled()?"Stopped":kui_games_folder_unread()?files_game_unread:
+        "This folder holds more than this game. Use File Manager.";
+    (void)kui_games_storage_done(true);
+    (void)kui_games_storage_release();
+    return problem;
 }
 static bool games_idle_blocked_locked(void) {
     return busy || pending || video_preview || cancel_requested || games_cache_clear_pending ||
@@ -4188,7 +4372,7 @@ static void games_storage_idle(void) {
  * Row preloading precedes artwork so moving past row eight need not wait for
  * decoding covers. A failed card gets one attempt per viewport/context. */
 static bool games_flow_current(void) {
-    return shell.page==KUI_SHELL_GAMES && !shell.games_loading && !shell.games_scanning &&
+    return shell.page==KUI_SHELL_GAMES && !shell.games_loading &&
         kui_shell_games_view(&shell)==KUI_GAMES_VIEW_FLOW && games_flow_request.valid &&
         shell.games_page==games_flow_request.origin && shell.games_flow_epoch==games_flow_request.epoch &&
         !strcmp(shell.games_path,games_flow_request.root) && !strcmp(shell.games_group,games_flow_request.group) &&
@@ -4233,7 +4417,7 @@ static bool games_flow_idle_work(void) {
 /* Requires the lock. True while the page the work began on is still the one
  * shown, settled, with its selected art done. */
 static bool games_prefetch_current(void) {
-    return shell.page==KUI_SHELL_GAMES && !shell.games_loading && !shell.games_scanning &&
+    return shell.page==KUI_SHELL_GAMES && !shell.games_loading &&
         games_prefetch.valid && shell.games_page==games_prefetch.page &&
         shell.games_filter==games_prefetch.filter &&
         games_query_same(&shell.games_query,&games_prefetch.query) &&
@@ -4344,7 +4528,7 @@ static void games_prefetch_near(const struct kui_games_page *shown,unsigned page
 static bool games_prefetch_idle_work(void) {
     if(kui_cd_audio_owns_drive() || games_idle_cancelled()) return false;
     mutex_lock(&lock);
-    bool showing=shell.page==KUI_SHELL_GAMES && !shell.games_loading && !shell.games_scanning &&
+    bool showing=shell.page==KUI_SHELL_GAMES && !shell.games_loading &&
         !strcmp(shell.games_path,shell.games_listing.root);
     if(showing && (!games_prefetch.valid || shell.games_page!=games_prefetch.page ||
        kui_shell_games_view(&shell)!=games_prefetch.view || shell.games_filter!=games_prefetch.filter ||
@@ -4779,6 +4963,8 @@ static void *worker(void *unused) {
             }
             mutex_unlock(&lock);action=0;
         } else if(action && needs_cd_handoff(action)) publish_cd_audio();
+        if(action && space_table && !(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES) &&
+           !(action==62 && files_job_pending.op==KUI_FILES_OP_DELETE_MARKED)) space_table_set(NULL);
         if(games_action_changes_content(action) && !kui_cancelled()) {
             kui_sd_set_params(KUI_STORAGE_AUTO,true);
             /* A File Manager job elsewhere on the card leaves the saved list
@@ -4878,11 +5064,6 @@ static void *worker(void *unused) {
             if(action>=49 && action<=52) {
                 snprintf(cd_audio_snapshot.message,sizeof(cd_audio_snapshot.message),"Audio CD operation stopped before starting.");
                 ++cd_audio_generation;
-            }
-            if(action==59) {
-                games_scan_status.complete=games_scan_status.stopped=true;
-                games_scan_status.passed=false;
-                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Box art scan stopped before starting");
             }
             if(action==54 || action==109 || action==114) {
                 memset(&games_listing,0,sizeof(games_listing));
@@ -5203,6 +5384,7 @@ static void *worker(void *unused) {
                     music_requested=-1;++music_request_generation;music_cache_attempted=0;
                 }
                 mutex_unlock(&lock);
+                if(result.passed) music_folder_begin();
                 publish_music();
             }
             if(action==54 || action==109 || action==114) {
@@ -5309,67 +5491,68 @@ static void *worker(void *unused) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 games_media_queue_viewer();
             }
-            if(action==59) {
-                kui_sd_set_params(KUI_STORAGE_AUTO,true);
-                struct kui_app_status status={0};struct kui_games_scan_counts counts;
-#if KUI_SCI2_NETWORK_GUI
-                if(kui_cancelled() || kui_games_scan_begin(kui_log))
-#endif
-                {
-                    kui_games_scan_reviewed(&status,&counts,&games_scan_review,games_scan_retry_pending,
-                        games_scan_progress,kui_log,kui_cancelled);
-                    kui_games_cache_clear();games_artwork_changed();
-                    /* A retry must never rediscover or rescan unrelated games.
-                     * Keep the original catalogue outcome visible across retries. */
-                    bool cancelled=false;
-                    if(!games_scan_retry_pending) {
-                        games_scan_refreshed=false;
-                        if(!kui_cancelled()) {
-                            mutex_lock(&lock);
-                            snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Updating game catalogue...");
-                            mutex_unlock(&lock);
-                            games_scan_refreshed=kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,kui_log,kui_cancelled);
-                        }
-                        games_scan_retained=kui_games_library_ready(KUI_GAMES_SCAN_ROOT);
-                        cancelled=!games_scan_refreshed && kui_cancelled();
-                    }
-                    kui_games_scan_catalogue_result(&status,games_scan_refreshed,games_scan_retained,cancelled);
-                }
-#if KUI_SCI2_NETWORK_GUI
-                const char *problem=kui_games_scan_end();
-                if(!status.complete && !problem) {
-                    status.complete=status.stopped=true;
-                    snprintf(status.message,sizeof(status.message),"Box art scan stopped");
-                }
-                if(problem) {
-                    memset(&status,0,sizeof(status));status.complete=true;status.errors=1;
-                    snprintf(status.message,sizeof(status.message),"%s",problem);
-                    kui_games_scan_forget(&games_scan_review);
-                    games_cache_invalidate();
-                }
-#endif
-                games_scan_progress(&status);
-            }
             if(action==60) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_files_page page;
                 kui_files_list(&files_request_pending,&page,kui_log,kui_cancelled);
                 mutex_lock(&lock);files_listing_result=page;++files_listing_generation;mutex_unlock(&lock);
             }
-            if(action==61) {
+            if(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES) {
+                kui_sd_set_params(KUI_STORAGE_AUTO,true);
+                struct kui_files_preview preview={.job=files_job_pending};
+                struct kui_files_sizes *table=calloc(1,sizeof(*table));
+                if(table) preview.ready=kui_files_sizes(files_job_pending.source,table,&preview.status,kui_log,kui_cancelled,files_progress);
+                else {
+                    preview.status=(struct kui_app_status){.complete=true,.errors=1};
+                    snprintf(preview.status.message,sizeof(preview.status.message),"Insufficient memory");
+                }
+                if(!preview.ready) {free(table);table=NULL;}
+                space_table_set(table);
+                mutex_lock(&lock);files_preview_result=preview;++files_preview_generation;mutex_unlock(&lock);
+            } else if(action==61) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_files_preview preview;
-                kui_files_preview(&files_job_pending,&preview,kui_log,kui_cancelled,files_progress);
+                const char *problem=files_game_problem();
+                if(problem) {
+                    memset(&preview,0,sizeof(preview));
+                    preview.job=files_job_pending;preview.status.complete=true;
+                    snprintf(preview.status.message,sizeof(preview.status.message),"%s",problem);
+                } else kui_files_preview(&files_job_pending,&preview,kui_log,kui_cancelled,files_progress);
                 mutex_lock(&lock);files_preview_result=preview;++files_preview_generation;mutex_unlock(&lock);
             }
             if(action==62) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status status;
-                kui_files_commit(&files_job_pending,&files_totals_pending,&status,kui_log,kui_cancelled,files_progress);
+                const char *game_problem;
+                if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED) {
+                    uint32_t gone[2]={0};
+                    if(space_table && space_generation==space_generation_pending &&
+                       !strcmp(space_table->path,files_job_pending.source))
+                        kui_files_sizes_delete(space_table,space_marks_pending,gone,&status,kui_log,kui_cancelled,files_progress);
+                    else {
+                        status=(struct kui_app_status){.complete=true,.errors=1};
+                        snprintf(status.message,sizeof(status.message),"The item or card changed. Review it again.");
+                    }
+                    mutex_lock(&lock);
+                    if(space_table) kui_files_sizes_drop(space_table,gone);
+                    ++space_generation;
+                    mutex_unlock(&lock);
+                } else if((game_problem=files_game_problem())) {
+                    /* A card that did not answer has not shown a change. */
+                    status=(struct kui_app_status){.complete=true,.errors=1};
+                    snprintf(status.message,sizeof(status.message),"%s",game_problem==files_game_unread?game_problem:
+                        "The item or card changed. Review it again.");
+                } else kui_files_commit(&files_job_pending,&files_totals_pending,&status,kui_log,kui_cancelled,files_progress);
                 /* The folder is listed again even after Stop, which ended the run itself. */
                 struct kui_files_page page;
                 kui_files_list(&files_request_pending,&page,kui_log,NULL);
                 mutex_lock(&lock);
+                /* The table's free space was read before this job took items
+                 * away; the listing above read it again, or it is unknown. */
+                if(files_job_pending.op==KUI_FILES_OP_DELETE_MARKED && space_table) {
+                    space_table->free_known=page.ok && page.free_known;
+                    space_table->free_bytes=page.free_bytes;space_table->total_bytes=page.total_bytes;
+                }
                 files_result=status;++files_result_generation;
                 files_listing_result=page;++files_listing_generation;
                 mutex_unlock(&lock);
@@ -6324,14 +6507,16 @@ static bool draw_shell_frame(bool force) {
 #endif
     snprintf(inserted,sizeof(inserted),"%s",disc_snapshot.state==KUI_DISC_IDENTITY_READY?
         disc_snapshot.title:kui_disc_identity_text(disc_snapshot.state));
-    snprintf(music_title,sizeof(music_title),"%s",music_snapshot.title);
+    bool folder_waiting=music_folder_waiting();
+    snprintf(music_title,sizeof(music_title),"%.39s",
+        folder_waiting && !music_snapshot.loaded?music_folder.name:music_snapshot.title);
     music_silent_reason(music_notice,sizeof(music_notice));
     view.music_adpcm=!cd_drive_owned && music_snapshot.adpcm;
     view.music_enabled=music_snapshot.enabled;
     view.music_playing=music_snapshot.playing;
     view.music_paused=music_snapshot.paused;
     view.music_volume=music_snapshot.volume;
-    view.music_change_pending=music_requested>=0;
+    view.music_change_pending=music_requested>=0 || folder_waiting;
     view.music_cache_bytes=music_snapshot.cache_bytes;
     view.music_loading_bytes=music_snapshot.loading_bytes;
     view.music_peak_file_bytes=music_snapshot.peak_file_bytes;
@@ -6340,7 +6525,10 @@ static bool draw_shell_frame(bool force) {
         view.music_mode=music_snapshot.mode;
         view.music_elapsed_seconds=music_snapshot.elapsed_ms/1000u;
         view.music_duration_seconds=(music_snapshot.duration_ms+999u)/1000u;
-        snprintf(view.music_next_title,sizeof(view.music_next_title),"%s",music_snapshot.next_title);
+        bool follows=music_folder_on() && !folder_waiting && music_folder.next[0] &&
+            music_snapshot.mode!=KUI_MUSIC_REPEAT;
+        snprintf(view.music_next_title,sizeof(view.music_next_title),"%.39s",
+            follows?music_folder.next:music_snapshot.next_title);
     }
     if(cd_drive_owned) {
         snprintf(music_title,sizeof(music_title),"Audio CD - Track %u",cd_audio_snapshot.current);
@@ -6358,11 +6546,10 @@ static bool draw_shell_frame(bool force) {
     view.progress_age_ms=now>=progress_updated_ms?now-progress_updated_ms:0;
     bool files_page=shell.page==KUI_SHELL_FILES || shell.page==KUI_SHELL_FILES_ACTIONS ||
         shell.page==KUI_SHELL_FILES_PICK || shell.page==KUI_SHELL_FILES_CONFIRM ||
-        shell.page==KUI_SHELL_FILES_INFO || shell.page==KUI_SHELL_FILES_VIEW;
+        shell.page==KUI_SHELL_FILES_INFO || shell.page==KUI_SHELL_FILES_VIEW || shell.page==KUI_SHELL_FILES_SPACE;
     app_status=shell.page==KUI_SHELL_SCI2_CHECK?sci2_check_status:
         shell.page==KUI_SHELL_SCI_ASYNC_PROBE?sci_async_status:
         files_page?files_status:
-        shell.page==KUI_SHELL_GAMES?games_scan_status:
         shell.page==KUI_SHELL_GAMES_MEDIA?games_media_status:
         shell.page==KUI_SHELL_MEMORY?memory_test_status:
         (shell.page==KUI_SHELL_GAMES_PROBE_CONFIRM || shell.page==KUI_SHELL_GAMES_IMAGE_PROBE_CONFIRM ||
@@ -6583,7 +6770,6 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_GAMES_RETAIL: return 58;
         case KUI_SHELL_GAMES_SMASH_PHANTASY_STAR_II: return 121;
         case KUI_SHELL_GAMES_SMASH_SHINING_FORCE: return 122;
-        case KUI_SHELL_GAMES_SCAN: return 59;
         case KUI_SHELL_GAMES_ART_SOURCE_READ:return KUI_GAMES_ART_SOURCE_READ_JOB;
         case KUI_SHELL_GAMES_ART_SOURCE_SAVE:return KUI_GAMES_ART_SOURCE_SAVE_JOB;
         case KUI_SHELL_MEDIA_DOWNLOAD:return KUI_GAMES_MEDIA_DOWNLOAD_JOB;
@@ -7097,12 +7283,6 @@ int main(void) {
             kui_shell_set_music_listing(&shell,&music_listing);
             seen_music_listing=music_listing_generation;
         }
-        /* Only the worker accesses review storage until it drops busy.
-         * Snapshot the counts, then release its bounded list on dismissal. */
-        if(!busy && shell.games_scanning) {
-            shell.games_scan_count=games_scan_review.count;
-            shell.games_scan_retryable=games_scan_review.retryable!=0;
-        } else if(!busy && games_scan_review.items)kui_games_scan_forget(&games_scan_review);
         if(seen_games_listing!=games_listing_generation) {
             if(games_result_restore)(void)kui_shell_set_games_found_rows(&shell,&games_listing,games_result_epoch,
                 games_result_offset,games_result_view,games_result_selected);
@@ -7147,6 +7327,7 @@ int main(void) {
         if(seen_files_preview!=files_preview_generation) {
             kui_shell_set_files_preview(&shell,&files_preview_result);seen_files_preview=files_preview_generation;
         }
+        if(shell.space_want) space_view_locked();
         if(seen_files_picture!=files_picture_generation) {
             kui_shell_set_files_picture(&shell,&files_picture_result);seen_files_picture=files_picture_generation;
         }
@@ -7292,6 +7473,7 @@ int main(void) {
             if(pending) {busy=true;cancel_requested=false;ui_hz_busy=2;}
             last_draw=0;
         }
+        if(!busy && requested==KUI_SHELL_NONE) requested=kui_shell_games_continue(&shell);
         if(video_preview && input_at>=video_deadline) {
             video_preview=false;shell.video_trial=false;
             safe_video_boot=video_prior_safe;apply_video(video_prior_mode);
@@ -7319,6 +7501,9 @@ int main(void) {
         else if(requested==KUI_SHELL_NONE) {
             requested=vmu_virtual_refresh!=KUI_SHELL_NONE?vmu_virtual_refresh:
                 kui_shell_input(&shell,shell_buttons(pressed),busy);
+            /* A key that changes which rows Card space shows gets them
+             * before this pass paints and before the next key. */
+            if(shell.space_want) space_view_locked();
             if(pressed && !busy && startup_finished)
                 kui_menu_sound_play(pressed&CONT_A?KUI_MENU_SOUND_CONFIRM:KUI_MENU_SOUND_MOVE);
         }
@@ -7438,7 +7623,7 @@ int main(void) {
                 games_media_status=(struct kui_app_status){0};
                 snprintf(games_media_status.message,sizeof(games_media_status.message),"%s",
                     games_media_pending.retry_failed?"Reading last scan results...":
-                    action==KUI_GAMES_MEDIA_DOWNLOAD_JOB?"Starting internet scan...":"Opening media...");
+                    action==KUI_GAMES_MEDIA_DOWNLOAD_JOB?"Starting scan...":"Opening media...");
             } else if(action>=THEME_SCAN_WORK && action<=THEME_CANCEL_WORK) {
                 theme_pending=shell.theme_draft;theme_request_pending=shell.theme_generation;
             }
@@ -7674,7 +7859,12 @@ int main(void) {
             if(action>=60 && action<=63) {
                 files_request_pending=shell.files_request;
                 files_job_pending=shell.files_job;
+                files_game_pending[0]=0;
+                if(shell.files_from_games && files_job_pending.op==KUI_FILES_OP_DELETE)
+                    snprintf(files_game_pending,sizeof(files_game_pending),"%s",shell.games_edit_path);
                 if(action==62) files_totals_pending=shell.files_preview;
+                memcpy(space_marks_pending,shell.space_marks,sizeof(space_marks_pending));
+                space_generation_pending=shell.space_generation;
                 if(action==63) memcpy(files_picture_pending,shell.files_picture.path,sizeof(files_picture_pending));
                 files_status=(struct kui_app_status){0};
             }
@@ -7727,12 +7917,6 @@ int main(void) {
                         "Checking the Wi-Fi firmware image on the card":"Preparing Wi-Fi firmware update");
                     ++wifi_generation;
                 }
-            }
-            if(action==59) {
-                games_scan_retry_pending=shell.games_scan_retry;
-                if(!games_scan_retry_pending)games_scan_status=(struct kui_app_status){0};
-                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"%s",
-                    games_scan_retry_pending?"Checking games...":"Finding games...");
             }
             if(action==79) {
                 probe_status=(struct kui_app_status){0};
@@ -7803,9 +7987,10 @@ int main(void) {
         games_art_request_valid=art_wanted;
         bool flow_motion=kui_shell_games_flow_animating(&shell);
         bool hover_eligible=art_wanted && !buttons && !flow_motion && !shell.games_turning &&
-            !shell.games_scanning && !shell.games_rows_stale && !shell.games_flow_edge_pending &&
+            !shell.games_rows_stale && !shell.games_flow_edge_pending &&
             !shell.confirm_games_identity && !shell.confirm_restart && !games_idle_blocked_locked() &&
             !cd_drive_owned && !screenshot_frame_pending;
+        bool view_changed=games_ui_changed;
         if(games_hover_update_locked(hover_eligible?&art_key:NULL,input_at)) games_ui_changed=true;
         bool is_busy = busy, cd_owned=cd_drive_owned;
         if(games_media_view_ready && !kui_shell_media_page(&shell))cancel_requested=true;
@@ -8000,9 +8185,12 @@ int main(void) {
          * so it is painted in that pass. Held for the new turn, it would be
          * held again by each turn that follows in the same way. The same
          * holds for a shown turn: its busy cap would skip that page, so
-         * what it publishes in a pass that does not paint is remembered. */
+         * what it publishes in a pass that does not paint is remembered.
+         * The end of a hover clip is not such work, and view_changed is
+         * without it: the press that queues the turn took the clip down, and
+         * the page under it is painted once, when the turn ends. */
         bool quiet=!was_busy && kui_ui_quiet_job(is_busy,quiet_job_started,t);
-        bool owed=quiet_job_queued && (games_ui_changed || quiet_changed);
+        bool owed=quiet_job_queued && (view_changed || quiet_changed);
         bool hold=quiet && !owed;
         quiet_job_queued=false;
         bool shown=is_busy && !quiet;

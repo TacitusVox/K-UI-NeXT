@@ -16,6 +16,12 @@ there should be a refresh of the library first, because it errors if it looks fo
 that is no longer there", and "Perhaps it can all be boiled into one function? Without an
 internet connection it will just scan the discs."
 
+**State on 25 December 2026:** Everything approved here is built and on the thread's
+branch, checked on a PC. None of it has run on a console, and no K-UI with it has been
+built for delivery. The boot disc study below follows as its own step. The record, with
+figures, console checks and open questions, is [What changed on 24 and 25
+December](menu-changes-2026-12-25.md).
+
 ## Approved
 
 | # | What the owner approved | Findings |
@@ -32,18 +38,13 @@ internet connection it will just scan the discs."
 
 ### One scan instead of two (2d)
 
-The two overlap already: with Box art on, Scan from internet does what Scan box art does
-before it goes online for a game. It only leaves out finding games that are new on the card.
-The intended behaviour, before the plan is written:
+Built as "Scan games" in Library options. For all games it reads the folders, then each
+disc's own art and title, then downloads what is still missing. Without a connection it
+scans the discs and says so; that is not an error. Connection has an Off choice for a scan
+of the discs only. "Selected game" and the quick Refresh library stay.
 
-- Library options has one entry in their place. For all games it reads the folders, then
-  each disc's own art and title, then downloads what is still missing.
-- Without a connection it scans the discs and says so. That is not an error.
-- Connection gets an Off choice, for a scan of the discs only.
-- "Selected game" stays, and Refresh library stays as the quick one that only reads folders.
-
-Until this is installed, START, then Refresh library before Scan from internet avoids the
-error.
+Until a K-UI with this is installed, START, then Refresh library before Scan from internet
+avoids the error.
 
 ## The boot disc: a study of its own, before the next CD is burned
 

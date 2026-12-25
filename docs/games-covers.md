@@ -8,12 +8,13 @@ works". Scan time per game has not been measured.
 
 ## Using it
 
-1. **Scan once.** In Games, press **START**, then choose **Scan box art**. The
-   scan visits every game in `/Games`, including games inside category
-   folders up to two levels deep, and shows its progress. **B** stops it
-   safely; covers finished so far are kept. When it ends, the library opens
-   with a summary line such as "Box art ready: 34 new, 0 unchanged, 5 without
-   art".
+1. **Scan once.** In Games, press **START**, then choose **Scan games**
+   and **Start scan**. The scan visits every game in `/Games`, including
+   games inside category folders up to two levels deep, and shows its
+   progress. It reads the cover and title from each disc, then downloads
+   missing covers and manuals. With **Connection** set to **Off**, or
+   without a connection, it scans the discs only. **B** stops it safely;
+   covers finished so far are kept.
 2. **Choose a view.** **Y** switches between:
    - **List**: names, with the highlighted game's large cover on the right.
    - **Compact**: two columns of four, each with a small cover.
@@ -138,8 +139,9 @@ No DreamShell code, cover scanner or decoder is used.
 Merge this build's `sd-update` `KUI` folder onto the card and keep the boot
 CD.
 
-1. Open Games, press **START**, choose **Scan box art**. Note roughly how
-   long it takes and the summary line.
+1. Open Games, press **START**, choose **Scan games**, set
+   **Connection** to **Off** and choose **Start scan**. Note roughly how
+   long it takes and the result line.
 2. Press **Y** to see Compact and Gallery, move around, turn a page, and
    open one game's image details.
 3. Leave Games and come back: the last view should return.

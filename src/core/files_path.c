@@ -121,6 +121,55 @@ int kui_files_compare(bool a_directory, const char *a, bool b_directory, const c
     int exact = strcmp(a, b);
     return exact < 0 ? -1 : exact > 0;
 }
+static bool marked(const uint32_t *marks, unsigned row) { return (marks[row / 32u] >> (row % 32u)) & 1u; }
+bool kui_files_sizes_keep(struct kui_files_sizes *table, const struct kui_files_sized *row) {
+    if(!table || !row || table->count > KUI_FILES_SIZES_MAX) return false;
+    unsigned at = table->count;
+    while(at) {
+        const struct kui_files_sized *above = &table->rows[at - 1u];
+        if(above->bytes > row->bytes || (above->bytes == row->bytes &&
+           kui_files_compare(above->directory, above->name, row->directory, row->name) <= 0)) break;
+        --at;
+    }
+    if(at == KUI_FILES_SIZES_MAX) return false;
+    unsigned last = table->count < KUI_FILES_SIZES_MAX ? table->count++ : KUI_FILES_SIZES_MAX - 1u;
+    memmove(&table->rows[at + 1u], &table->rows[at], (last - at) * sizeof(table->rows[0]));
+    table->rows[at] = *row;
+    return true;
+}
+void kui_files_sizes_view(const struct kui_files_sizes *table, const uint32_t *marks, unsigned at,
+                          struct kui_files_sizes_view *out) {
+    if(!out) return;
+    memset(out, 0, sizeof(*out));
+    if(!table || table->count > KUI_FILES_SIZES_MAX) return;
+    out->present = true;
+    out->listed = table->count; out->items = table->items; out->unknown = table->unknown;
+    out->free_known = table->free_known;
+    out->free_bytes = table->free_bytes; out->total_bytes = table->total_bytes;
+    for(unsigned i = 0; i < table->count; ++i) out->total += !marks || marked(marks, i);
+    if(at >= out->total) at = out->total ? out->total - 1u : 0;
+    out->first = at - at % KUI_FILES_ROWS;
+    for(unsigned i = 0, position = 0; i < table->count && out->count < KUI_FILES_ROWS; ++i) {
+        if(marks && !marked(marks, i)) continue;
+        if(position++ >= out->first) out->rows[out->count++] = table->rows[i];
+    }
+}
+void kui_files_sizes_drop(struct kui_files_sizes *table, const uint32_t gone[2]) {
+    if(!table || !gone || table->count > KUI_FILES_SIZES_MAX) return;
+    unsigned kept = 0;
+    for(unsigned i = 0; i < table->count; ++i) {
+        if(marked(gone, i)) {
+            /* It is no longer one of the measured items of this folder. */
+            uint64_t bytes = table->rows[i].bytes;
+            if(table->items) --table->items;
+            table->bytes -= bytes < table->bytes ? bytes : table->bytes;
+            continue;
+        }
+        if(kept != i) table->rows[kept] = table->rows[i];
+        ++kept;
+    }
+    table->count = kept;
+}
 void kui_files_size_text(char out[16], uint64_t bytes) {
     static const char *const units[] = {"B", "KB", "MB", "GB", "TB"};
     if(bytes < 1024u) { snprintf(out, 16, "%u B", (unsigned)bytes); return; }
