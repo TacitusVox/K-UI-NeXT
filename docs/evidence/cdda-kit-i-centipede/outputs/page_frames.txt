@@ -1,0 +1,31 @@
+resident-sci.elf SHA-256 7d66769445e8114e6a9aa158ce1842529f18501a3aac62b0f8a79dd9fe31f9c1
+_kui_retail_resident_dispatch 8C006D10, _kui_vmu_observe_low_failure 8C005AD0, _native_background_map 8C005CBE
+== the ways into the low stop (its callers)
+  8C005CFC bsr	8c005ad0 <_kui_vmu_observe_low_failure>
+  8C006EA4 mov.l	8c006f00 <.LM4646+0x46>,r1	! 8c005ad0 <_kui_vmu_observe_low_failure>
+  8C007516 mov.l	8c007524 <_kui_vmu_observe_return_hook+0x18>,r0	! 8c005ad0 <_kui_vmu_observe_low_failure>
+== stack tops
+  r15 = 8C007FD0 at 8C007228, 8C0072CA, 8C00730C
+  r15 = AC007FE0 at 8C007514
+ok   the GD hook sets r15 = 8C007FD0 (8C007228) and calls the dispatch
+ok   the exit and heap-init return hook sets r15 = AC007FE0 and jumps to the low stop
+== frames
+  dispatch 44 bytes, low stop 40 bytes, native_background_map 8 bytes
+ok   dispatch 44 bytes, low stop 40 bytes
+  GD dispatch -> low stop: SP 8C007F7C
+  return hook -> low stop: SP AC007FB8
+  GD dispatch -> map -> low stop: SP at most 8C007F74 (deeper by the GD service's own frames)
+ok   the low stop has three callers: the map, the dispatch, the return hook
+ok   the page's SP 8C007F7C is the GD dispatch's own stop
+ok   it is not the exit or heap-init hook's stop
+== the dispatch's stop call and the page's stale rows
+ok   8C006EA4/6: the dispatch's call of the low stop (checks A, B, C)
+ok   PR 8C006D8A: the return from the dispatch's bsr kui_retail_gd_dispatch (8C006D86)
+ok   R10 8C006E8A: the return from bsr kui_retail_async_trace (8C006E86)
+ok   R14 8C0052B0: native_loan_blocked
+ok   R9 8C32F200 = the lease 8C31D980 + 0x11880
+ok   FROM = R12 + 0x410 (the stack-row rule, on a stale R12)
+== Centipede's image (launch-timing.txt program_bytes 3,201,376; 1ST_READ.BIN 3,332,420)
+  prefix end 8C31D960 (the pool start); image end 8C33D944 (the clear's start)
+ok   EXPECT is the lease, 0x20 above the pool
+== result: all checks pass

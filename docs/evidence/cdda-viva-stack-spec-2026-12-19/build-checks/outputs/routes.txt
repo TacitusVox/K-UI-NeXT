@@ -1,0 +1,31 @@
+Production route (routes.sh): new = 6cb08771 make log, base = Looney Tunes round A (190f0b61) at the same build ID.
+Standard reader and M against Looney Tunes round A's runs (rowdiff.py BASE NEW):
+std,no-limit: 426 rows, 1 differ   457-T-45003D50-VIVA-ROCK-VEGAS: first.asked_digest, repeat.asked_digest 
+std,7704576: 426 rows, 1 differ   457-T-45003D50-VIVA-ROCK-VEGAS: first.asked_digest, repeat.asked_digest 
+std,4730880: 426 rows, 1 differ   457-T-45003D50-VIVA-ROCK-VEGAS: first.asked_digest, repeat.asked_digest 
+M,7704576: 426 rows, 1 differ   457-T-45003D50-VIVA-ROCK-VEGAS: first.asked_digest, repeat.asked_digest 
+M,4730880: 426 rows, 1 differ   457-T-45003D50-VIVA-ROCK-VEGAS: first.asked_digest, repeat.asked_digest 
+kit C identical
+kit D identical
+kit F identical
+kit G identical
+kit H identical
+kit I identical
+kit J identical
+kit L identical
+Viva's row with the standard reader and with M: READER_TOO_OLD in both builds.
+
+V and V′ over the 426 (route_compare.py):
+426, 1. V′ base vs new K-UI: 426 rows; other programs differing: 0 
+  457-T-45003D50-VIVA-ROCK-VEGAS: first READY -> READY, repeat READY -> READY; moved: file_1, first.asked_digest, first.record, first.stored_key, repeat.asked_digest, repeat.record
+  2. 457-T-45003D50-VIVA-ROCK-VEGAS, V base vs V′ new: moved: file_1, first.asked_digest, first.record, first.stored_key, repeat.asked_digest, repeat.record
+426, 2. V base vs V′ new, other programs: 225 move first.asked_digest, repeat.asked_digest; 200 move file_1, first.asked_digest, first.stored_key, repeat.asked_digest; beyond key-derived fields: 0 
+7704576, 1. V′ base vs new K-UI: 426 rows; other programs differing: 0 
+  457-T-45003D50-VIVA-ROCK-VEGAS: first READY -> READY, repeat READY -> READY; moved: file_1, first.asked_digest, first.record, first.stored_key, repeat.asked_digest, repeat.record
+  2. 457-T-45003D50-VIVA-ROCK-VEGAS, V base vs V′ new: moved: file_1, first.asked_digest, first.record, first.stored_key, repeat.asked_digest, repeat.record
+7704576, 2. V base vs V′ new, other programs: 215 move first.asked_digest, repeat.asked_digest; 200 move file_1, first.asked_digest, first.stored_key, repeat.asked_digest; 10 move nothing; beyond key-derived fields: 0 
+4730880, 1. V′ base vs new K-UI: 426 rows; other programs differing: 0 
+  457-T-45003D50-VIVA-ROCK-VEGAS: first READY -> READY, repeat READY -> READY; moved: file_1, first.asked_digest, first.record, first.stored_key, repeat.asked_digest, repeat.record
+  2. 457-T-45003D50-VIVA-ROCK-VEGAS, V base vs V′ new: moved: file_1, first.asked_digest, first.record, first.stored_key, repeat.asked_digest, repeat.record
+4730880, 2. V base vs V′ new, other programs: 201 move first.asked_digest, repeat.asked_digest; 199 move file_1, first.asked_digest, first.stored_key, repeat.asked_digest; 25 move nothing; beyond key-derived fields: 0 
+PASS: with one reader only Viva's row moves, its route lines unchanged; V to V′ moves no result or record but Viva's

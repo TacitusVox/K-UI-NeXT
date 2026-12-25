@@ -592,6 +592,13 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
         (uint32_t[]){w->player[0].out,w->player[0].out_ticks,w->player[0].out_cycle,
             w->player[0].out_interrupt,w->player[0].skip,w->player[0].skip_ticks},6u);
 #endif
+#if KUI_TOY_CDDA_RUN
+    /* docs/cdda-run-spec.md 9: runs armed, runs that brought fewer than
+     * four blocks, blocks taken from runs, runs ended by a bad block. The
+     * last row of all: the card's reader writes no D N T SEEK row to stand
+     * behind, and here the row leaves out no row written before it (11.6). */
+    toy_report_short(at,end,"RUN ARM SHORT BLK BAD",kui_toy_cdda_run_counts(),4u);
+#endif
     (void)sd;
 }
 #elif KUI_TOY_WIRE_STEADY

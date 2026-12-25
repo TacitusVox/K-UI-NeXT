@@ -39,7 +39,9 @@ enum kui_vmu_native_diagnostics {
 };
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
 #define KUI_VMU_NATIVE_PASSIVE_VERSION 4u
-#if defined(KUI_TOY_CDDA_PAGE) && KUI_TOY_CDDA_PAGE
+#if KUI_NATIVE_LONG_MAP
+#define KUI_VMU_NATIVE_PASSIVE_SPAN 0x10d00u
+#elif defined(KUI_TOY_CDDA_PAGE) && KUI_TOY_CDDA_PAGE
 /* Test 103 (PAGE): the worker's span is one page shorter. */
 #define KUI_VMU_NATIVE_PASSIVE_SPAN 0x11000u
 #elif KUI_NATIVE_VMU_LITE || KUI_NATIVE_BACKGROUND_COMPACT

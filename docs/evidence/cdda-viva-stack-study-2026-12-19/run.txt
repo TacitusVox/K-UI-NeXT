@@ -1,0 +1,26 @@
+candidates 5876 clean 4302 taken 5241
+vtables 101; slots 40; indirect sites 1416 by kind {'other': 761, 'virtual': 710}
+  slot 0: 101 functions
+  slot 1: 101 functions
+  slot 2: 61 functions
+  slot 3: 47 functions
+  slot 4: 42 functions
+  slot 5: 27 functions
+  slot 6: 24 functions
+  slot 7: 18 functions
+  slot 8: 22 functions
+  slot 9: 21 functions
+  slot 10: 14 functions
+  slot 11: 13 functions
+  slot 12: 13 functions
+  slot 13: 12 functions
+  slot 14: 11 functions
+  slot 15: 11 functions
+  slot 16: 8 functions
+  slot 17: 6 functions
+  slot 18: 5 functions
+  slot 19: 3 functions
+  slot 20: 3 functions
+  slot 21: 3 functions
+  slot 22: 3 functions
+  slot 23: 3 functions

@@ -41,8 +41,9 @@ BASELINE_HASHES={
 # in every CE build, resolve off like the Toy switches: the CD music reader's
 # sound-memory read (KUI_NATIVE_GD_SOUND_READ), the run reader (KUI_BG_RUN)
 # and the tail trials (KUI_BG_TAIL, KUI_BG_TAIL_WIDE).
-LATER_SWITCHES=('KUI_NATIVE_GD_SOUND_READ','KUI_BG_RUN','KUI_BG_TAIL','KUI_BG_TAIL_WIDE')
+LATER_SWITCHES=('KUI_NATIVE_GD_SOUND_READ','KUI_BG_RUN','KUI_BG_TAIL','KUI_BG_TAIL_WIDE','KUI_NATIVE_STOP_STEP')
 LATER_HUNKS={'src/loader/retail_async.c':(
+    ('#include "kui/native_stop_step.h"\n',''),
     ('    if(result == KUI_SCI_STREAM_OVERRUN\n#if KUI_CE_SCI_SLOW_AFTER_OVERRUN\n'
      '       /* A fast overrun is refetched by DMA at the slower clock first. */\n'
      '       && !kui_sci_stream_slow_pending()\n#endif\n      ) e.early_polled = 1;\n',
@@ -79,6 +80,9 @@ LATER_HUNKS={'src/loader/retail_async.c':(
      'enum kui_game_result kui_retail_manifest_encode_capacity(const struct kui_retail_manifest *m,\n'
      '    uint8_t out[KUI_RETAIL_IMAGE_WIRE_BYTES], uint32_t async_slots) {\n'
      '    if(!out || (async_slots != KUI_RETAIL_ASYNC_SLOTS && async_slots != KUI_RETAIL_CE_MAP_SLOTS &&\n'
+     '#if KUI_GUI_LONG_MAP\n'
+     '                async_slots != KUI_NATIVE_LONG_MAP_SLOTS &&\n'
+     '#endif\n'
      '                async_slots != KUI_NATIVE_MAP_STANDALONE_SLOTS && async_slots != KUI_NATIVE_MAP_CAP_SLOTS))\n'
      '        return KUI_GAME_INVALID;\n'
      '    enum kui_game_result r = validate_capacity(m, async_slots);\n#else\n'

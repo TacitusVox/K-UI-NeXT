@@ -1,0 +1,13 @@
+base records 195; build records 198; base records with the same record and answers in the build: 195; base records missing or different: 0
+new records: 3 (962 963 964); exactly the named ones: True
+  962-T8107D-50-REVOLT record bf8611b16d5873dbca124ca1339251325cb12028a613d1e06cb1aaddba6b2114 {"coherence": true, "placed": true, "release_head": true, "replay": true} stack_today at the model stack 8C00F3BC: True
+    answers {"call": ["8C078678", "8C078680", "8C078684"], "coherence": true, "driver": 2, "exit": 7, "extent": 2809024, "heap": "3/2", "placed": true, "pool": ["8C2BDCC0", 13902656], "pool_end": "8D000000", "release_head": true, "replay": true, "source": 2940068, "zero_tail": true}
+  963-T-8101M-RE-VOLT record 76b2b84794e24fdf8a0ccd74ced7ef8e61418a88d7acad29f856c9bc0dbde57d {"coherence": true, "placed": true, "release_head": true, "replay": true} stack_today at the model stack 8C00F3BC: True
+    answers {"call": ["8C078678", "8C078680", "8C078684"], "coherence": true, "driver": 2, "exit": 7, "extent": 2809440, "heap": "3/2", "placed": true, "pool": ["8C2BDE60", 13902240], "pool_end": "8D000000", "release_head": true, "replay": true, "source": 2940484, "zero_tail": true}
+  964-T-8109N-RE-VOLT record 02b4ee32f3f371a6f9e8fe8c3e46439f08ab293da593a908fc9a733a6dc70f31 {"coherence": true, "placed": true, "release_head": true, "replay": true} stack_today at the model stack 8C00F3BC: True
+    answers {"call": ["8C0785D8", "8C0785E0", "8C0785E4"], "coherence": true, "driver": 2, "exit": 7, "extent": 2806112, "heap": "3/2", "placed": true, "pool": ["8C2BD160", 13905568], "pool_end": "8D000000", "release_head": true, "replay": true, "source": 2937156, "zero_tail": true}
+build replay true: 198 of 198
+build release_head true: 198 of 198
+build coherence true: 198 of 198
+build placed true: 198 of 198
+PASS

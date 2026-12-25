@@ -1,0 +1,54 @@
+== c-off (standard recipe; c-off is C1 byte for byte)
+== build/c-off/native-ra-aux.elf
+  .front       PROGBITS 8c420000 size   2236 end 8c4208bc AX
+  .exports     PROGBITS 8c421000 size     64 end 8c421040 A
+  .context     PROGBITS ac421040 size   1856 end ac421780 WA
+  .bss         NOBITS   ac421780 size   2144 end ac421fe0 WA
+  .text        PROGBITS 8c422000 size  22444 end 8c4277ac AX
+  .rodata      PROGBITS 8c4277ac size     12 end 8c4277b8 A
+  .image_align PROGBITS 8c4277b8 size      8 end 8c4277c0 A
+  .stack       NOBITS   8c427900 size   1792 end 8c428000 WA
+== build/c-off/native-worker.elf
+  .vmu_native_worker_exports PROGBITS ac100000 size     80 end ac100050 A
+  .text        PROGBITS 8c100050 size  50356 end 8c10c504 AX
+  .rodata      PROGBITS 8c10c504 size   2776 end 8c10cfdc A
+  .immutable_align PROGBITS 8c10cfdc size      4 end 8c10cfe0 A
+  .data        PROGBITS ac10cfe0 size     16 end ac10cff0 WA
+  .image_align PROGBITS ac10cff0 size     16 end ac10d000 A
+  .bss         NOBITS   ac10d000 size  11200 end ac10fbc0 WA
+  .stack       NOBITS   ac110840 size   1984 end ac111000 WA
+30656 build/c-off/native-ra-aux.bin
+2688 build/c-off/native-ra-aux.reloc
+53248 build/c-off/native-worker.bin
+7208 build/c-off/native-worker.reloc
+15124 build/c-off/resident-legacy.bin
+14304 build/c-off/resident-sci.bin
+373808 build/c-off/retail-toy-test-105.kui
+365552 build/c-off/stage.bin
+== c-run (standard recipe; c-off is C1 byte for byte)
+== build/c-run/native-ra-aux.elf
+  .front       PROGBITS 8c420000 size   3728 end 8c420e90 AX
+  .exports     PROGBITS 8c421000 size     64 end 8c421040 A
+  .context     PROGBITS ac421040 size   1856 end ac421780 WA
+  .bss         NOBITS   ac421780 size   2144 end ac421fe0 WA
+  .text        PROGBITS 8c422000 size  22512 end 8c4277f0 AX
+  .rodata      PROGBITS 8c4277f0 size     12 end 8c4277fc A
+  .image_align PROGBITS 8c4277fc size      4 end 8c427800 A
+  .stack       NOBITS   8c427900 size   1792 end 8c428000 WA
+== build/c-run/native-worker.elf
+  .vmu_native_worker_exports PROGBITS ac100000 size     80 end ac100050 A
+  .text        PROGBITS 8c100060 size  51552 end 8c10c9c0 AX
+  .rodata      PROGBITS 8c10c9c0 size   2776 end 8c10d498 A
+  .immutable_align PROGBITS 8c10d498 size      8 end 8c10d4a0 A
+  .data        PROGBITS ac10d4a0 size     16 end ac10d4b0 WA
+  .image_align PROGBITS ac10d4b0 size     16 end ac10d4c0 A
+  .bss         NOBITS   ac10d4c0 size  11264 end ac1100c0 WA
+  .stack       NOBITS   ac110840 size   1984 end ac111000 WA
+30720 build/c-run/native-ra-aux.bin
+2800 build/c-run/native-ra-aux.reloc
+54464 build/c-run/native-worker.bin
+7320 build/c-run/native-worker.reloc
+15124 build/c-run/resident-legacy.bin
+14304 build/c-run/resident-sci.bin
+375312 build/c-run/retail-toy-test-105.kui
+367056 build/c-run/stage.bin

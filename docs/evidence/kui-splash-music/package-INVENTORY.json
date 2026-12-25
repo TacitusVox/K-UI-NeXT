@@ -1,0 +1,56 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-splash-music-18DEC2026-1901-CST-080868ab4032.zip",
+  "prepared": "2026-12-18 19:01 CST (America/Chicago)",
+  "round": "K-UI: the menu music starts on time after the splash; a cancelled song read continues and the first song goes before Games' background card work (docs/kui-splash-music.md)",
+  "source_commit": "080868ab4032fcbd643b4cce13629223f0061c5a",
+  "packaged_at": "080868ab4032fcbd643b4cce13629223f0061c5a",
+  "decisions": "the owner, 19 December: fix the splash music",
+  "gui": {
+    "build": "080868ab4032",
+    "replaced": true,
+    "status": "changed: K-UI 080868ab4032 replaces K-UI a95d29752500",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 080868ab4032: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4021948,
+      "sha256": "61f849dbdab4563b34fa869dddc593cc52373b08816a27e11eb7475baa8027ea",
+      "runtime": {
+        "format": 1,
+        "build": "080868ab4032",
+        "payload_bytes": 4021884,
+        "memory_bytes": 8039140,
+        "crc32": "9bda5f85"
+      },
+      "status": "changed: K-UI 080868ab4032; identical to KUI/runtime.kui",
+      "recipe": "build ID 080868ab4032 = the source commit 080868ab4032fcbd643b4cce13629223f0061c5a (K-UI a95d29752500 plus two changes: a cancelled menu song read continues from its bytes, 26589805; the first song is read before the Games page's background card work, 080868ab), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4021948,
+      "sha256": "61f849dbdab4563b34fa869dddc593cc52373b08816a27e11eb7475baa8027ea",
+      "runtime": {
+        "format": 1,
+        "build": "080868ab4032",
+        "payload_bytes": 4021884,
+        "memory_bytes": 8039140,
+        "crc32": "9bda5f85"
+      },
+      "status": "changed: K-UI 080868ab4032; identical to KUI/boot.kui",
+      "recipe": "build ID 080868ab4032 = the source commit 080868ab4032fcbd643b4cce13629223f0061c5a (K-UI a95d29752500 plus two changes: a cancelled menu song read continues from its bytes, 26589805; the first song is read before the Games page's background card work, 080868ab), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda*.kui": "the CD music reader 78b9fec622e6, the Expendable reader 1ad3ccc4bb61, the CART reader and the R3 trial files; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "every reader module, the report file, updater packages, activation records, banks, settings, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 080868ab4032",
+  "console": "not run on a console; host checks only",
+  "runs": "menu music On, cold boot each: 1 B at the splash then straight into Games; 2 the same while doing actions; 3 the splash played out; C Re-Volt (US, T-8109N, 070F7850) with Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off, the control",
+  "controls": "C Re-Volt US, the one control; its reason is in README.txt"
+}

@@ -1,0 +1,19 @@
+D9 (docs/cdda-sci3-port-spec.md): instructions executed by kui_sci_stream_take for one intact block
+taken from the first area, counted from the disassembly of the linked New resident (today's: build (a);
+SCI3's: build (c)), as evidence/sci4-off-spec/capture-paths.txt counted SCI4's capture. Branch delay slots
+are counted; literal-pool words are not. A count, not a time.
+
+reverse(): today 30 instructions, SCI3 30
+per word: today 75 (programmed), 111 (DMA, turned); SCI3 130 (every block turned)
+per byte of the CRC loop: today 16, SCI3 22
+
+today, programmed block          9692   entry 54, 128 words 9600, end 38
+today, DMA block                14366   entry 54, 128 words 14208, end 104
+SCI3, either kind of block      16738   entry 41, 128 words 16640, end 57
+
+SCI3 against today: DMA block +2372 (+16.5%), programmed block +7046 (+72.7%)
+
+Caveat (independent read, F6): this counts the take alone. The old engine also turned each
+byte while reading a programmed block (two reverse calls per byte in transfer), so a whole programmed
+block is likely not slower with SCI3. For a DMA block the extra is about 2,400 instructions against about
+330 us of wire time per block. A count, not a timing.

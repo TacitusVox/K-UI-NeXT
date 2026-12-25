@@ -68,7 +68,26 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
  * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
 #define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
+#if (defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J) || KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+/* Rule j. Ordinary pair with the compact loader and firmware check. */
+#define KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE 22u
+#endif
+#if KUI_NATIVE_BURRRN
+#define KUI_VMU_NATIVE_EXIT_BURRRN 24u
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+/* Early pair and two post-initialization restart entries. Bit 13. */
+#define KUI_VMU_NATIVE_EXIT_V8J 25u
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_V8J
+#elif KUI_NATIVE_BURRRN
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_BURRRN
+#elif defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE
+#endif
+#else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PD107_PAIR
+#endif
 #else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART
 #endif
@@ -145,6 +164,18 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIR48)                /* 20 */
 #if KUI_NATIVE_PD107
         ,KUI_EXIT_SHAPE_WORD(2u,THIRD|THUNK|FOURTH,THIRD|THUNK|FOURTH,PAIR18) /* 21 */
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+        ,KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,0u,PAIR48|COMPACT)           /* 22 */
+#elif KUI_NATIVE_BURRRN
+        ,0u /* family 22 is not offered here */
+#endif
+#if KUI_NATIVE_BURRRN
+        ,0u, /* family 23 is not offered here */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIRED|THUNK106) /* 24 */
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        ,[24]=KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIRED)
+#endif
 #endif
 #endif
     };
@@ -152,6 +183,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
     uint32_t family=e->family-1u;
     if(family>=sizeof(kui_vmu_native_exit_shape_words)/sizeof(kui_vmu_native_exit_shape_words[0])) return false;
     uint32_t shape=kui_vmu_native_exit_shape_words[family];
+#if KUI_NATIVE_BURRRN || (defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J)
+    if(!shape) return false; /* the families not offered here */
+#endif
     if(e->count!=(shape&7u)) return false;
     uint32_t zero=(!e->entries[2])|((!e->exec_thunk)<<1)|((!e->entries[3])<<2);
     if((zero&((shape>>3)&7u))!=((shape>>6)&7u)) return false;
@@ -176,6 +210,12 @@ static inline uint32_t kui_vmu_native_exit_window(const struct kui_vmu_native_ex
         e->family==KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL
 #if KUI_NATIVE_EXIT_RULE_FORMS
         || e->family==KUI_VMU_NATIVE_EXIT_EARLY_LOADER
+#if KUI_NATIVE_BURRRN
+        || e->family==KUI_VMU_NATIVE_EXIT_BURRRN
+#endif
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+        || e->family==KUI_VMU_NATIVE_EXIT_V8J
+#endif
 #endif
         ) && !i?8u:12u;
 }
@@ -210,6 +250,10 @@ static inline bool kui_vmu_native_exit_hooked(const struct kui_vmu_native_exit *
  * Does not install hooks or prove arbitrary synthesized/indirect control flow.
  * Caller must terminally intercept all returned entries before gameplay. Out
  * clears on failure except overlapping image/output, which is untouched. */
+#if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
+/* E2: whether a family 19 or 20 record's restart routine clears from inside the image. */
+bool kui_vmu_native_exit_crt_zero_bss(const void *image,size_t bytes,const struct kui_vmu_native_exit *);
+#endif
 bool kui_vmu_native_exit_discover(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_exit *out);
 /* Rebind the early SDK's terminal heads and bounded literal-pool witnesses
@@ -238,6 +282,12 @@ bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t 
  * using the literal island proof. With no rule bit it is the first call's
  * check (an ordinary family); with bits it is the second call's (exactly one
  * rule, its family). Out and overlap behave as above. */
+#if KUI_NATIVE_ISLAND_PAIR
+bool kui_vmu_native_exit_pair_image(const uint8_t sha256[32],size_t bytes);
+bool kui_vmu_native_exit_discover_pair(const void *,size_t,uint32_t load,
+    const struct kui_vmu_native_patch_window *,size_t count,uint32_t rules,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+#endif
 bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
     struct kui_vmu_native_exit *out);

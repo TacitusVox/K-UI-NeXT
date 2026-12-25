@@ -1,0 +1,36 @@
+# SHA-256, standard recipe
+37159ab1a6d6b845d28e4d87016e270d25cf835afa20a4f772e906409fb3b50d  c-off/retail-toy-test-105.kui
+dd82afc46df4ef99fd81d5e3d2276cead023c49dc258128c92ad0cc1c490e00a  c-off/resident-sci.bin
+0c760bad03554621e3b7302c9b1820085e0387a601a90b5e3f9f1b545dc9303c  c-off/resident-legacy.bin
+1444eac0a60b425a34d7a4d004e68d2088868525b3627351169d7a97233bcce9  c-off/native-ra-aux.bin
+081e5ed2c632b81dd604d3ce3cb6e255c353f516a526603b2ec1cac484b20cee  c-off/native-worker.bin
+cbb6f0b2c746d4a0f75caf2be9cf2b34011db925f13ba5ba1872eacff4f6ee47  c-run/retail-toy-test-105.kui
+dd82afc46df4ef99fd81d5e3d2276cead023c49dc258128c92ad0cc1c490e00a  c-run/resident-sci.bin
+0c760bad03554621e3b7302c9b1820085e0387a601a90b5e3f9f1b545dc9303c  c-run/resident-legacy.bin
+f9705298320fafb666934ccc84498d591ab22858dcec0e26ced4b849379778c2  c-run/native-ra-aux.bin
+69fbb0c95f58eb5c6b72d134fbc99524a4803e46e193486622b62585610e29b3  c-run/native-worker.bin
+# C1 as reproduced from 0c3dccf3 (docs/evidence/cdda-sci3-port)
+37159ab1a6d6b845d28e4d87016e270d25cf835afa20a4f772e906409fb3b50d  C1/retail-toy-test-105.kui
+dd82afc46df4ef99fd81d5e3d2276cead023c49dc258128c92ad0cc1c490e00a  C1/resident-sci.bin
+0c760bad03554621e3b7302c9b1820085e0387a601a90b5e3f9f1b545dc9303c  C1/resident-legacy.bin
+1444eac0a60b425a34d7a4d004e68d2088868525b3627351169d7a97233bcce9  C1/native-ra-aux.bin
+081e5ed2c632b81dd604d3ce3cb6e255c353f516a526603b2ec1cac484b20cee  C1/native-worker.bin
+# low residents of all 15 recipes, switch on (v1-*) against switch off (v0-*); each recipe carries its own build number, so they are compared within the recipe
+std: New and Legacy low residents identical, switch off and on (ec3ebbc9de52 631fb3c264a9)
+exp: New and Legacy low residents identical, switch off and on (05cb556fde94 2c4317032227)
+cart: New and Legacy low residents identical, switch off and on (2cc2dfc74839 98d9c7ee0027)
+D: New and Legacy low residents identical, switch off and on (8eb89c885414 fd8517cc3db7)
+F: New and Legacy low residents identical, switch off and on (8d239b2bc36c e6a88222729e)
+G: New and Legacy low residents identical, switch off and on (468fb18ca277 1210f4def940)
+H: New and Legacy low residents identical, switch off and on (36fa476ea6ce 1e6f2ebd2dc2)
+I: New and Legacy low residents identical, switch off and on (7a6590922217 bd7c0e7b75cb)
+C: New and Legacy low residents identical, switch off and on (da2902259244 61e6e19d599e)
+J: New and Legacy low residents identical, switch off and on (ebc9f71331e8 d028a7907c42)
+L: New and Legacy low residents identical, switch off and on (49e4e0a9ebd6 31bfc5aea110)
+V: New and Legacy low residents identical, switch off and on (886a150aaf8e a8546f49e4ce)
+M: New and Legacy low residents identical, switch off and on (a715f6102394 c161a7ad35fc)
+V2: New and Legacy low residents identical, switch off and on (cc669d049852 6508a28c9e72)
+S: New and Legacy low residents identical, switch off and on (7fb3bc87dfbd 540948ee1130)
+# standard recipe with C1's build number
+c-run: New and Legacy low residents identical to C1's
+c-off: the whole module identical to C1

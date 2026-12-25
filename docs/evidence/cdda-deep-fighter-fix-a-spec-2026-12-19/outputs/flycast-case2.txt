@@ -1,0 +1,19 @@
+git blob 0ecde7993bc546bd49f473c5ef40eabfe9b423ab: matches the record
+  72  
+  73  	// Load IP.BIN bootstrap
+  74  	libGDR_ReadSector(GetMemPtr(0x8c008000, 0), base_fad, 16, 2048);
+
+ 374  	case 2:	// check disk
+ 375  		{
+ 376  			u32 diskType = libGDR_GetDiscType();
+ 377  			if (diskType == NoDisk || diskType == Open) {
+ 378  				p_sh4rcb->cntx.r[0] = -1;
+ 379  			}
+ 380  			else {
+ 381  				p_sh4rcb->cntx.r[0] = 0;
+ 382  				// Reload part of IP.BIN bootstrap
+ 383  				libGDR_ReadSector(GetMemPtr(0x8c008100, 0), base_fad, 7, 2048);
+ 384  			}
+ 385  		}
+ 386  		break;
+

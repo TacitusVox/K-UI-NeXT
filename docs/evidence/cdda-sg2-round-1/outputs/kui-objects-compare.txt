@@ -1,0 +1,19 @@
+c3 vs base: objects differing: ./src/apps/games_retail.o ./src/apps/media_download.o
+off vs base: objects differing: ./src/apps/games_retail.o ./src/apps/media_download.o
+on vs off: objects differing: ./src/apps/games_retail.o ./src/apps/media_download.o
+c3 runtime.kui = base runtime.kui (byte for byte)
+
+Without debug sections (sh-elf-objcopy -R .comment -g), SHA-256 prefix:
+  src/apps/games_retail.o base 40667e2f85b9049e
+  src/apps/games_retail.o c3 40667e2f85b9049e
+  src/apps/games_retail.o off d17a6c3a27a0fa23
+  src/apps/games_retail.o on 909eda28ecc0fa4c
+  src/apps/media_download.o base 99930e35d9832388
+  src/apps/media_download.o c3 99930e35d9832388
+  src/apps/media_download.o off 99930e35d9832388
+  src/apps/media_download.o on 99930e35d9832388
+All builds: worktree m-build/kwt (one path), build ID 6e6ba115ca11; base 914a28b4 (before N1), c3 11c2144f (commit 3 and its pin, switch off by default), off 6e6ba115 with GUI_LARGE_ROWS=0, on 6e6ba115 (the delivery build).
+  base runtime.kui 6bae504b2ac685aff370cd87b47b1da0dbca87b0e9172e52e33b22e27b69fd89 4034844 bytes
+  c3 runtime.kui 6bae504b2ac685aff370cd87b47b1da0dbca87b0e9172e52e33b22e27b69fd89 4034844 bytes
+  off runtime.kui 1e148d1cec949a147612ade102f35001fff392bcff8a29d45a674f06a5b56676 4035124 bytes
+  on runtime.kui 2280a871c99ea2cd6ec1273730ae8708d17ac1df42f7c26685181767f5b2235c 4038668 bytes

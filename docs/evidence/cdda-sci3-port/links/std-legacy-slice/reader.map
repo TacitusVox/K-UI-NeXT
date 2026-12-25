@@ -1,0 +1,268 @@
+Archive member included to satisfy reference by file (symbol)
+
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+                              /tmp/ccSxrxba.ltrans0.ltrans.o (__udivsi3)
+
+Discarded input sections
+
+ .data          0x00000000        0x0 /tmp/ccSxrxba.ltrans0.ltrans.o
+ .comment       0x00000000       0x13 /tmp/ccSxrxba.ltrans0.ltrans.o
+ .comment       0x00000000       0x13 /tmp/cc4qpdXj.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/cccSaONh.debug.temp.o
+ .debug_info    0x00000000      0x24f /tmp/ccLsbJOo.debug.temp.o
+ .debug_abbrev  0x00000000       0xf5 /tmp/ccLsbJOo.debug.temp.o
+ .debug_line    0x00000000       0x4c /tmp/ccLsbJOo.debug.temp.o
+ .debug_str     0x00000000      0x285 /tmp/ccLsbJOo.debug.temp.o
+ .debug_line_str
+                0x00000000       0xf5 /tmp/ccLsbJOo.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/ccLsbJOo.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/ccJnxeCH.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/ccKBSj3x.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/ccR8ouCl.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/cc5OcelR.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/ccrvVHDn.debug.temp.o
+ .comment       0x00000000       0x13 /tmp/ccfhLGBR.debug.temp.o
+ .text          0x00000000        0x0 build/r-std/legacy/resident_asm.o
+ .data          0x00000000        0x0 build/r-std/legacy/resident_asm.o
+ .bss           0x00000000        0x0 build/r-std/legacy/resident_asm.o
+ .data          0x00000000        0x0 /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+ .bss           0x00000000        0x0 /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+ .text          0x00000000        0x0 build/r-std/legacy/observe_boot_asm.o
+ .data          0x00000000        0x0 build/r-std/legacy/observe_boot_asm.o
+ .bss           0x00000000        0x0 build/r-std/legacy/observe_boot_asm.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD build/r-std/legacy/src/loader/vmu_native_background_resident.o
+LOAD /tmp/ccSxrxba.ltrans0.ltrans.o
+LOAD /tmp/cc4qpdXj.debug.temp.o
+LOAD /tmp/cccSaONh.debug.temp.o
+LOAD /tmp/ccLsbJOo.debug.temp.o
+LOAD /tmp/ccJnxeCH.debug.temp.o
+LOAD /tmp/ccKBSj3x.debug.temp.o
+LOAD /tmp/ccR8ouCl.debug.temp.o
+LOAD /tmp/cc5OcelR.debug.temp.o
+LOAD /tmp/ccrvVHDn.debug.temp.o
+LOAD /tmp/ccfhLGBR.debug.temp.o
+LOAD build/r-std/legacy/src/core/retail_gd.o
+LOAD build/r-std/legacy/src/core/retail_pace.o
+LOAD build/r-std/legacy/src/loader/minic.o
+LOAD build/r-std/legacy/src/core/retail_image.o
+LOAD build/r-std/legacy/src/loader/retail_display.o
+LOAD /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3-cdda/evidence/links/std-legacy-slice/sci3.o
+LOAD build/r-std/legacy/src/core/retail_cursor.o
+LOAD build/r-std/legacy/src/loader/retail_async.o
+LOAD build/r-std/legacy/resident_asm.o
+LOAD build/r-std/legacy/observe_boot_asm.o
+LOAD /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a
+                0x8c004000                        . = 0x8c004000
+
+.entry          0x8c004000       0x24
+ *(.entry)
+ .entry         0x8c004000       0x24 build/r-std/legacy/resident_asm.o
+                0x8c004000                start
+
+.text           0x8c004024     0x3208
+ *(.text .text.*)
+ .text          0x8c004024     0x2da4 /tmp/ccSxrxba.ltrans0.ltrans.o
+                0x8c0056c4                kui_retail_menu_return
+                0x8c005720                kui_vmu_native_background_manifest_bind
+                0x8c0059b4                kui_vmu_observe_low_failure
+                0x8c005aac                memset
+                0x8c005ac6                kui_vmu_native_background_init
+                0x8c005e70                memcpy
+                0x8c005f04                kui_retail_gd_dispatch
+                0x8c006844                kui_sci_sd_release
+                0x8c006960                kui_sci_sd_acquire
+                0x8c006a40                kui_retail_resident_dispatch
+                0x8c006d64                kui_retail_async_irq
+ .text.retail_hook
+                0x8c006dc8      0x10c build/r-std/legacy/resident_asm.o
+                0x8c006dc8                kui_retail_resident_hook
+                0x8c006dce                kui_retail_gd_c0_hook
+                0x8c006dd4                kui_retail_gd_1000_hook
+                0x8c006dda                kui_retail_gd_10f0_hook
+                0x8c006e98                kui_retail_menu_hook
+ .text.retail_vectors
+                0x8c006ed4       0x38 build/r-std/legacy/resident_asm.o
+                0x8c006ed4                kui_retail_vector_forward
+                0x8c006ee0                kui_retail_vector_interrupt
+ .text.retail_irq
+                0x8c006f0c      0x188 build/r-std/legacy/resident_asm.o
+                0x8c006f0c                kui_retail_irq_entry
+                0x8c006f7c                kui_retail_release_100
+                0x8c006f86                kui_retail_release_400
+                0x8c006f90                kui_retail_release_600
+                0x8c007014                kui_retail_rehook
+ .text          0x8c007094       0x6c /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+                0x8c0070b6                __udivsi3
+ .text.vmu_observe_boot
+                0x8c007100      0x12c build/r-std/legacy/observe_boot_asm.o
+                0x8c007100                kui_vmu_observe_heap_hook
+                0x8c007210                kui_vmu_observe_return_hook
+
+.vmu_sd_lease   0x8c00722c      0x2fc
+                0x8c00722c                        __vmu_sd_lease_begin = .
+ *(.vmu_sd_lease)
+ .vmu_sd_lease  0x8c00722c      0x2fc /tmp/ccSxrxba.ltrans0.ltrans.o
+                0x8c00722c                kui_vmu_observe_sd_lease
+                0x8c007528                        __vmu_sd_lease_end = .
+
+.toy_pio_payload
+ *(.toy_pio_payload)
+
+.rodata         0x8c007528      0x1e4
+ *(.rodata .rodata.*)
+ .rodata.str1.4
+                0x8c007528       0xa0 /tmp/ccSxrxba.ltrans0.ltrans.o
+ .rodata        0x8c0075c8      0x144 /tmp/ccSxrxba.ltrans0.ltrans.o
+
+.rela.dyn       0x8c00770c        0x0
+ .rela.entry    0x8c00770c        0x0 build/r-std/legacy/resident_asm.o
+ .rela.text     0x8c00770c        0x0 build/r-std/legacy/resident_asm.o
+
+.data
+ *(.data .data.*)
+                0x8c00770c                        . = ALIGN (0x4)
+                0x8c00770c                        __retail_resident_binary_end = .
+
+.bss            0x8c007720       0x80
+                0x8c007720                        __retail_resident_bss_begin = .
+ *(.bss .bss.* COMMON)
+ .bss           0x8c007720       0x20 /tmp/ccSxrxba.ltrans0.ltrans.o
+                0x8c007720                kui_retail_hook_fault
+                0x8c007724                kui_retail_original_menu
+                0x8c007728                kui_retail_hook_sr
+                0x8c00772c                kui_retail_hook_source
+                0x8c007730                kui_retail_hook_active
+                0x8c007734                kui_retail_async_region_storage
+ .bss.vmu_observe_control
+                0x8c007740       0x60 build/r-std/legacy/observe_boot_asm.o
+                0x8c007740                kui_vmu_observe_boot_control
+                0x8c007780                kui_vmu_native_heap_original
+                0x8c0077a0                        . = ALIGN (0x4)
+                0x8c0077a0                        __retail_resident_bss_end = .
+                0x8c007ba0                        __retail_hook_stack_bottom = DEFINED (__kui_toy_slow_retry_stack_bottom)?__kui_toy_slow_retry_stack_bottom:0x8c007ba0
+                0x8c007d00                        __retail_hook_stack = DEFINED (__kui_toy_slow_retry_stack_top)?__kui_toy_slow_retry_stack_top:0x8c007d00
+                0x00000001                        ASSERT ((_start == 0x8c004000), resident entry moved)
+                0x00000001                        ASSERT ((((__retail_hook_stack - __retail_hook_stack_bottom) == 0x160) && (__retail_hook_stack < 0x8c008000)), retail service stack exceeds its firmware reservation)
+                0x00000001                        ASSERT ((__retail_resident_bss_end <= __retail_hook_stack_bottom), retail resident overlaps its guarded service stack)
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/sci3-cdda/evidence/links/std-legacy-slice/reader.elf elf32-shl)
+
+.debug_info     0x00000000     0xc0f5
+ .debug_info    0x00000000     0x421b /tmp/ccSxrxba.ltrans0.ltrans.o
+ .debug_info    0x0000421b     0x1e29 /tmp/cc4qpdXj.debug.temp.o
+                0x0000421b                vmu_native_background_resident.c.742bd791
+ .debug_info    0x00006044      0xe77 /tmp/cccSaONh.debug.temp.o
+                0x00006044                retail_gd.c.3dd7e536
+ .debug_info    0x00006ebb      0x1e6 /tmp/ccJnxeCH.debug.temp.o
+                0x00006ebb                minic.c.9092db9d
+ .debug_info    0x000070a1      0xf0c /tmp/ccKBSj3x.debug.temp.o
+                0x000070a1                retail_image.c.06096178
+ .debug_info    0x00007fad      0x3f2 /tmp/ccR8ouCl.debug.temp.o
+                0x00007fad                retail_display.c.04b39d51
+ .debug_info    0x0000839f     0x1d2e /tmp/cc5OcelR.debug.temp.o
+                0x0000839f                sci3.c.10b42b42
+ .debug_info    0x0000a0cd      0x67a /tmp/ccrvVHDn.debug.temp.o
+                0x0000a0cd                retail_cursor.c.47aa11cb
+ .debug_info    0x0000a747     0x19ae /tmp/ccfhLGBR.debug.temp.o
+                0x0000a747                retail_async.c.313e8b2a
+
+.debug_abbrev   0x00000000     0x169c
+ .debug_abbrev  0x00000000      0x31b /tmp/ccSxrxba.ltrans0.ltrans.o
+ .debug_abbrev  0x0000031b      0x3fa /tmp/cc4qpdXj.debug.temp.o
+ .debug_abbrev  0x00000715      0x291 /tmp/cccSaONh.debug.temp.o
+ .debug_abbrev  0x000009a6       0xab /tmp/ccJnxeCH.debug.temp.o
+ .debug_abbrev  0x00000a51      0x262 /tmp/ccKBSj3x.debug.temp.o
+ .debug_abbrev  0x00000cb3      0x14c /tmp/ccR8ouCl.debug.temp.o
+ .debug_abbrev  0x00000dff      0x33b /tmp/cc5OcelR.debug.temp.o
+ .debug_abbrev  0x0000113a      0x177 /tmp/ccrvVHDn.debug.temp.o
+ .debug_abbrev  0x000012b1      0x3eb /tmp/ccfhLGBR.debug.temp.o
+
+.debug_loclists
+                0x00000000     0x4f2d
+ .debug_loclists
+                0x00000000     0x4f2d /tmp/ccSxrxba.ltrans0.ltrans.o
+
+.debug_aranges  0x00000000       0x28
+ .debug_aranges
+                0x00000000       0x28 /tmp/ccSxrxba.ltrans0.ltrans.o
+
+.debug_rnglists
+                0x00000000      0xa10
+ .debug_rnglists
+                0x00000000      0xa10 /tmp/ccSxrxba.ltrans0.ltrans.o
+
+.debug_line     0x00000000     0x87d9
+ .debug_line    0x00000000     0x8441 /tmp/ccSxrxba.ltrans0.ltrans.o
+ .debug_line    0x00008441       0xbe /tmp/cc4qpdXj.debug.temp.o
+ .debug_line    0x000084ff       0x64 /tmp/cccSaONh.debug.temp.o
+ .debug_line    0x00008563       0x48 /tmp/ccJnxeCH.debug.temp.o
+ .debug_line    0x000085ab       0x64 /tmp/ccKBSj3x.debug.temp.o
+ .debug_line    0x0000860f       0x48 /tmp/ccR8ouCl.debug.temp.o
+ .debug_line    0x00008657       0x8c /tmp/cc5OcelR.debug.temp.o
+ .debug_line    0x000086e3       0x56 /tmp/ccrvVHDn.debug.temp.o
+ .debug_line    0x00008739       0xa0 /tmp/ccfhLGBR.debug.temp.o
+
+.debug_str      0x00000000     0x297d
+ .debug_str     0x00000000     0x297d /tmp/ccSxrxba.ltrans0.ltrans.o
+                                0x186 (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/cc4qpdXj.debug.temp.o
+                               0x1993 (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/cccSaONh.debug.temp.o
+                                0xa08 (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/ccJnxeCH.debug.temp.o
+                                0x20b (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/ccKBSj3x.debug.temp.o
+                                0x966 (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/ccR8ouCl.debug.temp.o
+                                0x31a (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/cc5OcelR.debug.temp.o
+                               0x1188 (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/ccrvVHDn.debug.temp.o
+                                0x5d8 (size before relaxing)
+ .debug_str     0x0000297d        0x0 /tmp/ccfhLGBR.debug.temp.o
+                               0x17e6 (size before relaxing)
+
+.debug_line_str
+                0x00000000      0x369
+ .debug_line_str
+                0x00000000      0x369 /tmp/ccSxrxba.ltrans0.ltrans.o
+                                0x178 (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/cc4qpdXj.debug.temp.o
+                                0x29e (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/cccSaONh.debug.temp.o
+                                0x14e (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/ccJnxeCH.debug.temp.o
+                                 0xdc (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/ccKBSj3x.debug.temp.o
+                                0x152 (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/ccR8ouCl.debug.temp.o
+                                 0xf6 (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/cc5OcelR.debug.temp.o
+                                0x1a6 (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/ccrvVHDn.debug.temp.o
+                                0x117 (size before relaxing)
+ .debug_line_str
+                0x00000369        0x0 /tmp/ccfhLGBR.debug.temp.o
+                                0x207 (size before relaxing)
+
+.debug_frame    0x00000000      0x930
+ .debug_frame   0x00000000      0x930 /tmp/ccSxrxba.ltrans0.ltrans.o

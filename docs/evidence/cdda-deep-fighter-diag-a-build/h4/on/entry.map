@@ -1,0 +1,115 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 build/native-standalone-general/entry_asm.o
+ .data          0x00000000        0x0 build/native-standalone-general/entry_asm.o
+ .bss           0x00000000        0x0 build/native-standalone-general/entry_asm.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD build/native-standalone-general/entry_asm.o
+                0x8c010000                        . = 0x8c010000
+
+.entry          0x8c010000       0x38
+ *(.entry)
+ .entry         0x8c010000       0x38 build/native-standalone-general/entry_asm.o
+                0x8c010000                start
+                0x00000001                        ASSERT ((SIZEOF (.entry) <= 0x100), retail entry exceeds header)
+                0x8c010100                        . = 0x8c010100
+
+.package_header
+                0x8c010100       0x40
+ *(.package_header)
+ .package_header
+                0x8c010100       0x40 build/native-standalone-general/entry_asm.o
+                0x00000001                        ASSERT ((SIZEOF (.package_header) == 0x40), retail header must be 64 bytes)
+                0x8c010140                        . = 0x8c010140
+
+.ce_map_capability
+ *(.ce_map_capability)
+                0x00000001                        ASSERT (((SIZEOF (.ce_map_capability) == 0x0) || (SIZEOF (.ce_map_capability) == 0x10)), CE map capability must be 16 bytes)
+                0x8c010150                        . = 0x8c010150
+
+.armada_all_on_capability
+ *(.armada_all_on_capability)
+                0x00000001                        ASSERT (((SIZEOF (.armada_all_on_capability) == 0x0) || (SIZEOF (.armada_all_on_capability) == 0x10)), Armada all-on capability must be 16 bytes)
+                0x8c010160                        . = 0x8c010160
+
+.native_map_capability
+                0x8c010160       0x10
+ *(.native_map_capability)
+ .native_map_capability
+                0x8c010160       0x10 build/native-standalone-general/entry_asm.o
+                0x00000001                        ASSERT (((SIZEOF (.native_map_capability) == 0x0) || (SIZEOF (.native_map_capability) == 0x10)), native map capability must be 16 bytes)
+                0x8c010170                        . = 0x8c010170
+
+.native_heap_capability
+ *(.native_heap_capability)
+                0x00000001                        ASSERT (((SIZEOF (.native_heap_capability) == 0x0) || (SIZEOF (.native_heap_capability) == 0x10)), native heap capability must be 16 bytes)
+                0x8c010180                        . = 0x8c010180
+
+.vmu_launch_header
+ *(.vmu_launch_header)
+                0x00000001                        ASSERT (((SIZEOF (.vmu_launch_header) == 0x0) || (SIZEOF (.vmu_launch_header) == 0x40)), VMU launch capability must be 64 bytes)
+                0x8c0101c0                        . = 0x8c0101c0
+
+.cold_image_header
+ *(.cold_image_header)
+                0x00000001                        ASSERT (((SIZEOF (.cold_image_header) == 0x0) || (SIZEOF (.cold_image_header) == 0x18)), Cold image capability must be 24 bytes)
+                0x8c0101e0                        . = 0x8c0101e0
+
+.smash_native_gin_capability
+ *(.smash_native_gin_capability)
+                0x00000001                        ASSERT (((SIZEOF (.smash_native_gin_capability) == 0x0) || (SIZEOF (.smash_native_gin_capability) == 0x10)), native GIN capability must be16 bytes)
+
+.smash_ce_return_capability
+ *(.smash_ce_return_capability)
+                0x00000001                        ASSERT (((SIZEOF (.smash_ce_return_capability) == 0x0) || (SIZEOF (.smash_ce_return_capability) == 0x10)), CE return capability must be16 bytes)
+                0x00000001                        ASSERT (((SIZEOF (.smash_native_gin_capability) == 0x0) || (SIZEOF (.smash_ce_return_capability) == 0x0)), Smash native and CE capabilities overlap)
+                0x8c010200                        . = 0x8c010200
+
+.smash_ce_gin_header
+ *(.smash_ce_gin_header)
+                0x00000001                        ASSERT (((SIZEOF (.smash_ce_gin_header) == 0x0) || (SIZEOF (.smash_ce_gin_header) == 0xa0)), CE GIN state must be 160 bytes)
+
+.smash_native_gin_header
+ *(.smash_native_gin_header)
+                0x00000001                        ASSERT (((SIZEOF (.smash_native_gin_header) == 0x0) || (SIZEOF (.smash_native_gin_header) == 0xa0)), native GIN state must be 160 bytes)
+                0x00000001                        ASSERT (((SIZEOF (.smash_ce_gin_header) == 0x0) || (SIZEOF (.smash_native_gin_header) == 0x0)), GIN continuation headers overlap)
+                0x8c0102a0                        . = 0x8c0102a0
+
+.collection_session_header
+ *(.collection_session_header)
+                0x00000001                        ASSERT (((SIZEOF (.collection_session_header) == 0x0) || (SIZEOF (.collection_session_header) == 0x60)), Collection session receipt must be96 bytes)
+                0x8c010300                        . = 0x8c010300
+
+.smash_native_gin_verify
+ *(.smash_native_gin_verify)
+                0x00000001                        ASSERT ((SIZEOF (.smash_native_gin_verify) <= 0xd00), native GIN verifier exceeds prefix budget)
+                0x8c011000                        . = 0x8c011000
+
+.retail_map     0x8c011000     0x1000
+ *(.retail_map)
+ .retail_map    0x8c011000     0x1000 build/native-standalone-general/entry_asm.o
+                0x8c011000                _retail_map
+                0x00000001                        ASSERT ((SIZEOF (.retail_map) == 0x1000), retail map must be 4096 bytes)
+                0x8c012000                        . = 0x8c012000
+
+.stage_blob     0x8c012000     0xfc5c
+ *(.stage_blob)
+ .stage_blob    0x8c012000     0xfc5c build/native-standalone-general/entry_asm.o
+                0x8c012000                _retail_stage_blob_start
+                0x8c021c5c                _retail_stage_blob_end
+                0x00000001                        ASSERT (((SIZEOF (.stage_blob) > 0x0) && (SIZEOF (.stage_blob) <= 0x100000)), retail stage bounds)
+                0x00000001                        ASSERT (((SIZEOF (.smash_native_gin_header) == 0x0) || (SIZEOF (.stage_blob) <= 0xfe000)), native GIN capsule overlaps transfer scratch)
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(build/native-standalone-general/entry.elf elf32-shl)

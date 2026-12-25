@@ -101,7 +101,7 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
         {native_driver.lock_cell,5u},{native_driver.manager_cell,4u},{native_driver.manager_initial,0x1100u},
         {passive_layout.gun_flag,kui_vmu_native_has_gun(native_driver.family)?4u:0u},{passive_layout.timer1_callback,4u},{passive_layout.timer2_callback,4u},
         {passive_layout.input_array,passive_layout.inputs*4u},{passive_layout.index_array,passive_layout.inputs*4u},
-        {passive_layout.tx_base,0x6000u}};
+        {passive_layout.tx_base,2u*KUI_NATIVE_TX_STRIDE(passive_layout.inputs)}};
     for(unsigned i=0;i<sizeof(blocked)/sizeof(blocked[0]);i++)
         if(native_sdk_coherence_overlap(slot,4u,blocked[i][0],blocked[i][1])) return false;
     if(native_exits.count>KUI_VMU_NATIVE_EXIT_ENTRIES) return false;

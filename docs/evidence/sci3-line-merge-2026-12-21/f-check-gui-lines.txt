@@ -1,0 +1,9 @@
+tree 83de8469a6c3837b01614740dcd6c466866a434c changes 0
+ok    main                                 fa292790b4e3 contained
+ok    claude/hopeful-franklin-iw92h9       2236bae7bdd5 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+PASS K-UI build 83de8469a6c3 contains every active line of docs/gui-lines.json
+exit 0

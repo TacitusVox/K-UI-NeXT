@@ -128,6 +128,74 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## All-tests round Part A: on the console 19 December, K-UI cc6766ddcea1 with reader V′, 2026-12-19
+
+One launch per game, no video ([delivery record](cdda-all-tests-19dec.md),
+[console evidence](evidence/cdda-all-tests-19dec/console-2026-12-19/)).
+Background New (X), CD music On, Virtual VMU Off, RAM patches Off. The
+owner: "Accept Viva reader". **Accepted: reader V′ `639839a7adba` for
+Viva Rock Vegas (PAL, T-45003D50, `148A42B9`): menus and a race with
+music ([stack diagnosis](cdda-viva-stack-diagnosis.md),
+[spec](cdda-viva-stack-spec.md)). K-UI `cc6766ddcea1` is accepted for
+that route.** The owner noted "pretty decent input lag" and a frame
+rate under 30; whether the prototype runs this way without a reader is
+not established. Not accepted yet: design M (Star Gladiator 2 trial ran
+and saved a report; Star Gladiator 2 J froze; Plasma Sword U was refused
+for card fragmentation) and Looney Tunes round A (froze after the
+bootstrap); both are under diagnosis. No control: host checks cover
+every other route. Not measured: Background Off and CD music Off for
+Viva, repeat launches, Virtual VMU On.
+
+## Combined round: on the console 19 December, K-UI 3b9385f0698b with kit L fix L1, 2026-12-19
+
+One launch per game, no video ([delivery record](cdda-combined-19dec.md),
+[console evidence](evidence/cdda-combined-19dec/console-2026-12-19/README.md)).
+Background New (X), CD music On, Virtual VMU Off, RAM patches Off. The
+owner: "Accept all three". **Accepted: kit L fix L1 `c40c5bbee67a` for
+Redline Racer (J, T15002M, `48F9DCCB`) ([diagnosis](cdda-kit-l-redline-diagnosis.md));
+Jet Coaster Dream (J, T40902M, `8075A988`) and MagForce Racing (US,
+T40208N, `FF1143D5`) on the standard CD music reader `78b9fec622e6`.
+K-UI `3b9385f0698b` is accepted for those routes; it keeps the accepted
+kits C, F, G, H, I and J unchanged.** Not accepted: reader V
+`eefb4ae97ab7` for Viva Rock Vegas (PAL), which dies after choosing a
+race type (and, on the standalone with CD music Off, after choosing a
+vehicle); Background Off is not measured. The 17 copies were not run. No
+control: host checks cover every other route. Not measured: CD music Off
+for these games, repeat launches, Virtual VMU On.
+
+## C-L batch 2 trial readers: on the console 19 December, K-UI 0bc8f83d42a4 with kits C and J, 2026-12-19
+
+One launch per game, no video ([port record](cdda-cl-batch2-port.md),
+[console evidence](evidence/cdda-cl-batch2-port/console-2026-12-19b/README.md)).
+Background New (X), CD music On, Virtual VMU Off. The owner: "Accept C and
+J". **Accepted: kit C `03257f9f6577` for Lake Masters Pro (J); kit J
+`f9f17ea86b5e` for Airforce Delta (J, US) and Deadly Skies (EU). K-UI
+`0bc8f83d42a4` is accepted for those routes; it keeps batch 1's accepted
+kits G, F, H and I (Disney) unchanged.** Deadly Skies' picture sits a third
+low, the known 50 Hz picture on the owner's TV. The control Re-Volt (US)
+played. Not accepted: kit L `273f0f6037af` for Redline Racer (J), which
+stops at its allocator probe (not yet diagnosed). Not measured: CD music
+Off for these games, repeat launches, Virtual VMU On.
+
+## C-L batch 1 trial readers: on the console 19 December, K-UI 91be66b004e8 with kits F, G, H and I, 2026-12-19
+
+One launch per game, no video ([port record](cdda-cl-batch1-port.md),
+[console evidence](evidence/cdda-cl-batch1-port/console-2026-12-19/README.md)).
+CD music On. The owner: "Accept those four". **Accepted: kit G `b3ece7eaa825`
+for Cool Boarders Burrrn (J); kit F `0ccfad3329b7` for Vanishing Point (US and
+EU); kit H `b945d92b2d6a` for Vigilante 8 Second Battle (J); kit I
+`3a739b73687d` for Disney's Magical Racing Tour (US and EU). K-UI
+`91be66b004e8` is accepted for those routes.** The standard `78b9fec622e6`,
+Expendable `1ad3ccc4bb61` and CART `be05b52800ec` readers stay; the control
+Re-Volt (US) played. Vanishing Point, Vigilante 8 and Disney play with input
+lag or choppiness; the owner thinks Disney is slow with CD music Off too, so
+the lag is shelved as deeper than CD music ([shelved.md](shelved.md)). Not
+accepted: kit I for Centipede (US), which stops with 0x100 and is shelved
+([diagnosis](cdda-kit-i-centipede-diagnosis.md)); kit D `1926a68fb9b8` for
+Yamazaki (J) and Rogue Spear (EU), under diagnosis
+([diagnosis](cdda-kit-d-diagnosis.md)). Not measured: CD music Off for the
+accepted games, repeat launches, Virtual VMU On.
+
 ## The combined build: the installed pair K-UI 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
 
 The combining spec ([cdda-combining-build-spec.md](cdda-combining-build-spec.md)) found [code] [record] that
@@ -3032,3 +3100,57 @@ clean worktree, six SD readers rebuild to their distributed bytes with `tools/bu
 stay reachable: merge its pull request with a merge commit, or tag that commit. Not run on the console:
 launches through the module's IDE, SCIF and SCIA residents (the parent's bytes), other games, long
 sessions.
+
+- 21-22 December 2026 (CST): CD music on SCI3, built and delivered for stage C1, not console-tested. The standard
+  CD music reader with SCI3 in its New low resident: build `0c3dccf39d6a`, SHA-256 `37159ab1…3b50d`, payload
+  CRC-32 `C38D0BB1`. Control: the delivered `78b9fec622e6`. Host checks only; accepted readers keep their
+  delivered bytes. Record: [cdda-sci3-c1-delivery.md](cdda-sci3-c1-delivery.md).
+
+## CD music readers with SCI3 and runs, 24 December 2026
+
+**Accepted by the owner on 24 December 2026** (chose "Accept them" on the question "Accept the run readers as your CD
+music readers?"). They are manual-copy only, as the CD music readers before them. On K-UI `55e8593d95a2`:
+
+| Reader | Games | Build |
+|---|---|---|
+| standard | every CD music game without a reader of its own | `5feb45896865` |
+| cart | CART, Super Speed Racing | `3f236a39e576` |
+| exp | Expendable, Millennium Soldier | `64aaf27f67c3` |
+| f | Vanishing Point | `5f4ca741dcf0` |
+| g | Cool Boarders Burrrn | `7fafa36ce7f1` |
+| h | Vigilante 8 Second Battle | `da3eaa4922b6` |
+| i | Disney's Magical Racing Tour | `e9718a3d2e29` |
+| c | Lake Masters Pro | `41f8a3f1c956` |
+| l | Redline Racer | `b8f5f7ae4986` |
+| v | Viva Rock Vegas (PAL) | `8a2a75445dff` |
+| j | Airforce Delta, Deadly Skies | `4c43369e3437` |
+
+Console: seven games on the standard reader and ten on the others, one launch each, no fault page. 331,890 card blocks
+came by runs; four runs ended on a failed check, all in UEFA Dream Soccer, and those blocks were read again. The owner found
+Re-Volt "playable now, input lag is mostly gone" and Expendable "a LOT more playable". Records:
+[cdda-run-build.md](cdda-run-build.md), [cdda-run-readers.md](cdda-run-readers.md).
+
+- **The baseline for later builds** is [reader-builds-runs.txt](evidence/cdda-run-readers/reader-builds-runs.txt): when the
+  reader-inputs hash moves, run `check-runs-readers.sh` beside it. The readers before them (`reader-builds-c3.txt`) stay
+  valid as fallback; K-UI takes both files at each path. Kit I stays not accepted for Centipede (US).
+- Known and open: input lag in Vanishing Point and Vigilante 8 Second Battle ([shelved.md](shelved.md)); Disney's music
+  underruns, there before runs and not heard by the owner; Lake Masters Pro asked for no CD music in the time played, on either
+  reader, so CD music in it is not shown.
+- Not accepted, not run: the runs build of S (`3064c5959abc`, Looney Tunes Space Race EU). D and M have none.
+- Not checked: long sessions, saves, the other regions of these games. The run code was read independently after acceptance,
+  the same day ([cdda-run-review.md](cdda-run-review.md)): three rare faults, none seen in the 17 games, fixed in the
+  readers of the next entry.
+
+## CD music readers with the runs' three fixes, 24 December 2026
+
+The eleven readers above, rebuilt with `KUI_CDDA_RUN_FIX=1` after the independent reads, take their place. K-UI `9697e21d4a05`. The owner, with
+the files of the round: "Okay yeah if these look good, merge the new run reader with main". Record: [cdda-run-fix.md](cdda-run-fix.md).
+
+- Readers: standard `1897440c59f4`, cart `39128c094353`, exp `8bcc660ce96e`, f `43846b92db87`, g `85afe0144d57`, h `74331c5ed4bb`,
+  i `e2ee7a3bd001`, c `0c291a75ec0c`, l `398ae0c8307d`, v `c957e13a1490`, j `c8cc4d6aa6c2`.
+- Console: UEFA Dream Soccer, Airforce Delta, Expendable and CART, one launch each; no bad run, no CRC error, no underrun, no fault page.
+  The other seven carry the same run code and were not launched.
+- **The baseline for later builds** is now [reader-builds-run-fix.txt](evidence/cdda-run-fix/reader-builds-run-fix.txt), with
+  `check-run-fix-readers.sh` beside it. The readers above stay valid as fallback.
+- Not accepted, not run: the fixed build of S (`5708ddc599b8`, Looney Tunes Space Race EU).
+- The whole line goes to Main with this entry (pull request 45). CD music readers stay manual-copy only.

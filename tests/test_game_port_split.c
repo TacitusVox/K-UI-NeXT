@@ -13,7 +13,7 @@
 /* The spec's section 3, written out independently of the catalog. */
 struct spec_row {
     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
-    uint32_t first;       /* the call's first edit: mov #64,r5 */
+    uint32_t first;       /* the call's first changed instruction */
     uint32_t voices[3];   /* Bangai-O's three: new sounds a frame, the first
                            * direct pair, the rotation's length (0: none) */
 };
@@ -35,10 +35,16 @@ static const struct spec_row spec[] = {
     {"T40217N   ", "V1.001", 'U', 564160u, 0x9afc1e31u,
         "8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459", 0x041430,
         {0x041526, 0x0415A8, 0x0416F0}},
+    {"T2204M    ", "V1.004", 'J', 1650382u, 0x0c19faeau,
+        "4526090cb90840370518beb404fe1ec45c6aa20ef0247c46134573a595a969bf", 0x038684, {0, 0, 0}},
+    {"T40208N   ", "V1.001", 'U', 535880u, 0xff1143d5u,
+        "8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3", 0x03875E, {0, 0, 0}},
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
 #define MAX_EDITS 6u
 #define BANGAI_O_US 6u
+#define MH2_JP 7u
+#define MAGFORCE_US 8u
 
 /* The call's three edits, at first, first + 2 and first + 6 (the jsr at
  * first + 4 is not edited): one-shot ports, stream ports, MIDI voices. */
@@ -52,6 +58,15 @@ static const struct { uint16_t expected, written; } voice_edits[] = {
 
 /* A row's edits, from section 3's tables. */
 static size_t spec_edits(const struct spec_row *r, struct kui_game_vga_edit out[MAX_EDITS]) {
+    if (r == &spec[MAGFORCE_US]) {
+        out[0] = (struct kui_game_vga_edit){r->first, 0xE320, 0xE31E};
+        out[1] = (struct kui_game_vga_edit){0x038792, 0x8801, 0xC8FE};
+        return 2;
+    }
+    if (r == &spec[MH2_JP]) {
+        out[0] = (struct kui_game_vga_edit){r->first, 0xE600, 0xE602};
+        return 1;
+    }
     size_t n = 0;
     for (size_t k = 0; k < 3; ++k)
         out[n++] = (struct kui_game_vga_edit){r->first + call_edits[k].at, call_edits[k].expected,
@@ -119,9 +134,16 @@ static void check_catalog(void) {
 static void check_meaning(void) {
     for (size_t i = 0; i < KUI_GAME_PORT_SPLIT_COUNT; ++i) {
         const struct kui_game_vga_profile *p = &kui_game_port_split_profiles[i];
-        assert(p->count == 3 || p->count == 6);
+        if (i == MH2_JP) {
+            assert(p->count == 1 && p->edits[0].offset == 0x038684);
+            assert(p->edits[0].expected == 0xE600 && p->edits[0].replacement == 0xE602);
+        } else if (i == MAGFORCE_US) {
+            assert(p->count == 2 && p->edits[0].replacement == 0xE31E);
+            for (unsigned flag = 0; flag < 256; ++flag)
+                assert((!(flag & (p->edits[1].replacement & 255u))) == (flag < 2u));
+        } else assert(p->count == 3 || p->count == 6);
         uint32_t o = p->edits[0].offset;
-        for (size_t k = 0; k < 3; ++k) {
+        for (size_t k = 0; i < MH2_JP && k < 3; ++k) {
             assert(p->edits[k].offset == o + call_edits[k].at);
             assert(p->edits[k].expected == call_edits[k].expected);
             assert(p->edits[k].replacement == call_edits[k].written);
@@ -174,7 +196,17 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         }
     }
     if (n & 1u) assert(x[n - 1] == original[n - 1]);
-    if (real) {
+    if (real && index == MAGFORCE_US) {
+        assert(word(original + 0x038762) == 0xEE0C && word(x + 0x03875E) == 0xE31E);
+        assert(word(original + 0x038784) == 0xEE0C && word(original + 0x038786) == 0xE020);
+        assert(word(original + 0x038790) == 0x600C && word(x + 0x038792) == 0xC8FE);
+        assert(word(original + 0x038794) == 0x8B0B && word(original + 0x0387B0) == 0xE020);
+    } else if (real && index == MH2_JP) {
+        const uint8_t *c = original + r->first - 2;
+        assert(word(c) == 0xD052 && word(c+2) == 0xE600 && word(c+4) == 0xE520 &&
+               word(c+6) == 0x400B && word(c+8) == 0xE408);
+        assert(word(x + r->first) == 0xE602);
+    } else if (real) {
         /* The call, from two bytes before the first edit: mov.l split,r2;
          * mov #62,r5; mov #2,r6; jsr @r2; mov #0,r4 (before: #64, #0, r6). */
         const uint8_t *c = original + r->first - 2, *d = x + r->first - 2;
@@ -305,14 +337,15 @@ static void hex(const uint8_t d[32], char out[65]) {
     for (int i = 0; i < 32; ++i) sprintf(out + 2 * i, "%02x", d[i]);
 }
 
-static void originals(char **paths) {
+static void originals(char **paths, size_t count) {
     uint8_t *exec[SPEC_COUNT], *ip[SPEC_COUNT];
     size_t bytes[SPEC_COUNT];
     uint32_t crc[SPEC_COUNT];
-    for (size_t i = 0; i < SPEC_COUNT; ++i) {
+    const size_t start = count <= 2 ? MH2_JP : 0, end = start + count;
+    for (size_t i = start; i < end; ++i) {
         size_t ipn;
-        exec[i] = load(paths[2 * i], &bytes[i]);
-        ip[i] = load(paths[2 * i + 1], &ipn);
+        exec[i] = load(paths[2 * (i-start)], &bytes[i]);
+        ip[i] = load(paths[2 * (i-start) + 1], &ipn);
         assert(ipn >= 256 && bytes[i] == spec[i].bytes);
         struct kui_sha256 sha;
         uint8_t digest[32];
@@ -325,27 +358,28 @@ static void originals(char **paths) {
         crc[i] = crc32(exec[i], bytes[i]);
         assert(crc[i] == spec[i].crc);
     }
-    for (size_t i = 0; i < SPEC_COUNT; ++i) {
+    for (size_t i = start; i < end; ++i) {
         check_entry(i, ip[i], exec[i], crc[i], true);
         /* Each file matches only its own row, under any IP. */
-        for (size_t j = 0; j < SPEC_COUNT; ++j)
+        for (size_t j = start; j < end; ++j)
             assert((kui_game_port_split_candidate(ip[j], (uint32_t)bytes[i], crc[i]) != NULL) == (i == j));
         printf("original %s %s %c: SHA-256 %.16s..., CRC-32 %08x, %zu edits from %06x, "
-            "the call reads D2%02X E53E E602 420B E400; applied and refused as specified\n",
+            "applied and refused as specified\n",
             spec[i].product, spec[i].version, spec[i].area, spec[i].sha, crc[i],
-            kui_game_port_split_profiles[i].count, spec[i].first, exec[i][spec[i].first - 2]);
+            kui_game_port_split_profiles[i].count, spec[i].first);
     }
-    with_vga(ip[BANGAI_O_US], exec[BANGAI_O_US], crc[BANGAI_O_US], true);
-    for (size_t i = 0; i < SPEC_COUNT; ++i) { free(exec[i]); free(ip[i]); }
+    if (!start) with_vga(ip[BANGAI_O_US], exec[BANGAI_O_US], crc[BANGAI_O_US], true);
+    for (size_t i = start; i < end; ++i) { free(exec[i]); free(ip[i]); }
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 1 || argc == 1 + 2 * (int)SPEC_COUNT);
+    assert(argc == 1 || argc == 3 || argc == 5 || argc == 1 + 2 * (int)MH2_JP ||
+           argc == 1 + 2 * (int)MAGFORCE_US || argc == 1 + 2 * (int)SPEC_COUNT);
     check_catalog();
     check_meaning();
     printf("table and meaning: %zu rows, as section 3\n", SPEC_COUNT);
     synthetic();
-    if (argc > 1) originals(argv + 1);
+    if (argc > 1) originals(argv + 1, (size_t)(argc-1)/2);
     else printf("originals not supplied: synthetic cases only\n");
     printf("game port split: ok\n");
     return 0;

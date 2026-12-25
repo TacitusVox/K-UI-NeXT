@@ -1,0 +1,5 @@
+S0.2: tools/build_standalone_disc_header.py --revision 2397bf1951cae3c11b1d1d84d0af5ec7a9c13aa1 (log s0.2-tool.log)
+194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b  s0.2/retail-native-standalone.kui
+expected 194f92e692fec899bd108212910ffb62c97eea40921e9c9e028527cf3d8be54b
+runtime {'build': '2397bf1951ca', 'crc32': '26862e0f', 'format': 1, 'memory_bytes': 72820, 'payload_bytes': 72820}
+room_on {'bss_to_stack_bytes': 0, 'growth_that_still_links': 12, 'layout': {'__retail_hook_stack': '8c008000', '__retail_hook_stack_bottom': '8c007ea0', '__retail_resident_binary_end': '8c007014', '__retail_resident_bss_begin': '8c007020', '__retail_resident_bss_end': '8c007ea0', '_kui_retail_menu_hook': '8c006da8'}}

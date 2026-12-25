@@ -1,0 +1,513 @@
+{
+ "overview": "Paths are relative to /home/user/K-UI-NeXT (Main d4db8232).\n\nTHREADS. Three KOS threads of equal priority share the one CPU: the UI thread (main(), loop at src/dreamcast/main.c:6776-7777), the I/O worker (worker(), main.c:4412, owns every storage job) and the audio thread (src/apps/music.c:594). This KOS reschedules only on a 10 ms tick or when a thread blocks (THD_SCHED_HZ 100), so thd_sleep(8) is about 10 ms, 33 is 40 and 16 is 20.\n\nONE LOOP PASS. Read the pad (controller_buttons, 6419); try-copy the music status; take the shared mutex `lock` (530) and under it install worker results through about 45 generation/ready checks (6798-7024), tick Flow (7053), resolve the screenshot chord (7057) and auto-repeat (7060; 250/80 ms by default), run the reducer kui_shell_input (7067), copy a new job's parameters and set pending/busy (7166-7527), refresh the art and hover requests (7535-7550); unlock. Then decide due/force_draw (7733-7737; rules in include/kui/ui_rate.h:19-54), call draw_shell_frame(force) and sleep: 0 after an idle paint, 8 ms idle, 33 ms busy (7773).\n\nONE FRAME (draw_shell_frame, 6007-6261). With SCI storage take the card-bus permit (6044; semaphore at 535-537). Under `lock` copy worker state into a 668-byte kui_shell_view (6046-6179). Idle only: compute shell_view_fingerprint (5944-5977) over the whole struct kui_shell (148,260 bytes on SH-4), the view, texts, a 1,116-byte status and about 1,300 sampled cover/picture pixels; if it equals the last painted value and that paint is under 1 s old the frame is skipped (ui_rate.h:164-168). Otherwise kui_shell_draw_background + kui_shell_draw_content paint the 614,400-byte RAM canvas shell_frame (174-177), kui_viewport_inset (src/core/viewport.c:10) squeezes it for a TV safe area, sq_cpy uploads it to the back VRAM page (6228), the permit is released (6244), wait_vblank (5827-5842) sleeps until the vblank interrupt and vid_flip(-1) shows it (6248). The mode is DM_MULTIBUFFER (6621): KOS cycles 13 VRAM pages, so every upload must be a whole frame; only the SCI2 rip screen uploads 122 rows, after 13 priming frames (5982-6002, 6209-6233).\n\nINTENDED RATES. Idle: a check every 33 ms (40 in practice), a paint only on change or once a second. Flow motion: frames back to back (16 ms start-to-start rule). Busy: 2 frames a second (ui_hz_busy, 685-686, set at 7510) plus one at the start and one at the end of a job. Before launches, executable checks, file runs, the memory test, Restart and internet scans the canvas is freed (180-188) and busy frames are drawn straight into VRAM. L+R+Y (ui_rate.h:59-87; main.c:4227-4266) hands the canvas to the worker, which writes a 921,654-byte BMP.\n\nLOCKS. `lock` guards worker-published state; neither side holds it across I/O or drawing (longest holds: the pass block 6787-7555 and the snapshot). The SCI2 permit is what serialises frames with card transfers; KOS's store-queue mutex serialises uploads with audio refills.\n\nWHAT ACTUALLY HAPPENS. The idle skip can never fire (FRAME-B1): every idle page is fully repainted about 11-12 times a second. Three kinds of job ignore the 2-per-second cap, and jobs without a canvas repaint an unchanged page directly in VRAM twice a second. The docs hold no console frame time for the current renderer; every millisecond figure below is an estimate with its reasoning.",
+ "prior_work": [
+  "docs/benchmarks.md:190-198 with docs/evidence/t1-ui-census-2026-09-19.json (CONSOLE, old text UI, build 8387322aa7e9): the unthrottled UI took 29-35 % of the CPU, 26.4-26.7 ms of UI CPU per redraw; ui_hz=2 became the busy default (SD write +43 %). The card in that record is exFAT with 128 KiB clusters.",
+  "Commit 0e74259f (docs/releases/3.0.0-rc.1/Commit-index.md:668): idle screens repaint only on change or once a second; the vblank wait sleeps on the interrupt. Its message says 'Not console-tested'. The code does not do what it says: the skip never fires (FRAME-B1).",
+  "Commit fc1d74bc and tests/test_startup_first_frame.py: at the owner's request the startup prefix of main() stays byte-identical to 2.0; the vblank handler is therefore registered on the first menu frame. Any change near the splash needs the owner's word.",
+  "docs/vmu-menu-test.md:84-97: 600 KiB RAM canvas, released before game/executable preparation and the memory test; 8 ms idle polling, 250/80 ms repeat; redraw cadence measured from the completed frame; 'still needs console confirmation'. (The 8 ms is about 10 ms on KOS's tick.)",
+  "docs/evidence/menu-b389-console-followup-20261029.md (CONSOLE, qualitative): owner reports 'slight menu lag remains'. Fixes made then: music status try-lock, completion-time redraw timestamp, yield after an idle draw. No timing recorded.",
+  "docs/games-flow.md:20-30: 60 ms camera ease and 16 ms start-to-start redraws; console cadence explicitly not measured.",
+  "docs/menu-controls.md: repeat presets 250/80, 400/120 and 180/50 ms; stick deadzone 48/32/64.",
+  "docs/games-menu-performance.md with docs/evidence/games-menu-stage1-e54173-console-2026-10-27.json (CONSOLE, qualitative): held storage session, held page turns, background preparation; owner: 'marginally better'; the record says the remaining delay is probably elsewhere and was not measured.",
+  "docs/sci2-music.md:46-57 and docs/sci2-adpcm.md:13-20: the audio thread and wide card reads take turns on a semaphore; console: FTP speed unaffected by music, Verify 1,465 KiB/s with ADPCM.",
+  "docs/sci2-menu-review.md: owner confirmed the two menu checks and much faster Virtual VMU browsing on 67db511b7a9d (17 December); no frame timing.",
+  "docs/gui-priority-fixes.md: seven menu fixes on 6dae1d88593d, none in the frame loop; console confirmation pending.",
+  "docs/runtime-kui-audit-2026-11-17.md:43,60,127: shell_draw.o must stay -O2 (55-66 % slower redraws at -Os, 10-13 ms more per frame, which implies about 18-20 ms per redraw at -O2; a verifier's estimate, not a console time).",
+  "docs/bootloader-refresh.md:26-30 and docs/boot-disc-v3.md:16 (CONSOLE): the boot menu drawn directly in VRAM took 818 ms for three redraws; it then got a RAM canvas and stopped waiting for vblank on busy repaints (simulated 6.70 M to 3.18 M cycles).",
+  "docs/evidence/sci-async-stress-overrun-2026-10-02.md:65-97: why framebuffer writes are kept away from SCI reception; origin of the video-quiet handshake.",
+  "Not found anywhere in docs/ or docs/evidence: a recorded 'UI ... hash ... us / ... checks, ... skipped' line, an 'SCI2 render wait us' line or an 'SCI2 ... frames= max_gap_ms' line from a console. The counters exist in the code (main.c:5926-5937; sci2_session.c:416) but no result was kept."
+ ],
+ "hotspots": [
+  {
+   "id": "FRAME-H1",
+   "title": "Idle pages are fully repainted about 12 times a second: the 'unchanged' check can never pass",
+   "where": "src/dreamcast/main.c:5946, 6183-6204, 7053; src/core/shell.c:1250-1253; include/kui/ui_rate.h:164-168",
+   "what_happens": "kui_shell_games_flow_tick(&shell,input_at) runs on every loop pass (main.c:7053) and first stores the pass's millisecond clock in shell.games_flow_now (shell.c:1252). The idle fingerprint hashes the whole shell, that field included (main.c:5946). Two checks 33 ms apart can therefore never be equal, kui_ui_frame_unchanged is always false, and every idle check ends in a full redraw, a 600 KiB upload, a vblank wait and a flip. This has been so since the idle-skip commit 0e74259f (the field already existed then).",
+   "frequency": "Every idle check on every page: a full frame about 11-12 times a second for as long as the menu is not busy.",
+   "cost_estimate": "ESTIMATE. Per frame: draw 14-22 ms (1.3-2.1 M host instructions x 10.57 ns, the console-calibrated factor of docs/kui-launch-prep-speed-spec.md:64, taken from another workload); upload 4-11 ms (bounded by the Sept 2026 census: 26.5 ms per old-UI redraw including a 614 KiB store-queue clear and the vblank spin); hash and snapshot 2-3 ms. That is 20-36 ms of UI CPU in every 80-90 ms cycle: roughly a quarter to nearly half of the CPU on a screen where nothing changes. With SCI storage the card bus is locked out for the same 20-36 ms of each cycle (FRAME-H3). After the fix: one paint a second.",
+   "evidence": "Host proof with the real src/core/shell.c and ui_rate.h (/tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/FRAME/idle_proof.c): 10 s of idle gives 250 checks, 250 paints, 0 skipped; with the timestamp left out, 10 paints and 240 skipped. idle_pages.c in the same folder: on all 72 pages the only bytes that differ between idle passes are the 8 bytes of games_flow_now. tests/test_ui_rate.c:220-229 models the skip with a synthetic state value, which is why no test caught it.",
+   "proposal": "Hash around the timestamp: the words before offsetof(struct kui_shell,games_flow_now), then the one value the renderer derives from it (shell_draw.c:3338: games_folder_turn and now-games_folder_started>=160), then the words after it. Do NOT zero the field around the hash: SH-4 GCC 15.2 -O2 deletes such a store (FRAME-B6). No change in shell.c. Add a host test that ticks the real shell on every page and requires a stable hash. The owner can confirm the defect on the installed GUI first: Diagnostics, Problem report, then read 'UI Home hash ... us / ... checks, ... skipped' in the log; skipped will be 0.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "tests/test_ui_rate.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low for the change. But real skipping has never run on a console: anything the renderer reads that the fingerprint misses would now stay stale for up to 1 s (keep the 1 s refresh at first). Console checks: covers and tiles arriving, hover preview, track change in the header, disc title on Home, toast appearing and leaving, theme preview. The fix shape was run on the host under strict aliasing (idle_fix.c: 10 paints in 10 s on every page; the 160 ms folder-turn bit still changes the hash).",
+   "tests": "build/test-ui-rate (make test, make test-v3-medium, make test-vmu-menu); build/test-shell; the 582 golden pages are unaffected (no drawing change).",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H2",
+   "title": "Launch preparation and other jobs without a canvas repaint an unchanged page directly in VRAM twice a second",
+   "where": "src/dreamcast/main.c:174-188, 6183, 6217-6222, 7169, 7510, 5321; include/kui/ui_rate.h:19-23",
+   "what_happens": "For jobs 19 (memory test), 56-58 (probes and game launch), 62 (file copy/move/delete), 79 (executable check), 104 (disc boot), 126 (Restart K-UI) and the internet media scan the 600 KiB canvas is freed before the job (180-188) and cannot be made again while busy (175). Every busy frame is then drawn straight into uncached VRAM (frame?frame:vram_s, 6217-6218): each store is its own bus cycle and the font reads VRAM back to blend. Busy frames are never compared (6183), so the page is redrawn at the start and then every 500 ms. A game launch shows one fixed message for its whole preparation (no progress callback, 5321), so all of those frames are the same picture. The frame also holds the SCI2 bus permit from 6044 to 6244.",
+   "frequency": "One frame at the start plus 2 a second for the whole of every launch preparation (5-25 s on large titles per docs/kui-launch-prep-speed-spec.md:65-78), executable check, file operation, memory test, Restart and internet scan; also for the rest of any job after a screenshot (FRAME-B2).",
+   "cost_estimate": "ESTIMATE. Host DHAT: one full page writes 0.77-0.95 MB into the frame and reads 18-31 KB back. The only console timing of a renderer drawing directly in VRAM (boot menu at 18dd87d4: 818 ms for 3 redraws, docs/bootloader-refresh.md:29) together with that renderer's DHAT traffic (1.66 MB written, 0.63 MB read per redraw) gives about 0.11 microseconds per byte, or 0.25 per access. A shell page is then 75-130 ms per direct frame: 15-26 % of the CPU and of the card bus during every launch preparation. A 10 s preparation carries roughly 1.5-2.6 s of repainting a picture that has not changed. With a TV safe-area inset add about 130 ms per frame.",
+   "evidence": "Code as cited; DHAT runs in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/FRAME/dhat (games-retail-loading: 932,132 bytes written, 21,362 read). launch-timing.txt phases are wall-clock on the worker, so they already contain this share.",
+   "proposal": "Step 1: compute the fingerprint for busy frames too and skip a busy frame equal to the last one presented (force still paints at edges and presses; keep a slow 5 s refresh). Together with FRAME-H8's rule that log rows count only on Diagnostics, a launch then paints once. Step 2: paint that first busy frame through the canvas and free the canvas right after its upload, before `pending` is shown to the worker, so even it costs 20-35 ms instead of 75-130 ms. The heap promise to the loader is unchanged: the canvas is gone before the worker can see the job.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "include/kui/ui_rate.h",
+    "tests/test_ui_rate.c",
+    "tests/test_menu_frame_cache.py"
+   ],
+   "reader_input_touched": false,
+   "risk": "A busy page whose progress is not in the fingerprint would freeze until the slow refresh; today all progress travels in the view, app_status, storage_test_progress and ftp, which are hashed (main.c:5959-5966). Step 2 reorders the first frame and the job start by one frame, and tests/test_menu_frame_cache.py pins 'release before publish' as source text. Same pixels on screen in both steps.",
+   "tests": "python3 tests/test_menu_frame_cache.py; build/test-ui-rate; python3 tests/test_games_flow_dispatch.py. Console: launch-timing.txt for a first and a repeat launch of 2-3 titles before and after, as AGENTS.md asks.",
+   "gain": "high",
+   "effort": "medium"
+  },
+  {
+   "id": "FRAME-H3",
+   "title": "With SCI storage every frame, and every idle check, holds the card bus for far longer than the upload needs",
+   "where": "src/dreamcast/main.c:535-537, 6043-6044, 6199, 6244 (compare 5889-5899); src/dreamcast/sci2_session.c:186-192, 262-294; .deps/fatfs/source/ff.c:4048-4053",
+   "what_happens": "Card transfers and frames share one semaphore. draw_shell_frame takes it at 6044, before the snapshot, the 2-3 ms hash and the whole RAM draw, and returns it only after the upload (6244) or after deciding to skip (6199). So (a) the card bus is locked out for the entire frame, although only VRAM writes need it: the boot menu takes the permit only around sq_cpy when it has a canvas (5893-5897); (b) the UI thread waits at 6044 for the worker's current transfer even when the check will end in a skip. FatFs hands over up to one cluster per call (ff.c:4048-4053) and read_blocks keeps the permit for all of it. While it waits the loop does not read the controller.",
+   "frequency": "Every idle check (25 a second) and every frame, whenever the worker is reading or writing the card: covers, previews, songs, listings, launches.",
+   "cost_estimate": "ESTIMATE. UI stall per collision: up to about 22 ms with 32 KiB clusters and 90 ms with the 128 KiB clusters of the owner's exFAT card (docs/evidence/t1-ui-census-2026-09-19.json:43), at the 1.4 MB/s of docs/sci2-adpcm.md:20; mean about half of that. Bus dead time per painted frame 20-36 ms where 4-11 ms would do; 2-3 ms per skipped check.",
+   "evidence": "Code as cited. The session already counts the worker's side of this ('SCI2 render wait us', sci2_session.c:416-417); no console value is in docs.",
+   "proposal": "Take the snapshot and the fingerprint without the permit and return on a skip without touching it. For a canvas frame take the permit only around sq_cpy, sq_wait and the toast, as draw_boot does; for a direct-VRAM frame keep it around the draw. Keep today's early acquisition only on the rip screen, whose comment asks for a snapshot after the transfer (6043). Optional: sem_wait_timed for a few ms and retry on the next pass, so the pad keeps being read.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium. Drawing into RAM would overlap SCI2 DMA transfers, as it already does on the SCI2 boot disc. Watch the 'SCI2 bursts ... DMA_retry' and 'render wait' log lines on a console soak (browse with music, rip, verify).",
+   "tests": "bash tests/run_sci2_network_gate.sh; tests/run_sci2_ripper.sh; python3 tests/test_sci2_fault_notice.py (pins an order inside draw_shell_frame).",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H4",
+   "title": "Every page turn pays a 'WORKING' frame and a 40 ms sleep before the new page can be drawn",
+   "where": "src/dreamcast/main.c:7509-7510, 7733-7737, 7773, 4535; include/kui/ui_rate.h:19-23, 45-54; src/core/shell.c:1869-1891, 1972-1983",
+   "what_happens": "Page turns in List, Compact and Gallery, folder changes, file and VMU listings and inspections are worker jobs (turn_games_page calls list_games and returns KUI_SHELL_GAMES_LIST). At the busy edge the loop at once paints a full frame whose only difference is WORKING in the header (the old page is held, shell.c:1888-1891), then sleeps 33 ms (40 on the tick) before it looks for the result, then paints the result. With SCI the first frame also holds the card bus just when the worker wants it.",
+   "frequency": "Per page turn and per short job.",
+   "cost_estimate": "ESTIMATE. Start frame 18-33 ms of CPU plus about 13 ms of vblank and tick wait, then the sleep: the new page shows about 110-130 ms after the press is seen, even when its rows are already in RAM. One frame plus the worker's wake-up would be 50-80 ms. About 50-60 ms saved on every page turn.",
+   "evidence": "Code reading; timeline worked through on the 10 ms tick. docs/games-menu-performance.md records the owner's complaint about the transition on every page turn.",
+   "proposal": "For listing and inspection jobs (for example 54, 114, 55, 60, 16, 31, 23, 93, 10) do not paint at the busy start; paint the busy state only if the job still runs after about 120 ms. Poll every 8 ms instead of 33 for the first 250 ms of any job. Both as pure rules in ui_rate.h with tests.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "include/kui/ui_rate.h",
+    "tests/test_ui_rate.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. WORKING and the Stop hint appear 120 ms later on jobs that last that long; shorter jobs never flash them. Long jobs and their caps are unchanged.",
+   "tests": "build/test-ui-rate (asserts today's busy rules at tests/test_ui_rate.c:38-60 and must be extended); python3 tests/test_games_flow_dispatch.py.",
+   "gain": "high",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H5",
+   "title": "Screenshot saves and the VMU history job run with the redraw cap off: a full frame on every loop pass",
+   "where": "src/dreamcast/main.c:685, 5808, 4238, 4425, 4439; include/kui/ui_rate.h:21",
+   "what_happens": "The 2-per-second cap is set only in the dispatch block (7510), startup routing (7040), theme restore (7532) and the disc-title read (4506). Jobs started by the screenshot chord (108) or by the worker itself (117, VMU history resume) leave ui_hz_busy at KUI_OPT_UI_FULL, and kui_ui_redraw_due then says yes on every pass. For the screenshot the canvas has just been given to the worker, so these are direct-VRAM frames, each holding the SCI2 permit between the worker's 32 KiB writes.",
+   "frequency": "For the whole of every screenshot save; once after each boot when Virtual VMU is on (job 117).",
+   "cost_estimate": "ESTIMATE. Screenshot: the 921,654-byte BMP is 29 writes of 32 KiB, each alternating with a 75-130 ms frame, so about 3-6 s instead of 1-2 s. Job 117: 8-11 canvas frames a second, 20-40 % of CPU and bus during the first job after boot.",
+   "evidence": "Code as cited; src/apps/screenshot_file.c:52 (32 KiB batches), src/core/screenshot.c:17-18 (24-bit BMP size).",
+   "proposal": "Set ui_hz_busy=2 where jobs 108 and 117 are started (4238, 4425, 4439). With FRAME-H2 they then paint once. The startup job (27) has the same property but sits in the pinned startup prefix: see FRAME-H6.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low: fewer repaints of the same picture. tests/test_startup_first_frame.py compiles parts of worker() as text; check it still extracts cleanly.",
+   "tests": "build/test-ui-rate; python3 tests/test_startup_first_frame.py; tests/test_screenshot.c and tests/test_screenshot_file.c cover the writer, not the cadence.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H6",
+   "title": "[START] The splash is copied into VRAM again on every loop pass, with a busy-wait for vblank, while the worker loads the settings and before the chime",
+   "where": "src/dreamcast/main.c:6015-6020, 6684, 7729-7739, 5404-5411, 1341-1346; src/dreamcast/theme_startup_draw.inc:2-13; .deps/kos/kernel/arch/dreamcast/hardware/video.c:582-588",
+   "what_happens": "While splash_active the startup job is busy with the cap at FULL, so every pass copies the same 614,400-byte splash: straight into VRAM while the job runs (no canvas can exist while busy), then vid_waitvbl(), which spins on a register in this KOS, then a flip. Meanwhile the worker reads the settings from the card and only afterwards starts the chime, which is cut off at the 3 s deadline (1341-1346). With the chime off the splash ends when the read ends.",
+   "frequency": "About 8-12 times a second for the length of the splash, every boot.",
+   "cost_estimate": "ESTIMATE. 38-67 ms of VRAM copy plus about 8 ms of vblank spin per pass: 35-50 % of the CPU taken from the settings read. The chime starts later by that share of the read; with the chime off the menu appears later by the same amount.",
+   "evidence": "Code as cited. The first frame itself (theme_first_frame, theme_runtime.inc:33-38) is not the issue; the repeats are.",
+   "proposal": "NEEDS THE OWNER'S WORD (startup sequence). Paint the splash once per change of the visible splash (image pointer, status, canvas) and skip otherwise. Order, deadlines, B-to-skip and the picture stay as they are; the only effect is that the settings read gets the CPU, so the chime would begin earlier.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Owner sensitivity: AGENTS.md and commit fc1d74bc ask that the 2.0 startup lifecycle stay unchanged. The splash branch of draw_shell_frame is outside the text that tests/test_startup_first_frame.py freezes, but the rule is the owner's to relax.",
+   "tests": "python3 tests/test_startup_first_frame.py; build/test-splash. Console: time from power-on to chime and to the first menu, before and after.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H7",
+   "title": "The vblank wait resumes up to 10 ms after the blank, so each frame is shown late and the flip usually misses the blank",
+   "where": "src/dreamcast/main.c:5820-5842, 6248; .deps/kos/kernel/thread/genwait.c:137-160; .deps/kos/kernel/arch/dreamcast/kernel/irq.c:180-255; .deps/kos/kernel/thread/thread.c:242-257, 756, 798-805",
+   "what_happens": "wait_vblank sleeps on a wait queue that the vblank interrupt wakes with genwait_wake_all. In this KOS a wake from an interrupt only marks the thread ready; nothing switches to it until the next 10 ms timer tick or until the running thread blocks (KOS's own handlers add thd_schedule(true) for this: pvr_irq.c:108, g1ata.c:244). On an idle console the idle thread goes back to sleep, so the UI thread resumes 0-10 ms after the blank and only then flips.",
+   "frequency": "Every painted frame.",
+   "cost_estimate": "ESTIMATE. Mean 5 ms (up to 10) added to every frame, on top of the mean 8.3 ms wait for the blank at 60 Hz. The flip lands inside the roughly 1.5 ms blanking window only about 15 % of the time.",
+   "evidence": "KOS source as cited. FTP already raises the scheduler to 1000 Hz for the same granularity reason (main.c:5191-5198).",
+   "proposal": "In vblank_wake, after the wake, call thd_schedule_next() (KOS API, thread.c:756, made for this) on the UI thread that wait_vblank recorded as waiting. Alternative with wider effects: run the scheduler at 1000 Hz in the menus.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium. The UI thread would preempt the worker for the few microseconds of a flip. Console check for tearing and for SCI2 retries. Whether a late flip shows as a tear or only as delay is not settled (see not_reviewed).",
+   "tests": "None on the host (KOS scheduling). Console only.",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H8",
+   "title": "After H1 the fingerprint would still change every second, and on every check during a song preload, because of values the page does not draw",
+   "where": "src/dreamcast/main.c:5956-5963, 6098-6100, 6120-6121, 6180-6181, 7625-7627; include/kui/ui_rate.h:120; src/dreamcast/shell_draw.c:469-472, 624-632, 706, 2635-2640, 3188",
+   "what_happens": "The hashed view includes phase_elapsed_ms/1000 and progress_age_ms/1000, which count up from boot although only a running rip shows them (shell_draw.c:624-632); exact heap bytes although only Home (option) and the ripper print KiB; the 10 log rows and the line count although only Diagnostics draws them; music_loading_bytes and music_peak_file_bytes, which no page draws, and music_cache_bytes (Music page only). During a preload music_loading_bytes moves at every check, so every page would repaint about 12 times a second exactly while the worker reads the song. The 1 s refresh adds one paint a second by itself.",
+   "frequency": "1-2 paints a second on a still page; every check during song preloads; one paint per worker log line.",
+   "cost_estimate": "ESTIMATE. 20-36 ms per needless paint: 2-7 % of the CPU when still, and back to 25-45 % during preloads.",
+   "evidence": "Code as cited; grep shows no reader of music_loading_bytes or music_peak_file_bytes in shell_draw.c.",
+   "proposal": "Zero the two elapsed fields unless a rip is on screen; hash memory in KiB and only where it is drawn; hash log rows and count only on Diagnostics; drop the two undrawn music fields and count the cache size only on the Music page; take the 1 s memory sample only where it is shown; then lengthen KUI_UI_IDLE_REFRESH_MS from 1 s to 10 s.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "include/kui/ui_rate.h",
+    "tests/test_ui_rate.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Each gate must match what shell_draw.c reads (lines given). The refresh change touches assertions at tests/test_ui_rate.c:218 and 229.",
+   "tests": "build/test-ui-rate; build/test-shell; golden pages (no drawing change).",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H9",
+   "title": "Each idle check hashes 148 KiB of shell and samples three buffers the page may not show",
+   "where": "src/dreamcast/main.c:5940-5977, 6034-6035, 6184-6195",
+   "what_happens": "The check walks 148,260 bytes of shell four bytes at a time (5 SH-4 instructions a word), then 668 + 1,116 bytes and the texts one byte at a time (7 instructions a byte), then 1,291 pixels taken 194 bytes apart from the cover, detail-cover and picture buffers, whose pointers are set on every page (6034-6035); each sample is a new cache line.",
+   "frequency": "Every idle check (25 a second) and every idle paint.",
+   "cost_estimate": "ESTIMATE. About 217,000 instructions and 6,000 cache-line fills per check: 1.7-3.0 ms at 30-60 cycles a fill (the figure of docs/cdda-s1-zero-tail-cache-spec.md:350), so 4-7 % of the CPU once frames are skipped; the 16 KiB data cache is emptied 25 times a second under the worker and the audio thread. The console value can be read today from a Problem report ('UI ... hash ... us / ... checks').",
+   "evidence": "SH-4 assembly from the cross compiler (sh4_fp.s, sh4_size.s in the FRAME scratch folder): word loop 5 instructions, byte loop 7, pixel loop 9; sizeof(struct kui_shell)=148,260.",
+   "proposal": "Two tiers. Every check: hash only the view (scalars, texts, status: about 2 KiB, under 0.1 ms). Hash the shell and the pixel samples only when the pass changed something (a flag set where the pass installs a result, sees a press or moves Flow), and otherwise every 250 ms as the safety net. Sample a pixel buffer only on the page that shows it. Later: replace the shell hash by a change counter, with a host test that proves counter and hash agree.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "include/kui/ui_rate.h",
+    "tests/test_ui_rate.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low with the 250 ms net: a missed flag delays a background label by at most a quarter second.",
+   "tests": "build/test-ui-rate.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "FRAME-H10",
+   "title": "Each 160x120 hover-preview frame repaints and uploads the whole 640x480 page",
+   "where": "src/dreamcast/main.c:3650-3667, 3683-3754, 7546-7550, 7737; src/dreamcast/shell_draw.c:3241-3266",
+   "what_happens": "When the worker hands over the next movie frame, games_hover_update_locked returns true, which forces a full redraw and a full upload, although preview_image only overwrites one opaque square of at most 160 rows. With SCI the frame also takes the card bus from the worker that is reading the next movie frame; the comment at 3684 accepts that slow cards skip frames.",
+   "frequency": "10 times a second while a preview plays (after 3 s on a game that has one).",
+   "cost_estimate": "ESTIMATE. 20-36 ms per frame, so 200-360 ms a second of CPU and bus for a 38,400-byte picture. A preview-only path would cost about 3-6 ms per frame.",
+   "evidence": "Code as cited; preview_image draws only the square and its letterbox bars.",
+   "proposal": "Reuse the rip screen's idea: when nothing but the preview frame changed, redraw only the preview square on the complete canvas (a small helper beside kui_shell_redraw_ripper_panel) and upload only its rows once every VRAM page holds the full frame (13 frames today, 2 with FRAME-H13).",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/dreamcast/shell_draw.c",
+    "include/kui/shell.h",
+    "tests/render_shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Medium: the 'nothing else changed' test must be exact (it needs FRAME-H1 and H8 first), and the square's position differs per layout.",
+   "tests": "build/render-shell golden pages for the full frame; a new host comparison of the partial path against the full redraw.",
+   "gain": "medium",
+   "effort": "medium"
+  },
+  {
+   "id": "FRAME-H11",
+   "title": "A Flow step costs three full frames: the 60 ms camera ease is shorter than two frames",
+   "where": "include/kui/ui_rate.h:36-44; src/dreamcast/main.c:7733-7737, 7767; src/core/shell.c:1250-1306; include/kui/shell.h:137",
+   "what_happens": "A step that moves the camera starts a 60 ms ease during which a frame is due every 16 ms. A frame takes 45-60 ms with its waits, so the step paints the input frame, one frame at roughly 90-97 % of the travel and a final frame.",
+   "frequency": "Per Flow step; continuously while a direction is held.",
+   "cost_estimate": "ESTIMATE. Three frames (60-110 ms of CPU) per step instead of one; held scrolling keeps the UI thread, and with SCI the bus permit, busy almost all the time, which starves the neighbour-page reads that Flow needs at a cold edge.",
+   "evidence": "Code as cited; docs/games-flow.md:20-30 states the 60 ms and 16 ms rules and that console cadence was not measured.",
+   "proposal": "Snap the camera when the step comes from auto-repeat or when the previous frame took longer than about 25 ms (one frame per step); keep the ease for single taps. Offer it as 'Reduce motion' in Controls.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/shell.c",
+    "src/dreamcast/main.c",
+    "include/kui/ui_rate.h"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low; it changes the look of held scrolling in Flow, which the owner should judge on the console.",
+   "tests": "python3 tests/test_games_flow_dispatch.py; build/test-shell; golden games-flow pages (end states unchanged).",
+   "gain": "medium",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H12",
+   "title": "With a TV safe-area inset every frame gets a second full-screen pass",
+   "where": "src/dreamcast/main.c:6222, 6174; src/core/viewport.c:10-23",
+   "what_happens": "After drawing, kui_viewport_inset squeezes the canvas in place: per row a 1,280-byte copy to the stack, then one table lookup and one store per pixel (10 SH-4 instructions a pixel); then sq_cpy reads the whole canvas again. Without a canvas the same loop reads and rewrites every row in VRAM. An inset also switches off the rip screen's panel-only path (6174) and bakes the squeeze into screenshots.",
+   "frequency": "Every painted frame when the screen inset in Settings is not zero.",
+   "cost_estimate": "ESTIMATE. About 3.3 M instructions and 19,200 cache-line fills: 16-23 ms per canvas frame, which roughly doubles a frame; about 130 ms more per direct-VRAM frame.",
+   "evidence": "SH-4 assembly of viewport.c (sh4_viewport.s in the FRAME scratch folder): inner loop of 10 instructions per pixel, not unrolled.",
+   "proposal": "Leave the canvas unscaled and squeeze during the upload: per row resample into a 1,280-byte buffer and sq_cpy that row to VRAM. No second pass over the canvas; screenshots show the unscaled menu; the rip panel path can work with an inset.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/core/viewport.c",
+    "include/kui/viewport.h",
+    "src/dreamcast/main.c",
+    "tests/test_viewport.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low. Screen pixels stay the same; screenshots change (unscaled). sq_cpy needs an 8-byte aligned source and a 32-byte aligned destination, which row starts are.",
+   "tests": "build/test-viewport.",
+   "gain": "low",
+   "effort": "medium"
+  },
+  {
+   "id": "FRAME-H13",
+   "title": "Thirteen VRAM pages make partial uploads impractical",
+   "where": "src/dreamcast/main.c:6621, 2972, 6205-6233; .deps/kos/kernel/arch/dreamcast/hardware/video.c:282-285, 493-501",
+   "what_happens": "DM_MULTIBUFFER makes KOS cycle through 8 MiB / 614,400 = 13 pages. A partial upload is only right once all 13 hold the full frame, which is what `prime` counts: on the SCI2 rip screen at 2 frames a second that is 6.5 s of full uploads after every full redraw (toast, track change, RAM line).",
+   "frequency": "After every full redraw on the rip screen; and it is the reason no other page uploads less than a frame.",
+   "cost_estimate": "ESTIMATE. 4-11 ms per full upload against about 1-3 ms for 122 rows.",
+   "evidence": "KOS video.c as cited: fb_count = PVR_RAM_SIZE / fb_size.",
+   "proposal": "After the mode is set, outside the pinned startup prefix (on the first menu frame and in apply_video), limit vid_mode->fb_count to 2 and re-point the back page; priming becomes 2 frames. This is the precondition for uploading only changed rows elsewhere (FRAME-H10, progress bars) once the drawing side can repaint a band.",
+   "behaviour_preserving": false,
+   "files_touched": [
+    "src/dreamcast/main.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low to medium: touches video setup; the switch must be followed by a full frame, and the back-page pointer must be reset with it.",
+   "tests": "None on the host.",
+   "gain": "low",
+   "effort": "small"
+  },
+  {
+   "id": "FRAME-H14",
+   "title": "Housekeeping repeated on all 100 passes a second and in every check",
+   "where": "src/dreamcast/main.c:7052, 7067, 7076-7079, 7535-7550, 6047-6091, 7625-7627; src/core/shell.c:3275, 1183-1190, 1515-1529; src/dreamcast/memory.c:14-45",
+   "what_happens": "Every pass copies the 368-byte salvage dashboard into the shell, runs games_remember on Games (two snprintf and a 256-byte copy), copies the selection again to compare it, rebuilds a 948-byte art key and copies a 1,496-byte entry, and takes `lock` six times. Every check formats about ten strings with snprintf and copies ten log rows under `lock`. mallinfo() walks the heap once a second on every page.",
+   "frequency": "Per loop pass (100 a second idle) and per idle check (25 a second).",
+   "cost_estimate": "ESTIMATE. About 10-15 thousand instructions a pass, 0.5-1 % of the CPU; the snapshot holds `lock` for about 0.2-0.3 ms per check.",
+   "evidence": "Code as cited; struct sizes from the SH-4 compiler (sh4_sizes2.s).",
+   "proposal": "Do each only when its input changed (selection, page, generation); copy with memcpy instead of snprintf(\"%s\"); sample memory only on pages that show it.",
+   "behaviour_preserving": true,
+   "files_touched": [
+    "src/dreamcast/main.c",
+    "src/core/shell.c"
+   ],
+   "reader_input_touched": false,
+   "risk": "Low.",
+   "tests": "build/test-shell; python3 tests/test_games_flow_dispatch.py.",
+   "gain": "low",
+   "effort": "small"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "FRAME-B1",
+   "title": "The idle repaint skip never fires",
+   "where": "src/dreamcast/main.c:5946, 7053; src/core/shell.c:1252",
+   "detail": "Each loop pass stores its millisecond clock in shell.games_flow_now; the idle fingerprint hashes the whole shell including that field; so no two checks match and every idle check repaints the full page (about 11-12 frames a second on every page). Shown on the host with the real shell.c: 250 checks, 250 paints, 0 skipped in 10 s; 10 paints with the field left out. Present since commit 0e74259f, whose message and ui_rate.h:115-119 describe the opposite. Cost and fix in FRAME-H1.",
+   "severity": "high",
+   "confidence": "high",
+   "fix": "Hash the shell around the timestamp and add the one derived bit the renderer uses (FRAME-H1); add a host test on the real shell."
+  },
+  {
+   "id": "FRAME-B2",
+   "title": "A screenshot taken during a running job takes the canvas away for the rest of that job",
+   "where": "src/dreamcast/main.c:4234-4238, 174-177, 6174",
+   "detail": "screenshot_request gives shell_frame to the worker and sets it to NULL. While busy, shell_frame_prepare(true) will not allocate, and the worker saves the picture only after the current job. Every later busy frame of, say, a 30-minute rip is drawn directly into VRAM (an estimated 75-130 ms each, twice a second, holding the SCI2 permit), and the rip screen's panel-only path, which needs the canvas, is lost: an estimated 15-26 % slower rip from that moment. A screenshot of a rip in progress changes the speed it is documenting.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "While busy, allow a new canvas unless the running job is one of those that must not have it (track that list instead of `working`), or give the worker a copy when the heap allows; FRAME-H2 removes most of the cost in any case."
+  },
+  {
+   "id": "FRAME-B3",
+   "title": "Three kinds of job never get the 2-per-second redraw cap",
+   "where": "src/dreamcast/main.c:685, 5808, 4238, 4425, 4439, 6684, 6704",
+   "detail": "ui_hz_busy starts at FULL and is reset to FULL after every job (5808). It is set to 2 only in the dispatch block, startup routing, theme restore and the disc-title read. The screenshot job (108), the VMU history resume (117) and the startup job (27) set busy without it, so the loop repaints on every pass for their whole length. The log line at 6704 ('The screen redraws 2x a second while working') is not true for them.",
+   "severity": "medium",
+   "confidence": "high",
+   "fix": "Set the cap where 108 and 117 start (FRAME-H5). Job 27 is in the pinned startup path: FRAME-H6, owner's word."
+  },
+  {
+   "id": "FRAME-B4",
+   "title": "The flip is not made in the vertical blank",
+   "where": "src/dreamcast/main.c:5822-5825, 5839, 6248; .deps/kos/kernel/thread/genwait.c:137-160",
+   "detail": "The vblank handler wakes the UI thread with genwait_wake_all but does not reschedule, and this KOS only reschedules on its 10 ms tick or when a thread blocks. The UI thread therefore runs, and flips, 0-10 ms after the blank began; the blank lasts about 1.5 ms. On an idle console about 85 % of flips land in the visible part of the scan.",
+   "severity": "medium",
+   "confidence": "medium",
+   "fix": "thd_schedule_next(the waiting UI thread) at the end of vblank_wake (FRAME-H7). Confidence is high for the delay (KOS source) and medium for visible tearing, which depends on whether the video chip latches the scan-out address at field start."
+  },
+  {
+   "id": "FRAME-B5",
+   "title": "A press can be missed while the UI thread is stuck inside a frame or waiting for the card bus",
+   "where": "src/dreamcast/main.c:6777-6779, 6044, 6217-6248",
+   "detail": "New presses are computed from one pad sample per loop pass. draw_shell_frame can wait for the SCI2 permit for a whole cluster transfer (about 22-90 ms, estimate) even when it will skip, and a direct-VRAM frame costs 75-130 ms of CPU (about twice that in wall time against a busy worker). A press and release that both fall inside such a gap are never seen: most likely B (Stop) during launch preparation or file operations, and quick taps during background loading.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "FRAME-H3 (no bus wait for checks) and FRAME-H2 (no repeated direct frames); for a complete cure latch new presses in the existing vblank handler (FRAME-U5)."
+  },
+  {
+   "id": "FRAME-B6",
+   "title": "The fingerprint reads the shell through a pointer type the compiler is allowed to ignore",
+   "where": "include/kui/ui_rate.h:137-141; src/dreamcast/main.c:5922, 5946",
+   "detail": "shell_word is declared may_alias, but the cast pointer is passed to kui_ui_fingerprint_words(const uint32_t *), so the loads inside are ordinary uint32_t loads. main.c is built at -O2 with strict aliasing (KOS_CFLAGS; Makefile.dc:505), and the compiler may then assume those loads cannot see bool, char or 64-bit fields. Shown with the target compiler: SH-4 GCC 15.2 -O2 deletes `shell.games_flow_now=0` placed just before the hash loop and keeps it with -fno-strict-aliasing (sh4_alias.s and sh4_alias_nsa.s in the FRAME scratch folder). Today main.c is saved because an external call (mutex_unlock and others) sits between every shell store and the hash, so no wrong code is known; but the obvious fix for FRAME-B1, zeroing the timestamp around the hash, would silently do nothing on the console.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Give the parameter of kui_ui_fingerprint_words a may_alias type in ui_rate.h (not a reader input), or hash words fetched with memcpy."
+  },
+  {
+   "id": "FRAME-B7",
+   "title": "[START] The splash is written to VRAM without the SCI2 bus permit while the startup job reads the card",
+   "where": "src/dreamcast/main.c:6015-6020 against 6044 and 5889-5896",
+   "detail": "draw_shell_frame leaves through the splash branch before kui_sci2_transfer_begin, about ten times a second during the startup job. Every other VRAM write path holds the permit, and the SCI2 boot menu holds it even for direct draws. Either the permit is needed, and startup reads overlap those writes, or it is not, and the cost in FRAME-H3 is unnecessary. No failure is shown here; the inconsistency is certain.",
+   "severity": "low",
+   "confidence": "medium",
+   "fix": "With FRAME-H6 the splash is written once, before the job needs the bus, and the question goes away; otherwise take the permit around the copy. Owner's word (startup)."
+  },
+  {
+   "id": "FRAME-B8",
+   "title": "'Screenshot unavailable during game handoff' is shown when there is no handoff",
+   "where": "src/dreamcast/main.c:4232-4233",
+   "detail": "The same text is used whenever no finished canvas exists: during a file copy or move, the memory test, an internet scan, or for the rest of a job in which a screenshot was already taken.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "A second message for the no-canvas case ('Screenshot unavailable while this job runs')."
+  },
+  {
+   "id": "FRAME-B9",
+   "title": "[PREP] Smash Pack child launches keep the 600 KiB canvas and the tiles through preparation",
+   "where": "src/dreamcast/main.c:183-184 against src/dreamcast/theme_runtime.inc:165-167",
+   "detail": "theme_release_for_action lists jobs 121 and 122 with the other launches; the canvas list (19, 56-58, 62, 79, 104, 126, media scan) does not. Those two launches prepare with 600 KiB plus up to 173 KiB of tiles less heap than the comment at main.c:160-164 promises. Effect on a real launch not examined.",
+   "severity": "low",
+   "confidence": "high",
+   "fix": "Add 121 and 122 to the canvas list, after PREP confirms."
+  }
+ ],
+ "utility": [
+  {
+   "id": "FRAME-U1",
+   "title": "Frame-time figures the owner can read on the console",
+   "detail": "Today only three pages (Home, Files, Flow) are timed, only the hash, and the lines appear only when a Problem report is exported. Count per page: checks, paints, skips, draw time, upload time, vblank wait, bus-permit wait and the longest gap between pad reads; print them with the L-trigger stats and in the Problem report. No behaviour change, and it gives the console baseline AGENTS.md asks for before changes are stacked. Usable today for FRAME-B1: export a Problem report on the installed GUI and read 'UI Home hash ... us / ... checks, ... skipped'; skipped will be 0, and us/checks is the real cost of one hash.",
+   "user_value": "high",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:5926-5937, 6184-6195, 7452, 7622-7624"
+  },
+  {
+   "id": "FRAME-U2",
+   "title": "Show a press at once while a job runs",
+   "detail": "During a job B (Stop), log scrolling and page changes reach the screen only at the next 2-per-second slot: up to half a second before 'STOP REQUESTED' appears, and never when ui_hz is 0. Allow one extra frame per press while busy, at most every 100 ms and not during bench passes with ui_hz 0. With FRAME-H2 that frame is the only one painted.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "include/kui/ui_rate.h:28-31; src/dreamcast/shell_draw.c:170; tests/test_ui_rate.c:50-52"
+  },
+  {
+   "id": "FRAME-U3",
+   "title": "Smooth progress bars at almost no cost",
+   "detail": "Copy, download, launch and rip progress is redrawn as whole pages twice a second. With two VRAM pages (FRAME-H13) and a band redraw like the rip panel's, the progress rows alone could update 5-10 times a second for less CPU than today's two full frames.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/dreamcast/main.c:6209-6233; src/dreamcast/shell_draw.c:1187-1198"
+  },
+  {
+   "id": "FRAME-U4",
+   "title": "Screenshots that neither slow the job nor mislead",
+   "detail": "Take one during any job without losing the canvas (FRAME-B2); stop repainting while it is saved, so it takes 1-2 s instead of an estimated 3-6 s (FRAME-H5); say the right thing when it cannot be taken (FRAME-B8); with a safe-area inset save the unscaled menu (FRAME-H12).",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:4227-4266; src/apps/screenshot_file.c:82-126"
+  },
+  {
+   "id": "FRAME-U5",
+   "title": "Never lose a tap",
+   "detail": "Latch new button presses in the vblank handler that already exists (the pad state is refreshed once per vblank anyway) and let the loop consume the latch. Taps then survive long frames, bus waits and the 33 ms busy sleep; held-direction repeat stays timer-based.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:5822-5825, 6419-6439, 6777-6779"
+  },
+  {
+   "id": "FRAME-U6",
+   "title": "Faster travel through 1,000 games when frames are the limit",
+   "detail": "Auto-repeat emits at most one step per loop pass, and a pass that paints takes 45-60 ms, so the Fast preset (50 ms) is frame-bound and Flow, at three frames a step, is slower still. After about a second of holding, apply every step that came due and paint only the newest state, or switch Up/Down to page steps and show the current letter. The control design belongs to SHELL; the frame side is simply 'paint the newest state, not every state'.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "include/kui/ui_rate.h:91-99; src/dreamcast/main.c:7060-7061"
+  },
+  {
+   "id": "FRAME-U7",
+   "title": "Idle dimmer for CRTs and plasma screens",
+   "detail": "After some minutes without input paint one dimmed frame (or blank the output) and stay there until a button is pressed. Once the idle skip works this costs nothing, and it protects screens from the static high-contrast menu.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:7733-7773"
+  },
+  {
+   "id": "FRAME-U8",
+   "title": "'Reduce motion' setting",
+   "detail": "A Controls switch that snaps the Flow camera instead of easing it (FRAME-H11): one frame per step, quicker scrolling, more card time for the neighbour pages.",
+   "user_value": "low",
+   "effort": "small",
+   "where": "src/core/shell.c:1273-1306; docs/menu-controls.md"
+  },
+  {
+   "id": "FRAME-U9",
+   "title": "[STORE] Wake the worker instead of letting it poll",
+   "detail": "The idle worker sleeps thd_sleep(16), which is 20 ms on the tick, before it looks at `pending`: 0-20 ms (mean 10) added to the start of every job. A semaphore signalled where `pending` is set removes it. For all areas: thd_sleep(1) (main.c:4465, 4469, 4530) is 10 ms on this KOS; FTP switches to 1000 Hz for that reason (5191-5198).",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:4420-4443, 4535"
+  },
+  {
+   "id": "FRAME-U10",
+   "title": "[ART] The worker sleeps 20 ms after every background step",
+   "detail": "After each idle step (selected art, one tile, one prefetch step) the worker falls through to thd_sleep(16) even when the next step is ready: eight tiles cost 8 x 20 ms of pure sleep per page. Loop again at once while a step did work.",
+   "user_value": "medium",
+   "effort": "small",
+   "where": "src/dreamcast/main.c:4527-4535"
+  },
+  {
+   "id": "FRAME-U11",
+   "title": "[TOOLS] The menu is locked right after boot by the VMU history resume",
+   "detail": "Job 117 sets busy, so Home ignores navigation until the card lookup ends, and it runs with the redraw cap off (FRAME-H5). Run it like the other background lookups: not busy, and dropped by any input.",
+   "user_value": "medium",
+   "effort": "medium",
+   "where": "src/dreamcast/main.c:4435-4441, 3168-3178, 5215"
+  },
+  {
+   "id": "FRAME-U12",
+   "title": "[AUDIO] Frame uploads and music refills share one KOS lock",
+   "detail": "sq_cpy holds KOS's store-queue mutex for the whole 600 KiB upload, and the stream refill takes the same mutex before it locks the sound bus. With 12 uploads a second today (FRAME-H1) each can hold a refill back by an estimated 4-11 ms, and the reverse. Fixing FRAME-H1 removes nearly all of it; nothing else is proposed.",
+   "user_value": "low",
+   "effort": "small",
+   "where": ".deps/kos/kernel/arch/dreamcast/hardware/sq.c:56, 118-160; .deps/kos/kernel/arch/dreamcast/hardware/spu.c:93-102; src/dreamcast/main.c:6228"
+  }
+ ],
+ "measurements": [
+  "All scratch files are in /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/FRAME/ . Nothing inside /home/user/K-UI-NeXT was edited; one private worktree of an old commit was created under that folder and removed again. Host numbers are relative evidence, never console timings.",
+  "Idle skip proof (idle_proof.c; real src/core/shell.c and include/kui/ui_rate.h; cc 13.3 at -O2 -fno-strict-aliasing and at -O0): 10 s of idle Home with a loop pass every 10 ms. As shipped: 250 checks, 250 paints, 0 skipped. With the timestamp left out of the hash: 250 checks, 10 paints, 240 skipped.",
+  "All pages (idle_pages.c): for each of the 72 shell pages, two idle passes (kui_shell_games_flow_tick plus kui_shell_input with no buttons). The only bytes of struct kui_shell that differ are the 8 bytes of games_flow_now.",
+  "Shape of the fix (idle_fix.c; cc -O2 with strict aliasing, as the console build): hashing around the timestamp plus the derived 'folder turn older than 160 ms' bit gives 10 paints in 10 s on every one of the 72 pages, and the bit still changes the hash when 160 ms is crossed.",
+  "SH-4 code and sizes (sh-elf-gcc 15.2.0, the pass-1 compiler found at /home/user/K-UI-NeXT/.deps/sh-elf/bin; -O2 -ml -m4-single-only; assembly only, nothing linked or run; sh4_size.s, sh4_sizes2.s, sh4_fp.s, sh4_viewport.s): sizeof(struct kui_shell)=148,260; kui_shell_view=668; kui_app_status=1,116; kui_games_entry=1,496; games art key=948; kui_games_page=12,484. Fingerprint word loop 5 instructions a word (185,325 for the shell, 4,633 cache lines); byte loop 7 a byte; pixel sampling 9 a sample at a 194-byte stride (1,291 samples on every page); viewport inner loop 10 a pixel.",
+  "Aliasing (sh4_alias.s against sh4_alias_nsa.s): SH-4 GCC 15.2 -O2 removes a 64-bit store to the shell placed just before the fingerprint loop; with -fno-strict-aliasing the store stays. The host compiler does the same at -O2 (idle_proof_strict).",
+  "Frame-buffer traffic of one full page (valgrind 3.22 --tool=dhat on render_heap.c, a copy of tests/render_shell.c with a heap frame; its home page is byte-identical to the golden home.ppm). Fourteen pages (home, games, games-gallery, games-flow, games-retail, games-retail-loading, games-probe-loading, games-image-probe-loading, files-copying, memory, updates-working, diagnostics, settings, music): 769,490 to 953,106 bytes written and 18,492 to 30,914 bytes read back per page.",
+  "Calibration for drawing directly in VRAM (render_boot_heap.c: the boot renderer of commit 18dd87d4 under DHAT): 1.66 MB written and 0.63 MB read per redraw. The console recorded 818 ms for three such redraws (docs/bootloader-refresh.md:29), which gives about 0.11 microseconds per byte or 0.25 per access [derived estimate], and from that 75-130 ms for a shell page drawn directly in VRAM.",
+  "No console measurement was made. The millisecond figures in this report come from: the host instruction counts given in the task (1.3-2.1 M per page) times 10.57 ns (docs/kui-launch-prep-speed-spec.md:64, calibrated on a different workload); 30-60 cycles per cache-line fill (docs/cdda-s1-zero-tail-cache-spec.md:350); the September 2026 census (26.5 ms per old-UI redraw); and the calibration above."
+ ],
+ "not_reviewed": [
+  "src/dreamcast/media_view.c: the manual and preview viewer runs its own loop on the UI thread with the canvas; not read.",
+  "The CD boot menu loop (the non-runtime branch of main() and draw_boot): read only for comparison with the runtime frame path.",
+  "src/dreamcast/theme_picker_runtime.inc, and theme_runtime.inc beyond the first-frame and release functions.",
+  "The inside of shell_draw.c and shell_font.c, including kui_shell_redraw_ripper_panel (DRAW's area); I used them only to see what the renderer reads.",
+  "The worker's individual jobs and the storage layer; only its lock regions, idle sleeps and the SCI2 permit were read. No worker lock region contains I/O by a scripted scan of all 207 regions plus reading the flagged ones; I did not read every region line by line.",
+  "src/apps/music.c and KOS maple timing.",
+  "Whether the video chip latches the scan-out address at field start. It decides whether FRAME-B4 shows as tearing or only as delay; not established here.",
+  "SH-4 instruction count of a full redraw and the real speed of sq_cpy into VRAM: not measured (no SH-4 simulator here). Console frame time is unknown.",
+  "Video-mode code (apply_video, safe video, PAL and VGA differences) and 50 Hz behaviour.",
+  "tests/test_ui_rate.c beyond its idle and busy sections; I did not run the project's test suites.",
+  "Bench ui_hz sweeps (src/dreamcast/bench.c) and capture progress pacing.",
+  "The sci_video_quiet handshake was read and I found no defect, but it serves only the SCI async probe and I did not trace that probe."
+ ]
+}

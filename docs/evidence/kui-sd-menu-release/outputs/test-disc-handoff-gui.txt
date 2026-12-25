@@ -1,0 +1,1 @@
+PASS direct-disc GUI handoff: large native payload and staging boundaries, unchanged image-loader limit, validation ordering, retained failure/Stop routes, explicit memory diagnostics, drained menu cache and idle music recovery for disc and SD launches

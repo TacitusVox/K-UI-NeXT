@@ -1,0 +1,67 @@
+040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE          names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0A3AE2 used at ['8C0389B2']
+      use 8C0389B2: routine start 8C038964; reached by literal load or bsr from 9 places, the first: ['8C032878', '8C032FEE', '8C038892', '8C0388B0', '8C04C648', '8C04E2AC', '8C06D212', '8C071F4A']
+042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE          names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0A3AFA used at ['8C0389C6']
+      use 8C0389C6: routine start 8C038978; reached by literal load or bsr from 9 places, the first: ['8C03288C', '8C033002', '8C0388A6', '8C0388C4', '8C04C65C', '8C04E2C0', '8C06D226', '8C071F5E']
+046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE            names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0A3B3A used at ['8C0389DE']
+      use 8C0389DE: routine start 8C038990; reached by literal load or bsr from 9 places, the first: ['8C032894', '8C03300A', '8C0388BE', '8C0388DC', '8C04C61C', '8C04E280', '8C06D21A', '8C071F5E']
+095-T41202M-BOKU-NO-TENNIS-JINSEI                          names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C11BCF2 used at no place
+1033-HDR-0126-SAKATUKUTOKUDAIGO                            names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0212EE used at ['8C1620BC']
+      use 8C1620BC: routine start not found; reached by literal load or bsr from 0 places (none found)
+1035-HDR-0183-SAKATUKUTOKUDAIGO2                           names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0212EE used at ['8C1620B8']
+      use 8C1620B8: routine start not found; reached by literal load or bsr from 0 places (none found)
+1117-MK-5105950-SHENMUE                                    names 8C008100 at 2 places; function 2 calls: 0; current-header parse 8C05120E used at no place
+1121-MK-51059-SHENMUE                                      names 8C008100 at 2 places; function 2 calls: 0; current-header parse 8C05120E used at no place
+1125-HDR-0016-SHENMUE                                      names 8C008100 at 2 places; function 2 calls: 0; current-header parse 8C050F86 used at no place
+1126-HDR-0016-SHENMUE                                      names 8C008100 at 2 places; function 2 calls: 0; current-header parse 8C050F86 used at no place
+1127-MK-5118450-SHENMUE2-EU                                names 8C008100 at 2 places; function 2 calls: 1
+1131-HDR-0164-SHENMUE2                                     names 8C008100 at 2 places; function 2 calls: 1
+1147-T30801M-SHUTOKOU-BATTLE                               names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0B8242 used at no place
+1379-HDR-0156-US-SHENMUE                                   names 8C008100 at 2 places; function 2 calls: 0; current-header parse 8C05120E used at no place
+1421-6107801-VISUALPARK                                    names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C18D856 used at no place
+1469-6108099-YS-GAME-WORKS-VOL-1                           names 8C008100 at 2 places; function 2 calls: 1
+152-6107384-CHUCHUTENTOU                                   names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0EE7C2 used at no place
+153-HDR-0039-CHUCHUROCKET                                  names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0E491A used at no place
+160-T44903D-50-COASTER-WORKS                               names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0BAA26 used at no place
+161-T15128N-COASTER-WORKS                                  names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0A08BE used at no place
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX                     names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C04406E used at ['8C087F4C']
+      use 8C087F4C: routine start 8C087F20; reached by literal load or bsr from 0 places (none found)
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX                       names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C04406E used at ['8C08BD4C']
+      use 8C08BD4C: routine start 8C08BD20; reached by literal load or bsr from 0 places (none found)
+226-T17704D-05-DEEP-FIGHTER                                names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C186656 used at ['8C141D68']
+      use 8C141D68: routine start 8C141D46; reached by literal load or bsr from 6 places, the first: ['8C07CF8C', '8C07D040', '8C085776', '8C0857E0', '8C0CCE42', '8C0CCEA0']
+228-T17704D-09-DEEP-FIGHTER                                names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C186996 used at ['8C1420A8']
+      use 8C1420A8: routine start 8C142086; reached by literal load or bsr from 7 places, the first: ['8C07D06C', '8C07D120', '8C085856', '8C0858C0', '8C0CCD94', '8C0CCE42', '8C0CCEA0']
+230-T17704D-18-DEEP-FIGHTER                                names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C186656 used at ['8C141D68']
+      use 8C141D68: routine start 8C141D46; reached by literal load or bsr from 6 places, the first: ['8C07CF8C', '8C07D040', '8C085776', '8C0857E0', '8C0CCE42', '8C0CCEA0']
+232-T17705N-DEEP-FIGHTER                                   names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C186856 used at ['8C1418E8']
+      use 8C1418E8: routine start 8C1418C6; reached by literal load or bsr from 6 places, the first: ['8C07D06C', '8C07D120', '8C085856', '8C0858C0', '8C0CCDE2', '8C0CCE40']
+279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8                   names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C07D32A used at no place
+283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN         names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0DCEB2 used at ['8C01514A']
+      use 8C01514A: routine start 8C014F9C; reached by literal load or bsr from 0 places (none found)
+284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN            names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0DD302 used at ['8C01545E']
+      use 8C01545E: routine start 8C015164; reached by literal load or bsr from 0 places (none found)
+473-HDR-0050-YAMAZAKI                                      names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C09D46E used at no place
+512-T17715D-GRANDIA2                                       names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C03A332 used at no place
+515-T17716N-GRANDIA2                                       names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C03A312 used at no place
+596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER                 names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C01F4A2 used at ['8C161F74']
+      use 8C161F74: routine start not found; reached by literal load or bsr from 0 places (none found)
+597-6107383-SAKATSUKU-FILE-DOWNLOAD                        names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C01F4A2 used at ['8C161F74']
+      use 8C161F74: routine start not found; reached by literal load or bsr from 0 places (none found)
+603-T-43401M-JAH-MONG                                      names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0A8E36 used at no place
+606-T40902M-JETCOASTER-DREAM                               names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C09F2B6 used at no place
+607-T41201M-JETCOASTER-DREAM2                              names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C1BC582 used at no place
+699-HDR-0116-MAGIC-THE-GATHERING                           names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C046566 used at no place
+760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU                names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C058932 used at no place
+865-T2102M-PANZER-FRONT                                    names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0F0976 used at no place
+881-T20109M-WELCOME-TO-PIACARROT2-5                        names 8C008100 at 2 places; function 2 calls: 1
+921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET                   names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C05806A used at no place
+922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN             names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C058686 used at no place
+923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN         names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0AF726 used at no place
+924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU                      names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C058806 used at no place
+926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU         names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C0308B6 used at no place
+927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU                   names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C08FD7A used at no place
+928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU                   names 8C008100 at 2 places; function 2 calls: 1; current-header parse 8C08FF1A used at no place
+
+programs checked against the record: 426 of 426; not checked: []
+programs that name 8C008100: 48
+programs whose current-header parse is used from code: 15: ['040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE', '042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE', '046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE', '1033-HDR-0126-SAKATUKUTOKUDAIGO', '1035-HDR-0183-SAKATUKUTOKUDAIGO2', '206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX', '207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX', '226-T17704D-05-DEEP-FIGHTER', '228-T17704D-09-DEEP-FIGHTER', '230-T17704D-18-DEEP-FIGHTER', '232-T17705N-DEEP-FIGHTER', '283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN', '284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN', '596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER', '597-6107383-SAKATSUKU-FILE-DOWNLOAD']

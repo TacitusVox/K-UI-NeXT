@@ -358,7 +358,11 @@ static void early_family_late_bind(void) {
 }
 
 #endif
-int main(void) {
+/* A variant that runs this suite first names it (tests/test_native_stop_step.c). */
+#ifndef KUI_STANDALONE_SUITE_MAIN
+#define KUI_STANDALONE_SUITE_MAIN main
+#endif
+int KUI_STANDALONE_SUITE_MAIN(void) {
 #if KUI_NATIVE_STANDALONE_STRUCTURAL && !defined(KUI_STANDALONE_DEMAND_ASAN)
     {
         void *early=mmap((void *)(uintptr_t)UINT32_C(0x8c000000),UINT32_C(0x200000),

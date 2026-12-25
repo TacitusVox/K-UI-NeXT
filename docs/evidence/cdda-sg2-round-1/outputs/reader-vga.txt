@@ -1,0 +1,1 @@
+PASS native test reader VGA handoff, catalog and packaged boot stage

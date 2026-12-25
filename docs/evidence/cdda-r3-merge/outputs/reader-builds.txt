@@ -1,0 +1,25 @@
+Reader builds at 78b9fec6 (docs/cdda-r3-merge-spec.md 5), built by docs/evidence/cdda-stream-ports-round-1/build.sh in a clean worktree.
+E1b line: TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 TOY_HEAP_CALL=1 TOY_EARLY_P2_FORM2=1 TOY_LATE_ROUTE=1 TOY_DISC_CHECK_PASS=1 TOY_ZERO_TAIL_CACHED=1 TOY_ROUTE_BIND_CACHED=1 TOY_EARLY_P2_FORM3=1
+std    = E1b line, label d485bb93f67b (check 1: must equal d485bb93f67b, a721a646...51a2)
+exp    = E1b line + TOY_DIRECT_TAIL=1 TOY_CART_LEASE=1 TOY_EXP_LEASE=1, label 1ad3ccc4bb61 (check 2: must equal the compact reader, 4d968122...3c36)
+merged = E1b line + TOY_EXIT_J=1 TOY_R3_ROWS=1, label 78b9fec622e6 (check 3)
+
+std     build d485bb93f67b  file 377960 bytes  sha256 a721a646df472e3daa0389ee377ec371e608a8f11cc00f635e667b8d252551a2  payload 377896 crc32 74721b53  published word 0xFFA003FF
+exp     build 1ad3ccc4bb61  file 378784 bytes  sha256 4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36  payload 378720 crc32 87521bd2  published word 0xFFA803FF
+merged  build 78b9fec622e6  file 380096 bytes  sha256 3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4  payload 380032 crc32 cba66e0a  published word 0xFFA407FF
+
+std log tail:
+python3 tools/check_native_test_vga.py build/std
+PASS native test reader VGA handoff, catalog and packaged boot stage
+cp build/std/retail-maple-observe.kui build/std/retail-native-dual.kui
+cp build/std/retail-native-dual.kui build/std/retail-toy-test-105.kui
+exp log tail:
+python3 tools/check_native_test_vga.py build/exp
+PASS native test reader VGA handoff, catalog and packaged boot stage
+cp build/exp/retail-maple-observe.kui build/exp/retail-native-dual.kui
+cp build/exp/retail-native-dual.kui build/exp/retail-toy-test-105.kui
+merged log tail:
+python3 tools/check_native_test_vga.py build/merged
+PASS native test reader VGA handoff, catalog and packaged boot stage
+cp build/merged/retail-maple-observe.kui build/merged/retail-native-dual.kui
+cp build/merged/retail-native-dual.kui build/merged/retail-toy-test-105.kui

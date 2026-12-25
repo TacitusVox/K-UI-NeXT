@@ -1,0 +1,244 @@
+Archive member included to satisfy reference by file (symbol)
+
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+                              build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o (__udivsi3)
+
+Discarded input sections
+
+ .comment       0x00000000       0x13 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+ .comment       0x00000000       0x13 build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+ .data          0x00000000        0x0 /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+ .bss           0x00000000        0x0 /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+ .text          0x00000000        0x0 build/native-standalone-general/resident_asm.o
+ .data          0x00000000        0x0 build/native-standalone-general/resident_asm.o
+ .bss           0x00000000        0x0 build/native-standalone-general/resident_asm.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD build/native-standalone-general/resident/src/loader/retail_resident.o
+LOAD build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+LOAD build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+LOAD build/native-standalone-general/resident/src/core/retail_gd.o
+LOAD build/native-standalone-general/resident/src/loader/minic.o
+LOAD build/native-standalone-general/resident/src/core/retail_image.o
+LOAD build/native-standalone-general/resident/src/loader/retail_display.o
+LOAD build/native-standalone-general/resident/src/loader/sci_sd_bus.o
+LOAD build/native-standalone-general/resident/src/core/retail_cursor.o
+LOAD build/native-standalone-general/resident/src/loader/sci_stream.o
+LOAD build/native-standalone-general/resident/src/loader/retail_async.o
+LOAD build/native-standalone-general/resident_asm.o
+LOAD /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a
+                0x8c004000                        . = 0x8c004000
+
+.entry          0x8c004000       0x28
+ *(.entry)
+ .entry         0x8c004000       0x28 build/native-standalone-general/resident_asm.o
+                0x8c004000                start
+                0x8c004024                kui_native_sdk_sci_route_entry
+
+.text           0x8c004028     0x2e78
+ *(.text .text.*)
+ .text          0x8c004028     0x2c44 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+                0x8c0058a4                kui_retail_menu_return
+                0x8c005900                memset
+                0x8c00591a                kui_retail_resident_init
+                0x8c005be8                memcpy
+                0x8c005c84                kui_retail_gd_dispatch
+                0x8c0065c4                kui_native_standalone_bind
+                0x8c0067c8                kui_retail_resident_dispatch
+                0x8c006ba4                kui_retail_async_irq
+                0x8c006bfc                kui_retail_sdk_sci_dispatch
+ .text          0x8c006c6c       0x6c /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/libgcc.a(_udivsi3.o)
+                0x8c006c8e                __udivsi3
+ .text.retail_hook
+                0x8c006cd8      0x130 build/native-standalone-general/resident_asm.o
+                0x8c006cd8                kui_retail_resident_hook
+                0x8c006cde                kui_retail_gd_c0_hook
+                0x8c006ce4                kui_retail_gd_1000_hook
+                0x8c006cea                kui_retail_gd_10f0_hook
+                0x8c006da8                kui_retail_menu_hook
+ .text.retail_sdk_sci
+                0x8c006e08       0x98 build/native-standalone-general/resident_asm.o
+                0x8c006e08                kui_retail_sdk_sci_entry
+
+.rodata         0x8c006ea0      0x170
+ *(.rodata .rodata.*)
+ .rodata.str1.4
+                0x8c006ea0       0x6c build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+ .rodata        0x8c006f0c       0xf0 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+ .rodata.native_sdk_sci
+                0x8c006ffc       0x14 build/native-standalone-general/resident_asm.o
+                0x8c006ffc                kui_native_sdk_sci_route_exports
+                0x8c007010                        . = ALIGN (0x4)
+
+.rela.dyn       0x8c007010        0x0
+ .rela.entry    0x8c007010        0x0 build/native-standalone-general/resident_asm.o
+ .rela.text     0x8c007010        0x0 build/native-standalone-general/resident_asm.o
+
+.data           0x8c007010        0x4
+ *(.data .data.*)
+ .data          0x8c007010        0x4 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+                0x8c007010                kui_retail_async_region_storage
+                0x8c007014                        . = ALIGN (0x4)
+                0x8c007014                        __retail_resident_binary_end = .
+
+.bss            0x8c007020      0xe80
+                0x8c007020                        __retail_resident_bss_begin = .
+ *(.bss .bss.* COMMON)
+ .bss           0x8c007020      0xe80 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+                0x8c007020                kui_retail_hook_sr
+                0x8c007024                kui_retail_hook_fault
+                0x8c007028                kui_retail_hook_active
+                0x8c00702c                kui_retail_hook_source
+                0x8c007030                kui_retail_original_menu
+                0x8c007ea0                        . = ALIGN (0x4)
+                0x8c007ea0                        __retail_resident_bss_end = .
+                0x8c007ea0                        __retail_hook_stack_bottom = DEFINED (__kui_native_standalone_map_slots)?0x8c007ea0:0x8c007ba0
+                0x8c008000                        __retail_hook_stack = (__retail_hook_stack_bottom + 0x160)
+                0x00000001                        ASSERT ((__retail_hook_stack <= 0x8c008000), private stack overlaps IP.BIN)
+                0x00000001                        ASSERT ((_start == 0x8c004000), resident entry moved)
+                0x00000001                        ASSERT ((__retail_resident_bss_end <= __retail_hook_stack_bottom), retail resident overlaps its guarded service stack)
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(build/native-standalone-general/resident-sci.elf elf32-shl)
+
+.debug_info     0x00000000     0xba6c
+ .debug_info    0x00000000     0x3805 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+ .debug_info    0x00003805     0x1845 build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+                0x00003805                retail_resident.c.231eccee
+ .debug_info    0x0000504a      0xe67 build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+                0x0000504a                retail_gd.c.0e89fee0
+ .debug_info    0x00005eb1      0x1e6 build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+                0x00005eb1                minic.c.2196aa48
+ .debug_info    0x00006097      0xa46 build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+                0x00006097                retail_image.c.6ab75ae1
+ .debug_info    0x00006add      0x401 build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+                0x00006add                retail_display.c.aab2b579
+ .debug_info    0x00006ede     0x12fa build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+                0x00006ede                sci_sd_bus.c.6a9e704e
+ .debug_info    0x000081d8      0x67a build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+                0x000081d8                retail_cursor.c.24360f7c
+ .debug_info    0x00008852     0x185b build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+                0x00008852                sci_stream.c.70b2b045
+ .debug_info    0x0000a0ad     0x19bf build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+                0x0000a0ad                retail_async.c.5599281f
+
+.debug_abbrev   0x00000000     0x187d
+ .debug_abbrev  0x00000000      0x30c build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+ .debug_abbrev  0x0000030c      0x386 build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+ .debug_abbrev  0x00000692      0x293 build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+ .debug_abbrev  0x00000925       0xab build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+ .debug_abbrev  0x000009d0      0x242 build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+ .debug_abbrev  0x00000c12      0x14c build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+ .debug_abbrev  0x00000d5e      0x2d5 build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+ .debug_abbrev  0x00001033      0x177 build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+ .debug_abbrev  0x000011aa      0x314 build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+ .debug_abbrev  0x000014be      0x3bf build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+
+.debug_loclists
+                0x00000000     0x4448
+ .debug_loclists
+                0x00000000     0x4448 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+
+.debug_rnglists
+                0x00000000      0x95a
+ .debug_rnglists
+                0x00000000      0x95a build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+
+.debug_line     0x00000000     0x7a58
+ .debug_line    0x00000000     0x7655 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+ .debug_line    0x00007655       0xa5 build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+ .debug_line    0x000076fa       0x64 build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+ .debug_line    0x0000775e       0x48 build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+ .debug_line    0x000077a6       0x5f build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+ .debug_line    0x00007805       0x48 build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+ .debug_line    0x0000784d       0x88 build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+ .debug_line    0x000078d5       0x56 build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+ .debug_line    0x0000792b       0x83 build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+ .debug_line    0x000079ae       0xaa build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+
+.debug_str      0x00000000     0x2115
+ .debug_str     0x00000000     0x2115 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+                                0x1ef (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+                               0x13b1 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+                                0x9f3 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+                                0x1f6 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+                                0x755 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+                                0x30e (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+                                0xce3 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+                                0x5c3 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+                                0xdf5 (size before relaxing)
+ .debug_str     0x00002115        0x0 build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+                               0x165f (size before relaxing)
+
+.debug_line_str
+                0x00000000      0x302
+ .debug_line_str
+                0x00000000      0x302 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o
+                                0x136 (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/loader/retail_resident.o.debug.temp.o
+                                0x1da (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/core/retail_gd.o.debug.temp.o
+                                0x112 (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/loader/minic.o.debug.temp.o
+                                 0xa0 (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/core/retail_image.o.debug.temp.o
+                                0x10c (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/loader/retail_display.o.debug.temp.o
+                                 0xba (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/loader/sci_sd_bus.o.debug.temp.o
+                                0x155 (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/core/retail_cursor.o.debug.temp.o
+                                 0xdb (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/loader/sci_stream.o.debug.temp.o
+                                0x14b (size before relaxing)
+ .debug_line_str
+                0x00000302        0x0 build/native-standalone-general/resident/src/loader/retail_async.o.debug.temp.o
+                                0x204 (size before relaxing)
+
+.debug_frame    0x00000000      0x714
+ .debug_frame   0x00000000      0x714 build/native-standalone-general/resident-sci.elf.ltrans0.ltrans.o

@@ -1,0 +1,3 @@
+rows 426, rows that differ 1
+1146-6107134-SHUTOKOU-BATTLE first: UNSUPPORTED -> READY | Native reader: controller pd 1.09
+1146-6107134-SHUTOKOU-BATTLE repeat: UNSUPPORTED -> READY | Native reader: controller pd 1.09

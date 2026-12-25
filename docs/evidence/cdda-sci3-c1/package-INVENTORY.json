@@ -1,0 +1,63 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-SCI3-C1-21DEC2026-2043-CST-0c3dccf39d6a.zip",
+  "prepared": "2026-12-21 20:43 CST (America/Chicago)",
+  "round": "CD music on SCI3, stage C1: the standard CD music reader with SCI3 in its New low resident (docs/cdda-sci3-port-spec.md 8.1; owner's answers D1-D9 all as recommended)",
+  "source_commit": "0c3dccf39d6a513da176b77b5fa218795ad7c0c4",
+  "packaged_at": "8323ee88986458029f953fc8bb22faf78d3336e7",
+  "gui": {
+    "build": "8132389774cc",
+    "replaced": false,
+    "status": "retained: K-UI 8132389774cc (installed); it admits both readers with the same answers (spec 7.5); check_gui_lines --installed-has 3b9385f0698b passes"
+  },
+  "changed": [
+    {
+      "path": "1-SCI3/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 373808,
+      "sha256": "37159ab1a6d6b845d28e4d87016e270d25cf835afa20a4f772e906409fb3b50d",
+      "runtime": {
+        "format": 1,
+        "build": "0c3dccf39d6a",
+        "payload_bytes": 373744,
+        "memory_bytes": 373744,
+        "crc32": "c38d0bb1"
+      },
+      "status": "replaced for S1-S3: the standard CD music reader 0c3dccf39d6a, build (c) of spec 7.2 (Makefile.vmu-native-toy-suite-sci3-test, KUI_SCI3=1, at commit 0c3dccf39d6a513da176b77b5fa218795ad7c0c4)"
+    },
+    {
+      "path": "1-SCI3/KUI/SURVEY/STREAM.TXT",
+      "card_path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "fb6f36497eaf7bd176efc83e85e8182f2d7aba538a3b61bd465a7d3855577104",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 878C543D9887ECDD02FFBB1C4C098F0C; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [
+    {
+      "path": "2-CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "card_path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 380096,
+      "sha256": "3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4",
+      "runtime": {
+        "format": 1,
+        "build": "78b9fec622e6",
+        "payload_bytes": 380032,
+        "memory_bytes": 380032,
+        "crc32": "cba66e0a"
+      },
+      "status": "the delivered standard CD music reader 78b9fec622e6 (build (a) of spec 7.2 equals it); copied back for C1 and C2, and it stays as the accepted reader after the round"
+    }
+  ],
+  "control": [
+    "C1 MagForce Racing (US, T40208N, FF1143D5) on 78b9fec622e6: the counters' yardstick",
+    "C2 Toy Commander (US, executable CDC493B3) on 78b9fec622e6: the movie without the left-out resume (D1-a, D4)"
+  ],
+  "retained": {
+    "everything else": "K-UI, every other reader, banks, settings, cards, saves and games"
+  },
+  "excluded": "K-UI, KUPs, activation records, banks, settings, game and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8132389774cc",
+  "console": "not run on a console; host checks only",
+  "runs": "Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off, one launch each: S1 MagForce Racing, S2 Jet Coaster Dream (J, T40902M, 8075A988), S3 Toy Commander (US) on SCI3; then C1 MagForce Racing and C2 Toy Commander on the control. Bring back launch-timing.txt first, then STREAM.TXT, one page 2/2 photo per launch"
+}

@@ -1,0 +1,20 @@
+== bootstrap 2: long loads into a register that then sets r15 or VBR
+  8c00e044 loads @8c00e04c = ac00f400, then sets r15
+  8c00e09e loads @8c00e0bc = 8c00f400, then sets r15
+  8c00e0a2 loads @8c00e0c8 = 8c00f400, then sets vbr
+== crt0 section table 8C042AA0-8C042AC4
+  8c046fe0 8c048540 8c048584 8c048584 8c0485a0 8c0485a0 8c1ab708 8c207488 8c2074a0 8c20b4c0
+== the pool's RAM-end literal @8c0b15fc = 0d000000
+  long loads that read it: 1 (8c0b14c4)
+  with 0d000000: pool begin 8c20b4e0 bytes 00df4b20 end 8d000000
+  with 0cff0000: pool begin 8c20b4e0 bytes 00de4b20 end 8cff0000
+== aligned program words that name each region (physical, P1 or P2 alias)
+  firmware 8C000000-8C003FFF                   27 words, 3 of them its first byte
+  readers' low area 8C004000-8C007FFF           4 words, 3 of them its first byte
+  IP area 8C008000-8C00F3FF                     7 words, 1 of them its first byte
+  VBR area 8C00F400-8C00FFFF                    5 words, 1 of them its first byte
+  program file 8C010000-8C19212B            22135 words, 1 of them its first byte
+  cleared by init 8C19212C-8C1AB707           900 words, 3 of them its first byte
+  cleared by crt0 8C1AB708-8C20B4BF           725 words, 8 of them its first byte
+  pool 8C20B4E0-8CFEFFFF                       71 words, 0 of them its first byte
+  top window 8CFF0000-8CFFFFFF                  9 words, 8 of them its first byte

@@ -1,0 +1,343 @@
+functions analysed 5876; clean 4302
+indirect call sites in clean functions 1471; by kind {'other': 761, 'virtual': 710}
+== graph A direct
+edges 19827; cycles 12 (functions in cycles 22)
+largest cycle: 10 functions
+D(entry 8c010000) = 2604 bytes (cycles cut: lower bound)
+deepest path from the entry:
+  8c0100a0 +8      -> 8c0b18e0 own 16     entry depth 8
+  8c0b1902 +16     -> 8c0b1b20 own 116    entry depth 24
+  8c0b1b80 +116    -> 8c0b1940 own 112    entry depth 140
+  8c0b1990 +112    -> 8c109620 own 1036   entry depth 252
+  8c10966c +1036   -> 8c109400 own 28     entry depth 1288
+  8c10943a +28     -> 8c0e8200 own 16     entry depth 1316
+  8c0e821a +16     -> 8c0e75c0 own 28     entry depth 1332
+  8c0e7606 +28     -> 8c0e82a0 own 36     entry depth 1360
+  8c0e82fc +36     -> 8c0e8360 own 520    entry depth 1396
+  8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 1916
+  8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 1936
+  8c0fe41a +240    -> 8c0feb34 own 96     entry depth 2176
+  8c0febca +96     -> 8c0ffd8c own 92     entry depth 2272
+  8c0fffb4 +92     -> 8c100108 own 52     entry depth 2364
+  8c100132 +52     -> 8c0ff978 own 72     entry depth 2416
+  8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 2488
+  8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 2524
+  8c100588 +60     -> 8c1000a0 own 12     entry depth 2584
+  8c1000cc +12     -> 8c0fc54c own 8      entry depth 2596
+target 8c03d662 (own frame 32): deepest entry depth from the program entry: None
+target 8c06f9c0 (own frame 22892): deepest entry depth from the program entry: None
+target 8c0509a0 (own frame 15740): deepest entry depth from the program entry: None
+target 8c0a5ca0 (own frame 15784): deepest entry depth from the program entry: None
+target 8c080da0 (own frame 6252): deepest entry depth from the program entry: None
+target 8c0bb5e0 (own frame 5068): deepest entry depth from the program entry: None
+target 8c07ae60 (own frame 4924): deepest entry depth from the program entry: None
+cycles in A (first 13, by size):
+  10 functions, largest own frame 40: 8c108020 8c108160 8c108220 8c1083e0 8c108640 8c1089a0 ...
+  2 functions, largest own frame 180: 8c09eb20 8c09ee40
+  1 functions, largest own frame 132: 8c0c0fc0
+  1 functions, largest own frame 164: 8c0c2320
+  1 functions, largest own frame 48: 8c0c0e40
+  1 functions, largest own frame 1812: 8c072a40
+  1 functions, largest own frame 36: 8c0c04e0
+  1 functions, largest own frame 48: 8c0c0f00
+  1 functions, largest own frame 36: 8c0c1a80
+  1 functions, largest own frame 36: 8c10cce0
+  1 functions, largest own frame 220: 8c10c860
+  1 functions, largest own frame 96: 8c10c720
+== graph B direct + GD driver read
+edges 19829; cycles 12 (functions in cycles 22)
+largest cycle: 10 functions
+D(entry 8c010000) = 2604 bytes (cycles cut: lower bound)
+deepest path from the entry:
+  8c0100a0 +8      -> 8c0b18e0 own 16     entry depth 8
+  8c0b1902 +16     -> 8c0b1b20 own 116    entry depth 24
+  8c0b1b80 +116    -> 8c0b1940 own 112    entry depth 140
+  8c0b1990 +112    -> 8c109620 own 1036   entry depth 252
+  8c10966c +1036   -> 8c109400 own 28     entry depth 1288
+  8c10943a +28     -> 8c0e8200 own 16     entry depth 1316
+  8c0e821a +16     -> 8c0e75c0 own 28     entry depth 1332
+  8c0e7606 +28     -> 8c0e82a0 own 36     entry depth 1360
+  8c0e82fc +36     -> 8c0e8360 own 520    entry depth 1396
+  8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 1916
+  8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 1936
+  8c0fe41a +240    -> 8c0feb34 own 96     entry depth 2176
+  8c0febca +96     -> 8c0ffd8c own 92     entry depth 2272
+  8c0fffb4 +92     -> 8c100108 own 52     entry depth 2364
+  8c100132 +52     -> 8c0ff978 own 72     entry depth 2416
+  8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 2488
+  8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 2524
+  8c100588 +60     -> 8c1000a0 own 12     entry depth 2584
+  8c1000cc +12     -> 8c0fc54c own 8      entry depth 2596
+target 8c03d662 (own frame 32): deepest entry depth from the program entry: 192
+  8c0100a0 +8      -> 8c0b18e0 own 16     entry depth 8
+  8c0b18f4 +16     -> 8c0b1460 own 36     entry depth 24
+  8c0b157e +36     -> 8c0b12e0 own 32     entry depth 60
+  8c0b136e +32     -> 8c0eb0e8 own 20     entry depth 92
+  8c0eb11c +20     -> 8c0eae46 own 20     entry depth 112
+  8c0eaec2 +20     -> 8c033412 own 32     entry depth 132
+  8c033448 +32     -> 8c033578 own 28     entry depth 164
+  8c033600 +28     -> 8c03d662 own 32     entry depth 192
+target 8c06f9c0 (own frame 22892): deepest entry depth from the program entry: None
+target 8c0509a0 (own frame 15740): deepest entry depth from the program entry: None
+target 8c0a5ca0 (own frame 15784): deepest entry depth from the program entry: None
+target 8c080da0 (own frame 6252): deepest entry depth from the program entry: None
+target 8c0bb5e0 (own frame 5068): deepest entry depth from the program entry: None
+target 8c07ae60 (own frame 4924): deepest entry depth from the program entry: None
+-- graph B: the 15 deepest direct subtrees (D below the function's entry)
+  8c0ae880 D 35428  own 28     address-taken True virtual target True
+  8c0876c0 D 35400  own 12     address-taken True virtual target False
+  8c0859c0 D 35388  own 104    address-taken True virtual target False
+  8c085aa0 D 35304  own 12     address-taken True virtual target False
+  8c085b40 D 35300  own 8      address-taken True virtual target False
+  8c085900 D 35292  own 32     address-taken True virtual target False
+  8c085bc0 D 35260  own 848    address-taken True virtual target False
+  8c050740 D 34424  own 180    address-taken True virtual target False
+  8c0509a0 D 34244  own 15740  address-taken True virtual target False
+  8c094180 D 31084  own 104    address-taken True virtual target False
+  8c08a100 D 31080  own 128    address-taken True virtual target False
+  8c0889a0 D 31044  own 104    address-taken True virtual target False
+  8c08b480 D 31044  own 104    address-taken True virtual target False
+  8c093300 D 31044  own 104    address-taken True virtual target False
+  8c089880 D 30988  own 112    address-taken True virtual target False
+-- below 8c0ae880 (own 28): D 35428; deepest direct path
+    8c0ae8ec +28     -> 8c0876c0 own 12     entry depth 28
+    8c087744 +12     -> 8c0859c0 own 104    entry depth 40
+    8c085a36 +96     -> 8c085900 own 32     entry depth 136
+    8c085974 +32     -> 8c085bc0 own 848    entry depth 168
+    8c086146 +836    -> 8c050740 own 180    entry depth 1004
+    8c05086e +180    -> 8c0509a0 own 15740  entry depth 1184
+    8c050a94 +15732  -> 8c0a5ca0 own 15784  entry depth 16916
+    8c0a5d88 +15784  -> 8c0cecc0 own 380    entry depth 32700
+    8c0ced12 +376    -> 8c109620 own 1036   entry depth 33076
+    8c10966c +1036   -> 8c109400 own 28     entry depth 34112
+    8c10943a +28     -> 8c0e8200 own 16     entry depth 34140
+    8c0e821a +16     -> 8c0e75c0 own 28     entry depth 34156
+    8c0e7606 +28     -> 8c0e82a0 own 36     entry depth 34184
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 34220
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 34740
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 34760
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 35000
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 35096
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 35188
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 35240
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 35312
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 35348
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 35408
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 35420
+   unresolved indirect calls below it: 310; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 35020 (other)
+    8c100a48 in 8c100a40 at 33832 (other)
+    8c0fdf54 in 8c0fdf30 at 33272 (other)
+    8c0de20e in 8c0de1a0 at 33100 (virtual, slot 11)
+    8c0de1f4 in 8c0de1a0 at 33100 (virtual, slot 8)
+    8c0de1de in 8c0de1a0 at 33100 (virtual, slot 6)
+-- below 8c0509a0 (own 15740): D 34244; deepest direct path
+    8c050a94 +15732  -> 8c0a5ca0 own 15784  entry depth 15732
+    8c0a5d88 +15784  -> 8c0cecc0 own 380    entry depth 31516
+    8c0ced12 +376    -> 8c109620 own 1036   entry depth 31892
+    8c10966c +1036   -> 8c109400 own 28     entry depth 32928
+    8c10943a +28     -> 8c0e8200 own 16     entry depth 32956
+    8c0e821a +16     -> 8c0e75c0 own 28     entry depth 32972
+    8c0e7606 +28     -> 8c0e82a0 own 36     entry depth 33000
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 33036
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 33556
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 33576
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 33816
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 33912
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 34004
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 34056
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 34128
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 34164
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 34224
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 34236
+   unresolved indirect calls below it: 11; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 33836 (other)
+    8c100a48 in 8c100a40 at 32648 (other)
+    8c0fdf54 in 8c0fdf30 at 32088 (other)
+    8c0de20e in 8c0de1a0 at 31916 (virtual, slot 11)
+    8c0de1f4 in 8c0de1a0 at 31916 (virtual, slot 8)
+    8c0de1de in 8c0de1a0 at 31916 (virtual, slot 6)
+-- below 8c0a5ca0 (own 15784): D 18512; deepest direct path
+    8c0a5d88 +15784  -> 8c0cecc0 own 380    entry depth 15784
+    8c0ced12 +376    -> 8c109620 own 1036   entry depth 16160
+    8c10966c +1036   -> 8c109400 own 28     entry depth 17196
+    8c10943a +28     -> 8c0e8200 own 16     entry depth 17224
+    8c0e821a +16     -> 8c0e75c0 own 28     entry depth 17240
+    8c0e7606 +28     -> 8c0e82a0 own 36     entry depth 17268
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 17304
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 17824
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 17844
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 18084
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 18180
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 18272
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 18324
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 18396
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 18432
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 18492
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 18504
+   unresolved indirect calls below it: 11; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 18104 (other)
+    8c100a48 in 8c100a40 at 16916 (other)
+    8c0fdf54 in 8c0fdf30 at 16356 (other)
+    8c0de20e in 8c0de1a0 at 16184 (virtual, slot 11)
+    8c0de1f4 in 8c0de1a0 at 16184 (virtual, slot 8)
+    8c0de1de in 8c0de1a0 at 16184 (virtual, slot 6)
+-- below 8c06f9c0 (own 22892): D 25736; deepest direct path
+    8c070232 +22888  -> 8c06f260 own 1324   entry depth 22888
+    8c06f2cc +1324   -> 8c0e8140 own 280    entry depth 24212
+    8c0e8184 +280    -> 8c0e82a0 own 36     entry depth 24492
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 24528
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 25048
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 25068
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 25308
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 25404
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 25496
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 25548
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 25620
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 25656
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 25716
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 25728
+   unresolved indirect calls below it: 22; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 25328 (other)
+    8c100a48 in 8c100a40 at 24504 (other)
+    8c0fdf54 in 8c0fdf30 at 23460 (other)
+    8c0de20e in 8c0de1a0 at 23288 (virtual, slot 11)
+    8c0de1f4 in 8c0de1a0 at 23288 (virtual, slot 8)
+    8c0de1de in 8c0de1a0 at 23288 (virtual, slot 6)
+-- below 8c080da0 (own 6252): D 8328; deepest direct path
+    8c080dd0 +6240   -> 8c0dd6e0 own 20     entry depth 6240
+    8c0dd704 +20     -> 8c0dd7a0 own 24     entry depth 6260
+    8c0dd7e2 +24     -> 8c0df700 own 8      entry depth 6284
+    8c0df716 +8      -> 8c0df140 own 252    entry depth 6292
+    8c0df200 +252    -> 8c0e7140 own 68     entry depth 6544
+    8c0e71f0 +68     -> 8c10d4e0 own 240    entry depth 6612
+    8c10d67e +240    -> 8c10da20 own 160    entry depth 6852
+    8c10da72 +160    -> 8c109400 own 28     entry depth 7012
+    8c10943a +28     -> 8c0e8200 own 16     entry depth 7040
+    8c0e821a +16     -> 8c0e75c0 own 28     entry depth 7056
+    8c0e7606 +28     -> 8c0e82a0 own 36     entry depth 7084
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 7120
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 7640
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 7660
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 7900
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 7996
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 8088
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 8140
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 8212
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 8248
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 8308
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 8320
+   unresolved indirect calls below it: 16; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 7920 (other)
+    8c100a48 in 8c100a40 at 7020 (other)
+    8c0dd80e in 8c0dd7a0 at 6284 (virtual, slot 2)
+    8c0dd898 in 8c0dd860 at 6276 (virtual, slot 3)
+    8c0dd886 in 8c0dd860 at 6276 (virtual, slot 5)
+    8c0de20e in 8c0de1a0 at 6268 (virtual, slot 11)
+-- below 8c0bb5e0 (own 5068): D 7852; deepest direct path
+    8c0bc14e +5060   -> 8c0bae20 own 1176   entry depth 5060
+    8c0bb1ac +1176   -> 8c0c7b60 own 16     entry depth 6236
+    8c0c7b70 +16     -> 8c0c77e0 own 220    entry depth 6252
+    8c0c7970 +216    -> 8c0c74c0 own 128    entry depth 6468
+    8c0c750c +124    -> 8c0c5ae0 own 16     entry depth 6592
+    8c0c5b00 +16     -> 8c0e82a0 own 36     entry depth 6608
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 6644
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 7164
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 7184
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 7424
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 7520
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 7612
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 7664
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 7736
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 7772
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 7832
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 7844
+   unresolved indirect calls below it: 13; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 7444 (other)
+    8c100a48 in 8c100a40 at 6520 (other)
+    8c0ba0f8 in 8c0b9aa0 at 5368 (virtual, slot 2)
+    8c0b9f8c in 8c0b9aa0 at 5368 (virtual, slot 2)
+    8c0b9c2c in 8c0b9aa0 at 5368 (virtual, slot 2)
+    8c0baa6a in 8c0ba940 at 5108 (virtual, slot 2)
+-- below 8c07ae60 (own 4924): D 6168; deepest direct path
+    8c07aeb6 +4924   -> 8c0e82a0 own 36     entry depth 4924
+    8c0e82fc +36     -> 8c0e8360 own 520    entry depth 4960
+    8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 5480
+    8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 5500
+    8c0fe41a +240    -> 8c0feb34 own 96     entry depth 5740
+    8c0febca +96     -> 8c0ffd8c own 92     entry depth 5836
+    8c0fffb4 +92     -> 8c100108 own 52     entry depth 5928
+    8c100132 +52     -> 8c0ff978 own 72     entry depth 5980
+    8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 6052
+    8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 6088
+    8c100588 +60     -> 8c1000a0 own 12     entry depth 6148
+    8c1000cc +12     -> 8c0fc54c own 8      entry depth 6160
+   unresolved indirect calls below it: 1; the deepest six (stack at the call):
+    8c0fe916 in 8c0fe8de at 5760 (other)
+-- the page check: the stream reads in 8c0de1a0 below 8c0509a0
+   8c03d662's entry depth on the page: 33312
+   8c0de1c6 slot 6: stack at the call 31916 below 8c0509a0's entry; targets reaching the GD read: 8c0d0d00(R 96, 8c0509a0 entry at 1300)
+   8c0de1de slot 6: stack at the call 31916 below 8c0509a0's entry; targets reaching the GD read: 8c0d0d00(R 96, 8c0509a0 entry at 1300)
+   8c0de1f4 slot 8: stack at the call 31916 below 8c0509a0's entry; targets reaching the GD read: none
+   8c0de20e slot 11: stack at the call 31916 below 8c0509a0's entry; targets reaching the GD read: none
+-- interrupt side
+   8c036834 own 224 clean True
+   8c0318c0 own 0 clean False
+== graph C B + virtual by slot
+edges 54714; cycles 13 (functions in cycles 382)
+largest cycle: 360 functions
+D(entry 8c010000) = 7688 bytes (cycles cut: lower bound)
+deepest path from the entry:
+  8c0100a0 +8      -> 8c0b18e0 own 16     entry depth 8
+  8c0b1902 +16     -> 8c0b1b20 own 116    entry depth 24
+  8c0b1d02 +112    -> 8c0b1880 own 12     entry depth 136
+  8c0b189e +12     -> 8c0afea0 own 1356   entry depth 148
+  8c0b026c +1352   -> 8c07aa80 own 20     entry depth 1500
+  8c07aae0 +20     -> 8c07ae60 own 4924   entry depth 1520
+  8c07aeb6 +4924   -> 8c0e82a0 own 36     entry depth 6444
+  8c0e82fc +36     -> 8c0e8360 own 520    entry depth 6480
+  8c0e8384 +520    -> 8c0fcfdc own 20     entry depth 7000
+  8c0fcff2 +20     -> 8c0fdf94 own 240    entry depth 7020
+  8c0fe41a +240    -> 8c0feb34 own 96     entry depth 7260
+  8c0febca +96     -> 8c0ffd8c own 92     entry depth 7356
+  8c0fffb4 +92     -> 8c100108 own 52     entry depth 7448
+  8c100132 +52     -> 8c0ff978 own 72     entry depth 7500
+  8c0ffa18 +72     -> 8c0ff89c own 36     entry depth 7572
+  8c0ff8ba +36     -> 8c1004f0 own 60     entry depth 7608
+  8c100588 +60     -> 8c1000a0 own 12     entry depth 7668
+  8c1000cc +12     -> 8c0fc54c own 8      entry depth 7680
+target 8c03d662 (own frame 32): deepest entry depth from the program entry: 404
+  8c0100a0 +8      -> 8c0b18e0 own 16     entry depth 8
+  8c0b1902 +16     -> 8c0b1b20 own 116    entry depth 24
+  8c0b1d02 +112    -> 8c0b1880 own 12     entry depth 136
+  8c0b189e +12     -> 8c064200 own 176    entry depth 148
+  8c064390 +160    -> 8c0d0d00 own 36     entry depth 308
+  8c0d0d9e +36     -> 8c033412 own 32     entry depth 344
+  8c033448 +32     -> 8c033578 own 28     entry depth 376
+  8c033600 +28     -> 8c03d662 own 32     entry depth 404
+target 8c06f9c0 (own frame 22892): deepest entry depth from the program entry: None
+target 8c0509a0 (own frame 15740): deepest entry depth from the program entry: None
+target 8c0a5ca0 (own frame 15784): deepest entry depth from the program entry: None
+target 8c080da0 (own frame 6252): deepest entry depth from the program entry: None
+target 8c0bb5e0 (own frame 5068): deepest entry depth from the program entry: None
+target 8c07ae60 (own frame 4924): deepest entry depth from the program entry: 1520
+  8c0100a0 +8      -> 8c0b18e0 own 16     entry depth 8
+  8c0b1902 +16     -> 8c0b1b20 own 116    entry depth 24
+  8c0b1d02 +112    -> 8c0b1880 own 12     entry depth 136
+  8c0b189e +12     -> 8c0afea0 own 1356   entry depth 148
+  8c0b026c +1352   -> 8c07aa80 own 20     entry depth 1500
+  8c07aae0 +20     -> 8c07ae60 own 4924   entry depth 1520
+cycles in C (first 13, by size):
+  360 functions, largest own frame 22892: 8c050740 8c0509a0 8c050b40 8c050b80 8c051d60 8c052480 ...
+  10 functions, largest own frame 40: 8c108020 8c108160 8c108220 8c1083e0 8c108640 8c1089a0 ...
+  2 functions, largest own frame 180: 8c09eb20 8c09ee40
+  1 functions, largest own frame 164: 8c0c2320
+  1 functions, largest own frame 48: 8c0c0e40
+  1 functions, largest own frame 36: 8c0c04e0
+  1 functions, largest own frame 220: 8c10c860
+  1 functions, largest own frame 96: 8c10c720
+  1 functions, largest own frame 132: 8c0c0fc0
+  1 functions, largest own frame 1812: 8c072a40
+  1 functions, largest own frame 48: 8c0c0f00
+  1 functions, largest own frame 36: 8c0c1a80
+  1 functions, largest own frame 36: 8c10cce0

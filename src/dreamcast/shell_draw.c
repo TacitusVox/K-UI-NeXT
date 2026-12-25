@@ -3335,7 +3335,7 @@ static const char set_controls[]="A Choose a disc   X Favorite or unfavorite the
  * below the outgoing page, without replacing its breadcrumb or artwork. */
 static bool games_folder_status(struct paint *p,const struct kui_shell *s) {
     if(!s->games_folder_turn)return false;
-    if(s->games_flow_now>=s->games_folder_started && s->games_flow_now-s->games_folder_started>=160u) {
+    if(kui_shell_games_folder_turn_shown(s)) {
         char line[KUI_DEST_ROOT_CAP+12];
         snprintf(line,sizeof(line),"Opening %s",s->games_group[0]?"disc set":s->games_path);
         words(p,40,398,608,CYAN,line,false);

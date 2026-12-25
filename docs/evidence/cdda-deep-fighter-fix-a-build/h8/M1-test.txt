@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfa-build/h1wt/tests/test_native_disc_header.py", line 211, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfa-build/h1wt/tests/test_native_disc_header.py", line 202, in main
+    hook(sys.argv[2])
+    ~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/dfa-build/h1wt/tests/test_native_disc_header.py", line 97, in hook
+    assert m.bytes_at(CURRENT, 256) == data == m.bytes_at(BOOT, 256), "8C008100-81FF != 8C008000-80FF"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 8C008100-81FF != 8C008000-80FF

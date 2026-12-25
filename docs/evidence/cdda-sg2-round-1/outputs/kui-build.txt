@@ -1,0 +1,10 @@
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "6e6ba115ca11",
+  "payload_bytes": 4038604,
+  "memory_bytes": 8056420,
+  "crc32": "0cd72d74"
+}
+2280a871c99ea2cd6ec1273730ae8708d17ac1df42f7c26685181767f5b2235c  runtime.kui
+4038668 bytes

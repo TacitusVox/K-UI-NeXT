@@ -1,0 +1,35 @@
+244c244,256
+< #if KUI_SCI3_SLICE
+---
+> #if KUI_SCI3_SLICE && KUI_TOY_SUITE_ASYNC_DEMAND
+> /* SKETCH: the CD music low reader's contract. The budget and its switch are
+>  * the fields the auxiliary and the scheduler already write and read. */
+> enum { POLLED = 2, STOP_FAILED = 4 };
+> #define WAIT_LEFT(s) ((s)->saved[0])
+> #define WAIT_LBA(s) ((s)->saved[1])
+> #define BUDGET(s) ((s)->token_budget)
+> #define BOUNDED(s) ((s)->token_bounded)
+> #define UNBIND(s) do { (s)->token_bounded = 0; (s)->toy_suite_active &= (uint8_t)~(8u | 16u); } while(0)
+> #define FLAGS(s) ((s)->wire[0])
+> #elif KUI_SCI3_SLICE
+> #define BOUNDED(s) (FLAGS(s) & SLICED)
+> #define UNBIND(s) (FLAGS(s) &= (uint8_t)~SLICED)
+892c904
+<         if(FLAGS(s) & SLICED) {
+---
+>         if(BOUNDED(s)) {
+909a922,929
+> #if KUI_TOY_SUITE_ASYNC_DEMAND
+> void kui_sci_stream_token_budget(bool bounded) {
+>     struct kui_sci_stream_state *s = state_base();
+>     s->token_bounded = bounded;
+>     s->token_budget = KUI_SCI_STREAM_TOKEN_SLICE;
+> }
+> bool kui_sci_stream_token_pending(void) { return state_base()->state == TOKEN_WAIT; }
+> #else
+916a937
+> #endif
+1250c1271
+<     FLAGS(s) &= (uint8_t)~SLICED; /* a stop finishes its card work in one visit */
+---
+>     UNBIND(s); /* a stop finishes its card work in one visit */

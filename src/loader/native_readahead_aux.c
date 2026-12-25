@@ -615,6 +615,9 @@ static bool toy_sequential_pio_step(kui_retail_async_region_type *r,bool selecte
     return offered && stream->stats.toy_pio_window_blocks!=reads;
 }
 #endif
+#if KUI_TOY_CDDA_RUN
+#include "toy_cdda_run_aux.inc"
+#endif
 static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
 #if KUI_TOY_WIRE_STREAM && KUI_TOY_WIRE_SEQ
     const bool raw=suite_raw(r);
@@ -653,6 +656,12 @@ static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
 #if KUI_TOY_SUITE_VERIFIED_RESUME
 #if KUI_TOY_WIRE_STREAM && KUI_TOY_WIRE_SEQ
 #if KUI_TOY_WIRE_TITLES
+#if KUI_TOY_CDDA_RUN
+    /* docs/cdda-run-spec.md 7: a run that is held is served before
+     * anything else of the visit may want the card. */
+    wait=toy_run_call(KUI_TOY_CDDA_RUN_HARVEST,wait,r);
+    if(wait==TOY_RUN_DONE)return;
+#endif
     /* Test 79: the window is every such request's, in any title: the
      * stage calls a disc a source for it by its raw track alone. */
     if(toy_movie_ahead(r,variant,raw,wait))return;
@@ -741,6 +750,15 @@ static void suite_demand(uint32_t wait,kui_retail_async_region_type *r) {
             movie->slice_blocks+=r->engine.stats.call_blocks-first;
         }
         return;
+    }
+#endif
+#if KUI_TOY_CDDA_RUN
+    /* docs/cdda-run-spec.md 7: what is left to the low reader here is a
+     * read no window serves, with no window open and no audio at the card.
+     * Outside the verified title's movie files a run may bring it. */
+    if(!variant) {
+        wait=toy_run_call(KUI_TOY_CDDA_RUN_BEGIN,wait,r);
+        if(wait==TOY_RUN_DONE)return;
     }
 #endif
     C.config.ops->deliver(wait);

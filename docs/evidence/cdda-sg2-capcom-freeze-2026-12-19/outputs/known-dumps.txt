@@ -1,0 +1,15 @@
+# 1. GDI text rebuilt with the owner's image names (CRC-32 of the text)
+677-T15108D-LOONEY-TUNES-SPACE-RACE    rebuilt D7766DAC console D7766DAC equal
+1231-T1204M-STAR-GLADIATOR-2           rebuilt 312C7302 console 312C7302 equal
+1230-6107181-STAR-GLADIATOR-2          rebuilt 5E104122 console 5E104122 equal
+
+# 2. catalogue rows naming Star Gladiator 2
+tosec: Star Gladiator 2 - Nightmare of Bilstein v1.002 (1999)(Capcom)(JP)[!]: 66 tracks listed; t1 1232448 741f90b4, t2 1949808 c4484cc8, t3 62908944 454d148c, t66 201178320 f01aec3e
+redump: Star Gladiator 2 - Nightmare of Bilstein (Japan): 1 tracks listed; t66 201707520 c9fa2fef
+redump: Star Gladiator 2 - Nightmare of Bilstein (Japan) (Tentou Taikenban): 1 tracks listed; t66 200500944 a1dd1843
+
+# 3. the owner's track lengths (bundle startup-info.json) against the rows
+1231-T1204M-STAR-GLADIATOR-2: 66 tracks; TOSEC lengths equal for 66 of 66
+   Redump t66 201707520 bytes; owner t66 201178320 bytes; difference 529200 bytes = 225 sectors of 2352
+1230-6107181-STAR-GLADIATOR-2: 66 tracks; no TOSEC row
+   Redump t66 200500944 bytes; owner t66 199971744 bytes; difference 529200 bytes = 225 sectors of 2352

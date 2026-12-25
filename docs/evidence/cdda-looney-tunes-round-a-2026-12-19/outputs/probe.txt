@@ -1,0 +1,26 @@
+## probe-off
+# 1ST_READ.BIN
+bytes 108344 layout found rule 0 initializer 8c01ab6c wrapper 8c0199bc call 8c010138 rx_slot 8c01022c tx_slot 8c010228 rx 8c02a738 tx 8c036758 rx_base ac02a740 tx_base ac036760
+exit_bare found family 9
+exit_rules refused
+# FMV.BIN
+bytes 497980 layout found rule 0 initializer 8c046f14 wrapper 8c045d64 call 8c014606 rx_slot 8c0146b4 tx_slot 8c0146b0 rx 8c08dee8 tx 8c099f08 rx_base ac08df00 tx_base ac099f20
+exit_bare found family 9
+exit_rules refused
+# SPACERACE.BIN
+bytes 2217196 layout refused rule 0
+exit_bare refused
+exit_rules refused
+## probe-both
+# 1ST_READ.BIN
+bytes 108344 layout found rule 0 initializer 8c01ab6c wrapper 8c0199bc call 8c010138 rx_slot 8c01022c tx_slot 8c010228 rx 8c02a738 tx 8c036758 rx_base ac02a740 tx_base ac036760
+exit_bare found family 9
+exit_rules refused
+# FMV.BIN
+bytes 497980 layout found rule 0 initializer 8c046f14 wrapper 8c045d64 call 8c014606 rx_slot 8c0146b4 tx_slot 8c0146b0 rx 8c08dee8 tx 8c099f08 rx_base ac08df00 tx_base ac099f20
+exit_bare found family 9
+exit_rules refused
+# SPACERACE.BIN
+bytes 2217196 layout found rule 9 initializer 8c1b2724 wrapper 8c1b1364 call 8c078be0 rx_slot 8c078bf0 tx_slot 8c078bec rx 8c1c4f48 tx 8c1d0f68 rx_base ac1c4f60 tx_base ac1d0f80
+exit_bare refused
+exit_rules found family 19 count 3 entries 8c1b5c3c 8c1b5c6c 8c011d98 00000000 bios_vector_literal 8c1b5c94 cleanup 8c1b7254 image_bytes 2217196

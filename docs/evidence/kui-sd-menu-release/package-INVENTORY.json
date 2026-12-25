@@ -1,0 +1,66 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-SD-menu-release-18DEC2026-1722-CST-7a8042b1d4e0.zip",
+  "prepared": "2026-12-18 17:22 CST (America/Chicago)",
+  "round": "K-UI: an SD game launch frees the cached menu songs before its preparation, so the whole-program check of Expendable and Millennium Soldier (4.9 MB) can hold the program (docs/cdda-ab-r3-port.md)",
+  "source_commit": "7a8042b1d4e0b9950290f479e3a9f48ed6170362",
+  "packaged_at": "7a8042b1d4e0b9950290f479e3a9f48ed6170362",
+  "decisions": "the owner, 18 December: build the K-UI fix",
+  "gui": {
+    "build": "7a8042b1d4e0",
+    "replaced": true,
+    "status": "changed: K-UI 7a8042b1d4e0 replaces K-UI 85eb1c0e71b1",
+    "check_gui_lines": "python3 tools/check_gui_lines.py at 7a8042b1d4e0: PASS (every active line contained)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 4022564,
+      "sha256": "c311d475155d86e9191ebb7f114c1f48341cbd22a811b26209923d249435adc9",
+      "runtime": {
+        "format": 1,
+        "build": "7a8042b1d4e0",
+        "payload_bytes": 4022500,
+        "memory_bytes": 8039780,
+        "crc32": "85b6c1e5"
+      },
+      "status": "changed: K-UI 7a8042b1d4e0; identical to KUI/runtime.kui",
+      "recipe": "build ID 7a8042b1d4e0 = the source commit 7a8042b1d4e0b9950290f479e3a9f48ed6170362 (K-UI 85eb1c0e71b1 plus one change, 7a8042b1: an SD game launch frees the cached menu songs before its preparation), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 4022564,
+      "sha256": "c311d475155d86e9191ebb7f114c1f48341cbd22a811b26209923d249435adc9",
+      "runtime": {
+        "format": 1,
+        "build": "7a8042b1d4e0",
+        "payload_bytes": 4022500,
+        "memory_bytes": 8039780,
+        "crc32": "85b6c1e5"
+      },
+      "status": "changed: K-UI 7a8042b1d4e0; identical to KUI/boot.kui",
+      "recipe": "build ID 7a8042b1d4e0 = the source commit 7a8042b1d4e0b9950290f479e3a9f48ed6170362 (K-UI 85eb1c0e71b1 plus one change, 7a8042b1: an SD game launch frees the cached menu songs before its preparation), built in a clean worktree by docs/evidence/cdda-group-e-round-1/kui_build.sh: tools/build_distribution_gui.sh --candidate's make line with BUILD_ID and KUI_CLEAN_HEAD set to it, tools/runtime_package.py build; boot.kui a copy of runtime.kui"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "63da090b0af27cc4ff2d246e4681250f03712aa4553277466cf08a51ff8f725e",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 1824FE553DF37D0101EEFA2F18B3CCC9; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [],
+  "control": [],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda*.kui": "the CD music reader d485bb93f67b, the CART reader and the three A+B R3 trial readers (a3, b3, exp3) delivered with K-UI 85eb1c0e71b1; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "every reader module, updater packages, activation records, banks, settings, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 7a8042b1d4e0",
+  "report_file": {
+    "id": "1824FE553DF37D0101EEFA2F18B3CCC9",
+    "slots": 100
+  },
+  "console": "not run on a console; host checks only",
+  "runs": "Background loading New (X), CD music On, RAM patches Off, Virtual VMU Off, menu music On; one launch each: A2 Expendable (US, T15104N, 593BB9E7); A4 Millennium Soldier (EU, T15101D-50, BE13080C); C1 Re-Volt (US, T-8109N, 070F7850), the control",
+  "controls": "C1 Re-Volt US, the one control; its reason is in README.txt"
+}

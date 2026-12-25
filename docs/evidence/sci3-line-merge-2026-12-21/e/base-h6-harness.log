@@ -1,0 +1,107 @@
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/retail_resident.c -o build/h6/resident/src/loader/retail_resident.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/core/retail_gd.c -o build/h6/resident/src/core/retail_gd.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/minic.c -o build/h6/resident/src/loader/minic.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/core/retail_image.c -o build/h6/resident/src/core/retail_image.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/retail_display.c -o build/h6/resident/src/loader/retail_display.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/sci_sd_bus.c -o build/h6/resident/src/loader/sci_sd_bus.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/core/retail_cursor.c -o build/h6/resident/src/core/retail_cursor.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/sci_stream.c -o build/h6/resident/src/loader/sci_stream.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/retail_async.c -o build/h6/resident/src/loader/retail_async.o
+sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -MMD -MP -c src/loader/retail_resident.S -o build/h6/resident_asm.o
+sh-elf-gcc -fno-tree-scev-cprop -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -nostdlib -Wl,--gc-sections -Wl,--build-id=none -save-temps=obj -Wl,--relax \
+ -Wl,-u,_memcpy -Wl,-u,_memset -Wl,-u,_kui_retail_resident_init \
+ -Wl,-u,_kui_retail_resident_dispatch -Wl,-u,_kui_retail_gd_dispatch \
+ -Wl,-u,_kui_retail_async_irq -Wl,-u,_kui_retail_sdk_sci_entry \
+ -Tsrc/loader/retail_resident_async_low.ld -Wl,-Map,build/h6/resident-sci.map \
+ -o build/h6/resident-sci.elf build/h6/resident/src/loader/retail_resident.o build/h6/resident/src/core/retail_gd.o build/h6/resident/src/loader/minic.o build/h6/resident/src/core/retail_image.o build/h6/resident/src/loader/retail_display.o build/h6/resident/src/loader/sci_sd_bus.o build/h6/resident/src/core/retail_cursor.o build/h6/resident/src/loader/sci_stream.o build/h6/resident/src/loader/retail_async.o build/h6/resident_asm.o -lgcc
+/home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: warning: build/h6/resident-sci.elf has a LOAD segment with RWX permissions
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Iinclude -Isrc/loader -Itests -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 tests/test_native_stop_step.c src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c -Wl,--gc-sections -fsanitize=undefined -o build/h6/stop-step/ubsan
+UBSAN_OPTIONS=halt_on_error=1 build/h6/stop-step/ubsan
+STANDALONE_DEMAND_JSON {"checks":15839,"byte_exact_requests":17,"modeled_sci_entries":105,"pio_bounded_entries":256,"route_loss_cases":5,"cancel_cases":3,"descriptor_fault_cases":101,"vbr_writes":0,"hardware_executed":false}
+STOP_STEP cases 10, checks 16594
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Iinclude -Isrc/loader -Itests -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 tests/test_native_stop_step.c src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c -Wl,--gc-sections -fsanitize=address,undefined -DKUI_STANDALONE_DEMAND_ASAN=1 -o build/h6/stop-step/asan
+ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 build/h6/stop-step/asan
+STANDALONE_DEMAND_JSON {"checks":10469,"byte_exact_requests":15,"modeled_sci_entries":92,"pio_bounded_entries":256,"route_loss_cases":5,"cancel_cases":3,"descriptor_fault_cases":0,"vbr_writes":0,"hardware_executed":false}
+STOP_STEP cases 10, checks 11222
+python3 tests/test_native_stop_step.py guards sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/h6 -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"a23c0014c59d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STOP_STEP=1 -DKUI_NATIVE_STREAM_REPORT=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su
+PASS the standalone's resident flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no KUI_RETAIL_ASYNC: stopped by the switch's #error
+PASS no KUI_RETAIL_GD_ASYNC: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS no standalone reader: stopped by the switch's #error
+PASS not structural: stopped by the switch's #error
+PASS 64-slot map: stopped by the switch's #error
+PASS no stream report: stopped by the switch's #error
+PASS VMU background: stopped by the switch's #error
+PASS standalone foreground: stopped by the switch's #error
+PASS RAM map: stopped by the switch's #error
+PASS OCRAM bootstrap: stopped by the switch's #error
+PASS Toy test build: stopped by the switch's #error
+PASS GD DMA stream: stopped by the switch's #error
+PASS GD legacy stream: stopped by the switch's #error
+PASS GD VRAM DMA: stopped by the switch's #error
+PASS GD rejection details: stopped by the switch's #error
+PASS GD sound read: stopped by the switch's #error
+guards: 17 excluded configurations refused
+python3 tools/check_native_stop_step_page.py build/h6/resident-sci.elf
+{
+  "schema": "kui.native.stop-step-page.audit.v1",
+  "elf_sha256": "164a0541f04e604f6fc3585b18d13b9ef3f860053fc371ddfdb91c3092f285ed",
+  "label": "a23c0014c59d",
+  "cases": [
+    {
+      "values": {
+        "last_function": "B02FE9C1",
+        "last_command": "303B663F",
+        "last_lba": "587E01A9",
+        "last_count": "BE00D79D",
+        "last_destination": "979885A5",
+        "rejected": "2A209EB3",
+        "blocks": "CB65921F",
+        "polled": "9813272F",
+        "starts": "92E64BFA",
+        "kept": "DCBEAA7A",
+        "overruns": "5F2B46EF",
+        "crc_errors": "870BA6C4",
+        "token_errors": "C20C9598",
+        "foreign": "C6AD27C8",
+        "repaired": "FD3F8ADC",
+        "ahead": "3E621817",
+        "deferred": "6A5EE320"
+      },
+      "lines": 14,
+      "frame_sha256": "02c27e5d87ab81415a08ba088bc3d43c658b4c3aa4e2a721aa7a8f4f467e602e",
+      "stack_bytes_written": 140,
+      "instructions": 1055232,
+      "display_register_writes": 15
+    },
+    {
+      "values": {
+        "last_function": "D2366FCB",
+        "last_command": "647BEF88",
+        "last_lba": "2FB81DB2",
+        "last_count": "3C98BADA",
+        "last_destination": "E9C92357",
+        "rejected": "00841137",
+        "blocks": "01DA6F37",
+        "polled": "CB4F9593",
+        "starts": "4C233EEA",
+        "kept": "D5CB231C",
+        "overruns": "63869D52",
+        "crc_errors": "6D242479",
+        "token_errors": "1A42A719",
+        "foreign": "9FBE9F43",
+        "repaired": "A0175A91",
+        "ahead": "75990020",
+        "deferred": "3AA4D26D"
+      },
+      "lines": 14,
+      "frame_sha256": "09564e807903ac67608d09e3a819b29167efc5237074fb7f0ab625b0f037fded",
+      "stack_bytes_written": 140,
+      "instructions": 1055080,
+      "display_register_writes": 15
+    }
+  ],
+  "dreamcast_executed": false
+}

@@ -1,0 +1,61 @@
+**(1) Verdict: no.** I found no defect that should stop the merge.
+
+Besides reading, I ran the real linked resident, helper and worker together in an SH-4/SCI/DMAC/cache/card simulator I wrote (`/tmp/rev-dma/sim2`), switch on and off. Times are the model's, probably somewhat high.
+
+**(2) Findings**
+
+**F1, fix later. `toy_cdda_run.inc:163-165`: a read can hang for ever.** Between two runs the low reader receives one block itself (0.33 ms). If something stops the SCI in that time (SCSCR written, or STBCR MSTP0 set or pulsed), no overrun and no interrupt follow. Every visit polls, sees PENDING and returns. `wait` is already 0, so the low reader's bounded wait is never reached.
+- Likelihood: very low. Lost bytes, DMAOR errors, a taken channel and a dead card all end properly.
+- Player: endless loading. Switch off, the read recovers in 0.3 s or shows the fault page.
+- Confirmed by running: 20 of 20 still loading after 30 s.
+- Fix: count consecutive PENDING looks; at 256 set `call->wait=1` and return false.
+- The original's wait here is bounded; the spec does not explain the difference.
+
+**F2, fix later. `toy_cdda_run.inc:158,161`: no more runs once a file continues lower on the card.** `resume` starts at the read's first card block (the original starts it at 0), so a lower extent counts as "before resume" until the read ends.
+- Likelihood: only fragmented files, only reads crossing such a step.
+- Player: the old call waits return for that read.
+- Confirmed by running, every read crossing a step: 31% instead of 98% of blocks by runs; without interrupts 0.45 instead of 0.79 MB/s.
+- Fix: test `n->resume-e->cursor.block-1u<RUN_BACKOFF` instead.
+
+Both fixes tried in a scratch copy: F1's case ends right 20 of 20, F2's runs return, rates are unchanged, `toy-cdda-run-host-tests` and my random tests pass.
+
+**F3, note. Long interrupt visits.** A run's end sorts up to 64 blocks and restarts the card, all masked.
+- 64 blocks are 997,524 instructions: 6.4 ms in the model. The check loop alone needs at least 2.8 ms; the spec estimates 2.7 for everything. With a slow card I saw 11 ms. Plain reads took at most 0.4 ms before.
+- Likely in large reads with interrupts open. Player: at worst a dropped frame while loading.
+- At 60 calls a second a call still takes 5 to 6.5 ms, against 6.5 to 7 before. A faster check loop would shorten both.
+
+**F4, note. `toy_cdda_run.inc:101`: rare callers load slower.** More than 64 unsorted blocks at a run's end wait for the next GD call. For 200 sectors with interrupts open:
+
+| Call every | 33 ms | 50 ms | 67 ms | 100 ms |
+|---|---|---|---|---|
+| On, MB/s | 1.14 | 0.92 | 0.71 | 0.48 |
+| Off, MB/s | 1.28 | 1.22 | 1.14 | 0.97 |
+
+Runs just under 64 blocks repair 67 and 100 ms (0.98), but cost callers without interrupts at 60 Hz (0.85 to 0.68). I would leave it.
+
+**F5, note. `toy_cdda_run.inc:162`:** 3 to 8 sector reads without a usable SCI interrupt, polled once a frame, are slower: 3 sectors 0.17 against 0.29 MB/s, 8 sectors 0.42 against 0.56. Measured.
+
+**F6, note. `toy_cdda_run_aux.inc:95-96`** (as the original): an SCI stopped during a run is noticed only after 256 visits, 4.5 s at one call a frame. Measured.
+
+**F7, notes from reading only:**
+- `toy_wire_stream.c:1260`: a failed hand-back returns before channel 1's saved registers are restored; the original restores first. `port.fault` ends all reads anyway.
+- ABORT, INIT and RESET first sort up to 64 blocks; the original ends the run first.
+- Exit, fault and report pages do not stop a live run: up to 42 ms more DMA into the dead game's read buffer. Harmless.
+- Channel 1 stays taken up to 42 ms at a stretch, not 0.33.
+
+**F8, note.** No repository test drives worker, helper and low reader together. `toy-wire-integration-host-test` does not link with this recipe, on or off (`kui_wire_test_late_offset` undefined).
+
+**(3) Checked and right**
+- Arm and end sequences, read-backs, and the ORER, TE and DMAOR cases match the original, apart from the above.
+- 15,000 random reads with runs (about 13,000 runs), mixing aborts, INIT, RESET, other GD calls, masked callers, bad blocks, lost bytes, slow cards, a foreign channel 1 user, rewritten IPRB and 4,517 VMU loans: none failed, hung or gave wrong data. Channel 1 and IPRB were restored, no run outlived its read, no store was stray.
+- Music beside reads: no wrong byte, starvation about as with the switch off.
+- Stack: 1,144 of 1,776 bytes (linked check).
+- Run state is cleared at launch; tokens do not restart. Loan, quiesce and reset end a run first (reading).
+- Switch off: module and all four binaries are byte-identical to the build before the change, in the SCI3 and the delivered recipe.
+- An SDK refilling its callback table mid-read can cause an interrupt storm: 13 of 60 with runs, 60 of 60 without. Older than this change.
+
+**(4) Not checked**
+- Real hardware corners (a late store after DE clears, RXI with DME off) and real timing.
+- Exit, soft reset and return pages end to end: read only.
+- What real games do with channel 1, SCI or STBCR.
+- The other readers' recipes with the switch on.

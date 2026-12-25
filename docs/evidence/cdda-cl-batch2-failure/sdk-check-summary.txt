@@ -1,0 +1,48 @@
+real C 663-T42401M READY 18dc2d496f42a8f6 | Native reader: reviewed start-up pool; Native reader: layout rule D1
+real D 1326-T45002D READY 6845a79b781e92d3 | Native reader: allocator syMalloc 2.01
+real D 473-HDR READY c677a6f9b85cdd6d | Native reader: data-word proof
+real F 1395-T READY a423a9b219e23fd1 | Native reader: reviewed start-up pool; Native reader: layout rule D10; Native reader: allocator syMalloc 2.01
+real F 1396-T READY ae1338c304f27de6 | Native reader: reviewed start-up pool; Native reader: layout rule D10; Native reader: allocator syMalloc 2.01
+real G 170-T36901M READY 34284dbbc86990f0 | Native reader: exit rule family 24; Native reader: reviewed second heap start; Native reader: second heap call; Native reader: second heap start, DIRECT32
+real H 1398-T36501M READY 694cd76b17179ee3 | Native reader: reviewed zero tail; executable 3425280 of 3556324 bytes; Native reader: exit rule family 25; Native reader: reviewed start-up pool; Native reader: controller start-up, second form
+real I 131-T40602N READY b759332098d86024 | Native reader: reviewed F3 stack; executable 3201376 of 3332420 bytes; Native reader: separate heap and controller startup calls
+real I 1432-T36809D READY 43ad8cf59487c40c | Native reader: reviewed F3 stack; executable 2379424 of 2510468 bytes; Native reader: separate heap and controller startup calls
+real I 1433-T36804N READY c43046ade7cdac5e | Native reader: reviewed F3 stack; executable 2379296 of 2510340 bytes; Native reader: separate heap and controller startup calls
+real J 032-T9502M READY 87bb217ef422c8e7 | Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+real J 033-T9501N READY c7f5f0a70fd01a7f | Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+real J 220-T9501N READY c91a724bdee45380 | Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+real L 987-T15002M READY 33ee8b8e03537990 | Native reader: reviewed start-up pool; Native reader: late serial route; Native reader: controller pd 1.09
+real std 032-T9502M READER_TOO_OLD - | 
+real std 033-T9501N READER_TOO_OLD - | 
+real std 220-T9501N READER_TOO_OLD - | 
+real std 663-T42401M READER_TOO_OLD - | 
+real std 964-T READY 7df91691cf8f60c7 | Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes; Native reader: reviewed start-up pool; Native reader: separate heap and controller startup calls; Native reader: layout rule D9
+real std 987-T15002M READER_TOO_OLD - | 
+prod C 663-T42401M READY 18dc2d496f42a8f6 | Native reader: reviewed start-up pool; Native reader: layout rule D1
+prod D 1326-T45002D READY 6845a79b781e92d3 | Native reader: allocator syMalloc 2.01
+prod D 473-HDR READY c677a6f9b85cdd6d | Native reader: data-word proof
+prod F 1395-T READY a423a9b219e23fd1 | Native reader: reviewed start-up pool; Native reader: layout rule D10; Native reader: allocator syMalloc 2.01
+prod F 1396-T READY ae1338c304f27de6 | Native reader: reviewed start-up pool; Native reader: layout rule D10; Native reader: allocator syMalloc 2.01
+prod G 170-T36901M READY 34284dbbc86990f0 | Native reader: exit rule family 24; Native reader: reviewed second heap start; Native reader: second heap call; Native reader: second heap start, DIRECT32
+prod H 1398-T36501M READY 694cd76b17179ee3 | Native reader: reviewed zero tail; executable 3425280 of 3556324 bytes; Native reader: exit rule family 25; Native reader: reviewed start-up pool; Native reader: controller start-up, second form
+prod I 131-T40602N READY b759332098d86024 | Native reader: reviewed F3 stack; executable 3201376 of 3332420 bytes; Native reader: separate heap and controller startup calls
+prod I 1432-T36809D READY 43ad8cf59487c40c | Native reader: reviewed F3 stack; executable 2379424 of 2510468 bytes; Native reader: separate heap and controller startup calls
+prod I 1433-T36804N READY c43046ade7cdac5e | Native reader: reviewed F3 stack; executable 2379296 of 2510340 bytes; Native reader: separate heap and controller startup calls
+prod J 032-T9502M READY 87bb217ef422c8e7 | Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+prod J 033-T9501N READY c7f5f0a70fd01a7f | Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+prod J 220-T9501N READY c91a724bdee45380 | Native reader: reviewed start-up pool; Native reader: controller pd 1.09
+prod L 987-T15002M READY 33ee8b8e03537990 | Native reader: reviewed start-up pool; Native reader: late serial route; Native reader: controller pd 1.09
+prod std-91be66b0 032-T9502M UNSUPPORTED - | Native reader: SDK not recognized; the stage would stop
+prod std-91be66b0 033-T9501N UNSUPPORTED - | Native reader: SDK not recognized; the stage would stop
+prod std-91be66b0 1326-T45002D READY 6845a79b781e92d3 | Native reader: allocator syMalloc 2.01
+prod std-91be66b0 220-T9501N UNSUPPORTED - | Native reader: SDK not recognized; the stage would stop
+prod std-91be66b0 473-HDR READY c677a6f9b85cdd6d | Native reader: data-word proof
+prod std-91be66b0 663-T42401M UNSUPPORTED - | Native reader: SDK not recognized; the stage would stop
+prod std-91be66b0 964-T READY 7df91691cf8f60c7 | Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes; Native reader: reviewed start-up pool; Native reader: separate heap and controller startup calls; Native reader: layout rule D9
+prod std-91be66b0 987-T15002M UNSUPPORTED - | Native reader: SDK not recognized; the stage would stop
+prod std 032-T9502M READER_TOO_OLD - | 
+prod std 033-T9501N READER_TOO_OLD - | 
+prod std 220-T9501N READER_TOO_OLD - | 
+prod std 663-T42401M READER_TOO_OLD - | 
+prod std 964-T READY 7df91691cf8f60c7 | Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes; Native reader: reviewed start-up pool; Native reader: separate heap and controller startup calls; Native reader: layout rule D9
+prod std 987-T15002M READER_TOO_OLD - | 

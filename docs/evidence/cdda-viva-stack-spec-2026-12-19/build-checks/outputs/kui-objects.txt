@@ -1,0 +1,22 @@
+K-UI objects (docs/cdda-viva-stack-spec.md 5, "K-UI bytes"). All three built with build ID 6cb08771e479
+(../../../cdda-group-e-round-1/kui_build.sh), so the label objects are equal.
+p1id  = 190f0b61 (Looney Tunes round A, the base), in its own clean worktree
+off   = 6cb08771 with GUI_VIVA_STACK=0
+on    = 6cb08771 (the delivered K-UI)
+
+runtime.kui p1id  0cf8f450366ab618d6dc25379651ca687d6f6819faa98e31a88d801b3186da21 4,046,988 bytes, payload CRC-32 09e5e773
+runtime.kui off   0cf8f450366ab618d6dc25379651ca687d6f6819faa98e31a88d801b3186da21 4,046,988 bytes (byte-identical to p1id)
+runtime.kui on    d8e71f0a71acb685d2ec7b654c79b741c44e08694536a27cc2dec74dd2d62ddf 4,047,040 bytes, payload CRC-32 ad9315a4
+
+p1id vs off (899 objects, lists equal, without debug sections): differ: none
+off vs on   (899 objects, lists equal, without debug sections): differ: dc/src/apps/games_retail.o dc/src/core/vmu_native_heap.o dc/src/core/vmu_native_resolution_cache.o
+Raw objects, off vs on: those three and dc/src/apps/media_download.o, whose difference is in debug data only
+(equal without debug sections and in every section size); it also differs raw between p1id and off, whose
+packages are identical.
+
+The make log (on): -DKUI_NATIVE_VIVA_STACK=1 on exactly four compiles, the GUI_VIVA_OBJECTS:
+  build/dc/src/core/vmu_native_patch.o (unchanged: no code under the switch)
+  build/dc/src/core/vmu_native_resolution_cache.o
+  build/dc/src/core/vmu_native_heap.o
+  build/dc/src/apps/games_retail.o
+main.c (build/dc/main-runtime.o) is compiled without it; it does not include games_native_repeat.inc.

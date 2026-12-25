@@ -1,0 +1,7 @@
+file      retail-native-cdda.kui (build (c) of docs/cdda-sci3-port-spec.md 7.2; C1's 1-SCI3/KUI/apps/games/)
+build     0c3dccf39d6a
+bytes     373808
+SHA-256   37159ab1a6d6b845d28e4d87016e270d25cf835afa20a4f772e906409fb3b50d
+CRC-32    7BD5A0BE (whole file)
+payload   373744 bytes, CRC-32 C38D0BB1 (header field C38D0BB1)
+source    commit 0c3dccf39d6a513da176b77b5fa218795ad7c0c4, Makefile.vmu-native-toy-suite-sci3-test, KUI_SCI3=1

@@ -1,0 +1,4 @@
+map build  retail-native-standalone-a23c0014c59d.kui build a23c0014c59d CRC32 f6e10287: dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+control    retail-native-standalone-2397bf1951ca.kui build 2397bf1951ca CRC32 26862e0f: dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+answers that differ: none
+PASS K-UI 8132389774cc admits retail-native-standalone-a23c0014c59d.kui (build a23c0014c59d, CRC32 f6e10287) on the standalone route; control retail-native-standalone-2397bf1951ca.kui (build 2397bf1951ca, CRC32 26862e0f) admitted too

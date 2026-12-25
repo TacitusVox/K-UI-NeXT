@@ -1,0 +1,15 @@
+settle rc=0
+delivered rc=0
+test0 rc=0
+test1 rc=0
+trapA rc=2
+trapB rc=2
+trapA0 rc=0
+trapB0 rc=0
+settle: 0 changed lines
+test0: 0 changed lines
+test1: 4 changed lines
+trapA: stopped, recipe/Makefile.trap-no-override:23: *** the New resident's list still holds sci_sd_bus.o.  Stop.
+trapB: stopped, recipe/Makefile.trap-no-legacy-freeze:25: *** the Legacy resident's list lost sci_sd_bus.o.  Stop.
+trapA0: 2 changed lines
+trapB0: 6 changed lines

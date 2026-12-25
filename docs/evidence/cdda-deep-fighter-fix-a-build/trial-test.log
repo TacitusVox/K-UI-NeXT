@@ -1,0 +1,18 @@
+python3 tests/test_native_disc_header.py hook build/fixa-test/resident-sci.elf
+PASS fn2 with SEGA: R0=0, 256 bytes copied to 8C008100, nothing else written, 64 OCBWB over 8 lines, R4-R15/MACH/MACL kept
+PASS fn2 without SEGA: R0=0, no byte changed, no cache operation
+PASS fn1 reaches the stop path at 8C006DD8
+PASS fn0 jumps through kui_retail_original_menu
+PASS fn3 jumps through kui_retail_original_menu
+PASS fn4 jumps through kui_retail_original_menu
+python3 tests/test_native_disc_header.py guards sh-elf-gcc -std=c11 -Os -g -Wall -Wextra -Werror -m4-single -ml -mdiv=call-div1 -mfixed-range=fr0-fr15,fpul-fpul -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections -fno-jump-tables -fstack-usage -Iinclude -Isrc/loader -Ibuild/fixa-test -DKUI_ON_CONSOLE=1 -DKUI_RETAIL_LOW_RESIDENT=1 -DKUI_RETAIL_FAST_IO=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_STANDALONE_READER=1 -DKUI_BUILD_ID='"8e21c9fe995d"' -DKUI_NATIVE_STANDALONE_STRUCTURAL=1 -DKUI_RETAIL_NATIVE_DISC_HEADER=1 -DKUI_NATIVE_STANDALONE_MAP128=1 -DKUI_RETAIL_TRANSPORT=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_RETAIL_MANIFEST_SLOTS=128 -flto -mrelax -fcallgraph-info=su
+PASS the standalone's flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no disc check: stopped by the switch's #error
+PASS no low resident: stopped by the switch's #error
+PASS no standalone: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS session controls: stopped by the switch's #error
+PASS Smash native menu: stopped by the switch's #error
+PASS Smash CE child: stopped by the switch's #error
+PASS VC2 late: stopped by the switch's #error

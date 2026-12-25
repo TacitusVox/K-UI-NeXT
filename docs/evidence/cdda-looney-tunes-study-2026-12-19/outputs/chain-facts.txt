@@ -1,0 +1,62 @@
+== inputs
+1ST_READ.BIN   108344 bytes CRC-32 645925A3 SHA-256 b1948018c9df00e05816278f49a34480bb38e54c0da85354bf094bbe8090fbc7
+FMV.BIN        497980 bytes CRC-32 02F1DBC5 SHA-256 9ce29059e1e1a1e94d6c7757e2319ee19fd8bc16d22182f32d6643a11efd9775
+SPACERACE.BIN  2217196 bytes CRC-32 BDDED551 SHA-256 9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10
+GINXFER.BIN    8436 bytes CRC-32 688C64ED SHA-256 fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3
+GINSU.INI      241 bytes CRC-32 41833115 SHA-256 0b3c1a8ce13965876764b8c8630307e50780aea8a99d71f06784e95f8c2c6644
+== GINSU.INI keys (values that name programs)
+  [GINSU]
+  Ginsu.FirstApp                  = SPACERACE
+  Ginsu.DefaultApp                = SPACERACE
+  Ginsu.XferExecutable            = \GINXFER.BIN
+  [SPACERACE]
+  Ginsu.Path                      = \
+  Ginsu.Command                   = \FMV.BIN
+== GINXFER.BIN header
+  magic word b'GINS' version 1 id 3AC59E76 bytes-field 00002000 code at +0x2000: True
+== staging literals (word at address)
+  1ST_READ.BIN 8C013A34: 8CFE0000
+  1ST_READ.BIN 8C013A3C: 8CFF0000
+  1ST_READ.BIN 8C013A30: 8C0080FC
+  1ST_READ.BIN 8C013BC8: FFFF0000
+  1ST_READ.BIN 8C013B04: 8C014BB0
+  FMV.BIN 8C014E74: 8CFE0000
+  FMV.BIN 8C014E7C: 8CFF0000
+  FMV.BIN 8C014E70: 8C0080FC
+  FMV.BIN 8C015008: FFFF0000
+  1ST_READ.BIN words 8CFE0000 at ['0x8c013a34']; 8CFF0000 at ['0x8c013a3c']; FFFF0000 at ['0x8c013bc8', '0x8c01cd30', '0x8c01d860', '0x8c02260c', '0x8c027884']; 8C0080FC at ['0x8c01041c', '0x8c013a30', '0x8c01d294', '0x8c020370']; 8C0080F0 at ['0x8c018988', '0x8c02036c']
+  FMV.BIN words 8CFE0000 at ['0x8c014e74']; 8CFF0000 at ['0x8c014e7c']; FFFF0000 at ['0x8c015008', '0x8c0490d8', '0x8c04a150', '0x8c05b7c0', '0x8c071cec', '0x8c07a084', '0x8c07bca8']; 8C0080FC at ['0x8c014e70', '0x8c04963c', '0x8c07cdb8']; 8C0080F0 at ['0x8c044d30', '0x8c07cdb4']
+  SPACERACE.BIN words 8CFE0000 at []; 8CFF0000 at []; FFFF0000 at ['0x8c0787c8', '0x8c090a60', '0x8c11a7f8', '0x8c170fd0', '0x8c1981a8', '0x8c1a1eec', '0x8c1ab004', '0x8c1ace88', '0x8c1b4834', '0x8c1b4bec', '0x8c1b6494', '0x8c1ba698', '0x8c1bc2e8', '0x8c1bde2c', '0x8c1be794', '0x8c1bed9c', '0x8c1bee74', '0x8c1bef58']; 8C0080FC at ['0x8c1b5c80']; 8C0080F0 at ['0x8c1b0330']
+== GINS blocks (magic word "GINS" followed by id 3AC59E76 at +8)
+  1ST_READ.BIN: ['0x8c014bb0']
+  FMV.BIN: ['0x8c040e08']
+  SPACERACE.BIN: []
+== staging arithmetic: GINXFER at (top - size) & FFFF0000, program at (that - size) & FFFF0000
+  launcher -> FMV.BIN: GINXFER 8CFD0000, program staged 8CF50000..8CFCA000 (244 sectors); copy to 8C010000..8C08A000
+  FMV.BIN -> SPACERACE.BIN: GINXFER 8CFD0000, program staged 8CDB0000..8CFCD800 (1083 sectors); copy to 8C010000..8C22D800
+== leases (0x47000 at the bottom of each program's pool, from gates.jsonl)
+  1ST_READ.BIN lease 8C054180..8C09B180
+  FMV.BIN lease 8C133300..8C17A300
+  SPACERACE.BIN lease 8C23F180..8C286180
+  pool SPACERACE.BIN 8C23F180 + 00DC0E80; lease share 2.02%
+== SPACERACE.BIN start and BSS
+  entry jump literal 8C01002C: 8C1995D0
+  section table 8C1581C0: 8C1995D0
+  section table 8C1581CC: 8C1995D0
+  section table 8C1581D0: 8C1C0AC8
+  section table 8C1581DC: 8C22D4E9
+  section table 8C1BEF88: 8C22D4EC
+  section table 8C1BEF94: 8C23F164
+  restart routine 8C011D98 literal 8C011DCC: 8C008300
+  restart routine 8C011D98 literal 8C011DD0: 8C011ADC
+  restart routine 8C011D98 literal 8C011DD4: 8C0110B0
+  restart routine 8C011D98 literal 8C011DD8: 8C241168
+  restart routine 8C011D98 literal 8C011DDC: 8C1C0AC8
+  restart routine 8C011D98 literal 8C011DE0: 8C22D4E9
+  image 8C010000..8C22D4EC; last nonzero byte 8C1C0AC5; bytes from 8C1C0AC8 to the end all zero: True (444964 bytes)
+  last word 00000000 (zero-tail rows need DEADDEAD); cut 8C1C0AC8 mod 32 = 8
+== SPACERACE.BIN layout root and hook table
+  root 8C078BD8 literal 8C078BEC: 8C1D0F68
+  root 8C078BD8 literal 8C078BF0: 8C1C4F48
+  words equal to the root 8C078BD8 at ['0x8c01d2fc', '0x8c078c3c', '0x8c17f838']
+  words equal to the upper wrapper 8C1B49BC at ['0x8c078bf4']

@@ -1,0 +1,40 @@
+ZIP: KUI-CD-Music-groupE1-18DEC2026-0157-CST-2dd9a4d6d048-713ffc33dbcf.zip
+bytes: 6126805
+sha256: a81e2d1ff54a70229b29b1b8c8a152671837e9a3952f9f71a14009303c2a6cab
+Archive:  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/KUI-CD-Music-groupE1-18DEC2026-0157-CST-2dd9a4d6d048-713ffc33dbcf.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     7457  2026-12-18 01:57   README.txt
+     5684  2026-12-18 01:57   INVENTORY.json
+  4011560  2026-12-18 01:57   KUI/boot.kui
+  4011560  2026-12-18 01:57   KUI/runtime.kui
+   377044  2026-12-18 01:57   KUI/apps/games/retail-native-cdda.kui
+   154112  2026-12-18 01:57   KUI/SURVEY/STREAM.TXT
+      511  2026-12-18 01:57   SHA256SUMS.txt
+---------                     -------
+  8567928                     7 files
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+boot=runtime: yes
+files:
+./INVENTORY.json
+./KUI/SURVEY/STREAM.TXT
+./KUI/apps/games/retail-native-cdda.kui
+./KUI/boot.kui
+./KUI/runtime.kui
+./README.txt
+./SHA256SUMS.txt
+  "crc32": "f6edacc3"
+}
+  "crc32": "f6edacc3"
+}
+  "crc32": "e9cbd75c"
+}
+S5 retained exact: yes
+model names: none
+README max line: 69
+KUP/bank/CONTROL: 0

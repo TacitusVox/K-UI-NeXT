@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_runtime.h"
+#include "kui/native_lake13.h"
 
 struct span {uint32_t begin,bytes;};
 static uint32_t physical(uint32_t a) {return a&UINT32_C(0x1fffffff);}
@@ -74,10 +75,17 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
          returnsite.begin!=callsite.begin+4u)))
         return KUI_VMU_NATIVE_RUNTIME_CONTEXT;
     struct span source,dma;
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    const bool lake=kui_native_lake13_image(d);
+    if(lake && c->rx_layout!=KUI_VMU_NATIVE_RX_EXPLICIT48) return KUI_VMU_NATIVE_RUNTIME_INVALID;
+    const uint32_t bank_bytes=KUI_NATIVE_TX_STRIDE(lake?13u:12u);
+#else
+    const uint32_t bank_bytes=KUI_VMU_NATIVE_TX_BANK_BYTES;
+#endif
     if(b->sdk_source_physical!=physical(b->sdk_source_physical) ||
        b->dma_source_physical!=physical(b->dma_source_physical) ||
-       b->dma_bytes<12u || b->dma_bytes>KUI_VMU_NATIVE_TX_BANK_BYTES || (b->dma_bytes&3u) ||
-       !ram(b->sdk_source_physical,KUI_VMU_NATIVE_TX_BANK_BYTES,32u,&source) ||
+       b->dma_bytes<12u || b->dma_bytes>bank_bytes || (b->dma_bytes&3u) ||
+       !ram(b->sdk_source_physical,bank_bytes,32u,&source) ||
        !ram(b->dma_source_physical,b->dma_bytes,32u,&dma) ||
        (b->dma_source_physical!=b->sdk_source_physical &&
         (b->phase!=KUI_VMU_NATIVE_BEFORE_CONSUMER || !in(lease,dma.begin,dma.bytes))))
@@ -101,7 +109,7 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
     READ(manager+0xfc4u-shift,4u,tx);READ(manager+0xfc8u-shift,4u,rx);
     struct span tx_span,rx_span;
     if(!p2(tx) || !p2(rx) ||
-       !ram(tx,2u*KUI_VMU_NATIVE_TX_BANK_BYTES,32u,&tx_span) ||
+       !ram(tx,2u*bank_bytes,32u,&tx_span) ||
        !ram(rx,c->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?
            KUI_VMU_NATIVE_RX_SLOTS*KUI_VMU_NATIVE_RX_SLOT_BYTES:4u,32u,&rx_span) ||
        (c->rx_layout==KUI_VMU_NATIVE_RX_EXPLICIT48 && rx!=c->rx_base))
@@ -114,9 +122,9 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
         return KUI_VMU_NATIVE_RUNTIME_CONFLICT;
     unsigned bank;
     if(source.begin==tx_span.begin) bank=0u;
-    else if(source.begin==tx_span.begin+KUI_VMU_NATIVE_TX_BANK_BYTES) bank=1u;
+    else if(source.begin==tx_span.begin+bank_bytes) bank=1u;
     else return KUI_VMU_NATIVE_RUNTIME_POINTER;
-    EXPECT(manager+0x10a8u-shift,tx);EXPECT(manager+0x10acu-shift,tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    EXPECT(manager+0x10a8u-shift,tx);EXPECT(manager+0x10acu-shift,tx+bank_bytes);
     EXPECT(manager+0x10b0u-shift,source.begin|UINT32_C(0xa0000000));
     EXPECT(manager+0x10b4u-shift,bank^b->phase);EXPECT(manager+0x10b8u-shift,bank^b->phase);
     EXPECT(manager+0x10c4u-shift,0u);EXPECT(manager+0xfc0u-shift,b->phase?0u:1u);
@@ -147,6 +155,9 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
         }
         ++nonzero;
     }
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    if(lake && nonzero!=26u) return KUI_VMU_NATIVE_RUNTIME_STATE;
+#endif
     if(!nonzero) return KUI_VMU_NATIVE_RUNTIME_STATE;
     /* Catch a changed pointer/control word as well as the initial sample.
      * The caller's IMASK15 masks even a priority15 application timer while

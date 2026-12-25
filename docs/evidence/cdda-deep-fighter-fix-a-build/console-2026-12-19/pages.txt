@@ -1,0 +1,18 @@
+# Deep Fighter fix A, console pages (owner's photos, 19 December 2026 CST).
+# Photos are not kept in the repository. The owner: "Three PAL versions
+# of Deep Fighter and one NTSC". Which photo is which disc was not said;
+# the photos are listed in the order sent. Every page shows
+# BUILD 2397BF1951CA (the fix A standalone reader).
+# photo | page | FN CMD | LBA COUNT DEST
+1 | GD STOP | 00000000 00000010 | 0005750D 00000008 AC4B5DA8
+2 | GD STOP | 00000000 00000011 | 0000AF0F 00000001 0C493A40
+3 | GD STOP | 00000000 00000010 | 0005AE68 00000008 AC4B5DA8
+4 | GD STOP | 00000000 00000010 | 0005750D 00000008 AC4B5FC8
+# Fields (src/loader/retail_resident.c, native_reader_report): FN = the
+# last GD function (0 = KUI_GD_REQUEST), CMD = the last command (0x10 PIO
+# read, 0x11 DMA read), then that command's LBA, sector count and
+# destination. In the standalone reader report_fault() drops its reason
+# string (the one-argument form at line 893), so "GD STOP" does not say
+# which check stopped: after a REQUEST call it is either IMAGE READ FAILED
+# (service.error == KUI_GD_ERROR_IO) or GD REQUEST REJECTED (the request
+# was not taken), lines 1787-1802.

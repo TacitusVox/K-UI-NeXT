@@ -1,0 +1,199 @@
+{
+ "verdicts": [
+  {
+   "id": "SHELL-H1",
+   "verdict": "confirmed",
+   "revised_gain": "high",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "Real, at the cited lines (repo root /home/user/K-UI-NeXT). src/core/shell.c:1252 stores the millisecond clock in games_flow_now on every pass on every page (called from src/dreamcast/main.c:7053). main.c:5946-5948 hashes all of `shell`; include/kui/ui_rate.h:164-168 skips only on an equal hash; so the skip at main.c:6193-6203 never happens. My own host check with the real shell.c and ui_rate.h: on Home, Settings, Games List and Games Flow each of 8,000 idle passes changed bytes only inside games_flow_now; 0 of 2,000 idle checks were skipped; 1,999 of 2,000 would match the frame already drawn with the clock left out. A sweep of all 159 pages, idle and busy, found no other byte of the struct that changes on an idle pass. The clock store and the whole-struct hash are both in the first commit of this history (87e380bd), so the skip has never run on a console. Frequency is right: about 13-15 repaints a second (estimate). Cost: 25-40% of the CPU is an estimate; the 26 ms and 29-34% console figures the reviewer cites were recorded for a free-running busy loop, so they are an analogue for the idle menu, not a measurement of it. The renderer reads the clock in one place, src/dreamcast/shell_draw.c:3337-3338. Busy frames never reach the skip (main.c:6183), so only idle screens change. I built the proposed function outside the repo against the real sources: it stays constant over 1,000 idle passes on four pages (today's value moves 1,000 times), frames are byte-identical before and after, it moves on DOWN, and it moves on exactly the pass where the 'Opening <folder>' line appears (160 ms). Two things the reviewer did not say. First, after the fix each new log line still forces a repaint on every page, because log rows and the log count are hashed everywhere (main.c:5963 and the view scalars) but drawn only on Diagnostics (shell_draw.c:2624-2642). Second, what the three borrowed pointers in the struct point to (theme catalogue, picker ids, update change list: include/kui/shell.h:332-334, 116) is hashed by address only; theme results arrive with a forced repaint (main.c:6788) and the change list is immutable while shown, so the worst case is a repaint up to 1 s late. The skip branch would run on a console for the first time, so it needs the owner's eyes on Home, Music and Games. The export line 'UI Home hash ... checks, ... skipped' (main.c:5919-5936; Diagnostics, START, A) shows the defect today (skipped 0) and the fix afterwards, with no extra control.",
+   "patch_plan": "One commit. (1) /home/user/K-UI-NeXT/include/kui/shell.h: forward-declare `struct kui_ui_fingerprint;` and add `void kui_shell_fingerprint(const struct kui_shell *s,struct kui_ui_fingerprint *f);`. (2) /home/user/K-UI-NeXT/src/core/shell.c: include kui/ui_rate.h and <stddef.h>; add `typedef uint32_t __attribute__((may_alias)) shell_word;` (the type main.c:5922 uses) and the function: a _Static_assert that offsetof(struct kui_shell,games_flow_now) and sizeof(games_flow_now) are multiples of sizeof(shell_word); hash the words in [0, offsetof(games_flow_now)) with kui_ui_fingerprint_words; hash the words from offsetof+sizeof(games_flow_now) to the last whole word; hash the tail bytes with kui_ui_fingerprint_bytes; then hash one word `veil = s->games_folder_turn && s->games_flow_now>=s->games_folder_started && s->games_flow_now-s->games_folder_started>=160u` (the expression of shell_draw.c:3338). (3) /home/user/K-UI-NeXT/src/dreamcast/main.c: replace lines 5946-5948 with `kui_shell_fingerprint(&shell,&f);`. Keep storing the clock every pass: shell.c:1304 and 1904 read it at input time. (4) /home/user/K-UI-NeXT/tests/test_shell.c: the new test described under invariant. Optional later commit, a separate behaviour: hash log rows and the log count only on the Diagnostics page. Working prototype of the function and test: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL-check/fp_proto.c (results above came from it).",
+   "invariant": "Every painted frame keeps its pixels: no drawing code changes, so the 582 golden pages re-render byte-identical (render.sh against golden/before). The rule to prove on the host: the fingerprint is equal whenever what the renderer reads from `shell` is equal, and differs when it differs. Test: on Home, Settings, Games List and Games Flow run 1,000 passes of kui_shell_games_flow_tick(now+=10) plus kui_shell_input(0), require the fingerprint not to move and the rendered frame to stay identical; require it to move after DOWN; start a folder turn and require it equal at +100 and +159 ms, different at +160 ms, equal again at +900 ms, matching the rendered frames at those instants. The prototype passes all of these today.",
+   "tests": "make test-v3-medium (Makefile:1739-1741: build/test-shell, build/test-ui-rate); python3 tests/test_games_flow_dispatch.py; python3 tests/test_frontend_job_fences.py; python3 tests/test_menu_audio_dispatch.py; golden re-render with /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/golden/render.sh. No existing test refers to shell_view_fingerprint, so none would notice a mistake without the new test. Console: one look at the 'UI Home hash' export line before and after."
+  },
+  {
+   "id": "SHELL-B1",
+   "verdict": "confirmed",
+   "revised_gain": "high",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "Same defect as SHELL-H1 and confirmed by the same checks: /home/user/K-UI-NeXT/src/core/shell.c:1252 writes the clock every pass, src/dreamcast/main.c:5946-5948 hashes it, and 0 of 2,000 idle checks skip in my model (1,999 match with the clock left out; the reviewer's 1,920 is the same result after the 1 s refresh). Present since the first commit of this history. Fix, invariant and tests are those of SHELL-H1; do it once.",
+   "tests": "As SHELL-H1."
+  },
+  {
+   "id": "SHELL-H2",
+   "verdict": "confirmed",
+   "revised_gain": "high",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Real. My own run of the real reducer and renderer: the busy-edge frame of a List page turn differs from the idle frame in exactly 2,922 pixels, only 'WORKING' and 'B Stop safely' are new, and a second RIGHT pressed while busy is dropped. One correction: 'every LEFT/RIGHT' holds for List; in Compact and Gallery LEFT/RIGHT move inside the grid and the turn happens at the grid edge. The worker job is number 54 (/home/user/K-UI-NeXT/src/dreamcast/main.c:5009), not the shell action number. Timing model with the real cadence functions (assumed: draw 26 ms plus blank wait, job 3 ms; a host model, not a console timing): today 101 ms per page at the Normal repeat, about 12.6 s for 125 pages, first new page about 100 ms after the press; at the Fast repeat 75 ms per page. With step 1: 81 ms per page at Normal, 51 ms at Fast, first new page about 50 ms after the press, one repaint per turn, no flash. So the reviewer's 90-120 ms and 11-15 s are right. Flow's two neighbour pages are 24,984 bytes, unused in the other layouts. Step 1 is the good value; things it must respect: (a) main.c:7721-7728 says busy edges always paint so the screen is never stale about its state; step 1 relaxes that for up to 120 ms, which is a behaviour change for the owner to accept; (b) in that window B still means Stop while the footer says Back, which makes SHELL-B3 easier to hit, so fix B3 first in its own commit; (c) tests/test_menu_audio_dispatch.py:39-40 pins two loop lines word for word and tests/test_ui_rate.c:68-73 pins the 33 ms busy wait, so add helpers and keep those lines; (d) the new rule must sit before kui_sci_video_quiet_draw_due (main.c:7745) so a pending video-quiet request still gets its frame. Step 2 (neighbour slots outside Flow) I did not prototype; I agree it is medium risk (stale-reply fences, tiles published separately at main.c:6866).",
+   "patch_plan": "Step 1 only; one commit; not behaviour-preserving, so it needs the owner's OK. /home/user/K-UI-NeXT/include/kui/ui_rate.h: add `#define KUI_UI_QUIET_JOB_MS 120u`, `#define KUI_UI_QUIET_JOB_POLL_MS 8u` and `static inline bool kui_ui_quiet_job(bool busy,uint64_t started_ms,uint64_t now_ms){return busy && started_ms && now_ms>=started_ms && now_ms-started_ms<KUI_UI_QUIET_JOB_MS;}`; change no existing function. /home/user/K-UI-NeXT/src/dreamcast/main.c: a UI-thread variable quiet_job_started, set to input_at where job 54 is queued for a plain page turn (the block at main.c:7405; not for a refresh scan, favourite 109 or jump 114) and set to 0 for every other job and when busy ends. In the loop tail (main.c:7729-7738): `quiet=kui_ui_quiet_job(is_busy,quiet_job_started,t)`, `shown=is_busy && !quiet`; use `shown` where is_busy feeds kui_ui_menu_flow_redraw_due, force_draw and was_busy, and drop `pressed` from both while quiet; if quiet and neither games_ui_changed nor flow_motion, set due=false before the video-quiet call; when quiet sleep KUI_UI_QUIET_JOB_POLL_MS, otherwise run the existing sleep line unchanged. A job that ends inside the window paints once through games_ui_changed (set when the rows are installed, main.c:6860); a job that does not paints the ordinary WORKING frame at 120 ms.",
+   "invariant": "For every job other than a plain Games page turn quiet_job_started is 0 and each expression reduces to today's, so nothing else changes. Host proof: cases in tests/test_ui_rate.c for kui_ui_quiet_job (false when idle, false when started is 0, false at 120 ms) and a loop model like /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL-check/paging.c showing one paint per turn and a WORKING frame at 120 ms for a slow job.",
+   "tests": "build/test-ui-rate; build/test-shell (Games paging and Flow sections); python3 tests/test_games_flow_dispatch.py; python3 tests/test_menu_audio_dispatch.py; make test-games-library. Console: one held-RIGHT run in List before and after; the Diagnostics lines 'Games list: N ms' (main.c:5066) give the job time."
+  },
+  {
+   "id": "SHELL-H3",
+   "verdict": "confirmed",
+   "revised_gain": "medium",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Real. Each toggle calls save_game_launch (/home/user/K-UI-NeXT/src/core/shell.c:1757-1764), queued as job 76 (src/dreamcast/main.c:7157-7164, run at 5257, body 977-1003). The job rewrites the one shared settings table (include/kui/game_launch_settings.h:31-36) and the menu is busy until it ends: the next press is dropped and B means Stop. Artwork source, my run of the real reducer: START opens Library options on row 0 with the 'known' flag reset (shell.c:3989-3996); UP from row 0 wraps to the Artwork source row and returns the storage read at once (shell.c:4149-4159). The 0.15-0.5 s per toggle is an estimate I cannot check on the host; plausible for a rewrite with read-back on the serial card. Hazards the reviewer did not list for a deferred save: (a) opening a game (job 55) reads the saved settings back from the card (main.c:5237-5240) and the cover code reads them too (src/apps/games_covers.c:1191, 1349, 1603 by my read), so a pending value must be written before any of those reads or the menu shows the old value again; (b) job 55 with an encoding override writes the table itself (main.c:5241-5247) and must not race a pending value; (c) today a B pressed before the worker's two stop checks (main.c:980-986) cancels the save and shows 'Not saved'; that path disappears. The launch itself is safe as the reviewer says: the choices travel in the request (main.c:7384). With (a) to (c) covered the proposal is sound.",
+   "tests": "build/test-shell (launch option sections), make test-v3-medium; python3 tests/test_frontend_job_fences.py for the job 55 and 76 order."
+  },
+  {
+   "id": "SHELL-H4",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Real. /home/user/K-UI-NeXT/src/dreamcast/main.c:7075-7079 arms a 750 ms deadline when the remembered game changes; the idle worker's games_selection_store (main.c:3794-3809, last in the idle chain at 4531) calls kui_games_selection_save (src/apps/games_selection.c:43-68): read both slot files, return without writing when the newest slot already equals the request (line 47), otherwise three folder checks, create, write 512 bytes, sync, close, reopen, read back. Once started it cannot be cancelled; the stop check is only before the start (3795). The launch forces a save (main.c:5301). Frequency is as stated. The 10-20 sector reads look low to me (two file lookups three folders deep, three folder checks, a create and a reopen are nearer 30-40 reads plus the 4-6 writes; an estimate), but 0.1-0.3 s stands as an estimate. What the owner would feel: an occasional hitch of up to about 0.3 s when A or a page turn lands on the write, and one card write per pause. That is low, not medium. It also widens the window of SHELL-B3: a page turn queued during the write stays busy long enough for B to mean Stop. The 5 s delay only changes what a power cut within 5 s restores; 'save when Games is left' needs a forced call where the page changes away from Games.",
+   "tests": "make test-games-library; python3 tests/test_games_flow_dispatch.py (idle scheduler block); python3 tests/test_startup_first_frame.py (it stubs games_selection_requested)."
+  },
+  {
+   "id": "SHELL-H5",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Real. sizeof(struct kui_shell) is 149,536 bytes on the host (my measurement) and /home/user/K-UI-NeXT/src/dreamcast/main.c:5946-5948 hashes all of it at each idle check. Frequency: today one check per repaint, about 13-15 a second; about 25 a second once frames are skipped (10 ms passes and the 33 ms rule, include/kui/ui_rate.h:28-32), a little under the reviewer's 25-30. Cost on the SH-4 is an estimate: 4,673 cache lines against a 16 KiB cache, about 1.5-2.5 ms a check, so about 4-6% of the CPU after SHELL-H1 and hidden under the repaints today. The console already reports the true cost in the 'UI Home hash <us> / <checks>' export line; read it after H1 before deciding anything here. The small step (unforced check 10 a second) saves about 3% (estimate) and nobody would feel it; it changes ui_rate.h:31, which tests/test_ui_rate.c pins, so it needs a new variant. I agree the exact per-page table is risky: one missed blob leaves a screen stale for up to a second. Not worth doing now.",
+   "tests": "build/test-ui-rate; golden re-render for any table."
+  },
+  {
+   "id": "SHELL-H6",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "Real, and startup-sensitive: it needs the owner's word. `static struct kui_shell shell;` is at /home/user/K-UI-NeXT/src/dreamcast/main.c:159 and is 149,536 bytes on the host. The size rule counts zero-initialised static data (tools/runtime_package.py and include/kui/runtime.h:10 are reader inputs: read only, not to be changed). Docs give the image as 8,384,708 (docs/gui-quick-guides.md:33) and 8,384,868 of 8,388,608 bytes (docs/sci2-music.md:114, 17 December): about 3.7-3.9 KiB free. I did not build for SH-4, so the figure for current Main is not measured. Inner sizes I measured match: storage-test history 12,304, update 7,528 with the nightly list held twice (2 x 2,444), status block 1,120, Flow pages 24,984. The macro is feasible: line 159 comes after every header include; the three later includes (main.c:1183, 1189, 3617) and all 380 uses in main.c use the name only as `shell.x`, `&shell` or `sizeof(shell)`. The earliest use is the pad read at main.c:6665 and 6669, before kui_shell_init at 6672, as the reviewer says. The owner would feel nothing from this by itself, hence low; its value is room, and larger fixes in this review (H2 step 2, H3) may not fit the remaining 3.7 KiB without it.",
+   "patch_plan": "Only with the owner's word. One commit in /home/user/K-UI-NeXT/src/dreamcast/main.c: replace line 159 with `static struct kui_shell *shell_ptr;` and `#define shell (*shell_ptr)`. Make the first statement of main() `shell_ptr=calloc(1,sizeof(*shell_ptr));` and stop with a plain message if it is NULL; calloc gives the same all-zero start the static had. A wrong order would not crash on the console (address 0 is readable boot ROM there), it would misbehave silently, so add a text check to an existing loop test (for example tests/test_menu_audio_dispatch.py) that the allocation is the first statement of main(). The later ideas (borrow the storage-test history, drop the second nightly list) are separate commits.",
+   "invariant": "Same state bytes, same zero start, same code paths. Total RAM use is unchanged: static data shrinks by what the heap gains and the heap starts lower by the same amount, so later allocations land at nearly the same addresses and the handoff range checks (main.c:617-644) see the same picture. One visible difference: heap 'used' and 'peak' on the Diagnostics memory line read about 146 KiB higher. Host proof: the 582 golden pages re-render identical and the loop-text tests pass. Proof of the gain: the SH-4 build's memory figure falls by sizeof(struct kui_shell).",
+   "tests": "make test-v3-medium; python3 tests/test_games_flow_dispatch.py; python3 tests/test_menu_audio_dispatch.py; python3 tests/test_startup_first_frame.py; python3 tests/test_music_dispatch.py; python3 tests/test_frontend_job_fences.py (they lift blocks out of main.c and declare their own `shell`); golden re-render; the SH-4 package step for the size."
+  },
+  {
+   "id": "SHELL-H7",
+   "verdict": "partly",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "corrected_claim": "X starts job 109 (/home/user/K-UI-NeXT/src/dreamcast/main.c:5009-5015): it writes the activity file with a read-back (src/apps/games_library.c:1617-1647, src/apps/games_activity_file.c:50-78), then finds the row again and reloads the page, with the pad busy throughout. games_prefetch_reset (main.c:3225) only marks the prefetch state invalid; the covers and titles already held in RAM are kept, so they are not fetched again from the card. Only the prefetch pass starts over.",
+   "notes": "The job, the card write and the busy pad are as described; 0.3-0.6 s is an estimate. The 'fetched again' part is overstated (see the corrected claim). The proposal is sound but shares the deferred-save machinery and hazards of SHELL-H3, so it should follow H3 if it is done at all. A failed save must put the star back, as the reviewer says.",
+   "tests": "build/test-shell (favourites), make test-games-library."
+  },
+  {
+   "id": "SHELL-H8",
+   "verdict": "confirmed",
+   "revised_gain": "none",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "Real by reading: games_remember runs on every non-busy pass (/home/user/K-UI-NeXT/src/core/shell.c:3275, 1183-1190: two snprintf and one path normalisation), then src/dreamcast/main.c:7075-7079 validates and compares again (three more normalisations) and 7535-7543 rebuilds a 948-byte key and copies a 1,496-byte row, all under the lock held from 6787 to 7555. Passes are about 60-75 a second today and about 100 after SHELL-H1. I did not re-measure the 14,734 instructions; at that figure it is about 1% of the CPU (estimate). The owner would feel nothing. An exact cheap form exists (plan below), but I would not spend a commit on it unless lock hold time shows up after H1.",
+   "patch_plan": "Optional. (1) /home/user/K-UI-NeXT/src/core/shell.c games_remember: after the existing guard, let `name` be the selected row's name, or \"\" when there is no selectable row; `if(!strcmp(s->games_last.root,s->games_path) && !strcmp(s->games_last.name,name)) return;` then the existing code. When the strings already match today's code writes the same strings back, so the result is the same. (2) /home/user/K-UI-NeXT/src/dreamcast/main.c:7075-7079: keep a UI-thread shadow copy of shell.games_last with a valid flag; skip the block when the bytes equal the shadow and the flag is set; refresh the shadow after each evaluation; clear the flag at the other writer of games_selection_requested (main.c:1231). Leave the artwork key and row copy (7535-7543) alone: a row's title can change under the same key.",
+   "invariant": "games_last, games_selection_requested, games_selection_request and the 750 ms deadline take the same values on every pass as today. Host proof: games_remembered_selection in tests/test_shell.c:6441, plus a test that 1,000 idle passes leave games_last byte-identical and that a move changes it on the same pass as before.",
+   "tests": "build/test-shell; python3 tests/test_games_flow_dispatch.py; python3 tests/test_startup_first_frame.py; python3 tests/test_music_dispatch.py."
+  },
+  {
+   "id": "SHELL-H9",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "[TOOLS] Read only, not run. /home/user/K-UI-NeXT/src/apps/files.c:131-229: every request opens the storage session and mounts (lines 50-56), walks every directory entry (loop 165-201, no early exit, limit 32,768) and keeps the 8 rows after the anchor (KUI_FILES_ROWS). So scrolling is quadratic as stated, and 0.3-0.6 s per 8 rows in a 1,000-entry folder is a plausible estimate. Most folders opened in File Manager are small, so low for ordinary use and medium only in /Games-sized folders. A kept list of names is not strictly behaviour-preserving: today each chunk re-reads the folder, so a copy job or the FTP server changing it shows up at the next chunk. Returning more rows per pass keeps today's behaviour but needs room in the shell struct (see SHELL-H6). For the TOOLS review to design; no plan from me.",
+   "tests": "The File Manager image tests named in docs/gui-priority-fixes.md; build/test-shell (File Manager sections)."
+  },
+  {
+   "id": "SHELL-H10",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": true,
+   "touches_reader_input": false,
+   "notes": "[STORE] Real. The idle worker sleeps 16 ms between looks at `pending` (/home/user/K-UI-NeXT/src/dreamcast/main.c:4535; with the 10 ms tick that is a 20 ms period, about 10 ms average wait), and the UI sleeps 33 ms per busy pass (main.c:7773 with include/kui/ui_rate.h:44-54, pinned by tests/test_ui_rate.c:72-73), after first painting the busy-edge frame. So about 30 ms average on a short job is a fair estimate. It matters for jobs that only touch RAM, which in practice means Games page turns; for card jobs it is lost in the card time. The 8 ms poll for a young job is the same change as SHELL-H2 step 1 and must not be done twice. The semaphore alone saves about 10 ms per job, which nobody would feel on its own.",
+   "patch_plan": "For STORE; main.c only. Create one KOS semaphore; in the worker's idle path replace thd_sleep(16) at main.c:4535 with a timed wait of 16 ms on it; signal it, only when its count is 0, where the UI hands a job to the worker (after main.c:7166) and in screenshot_request (main.c:4227-4242). A signal site that is missed falls back to today's 16 ms.",
+   "invariant": "The worker still takes `pending` only at the top of its loop and idle steps still run in the same order; only the wait before the next look shrinks. No host test covers the worker loop directly; the loop-text tests must still pass.",
+   "tests": "python3 tests/test_games_flow_dispatch.py; python3 tests/test_frontend_job_fences.py; python3 tests/test_menu_audio_dispatch.py; build/test-ui-rate."
+  },
+  {
+   "id": "SHELL-B2",
+   "verdict": "confirmed",
+   "revised_gain": "medium",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Confirmed with my own run of the real reducer. Default card pair 11; on 'Choose virtual VMU card', DOWN then START on the second card: /home/user/K-UI-NeXT/src/core/shell.c:4300 writes the choice straight into s->games_vmu_selection, the launch selection. After B, a fresh card list and B, Options draws 'Saving: Main save' while START Launch returns the retail launch with selected=1 and pair 22. The control without START launches pair 11. src/dreamcast/main.c:7384 copies shell.games_vmu_selection into the launch request and src/apps/games_retail.c:2219-2223 prepares exactly that card. R on the same page uses a local copy (shell.c:4286-4297) and is safe. The history page keeps its own copies of the card (shell.c:4302) and a successful restore already sets the launch card on purpose (shell.c:2784), so the reviewer's fix is complete. A rare path, but the result is a game saving to a card the user did not choose.",
+   "patch_plan": "/home/user/K-UI-NeXT/src/core/shell.c:4300-4304: choose into a local `struct kui_vmu_game_selection chosen` (as line 4287 does) and set vmu_history_request.card and vmu_history.card from it; do not write s->games_vmu_selection. Add to tests/test_shell.c: two cards with a default; START on the other card; B; deliver the card list again; B; START Launch; expect the default pair in the launch.",
+   "tests": "build/test-shell (virtual VMU picker and history sections), make test-v3-medium. My reproduction: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL-check/bugs.c."
+  },
+  {
+   "id": "SHELL-B3",
+   "verdict": "partly",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "corrected_claim": "A stopped Games list job does replace the rows with an empty page, and the list stays empty until LEFT or UP (not on page 1), Y, START or B. But B only means Stop if the job is still running when the pad is next read, about 60-75 ms after the press (estimate). A warm page turn with an idle worker ends in about 20 ms, so there B simply acts as Back. The window is real when the worker is inside an idle step (for example the 0.1-0.3 s write of SHELL-H4), on a cold page, a refresh, a favourite, a letter jump or the first open. The messages are 'Games library stopped.' (/home/user/K-UI-NeXT/src/apps/games_library.c:1392-1405) or 'Games browse stopped before starting' (src/dreamcast/main.c:4689-4699), not 'Games browse stopped.'.",
+   "notes": "Mechanism confirmed with the real reducer and renderer, using both reply shapes the worker really sends: the empty reply passes games_reply_matches (/home/user/K-UI-NeXT/src/core/shell.c:1461-1476, an empty page is accepted), the header reads 'Page 5', the screen says 'No selectable disc images or folders in this view.' and the footer still offers 'A Open ... X Favorite'. RIGHT and DOWN do nothing; UP goes back to the previous page, which the reviewer left out. The busy B branch restores only folder turns (shell.c:3374-3375). The reviewer's 'every page turn is a 0.1 s window' is too strong; see the corrected claim. The fix direction is right; note the reducer has already moved to the new page before the job, so the fix must put back the shown page's offset and selection as the folder cancel does (shell.c:1907-1918). Do this before SHELL-H2 step 1, which would otherwise make it easier to hit.",
+   "tests": "build/test-shell (Games paging; add a stopped-reply case for each of the two messages); python3 tests/test_games_flow_dispatch.py."
+  },
+  {
+   "id": "SHELL-B4",
+   "verdict": "confirmed",
+   "revised_gain": "medium",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Confirmed with my own run. On the launch page A reaches games_launch_choice (/home/user/K-UI-NeXT/src/core/shell.c:1796-1805), which writes 'Checking virtual VMU cards; please wait.' and returns no action; the 16 texts on screen are identical before and after. After a failed lookup three A presses all return nothing and the reason is drawn only on Options (src/dreamcast/shell_draw.c:3858). The card lookup is the second thing the idle worker does (src/dreamcast/main.c:4469), so the window opens as soon as the page appears; its length on a console is an estimate. This sits on the commonest path in the program (A, then A again), so medium. Correction to the proposed fix: do not draw games_launch_notice on the launch page whenever it is set. It normally holds 'Options save automatically for this image.' (shell.c:1596), so that would replace the Y hint on every launch page. Draw from the state instead (plan below).",
+   "patch_plan": "/home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3853-3855: before the Y hint, test the two conditions games_launch_choice refuses on (native game, not CD-music launch, and either s->games_vmu_loading, or a product id with the card info not known): draw 'Checking virtual VMU cards; please wait.' for the first and s->games_vmu_info.notice for the second, else the Y hint as today. This shows the wait before A is pressed and needs no new state. Remembering the A and launching when the cards arrive is a separate, larger commit.",
+   "invariant": "Launch pages whose card lookup has finished keep their pixels; only pages rendered while loading or after a failed lookup change. The golden re-render lists exactly which pages moved; check each is one of those two states.",
+   "tests": "build/test-shell; golden re-render with /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/golden/render.sh."
+  },
+  {
+   "id": "SHELL-B5",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Confirmed, and wider than stated. /home/user/K-UI-NeXT/src/dreamcast/main.c:7060-7061 adds repeat steps to `pressed`, then line 7063 adds B whenever `pressed` is non-zero and B is down. My model with the real functions: B and DOWN held for 1 s give 11 Back steps. It does not need a long hold: with DOWN already repeating, an ordinary B tap of 120 ms gives 2-3 Backs and one of 180-240 ms gives 3-4, because each repeat step during the tap re-sends B. So the trigger is any B tap while the stick or D-pad is still held.",
+   "patch_plan": "/home/user/K-UI-NeXT/src/dreamcast/main.c: keep `unsigned edges=pressed;` just before the repeat call at line 7060 and change line 7063 to `if(edges && (buttons & CONT_B)) pressed |= CONT_B;`. An A edge with B held still gives B its priority, as the comment at 7062 intends; repeat steps no longer re-send B. My model then gives 1 Back.",
+   "tests": "No existing test covers this line; add a text check to python3 tests/test_menu_audio_dispatch.py or a small model test. build/test-ui-rate covers the repeat helper only. Model: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL-check/b5.c."
+  },
+  {
+   "id": "SHELL-B6",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "The reducer part is confirmed with my own run: with one row highlighted, DOWN plus A in the same input opens the next row's image (/home/user/K-UI-NeXT/src/core/shell.c:4040-4069 moves, then tests A; the same shape at 4467-4468 and 4626 with 4669-4672). How often a repeat step and an A press share a pass is an estimate; about 10 ms of each 80 ms is fair. Someone pressing A while the list is still scrolling is usually a row off anyway from reaction time, so this adds a little to an existing effect. The fix is reasonable: with the same `edges` value as SHELL-B5, drop directions that came only from the repeat when an action button is a new press. Keep it a separate commit from B5.",
+   "tests": "build/test-ui-rate; a text or model test for the new line; build/test-shell is unaffected because the reducer does not change."
+  },
+  {
+   "id": "SHELL-B7",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Confirmed with my own run for the disabled-row message: 'This entry cannot be opened; check its name and path.' is drawn in List, Compact and Gallery when a box-art folder exists, not in List without one and not in Flow; activity_notice is 0 (/home/user/K-UI-NeXT/src/core/shell.c:4066-4069; src/dreamcast/shell_draw.c:3384-3387 for Flow, 3462-3465 for the others). The 'Library refresh incomplete' case I only read (src/dreamcast/main.c:5046-5048). The same rule hides the 'stopped before starting' message of SHELL-B3, which also arrives without the flag (main.c:4689-4699). Either fix works; setting the flag at the three places is the smaller change.",
+   "tests": "build/test-shell; golden re-render (pages that show one of these messages will change, by design)."
+  },
+  {
+   "id": "SHELL-B8",
+   "verdict": "confirmed",
+   "revised_gain": "low",
+   "behaviour_preserving": false,
+   "touches_reader_input": false,
+   "notes": "Confirmed with my own run: after 'Select a game first.' (/home/user/K-UI-NeXT/src/core/shell.c:4175) the text is drawn under rows 0-9 of Library options in place of each row's description (src/dreamcast/shell_draw.c:3676-3683), not under the Artwork source row; it survives DOWN presses and B and is cleared only by START from the Games list (shell.c:3989-3996). Clearing it on UP or DOWN in Library options is enough.",
+   "tests": "build/test-shell (Library options section); golden re-render."
+  }
+ ],
+ "missed": [
+  {
+   "title": "While jobs run back to back the screen shows only every second page, and the 'Opening' line comes late",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:7729-7738; /home/user/K-UI-NeXT/include/kui/ui_rate.h:19-23, 28-32; /home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:3338",
+   "detail": "While busy, a changed screen is not a reason to repaint: only a busy edge or the 2-a-second cap is. When the next page turn is queued in the same pass that installs the previous page there is no edge, so that page is never painted. My model with the real cadence functions (assumed draw 26 ms plus blank wait and a 3 ms job; a host model, not a console timing): at the Fast repeat 133 turns in 10 s painted 66 different pages. At Normal each page is painted, but any slow job gives the same effect. The same cap means the 'Opening <folder>' line written for 160 ms first appears at 500 ms. SHELL-H2 step 1 removes the paging case. Model: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL-check/paging.c."
+  },
+  {
+   "title": "Browsing Games fills the 1,500-line diagnostic log: two lines per page turn",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:5066, 5781, 527, 754-768, 5963; /home/user/K-UI-NeXT/src/dreamcast/shell_draw.c:2624-2642",
+   "detail": "Every Games list job logs 'Games list: N ms ...' and then 'Operation ended. Diagnostics page: Y saves the log to SD.' (only jobs 12, 27 and 60 are exempt from the second line). The log is a ring of 1,500 lines, so 750 page turns, a little over a minute of held paging, push out everything older, including startup and launch lines the owner may want in a report. After SHELL-H1 each new line also forces a full repaint on every page, because log rows and the log count are in the idle fingerprint although only the Diagnostics page draws them. Suggest exempting job 54 from the 'Operation ended' line as the File Manager listing (60) already is, and hashing the log only on the Diagnostics page. Read only; not run."
+  },
+  {
+   "title": "Closing the lid on a new disc freezes the menu while its title is read",
+   "where": "/home/user/K-UI-NeXT/src/dreamcast/main.c:4487-4507, 4955-4963, 4466-4469; /home/user/K-UI-NeXT/src/apps/disc_identity.c:52-58, 94, 138-147",
+   "detail": "[SHELL, overlaps STORE] When the drive reports a newly inserted disc the worker makes itself busy and runs job 12 (prepare the drive, read one sector for the title). While it runs the menu is in busy mode. My run of the real reducer: on 11 of 12 main pages every press except B does nothing, and B means Stop, which abandons the title read. On a console that lasts as long as the drive takes to spin up, several seconds (estimate; not measurable on the host). The card lookup next to it is deliberately kept from making the menu busy (main.c:4466-4468). The title read could be treated the same way: leave the menu usable and let a queued job cancel the read, which the code already allows (the cancel checks at disc_identity.c:145-147). Harness: /tmp/claude-0/-home-user-K-UI-NeXT/3179ac55-f080-535e-bc8a-f4e610ee055c/scratchpad/gui-review/SHELL-check/busy_nav.c."
+  }
+ ]
+}

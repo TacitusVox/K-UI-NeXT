@@ -1,0 +1,40 @@
+######## 1230-6107181-STAR-GLADIATOR-2
+program 8c010000..8c922b58, code from 8c804ea0
+distinct 8C/AC words naming RAM at or above the end: 11; loaded by code: 1
+  acc00000 loaded at 8c90b81a
+in the data area (below the code): 3
+  8ca0aaa0 at 8c06e5c0
+  8cb4a08c at 8c06e584
+  acf99998 at 8c078f3c
+in the code with no load naming them: 7
+every printed word at or above 8C9B0680: yes
+######## 1231-T1204M-STAR-GLADIATOR-2
+program 8c010000..8c922c58, code from 8c804ea0
+distinct 8C/AC words naming RAM at or above the end: 11; loaded by code: 1
+  acc00000 loaded at 8c90b91a
+in the data area (below the code): 3
+  8ca0aaa0 at 8c06e5c0
+  8cb4a08c at 8c06e584
+  acf99998 at 8c078f3c
+in the code with no load naming them: 7
+every printed word at or above 8C9B0680: yes
+######## 890-T7005D-50-PLASMA-SWORD
+program 8c010000..8c923f58, code from 8c805560
+distinct 8C/AC words naming RAM at or above the end: 11; loaded by code: 1
+  acc00000 loaded at 8c90cc1a
+in the data area (below the code): 3
+  8ca0aaa0 at 8c06e5c0
+  8cb4a08c at 8c06e584
+  acf99998 at 8c078f3c
+in the code with no load naming them: 7
+every printed word at or above 8C9B0680: yes
+######## 891-T1207N-PLASMA-SWORD
+program 8c010000..8c922c78, code from 8c804e80
+distinct 8C/AC words naming RAM at or above the end: 11; loaded by code: 1
+  acc00000 loaded at 8c90b93a
+in the data area (below the code): 3
+  8ca0aaa0 at 8c06e5c0
+  8cb4a08c at 8c06e584
+  acf99998 at 8c078f3c
+in the code with no load naming them: 7
+every printed word at or above 8C9B0680: yes

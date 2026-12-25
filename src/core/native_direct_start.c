@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Direct start's reviewed rows (docs/cdda-f2-handover-spec.md, 5.1 and 5.2).
+/* Direct start's reviewed rows (docs/cdda-f2-handover-spec.md, 5.1 and 5.2;
+ * docs/cdda-looney-tunes-round-a-spec.md, 2.1).
  * K-UI's objects only; no reader's recipe compiles this file. */
 #include "kui/native_direct_start.h"
 #include "kui/retail_image.h"
@@ -19,6 +20,17 @@ _Static_assert(UT_US_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
 _Static_assert(sizeof(UT_US_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
     sizeof(UT_US_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(UT_US_TARGET)<=17u,
     "direct start target name fits the boot file fields");
+/* Looney Tunes Space Race (EU, T15108D V1.001): 1ST_READ.BIN is a launcher;
+ * SPACERACE.BIN in the root directory is the game program. */
+#define LT_EU_TARGET "SPACERACE.BIN"
+#define LT_EU_TARGET_BYTES 2217196u
+#define LT_EU_LAUNCHER_BYTES 108344u
+_Static_assert(LT_EU_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
+    LT_EU_TARGET_BYTES<=KUI_RETAIL_EXEC_MAX_BYTES && LT_EU_TARGET_BYTES<=KUI_RETAIL_IMAGE_BOOT_MAX,
+    "direct start target within K-UI's boot program limits");
+_Static_assert(sizeof(LT_EU_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
+    sizeof(LT_EU_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(LT_EU_TARGET)<=17u,
+    "direct start target name fits the boot file fields");
 static const struct kui_native_direct_start rows[]={
     {"T15125N","V1.000","U",UINT32_C(0xfe2b9b73),UT_US_LAUNCHER_BYTES,
      {0x3b,0xc9,0x93,0xb6,0xb4,0x80,0xfe,0xeb,0xbc,0x83,0xd1,0xd6,0xc9,0x28,0x75,0x8c,
@@ -26,6 +38,12 @@ static const struct kui_native_direct_start rows[]={
      UT_US_TARGET,UT_US_TARGET_BYTES,
      {0x7d,0xa4,0x38,0x73,0x4a,0xb6,0x9a,0xa8,0x23,0x03,0x3d,0xa4,0x3d,0xca,0xda,0x5c,
       0x2f,0x7a,0x28,0x1f,0x7e,0x07,0x8d,0x20,0x18,0x9d,0x73,0x73,0xa7,0x10,0xad,0xb3}},
+    {"T15108D","V1.001","E",UINT32_C(0xe52f29a4),LT_EU_LAUNCHER_BYTES,
+     {0xb1,0x94,0x80,0x18,0xc9,0xdf,0x00,0xe0,0x58,0x16,0x27,0x8f,0x49,0xa3,0x44,0x80,
+      0xbb,0x38,0xe5,0x4c,0x0d,0xa8,0x53,0x54,0xbf,0x09,0x4b,0xbe,0x80,0x90,0xfb,0xc7},
+     LT_EU_TARGET,LT_EU_TARGET_BYTES,
+     {0x91,0x83,0xb3,0x40,0xdf,0x1c,0x14,0x26,0xfc,0x6f,0x3f,0xcd,0x98,0xe1,0x5e,0xd5,
+      0x62,0x3c,0xb2,0x28,0xb4,0xf8,0x46,0xf9,0x5b,0x8b,0x34,0xcd,0xb8,0xb9,0x5c,0x10}},
 };
 const struct kui_native_direct_start *kui_native_direct_start_candidate(const struct kui_game_metadata *m) {
     if(!m || !m->ip_valid || !m->boot_valid || !m->native_gd || m->windows_ce ||

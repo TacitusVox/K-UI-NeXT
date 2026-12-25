@@ -1,0 +1,15 @@
+Report page 2/2, SD BLOCKS PIO OVR CRC, read from the owner's photos of 24 December 2026, about 14:00 CST
+(hex as shown; decimal; overruns as a share of BLOCKS). The photos themselves are not kept here; Disney's
+and Cool Boarders' rows were checked on enlarged crops. FALLBACK and FAIL are 0 and "REPORT SAVED TO SD" shows
+on all six. The build names the reader and so the game, in photo order:
+  Vigilante 8 Second Battle     DA3EAA4922B6   00003E82 00000179 00000199 00000000   16002   377   409 0   2.6%
+  Disney's Magical Racing Tour  E9718A3D2E29   0000C4BB 000004D6 00000425 00000000   50363  1238  1061 0   2.1%
+  Cool Boarders Burrrn          7FAFA36CE7F1   000095C7 00000392 00000757 00000000   38343   914  1879 0   4.9%
+  Viva Rock Vegas               8A2A75445DFF   00001EF8 000000C3 00000098 00000000    7928   195   152 0   1.9%
+  Lake Masters Pro              41F8A3F1C956   000079EB 00000006 0000028F 00000000   31211     6   655 0   2.1%
+  Redline Racer                 B8F5F7AE4986   00003F07 0000004C 00000115 00000000   16135    76   277 0   1.7%
+
+Owner: "Vigilante 8 may have felt slightly better. Still had lag. Disney game had zero lag but may have still had
+framerate slowness? The game never ran great. Cool boarders feels really smooth with zero lag. Flintstones didn't
+change much and still played like garbage (probably due to beta). Lake masters was the same. Finally redline racer
+feels quite smooth! I think that one gave me trouble last time"

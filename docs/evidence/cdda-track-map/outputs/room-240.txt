@@ -1,0 +1,37 @@
+tree: commit 32cff4f0d390 with the prototype (7 files changed, 60 insertions(+), 8 deletions(-))
+== build/std-off: 3d55f24fea397bf61829ac41559373767ed1a0f2e7c14fe276e6440cfcf84ec4, 380096 bytes
+   native-worker.bin      53248 bytes  sha256 e94b8ce3e2a8de87
+   native-ra-aux.bin      30656 bytes  sha256 1444eac0a60b425a
+   resident-sci.bin       15868 bytes  sha256 73eacdbc2400b3cb
+   resident-legacy.bin    15124 bytes  sha256 631fb3c264a905c8
+   worker.bin              5316 bytes  sha256 f769776f31b05c41
+   stage.bin             371840 bytes  sha256 020518cf5cb5679d
+   auxiliary front page: at 8C420000, 4096 bytes, 2236 used, 1860 free
+   auxiliary main: code and constants end 8C4277C0, stack (1792 bytes) begins AC427900: 320 bytes free
+   worker: span 69632; variables end AC10FBC0, stack (1984 bytes) begins AC110840: 3200 bytes free
+   resident-sci: image end 8C007DFC, bss end 8C007E80
+   resident-legacy: image end 8C007B14, bss end 8C007BA0
+   stage: live end 0x8ced9088
+   published word FFA407FF
+   map capacity record: KUINMP01 version 1 slots 160
+== build/wide: db43eb4bbc0942cd52cb91de6171e2cba5fa1d519736fdc4c809e70e9c6d7ce2, 379108 bytes
+   native-worker.bin      53248 bytes  sha256 839f8bd6df4f6101
+   native-ra-aux.bin      29696 bytes  sha256 f562ccdcbbcb5599
+   resident-sci.bin       15868 bytes  sha256 fcf64397106325d3
+   resident-legacy.bin    15128 bytes  sha256 317a88a69e8666fa
+   worker.bin              5316 bytes  sha256 4c1e7777b010b21e
+   stage.bin             370852 bytes  sha256 2130a8501dbdfb09
+   auxiliary front page: at 8C4203C0, 3136 bytes, 2236 used, 900 free
+   auxiliary main: code and constants end 8C4277C0, stack (1792 bytes) begins AC427900: 320 bytes free
+   worker: span 69632; variables end AC10FBC0, stack (1984 bytes) begins AC110840: 3200 bytes free
+   resident-sci: image end 8C007DFC, bss end 8C007E80
+   resident-legacy: image end 8C007B18, bss end 8C007BA0
+   stage: live end 0x8ced9588
+   published word FFA407FF
+   map capacity record: KUINMP01 version 1 slots 240
+== functions whose code differs (off -> wide); .LM labels are line-table stubs
+   native-worker.elf     180 functions,   2 differ: _reader_capture_region, _toy_report_wire.isra.0
+   native-ra-aux.elf      82 functions,  14 differ: _kui_toy_cdda_page_probe, _timer_look, _timer_choose, _timer_take, _kui_wire_route_hook, _toy_cdda_fill, _toy_ahead_pump, _kui_native_readahead_aux_init, _kui_native_readahead_aux_dispatch, _wire_fault ...
+   resident-sci.elf      766 functions,   1 differ: _kui_vmu_native_background_stage_map_address
+   resident-legacy.elf   725 functions,  39 differ: _retail_display_restore, _retail_display_values, _native_reader_report, _stop_card, _kui_retail_menu_return, .LBB742, .LBB754, _write_out, .LBB944, .LBB960 ...
+   worker.elf             14 functions,   0 differ: 

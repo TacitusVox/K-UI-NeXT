@@ -1,0 +1,47 @@
+rebuilt reader SHA-256 74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369: equals the delivered retail-native-cdda.kui (713ffc33dbcf)
+   native-worker.bin      52992 bytes
+   native-ra-aux.bin      30656 bytes
+   resident-sci.bin       15868 bytes
+   resident-legacy.bin    15124 bytes
+   stage.bin             368788 bytes
+auxiliary: front page 2236 of 4096 used, 1860 free
+auxiliary: code and constants end 8C4277C0, its stack (1792 bytes) begins AC427900: 320 bytes free
+worker: span 69632 bytes; variables end AC10FAC0, its stack (1984 bytes) begins AC110840: 3456 bytes free
+what the card code is made of (LTO; inlined code counts under its own file):
+== resident-sci.elf: executable sections .entry 44, .text 13564, .vmu_sd_lease 956, .toy_pio_payload 940, 15504 bytes
+      3774   24.3%  src/loader/sci_stream.c
+      3370   21.7%  src/loader/retail_async.c
+      2668   17.2%  src/core/retail_gd.c
+      1672   10.8%  src/loader/retail_resident.c
+      1212    7.8%  src/loader/vmu_native_background_resident.c
+      1094    7.1%  src/loader/sci_sd_bus.c
+       884    5.7%  src/core/retail_cursor.c
+       454    2.9%  src/loader/retail_display.c
+        94    0.6%  src/loader/minic.c
+        72    0.5%  include/kui/retail_image.h
+        62    0.4%  include/kui/vmu_native_background.h
+        58    0.4%  src/loader/retail_storage_impl.h
+        44    0.3%  (no line row)
+        42    0.3%  src/core/retail_image.c
+         4    0.0%  include/kui/native_sdk_sci_runtime.h
+== native-ra-aux.elf: executable sections .front 2236, .text 22444, 24680 bytes
+      6456   26.2%  src/loader/toy_wire_stream.c
+      3906   15.8%  src/loader/toy_wire_ahead.inc
+      3170   12.8%  src/loader/native_readahead_aux.c
+      2522   10.2%  src/loader/toy_movie_ahead.inc
+      2080    8.4%  src/loader/toy_cdda_aux_card.inc
+      1486    6.0%  src/core/data.c
+      1350    5.5%  src/loader/toy_resume_verify.inc
+      1096    4.4%  src/loader/toy_movie_present_trace.inc
+       824    3.3%  src/core/mode1_erasure.c
+       576    2.3%  src/core/hash.c
+       384    1.6%  src/core/retail_cursor.c
+       264    1.1%  include/kui/native_sdk_sci_late.h
+       134    0.5%  src/core/native_readahead_cache.c
+       132    0.5%  src/loader/minic.c
+        88    0.4%  include/kui/retail_image.h
+        84    0.3%  src/loader/toy_wire_msf.h
+        74    0.3%  include/kui/toy_pilot_clock.h
+        22    0.1%  include/kui/toy_cdda_mail.h
+        20    0.1%  include/kui/native_sdk_sci_runtime.h
+        12    0.0%  (no line row)

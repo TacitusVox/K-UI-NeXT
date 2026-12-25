@@ -1,5 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+#include "kui/native_v8j.h"
+#endif
 #include "kui/vmu_native_heap.h"
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+#include "kui/native_vpoint.h"
+#endif
+#include "kui/native_lake13.h"
 #include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
@@ -13,6 +20,13 @@
 
 #if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE && !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
 #error "Stored zero-tail records require the zero-tail rows"
+#endif
+#ifndef KUI_NATIVE_TWIN_START
+#define KUI_NATIVE_TWIN_START 0
+#endif
+#if KUI_NATIVE_TWIN_START && !(KUI_VMU_NATIVE_HEAP_REVIEWED && \
+    defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL)
+#error "twin start-up rows use the reviewed call-row checks"
 #endif
 
 struct heap_word {uint16_t offset,value;};
@@ -698,6 +712,51 @@ bool kui_vmu_native_heap_call_discover(const void *image,size_t n,
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
     return call_discover(image,n,h,out REVIEWED_SKIP(0u))==1;
 }
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+/* The clear and the initializer have separate single-use literals. The
+ * helper itself is shared, so only the call site's literal is armed. */
+static int vpoint_preclear(const uint8_t *p,size_t n,const uint8_t sha256[32],
+    const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
+    struct kui_vmu_native_heap_preclear *out,const struct kui_native_vpoint *v,const uint16_t helper[12]) {
+    if(!v || !p || !call || !out || n>UINTPTR_MAX-(uintptr_t)p ||
+       !metadata(h) || h->image_bytes!=n || h->load!=0x8c010000u ||
+       h->family!=KUI_VMU_NATIVE_HEAP_V201 || h->layout!=KUI_VMU_NATIVE_HEAP_LAYOUT_V201 ||
+       h->initializer!=v->initializer || h->initializer_slot!=0x8c08b828u ||
+       h->initializer_target!=v->initializer || h->allocate!=v->initializer+0xe4u ||
+       h->release!=v->initializer+0x1b0u || h->sentinel!=v->sentinel ||
+       h->dispatch_cell!=v->sentinel-4u || h->dispatch_table!=v->table ||
+       h->cursor_cell!=v->sentinel+32u || h->begin_cell!=v->sentinel+36u ||
+       h->bytes_cell!=v->sentinel+40u || h->begin_copy_cell!=v->sentinel+44u ||
+       call->load!=0x8c08b734u || call->call!=0x8c08b738u || call->return_pr!=0x8c08b73cu ||
+       call->entry_begin!=0x8c900000u || call->entry_bytes!=0x006f0000u ||
+       overlaps((uintptr_t)p,n,(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)sha256,32u,(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)h,sizeof(*h),(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)call,sizeof(*call),(uintptr_t)out,sizeof(*out)))return -1;
+    /* MOV.L pool,R8 and clear,R1 / zero R5 / MOV.L size,R6 / JSR with
+     * R8 to R4. No intervening load from the deferred area. The second JSR
+     * reloads its target and R5, with the same R8 to R4. */
+    static const uint16_t path[10]={
+        0xd83c,0xd13d,0xe500,0xd63d,0x410b,0x6483,0xd13c,0xd53b,0x410b,0x6483};
+    for(unsigned i=0;i<10u;i++)if(h16(p+0x7b728u+2u*i)!=path[i])return -1;
+    for(unsigned i=0;i<12u;i++)if(h16(p+(v->clear-h->load)+2u*i)!=helper[i])return -1;
+    if(h32(p+0x7b81cu)!=call->entry_begin || h32(p+0x7b820u)!=v->clear ||
+       h32(p+0x7b824u)!=call->entry_bytes || h32(p+0x7b828u)!=v->initializer)return -1;
+    for(size_t at=0;at+2u<=n;at+=2u) {
+        if(!(at&3u)) {
+            const uint32_t a=phys(h32(p+at));
+            if(a==0x0c08b820u || a==0x0c08b828u)return -1;
+        }
+        const uint16_t op=h16(p+at);
+        if((op&0xf000u)!=0xd000u)continue;
+        const size_t word=((at+4u)&~(size_t)3u)+4u*(op&255u);
+        if((word==0x7b820u && at!=0x7b72au) || (word==0x7b828u && at!=0x7b734u))return -1;
+    }
+    *out=(struct kui_vmu_native_heap_preclear){0x8c08b820u,v->clear,0x8c08b734u,
+        call->entry_begin,call->entry_bytes};
+    return 1;
+}
+#endif
 int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t sha256[32],
     const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
     struct kui_vmu_native_heap_preclear *out) {
@@ -713,6 +772,11 @@ int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t s
     static const uint16_t helper[12]={
         0xe700,0x6373,0x3362,0x8d05,0x6043,0x7701,0x2050,0x3762,0x8ffb,0x7001,0x000b,0x6043};
     if(!h) return -1;
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,sha256);
+    if(vp || (h->family==KUI_VMU_NATIVE_HEAP_V201 && phys(h->initializer_slot)==0x0c08b828u))
+        return vpoint_preclear(image,n,sha256,h,call,out,vp,helper);
+#endif
     bool owner_digest=sha256 && !memcmp(sha256,digest,sizeof(digest));
     if(!owner_digest &&
        (h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32 || phys(h->initializer)!=UINT32_C(0x0c025840)))
@@ -1207,6 +1271,12 @@ static const struct reviewed_reinit {
     {1232256u,{0x09,0x22,0x39,0xf9,0x49,0xfd,0x0a,0x31,0x33,0xe9,0x0b,0x0a,0xc4,0x43,0x6d,0x2e,
           0xab,0x64,0x33,0xa2,0x36,0x59,0x0a,0x68,0x0e,0x3c,0xfe,0x5a,0x4d,0xef,0x1a,0x85},
      UINT32_C(0x8c063298),0u,UINT32_C(0x8c0633a4),0u,0u},
+#if KUI_NATIVE_BURRRN
+    /* Cool Boarders Burrrn (J, T36901M), the full game's own R3 call. */
+    {1360672u,{0xd6,0xc9,0x86,0x2b,0x8d,0x8c,0x65,0x70,0x8f,0x4d,0xd6,0x91,0x28,0xa9,0xd6,0x56,
+          0x73,0xf0,0x29,0x3f,0x4e,0xf6,0x7f,0xa6,0x4c,0xb7,0xbc,0x81,0x64,0x2f,0x7d,0x06},
+     UINT32_C(0x8c07bb58),0u,UINT32_C(0x8c07bc64),0u,0u},
+#endif
 #endif
 };
 static const struct reviewed_reinit *reviewed_plan(const uint8_t sha256[32],uint32_t bytes) {
@@ -1224,7 +1294,7 @@ bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_
  * name the restart routine and its load of the one slot. */
 static const struct direct_restart_row {
     uint32_t bytes;uint8_t sha256[32];uint32_t slot,routine,routine_load;
-} direct_restart_rows[3]={
+} direct_restart_rows[]={
     /* Cool Boarders Burrrn (J, 6107174) */
     {1232256u,{0x09,0x22,0x39,0xf9,0x49,0xfd,0x0a,0x31,0x33,0xe9,0x0b,0x0a,0xc4,0x43,0x6d,0x2e,
           0xab,0x64,0x33,0xa2,0x36,0x59,0x0a,0x68,0x0e,0x3c,0xfe,0x5a,0x4d,0xef,0x1a,0x85},UINT32_C(0x8c063298),0u,0u},
@@ -1234,9 +1304,15 @@ static const struct direct_restart_row {
     /* Roadsters (US, T22901N) */
     {815104u,{0x65,0x34,0xc7,0xc7,0x3a,0xbc,0x65,0x71,0x80,0x17,0x92,0x5d,0x0c,0x0a,0xf8,0x6c,
           0x3b,0x6d,0x1c,0x9e,0x09,0x40,0x7e,0xe6,0x48,0xf5,0x1a,0x5f,0xdc,0x46,0xda,0x56},UINT32_C(0x8c015538),UINT32_C(0x8c0154f0),UINT32_C(0x8c01550a)},
+#if KUI_NATIVE_BURRRN
+    /* Cool Boarders Burrrn (J, T36901M), the full game's own R3 call. */
+    {1360672u,{0xd6,0xc9,0x86,0x2b,0x8d,0x8c,0x65,0x70,0x8f,0x4d,0xd6,0x91,0x28,0xa9,0xd6,0x56,
+          0x73,0xf0,0x29,0x3f,0x4e,0xf6,0x7f,0xa6,0x4c,0xb7,0xbc,0x81,0x64,0x2f,0x7d,0x06},
+     UINT32_C(0x8c07bb58),0u,0u},
+#endif
 };
 static const struct direct_restart_row *direct_restart_row(const uint8_t sha256[32],uint32_t bytes) {
-    for(size_t i=0;i<3u;i++)
+    for(size_t i=0;i<sizeof(direct_restart_rows)/sizeof(direct_restart_rows[0]);i++)
         if(direct_restart_rows[i].bytes==bytes && !memcmp(direct_restart_rows[i].sha256,sha256,32u))
             return &direct_restart_rows[i];
     return NULL;
@@ -1318,6 +1394,70 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
        a.entry_begin!=b.entry_begin || a.entry_bytes!=b.entry_bytes) return false;
     *out=first;*call=a;return true;
 }
+#if KUI_NATIVE_TWIN_START
+/* docs/cdda-early-sdk-leftovers-spec.md 3.2: a twin start-up row. The
+ * program holds two identical copies of the system start-up, each with its
+ * own initializer slot and API call; it calls only the first. K-UI keeps the
+ * first copy's slot. Not a second heap start: no reader bit is asked. */
+static const struct kui_vmu_native_twin_start twin_start_rows[]={
+    /* Shutokou Battle (J, trial, 6107134 V1.002) */
+    {1089504u,{0xe7,0xd6,0x1e,0x11,0xa1,0xe9,0x17,0xc7,0x65,0x2d,0xce,0x94,0x4e,0x75,0x33,0x81,
+               0x73,0xff,0x0b,0x82,0x9c,0xa0,0xeb,0x04,0x62,0x5f,0x0b,0x9b,0xad,0xa7,0xea,0x41},
+     UINT32_C(0x8c010278),UINT32_C(0x8c0101e8),UINT32_C(0x8c010418),UINT32_C(0x8c010388),
+     UINT32_C(0x8c42caa0),UINT32_C(0x00bd3560),UINT32_C(0x8c01020a),UINT32_C(0x8c0103aa)},
+#ifdef KUI_VMU_NATIVE_TWIN_START_TEST_ROWS
+    KUI_VMU_NATIVE_TWIN_START_TEST_ROWS,
+#endif
+};
+const struct kui_vmu_native_twin_start *kui_vmu_native_twin_start_row(
+    const uint8_t sha256[32],uint32_t image_bytes) {
+    for(size_t i=0;sha256 && i<sizeof(twin_start_rows)/sizeof(twin_start_rows[0]);i++)
+        if(twin_start_rows[i].bytes==image_bytes && !memcmp(twin_start_rows[i].sha256,sha256,32u))
+            return &twin_start_rows[i];
+    return NULL;
+}
+bool kui_vmu_native_heap_twin_start(const void *image,size_t n,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *out) {
+    if(!image || !sha256 || !out || n>UINT32_MAX ||
+       overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
+    const struct kui_vmu_native_twin_start *row=kui_vmu_native_twin_start_row(sha256,(uint32_t)n);
+    struct kui_vmu_native_heap ordinary;
+    if(!row || kui_vmu_native_heap_discover(image,n,base,&ordinary)!=KUI_VMU_NATIVE_HEAP_AMBIGUOUS)
+        return false;
+    /* The one allocator, found as the discovery finds it: DIRECT32. */
+    const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=0x1d0u,2u,KUI_SCAN_2FE6|KUI_SCAN_741F,p,n,
+        h16(p+at)==0x2fe6u || h16(p+at)==0x741fu) {
+        uint16_t op=h16(p+at);
+        bool dispatch=op==0x2fe6u && h16(p+at+2u)==0x6e53u;
+        if(!dispatch && op!=0x741fu) continue;
+        struct kui_vmu_native_heap h={0};
+        if(dispatch?!candidate(p,n,base,at,&h):!direct_candidate(p,n,base,at,&h)) continue;
+        if(++count>1u) return false;
+        found=h;
+    }
+    if(count!=1u || found.family!=KUI_VMU_NATIVE_HEAP_DIRECT32) return false;
+    /* Exactly the row's two pointer copies. */
+    unsigned references=0u;
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=4u,4u,KUI_SCAN_WORD,p,n,span(h32(p+at),2u)) {
+        uint32_t value=h32(p+at),address=base+(uint32_t)at;
+        if(!span(value,2u) || phys(value)!=phys(found.initializer)) continue;
+        if(address!=row->slot && address!=row->twin_slot) return false;
+        ++references;
+    }
+    /* Both calls proved, each at the row's address, each with the row's pool. */
+    struct kui_vmu_native_heap kept,twin;struct kui_vmu_native_heap_call a,b;
+    if(references!=2u ||
+       !reviewed_slot(p,n,base,&found,row->slot,0u,0u,&kept) ||
+       !reviewed_slot(p,n,base,&found,row->twin_slot,0u,0u,&twin) ||
+       call_discover(image,n,&kept,&a REVIEWED_SKIP(0u))!=1 ||
+       call_discover(image,n,&twin,&b REVIEWED_SKIP(0u))!=1 ||
+       a.call!=row->call || b.call!=row->twin_call ||
+       a.entry_begin!=row->pool || a.entry_bytes!=row->pool_bytes ||
+       b.entry_begin!=row->pool || b.entry_bytes!=row->pool_bytes) return false;
+    *out=kept;return true;
+}
+#endif
 /* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.1 and 7.2). For
  * each listed program the ordinary call proof stops at an instruction it
  * cannot follow, so it finds no call. The host review of each row ran the
@@ -1344,7 +1484,54 @@ struct start_row {
 #else
 #define START_ROW_WHOLE(n)
 #endif
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+enum {MH2_ROW=0};
+#endif
 static const struct start_row start_rows[]={
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+    /* Marionette Handler 2 (J, T2204M). The caller's load and JSR are
+     * distinct from the thunk's load of the actual initializer slot. */
+    [MH2_ROW]={1650382u,{0x45,0x26,0x09,0x0c,0xb9,0x08,0x40,0x37,0x05,0x18,0xbe,0xb4,0x04,0xfe,0x1e,0xc4,
+                         0x5c,0x6a,0xa2,0x0e,0xf0,0x24,0x7c,0x46,0x13,0x45,0x73,0xa5,0x95,0xa9,0x69,0xbf},
+     UINT32_C(0x8c049610),UINT32_C(0x8c049612),UINT32_C(0x8c3c9fc0),UINT32_C(0x00c36040)START_ROW_WHOLE(0u)},
+#endif
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+    /* Viva Rock Vegas (Europe, T-45003D-50), R13 saved across two calls. */
+    {1581356u,{0xde,0x2e,0x2d,0x76,0xfb,0x01,0xb5,0x0d,0xf1,0xb8,0x2b,0x51,0x57,0x6f,0xcb,0xad,
+               0x88,0xb3,0x26,0x64,0x48,0xa4,0x80,0x11,0x33,0x31,0x7b,0x54,0x17,0x8b,0x88,0x4c},
+#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
+    /* docs/cdda-viva-stack-spec.md 3: the stage's memory-fit row cuts the
+     * pool's RAM end to 0CFF0000, 64 KiB below the stack it moves there. */
+     UINT32_C(0x8c0b1480),UINT32_C(0x8c0b14d0),UINT32_C(0x8c20b4e0),UINT32_C(0x00de4b20)START_ROW_WHOLE(0u)},
+#else
+     UINT32_C(0x8c0b1480),UINT32_C(0x8c0b14d0),UINT32_C(0x8c20b4e0),UINT32_C(0x00df4b20)START_ROW_WHOLE(0u)},
+#endif
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    /* Vanishing Point PAL and US have a real, cleared pool. Neither
+     * executable is shortened. Both require the paired clear proof. */
+    {1514304u,KUI_VPOINT_PAL_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
+    {1512224u,KUI_VPOINT_US_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
+#endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    /* Lake Masters Pro Dreamcast Plus (C-L kit C). The second D7CC is a literal. */
+    {KUI_LAKE13_BYTES,KUI_LAKE13_SHA256,
+     0x8c0107dcu,0x8c0107e8u,0x8c2bc080u,0x00d43f80u START_ROW_WHOLE(0u)},
+#endif
+#if defined(KUI_NATIVE_AIRFORCE) && KUI_NATIVE_AIRFORCE
+    /* 032-T9502M-AIRFORCE-DELTA */
+    {1641376u,{0x52,0x3d,0x8f,0xd7,0xef,0x31,0xee,0xa7,0x0e,0x3e,0x97,0x8c,0x93,0xa4,0x05,0x9a,
+               0x54,0x28,0xc7,0x55,0xd9,0x42,0x7f,0x93,0x56,0x79,0x80,0x7a,0xa0,0x3b,0x05,0xda},
+     0x8c01ff42u,0x8c01ff4eu,0x8c988a00u,0x00677600u START_ROW_WHOLE(0u)},
+    /* 033-T9501N-AIRFORCE-DELTA */
+    {1639040u,{0xed,0xfd,0x6a,0x06,0x91,0x57,0xe5,0x7a,0x71,0x96,0x6d,0xa0,0x14,0xe6,0xd2,0x74,
+               0x92,0x57,0xa2,0x6d,0x16,0x05,0x80,0xd3,0xd1,0x77,0x73,0xaa,0x5a,0xcb,0xdd,0x74},
+     0x8c01fef6u,0x8c01ff02u,0x8c986f00u,0x00679100u START_ROW_WHOLE(0u)},
+    /* 220-T9501N-50-DEADLY-SKIES */
+    {1864896u,{0xd6,0x20,0x70,0x8a,0x91,0x1c,0x5a,0xbf,0x47,0x0f,0xeb,0xfc,0x19,0x92,0xef,0xe6,
+               0xce,0xc5,0x6e,0xb4,0xeb,0x45,0xb3,0xd9,0x5b,0x8e,0x17,0x6d,0x12,0xa8,0x2c,0xbc},
+     0x8c01fefeu,0x8c01ff0au,0x8c9b4fa0u,0x0064b060u START_ROW_WHOLE(0u)},
+#endif
     /* Hydro Thunder (PAL, T-9702D-50) */
     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
@@ -1381,6 +1568,12 @@ static const struct start_row start_rows[]={
     /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4): K-UI's
      * record builder only. The two Star Wars Demolition rows are syMalloc
      * 2.01's (family 5). */
+#if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J
+    /* Vigilante 8: Second Battle (Japan). Same closed-form DIRECT32
+     * startup as US and PAL, with its own P2 and restart evidence. */
+    {V8J_PROGRAM_BYTES,V8J_DIGEST,
+     UINT32_C(0x8c05b788),UINT32_C(0x8c05b78a),UINT32_C(0x8c354400),UINT32_C(0x00ca7c00),3556324u},
+#endif
     /* Vigilante 8: Second Offense (PAL, T13002D) */
     {3400128u,{0x68,0x80,0x6c,0x19,0x08,0x4e,0x33,0xa9,0x22,0x83,0x59,0x45,0x4d,0xbc,0x23,0x02,
                0xbc,0x3e,0x08,0x14,0x5b,0x98,0xc4,0x32,0x4d,0x29,0x93,0x52,0x39,0x49,0x8a,0x73},
@@ -1397,11 +1590,33 @@ static const struct start_row start_rows[]={
     {3682176u,{0xfe,0x89,0x0c,0x81,0x84,0x83,0xc4,0x27,0x88,0x79,0x60,0x30,0xc4,0x8c,0xdf,0xc1,
                0x2d,0xba,0x6b,0x69,0x46,0x90,0x33,0x1f,0x54,0xe3,0x3a,0x91,0x21,0x8a,0x8c,0xed},
      UINT32_C(0x8c0c0c2a),UINT32_C(0x8c0c0c2c),UINT32_C(0x8c392f80),UINT32_C(0x00c69080),3813220u},
+#if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+    /* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.3): Re-Volt's
+     * zero-tail rows, with layout rule D9 (the entry root). */
+    /* Re-Volt (PAL, T8107D-50) */
+    {2809024u,{0x35,0x3d,0x70,0xbe,0x96,0xa5,0x4b,0xac,0x7d,0x27,0xde,0x0e,0x8c,0xf4,0xa3,0x24,
+               0x96,0x04,0xf8,0xb9,0x60,0x87,0x54,0x99,0x9e,0xde,0x5b,0xe8,0x95,0x84,0xe6,0x79},
+     UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bdcc0),UINT32_C(0x00d42340),2940068u},
+    /* Re-Volt (J, T-8101M) */
+    {2809440u,{0xf6,0x4a,0xe1,0x48,0xd8,0xed,0x2d,0x50,0x7d,0x5c,0xed,0x9f,0xce,0xd7,0xb4,0x01,
+               0x7f,0x40,0xda,0x92,0x4d,0x2d,0x57,0xc3,0x09,0xd8,0xaf,0x4f,0xc7,0xfc,0x9e,0x94},
+     UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bde60),UINT32_C(0x00d421a0),2940484u},
+    /* Re-Volt (US, T-8109N) */
+    {2806112u,{0xcd,0x3c,0xee,0x4b,0x22,0x38,0x3c,0x21,0x8d,0xff,0xad,0x0a,0xfd,0xab,0xdb,0x03,
+               0xa8,0xf4,0x64,0x03,0xff,0x4f,0x62,0xce,0x01,0xa4,0x53,0x96,0x4b,0x0d,0x6a,0x21},
+     UINT32_C(0x8c0785d8),UINT32_C(0x8c0785e0),UINT32_C(0x8c2bd160),UINT32_C(0x00d42ea0),2937156u},
+#endif
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's
      * record builder only; each is also listed in
      * include/kui/native_sdk_sci_late.h. */
+#if defined(KUI_NATIVE_REDLINE) && KUI_NATIVE_REDLINE
+    /* Redline Racer (Japan), pd 1.09, one DIRECT32 start before the vector copy. */
+    {901280u,{0xad,0x84,0xbc,0x99,0x53,0x0a,0x38,0x68,0x9f,0xb6,0x01,0x3e,0xcc,0x7b,0x83,0x25,
+              0xe7,0x02,0x7c,0x3e,0x68,0x58,0x7b,0x5a,0x65,0x06,0x6c,0x47,0x38,0x80,0xef,0x85},
+     UINT32_C(0x8c097f22),UINT32_C(0x8c097f24),UINT32_C(0x8c221fa0),UINT32_C(0x00dde060)START_ROW_WHOLE(0u)},
+#endif
     /* Suzuki Alstare Extreme Racing (PAL, T17703D-50) */
     {1033152u,{0x35,0xd3,0x05,0x71,0x47,0x69,0xc5,0x0f,0xd2,0x2a,0xc3,0x07,0x7e,0x76,0x50,0xc3,
                0xc5,0x7c,0x84,0xa4,0x0c,0x65,0x16,0x60,0x85,0xe2,0xfc,0x6c,0x71,0xbf,0xe4,0x8a},
@@ -1430,6 +1645,37 @@ static const struct start_row *start_row_for(const uint8_t sha256[32],uint32_t b
 bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],uint32_t image_bytes) {
     return sha256 && start_row_for(sha256,image_bytes);
 }
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+bool kui_vmu_native_heap_mh2_image(const uint8_t sha256[32],uint32_t image_bytes) {
+    return sha256 && start_row_for(sha256,image_bytes)==&start_rows[MH2_ROW];
+}
+#endif
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+/* `literal` is a reviewed literal word's offset that line 7 passes over
+ * (Lake Masters Pro alone), or ROW_NO_LITERAL. Without the switch the
+ * function is unchanged. */
+#define ROW_NO_LITERAL SIZE_MAX
+#define ROW_LITERAL_PARAM ,size_t literal
+#define ROW_LITERAL(x) ,x
+#else
+#define ROW_LITERAL_PARAM
+#define ROW_LITERAL(x)
+#endif
+static bool row_slot_exclusive(const uint8_t *p,size_t n,const struct kui_vmu_native_heap *h,size_t at
+    ROW_LITERAL_PARAM) {
+    /* 7. No word naming the slot, and the row's load the slot's only
+     * PC-relative consumer, as the ordinary proof requires. */
+    KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),4u)) || (h16(p+i)&0xf000u)==0xd000u) {
+        if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
+        const uint16_t o=h16(p+i);
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+        if(i==literal) continue;
+#endif
+        if((o&0xf000u)==0xd000u && i!=at &&
+           phys(((h->load+(uint32_t)i+4u)&~3u)+4u*(o&255u))==phys(h->initializer_slot)) return false;
+    }
+    return true;
+}
 /* The row's call record, only when every line holds; each line is one
  * refusal (docs/cdda-f1-pool-table.md, 7.2, lines 1 to 8). */
 static bool start_row_call(const void *image,size_t n,const struct kui_vmu_native_heap *h,
@@ -1439,6 +1685,9 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
        overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
     /* 2. The heap family; with syMalloc 1.01's scan, family 7 as well
      * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.6). */
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    const struct kui_native_vpoint *vp=kui_native_vpoint_image(n,row->sha256);
+#endif
     if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
        && !KUI_VMU_NATIVE_HEAP_IS_V101(h->family)
@@ -1446,6 +1695,9 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
        /* and family 5 for a zero-tail row (round 1 spec 3.4) */
        && !(row->whole && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
+#endif
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+       && !(vp && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
 #endif
        ) return false;
     /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
@@ -1455,28 +1707,77 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
      * the load: the plain form. */
     if(row->load<h->load || row->call<row->load) return false;
     const size_t at=row->load-h->load,call=at+(row->call-row->load);
-    if((at&1u) || at>=n || n-at<6u || row->call-row->load<2u || row->call-row->load>16u ||
+    if((at&1u) || at>=n || n-at<6u || row->call-row->load<2u ||
        ((row->call-row->load)&1u) || call>=n || n-call<4u) return false;
     /* 5. The load: mov.l @(disp,PC),Rn with n 0 to 3 whose literal is the
      * slot, and the slot holds the initializer. */
     const uint8_t *p=image;
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+    if(row==&start_rows[MH2_ROW]) {
+        /* The JSR's delay slot finishes R5. Its target does exactly
+         * MOV.L @(1,PC),R0 / JMP @R0 / NOP, preserving both arguments and
+         * the caller's PR. Prove the inner slot before checking the outer
+         * load and call below. Only the inner slot is ever hooked. */
+        static const struct kui_vmu_native_heap via={
+            .load=UINT32_C(0x8c010000),.initializer_slot=UINT32_C(0x8c0496c4),
+            .initializer_target=UINT32_C(0x8c089464)};
+        uint32_t first,bytes;
+        if(n!=1650382u || h->load!=via.load || h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 ||
+           h->initializer_slot!=UINT32_C(0x8c08946c) || h->initializer!=UINT32_C(0x8c15ce5c) ||
+           h->initializer_target!=h->initializer || h32(p+0x7946cu)!=h->initializer ||
+           h32(p+0x79464u)!=UINT32_C(0x402bd001) || h16(p+0x79468u)!=0x0009u ||
+           h16(p+at)!=0xd02cu || h16(p+call+2u)!=0x3548u ||
+           !call_expression(p,n,&via,0x395f8u,at,call,0u,&first,&bytes) ||
+           first!=row->begin || bytes!=row->pool_bytes ||
+           !row_slot_exclusive(p,n,h,0x79464u ROW_LITERAL(ROW_NO_LITERAL))) return false;
+        h=&via;
+    }
+#endif
     const uint16_t op=h16(p+at);const unsigned reg=(op>>8)&15u;uint32_t target;
-    if((op&0xf000u)!=0xd000u || reg>3u ||
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+    /* Exactly one reviewed row is a long JSR. Keep both real PCs and
+     * prove the slot, its sole consumer, the JSR and its delay slot. */
+    if(row->load==0x8c0b1480u) {
+        if(h->load!=0x8c010000u || h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 ||
+           h->initializer_slot!=0x8c0b15e0u || h->initializer_target!=0x8c036b4cu ||
+           op!=0xdd57u || h16(p+call+2u)!=0x7420u) return false;
+    } else
+#endif
+    if(row->call-row->load>16u || reg>3u) return false;
+    if((op&0xf000u)!=0xd000u ||
        phys(((h->load+(uint32_t)at+4u)&~3u)+4u*(op&255u))!=phys(h->initializer_slot) ||
        !literal(p,n,h->load,at,reg,&target) || target!=h->initializer_target) return false;
     /* 6. The call: jsr @Rn with the same n. */
     if(h16(p+call)!=(0x400bu|(reg<<8))) return false;
-    /* 7. No word naming the slot, and the row's load the slot's only
-     * PC-relative consumer, as the ordinary proof requires. */
-    KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),4u)) || (h16(p+i)&0xf000u)==0xd000u) {
-        if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
-        const uint16_t o=h16(p+i);
-        if((o&0xf000u)==0xd000u && i!=at &&
-           phys(((h->load+(uint32_t)i+4u)&~3u)+4u*(o&255u))==phys(h->initializer_slot)) return false;
-    }
+#if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
+    /* Lake Masters Pro's row alone (C-L kit C). BRA back to 02bc and its
+     * delay close the block. The long at 0594 is the target loaded at 04e6
+     * and called at 04ea, fully covered by the reviewed source hash. Its low
+     * half D7CC only resembles another PC-relative load of the allocator
+     * slot, so line 7 passes over that one word. */
+    static const uint8_t lake_sha[32]=KUI_LAKE13_SHA256;
+    const bool lake=row->bytes==KUI_LAKE13_BYTES && row->load==0x8c0107dcu &&
+        !memcmp(row->sha256,lake_sha,32u);
+    if(lake && (h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 || h->load!=0x8c010000u ||
+       n!=KUI_LAKE13_BYTES || h->initializer_slot!=0x8c0108c8u || target!=0x8c0a1f3cu ||
+       h16(p+0x4e6)!=0xd32bu || h16(p+0x4e8)!=0xe514u ||
+       h16(p+0x4ea)!=0x430bu || h16(p+0x4ec)!=0x6422u ||
+       h16(p+0x522)!=0xaecbu || h16(p+0x524)!=0x6ef6u ||
+       h32(p+0x594)!=0x8c0bd7ccu)) return false;
+    if(!row_slot_exclusive(p,n,h,at,lake?0x594u:ROW_NO_LITERAL)) return false;
+#else
+    if(!row_slot_exclusive(p,n,h,at)) return false;
+#endif
     /* 8. The pool, as call_expression requires of a pool. */
     if(!span(row->begin,32u) || row->pool_bytes<64u || ((row->begin|row->pool_bytes)&31u) ||
        !span(row->begin,row->pool_bytes)) return false;
+#if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+    if(vp) {
+        const struct kui_vmu_native_heap_call startup={row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
+        struct kui_vmu_native_heap_preclear plan;
+        if(kui_vmu_native_heap_preclear_plan(p,n,row->sha256,h,&startup,&plan)!=1)return false;
+    }
+#endif
     *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
     return true;
 }

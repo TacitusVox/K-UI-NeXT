@@ -1,0 +1,44 @@
+== std-today/resident-sci.elf.ltrans0.ltrans.ci
+kui_sci_sd_acquire           <- kui_retail_resident_dispatch, kui_vmu_observe_sd_lease
+kui_sci_sd_release           <- kui_vmu_observe_sd_lease
+kui_sci_stream_stop          <- kui_vmu_observe_sd_lease
+kui_sci_stream_fetch         <- deliver_work
+kui_sci_stream_poll          <- deliver_work, kui_sci_stream_stop
+kui_sci_stream_take          <- deliver_work
+kui_sci_stream_wait          <- (no caller in this graph)
+finish                       <- deliver_work, kui_sci_stream_poll, kui_sci_stream_stop
+stop_card                    <- kui_sci_stream_fetch, kui_sci_stream_stop
+transfer                     <- (no caller in this graph)
+select_card                  <- (no caller in this graph)
+raw                          <- (no caller in this graph)
+command                      <- kui_sci_stream_fetch, stop_card
+token                        <- kui_sci_stream_fetch
+await                        <- (no caller in this graph)
+kui_retail_native_async_loan_end <- kui_vmu_observe_sd_lease
+kui_vmu_observe_sd_lease     <- (no caller in this graph)
+deliver                      <- kui_retail_async_irq, kui_retail_resident_dispatch, kui_vmu_observe_sd_lease
+deliver_work                 <- deliver
+native_readahead_visit       <- deliver, kui_retail_async_trace, kui_retail_resident_dispatch, kui_vmu_observe_sd_lease, report
+kui_retail_async_irq         <- kui_retail_sdk_sci_dispatch
+== std-new-toyslice/reader.elf.ltrans0.ltrans.ci
+kui_sci_sd_acquire           <- kui_retail_resident_dispatch, kui_vmu_observe_sd_lease
+kui_sci_sd_release           <- kui_sci_sd_acquire, kui_vmu_observe_sd_lease
+kui_sci_stream_stop          <- kui_vmu_observe_sd_lease
+kui_sci_stream_fetch         <- deliver_work
+kui_sci_stream_poll          <- deliver_work, kui_sci_stream_wait
+kui_sci_stream_take          <- deliver_work
+kui_sci_stream_wait          <- deliver_work, kui_sci_stream_stop
+finish                       <- kui_sci_stream_poll, kui_sci_stream_wait
+stop_card                    <- kui_sci_stream_fetch, kui_sci_stream_stop
+transfer                     <- (no caller in this graph)
+select_card                  <- (no caller in this graph)
+raw                          <- await, command, kui_retail_resident_dispatch, kui_sci_stream_fetch, stop_card, transfer
+command                      <- kui_sci_stream_fetch, stop_card
+token                        <- kui_sci_stream_fetch
+await                        <- kui_sci_stream_fetch, stop_card, token
+kui_retail_native_async_loan_end <- kui_vmu_observe_sd_lease
+kui_vmu_observe_sd_lease     <- (no caller in this graph)
+deliver                      <- kui_retail_async_irq, kui_retail_resident_dispatch, kui_vmu_observe_sd_lease
+deliver_work                 <- deliver
+native_readahead_visit       <- deliver, kui_retail_async_trace, kui_retail_resident_dispatch, kui_vmu_observe_sd_lease, report
+kui_retail_async_irq         <- kui_retail_sdk_sci_dispatch

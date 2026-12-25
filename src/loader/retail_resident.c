@@ -27,6 +27,7 @@ __asm__(".global __kui_retail_ce_vram_read\n"
 #endif
 #include "kui/retail_image.h"
 #include "kui/native_standalone_foreground.h"
+#include "kui/native_stop_step.h"
 #include "kui/retail_ocram.h"
 #include "kui/native_ocram_diagnostic.h"
 #if KUI_NATIVE_OCRAM_BOOTSTRAP
@@ -819,6 +820,10 @@ const uint32_t *kui_bg_intro_ring(void);
 #endif
 static void __attribute__((noinline)) native_stream_report(void) {
     const uint32_t *st=(const uint32_t *)kui_sci_stream_stats();
+#if KUI_NATIVE_STOP_STEP
+    /* The step that ended the last image read (docs/cdda-deep-fighter-diag-a-spec.md 2.2). */
+    retail_display_values("STEP",&service.diag.rejected,1u);
+#endif
     retail_display_values("SD DMA PIO CMD KEEP",st,4u);
     retail_display_values("SD OVR CRC TOK FOR",st+4u,4u);
 #if KUI_BG_RUN

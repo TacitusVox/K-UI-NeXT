@@ -1,0 +1,8 @@
+H9 at commit 2 (08d46058): make test-game-vga; python3 tools/check_native_test_vga.py build/r-S (S) and build/r-std (standard)
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS native test reader VGA handoff, catalog and packaged boot stage
+
+S's VGA catalog against the standard reader's (vga_catalog_cmp.py: every VGA-named stage symbol, pointers compared by target):
+VGA-named stage symbols, build/r-std against build/r-S: 160 compared, 0 differ in content
+(the same comparison for V′, as a reference: 160 compared, 0 differ in content)

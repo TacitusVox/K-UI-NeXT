@@ -1,0 +1,5 @@
+docs/evidence/cdda-combined-19dec/console-2026-12-19/STREAM.TXT: ID D61409D9D31EF4D4B3093195657CA7D9, 4 of 100 slots used
+slot 000: launched, no report saved: T-45003D50 VIVA ROCK VEGAS (build eefb4ae97ab7; source 1; tracks 13, CD music tracks 9); cleared 8C19212C-8CE00000 in 10 VB
+slot 001: report saved: T15002M REDLINE RACER (build c40c5bbee67a; source 1; tracks 11, CD music tracks 7); cleared 8C0EC0A0-8CE00000 in 11 VB
+slot 002: report saved: T40902M JETCOASTER DREAM (build 78b9fec622e6; source 1; tracks 17, CD music tracks 13); cleared 8C10CB80-8CE00000 in 10 VB
+slot 003: report saved: T40208N MAGFORCE RACING (build 78b9fec622e6; source 1; tracks 13, CD music tracks 9); cleared 8C092D48-8CE00000 in 11 VB

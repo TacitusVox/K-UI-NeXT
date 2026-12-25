@@ -148,7 +148,7 @@ static bool native_call_ok(const struct kui_native_heap_call_row *c) {
     return true;
 }
 #endif
-#if KUI_NATIVE_HEAP_RESTART_DIRECT
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_BURRRN
 /* docs/cdda-f1-later-round-2b-spec.md 3.4 (0x5D), in RAM before any patch,
  * as H1's routine proof: the record is DIRECT32, its startup slot is the
  * row's and holds the low heap hook, and the initializer's six instructions
@@ -233,7 +233,7 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
             if(native_driver.image_bytes==kui_native_heap_call_rows[i].bytes &&
                !memcmp(native_driver.image_sha256,kui_native_heap_call_rows[i].sha256,32u))
                 c=&kui_native_heap_call_rows[i];
-#if KUI_NATIVE_HEAP_RESTART_DIRECT
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && !KUI_NATIVE_BURRRN
         /* docs/cdda-f1-later-round-2b-spec.md 3.4: a direct row, last, for
          * an image with no UT row, routine row, start row or call row. */
         const struct kui_native_heap_direct_row *dr=NULL;

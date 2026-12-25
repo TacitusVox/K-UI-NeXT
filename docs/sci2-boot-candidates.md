@@ -44,7 +44,23 @@ The [V4 source](https://github.com/TacitusVox/K-UI-NeXT/commit/5f5ffd934995b4656
 | V4 CDI | 158,152,841 | `dc4d5bacb121c173db6cdf41045831bc98fb57572cbd86190ab1a91538c1277a` |
 | V4 Card tools | 1,043,160 | `2d028f7a49805d8790c531024e14aa4fe47b885b850ab1ac1fc95607a16bc67e` |
 
-Host tests exercised all three images, repeated countdown initialization, dimming, fallback, load checks on FAT32 and exFAT, and recovery from damage distributed across the three copies. The 5A and 5B packages reproduced byte for byte with their original build ID. Artwork distribution and damage recovery were tested on the host. No console timing comparison was recorded.
+Host tests exercised all three images, repeated countdown initialization, dimming, fallback, load checks on FAT32 and exFAT, and recovery from damage distributed across the three copies. The 5A and 5B packages reproduced byte for byte with their original build ID. Artwork distribution and damage recovery were tested on the host. No timing comparison with V3 was recorded.
+
+### Load time on the console, 24 December 2026
+
+The owner ran **Diagnostics > Measure load time** once on the burned V4 disc (`f846ecf18e03`) and sent photos of its log. The card held K-UI `90dc5a7618f5`: 4,038,988 bytes on exFAT with 128 KiB clusters. The source was Auto.
+
+| Phase | Time, console-run |
+| --- | ---: |
+| SCIF check, no card there | 25 ms |
+| SCI2 card start | 304 ms |
+| Read and check `runtime.kui` | 3,266 ms (1,207.4 KiB/s) |
+| Reading, inside that | 2,852 ms (1,385 KiB/s, 263 calls, 7,903 blocks, longest call 24 ms) |
+| Drawing, inside that | 154 ms (4 redraws) |
+
+There was no DMA retry and no stream restart (616 bursts, 139 PIO, 139 tails, 614 arms, 7,741 stream blocks, 162 bounded).
+
+An automatic start therefore takes about 6.6 s from the first countdown frame to the hand-over: the 3.0 s countdown (from the code), then about 3.6 s for the card. **A** during the countdown starts the load at once and skips the rest of the countdown (from the code). At this rate 100 KB of K-UI costs about 0.08 s. The page does not measure the time from power on to the boot screen, the hand-over, or K-UI's own start.
 
 ## Original SCI2 test series
 

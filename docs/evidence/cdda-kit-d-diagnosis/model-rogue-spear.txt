@@ -1,0 +1,12 @@
+model: emu.c sha256 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63
+Rogue Spear 1ST_READ.BIN sha256 0854775733e5b0e5824c382291d8e34c1abf95c6cda482fc2594d1897ee322cc
+
+== The launcher with the lease (placeholder f22e60, lease 47000)
+break 8c010284 at step 1366970: r4 8c05d8a8 r5 8c096160 pr 8c010284
+lease calls at step 1366970: placeholder -> 8c0dd1a0, lease -> 8c096180, release
+hit 8c010284 at step 1366970: r0 600000f0
+release 8c096180 from 8c011036 (step 1366750)
+allocate 00f22e60 from 8c010284 -> 8c0dd1a0 (step 1366811)
+allocate 00047000 from 8c010284 -> 8c096180 (step 1366864)
+release 8c0dd1a0 from 8c010284 (step 1366912)
+end: step limit at pc 8c02faea after 2366971 steps; jumps taken [0]

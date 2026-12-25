@@ -1,0 +1,806 @@
+K-UI STREAM SURVEY FILE 1
+ID B93C476D0717915D11DF8B709C0F3603
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== LAUNCH ====
+SURVEY 83 BUILD 03257f9f6577
+PRODUCT T42401M
+TITLE LAKEMASTERSPRO DREAMCAST PLUS
+BOOT 1ST_READ.BIN REGION J
+IPCRC CDD8F290 GDICRC BDEDA5C8 BOOTCRC C3C62BFC BOOTBYTES 0010FC04
+EXECCRC C3C62BFC EXECBYTES 0010FC04
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 8 RAW 3 COOKED 0 AUDIO 5 HDAUDIO 4 MAPPED 5 OTHER 0 EXTENTS 8
+SESSION 0000AFC8 BOOTLBA 00085E68
+CLEAR 8C11FC04 8CE00000 VB 0A
+                                           
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 03257f9f6577
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+17 0 24 0 0 0
+CD TF A B
+98000005 1220000
+CD E OW ER WT BAD ST SRC
+2 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+END REPORT
+==== SLOT 001 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== LAUNCH ====
+SURVEY 83 BUILD f9f17ea86b5e
+PRODUCT T9502M
+TITLE AIRFORCE DELTA
+BOOT 0.000 REGION J
+IPCRC 22CB9BCF GDICRC BBA5A99B BOOTCRC 29AC1786 BOOTBYTES 00190BA0
+EXECCRC 29AC1786 EXECBYTES 00190BA0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 30 RAW 3 COOKED 0 AUDIO 27 HDAUDIO 26 MAPPED 27 OTHER 0 EXTENTS 30
+SESSION 0000AFC8 BOOTLBA 00085D66
+CLEAR 8C1A0BA0 8CE00000 VB 0A
+                                                             
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD f9f17ea86b5e
+HEX / 781250 HZ
+CD W BL AH CU
+0 240000 B1F0077
+CD P P2 PA RE END LAP
+4 0 3 0 0 0
+CD ST RD KEEP REF LOST PJ
+40F0401 0 0 0 0 7
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+4 0 0 0 0 0
+CD O HB KB SKIP
+1EA0 586F 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+B0B8 B59 24 28 28 0
+CD C HD HO HX REF DCL ERR
+0 27 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+614C 5463C4 1E9A 8E0 165 9564
+CD T ON OFF ST LS COR CNT
+89 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+46 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+END REPORT
+==== SLOT 002 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== LAUNCH ====
+SURVEY 83 BUILD f9f17ea86b5e
+PRODUCT T9501N
+TITLE AIRFORCE DELTA
+BOOT 0.000 REGION U
+IPCRC E5CE07F8 GDICRC 674DE507 BOOTCRC AE3D4807 BOOTBYTES 00190280
+EXECCRC AE3D4807 EXECBYTES 00190280
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 30 RAW 3 COOKED 0 AUDIO 27 HDAUDIO 26 MAPPED 27 OTHER 0 EXTENTS 37
+SESSION 0000AFC8 BOOTLBA 00085D67
+CLEAR 8C1A0280 8CE00000 VB 0A
+                                                             
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD f9f17ea86b5e
+HEX / 781250 HZ
+CD W BL AH CU
+10000 210000 7970071
+CD P P2 PA RE END LAP
+4 0 3 0 0 0
+CD ST RD KEEP REF LOST PJ
+40F0401 0 0 0 0 7
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+4 0 0 0 0 0
+CD O HB KB SKIP
+14E0 3C6A 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+78AF 7CB 22 26 26 0
+CD C HD HO HX REF DCL ERR
+0 25 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+4287 3ACFC6 14DA 8EC 16C 8E2B
+CD T ON OFF ST LS COR CNT
+8A 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+44 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+END REPORT
+==== SLOT 003 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== LAUNCH ====
+SURVEY 83 BUILD f9f17ea86b5e
+PRODUCT T9501N-50
+TITLE DEADLY SKIES
+BOOT 0.000 REGION E
+IPCRC 41C2F90D GDICRC CC5C5176 BOOTCRC 59A75104 BOOTBYTES 001C74C0
+EXECCRC 59A75104 EXECBYTES 001C74C0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 30 RAW 3 COOKED 0 AUDIO 27 HDAUDIO 26 MAPPED 27 OTHER 0 EXTENTS 39
+SESSION 0000AFC8 BOOTLBA 00085CF9
+CLEAR 8C1D74C0 8CE00000 VB 09
+                                                            
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD f9f17ea86b5e
+HEX / 781250 HZ
+CD W BL AH CU
+0 90000 49D001E
+CD P P2 PA RE END LAP
+4 0 3 0 0 0
+CD ST RD KEEP REF LOST PJ
+40F0401 0 0 0 0 7
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+4 0 0 0 0 0
+CD O HB KB SKIP
+A80 248B 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+490D 49F 9 D D 0
+CD C HD HO HX REF DCL ERR
+0 C 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+293E 274640 A7A 8F9 16E 307E
+CD T ON OFF ST LS COR CNT
+59 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+43 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+END REPORT
+==== SLOT 004 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== LAUNCH ====
+SURVEY 83 BUILD 273f0f6037af
+PRODUCT T15002M
+TITLE REDLINE RACER
+BOOT 1ST_READ.BIN REGION J
+IPCRC 28279DF2 GDICRC 2A436138 BOOTCRC 48F9DCCB BOOTBYTES 000DC0A0
+EXECCRC 48F9DCCB EXECBYTES 000DC0A0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 11 RAW 3 COOKED 0 AUDIO 8 HDAUDIO 7 MAPPED 8 OTHER 0 EXTENTS 16
+SESSION 0000AFC8 BOOTLBA 00085ECF
+CLEAR 8C0EC0A0 8CE00000 VB 0B
+                                                         
+==== SLOT 004 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 004 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== LAUNCH ====
+SURVEY 83 BUILD 78b9fec622e6
+PRODUCT T-8109N
+TITLE RE-VOLT
+BOOT 1ST_READ.BIN REGION U
+IPCRC FD5C37E0 GDICRC ACA13DD5 BOOTCRC 070F7850 BOOTBYTES 002CD144
+EXECCRC 070F7850 EXECBYTES 002CD144
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 18 RAW 3 COOKED 0 AUDIO 15 HDAUDIO 14 MAPPED 15 OTHER 0 EXTENTS 18
+SESSION 0000AFC8 BOOTLBA 00085AED
+CLEAR 8C2DD144 8CE00000 VB 09
+                                                            
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 78b9fec622e6
+HEX / 781250 HZ
+CD W BL AH CU
+0 330000 3CD01D5
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+A0F0201 0 0 0 0 3
+CD O ST V ID RT N
+502 675001 3F3EA546 0 3002F80
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+9D6 1C63 0
+CD O MX LOST
+F1F0F0F 0
+CD C BLK RB RR PIO WAIT YLD
+3893 44C 33 35 35 0
+CD C HD HO HX REF DCL ERR
+0 34 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2023 1D2DC2 9D0 8F7 16D C673
+CD T ON OFF ST LS COR CNT
+87 0 24 0 0 0
+CD TF A B
+98000005 1220000
+CD E OW ER WT BAD ST SRC
+3F 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+END REPORT
+==== SLOT 006 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID B93C476D0717915D11DF8B709C0F3603 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

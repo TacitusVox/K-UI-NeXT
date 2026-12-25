@@ -1,0 +1,7 @@
+# Readers built from their own source commits (each clean worktree, .deps linked), docs/evidence/cdda-stream-ports-round-1/build.sh
+# base line: TOY_CDDA_SHARE TOY_PORT_SPLIT TOY_EARLY_SDK TOY_PD107 TOY_PD107_RAM_END TOY_ZERO_TAIL TOY_HEAP_CALL TOY_EARLY_P2_FORM2 TOY_LATE_ROUTE TOY_DISC_CHECK_PASS TOY_ZERO_TAIL_CACHED TOY_ROUTE_BIND_CACHED TOY_EARLY_P2_FORM3 (all =1)
+std source=45d8fcdb label=d485bb93f67b extra=- bytes=377960 sha256=a721a646df472e3daa0389ee377ec371e608a8f11cc00f635e667b8d252551a2 {"format":1,"build":"d485bb93f67b","payload_bytes":377896,"memory_bytes":377896,"crc32":"74721b53"}
+A source=cdda-r3/A-reader label=1523735084fd extra=TOY_VIVA_START=1_TOY_DIRECT_TAIL=1 bytes=378948 sha256=f4ea267273f5e7820dcbc896e1c8ddcbcbdee207241e748eacee5e6cd7490f7d {"format":1,"build":"1523735084fd","payload_bytes":378884,"memory_bytes":378884,"crc32":"faf01299"}
+B source=cdda-r3/B-reader label=65376f42d237 extra=TOY_EXIT_J=1 bytes=379968 sha256=e394ef4f4071fe3cecf136e1f4c6299153c05553d7ec18cfdce0f5b0cbd284bb {"format":1,"build":"65376f42d237","payload_bytes":379904,"memory_bytes":379904,"crc32":"7de5171c"}
+exp3 source=cdda-r3/A-compact label=1ad3ccc4bb61 extra=TOY_DIRECT_TAIL=1_TOY_CART_LEASE=1_TOY_EXP_LEASE=1 bytes=378784 sha256=4d968122785d7e9dcb1dbb3bc36e2e8c4fb03e208448e55360f0b9471ec53c36 {"format":1,"build":"1ad3ccc4bb61","payload_bytes":378720,"memory_bytes":378720,"crc32":"87521bd2"}
+# VGA: PASS native test reader VGA handoff, catalog and packaged boot stage (each build)

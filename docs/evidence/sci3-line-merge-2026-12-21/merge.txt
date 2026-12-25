@@ -1,0 +1,17 @@
+83de8469 reader-inputs pin after the SCI3 line merge
+088fd7bb Merge the SCI3/SCI4 line (claude/project-thread-f3qmr9, 814d9fb7) into the regular-games thread
+814d9fb7 Record the second run probe's DOA2 result
+
+088fd7bbd75459cf1fc82e511e5eaa95decb2781
+2236bae7bdd546bccef18ebb5678a559d540bc6c 814d9fb75056a3a71c3b55690b7ad96aa4f36386
+
+pin in merge commit:   "reader_inputs_sha256": "8d89cc28564594e9530e4f674d304f62b8a738dc93a6f999183b7f7735fe405c",
+pin after:   "reader_inputs_sha256": "fced255eef80ae951fd8e82edfc18ff6579e5afce57da7f48902913723e8d521",
+printed: fced255eef80ae951fd8e82edfc18ff6579e5afce57da7f48902913723e8d521
+this thread (2236bae7):   "reader_inputs_sha256": "8d89cc28564594e9530e4f674d304f62b8a738dc93a6f999183b7f7735fe405c",
+SCI3 line (814d9fb7):   "reader_inputs_sha256": "d26297d3bdd66cf57a4da26f8aceadd69afd2fcdbca2d748ce2e9d9151b50634",
+
+reader inputs at the merged head: 975 files; changed or added against 2236bae7: 3
+  added   Makefile.retail-physical-sci4-test
+  added   src/experimental/sci3/sci3.c
+  added   tools/build_sci4_physical.py

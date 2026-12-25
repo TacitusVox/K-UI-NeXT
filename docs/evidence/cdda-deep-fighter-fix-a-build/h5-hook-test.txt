@@ -1,0 +1,21 @@
+PASS fn2 with SEGA: R0=0, 256 bytes copied to 8C008100, nothing else written, 64 OCBWB over 8 lines, R4-R15/MACH/MACL kept
+PASS fn2 without SEGA: R0=0, no byte changed, no cache operation
+PASS fn1 reaches the stop path at 8C006DD8
+PASS fn0 jumps through kui_retail_original_menu
+PASS fn3 jumps through kui_retail_original_menu
+PASS fn4 jumps through kui_retail_original_menu
+hook rc 0
+--- guards with the standalone's resident flags (H4 on.log):
+PASS the standalone's flags with the switch preprocess
+PASS a switch value of 2 is refused
+PASS no disc check: stopped by the switch's #error
+PASS no low resident: stopped by the switch's #error
+PASS no standalone: stopped by the switch's #error
+PASS Windows CE: stopped by the switch's #error
+PASS session controls: stopped by the switch's #error
+PASS Smash native menu: stopped by the switch's #error
+PASS Smash CE child: stopped by the switch's #error
+PASS VC2 late: stopped by the switch's #error
+guards rc 0
+--- the same test on the switch-off resident (must fail):
+AssertionError: 8C008100-81FF != 8C008000-80FF

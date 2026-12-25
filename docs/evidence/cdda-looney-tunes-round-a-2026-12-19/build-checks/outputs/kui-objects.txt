@@ -1,0 +1,12 @@
+K-UI objects, all built in one worktree path with build ID e85f07a23422 (Looney Tunes round A checks 7 and 8).
+base = 7ad39aa8 (design M's K-UI source); off = e85f07a2 with GUI_HOOK_ENTRY_ROOT=0 GUI_CRT_ZERO_BSS=0; hook = GUI_CRT_ZERO_BSS=0; crt = GUI_HOOK_ENTRY_ROOT=0; on = defaults.
+off vs base (899 objects, lists equal, without debug sections): differ: dc/src/core/native_direct_start.o
+hook vs off (899 objects, lists equal, without debug sections): differ: dc/src/apps/games_retail.o dc/src/core/vmu_native_layout.o
+crt vs off (899 objects, lists equal, without debug sections): differ: dc/src/apps/games_retail.o dc/src/core/vmu_native_exit.o
+on vs off (899 objects, lists equal, without debug sections): differ: dc/src/apps/games_retail.o dc/src/core/vmu_native_exit.o dc/src/core/vmu_native_layout.o
+
+runtime.kui base  2609b7ce6612d8062cd7b3551cc15b5ed0813d7c69890b5054f75cee3bd356ad 4038668 bytes
+runtime.kui off   04952d0137a2761e8018d48791e6e320aac13a028b33b1af974ea9b6d89605df 4038792 bytes
+runtime.kui hook  0d9ba4cadc9dc2cc490293e4af175bf656de3ea181eff45c4a91f35286aad72f 4046988 bytes
+runtime.kui crt   16b4ac4b3c649ab49dff41908f943df140881928707aa915a7d975fb6f8aaee9 4046984 bytes
+runtime.kui on    600f919a210867e01ee70b053a444e5357e83aed48ee509c09be71a0a7048e2a 4046988 bytes

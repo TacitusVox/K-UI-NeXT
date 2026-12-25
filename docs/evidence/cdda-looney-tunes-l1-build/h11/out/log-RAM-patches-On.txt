@@ -1,0 +1,3 @@
+RAM patches require a native game with CD music Off
+SD FAT32, 196608 sectors, cluster=512 bytes
+Volume start=2048 (partition)

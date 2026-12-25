@@ -1,0 +1,4 @@
+PASS memory-fit catalog linked: 6 entries, 23 edits, both line texts, handoff order, identify loads, stage end 8CED91A8, extension word KUIXRL02 version 1 bits 00000004
+exit 0
+PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED9088
+exit 0

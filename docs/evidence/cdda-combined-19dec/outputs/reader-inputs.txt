@@ -1,0 +1,4 @@
+python3 tools/stage_distribution.py --print-reader-inputs at 3b9385f0:
+b09e5b5ffd75b70b5e0dd26ebb0f8464b9cb8fa5193ea5690e895a56270c95f6
+config/distribution.json reader_inputs_sha256:
+  "reader_inputs_sha256": "b09e5b5ffd75b70b5e0dd26ebb0f8464b9cb8fa5193ea5690e895a56270c95f6",
