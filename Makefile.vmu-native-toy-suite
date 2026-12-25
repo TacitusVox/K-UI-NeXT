@@ -234,6 +234,9 @@ TOY_MEMORY_FIT_OWN_SIZE ?= 0
 # docs/freestyle-low-keep-spec.md: a game's clear of the readers' low area
 # skipped (stage only).
 TOY_LOW_KEEP ?= 0
+# docs/cdda-freestyle-study.md: that list's second edit, the byte Freestyle
+# Scooter writes into the same area at every V-blank (stage only).
+TOY_LOW_KEEP_VBLANK ?= 0
 # docs/cdda-stream-ports-spec.md: games that leave the CD music no stream
 # port ask their sound driver for two (stage only).
 TOY_PORT_SPLIT ?= 0
@@ -1838,6 +1841,16 @@ $(STAGE_OBJ): private FLAGS += -DKUI_GAME_LOW_KEEP=0
 else
 $(error TOY_LOW_KEEP must be 0 or 1)
 endif
+ifeq ($(TOY_LOW_KEEP_VBLANK),1)
+# docs/cdda-freestyle-study.md 6.2: the stage alone.
+ifneq ($(TOY_LOW_KEEP),1)
+$(error TOY_LOW_KEEP_VBLANK is the low-keep list's: it needs TOY_LOW_KEEP=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_LOW_KEEP_VBLANK=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_LOW_KEEP_VBLANK),0)
+$(error TOY_LOW_KEEP_VBLANK must be 0 or 1)
+endif
 ifeq ($(TOY_PORT_SPLIT),1)
 # docs/cdda-stream-ports-spec.md: the port-split catalog beside the VGA, TV,
 # memory-fit and low-keep catalogs, identified and applied in the stage only.
@@ -1934,6 +1947,9 @@ ifeq ($(TOY_B1_ARENA),1)
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp
+endif
+ifeq ($(TOY_LOW_KEEP_VBLANK),1)
+	@printf '%s\n' 'TOY_LOW_KEEP_VBLANK=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
