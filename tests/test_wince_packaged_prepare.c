@@ -287,6 +287,7 @@ int main(int argc,char **argv) {
         snprintf(group_package,sizeof(group_package),"%s%.12s.kui",KUI_GAMES_RETAIL_CE_KERNEL_PACKAGE_PREFIX,argv[2]);
     }
     else if(argc>1 && !strcmp(argv[1],"--armada")) {packaged_profile=KUI_WINCE_CDDA_ARMADA;++first;}
+    else if(argc>1 && !strcmp(argv[1],"--bam4")) {packaged_profile=KUI_WINCE_CDDA_BUST_A_MOVE_4;++first;}
     CHECK(argc>=first+2);
     if(strcmp(argv[first],"-")) {
         owner_kernel=read_whole(argv[first],&owner_bytes);
