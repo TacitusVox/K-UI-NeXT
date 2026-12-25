@@ -13,7 +13,9 @@ reader there. It has never run on a console. Host checks only.
 THE STEPS
  1. Power off. Put the card in the computer.
  2. Copy the KUI folder from 1-NEW onto the card's KUI folder,
-    replacing files. Do not copy 2-BACK. Keep every other file.
+    replacing files. Do not copy 2-BACK. Keep every other file, and
+    the STREAM.TXT on the card: it had room for 79 more reports when
+    you last sent it.
  3. Card check, file sizes:
       KUI/boot.kui and KUI/runtime.kui     @GUIBYTES@ bytes each
       KUI/apps/games/retail-native-cdda-b1.kui   @B1BYTES@ bytes
@@ -50,7 +52,8 @@ At the end hold both triggers fully pressed with A, B, X and Y for
 about three seconds. Both pages must say REPORT SAVED TO SD. Take a
 photo of page 2/2. Start returns to K-UI.
 In Fire Pro Wrestling D do not press A+B+X+Y+Start. It restarts the
-game, and the reader then stops on its own page.
+game, and the reader then stops on its own page. After its report,
+let go of A, B, X and Y before you press Start.
 TrickStyle (Europe) showed the known PAL picture problem in your map
 run. That is not part of this round; just say if it is different.
 
@@ -60,8 +63,11 @@ and the launch record of every other game unchanged.
 
 WHEN SOMETHING GOES WRONG
 - A page: one photo of the whole page.
-- K-UI refuses the game: send the text as shown, then press Y on the
-  Diagnostics page and send diagnostics.txt.
+- K-UI says to copy (or recopy) the game's own reader to
+  KUI/apps/games: the new file is missing or is another one. It is
+  KUI/apps/games/retail-native-cdda-b1.kui, @B1BYTES@ bytes.
+- K-UI refuses the game in another way: send the text as shown, then
+  press Y on the Diagnostics page and send diagnostics.txt.
 - A hang or wrong graphics with no page: say where it happened. That
   most likely means the game used the reader's place after all.
 
