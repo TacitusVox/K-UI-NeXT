@@ -134,7 +134,79 @@ static void texts(void) {
     kui_files_date_text(out, (uint16_t)((46u << 9) | (1u << 5) | 1u), (uint16_t)(24u << 11)); assert(!strcmp(out, "No date"));
     puts("PASS files text: sizes and dates");
 }
+static struct kui_files_sized sized(const char *name, bool directory, uint64_t bytes) {
+    struct kui_files_sized row = {.bytes = bytes, .directory = directory, .source_crc = (uint32_t)bytes ^ 0x5au};
+    snprintf(row.name, sizeof(row.name), "%s", name);
+    return row;
+}
+static void sizes(void) {
+    static struct kui_files_sizes table, before;
+    struct kui_files_sizes_view view;
+    struct kui_files_sized row;
+    /* Larger first; equal sizes as a listing orders them. */
+    static const struct { const char *name; bool directory; uint64_t bytes; } in[] = {{"b.bin", false, 10}, {"Small", true, 1},
+        {"a.bin", false, 10}, {"Z", true, 10}, {"Huge", true, UINT64_C(5000000000)}, {"empty", false, 0}};
+    static const char *const want[] = {"Huge", "Z", "a.bin", "b.bin", "Small", "empty"};
+    memset(&table, 0, sizeof(table));
+    for(unsigned i = 0; i < 6; ++i) {
+        row = sized(in[i].name, in[i].directory, in[i].bytes);
+        assert(kui_files_sizes_keep(&table, &row) && table.count == i + 1u);
+    }
+    for(unsigned i = 0; i < 6; ++i) assert(!strcmp(table.rows[i].name, want[i]));
+    assert(table.rows[0].bytes == UINT64_C(5000000000) && table.rows[0].directory && !table.rows[2].directory);
+    assert(!kui_files_sizes_keep(NULL, &row) && !kui_files_sizes_keep(&table, NULL));
+    /* 64 rows: a smaller or later one is refused, a larger one drops the last. */
+    memset(&table, 0, sizeof(table));
+    for(unsigned i = 0; i < 64; ++i) {
+        char name[16];
+        snprintf(name, sizeof(name), "item%02u", i);
+        row = sized(name, true, 100u + (i * 37u) % 64u);
+        assert(kui_files_sizes_keep(&table, &row));
+    }
+    for(unsigned i = 0; i < 64; ++i) assert(table.rows[i].bytes == 163u - i);
+    before = table;
+    row = sized("least", true, 99); assert(!kui_files_sizes_keep(&table, &row));
+    row = sized("zz", true, 100); assert(!kui_files_sizes_keep(&table, &row));
+    assert(!memcmp(&before, &table, sizeof(table)));
+    row = sized("aa", true, 100); assert(kui_files_sizes_keep(&table, &row));
+    assert(table.count == 64 && !strcmp(table.rows[63].name, "aa") && table.rows[62].bytes == 101);
+    row = sized("top", false, 999); assert(kui_files_sizes_keep(&table, &row));
+    assert(table.count == 64 && !strcmp(table.rows[0].name, "top") && table.rows[63].bytes == 101);
+    /* Pages of eight, the last page for a position past the end. */
+    table.items = 70; table.unknown = 2; table.free_known = true; table.free_bytes = 7; table.total_bytes = 9;
+    kui_files_sizes_view(&table, NULL, 0, &view);
+    assert(view.present && view.count == 8 && !view.first && view.total == 64 && view.listed == 64);
+    assert(view.items == 70 && view.unknown == 2 && view.free_known && view.free_bytes == 7 && view.total_bytes == 9);
+    kui_files_sizes_view(&table, NULL, 15, &view);
+    assert(view.first == 8 && !memcmp(&view.rows[7], &table.rows[15], sizeof(view.rows[7])));
+    kui_files_sizes_view(&table, NULL, 200, &view); assert(view.first == 56 && view.count == 8);
+    /* Only the marked rows. */
+    uint32_t marks[2] = {1u | 1u << 31, 0x3ffu};
+    kui_files_sizes_view(&table, marks, 3, &view);
+    assert(view.total == 12 && !view.first && view.count == 8 && view.listed == 64);
+    assert(!strcmp(view.rows[0].name, table.rows[0].name) && !strcmp(view.rows[1].name, table.rows[31].name) &&
+        !strcmp(view.rows[2].name, table.rows[32].name));
+    kui_files_sizes_view(&table, marks, 11, &view);
+    assert(view.first == 8 && view.count == 4 && !strcmp(view.rows[3].name, table.rows[41].name));
+    /* Taking rows out keeps the others in order; a bit past the end is nothing. */
+    before = table;
+    uint64_t gone = 0;
+    for(unsigned i = 0; i < 64; ++i) if(marks[i / 32u] >> (i % 32u) & 1u) gone += table.rows[i].bytes;
+    table.bytes = gone + 5000;
+    kui_files_sizes_drop(&table, marks);
+    assert(table.items == 58 && table.bytes == 5000 && table.unknown == 2); /* 12 of 70 are no longer there. */
+    assert(table.count == 52 && table.rows[0].bytes == before.rows[1].bytes && table.rows[29].bytes == before.rows[30].bytes);
+    assert(table.rows[30].bytes == before.rows[42].bytes && table.rows[51].bytes == before.rows[63].bytes);
+    kui_files_sizes_view(&table, NULL, 51, &view); assert(view.first == 48 && view.count == 4 && view.total == 52);
+    marks[0] = 0; marks[1] = 0x80000000u; kui_files_sizes_drop(&table, marks); assert(table.count == 52);
+    assert(table.items == 58);
+    table.items = 3; table.bytes = 7; /* Neither goes below zero. */
+    marks[0] = marks[1] = UINT32_MAX; kui_files_sizes_drop(&table, marks); assert(!table.count && !table.items && !table.bytes);
+    kui_files_sizes_view(&table, marks, 5, &view); assert(view.present && !view.count && !view.total && !view.first);
+    kui_files_sizes_view(NULL, NULL, 0, &view); assert(!view.present && !view.count);
+    puts("PASS files sizes: order, 64 rows, pages, marks, rows taken out");
+}
 int main(void) {
-    paths(); protection(); saves(); names(); order(); texts();
+    paths(); protection(); saves(); names(); order(); texts(); sizes();
     return 0;
 }

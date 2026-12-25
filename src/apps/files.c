@@ -129,7 +129,7 @@ static void keep(struct scan *s, const FILINFO *info, bool directory, bool large
 /* Free and total bytes. FAT32 keeps a count, read when the card is mounted;
  * without one the whole FAT would have to be read, so it stays unknown.
  * exFAT has a bitmap of one bit per cluster, read here in large pieces. */
-static bool free_space(const FATFS *fs, struct kui_files_page *out, kui_cancel_fn cancel) {
+static bool free_space(const FATFS *fs, uint64_t *spare_bytes, uint64_t *all_bytes, kui_cancel_fn cancel) {
     uint32_t clusters = fs->n_fatent - 2u, spare = 0;
     if(fs->fs_type == FS_EXFAT) {
         uint32_t *bits = malloc(CHUNK);
@@ -148,8 +148,8 @@ static bool free_space(const FATFS *fs, struct kui_files_page *out, kui_cancel_f
         }
         free(bits);
     } else if((spare = fs->free_clst) > clusters) return false;
-    out->free_bytes = (uint64_t)spare * fs->csize * 512u;
-    out->total_bytes = (uint64_t)clusters * fs->csize * 512u;
+    *spare_bytes = (uint64_t)spare * fs->csize * 512u;
+    *all_bytes = (uint64_t)clusters * fs->csize * 512u;
     return true;
 }
 static bool request_valid(const struct kui_files_request *r) {
@@ -254,7 +254,7 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     ok = true;
 done:
     if(opened && f_closedir(&dir) != FR_OK && ok) { ok = false; problem = "Cannot close this folder"; }
-    if(ok && request->measure) out->free_known = free_space(&session.fs, out, cancel);
+    if(ok && request->measure) out->free_known = free_space(&session.fs, &out->free_bytes, &out->total_bytes, cancel);
     if(!end(&session, &problem)) ok = false;
     free(scan);
     if(ok) snprintf(out->message, sizeof(out->message), "%s", out->total ? "" :
@@ -650,6 +650,129 @@ static const char *check_target(const struct kui_files_job *job, bool directory)
        kui_files_within(parent, job->target) && kui_files_within(job->target, parent))
         return "It is already in this folder";
     return NULL;
+}
+
+/* ---- Card space: every item of one folder in one walk ---- */
+static void sizes_start(struct kui_files_sized *row, const FILINFO *info) {
+    memset(row, 0, sizeof(*row));
+    size_t n = strlen(info->fname);
+    if(n < sizeof(row->name)) memcpy(row->name, info->fname, n + 1u);
+    else {
+        snprintf(row->name, sizeof(row->name), "[Name too long]");
+        row->keep = KUI_FILES_KEEP_NAME;
+    }
+    row->directory = (info->fattrib & AM_DIR) != 0;
+    row->source_crc = entry_crc(0, info->fname, info);
+    if(!row->directory) { row->bytes = (uint64_t)info->fsize; row->files = 1; }
+}
+/* Says what must stay on the card, then puts the row in its place. The
+ * delete asks the same again for every row; this only tells the menu. */
+static void sizes_finish(struct kui_files_sizes *out, struct kui_files_sized *row, bool folder_saves, bool ask_saves) {
+    char full[KUI_FILES_PATH_CAP];
+    if(row->keep == KUI_FILES_KEEP_NO) {
+        if(!kui_files_join(full, out->path, row->name)) row->keep = KUI_FILES_KEEP_NAME;
+        else if(kui_files_protected(full)) row->keep = KUI_FILES_KEEP_NEEDED;
+        else if(folder_saves || (ask_saves && saves_at(full) != KUI_FILES_SAVES_NONE)) row->keep = KUI_FILES_KEEP_SAVES;
+    }
+    ++out->items;
+    out->bytes += row->bytes;
+    kui_files_sizes_keep(out, row);
+}
+/* An item of the measured folder is a FILE step with one folder open or an
+ * ENTER step with two. From that ENTER to its LEAVE the walker's check value
+ * starts at zero and every path reads as in a walk that starts at the item,
+ * so the row holds what kui_files_preview gives for it. That walk may go one
+ * level deeper than this one: an item with something this walk had to pass
+ * over is counted as not measured and gets no row. */
+static const char *sizes_walk(struct walker *w, const char *root, struct kui_files_sizes *out, bool folder_saves,
+                              bool ask_saves, struct kui_app_status *status, kui_app_progress_fn progress,
+                              kui_cancel_fn cancel) {
+    if(!walk_start(w, root, 0, 0))
+        return missing(w->result) ? "This folder is no longer on the card" : "Cannot open this folder";
+    struct kui_files_sized row = {0};
+    bool spoiled = false;
+    for(unsigned seen = 0;; ++seen) {
+        if(stopped(cancel)) { walk_abort(w); return STOPPED; }
+        enum step step = walk_checked_next(w);
+        if(step == STEP_END) return NULL;
+        if(step == STEP_FAILED) { walk_abort(w); return "Cannot read a folder inside"; }
+        if(step == STEP_DEEP || step == STEP_LONG) {
+            /* The walker passed over that entry and goes on. */
+            if(w->open > 1u) spoiled = true; else ++out->unknown;
+        } else if(step == STEP_FILE) {
+            if(w->open == 1u) {
+                sizes_start(&row, &w->info);
+                sizes_finish(out, &row, folder_saves, ask_saves);
+            } else { row.bytes += (uint64_t)w->info.fsize; ++row.files; }
+        } else if(step == STEP_ENTER) {
+            if(w->open == 2u) {
+                sizes_start(&row, &w->info);
+                spoiled = false;
+                w->tree_crc = 0;
+            } else ++row.folders;
+        } else if(w->left == 1u) {
+            /* The LEAVE of an item; the measured folder's own is level 0. */
+            row.tree_crc = w->tree_crc;
+            if(spoiled) ++out->unknown; else sizes_finish(out, &row, folder_saves, ask_saves);
+        }
+        if(!(seen % 64u)) {
+            char size[16];
+            kui_files_size_text(size, out->bytes + (w->open > 1u ? row.bytes : 0u));
+            say(status, "Measuring: %u items, %s", out->items, size);
+            report(progress, status);
+        }
+    }
+}
+bool kui_files_sizes(const char *path, struct kui_files_sizes *out, struct kui_app_status *status,
+                     kui_log_fn log, kui_cancel_fn cancel, kui_app_progress_fn progress) {
+    if(!out || !status) return false;
+    memset(out, 0, sizeof(*out));
+    memset(status, 0, sizeof(*status));
+    if(!path || !kui_files_path_valid(path)) { say(status, "Invalid item"); finish_status(status, false, false); return false; }
+    strcpy(out->path, path);
+    if(stopped(cancel)) { say(status, "Stopped before starting"); finish_status(status, false, true); return false; }
+    struct session session = {0};
+    struct walker *walker = malloc(sizeof(*walker));
+    const char *problem = "Insufficient memory";
+    bool ok = false, was_stopped = false;
+    if(!walker) goto done;
+    if(!begin(&session, false, log, &problem)) goto done;
+    if(!volume_crc(&session.fs, &out->volume_crc)) { problem = "Cannot identify the volume"; goto done; }
+    /* Everything in a save folder holds saves. The save folders themselves
+     * lie one level below the top, so only there is each item asked. */
+    bool folder_saves = saves_at(path) != KUI_FILES_SAVES_NONE, ask_saves = !strchr(path + 1, '/');
+    /* Items of the top folder read "0:/Name", as card() gives them. */
+    char root[CARD_CAP];
+    snprintf(root, sizeof(root), "0:%s", path[1] ? path : "");
+    /* One memo for the one walk, as count_tree keeps it; nothing is written. */
+    size_t bytes = MEMO_SECTORS * (512u + sizeof(uint32_t));
+    void *memo = malloc(bytes);
+    if(!memo) memo = malloc(bytes /= 2u);
+    bool kept = memo && kui_media_read_cache_begin(memo, bytes);
+    problem = sizes_walk(walker, root, out, folder_saves, ask_saves, status, progress, cancel);
+    if(kept) kui_media_read_cache_end();
+    free(memo);
+    if(problem == STOPPED) { was_stopped = true; problem = "Stopped while measuring"; goto done; }
+    if(problem) goto done;
+    out->free_known = free_space(&session.fs, &out->free_bytes, &out->total_bytes, cancel);
+    ok = true;
+done:
+    if(!end(&session, &problem)) ok = was_stopped = false;
+    free(walker);
+    status->done = status->total = 0;
+    if(ok) {
+        char size[16];
+        kui_files_size_text(size, out->bytes);
+        say(status, "Measured %u item%s, %s", out->items, out->items == 1u ? "" : "s", size);
+    } else {
+        out->count = out->items = out->unknown = 0;
+        out->bytes = 0;
+        out->free_known = false;
+        say(status, "%s", problem);
+    }
+    finish_status(status, ok, was_stopped);
+    if(log) log("Files sizes %s: %s", path, status->message);
+    return ok;
 }
 
 /* ---- Preview ---- */

@@ -17,11 +17,11 @@
 static struct {
     FILE *image;
     uint64_t blocks;
-    const char *fault, *fail_unlink;
-    unsigned files, dirs, progress, cancel_after, writes, fail_after;
+    const char *fault, *fail_unlink, *fail_opendir; /* The paths fail once. */
+    unsigned files, dirs, progress, cancel_after, writes, fail_after, connects;
     unsigned long reads;
     size_t refuse; /* malloc fails from this size up; 0: never. */
-    bool active, connected, cancelled, other_volume;
+    bool active, connected, cancelled, other_volume, fail_release;
     FIL *corrupt;
 } test;
 static FATFS fs;
@@ -46,6 +46,7 @@ static const struct kui_media_ops media = {NULL, blocks, read_image, write_image
 bool kui_sd_connect(void) {
     assert(!test.connected);
     test.connected = test.active = true;
+    ++test.connects;
     kui_media_set(&media);
     return true;
 }
@@ -98,8 +99,18 @@ FRESULT __wrap_f_close(FIL *file) {
     if(file == test.corrupt) test.corrupt = NULL;
     return result;
 }
+/* Giving the card back: the last step of every operation. */
+FRESULT __real_f_mount(FATFS *mount, const TCHAR *path, BYTE now);
+FRESULT __wrap_f_mount(FATFS *mount, const TCHAR *path, BYTE now) {
+    FRESULT result = __real_f_mount(mount, path, now);
+    return test.active && !mount && test.fail_release ? FR_INT_ERR : result;
+}
 FRESULT __real_f_opendir(DIR *dir, const TCHAR *path);
 FRESULT __wrap_f_opendir(DIR *dir, const TCHAR *path) {
+    if(test.active && test.fail_opendir && !strcmp(path, test.fail_opendir)) {
+        test.fail_opendir = NULL;
+        return FR_DISK_ERR;
+    }
     FRESULT result = __real_f_opendir(dir, path);
     if(test.active && result == FR_OK) ++test.dirs;
     return result;
@@ -1055,6 +1066,217 @@ static void case_space(void) {
     assert(kui_files_list(&r, &p, log_line, cancel) && p.ok && !p.free_known && test.reads < 20);
 }
 
+/* ---- Card space ---- */
+static struct kui_files_sizes sized;
+static struct kui_app_status sized_status;
+static bool measure(const char *path) {
+    test.progress = 0;
+    bool ok = kui_files_sizes(path, &sized, &sized_status, log_line, cancel, progress);
+    assert(sized_status.complete && sized_status.message[0] && ok == sized_status.passed && !kui_media_read_cache_active());
+    assert(ok ? !sized_status.errors && !sized_status.stopped : sized_status.stopped != !!sized_status.errors);
+    assert(ok || (!sized.count && !sized.items && !sized.unknown && !sized.bytes && !sized.free_known));
+    for(unsigned i = 1; i < sized.count; ++i) assert(sized.rows[i - 1u].bytes >= sized.rows[i].bytes);
+    return ok;
+}
+static const struct kui_files_sized *row(const char *name) {
+    for(unsigned i = 0; i < sized.count; ++i) if(!strcmp(sized.rows[i].name, name)) return &sized.rows[i];
+    return NULL;
+}
+static enum kui_files_keep kept(const char *name) { assert(row(name)); return (enum kui_files_keep)row(name)->keep; }
+/* Every row says what File Manager's own check of that item says. That check
+ * refuses what K-UI needs; the check of a copy counts it the same way. */
+static void as_checked(const char *path) {
+    static struct kui_files_sizes held;
+    struct kui_files_preview pv;
+    struct kui_files_page p;
+    struct kui_files_request r = {.measure = true};
+    assert(measure(path));
+    held = sized;
+    uint64_t bytes = 0;
+    for(unsigned i = 0; i < held.count; ++i) {
+        const struct kui_files_sized *e = &held.rows[i];
+        char item[KUI_FILES_PATH_CAP];
+        bytes += e->bytes;
+        if(e->keep == KUI_FILES_KEEP_NAME) continue;
+        assert(kui_files_join(item, path, e->name));
+        bool needed = e->keep == KUI_FILES_KEEP_NEEDED;
+        assert(check(job(needed ? KUI_FILES_OP_COPY : KUI_FILES_OP_DELETE, item, needed ? "/" : NULL, NULL), &pv));
+        assert(e->directory == pv.directory && e->bytes == pv.bytes && e->files == pv.files && e->folders == pv.folders);
+        assert(e->source_crc == pv.source_crc && held.volume_crc == pv.volume_crc);
+        if(e->directory) assert(e->tree_crc == pv.tree_crc);
+        assert(needed || (e->keep == KUI_FILES_KEEP_SAVES) == (pv.saves != KUI_FILES_SAVES_NONE));
+    }
+    assert(held.items == held.count ? bytes == held.bytes : bytes < held.bytes);
+    snprintf(r.path, sizeof(r.path), "%s", path);
+    assert(kui_files_list(&r, &p, log_line, cancel) && p.free_known && held.free_known);
+    assert(p.total == held.items + held.unknown && p.free_bytes == held.free_bytes && p.total_bytes == held.total_bytes);
+}
+/* levels folders inside each other below path, with a file at the bottom. */
+static void nest(const char *path, unsigned levels) {
+    char at[512];
+    int n = snprintf(at, sizeof(at), "%s", path);
+    folder(at);
+    for(unsigned i = 0; i < levels; ++i) { n += snprintf(at + n, sizeof(at) - (size_t)n, "/n%02u", i); folder(at); }
+    snprintf(at + n, sizeof(at) - (size_t)n, "/end.bin"); put(at, 77, levels);
+}
+static void sizes_reads(void) {
+    static struct kui_files_sizes direct;
+    static const size_t refuse[] = {60000, 200000, 0};
+    unsigned long reads[3];
+    char p[160];
+    mounted(true);
+    folder("/Many");
+    for(unsigned i = 0; i < 200; ++i) {
+        snprintf(p, sizeof(p), "/Many/A folder with a long name %03u", i); folder(p);
+        for(unsigned k = 0; k < 4; ++k) {
+            snprintf(p, sizeof(p), "/Many/A folder with a long name %03u/track%02u.bin", i, k); put(p, 1u + (i * 7u + k) % 90u, i + k);
+        }
+    }
+    mounted(false);
+    for(unsigned i = 0; i < 3; ++i) {
+        test.refuse = refuse[i]; test.reads = 0;
+        assert(measure("/Many") && sized.items == 200 && sized.count == 64 && !sized.unknown);
+        reads[i] = test.reads;
+        /* The first round had no kept sectors: the answer is the same. */
+        if(!i) direct = sized; else assert(!memcmp(&direct, &sized, sizeof(sized)));
+    }
+    printf("MEASURE Card space of 200 folders with 4 files each: %lu card reads without kept sectors, %lu with half, %lu with all\n",
+           reads[0], reads[1], reads[2]);
+    assert(reads[2] * 2 < reads[0] && reads[2] <= reads[1]);
+    /* One check of one of them, times 200, is what the same answer took. */
+    struct kui_files_preview pv;
+    snprintf(p, sizeof(p), "/Many/%s", sized.rows[0].name); test.reads = 0;
+    assert(check(job(KUI_FILES_OP_DETAILS, p, NULL, NULL), &pv) && pv.bytes == sized.rows[0].bytes);
+    printf("MEASURE Details of one of them: %lu card reads\n", test.reads);
+    assert(reads[2] < 200u * test.reads);
+}
+static void case_sizes(void) {
+    char p[1640];
+    mounted(true);
+    bool fat = fs.fs_type != FS_EXFAT;
+    folder("/Games"); folder("/Games/None"); put("/Games/none.bin", 0, 1); folder("/Games/vmu"); put("/Games/vmu/x.bin", 9, 1);
+    folder("/Games/Twin"); put("/Games/Twin/t.bin", 1000, 2); put("/Games/copy.zip", 1000, 3);
+    folder("/Games/Big"); put("/Games/Big/track01.bin", 90000, 4); folder("/Games/Big/more"); folder("/Games/Big/more/yet");
+    put("/Games/Big/more/yet/track02.bin", 5000, 5); stamp("/Games/Big/more/yet/track02.bin"); folder("/Games/Big/empty");
+    folder("/Games/Three"); put("/Games/Three/a.bin", 600, 6); put("/Games/Three/b.bin", 600, 7); stamp("/Games/Three");
+    folder("/KUI"); put("/KUI/runtime.kui", 100, 7); folder("/KUI/apps"); folder("/KUI/apps/games");
+    put("/KUI/apps/games/retail-boot.kui", 100, 8); folder("/KUI/vmu-test"); folder("/KUI/vmu-test/p0001");
+    put("/KUI/vmu-test/p0001/card.vmd", 5000, 1); put("/KUI/vmu-test/loose.bin", 3, 1); folder("/KUI/vmu");
+    folder("/KUI/backups"); put("/KUI/backups/one.vmu", 20, 3); folder("/KUI/covers"); put("/KUI/covers/x.kcv", 512, 10);
+    put("/top.bin", 1234, 11);
+    memset(p, 'x', 140); p[0] = '/'; strcpy(p + 140, ".txt"); put(p, 31, 12);
+    mounted(false);
+
+    /* Rows and their order: the largest first, then as a listing orders them. */
+    assert(measure("/Games") && sized.count == 7 && sized.items == 7 && !sized.unknown && sized.bytes == 98209);
+    assert(!strcmp(sized.path, "/Games") && !strcmp(sized_status.message, "Measured 7 items, 95.9 KB"));
+    static const char *const expected[] = {"Big", "Three", "Twin", "copy.zip", "vmu", "None", "none.bin"};
+    for(unsigned i = 0; i < 7; ++i) assert(!strcmp(sized.rows[i].name, expected[i]) && sized.rows[i].keep == KUI_FILES_KEEP_NO);
+    assert(row("Big")->files == 2 && row("Big")->folders == 3 && row("Big")->bytes == 95000 && row("Big")->directory);
+    assert(row("copy.zip")->files == 1 && !row("copy.zip")->folders && !row("copy.zip")->directory && !row("None")->files);
+    /* The top folder, a folder in it, two levels down, and one with a single row. */
+    as_checked("/"); as_checked("/Games"); as_checked("/Games/Big"); as_checked("/Games/Big/more");
+    as_checked("/KUI"); as_checked("/KUI/vmu-test"); as_checked("/KUI/apps");
+    /* A folder with nothing in it is measured and has no row. */
+    assert(measure("/Games/None") && !sized.count && !sized.items && !sized.unknown && !sized.bytes);
+    assert(!strcmp(sized_status.message, "Measured 0 items, 0 B"));
+
+    /* What must stay. */
+    assert(measure("/"));
+    assert(kept("KUI") == KUI_FILES_KEEP_NEEDED && kept("[Name too long]") == KUI_FILES_KEEP_NAME && kept("top.bin") == KUI_FILES_KEEP_NO);
+    assert(row("[Name too long]")->bytes == 31 && kept("Games") == KUI_FILES_KEEP_NO);
+    assert(measure("/KUI"));
+    assert(kept("runtime.kui") == KUI_FILES_KEEP_NEEDED && kept("apps") == KUI_FILES_KEEP_NEEDED && kept("covers") == KUI_FILES_KEEP_NO);
+    assert(kept("vmu-test") == KUI_FILES_KEEP_SAVES && kept("vmu") == KUI_FILES_KEEP_SAVES && kept("backups") == KUI_FILES_KEEP_SAVES);
+    assert(measure("/KUI/vmu-test") && sized.count == 2 && kept("p0001") == KUI_FILES_KEEP_SAVES && kept("loose.bin") == KUI_FILES_KEEP_SAVES);
+    assert(measure("/KUI/vmu-test/p0001") && kept("card.vmd") == KUI_FILES_KEEP_SAVES);
+
+    /* An item that reaches a level deeper than this walk goes, or a path that
+     * is too long (1600 with this one), is not measured. The item after it is measured as if the
+     * other were not there. */
+    mounted(true);
+    folder("/Deep"); nest("/Deep/reaches", 15); nest("/Deep/deeper", 16); folder("/Deep/after"); put("/Deep/after/f.bin", 11, 1);
+    folder("/Deep/long");
+    int n = snprintf(p, sizeof(p), "0:/Deep/long");
+    for(unsigned i = 0; i < 6; ++i) {
+        p[n++] = '/'; memset(p + n, 'a' + (int)i, 250); n += 250; p[n] = 0; assert(f_mkdir(p) == FR_OK);
+    }
+    FIL file;
+    p[n++] = '/'; memset(p + n, 'z', 81); n += 81; p[n] = 0;
+    assert(f_open(&file, p, FA_WRITE | FA_CREATE_NEW) == FR_OK && f_close(&file) == FR_OK);
+    folder("/Deep/last"); put("/Deep/last/g.bin", 12, 2);
+    mounted(false);
+    as_checked("/Deep");
+    assert(measure("/Deep") && sized.items == 3 && sized.count == 3 && sized.unknown == 2 && sized.bytes == 77 + 11 + 12);
+    assert(row("reaches")->folders == 15 && row("after")->files == 1 && row("last") && !row("deeper") && !row("long"));
+    struct kui_files_preview pv;
+    assert(check(job(KUI_FILES_OP_DELETE, "/Deep/deeper", NULL, NULL), &pv) && pv.folders == 16);
+
+    /* A path that K-UI cannot write: the item is measured and stays. */
+    mounted(true);
+    n = snprintf(p, sizeof(p), "/Path");
+    for(unsigned i = 0; i < 3; ++i) { folder(p); p[n++] = '/'; memset(p + n, 'p', 120); n += 120; p[n] = 0; }
+    folder(p);
+    char deep[1700];
+    assert(kui_files_path_valid(p));
+    snprintf(deep, sizeof(deep), "%s/abc.bin", p); put(deep, 5, 1);
+    snprintf(deep, sizeof(deep), "%s/a longer name.bin", p); put(deep, 6, 1);
+    mounted(false);
+    assert(measure(p) && sized.items == 2 && kept("abc.bin") == KUI_FILES_KEEP_NO && kept("a longer name.bin") == KUI_FILES_KEEP_NAME);
+
+    /* The 64 largest of 70, and the sum of all. */
+    mounted(true);
+    folder("/Seventy");
+    uint64_t bytes = 0;
+    for(unsigned i = 0; i < 70; ++i) {
+        snprintf(p, sizeof(p), "/Seventy/item%02u.bin", i); put(p, 10u + (i * 37u) % 70u, i); bytes += 10u + (i * 37u) % 70u;
+    }
+    mounted(false);
+    as_checked("/Seventy");
+    assert(sized.count == 64 && sized.items == 70 && sized.bytes == bytes && sized.rows[0].bytes == 79 && sized.rows[63].bytes == 16);
+
+    /* No answer: what is not a folder of the card, Stop, and a card that
+     * cannot be read. Nothing stays open (kui_sd_disconnect checks it). */
+    static const char *const bad[] = {"Games", "/Games/", "", "/Games/../KUI"};
+    unsigned connects = test.connects;
+    for(unsigned i = 0; i < 4; ++i) assert(!measure(bad[i]) && !strcmp(sized_status.message, "Invalid item"));
+    assert(!kui_files_sizes(NULL, &sized, &sized_status, log_line, cancel, progress));
+    assert(!kui_files_sizes("/Games", NULL, &sized_status, log_line, cancel, progress));
+    assert(!kui_files_sizes("/Games", &sized, NULL, log_line, cancel, progress));
+    test.cancelled = true;
+    assert(!measure("/Games") && sized_status.stopped && !strcmp(sized_status.message, "Stopped before starting"));
+    test.cancelled = false;
+    assert(test.connects == connects);
+    assert(!measure("/Gone") && !strcmp(sized_status.message, "This folder is no longer on the card"));
+    assert(!measure("/Games/copy.zip") && !strcmp(sized_status.message, "This folder is no longer on the card"));
+    test.cancel_after = 1;
+    assert(!measure("/Games") && sized_status.stopped && !strcmp(sized_status.message, "Stopped while measuring"));
+    test.cancel_after = 0; test.cancelled = false;
+    test.fail_opendir = "0:/Games";
+    assert(!measure("/Games") && !strcmp(sized_status.message, "Cannot open this folder") && !test.fail_opendir);
+    test.fail_opendir = "0:/Games/Big/more/yet";
+    assert(!measure("/Games") && !strcmp(sized_status.message, "Cannot read a folder inside") && !test.fail_opendir);
+    test.fail_release = true;
+    assert(!measure("/Games") && !strcmp(sized_status.message, "Cannot release SD filesystem"));
+    test.fail_release = false;
+    test.refuse = 4000;
+    assert(!measure("/Games") && !strcmp(sized_status.message, "Insufficient memory"));
+    test.refuse = 0;
+    assert(measure("/Games") && sized.items == 7);
+
+    sizes_reads();
+    if(!fat) return; /* exFAT has no 8.3 names. */
+    /* FatFs opens the folder of the cards by its alias too. */
+    mounted(true);
+    assert(f_rename("0:/KUI/vmu-test", "0:/KUI/covers/moved") == FR_OK);
+    folder("/KUI/vmu-testing"); put("/KUI/vmu-testing/card.vmd", 40, 4);
+    mounted(false);
+    alias_card_folder();
+    as_checked("/KUI");
+    assert(measure("/KUI") && kept("vmu-testing") == KUI_FILES_KEEP_SAVES && kept("covers") == KUI_FILES_KEEP_NO);
+    assert(measure("/KUI/vmu-testing") && kept("card.vmd") == KUI_FILES_KEEP_SAVES);
+}
+
 int main(int argc, char **argv) {
     if(argc != 3) { fprintf(stderr, "usage: files-image IMAGE CASE\n"); return 2; }
     test.image = fopen(argv[1], "r+b");
@@ -1080,6 +1302,7 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "saves")) case_saves();
     else if(!strcmp(name, "count")) case_count();
     else if(!strcmp(name, "space")) case_space();
+    else if(!strcmp(name, "sizes")) case_sizes();
     else { fprintf(stderr, "unknown case %s\n", name); return 2; }
     assert(!test.connected && !fclose(test.image));
     printf("PASS File Manager image %s\n", name);
