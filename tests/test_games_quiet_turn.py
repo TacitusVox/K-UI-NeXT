@@ -33,6 +33,10 @@ if queued:
     assert len(re.findall(r"quiet_job_started\s*=[^=]", main)) == 3
     # "Queued in this pass" is set there and ended by the tail of every pass.
     assert len(re.findall(r"quiet_job_queued\s*=[^=]", main)) == (3 if queued.group(1) else 0)
+if "view_changed" in tail:
+    # The view as it was just before the hover clip is updated, and not since.
+    assert "bool view_changed=games_ui_changed;\n        if(games_hover_update_locked(" in loop
+    assert len(re.findall(r"view_changed\s*=[^=]", main)) == 1
 
 program = r'''
 #include "kui/ui_rate.h"
@@ -74,8 +78,10 @@ static bool draw_shell_frame(bool force) {
     clock_ms+=26u;
     return true;
 }
-static void tail(unsigned pressed,bool games_ui_changed,bool flow_motion,bool is_busy) {
+/* view_changed: as games_ui_changed, without the end of a hover clip. */
+static void tail(unsigned pressed,bool view_changed,bool games_ui_changed,bool flow_motion,bool is_busy) {
     unsigned hz=ui_hz_busy;
+    (void)view_changed;
     @TAIL@
 }
 static void queue(unsigned action,uint64_t input_at) {
@@ -89,12 +95,12 @@ static void head(void) {
 /* One worker job: rows are published at rows_at, busy ends at ends_at. */
 static struct {uint64_t rows_at,ends_at;bool rows;} job;
 static uint64_t press_at;
-static unsigned turns,arrived;
+static unsigned turns,arrived;static bool clip_shown;
 static void reset(void) {
     clock_ms=1000;busy=was_busy=quiet_job_queued=quiet_changed=false;ui_hz_busy=KUI_OPT_UI_FULL;
     last_draw=990;quiet_job_started=0;memset(&shell,0,sizeof(shell));memset(&job,0,sizeof(job));
     memset(&sci_video_quiet,0,sizeof(sci_video_quiet));
-    painted=1;page=1;turns=arrived=waits=0;frames[0]=(struct frame){990,true,false,1};
+    painted=1;page=1;turns=arrived=waits=0;clip_shown=false;frames[0]=(struct frame){990,true,false,1};
 }
 /* One pass of the loop. turn is a job of that many ms, or 0. */
 static void pass(unsigned turn,unsigned closing,bool rows,bool stop,bool motion) {
@@ -112,7 +118,10 @@ static void pass(unsigned turn,unsigned closing,bool rows,bool stop,bool motion)
     }
     bool is_busy=busy;
     mutex_unlock(&lock);
-    tail(turn || stop,changed,motion,is_busy);
+    /* The press that queues a turn also takes down a clip that is playing. */
+    bool clip_ended=turn && clip_shown;
+    if(clip_ended) clip_shown=false;
+    tail(turn || stop,changed,changed || clip_ended,motion,is_busy);
 }
 static void until(uint64_t end) {while(clock_ms<end) pass(0,0,false,false,false);}
 
@@ -130,7 +139,7 @@ static void unchanged(void) {
         bool force=pressed || changed || motion || now!=before;
         frames[0]=(struct frame){4999,true,!now,1}; /* so that every offered frame is painted */
         offered=offered_forced=0;
-        tail(pressed,changed,motion,now);
+        tail(pressed,changed,changed,motion,now);
         assert(offered==due && offered_forced==(due && force) && was_busy==now && !quiet_changed);
         assert(slept==kui_ui_menu_wait_ms(now,due));
         ++cases;
@@ -285,6 +294,33 @@ static void held_any_length(void) {
         "at least %u%% of the turns painted\n",worst,fewest);
     puts("PASS quiet page turn: a held direction keeps painting new pages whatever the length of the job");
 }
+/* A turn pressed while a hover clip plays over the page. */
+static void over_a_clip(void) {
+    for(unsigned length=1;length<=110u;length++) for(unsigned rows=0;rows<2;rows++) {
+        reset();clip_shown=true;
+        pass(length,1,rows,false,false);
+        /* The end of the clip is held with the turn, not painted before it. */
+        assert(busy && painted==1u && quiet_changed && !clip_shown);
+        until(3000);
+        /* One frame when the turn ends, also when no new page came. */
+        assert(painted>=2u && frames[1].forced && !frames[1].busy && frames[1].page==1u+rows);
+        assert(frames[1].at>=press_at+length+1u && frames[1].at<press_at+length+21u);
+        assert(painted==2u || frames[2].at-frames[1].at>=1000u);
+    }
+    /* A longer turn still shows WORKING from 120 ms. */
+    reset();clip_shown=true;
+    pass(300,0,true,false,false);
+    until(3000);
+    assert(frames[1].busy && frames[1].page==1u && frames[1].at>=press_at+120u && frames[1].at<press_at+130u);
+    /* A page the turn before it brought is still painted at once. */
+    reset();
+    pass(50,0,true,false,false);
+    while(clock_ms<job.ends_at) pass(0,0,false,false,false);
+    clip_shown=true;
+    pass(50,0,true,false,false);
+    assert(painted==2u && frames[1].busy && frames[1].page==2u && !quiet_changed);
+    puts("PASS quiet page turn: one pressed over a hover clip paints the new page once and nothing before it");
+}
 int main(void) {
     (void)quiet_job_started;(void)quiet_job_queued;(void)quiet_changed;
     unchanged();
@@ -295,6 +331,7 @@ int main(void) {
     held();
     queued_as_a_turn_ends();
     held_any_length();
+    over_a_clip();
     which_jobs();
     return 0;
 }

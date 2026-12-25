@@ -492,7 +492,8 @@ static void footer(struct paint *p, const struct kui_shell *s,
                 "D-pad Select/page   A Review link   X Refresh   B Back":
                 "D-pad Select/page   A Default   X Refresh   B GD Play") :
         s->page==KUI_SHELL_GD_OPTIONS ? "D-pad Select   A Change   X Reload   B GD Play" :
-        s->page==KUI_SHELL_HOME ? "D-pad Select   A Open   Y Volume   L/R Songs" :
+        s->page==KUI_SHELL_HOME ? (s->games_last.name[0]?"D-pad Select   A Open   X Continue   Y Volume   L/R Songs":
+            "D-pad Select   A Open   Y Volume   L/R Songs") :
         s->page==KUI_SHELL_DISC_TOOLS ? "D-pad Select   A Open   B Home" :
         s->page==KUI_SHELL_CONTROLS ? (s->system_draft.video_mode!=s->system_saved.video_mode?
             "A Preview video   B Settings":"A Save   B Settings") :
@@ -557,9 +558,6 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_VMU ? (s->vmu.present && s->vmu.count?
             "A Open   B Tools   X Actions   R Backups   LEFT/RIGHT VMU":
             "A Refresh   B Tools   R Backups   LEFT/RIGHT VMU") :
-        s->page==KUI_SHELL_GAMES && s->games_scanning ? (s->games_scan_details?
-            (s->games_scan_retryable?"X Retry matching games   B Results":"B Results"):
-            s->games_scan_count?"A Failed items   B Return to games":"B Return to games") :
         s->page==KUI_SHELL_GAMES ? (s->games_selected<s->games_listing.count &&
             s->games_listing.entries[s->games_selected].favorite?
             "A Open   B Back   X Unfavorite   Y Tabs   L/R Letter   START Options":
@@ -577,10 +575,11 @@ static void footer(struct paint *p, const struct kui_shell *s,
             kui_shell_games_zso_selected(s)?"Y ZSO codec   X Inspect again   B Back":
             s->games_from_files?"X Inspect again   B Files":kui_shell_games_variant_label(s)?
                 "X Inspect again   B Versions":"X Inspect again   B Games") :
-        s->page==KUI_SHELL_FILES ? (s->files_screenshots?"B Back   START Home   UP/DOWN Scroll":"B Up   START Home   UP/DOWN Scroll") :
+        s->page==KUI_SHELL_FILES ? (s->files_screenshots?"B Back   START Home   D-pad Rows and pages":
+            "B Up   START Home   UP/DOWN Row   LEFT/RIGHT Page") :
         s->page==KUI_SHELL_FILES_ACTIONS ? "D-pad Select   A Choose   B Files" :
         s->page==KUI_SHELL_FILES_PICK ? "B Up   START Cancel   UP/DOWN Scroll" :
-        s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
+        s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_game_done?"A or B: back to Games":s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
             "A Copy   B Cancel":s->files_job.op==KUI_FILES_OP_MOVE?"A Move   B Cancel":"A Delete   B Cancel"):"B Back") :
         s->page==KUI_SHELL_FILES_INFO || s->page==KUI_SHELL_FILES_VIEW ? "B Files" :
         s->page==KUI_SHELL_FTP ? (v->ftp && v->ftp->power_off ? "B Network" : "A Start again   B Network") :
@@ -674,13 +673,15 @@ static void home(struct paint *p, const struct kui_shell *s,const struct kui_she
     art_icon(p,372,178,chosen->art);
     const char *detail[3]={chosen->details[0],chosen->details[1],chosen->details[2]};
     char outcome[48];
-    if(chosen->page==KUI_SHELL_GAMES && s->games_selected<s->games_listing.count &&
-       s->games_selected<KUI_GAMES_ROWS) {
-        const struct kui_games_entry *row=&s->games_listing.entries[s->games_selected];
-        if(!row->disabled && (row->title[0] || row->name[0])) {
-            detail[1]="Last highlighted";
-            detail[2]=row->title[0]?row->title:row->name;
-        }
+    if(chosen->page==KUI_SHELL_GAMES && s->games_last.name[0]) {
+        /* The remembered row, known from boot on. Its title is known only
+         * while its own list is loaded; until then show the file name. */
+        const struct kui_games_page *l=&s->games_listing;
+        const struct kui_games_entry *row=s->games_selected<l->count && s->games_selected<KUI_GAMES_ROWS?
+            &l->entries[s->games_selected]:NULL;
+        detail[1]="Last highlighted";
+        detail[2]=row && row->title[0] && !row->disabled && !l->group[0] &&
+            !strcmp(l->root,s->games_last.root) && !strcmp(row->name,s->games_last.name)?row->title:s->games_last.name;
     } else if(chosen->page==KUI_SHELL_DISC_TOOLS && v->outcome!=KUI_SHELL_OUTCOME_NONE) {
         const char *job=v->capture_mode==KUI_CAPTURE_VERIFY?"Verify":v->capture_mode==KUI_CAPTURE_RESUME?"Resume":"Copy";
         const char *state=v->outcome==KUI_SHELL_OUTCOME_COMPLETE?"complete":
@@ -3337,7 +3338,8 @@ static void music_player(struct paint *p,const struct kui_shell *s,const struct 
     snprintf(line,sizeof(line),"%s  /  %s",collection_name(v->music_collection),playback_name(v->music_mode));
     label(p,346,112,CYAN,line);
     const char *song=song_line(v);
-    label(p,40,135,MUTED,v->music_playing?"Now playing":v->music_paused?"Paused":"Stopped");
+    label(p,40,135,MUTED,v->music_playing?"Now playing":v->music_paused?"Paused":
+        v->music_change_pending?"Loading":"Stopped");
     words(p,166,135,449,WHITE,song,false);
     label(p,40,155,MUTED,"Next");
     words(p,166,155,449,CYAN,v->music_next_title[0]?v->music_next_title:"-",false);
@@ -3482,30 +3484,6 @@ static void game_row_title(struct paint *p,unsigned x,unsigned y,unsigned right,
     words(p,x,y,x+room,ink,s,false);
     words(p,x+room+6u,y,right,ink,tag,false);
 }
-static void games_scan(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
-    const struct kui_app_status *st=v->app_status;
-    panel(p,32,140,576,250,PANEL);
-    if(s->games_scan_details && !v->busy && st) {
-        char title[64];
-        snprintf(title,sizeof(title),"Failed items: showing %u of %u",s->games_scan_count,st->errors);
-        label(p,48,150,CYAN,title);
-        for(unsigned i=0;i<s->games_scan_count && i<KUI_GAMES_SCAN_DETAIL_CAP;i++)
-            words(p,48,184+i*26,592,WHITE,st->lines[KUI_GAMES_SCAN_DETAIL_START+i],false);
-        label(p,48,330,MUTED,"Check means identity changed or unavailable.");
-        label(p,48,354,MUTED,"Use a full scan for other or changed games.");
-        return;
-    }
-    label(p,48,150,CYAN,v->busy?"Scanning for box art":"Box art results");
-    words(p,48,174,592,!v->busy && st && !st->passed?AMBER:WHITE,
-        st && st->message[0]?st->message:"Finding games...",false);
-    if(v->busy) {
-        box(p,48,198,544,10,EDGE);
-        if(st && st->total)box(p,48,198,(unsigned)(544u*(st->done<st->total?st->done:st->total)/st->total),10,CYAN);
-        label(p,48,366,MUTED,"B stops safely. Finished covers are kept.");
-    }
-    for(unsigned i=0;st && i<st->line_count && i<7;i++)
-        words(p,48,(v->busy?214:204)+i*22,592,!v->busy && i+1==st->line_count?WHITE:MUTED,st->lines[i],false);
-}
 /* The list and Flow reserve 40 pixels after the title. A count belongs
  * only to group rows. In a member row "disc" is the disc number. */
 static void disc_set_badge(struct paint *p,unsigned y,const struct kui_games_entry *entry) {
@@ -3580,7 +3558,6 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
         if(s->games_filter==i)box(p,x+8u,130,172,2,CYAN);
         centred(p,x+6u,109,176,s->games_filter==i?WHITE:MUTED,tabs[i]);
     }
-    if(s->games_scanning) {games_scan(p,s,v);return;}
     bool group=s->games_folder_turn?l->group[0]!=0:s->games_group[0]!=0;
     char line[180];snprintf(line,sizeof(line),"%s%s",group?"Discs: ":"",
         group?l->group_name:s->games_folder_turn?l->root:s->games_path);
@@ -3645,7 +3622,7 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
     label(p,40,398,v->busy?CYAN:AMBER,l->activity_notice?l->message:!v->busy && count && l->entries[chosen].group[0]?
         set_controls:!v->busy && count && l->entries[chosen].variant_2048_path[0]?
         "A chooses Original or 2048-byte copy.":!v->busy && count && !l->artwork?
-        "No box art yet: press START, then Scan box art.":l->message);
+        "No box art yet: press START, then Scan games.":l->message);
 }
 static void games_variants(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Choose version");
@@ -3831,16 +3808,16 @@ static void games_advanced(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Library options");label(p,508,112,MUTED,"11 options");
     const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?&s->games_listing.entries[s->games_selected]:NULL;
     words(p,40,138,608,CYAN,entry?entry_text(entry):"Source: SD card",false);
-    const char *names[]={"Game library","Browse SD folders","Scan box art","Developer tests",
-        "Refresh library","Change layout","Search and filters","Edit display choices","Verify stable identity","Scan from internet","Artwork source"};
+    const char *names[]={"Game library","Browse SD folders","Scan games","Developer tests",
+        "Refresh library","Change layout","Search and filters","Edit display choices","Verify stable identity","Delete this game","Artwork source"};
     const char *details[]={"Open every game in /Games","Find a disc image elsewhere on the card",
-        "Covers and titles for every game in /Games","Image and loader read tests",
+        "Box art, titles, manuals and previews for your games","Image and loader read tests",
         "Rebuild the saved list and keep your game settings",
         "LEFT/RIGHT changes layout here; keeps this tab and selection",
         "Search titles, filter region/disc, or jump to a letter",
         "Set a display name and cover without renaming files",
         "Read the complete image to verify its content identity",
-        "Find missing artwork, manuals and previews online",
+        "Remove this game's folder from the card; saves and box art stay",
         "Uses the other source when the first has no cover."};
     _Static_assert(sizeof(names)/sizeof(*names)==KUI_GAMES_OPTION_COUNT,"Library options");
     _Static_assert(sizeof(details)/sizeof(*details)==KUI_GAMES_OPTION_COUNT,"Library hints");
@@ -3868,7 +3845,7 @@ static void media_report_details(struct paint *p,const struct kui_shell_media_de
     title(p,40,108,d->item?"Games / Finding details":"Games / Last scan");
     if(d->loading || d->result!=KUI_MEDIA_REPORT_OK) {
         words(p,40,181,604,CYAN,d->loading?"Reading scan details from the card...":
-            d->result==KUI_MEDIA_REPORT_NONE?"No internet scan report saved on this card.":
+            d->result==KUI_MEDIA_REPORT_NONE?"No scan report saved on this card.":
             "Could not read the scan report from this card.",false);
         if(!d->loading)label(p,40,215,MUTED,KUI_MEDIA_REPORT_PATH+2);
         return;
@@ -3910,7 +3887,7 @@ static void media_report_details(struct paint *p,const struct kui_shell_media_de
 }
 static void games_media(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     if(s->games_media_details.open) {media_report_details(p,&s->games_media_details);return;}
-    title(p,40,108,"Games / Scan from internet");
+    title(p,40,108,"Games / Scan games");
     const struct kui_app_status *st=v->app_status;
     if(s->games_media_report) {
         panel(p,32,152,576,236,PANEL);
@@ -3947,30 +3924,36 @@ static void games_media(struct paint *p,const struct kui_shell *s,const struct k
         "Open manual or quick guide","Play selected game's preview","Artwork mode"};
     static const char *const modes[KUI_ART_MODE_COUNT]={"Missing only","Check for updates","Redownload all"};
     bool artwork=(s->games_media_kinds & KUI_GAMES_MEDIA_ART)!=0;
+    bool fixed=s->games_media_all && s->games_media_new; /* Missing only, whatever is set. */
     for(unsigned i=0;i<KUI_GAMES_MEDIA_ROW_COUNT;i++) {
         unsigned y=159+i*21;
         panel(p,32,y,576,20,s->games_media_row==i?SELECTED:PANEL);
         label(p,46,y+2,WHITE,labels[i]);
         const char *value="";
-        if(i==KUI_GAMES_MEDIA_ROW_SCOPE)value=s->games_media_all?"All of /Games":"Selected game";
+        if(i==KUI_GAMES_MEDIA_ROW_SCOPE)value=!s->games_media_all?"Selected game":fixed?"New or unfinished":"All of /Games";
         else if(i>=KUI_GAMES_MEDIA_ROW_ART && i<=KUI_GAMES_MEDIA_ROW_PREVIEW)value=(s->games_media_kinds&(1u<<(i-KUI_GAMES_MEDIA_ROW_ART)))?"On":"Off";
-        else if(i==KUI_GAMES_MEDIA_ROW_CONNECTION)value=internet_route_name(s->games_media_route);
+        else if(i==KUI_GAMES_MEDIA_ROW_CONNECTION)value=s->games_media_offline?"Off":internet_route_name(s->games_media_route);
         else if(i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && (unsigned)s->games_media_artwork_mode<KUI_ART_MODE_COUNT)
-            value=modes[s->games_media_artwork_mode];
-        label(p,400,y+2,i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && !artwork?MUTED:CYAN,value);
+            value=modes[fixed?KUI_ART_MISSING:s->games_media_artwork_mode];
+        label(p,400,y+2,i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && (!artwork || fixed)?MUTED:CYAN,value);
     }
     const char *art_hint="Downloads covers missing from the card.";
     if(s->games_media_artwork_mode==KUI_ART_CHECK)art_hint="Checks the provider for updated box art.";
     if(s->games_media_artwork_mode==KUI_ART_REDOWNLOAD)art_hint="Downloads each provider cover again.";
-    const char *hint=artwork && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Downloads missing files to the SD card.";
-    if(s->games_media_route==KUI_INTERNET_DREAMPI)hint="Start scan dials the modem. Connect it to your DreamPi.";
+    const char *hint=artwork && !fixed && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Reads each disc, then downloads what is missing.";
+    if(s->games_media_route==KUI_INTERNET_DREAMPI && !s->games_media_offline)hint="Start scan dials the modem. Connect it to your DreamPi.";
+    if(s->games_media_offline)hint="Reads the discs only. Nothing is downloaded.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_RESULTS)hint="See missing media in /KUI/media/last-scan.txt";
-    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ART)hint="Download a small regional box cover when available.";
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_SCOPE)hint=!s->games_media_all?"Only the game highlighted in the Games list.":
+        fixed?"Skips games an earlier scan finished. Goes on after a stop.":"Checks every game in /Games again.";
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ART)hint="Cover and title from the disc; a box cover from the internet.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_MANUAL)hint="Find scanned pages on Internet Archive or a PDF from Digital Press.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_PREVIEW)hint="Downloads missing previews and upgrades older clips for sound.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_OPEN_MANUAL)hint="Read offline. A zooms and the D-pad turns pages.";
-    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE)hint=artwork?art_hint:"Turn Box art on to change the artwork mode.";
-    if(retry)hint=s->games_media_route==KUI_INTERNET_DREAMPI?
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE)hint=fixed?"New or unfinished always uses Missing only.":
+        artwork?art_hint:"Turn Box art on to change the artwork mode.";
+    if(retry)hint=s->games_media_offline?"Retry needs a connection. Change Connection first.":
+        s->games_media_route==KUI_INTERNET_DREAMPI?
         "Dials DreamPi to retry missing files.":"Keeps completed files. Skips the library scan.";
     words(p,40,392,603,s->games_media_notice[0]?AMBER:MUTED,
         s->games_media_notice[0]?s->games_media_notice:hint,false);
@@ -4470,6 +4453,24 @@ static void files_saves_question(struct paint *p,const struct kui_shell *s) {
 }
 static void files_confirm(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     if(s->files_saves_asked) {files_saves_question(p,s);return;}
+    bool game=s->files_from_games;
+    if(game && v->busy && s->files_running) {
+        title(p,40,108,"Delete");files_progress(p,s,v,136);return;
+    }
+    if(game && s->files_game_done) {
+        title(p,40,108,"Delete");
+        box(p,32,136,576,272,NAVY);panel(p,48,142,544,258,PANEL);box(p,52,146,536,4,PINK);
+        words(p,72,166,568,s->files_notice_error?AMBER:WHITE,s->files_notice,false);
+        words(p,72,196,568,MUTED,s->files_notice_detail,false);
+        if(s->files_free_known) {
+            char spare[16],all[16],room[48];
+            kui_files_size_text(spare,s->files_free_bytes);kui_files_size_text(all,s->files_total_bytes);
+            snprintf(room,sizeof(room),"%s free of %s",spare,all);
+            label(p,72,250,MUTED,room);
+        }
+        label(p,72,352,CYAN,"A or B: back to Games");
+        return;
+    }
     const struct kui_files_preview *pv=&s->files_preview;
     enum kui_files_op op=s->files_job.op;
     const char *verb=op==KUI_FILES_OP_COPY?"COPY":op==KUI_FILES_OP_MOVE?"MOVE":"DELETE";
@@ -4490,13 +4491,14 @@ static void files_confirm(struct paint *p,const struct kui_shell *s,const struct
         label(p,384,352,WHITE,"B Back");
         return;
     }
-    snprintf(line,sizeof(line),"%s THIS %s?",verb,pv->directory?"FOLDER":"FILE");
+    snprintf(line,sizeof(line),"%s THIS %s?",verb,game?"GAME":pv->directory?"FOLDER":"FILE");
     label(p,72,166,WHITE,line);
     if(op==KUI_FILES_OP_MOVE && pv->directory) snprintf(summary,sizeof(summary),"The folder and everything in it");
     else files_summary(summary,pv);
     label(p,72,222,MUTED,summary);
     if(op==KUI_FILES_OP_DELETE) {
         label(p,72,250,AMBER,"This cannot be undone.");
+        if(game) label(p,72,274,MUTED,"Its saves, box art and settings stay on the card.");
         if(pv->read_only) {
             bool folder_read_only=pv->directory && (pv->attributes&AM_RDO);
             unsigned inside=pv->read_only-(folder_read_only?1u:0u);
@@ -4504,8 +4506,8 @@ static void files_confirm(struct paint *p,const struct kui_shell *s,const struct
             else if(!inside) snprintf(line,sizeof(line),"This folder is read-only.");
             else snprintf(line,sizeof(line),"%s%u read-only item%s inside.",
                 folder_read_only?"Read-only folder. ":"",inside,inside==1?"":"s");
-            label(p,72,274,AMBER,line);
-            label(p,72,295,MUTED,"Deleting may clear read-only flags.");
+            label(p,72,game?295:274,AMBER,line);
+            if(!game) label(p,72,295,MUTED,"Deleting may clear read-only flags.");
         }
         label(p,72,318,MUTED,"B stops part way. Items already deleted stay deleted.");
         label(p,72,352,CYAN,"A Delete");

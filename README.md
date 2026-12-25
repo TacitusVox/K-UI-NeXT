@@ -154,11 +154,12 @@ These new app paths still need physical-console acceptance.
 
 - Select with D-pad or stick and open with A. B returns home while idle.
 - The startup splash is capped at three seconds; B skips the shortened startup cue.
-  Home Y cycles volume/off; L/R on Home and Ripper select songs. The header names the current song.
+  Home X continues with the last game: it opens the game's launch page. Home Y cycles volume/off; L/R on Home and Ripper select songs. The header names the current song.
 - With a VGA cable connected, Games and GD Play’s **A / K-UI boot** apply a matching fix in RAM for 64 native boot-program profiles. **X / Stock boot** in GD Play uses the console BIOS. [Release list and hardware test status](docs/automatic-vga.md)
 - Music Player
   caches PCM16 WAV or Ogg Vorbis songs up to 6 MiB for background playback across apps.
   The developer `sd-update` includes an original one-minute WAV/Ogg sample.
+  A song is followed by the next song of its folder, in order, shuffled or repeated ([details](docs/music-folder.md)).
   Music Player supports custom-song cycling, explicit cache clearing and a separate audio-CD player.
   Since 1.5 the menu songs ship as Ogg Vorbis and share one decoder, and Harbor
   Lights joins the rotation as a sixth song. All six cached use 1.06 MiB of RAM,
@@ -195,7 +196,8 @@ These new app paths still need physical-console acceptance.
 - File Manager browses every folder and file on SD and opens games, music and
   pictures. Copy, move, rename and delete are checked and confirmed first;
   copies are read back and compared before they take their name, nothing is
-  replaced, and the files K-UI needs to start are protected
+  replaced, and the files K-UI needs to start are protected. Games → START →
+  Delete this game removes the highlighted game's folder the same way
   ([details](docs/files.md)). It has not yet been tried on a console.
 - Network includes a temporary DHCP/address-conflict/gateway-ping test; it
   does not claim Internet reachability or change saved network settings. With a

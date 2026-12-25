@@ -22,6 +22,9 @@ struct kui_music_status {
     unsigned skipped_mask;
     unsigned collection,mode,next_index;
     uint32_t elapsed_ms,duration_ms;
+    /* How often a WAV or Ogg song has come to its end since it was selected;
+     * each time it starts again by itself. */
+    unsigned loops;
     uint8_t order[KUI_MUSIC_TRACKS];
     char next_title[40];
     uint32_t sample_rate,pcm_bytes,cache_bytes,decoder_bytes;
@@ -73,6 +76,12 @@ bool kui_music_load(unsigned index,kui_cancel_fn cancel);
  * slot instead of duplicating it as a custom song; matching is ASCII
  * case-insensitive. */
 bool kui_music_load_path(const char *path,const char *title,kui_cancel_fn cancel);
+/* The same for the next song of a folder, through a volume "0:" the calling
+ * worker has already mounted and keeps. Never two songs in RAM: once the file
+ * is open and its size is right, every cached song is freed, and then it is
+ * read. Until then the song that plays goes on; after that a failure leaves
+ * no song. *unplayable: the file is missing or is no song for this player. */
+bool kui_music_load_alone(const char *path,const char *title,kui_cancel_fn cancel,bool *unplayable);
 /* No card I/O, safe while capture owns SD. Returns false if track isn't cached.
  * step_cached traverses bundled songs plus the retained custom song, if any,
  * skipping songs known to be missing; with none left it keeps the current one.

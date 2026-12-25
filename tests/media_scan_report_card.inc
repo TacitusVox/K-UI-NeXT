@@ -105,3 +105,59 @@ static void media_scan_report_card(void) {
     assert(kui_games_storage_release());
     puts("PASS 48 unavailable assets and one unmatched game, offline paging, interrupted report, failed publication, and zero-result replacement");
 }
+
+static void marks_file_size(unsigned expected) {
+    FILINFO info;
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_stat(KUI_MEDIA_MARKS_PATH,&info)==FR_OK && info.fsize==expected);
+    assert(kui_games_storage_release());
+}
+static void marks_file_write(unsigned offset,const void *data,unsigned bytes) {
+    FIL f;
+    UINT n;
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_open(&f,KUI_MEDIA_MARKS_PATH,FA_WRITE|FA_OPEN_EXISTING)==FR_OK && f_lseek(&f,offset)==FR_OK);
+    assert(f_write(&f,data,bytes,&n)==FR_OK && n==bytes && f_close(&f)==FR_OK);
+    assert(kui_games_storage_release());
+}
+/* Every load starts from a new mount: only what is on the card counts. */
+static void marks_expect(const struct kui_media_mark *marks,unsigned count,bool damaged) {
+    static struct kui_media_mark found[KUI_MEDIA_MARKS_MAX];
+    bool bad=!damaged;
+    assert(kui_games_storage_release());
+    assert(kui_media_marks_load(found,&bad,log_line)==count && bad==damaged);
+    assert(!count || !memcmp(found,marks,count*sizeof(*marks)));
+}
+static void media_scan_marks_card(void) {
+    static struct kui_media_mark m[KUI_MEDIA_MARKS_MAX];
+    for(unsigned i=0;i<KUI_MEDIA_MARKS_MAX;i++) {
+        uint32_t crc=0x9e3779b9u*(i+1u);
+        m[i]=(struct kui_media_mark){crc,KUI_MEDIA_MARK_CHECK(crc,1u+i%7u)};
+    }
+    marks_expect(NULL,0,false); /* No file yet. */
+    assert(kui_media_marks_append(m,3,false,log_line));marks_expect(m,3,false);marks_file_size(32);
+    assert(kui_media_marks_append(m+3,2,false,log_line));marks_expect(m,5,false);marks_file_size(48);
+    /* A torn record at the end is not read, and the next record replaces it. */
+    marks_file_write(48,"torn!",5);marks_file_size(53);marks_expect(m,5,false);
+    assert(kui_media_marks_append(m+5,1,false,log_line));marks_expect(m,6,false);marks_file_size(56);
+    struct kui_media_mark wrong[2]={{m[1].path_crc,m[1].check^0x100u},{m[2].path_crc,KUI_MEDIA_MARK_CHECK(m[2].path_crc,0)}};
+    marks_file_write(16,wrong,sizeof(wrong));
+    struct kui_media_mark kept[4]={m[0],m[3],m[4],m[5]};
+    marks_expect(kept,4,false);
+    marks_file_write(0,"X",1);marks_expect(NULL,0,true);
+    assert(kui_media_marks_append(m+7,2,true,log_line));marks_expect(m+7,2,false);marks_file_size(24);
+    /* Three bytes, as after a card that filled up. The next write repairs it. */
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_unlink(KUI_MEDIA_MARKS_PATH)==FR_OK);art_write(KUI_MEDIA_MARKS_PATH,"KUI",3);
+    marks_expect(NULL,0,true);
+    assert(kui_media_marks_append(m+9,1,false,log_line));marks_expect(m+9,1,false);marks_file_size(16);
+    /* The largest list. It takes no more, and nothing in it changes. */
+    assert(kui_media_marks_append(m,KUI_MEDIA_MARKS_MAX,true,log_line));
+    marks_expect(m,KUI_MEDIA_MARKS_MAX,false);marks_file_size(8u+8u*KUI_MEDIA_MARKS_MAX);
+    assert(kui_media_marks_append(m+4,1,false,log_line));
+    marks_expect(m,KUI_MEDIA_MARKS_MAX,false);marks_file_size(8u+8u*KUI_MEDIA_MARKS_MAX);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK && f_unlink(KUI_MEDIA_MARKS_PATH)==FR_OK);
+    marks_expect(NULL,0,false);
+    assert(kui_games_storage_release());
+    puts("PASS finished games list: append, torn end, damaged records, another version, a short file and the full list");
+}

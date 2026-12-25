@@ -1,6 +1,6 @@
 # Internet box art
 
-**Games → START → Scan from internet** matches a disc's IP.BIN product number and region to a front cover. The catalogue includes 1,134 release-specific Libretro boxes. For 333 of those releases K-UI can get a smaller JPEG directly from Internet Archive. For example, the US Crazy Taxi JPEG is 192 × 190 and 23,900 bytes. Its Libretro PNG is 512 × 510 and 490,502 bytes. The corresponding US Skies of Arcadia files are 9,798 and 421,855 bytes.
+**Games → START → Scan games** matches a disc's IP.BIN product number and region to a front cover. The catalogue includes 1,134 release-specific Libretro boxes. For 333 of those releases K-UI can get a smaller JPEG directly from Internet Archive. For example, the US Crazy Taxi JPEG is 192 × 190 and 23,900 bytes. Its Libretro PNG is 512 × 510 and 490,502 bytes. The corresponding US Skies of Arcadia files are 9,798 and 421,855 bytes.
 
 K-UI requests the smaller version first when present. If that file is missing, oversized, invalid, or no longer matches a pinned item thumbnail, it can fetch the regional Libretro PNG. Both sources use HTTPS. These indexes ship with K-UI, so the Dreamcast only requests covers for selected games. User-assigned covers keep priority.
 

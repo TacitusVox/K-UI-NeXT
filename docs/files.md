@@ -19,11 +19,13 @@ Open **File Manager** from Home. It starts at the card's root.
   at a time and the scrollbar shows your position in the folder. Eight
   rows fit on screen. Folders come first, followed by files, both sorted by
   name. The selected item's details appear below the list.
+- **Left** and **Right** go to the eight rows before or after.
 - **A** opens the selected item:
   - a folder opens;
   - a `.gdi` opens its Games image details, where A launches it as usual;
     **B** comes back to the File Manager;
-  - a `.wav` or `.ogg` file plays through the Music Player in the background;
+  - a `.wav` or `.ogg` file plays through the Music Player in the background,
+    and the other songs of its folder follow ([details](music-folder.md));
   - a `.png`, `.jpg`, `.jpeg` or `.pvr` picture opens in a picture view;
   - anything else shows its details.
 - **B** goes up one folder, with the folder you left at the top of the page.
@@ -64,6 +66,9 @@ time; a computer is quicker for big copies.
 undone. **A** confirms. Read-only files and folders are cleared and deleted.
 **B** stops part way: whatever is already deleted stays deleted, the rest
 remains, and the result says how many were deleted.
+
+To delete the game highlighted in Games, use **START → Delete this game**
+there; see [Games library](games-library.md).
 
 ### Rename and new folder
 

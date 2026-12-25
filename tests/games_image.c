@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _POSIX_C_SOURCE 200809L
 #include "kui/games.h"
+#include "kui/games_storage.h"
 #include "kui/media.h"
 #include "kui/storage.h"
 #include <assert.h>
@@ -467,7 +468,31 @@ static void seed_formats(const char *host) {
         uint8_t data[200000];size_t bytes=load_file(path,data,sizeof(data));data[16]='X';write_file(path,data,bytes);
     }
 }
+/* Folders "Delete this game" may and may not take as one game. */
+static void seed_owned(const char *host) {
+    assert(f_mkdir("0:/Games")==FR_OK);
+    seed_fixture(host,"0:/Games/One",false);write_file("0:/Games/One/notes.txt","notes",5);
+    seed_fixture(host,"0:/Games/With Folder",false);assert(f_mkdir("0:/Games/With Folder/Another Game")==FR_OK);
+    static const char *const pairs[]={"0:/Games/Pair","0:/Games/Pair And More"};
+    for(unsigned i=0;i<2;i++) {
+        char path[96];
+        assert(f_mkdir(pairs[i])==FR_OK);
+        snprintf(path,sizeof(path),"%s/extracted",pairs[i]);seed_fixture(host,path,false);
+        snprintf(path,sizeof(path),"%s/extracted-2048",pairs[i]);seed_fixture(host,path,true);
+    }
+    assert(f_mkdir("0:/Games/Pair And More/Another Game")==FR_OK);
+    assert(f_mkdir("0:/Games/Two")==FR_OK);
+    write_file("0:/Games/Two/a.gdi","1\n",2);write_file("0:/Games/Two/b.gdi","1\n",2);
+    assert(f_mkdir("0:/Games/Deep")==FR_OK);seed_fixture(host,"0:/Games/Deep/extracted",false);
+    assert(f_mkdir("0:/Games/Deep/extracted/Another Game")==FR_OK);
+    /* Folders that Games itself passes over: a dot name, the hidden attribute. */
+    seed_fixture(host,"0:/Games/Dot",false);assert(f_mkdir("0:/Games/Dot/.stash")==FR_OK);
+    seed_fixture(host,"0:/Games/Hid",false);assert(f_mkdir("0:/Games/Hid/Hidden Folder")==FR_OK);
+    assert(f_mkdir("0:/Games/DotDeep")==FR_OK);seed_fixture(host,"0:/Games/DotDeep/extracted",false);
+    assert(f_mkdir("0:/Games/DotDeep/extracted/.stash")==FR_OK);
+}
 static void seed(const char *host) {
+    if(!strcmp(test.fault,"folder-owns")) {seed_owned(host);return;}
     if(!strncmp(test.fault,"sort-",5)) {seed_ordering(host);return;}
     if(!strncmp(test.fault,"inspect-zso-",12)) {
         assert(f_mkdir("0:/Games")==FR_OK && f_mkdir(folder)==FR_OK);
@@ -1009,7 +1034,28 @@ static void check_ordering(void) {
     assert(!test.track_bytes && !test.track_stats);
     printf("PASS alphabetical ordering and exact row lookup: %u rows, cold/warm/refresh and every page\n",total);
 }
+static void check_owned(void) {
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(kui_games_folder_owns("/Games/One","/Games/One/disc.gdi",cancel));
+    assert(kui_games_folder_owns("/games/one","/Games/One/DISC.GDI",cancel));
+    assert(kui_games_folder_owns("/Games/Pair","/Games/Pair/extracted/disc.gdi",cancel));
+    /* Another image, a second image, or any other folder in it. */
+    static const char *const refused[][2]={{"/Games/One","/Games/With Folder/disc.gdi"},
+        {"/Games/One","/Games/One/other.gdi"},{"/Games/With Folder","/Games/With Folder/disc.gdi"},
+        {"/Games/Pair","/Games/Pair/extracted-2048/disc.gdi"},
+        {"/Games/Pair And More","/Games/Pair And More/extracted/disc.gdi"},
+        {"/Games/Two","/Games/Two/a.gdi"},{"/Games/Two","/Games/Two/b.gdi"},
+        {"/Games/Deep","/Games/Deep/extracted/disc.gdi"},{"/Games","/Games/One/disc.gdi"},
+        {"/Games/Gone","/Games/Gone/disc.gdi"},
+        {"/Games/Dot","/Games/Dot/disc.gdi"},{"/Games/Hid","/Games/Hid/disc.gdi"},
+        {"/Games/DotDeep","/Games/DotDeep/extracted/disc.gdi"}};
+    for(unsigned i=0;i<sizeof(refused)/sizeof(refused[0]);i++)
+        assert(!kui_games_folder_owns(refused[i][0],refused[i][1],cancel));
+    test.cancelled=true;assert(!kui_games_folder_owns("/Games/One","/Games/One/disc.gdi",cancel));test.cancelled=false;
+    assert(kui_games_storage_done(true) && kui_games_storage_release());
+}
 static void check(void) {
+    if(!strcmp(test.fault,"folder-owns")) {check_owned();return;}
     if(!strncmp(test.fault,"sort-",5)) {check_ordering();return;}
     if(!strncmp(test.fault,"inspect-zso-",12)) {
         struct kui_games_page page;

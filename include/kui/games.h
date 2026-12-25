@@ -135,6 +135,9 @@ bool kui_games_single_gdi(const char *root, char selected[KUI_GAMES_FILE_CAP], k
 /* The one visible image selector directly inside a folder. Referenced GDI/CUE
  * payload files are excluded; ambiguous folders remain navigable. */
 bool kui_games_single_image(const char *root, char selected[KUI_GAMES_FILE_CAP], kui_cancel_fn cancel);
+/* True only if folder holds the one game whose image this is, and no folder
+ * except K-UI's own extracted / extracted-2048. Reads the mounted card. */
+bool kui_games_folder_owns(const char *folder, const char *image, kui_cancel_fn cancel);
 /* Read-only storage-worker visitor while the card is already mounted. Visits
  * immediate visible directories and image selectors using the listing's
  * descriptor-payload filter. Returning false stops and closes the directory. */
