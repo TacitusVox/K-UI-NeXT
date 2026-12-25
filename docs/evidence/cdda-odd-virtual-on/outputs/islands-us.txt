@@ -1,0 +1,7 @@
+window 8C02169C: 8C0215EC reads as a branch to 8C0216A0
+  8C0215EC lies in the pool 8C0215D2-8C021610 (opened by the RTS at 8C0215CE; 3 halfword constants, then words)
+    its whole word is loaded by: MOV.L at 8C02155A
+    refused by: 8C021500 reads as a MOV.W of 8C0215E4
+    8C021500 lies in the pool 8C021500-8C02150C (opened by the RTS at 8C0214FC; 0 halfword constants, then words)
+      its whole word is loaded by: MOV.L at 8C0214E4
+      nothing outside reaches it: the pool is proved data
