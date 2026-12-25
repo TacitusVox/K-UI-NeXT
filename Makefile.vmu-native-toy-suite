@@ -169,6 +169,12 @@ TOY_SEVENTH_CROSS_FIT ?= 0
 # docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
 # is too small for a lease: the stage takes only their six reviewed arenas.
 TOY_B1_ARENA ?= 0
+# docs/cdda-rogue-spear-study.md 6: reader R (Rogue Spear, Europe): round B1's
+# table with this program's place, for the reader with the 224-slot track map.
+TOY_ROGUE_SPEAR ?= 0
+# docs/cdda-v-rally-study.md: the B1 reader for Test Drive V-Rally (US) and
+# V-Rally 2 Expert Edition (E): their two places and the rows that free them.
+TOY_VRALLY ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-large-programs-study.md 6.2: Incoming (Europe, US)'s six-byte
 # rows and Expendable (Japan)'s memory-fit row; stage only.
@@ -1981,6 +1987,31 @@ $(STAGE_OBJ): $(BUILD)/toy-suite-config
 else ifneq ($(TOY_B1_ARENA),0)
 $(error TOY_B1_ARENA must be 0 or 1)
 endif
+ifeq ($(TOY_ROGUE_SPEAR),1)
+# docs/cdda-rogue-spear-study.md 6.2: one switch for the place and for what
+# it needs, so that no build has one without the other.
+ifneq ($(TOY_B1_ARENA)$(TOY_LONG_MAP)$(TOY_MEMORY_FIT),111)
+$(error TOY_ROGUE_SPEAR is reader R's: it needs TOY_B1_ARENA=1, TOY_LONG_MAP=1 and TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+# The borrowed call's literal goes back to its own target (R2): the worker's
+# check of it as well.
+NATIVE_FLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
+else ifneq ($(TOY_ROGUE_SPEAR),0)
+$(error TOY_ROGUE_SPEAR must be 0 or 1)
+endif
+ifeq ($(TOY_VRALLY),1)
+# docs/cdda-v-rally-study.md: the stage alone. One switch for the places and
+# for the rows that free them, so that no build has one without the other.
+ifneq ($(TOY_B1_ARENA)$(TOY_MEMORY_FIT),11)
+$(error TOY_VRALLY is built on the B1 reader: it needs TOY_B1_ARENA=1 and TOY_MEMORY_FIT=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_VRALLY=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_VRALLY),0)
+$(error TOY_VRALLY must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -2126,6 +2157,12 @@ ifeq ($(TOY_SEVENTH_CROSS_FIT),1)
 endif
 ifeq ($(TOY_B1_ARENA),1)
 	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
+endif
+ifeq ($(TOY_ROGUE_SPEAR),1)
+	@printf '%s\n' 'TOY_ROGUE_SPEAR=1' >> $@.tmp
+endif
+ifeq ($(TOY_VRALLY),1)
+	@printf '%s\n' 'TOY_VRALLY=1' >> $@.tmp
 endif
 ifeq ($(TOY_PD202),1)
 	@printf '%s\n' 'TOY_PD202=1' >> $@.tmp

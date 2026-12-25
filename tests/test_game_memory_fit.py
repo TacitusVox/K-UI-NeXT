@@ -39,7 +39,11 @@ OPTIONS = {
     # reader sm, docs/cdda-sound-memory-games-study.md 8.3
     "--sound-rows": "KUI_NATIVE_SOUND_ROWS",
     # --rogue-spear
+    # reader R, docs/cdda-rogue-spear-study.md 6.2 (R3, R4)
+    "--rogue-spear": "KUI_NATIVE_ROGUE_SPEAR",
     # --v-rally
+    # reader vr, docs/cdda-v-rally-study.md 7.2 (R1, R2)
+    "--v-rally": "KUI_NATIVE_VRALLY",
     # reader W, docs/cdda-hidden-start-study.md 7.3
     "--seventh-cross": "KUI_NATIVE_SEVENTH_CROSS_FIT",
     # --coaster2: Jet Coaster Dream 2 (J), docs/cdda-jet-coaster-dream-2-study.md 8.2

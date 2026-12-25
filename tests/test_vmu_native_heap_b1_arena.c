@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Round B1's arena table (docs/cdda-b1-build-spec.md 2 and 4, commit 1):
  * against synthetic images, with arbitrary test identities; then, by path,
- * against the six reviewed programs, each of which every other row refuses.
+ * against the reviewed programs, each of which every other row refuses:
+ * round B1's six, with KUI_NATIVE_ROGUE_SPEAR=1 Rogue Spear's, and with
+ * KUI_NATIVE_VRALLY=1 the two V-Rally programs'.
  * Neither table answers for the other's programs. No retail bytes are stored
  * here. usage: test [LIST [REFUSED...]], LIST holding ID<TAB>PATH lines. */
 #include <assert.h>
@@ -24,6 +26,28 @@
     PLAN(0x54,ARENA,BYTES+0x10u),PLAN(0x55,ARENA,UINT32_C(0x60)),PLAN(0x56,UINT32_C(0x8cfe0000),BYTES)
 #define KUI_VMU_NATIVE_HEAP_TEST_ARENA_PLAN PLAN(0x61,ARENA,BYTES)
 #include "../src/core/vmu_native_heap.c"
+
+/* The specs' tables, written again here, in the table's order: size, load,
+ * literal, target, arena, and whether the program holds an SDK allocator. */
+static const struct {const char *id;uint32_t bytes,load,slot,target,begin;bool pool;} rows[]={
+    {"1147",1071264u,0x8c0102e0u,0x8c010384u,0x8c09ec70u,0x8cd59000u,true},
+    {"1322",1066976u,0x8c0102e0u,0x8c010384u,0x8c09f190u,0x8cd59000u,true},
+    {"1324",1066880u,0x8c0102e0u,0x8c010384u,0x8c09f130u,0x8cd59000u,true},
+    {"1358",1100316u,0x8c0bd39cu,0x8c0bd448u,0x8c10320cu,0x8cdb9000u,true},
+    {"1359",1096412u,0x8c0bc914u,0x8c0bc984u,0x8c0f852cu,0x8cdb9000u,true},
+    {"449",1653248u,0x8c010dc0u,0x8c010e88u,0x8c15d2c8u,0x8c2f9000u,true},
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    /* docs/cdda-rogue-spear-study.md 6.2: RELEASE.BIN, a heap of its own. */
+    {"1326",3215524u,0x8c212a98u,0x8c212bacu,0x8c2f90a4u,0x8c3d9500u,false},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    /* docs/cdda-v-rally-study.md 7.2. */
+    {"1314",2401060u,0x8c0b32a2u,0x8c0b3388u,0x8c20c484u,0x8c35fa80u,true},
+    {"1393",2399460u,0x8c0b2c72u,0x8c0b2d58u,0x8c20be44u,0x8c35f360u,true},
+#endif
+};
+#define ROWS ((unsigned)(sizeof(rows)/sizeof(rows[0])))
+#define TEST_PLANS 6u
 
 static unsigned checks,accepted;
 #define CHECK(x) do {++checks;assert(x);} while(0)
@@ -63,10 +87,11 @@ static void synthetic(void) {
     CHECK(kui_vmu_native_heap_arena_plan(image,IMAGE,sha,BASE,&owner,&call,&hook));
     CHECK(!plan(0x50) && !plan(0x57));
     /* The House of the Dead 2's identity is in the old table alone, and none
-     * of the six is in it. */
+     * of the reviewed programs is in it. The table holds them and no more. */
+    CHECK(sizeof(b1_arena_plans)/sizeof(b1_arena_plans[0])==ROWS+TEST_PLANS);
     CHECK(!plan_for(b1_arena_plans,sizeof(b1_arena_plans)/sizeof(b1_arena_plans[0]),
         arena_plans[0].image_bytes,arena_plans[0].sha256));
-    for(unsigned i=0;i<6u;i++)
+    for(unsigned i=0;i<ROWS;i++)
         CHECK(!plan_for(arena_plans,sizeof(arena_plans)/sizeof(arena_plans[0]),
             b1_arena_plans[i].image_bytes,b1_arena_plans[i].sha256));
     digest(0x51,sha);sha[31]^=1u;
@@ -101,14 +126,6 @@ static void synthetic(void) {
     CHECK(!kui_vmu_native_heap_b1_arena_plan(image,IMAGE,sha,BASE,&owner,NULL,&hook));
     CHECK(!kui_vmu_native_heap_b1_arena_plan(image,IMAGE,sha,BASE,&owner,&call,NULL));
 }
-/* The spec's table, written again here: size, load, literal, target, arena. */
-static const struct {const char *id;uint32_t bytes,load,slot,target,begin;} six[]={
-    {"1147",1071264u,0x8c0102e0u,0x8c010384u,0x8c09ec70u,0x8cd59000u},
-    {"1322",1066976u,0x8c0102e0u,0x8c010384u,0x8c09f190u,0x8cd59000u},
-    {"1324",1066880u,0x8c0102e0u,0x8c010384u,0x8c09f130u,0x8cd59000u},
-    {"1358",1100316u,0x8c0bd39cu,0x8c0bd448u,0x8c10320cu,0x8cdb9000u},
-    {"1359",1096412u,0x8c0bc914u,0x8c0bc984u,0x8c0f852cu,0x8cdb9000u},
-    {"449",1653248u,0x8c010dc0u,0x8c010e88u,0x8c15d2c8u,0x8c2f9000u}};
 static uint8_t *load_file(const char *path,size_t *bytes) {
     FILE *f=fopen(path,"rb");CHECK(f);CHECK(!fseek(f,0,SEEK_END));long n=ftell(f);CHECK(n>0);rewind(f);
     uint8_t *data=malloc((size_t)n);CHECK(data);CHECK(fread(data,1,(size_t)n,f)==(size_t)n);fclose(f);
@@ -122,26 +139,28 @@ static unsigned real(const char *list) {
     while(fgets(line,sizeof(line),f)) {
         char *tab=strchr(line,'\t');CHECK(tab);*tab=0;tab[1u+strcspn(tab+1u,"\n")]=0;
         line[strcspn(line,"-")]=0;
-        unsigned row=0u;while(row<6u && strcmp(six[row].id,line)) ++row;
-        CHECK(row<6u && !(seen&(1u<<row)));seen|=1u<<row;
+        unsigned row=0u;while(row<ROWS && strcmp(rows[row].id,line)) ++row;
+        CHECK(row<ROWS && !(seen&(1u<<row)));seen|=1u<<row;
         size_t n;uint8_t *data=load_file(tab+1u,&n),sha[32];sha_of(data,n,sha);
-        CHECK(n==six[row].bytes);
+        CHECK(n==rows[row].bytes);
         CHECK(kui_vmu_native_heap_b1_arena_plan(data,n,sha,BASE,&owner,&call,&hook));
         CHECK(owner.family==KUI_VMU_NATIVE_HEAP_ARENA && owner.image_bytes==n && owner.load==BASE &&
-            owner.initializer_slot==six[row].slot);
-        CHECK(call.load==six[row].load && call.call==six[row].load+2u && call.return_pr==six[row].load+6u &&
-            call.entry_begin==six[row].begin && call.entry_bytes==BYTES);
-        CHECK(hook.slot==six[row].slot && hook.target==six[row].target);
+            owner.initializer_slot==rows[row].slot);
+        CHECK(call.load==rows[row].load && call.call==rows[row].load+2u && call.return_pr==rows[row].load+6u &&
+            call.entry_begin==rows[row].begin && call.entry_bytes==BYTES);
+        CHECK(hook.slot==rows[row].slot && hook.target==rows[row].target);
         struct kui_vmu_native_heap_lease lease;
         CHECK(kui_vmu_native_heap_arena_lease(&owner,call.entry_begin,call.entry_bytes,BYTES,&lease));
         CHECK(kui_vmu_native_heap_lease_valid(&lease,NULL,NULL,1u));
-        /* It has an allocator of its own, and the old table has no row. */
+        /* It has an SDK allocator or none as listed, and the old table has
+         * no row. */
         struct kui_vmu_native_heap heap;struct kui_vmu_native_heap_call c;struct kui_vmu_native_heap_fixed_hook h;
-        CHECK(kui_vmu_native_heap_discover(data,n,BASE,&heap)==KUI_VMU_NATIVE_HEAP_FOUND);
+        CHECK(kui_vmu_native_heap_discover(data,n,BASE,&heap)==
+            (rows[row].pool?KUI_VMU_NATIVE_HEAP_FOUND:KUI_VMU_NATIVE_HEAP_NONE));
         CHECK(!kui_vmu_native_heap_arena_plan(data,n,sha,BASE,&owner,&c,&h));
         /* Each row refuses this program unless it is its own: the row's
          * identity forced onto it, only its own borrowed call is there. */
-        for(unsigned other=0;other<6u;other++) {
+        for(unsigned other=0;other<ROWS;other++) {
             const struct fixed_plan *p=&b1_arena_plans[other];
             CHECK((plan_for(p,1u,n,sha)!=NULL)==(other==row));
             struct fixed_plan forced=*p;forced.image_bytes=(uint32_t)n;memcpy(forced.sha256,sha,32u);
@@ -149,7 +168,7 @@ static unsigned real(const char *list) {
         }
         /* A changed byte of the borrowed call or its literal is refused,
          * with the digest of the changed program and with its own. */
-        const uint32_t load=six[row].load-BASE,slot=six[row].slot-BASE;
+        const uint32_t load=rows[row].load-BASE,slot=rows[row].slot-BASE;
         const size_t sites[]={load,load+1u,load+2u,load+3u,load+4u,load+5u,slot,slot+2u};
         for(unsigned i=0;i<sizeof(sites)/sizeof(sites[0]);i++) {
             uint8_t changed[32];data[sites[i]]^=1u;sha_of(data,n,changed);
@@ -159,7 +178,7 @@ static unsigned real(const char *list) {
         }
         free(data);
     }
-    fclose(f);CHECK(seen==0x3fu);return 6u;
+    fclose(f);CHECK(seen==(1u<<ROWS)-1u);return ROWS;
 }
 int main(int argc,char **argv) {
     synthetic();
@@ -168,7 +187,7 @@ int main(int argc,char **argv) {
         size_t n;uint8_t *data=load_file(argv[arg],&n),sha[32];sha_of(data,n,sha);
         CHECK(!kui_vmu_native_heap_b1_arena_plan(data,n,sha,BASE,&owner,&call,&hook));free(data);++refused;
     }
-    printf("B1 arena table: %u checks; %u of the 6 programs given, %u other programs refused\n",
-        checks,programs,refused);
+    printf("B1 arena table: %u checks; %u of the %u programs given, %u other programs refused\n",
+        checks,programs,ROWS,refused);
     return 0;
 }

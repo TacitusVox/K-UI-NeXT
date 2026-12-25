@@ -427,6 +427,65 @@ static const struct kui_game_vga_edit kui_memory_fit_seventh_cross_us[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+/* Rogue Spear (Europe) with CD music On: docs/cdda-rogue-spear-study.md 5 and
+ * 6.2, in reader R only. The disc's launcher runs RELEASE.BIN, and the row is
+ * that program's.
+ * - 202BB0: the address of the word that says where the game's heap starts
+ *   (one load reads it). It now names our own word at 8C010720, 8C4204E0, so
+ *   the heap starts 0x47000 bytes higher, above the reader's memory.
+ * - 00069C to 000723: the game loads and starts a fresh copy of itself before
+ *   every mission. Its last call before the jump, to a helper that does
+ *   nothing there, now goes to our own routine at 8C0106A0, in the place of
+ *   helpers nothing calls: the routine copies the reader's changes, and this
+ *   row's, onto the fresh copy. Its source is
+ *   docs/evidence/cdda-rogue-spear-study/carry.S; the test compares.
+ * - 121F02 and 122392: the two searches for a free sound port for a looping
+ *   sound ask 19 ports from port 43 on instead of 20. Port 62 stays free for
+ *   the CD music, which plays on ports 62 and 63. */
+static const struct kui_game_vga_edit kui_memory_fit_rogue_spear_eu[] = {
+    {0x00069c, 0xfe72, 0x06a0}, {0x00069e, 0x8c2c, 0x8c01}, {0x0006a0, 0xd21f, 0x57e4}, {0x0006a2, 0xe504, 0xd009},
+    {0x0006a4, 0x6322, 0x3708}, {0x0006a6, 0x73fc, 0xc709}, {0x0006a8, 0x343c, 0x6603}, {0x0006aa, 0x3453, 0x6466},
+    {0x0006ac, 0x8900, 0x2448}, {0x0006ae, 0x6453, 0x8909}, {0x0006b0, 0xe55f, 0x6566}, {0x0006b2, 0x3457, 0x6143},
+    {0x0006b4, 0x8b00, 0x317c}, {0x0006b6, 0x6453, 0x6046}, {0x0006b8, 0x000b, 0x2102}, {0x0006ba, 0x6043, 0x4510},
+    {0x0006bc, 0xd019, 0x8ffb}, {0x0006be, 0x000b, 0x7104}, {0x0006c0, 0x0009, 0xaff3}, {0x0006c2, 0xd419, 0x0009},
+    {0x0006c4, 0x6340, 0x000b}, {0x0006c6, 0x2338, 0xe0ff}, {0x0006c8, 0x8901, 0x0000}, {0x0006ca, 0x000b, 0x8c01},
+    {0x0006cc, 0x6043, 0x4278}, {0x0006ce, 0xe000, 0x8c2f}, {0x0006d0, 0x000b, 0x0003}, {0x0006d2, 0x0009, 0x0000},
+    {0x0006d4, 0xd415, 0x2d6c}, {0x0006d6, 0x6340, 0x8c2f}, {0x0006d8, 0x2338, 0x0001}, {0x0006da, 0x8d08, 0x0000},
+    {0x0006dc, 0xe500, 0x29ec}, {0x0006de, 0x6344, 0x8c2f}, {0x0006e0, 0x2338, 0x0001}, {0x0006e2, 0x8bfc, 0x0000},
+    {0x0006e4, 0x7401, 0x6f50}, {0x0006e6, 0x6340, 0x8c2f}, {0x0006e8, 0x2338, 0x0003}, {0x0006ea, 0x8ff8, 0x0000},
+    {0x0006ec, 0x7501, 0xfe8c}, {0x0006ee, 0x000b, 0x8c2c}, {0x0006f0, 0x6053, 0x0004}, {0x0006f2, 0xd50e, 0x0000},
+    {0x0006f4, 0x6350, 0xa408}, {0x0006f6, 0x2338, 0x8c24}, {0x0006f8, 0x8d0b, 0x0003}, {0x0006fa, 0xe600, 0x0000},
+    {0x0006fc, 0x3640, 0x2bb0}, {0x0006fe, 0x8b01, 0x8c21}, {0x000700, 0x000b, 0x0001}, {0x000702, 0x6053, 0x0000},
+    {0x000704, 0x6354, 0x1f00}, {0x000706, 0x2338, 0x8c13}, {0x000708, 0x8bfc, 0x0001}, {0x00070a, 0x6350, 0x0000},
+    {0x00070c, 0x2338, 0x2390}, {0x00070e, 0x8ff5, 0x8c13}, {0x000710, 0x7601, 0x0001}, {0x000712, 0xe000, 0x0000},
+    {0x000714, 0x000b, 0x069c}, {0x000716, 0x0009, 0x8c01}, {0x000718, 0x0009, 0x0022}, {0x00071a, 0x0009, 0x0000},
+    {0x00071c, 0x0009, 0x0000}, {0x00071e, 0x0009, 0x0000}, {0x000720, 0xdf18, 0x04e0}, {0x000722, 0x8c25, 0x8c42},
+    {0x121f02, 0xe314, 0xe313}, {0x122392, 0xe314, 0xe313}, {0x202bb0, 0x3f54, 0x0720}, {0x202bb2, 0x8c31, 0x8c01},
+};
+#endif
+
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+/* Test Drive V-Rally (US) and V-Rally 2 Expert Edition (E) with CD music On:
+ * docs/cdda-v-rally-study.md, in their own reader only. The game gives its
+ * memory-card library work memory for eight 1 MB cards. With memory for eight
+ * 256 KB cards it asks its heap for 0x59000 bytes less: the library's capacity
+ * goes from 122 to 33 (one immediate) and the buffer from 0x7A100 to 0x21100
+ * bytes (one literal). The word at the program's end, where the game's heap
+ * starts, goes up by the lease's 0x47000 bytes: the reader gets the place.
+ * The last halfword is the game's own sound slots, 62 instead of 64 (one
+ * immediate): slot and channel are the same number, and the music plays on
+ * 62 and 63. */
+static const struct kui_game_vga_edit kui_memory_fit_vrally_us[] = {
+    {0x0ade54, 0xe47a, 0xe421}, {0x0ade74, 0xa100, 0x1100}, {0x0ade76, 0x0007, 0x0002},
+    {0x23cd2c, 0xfa80, 0x6a80}, {0x23cd2e, 0x8c35, 0x8c3a}, {0x0a9cd0, 0xe040, 0xe03e},
+};
+static const struct kui_game_vga_edit kui_memory_fit_vrally2_eu[] = {
+    {0x0ad880, 0xe47a, 0xe421}, {0x0ad8a0, 0xa100, 0x1100}, {0x0ad8a2, 0x0007, 0x0002},
+    {0x23c6ec, 0xf360, 0x6360}, {0x23c6ee, 0x8c35, 0x8c3a}, {0x0a96fc, 0xe040, 0xe03e},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -526,6 +585,22 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T41301N", "V1.000", 'U', 1709892u, 0x84379c0cu,
         kui_memory_fit_seventh_cross_us,
         sizeof(kui_memory_fit_seventh_cross_us) / sizeof(kui_memory_fit_seventh_cross_us[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    {"T45002D-05", "V1.001", 'E', 3215524u, 0xcda7d79cu,
+        kui_memory_fit_rogue_spear_eu,
+        sizeof(kui_memory_fit_rogue_spear_eu) / sizeof(kui_memory_fit_rogue_spear_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    {"T15110N", "V1.001", 'U', 2401060u, 0x4f65a454u,
+        kui_memory_fit_vrally_us,
+        sizeof(kui_memory_fit_vrally_us) / sizeof(kui_memory_fit_vrally_us[0]),
+        NULL, 0, NULL, 0},
+    {"T15105D 50", "V0.002", 'E', 2399460u, 0x9ad00b70u,
+        kui_memory_fit_vrally2_eu,
+        sizeof(kui_memory_fit_vrally2_eu) / sizeof(kui_memory_fit_vrally2_eu[0]),
         NULL, 0, NULL, 0},
 #endif
 };

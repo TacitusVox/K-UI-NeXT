@@ -571,11 +571,15 @@ test-games-native-route:
 test-games-native-cdda-route:
 	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',) $(if $(CDDA_CART_MODULE),--cart-module '$(CDDA_CART_MODULE)',)
 .PHONY: test-native-direct-start
-test-native-direct-start: build/test-native-direct-start
+test-native-direct-start: build/test-native-direct-start build/test-native-direct-start-rogue-spear
 	./build/test-native-direct-start
+	./build/test-native-direct-start-rogue-spear
 build/test-native-direct-start: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude $< -o $@
+build/test-native-direct-start-rogue-spear: tests/test_native_direct_start.c src/core/native_direct_start.c include/kui/native_direct_start.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -DKUI_NATIVE_ROGUE_SPEAR=1 $(SANITIZERS) -Iinclude $< -o $@
 .PHONY: test-games-native-witness
 test-games-native-witness:
 	python3 tests/test_games_native_witness.py

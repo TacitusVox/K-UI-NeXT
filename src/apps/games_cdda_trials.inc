@@ -17,8 +17,6 @@ struct cdda_trial {
     uint8_t sha256[32];
     const struct cdda_trial_reader *reader;
 };
-static const struct cdda_trial_reader trial_d={
-    "0:/KUI/apps/games/retail-native-cdda-d.kui","1926a68fb9b8",377896u,0x6729e20cu};
 /* Yamazaki (Japan) (docs/cdda-yamazaki-study.md 7.3): the standard reader
  * with SCI3, runs and their fixes, the 224-slot track map and Yamazaki's
  * memory-fit row. */
@@ -65,6 +63,20 @@ static const struct cdda_trial_reader trial_s={
 static const struct cdda_trial_reader trial_b1={
     "0:/KUI/apps/games/retail-native-cdda-b1.kui","9b45e89e94cc",375628u,0x75b6a64fu};
 #endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+/* Rogue Spear (Europe) (docs/cdda-rogue-spear-study.md 6): the standard
+ * reader with SCI3, runs and their fixes, round B1's fixed places, the
+ * 224-slot track map and this program's own place, carry and memory row. It
+ * runs no other program. */
+static const struct cdda_trial_reader trial_r={
+    "0:/KUI/apps/games/retail-native-cdda-r.kui","1a35e65b2b25",376384u,0xd6b6a094u};
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+/* Test Drive V-Rally (US) and V-Rally 2 (E) (docs/cdda-v-rally-study.md): the
+ * B1 reader with their two places and the memory-fit rows that free them. */
+static const struct cdda_trial_reader trial_vr={
+    "0:/KUI/apps/games/retail-native-cdda-vr.kui","597176e37754",376080u,0x070ba6abu};
+#endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
 /* Cleopatra Fortune (Japan) (docs/cdda-cleopatra-study.md 4): the standard
  * reader with SCI3, runs and their fixes, and the pd 2.02 controller driver.
@@ -105,7 +117,7 @@ static const struct cdda_trial_reader trial_t={
 /* The same readers with SCI3 and runs (docs/cdda-run-readers.md), and then
  * with the runs' three fixes (docs/cdda-run-fix.md): the same path takes
  * each of these files, so an earlier reader goes back on the card
- * without another K-UI. Readers D and M were never accepted and have none. */
+ * without another K-UI. Reader M was never accepted and has none. */
 struct cdda_reader_id {const char *build;uint32_t bytes,crc;};
 static const struct {const struct cdda_trial_reader *reader;struct cdda_reader_id id;} cdda_trial_runs[]={
     {&trial_f,{"5f4ca741dcf0",375204u,0x663b1392u}},
@@ -160,10 +172,6 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"HDR-0050","V1.005","J",911140u,0xd6a1cbd6u,
             {0x54,0x36,0x1e,0xdb,0x72,0x93,0x59,0xe9,0xd9,0x44,0x0f,0xc1,0x4d,0xcc,0xd8,0x75,
              0x14,0xf5,0x55,0x6b,0x66,0x6d,0x13,0xb9,0x9a,0x45,0xf2,0xe7,0x56,0xb7,0x94,0x3c},&trial_y},
-        /* Rogue Spear, Europe */
-        {"T45002D-05","V1.001","E",169120u,0x6fd4baecu,
-            {0x08,0x54,0x77,0x57,0x33,0xe5,0xb0,0xe5,0x82,0x4c,0x38,0x22,0x91,0xd8,0xe3,0x4c,
-             0x1a,0xbf,0x95,0xc6,0xcd,0xa4,0x82,0xfc,0x25,0x94,0xd1,0x89,0x7e,0xe3,0x22,0xcc},&trial_d},
         /* Vanishing Point, US */
         {"T-8110N","V1.001","U",1512224u,0x417459b1u,
             {0xa5,0x10,0x0e,0x07,0x2a,0x74,0xc2,0x5c,0xdd,0x09,0xec,0xe9,0xf9,0x78,0xe0,0x8a,
@@ -286,6 +294,24 @@ static const struct cdda_trial *cdda_trial_find(const struct kui_game_metadata *
         {"T18805M","V1.002","J",1653248u,0xba71a856u,
             {0xd5,0x5f,0xa6,0x57,0x4c,0xef,0x56,0xce,0xa4,0xc3,0x11,0xab,0x23,0x4c,0x3a,0xbb,
              0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},&trial_b1},
+#endif
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+        /* Rogue Spear, Europe (docs/cdda-rogue-spear-study.md 6.3). As Looney
+         * Tunes' row: the size is the launcher's, the CRC-32 and SHA-256 are
+         * RELEASE.BIN's. */
+        {"T45002D-05","V1.001","E",169120u,0xcda7d79cu,
+            {0xd9,0x21,0x1e,0x59,0x3e,0xd3,0x76,0xaa,0x9f,0x65,0x5b,0x22,0x06,0x9f,0xff,0xde,
+             0xb8,0x84,0xe2,0x92,0x23,0xaf,0xba,0x2e,0x01,0x80,0xbd,0x07,0xe8,0x81,0x12,0x1d},&trial_r},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+        /* Test Drive V-Rally, US */
+        {"T15110N","V1.001","U",2401060u,0x4f65a454u,
+            {0x7b,0x65,0xeb,0x90,0x67,0x04,0x6e,0x2e,0x6c,0x32,0x01,0x1c,0x75,0x64,0xaf,0x43,
+             0x0d,0xe2,0x99,0x0b,0x1a,0x00,0xda,0xda,0x0c,0x25,0x25,0x97,0xa1,0xfb,0x2b,0xad},&trial_vr},
+        /* V-Rally 2 Expert Edition, Europe */
+        {"T15105D 50","V0.002","E",2399460u,0x9ad00b70u,
+            {0x49,0x3d,0x1e,0x75,0x21,0xab,0x33,0xe5,0xfa,0xf0,0x0c,0x9e,0x00,0x1a,0x1f,0x08,
+             0x15,0x91,0x03,0xe8,0x50,0x88,0x77,0x0f,0xf4,0xef,0xb8,0x74,0x7e,0x72,0xa0,0x6c},&trial_vr},
 #endif
 #if defined(KUI_NATIVE_PD202) && KUI_NATIVE_PD202
         /* Cleopatra Fortune, Japan (docs/cdda-cleopatra-study.md) */

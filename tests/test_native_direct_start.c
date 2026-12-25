@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Direct start's table (docs/cdda-f2-handover-spec.md, 5.6 check 1;
- * docs/cdda-looney-tunes-round-a-spec.md, 2.1): each row is found for its
+ * docs/cdda-looney-tunes-round-a-spec.md, 2.1; docs/cdda-rogue-spear-study.md
+ * 6.3, with KUI_NATIVE_ROGUE_SPEAR=1): each row is found for its
  * product, version, area, boot file name and size, and not for a disc that
  * differs in any one of them, nor for the other row's disc; each row's
  * launcher and target checks take exactly its own CRC, size and hash. */
@@ -64,7 +65,24 @@ static void row_checks(const struct kui_native_direct_start *row,const struct ku
     CHECK(!kui_native_direct_start_target(row,other->target_bytes,other->target_sha256));
 }
 int main(void) {
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    CHECK(sizeof(rows)/sizeof(rows[0])==3u);
+    const struct kui_native_direct_start *rs=&rows[2];
+    CHECK(!strcmp(rs->product,"T45002D-05") && !strcmp(rs->version,"V1.001") && !strcmp(rs->region,"E"));
+    CHECK(rs->ip_crc32==UINT32_C(0x61798ecf) && rs->launcher_bytes==169120u);
+    CHECK(!strcmp(rs->target,"RELEASE.BIN") && rs->target_bytes==3215524u);
+    CHECK(rs->launcher_sha256[0]==0x08u && rs->launcher_sha256[31]==0xccu);
+    CHECK(rs->target_sha256[0]==0xd9u && rs->target_sha256[31]==0x1du);
+    row_checks(rs,&rows[0],"T45002N","V1.000","U");
+    row_checks(rs,&rows[1],"T45002D","V1.002","J");
+    row_checks(&rows[0],rs,"T45002D-05","V1.001","E");
+    row_checks(&rows[1],rs,"T45002D-05","V1.000","U");
+#else
     CHECK(sizeof(rows)/sizeof(rows[0])==2u);
+    struct kui_game_metadata none=disc(&rows[1]);
+    snprintf(none.product,sizeof(none.product),"T45002D-05");none.boot_bytes=169120u;
+    CHECK(!kui_native_direct_start_candidate(&none));
+#endif
     const struct kui_native_direct_start *ut=&rows[0],*lt=&rows[1];
     /* The F-2 spec's row (5.1) and round A's (2.1), as compiled. */
     CHECK(!strcmp(ut->product,"T15125N") && !strcmp(ut->version,"V1.000") && !strcmp(ut->region,"U"));
@@ -83,8 +101,8 @@ int main(void) {
     /* A disc with one row's fields and the other's launcher size: neither. */
     m=disc(ut);m.boot_bytes=lt->launcher_bytes;CHECK(!kui_native_direct_start_candidate(&m));
     m=disc(lt);m.boot_bytes=ut->launcher_bytes;CHECK(!kui_native_direct_start_candidate(&m));
-    printf("Direct start table: %u checks passed; each of the 2 rows is found for its product, version, area, boot "
+    printf("Direct start table: %u checks passed; each of the %u rows is found for its product, version, area, boot "
         "file name and size only, never for the other's disc; the launcher and target checks take exactly the "
-        "row's own CRC, size and hash\n",checks);
+        "row's own CRC, size and hash\n",checks,(unsigned)(sizeof(rows)/sizeof(rows[0])));
     return 0;
 }

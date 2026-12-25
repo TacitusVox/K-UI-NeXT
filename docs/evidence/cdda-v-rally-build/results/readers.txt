@@ -1,0 +1,12 @@
+reader vr built twice, and two delivered readers and reader r from the same tree (build, label, size, SHA-256):
+vr  597176e37754 376144 b7d90f4c61ade3da the same bytes as the first build
+b1 9b45e89e94cc 375692 3a32140ac7385286 the delivered bytes
+std 1897440c59f4 375408 873d408ba0f587c5 the delivered bytes
+r 1a35e65b2b25 376448 3b1b9f0d4d4d0104 the bytes of ../cdda-rogue-spear-build
+
+reader vr against round B1's recipe without TOY_VRALLY=1, same label:
+  resident-sci.bin 14304 -> 14304 bytes, same
+  resident-legacy.bin 15124 -> 15124 bytes, same
+  native-ra-aux.bin 30720 -> 30720 bytes, same
+  native-worker.bin 54528 -> 54528 bytes, same
+  stage.bin 367436 -> 367888 bytes, differs

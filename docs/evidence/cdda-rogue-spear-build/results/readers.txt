@@ -1,0 +1,14 @@
+reader r, built twice, and four delivered readers from the same tree (build, label, size, SHA-256):
+r2 1a35e65b2b25 376448 3b1b9f0d4d4d0104 the same bytes as the first build
+b1 9b45e89e94cc 375692 3a32140ac7385286 the delivered bytes
+std 1897440c59f4 375408 873d408ba0f587c5 the delivered bytes
+y 091554d03891 375472 a10b32db87e5e4cc the delivered bytes
+pd202 2109d2a0ef78 376392 6681ed9e9cfd5ac9 the delivered bytes
+
+reader r against the same recipe without TOY_ROGUE_SPEAR=1, same label:
+  resident-sci.bin 14304 -> 14304 bytes, same
+  resident-legacy.bin 15124 -> 15124 bytes, same
+  native-ra-aux.bin 30720 -> 30720 bytes, same
+  native-worker.bin 54528 -> 54528 bytes, differs
+  stage.bin 367436 -> 368192 bytes, differs
+  the worker's one changed function: _kui_vmu_native_passive_arm, 1222 -> 1210 instructions (of 191 functions)

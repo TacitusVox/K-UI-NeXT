@@ -787,6 +787,18 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_HEAP_RESTART
     native_restart_install();
 #endif
+#if KUI_NATIVE_ROGUE_SPEAR
+    /* docs/cdda-rogue-spear-study.md 6.2 (R2): the game starts itself again
+     * before every mission and then makes the borrowed call once more. The
+     * coherence install above was the last to need the low heap hook in the
+     * literal; it gets back the call target it held (as in
+     * native_passive_lease_only), and the worker does not witness it. */
+    if(native_arena) {
+        *(volatile uint32_t *)(uintptr_t)native_heap.initializer_slot=native_fixed_hook.target;
+        native_publish(native_heap.initializer_slot);
+        if(native_word(native_heap.initializer_slot|0x20000000u)!=native_fixed_hook.target) native_report(9u,0x5eu);
+    }
+#endif
 #if KUI_NATIVE_EARLY_SDK
     /* docs/cdda-early-sdk-spec.md 3.6: at 2 mod 4 the encoder gives
      * D001 402B 0009 lo hi 0009; families 1 to 3 keep today's array. */

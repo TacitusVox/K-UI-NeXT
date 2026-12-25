@@ -52,6 +52,10 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # Round B1 (docs/cdda-b1-build-spec.md 4, TOY_B1_ARENA): after the replay, the
 # B1 stage stops without a replayed arena record, before any discovery. It
 # can only refuse a program; no other stage has the block.
+# The two V-Rally places (docs/cdda-v-rally-study.md 7.2, TOY_VRALLY): right
+# after that block, the stage stops a program at one of them unless its own
+# memory row is the one matched and will apply. It can only refuse a program;
+# no other reader has the block.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
      "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
@@ -65,7 +69,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "30b075285eae3107cc276ec5288f16dd67f3002f9b253cb61d33becb4e0a0882"),
+     "25fa877e5a80ba80025f016f5a683349829dd8b33addceb8d87fca306bdd9d63"),
 )
 
 
