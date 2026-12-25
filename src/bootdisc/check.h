@@ -15,6 +15,13 @@
 #define KUI_BOOT5_MAX_MEMORY (14u * 1024u * 1024u)
 #define KUI_BOOT5_PIECE 131072u
 
+/* The ports in the order they are asked. On Auto the card port (SCI) comes
+ * first, then the serial adapter (SCIF), then IDE: the owner's order of
+ * 25 December 2026. Version 4 asks the serial adapter first, which costs
+ * about 0.29 s at every start on a console without one. Returns
+ * KUI_STORAGE_AUTO after the last port, as kui_boot_transport_at(). */
+unsigned kui_boot_port_at(unsigned filter, unsigned attempt);
+
 struct kui_boot_header {
     uint32_t payload_bytes, memory_bytes, crc32;
     char build[13];

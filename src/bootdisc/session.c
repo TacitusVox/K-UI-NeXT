@@ -19,7 +19,7 @@ enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode 
     /* A card without a program on one port must not hide a program on
      * another. Only a checked program chooses the port. */
     for(unsigned attempt = 0;; attempt++) {
-        unsigned candidate = kui_boot_transport_at(transport_filter, attempt);
+        unsigned candidate = kui_boot_port_at(transport_filter, attempt);
         if(candidate == KUI_STORAGE_AUTO) break;
         if(hooks->cancelled()) { fault = KUI_BOOT_FAULT_STOPPED; break; }
         if(kui_boot_storage_halted()) { fault = KUI_BOOT_FAULT_HALTED; break; }

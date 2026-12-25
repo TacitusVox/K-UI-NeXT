@@ -238,6 +238,14 @@ int main(int argc, char **argv) {
     disk_blocks = (uint32_t)(size / 512);
     header_rules();
     search_rules();
+    /* Auto asks the card port, the serial adapter, then IDE; a chosen port alone. */
+    assert(kui_boot_port_at(KUI_STORAGE_AUTO, 0) == KUI_STORAGE_SCI &&
+        kui_boot_port_at(KUI_STORAGE_AUTO, 1) == KUI_STORAGE_SCIF &&
+        kui_boot_port_at(KUI_STORAGE_AUTO, 2) == KUI_STORAGE_IDE &&
+        kui_boot_port_at(KUI_STORAGE_AUTO, 3) == KUI_STORAGE_AUTO);
+    for(unsigned port = 0; port < KUI_STORAGE_AUTO; port++)
+        assert(kui_boot_port_at(port, 0) == port && kui_boot_port_at(port, 1) == KUI_STORAGE_AUTO);
+    assert(kui_boot_port_at(KUI_STORAGE_AUTO + 1u, 0) == KUI_STORAGE_AUTO);
 
     uint32_t bytes;
     /* K-UI's size, the port record across the first piece's end. */

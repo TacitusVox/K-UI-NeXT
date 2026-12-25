@@ -10,6 +10,13 @@ static uint32_t le32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
 }
 
+unsigned kui_boot_port_at(unsigned filter, unsigned attempt) {
+    static const uint8_t order[] = {KUI_STORAGE_SCI, KUI_STORAGE_SCIF, KUI_STORAGE_IDE};
+    if(filter == KUI_STORAGE_AUTO)
+        return attempt < sizeof(order) ? order[attempt] : KUI_STORAGE_AUTO;
+    return filter < KUI_STORAGE_AUTO && attempt == 0 ? filter : KUI_STORAGE_AUTO;
+}
+
 /* kui_runtime_header()'s rules, with this disc's two limits. */
 enum kui_boot_fault kui_boot_header_check(const uint8_t header[KUI_BOOT5_HEADER_BYTES],
     uint64_t file_bytes, struct kui_boot_header *out) {
