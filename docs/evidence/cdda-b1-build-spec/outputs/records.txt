@@ -1,0 +1,36 @@
+1147-T30801M-SHUTOKOU-BATTLE size 1071264 whole-file yes | layout yes rule 0 | SDK heap answer 1 | B1 row yes
+  arena 8CD59000-8CDA0000 | call 8C0102E2 literal 8C010384 target 8C09EC70 return 8C0102E6
+  driver family 2 submit 8C0CDBEC | exits by today's pass, family 7, count 2 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC1218C0 rx AC1158A0 inputs from 0C1158A0 to 0C1158A0 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C0CD2D8 outside the arena
+1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE size 1066976 whole-file yes | layout yes rule 0 | SDK heap answer 1 | B1 row yes
+  arena 8CD59000-8CDA0000 | call 8C0102E2 literal 8C010384 target 8C09F190 return 8C0102E6
+  driver family 2 submit 8C0CCC4C | exits by today's pass, family 7, count 2 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC120800 rx AC1147E0 inputs from 0C1147E0 to 0C1147E0 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C0CC338 outside the arena
+1324-T40202N-TOKYO-XTREME-RACER size 1066880 whole-file yes | layout yes rule 0 | SDK heap answer 1 | B1 row yes
+  arena 8CD59000-8CDA0000 | call 8C0102E2 literal 8C010384 target 8C09F130 return 8C0102E6
+  driver family 2 submit 8C0CCBEC | exits by today's pass, family 7, count 2 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC1207A0 rx AC114780 inputs from 0C114780 to 0C114780 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C0CC2D8 outside the arena
+1358-T-8101D-50-TRICKSTYLE size 1100316 whole-file yes | layout yes rule 0 | SDK heap answer 1 | B1 row yes
+  arena 8CDB9000-8CE00000 | call 8C0BD39E literal 8C0BD448 target 8C10320C return 8C0BD3A2
+  driver family 2 submit 8C1176A0 | exits by today's pass, family 7, count 2 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC1D3DE0 rx AC1C7DC0 inputs from 0C1C7DB0 to 0C1C7DB0 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C10DB40 outside the arena
+1359-T-8102N-TRICKSTYLE size 1096412 whole-file yes | layout yes rule 0 | SDK heap answer 1 | B1 row yes
+  arena 8CDB9000-8CE00000 | call 8C0BC916 literal 8C0BC984 target 8C0F852C return 8C0BC91A
+  driver family 2 submit 8C1167A4 | exits by today's pass, family 7, count 2 | deferred start-up no
+  layout rx form 0 inputs 1 | raw buffers tx AC1D2EA0 rx AC1C6E80 inputs from 0C1C6E74 to 0C1C6E74 | words inside the arena 0
+  record: schema yes, kind 3, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C1076C0 outside the arena
+449-T18805M-FIRE-PROWRESTLING-D size 1653248 whole-file yes | layout yes rule 2 | SDK heap answer 1 | B1 row yes
+  arena 8C2F9000-8C340000 | call 8C010DC2 literal 8C010E88 target 8C15D2C8 return 8C010DC6
+  driver family 1 submit 8C185C38 | exits by the rule pass, family 13, count 3 | deferred start-up no
+  layout rx form 1 inputs 12 | raw buffers tx AC1ADD80 rx AC127720 inputs from 0C1A7BF8 to 0C1AD558 | words inside the arena 0
+  record: schema yes, kind 6, encoded yes, replayed equal yes
+  lease made yes | clear of the stage yes (K-UI's window yes) | over the program no | SCI family 1 vector 8C184F10 outside the arena
