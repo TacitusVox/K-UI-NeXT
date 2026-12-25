@@ -775,6 +775,139 @@ done:
     return ok;
 }
 
+/* ---- Card space: deleting the marked rows ---- */
+static bool row_marked(const uint32_t *set, unsigned row) { return (set[row / 32u] >> (row % 32u)) & 1u; }
+/* The table says where to look; only the card says what is deleted. Nothing
+ * in the top folder, nothing K-UI needs, no save folder and nothing in one
+ * is ever taken, whatever the table and the marks say. A row is deleted
+ * only if, immediately before, the card holds it as it was measured: the
+ * same volume, the same entry, and for a folder a fresh walk of everything
+ * in it with the same check value, counts and bytes. A row that fails this
+ * stays whole and the list goes on. A read error, a failed delete or Stop
+ * ends the list; rows not reached stay whole. */
+bool kui_files_sizes_delete(const struct kui_files_sizes *table, const uint32_t marks[2], uint32_t gone[2],
+                            struct kui_app_status *out, kui_log_fn log, kui_cancel_fn cancel,
+                            kui_app_progress_fn progress) {
+    if(!out) return false;
+    memset(out, 0, sizeof(*out));
+    if(gone) gone[0] = gone[1] = 0;
+    const char *problem = NULL;
+    unsigned wanted = 0; /* marked rows */
+    uint64_t total = 0;  /* unlinks, when every marked row is deleted */
+    if(!table || !marks || !gone || table->count > KUI_FILES_SIZES_MAX ||
+       !memchr(table->path, 0, sizeof(table->path)) || !kui_files_path_valid(table->path)) problem = "Invalid operation";
+    else if(!table->path[1]) problem = "Top of the card: open a folder to mark items.";
+    else {
+        for(unsigned i = 0; i < table->count; ++i) {
+            if(!row_marked(marks, i)) continue;
+            const struct kui_files_sized *row = &table->rows[i];
+            ++wanted;
+            total += row->directory ? (uint64_t)row->files + row->folders + 1u : 1u;
+        }
+        if(!wanted) problem = "Nothing is marked";
+    }
+    if(problem) { say(out, "%s", problem); finish_status(out, false, false); return false; }
+    if(stopped(cancel)) { say(out, "Stopped before starting"); finish_status(out, false, true); return false; }
+    struct session session = {0};
+    struct walker *walker = malloc(sizeof(*walker));
+    struct deletion d = {0}; /* One count for the whole list, so the bar runs through. */
+    unsigned deleted = 0, kept = 0;
+    uint64_t freed = 0;
+    const char *failed = NULL, *partial = NULL; /* Row names: they live in the table. */
+    bool started = false, was_stopped = false;
+    uint32_t volume;
+    char path[KUI_FILES_PATH_CAP], from[CARD_CAP]; /* A failed delete may name from until the end. */
+    problem = "Insufficient memory";
+    if(!walker) goto done;
+    if(!begin(&session, true, log, &problem)) goto done;
+    /* A Stop can arrive while the two drivers compare the volume. */
+    if(stopped(cancel)) { was_stopped = true; goto done; }
+    if(!volume_crc(&session.fs, &volume)) { problem = "Cannot identify the volume"; goto done; }
+    if(volume != table->volume_crc) { problem = CHANGED; goto done; }
+    started = true;
+    for(unsigned i = 0; i < table->count; ++i) {
+        if(!row_marked(marks, i)) continue;
+        if(stopped(cancel)) { was_stopped = true; break; }
+        const struct kui_files_sized *row = &table->rows[i];
+        if(row->keep != KUI_FILES_KEEP_NO || !memchr(row->name, 0, sizeof(row->name)) ||
+           !kui_files_join(path, table->path, row->name) || !card(from, path) ||
+           kui_files_protected(path) || saves_at(path) != KUI_FILES_SAVES_NONE) { ++kept; continue; }
+        FILINFO info;
+        FRESULT r = stat_path(path, &info);
+        if(r != FR_OK && !missing(r)) { problem = "Cannot read this item"; d.result = r; failed = row->name; break; }
+        if(r != FR_OK || ((info.fattrib & AM_DIR) != 0) != row->directory ||
+           entry_crc(0, info.fname, &info) != row->source_crc) { ++kept; continue; }
+        if(!row->directory) {
+            r = remove_one(from);
+            if(r != FR_OK) { problem = "Cannot delete this file"; d.result = r; failed = row->name; break; }
+            ++d.files;
+            out->total = total;
+            out->done = (uint64_t)d.files + d.folders;
+            say(out, "Deleting: %u of %llu items", d.files + d.folders, (unsigned long long)total);
+            report(progress, out);
+        } else {
+            /* The whole fresh walk ends before this folder's first unlink. */
+            struct tally t = {0};
+            const char *fault = count_tree(walker, from, 0, &t, out, progress, cancel);
+            if(fault == STOPPED) { was_stopped = true; break; }
+            if(fault && walker->result != FR_OK && !missing(walker->result)) {
+                problem = fault; d.result = walker->result; failed = row->name;
+                break;
+            }
+            if(fault || walker->tree_crc != row->tree_crc || t.files != row->files ||
+               t.folders != row->folders || t.bytes != row->bytes) { ++kept; continue; }
+            unsigned before = d.files + d.folders;
+            fault = delete_tree(walker, from, &d, out, total, progress, cancel);
+            unsigned taken = d.files + d.folders - before;
+            /* A Stop seen after the folder's last unlink still deleted it. */
+            if(fault == STOPPED && (uint64_t)taken == (uint64_t)row->files + row->folders + 1u) {
+                was_stopped = true;
+                fault = NULL;
+            }
+            if(fault) {
+                /* Cut short, it is a smaller folder that the row no longer describes. */
+                if(taken) { gone[i / 32u] |= UINT32_C(1) << (i % 32u); partial = row->name; }
+                if(fault == STOPPED) was_stopped = true;
+                else { problem = fault; failed = row->name; }
+                break;
+            }
+        }
+        gone[i / 32u] |= UINT32_C(1) << (i % 32u);
+        ++deleted;
+        freed += row->bytes;
+        if(was_stopped) break;
+    }
+done:;
+    bool closed = end(&session, &problem), ok = false;
+    if(!closed) {
+        /* An unsafe handback takes precedence over the result and over Stop. */
+        was_stopped = false;
+        say(out, "%s", problem);
+        if(deleted || partial) note(out, "%u of %u items deleted before release.", deleted, wanted);
+    } else if(!started) say(out, "%s", was_stopped ? "Stopped before starting" : problem);
+    else if(was_stopped) say(out, "Delete stopped. %u of %u items deleted.", deleted, wanted);
+    else if(problem) {
+        say(out, "%u of %u items deleted. Failed at %.80s", deleted, wanted, failed);
+        if(d.result != FR_OK) note(out, "%s (FatFs %u)", problem, (unsigned)d.result);
+        else note(out, "%s", problem);
+        if(log) log("Delete failed at %s: %s", d.failed ? d.failed : failed, out->lines[0]);
+    } else if(!deleted) say(out, "Nothing was deleted.");
+    else {
+        char size[16];
+        kui_files_size_text(size, freed);
+        say(out, "Deleted %u item%s, %s", deleted, deleted == 1u ? "" : "s", size);
+        ok = deleted == wanted;
+    }
+    if(closed && started) {
+        if(partial) note(out, "%.60s is partly deleted.", partial);
+        if(kept) note(out, "%u changed or protected item%s kept; measure again.", kept, kept == 1u ? "" : "s");
+    }
+    free(walker);
+    finish_status(out, ok, was_stopped);
+    if(log) log("Files delete marked %s: %s", table->path, out->message);
+    return ok;
+}
+
 /* ---- Preview ---- */
 bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview *out,
                        kui_log_fn log, kui_cancel_fn cancel, kui_app_progress_fn progress) {

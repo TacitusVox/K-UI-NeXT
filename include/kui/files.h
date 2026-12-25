@@ -40,7 +40,7 @@ enum kui_files_saves { KUI_FILES_SAVES_NONE, KUI_FILES_SAVES_CARDS, KUI_FILES_SA
 enum kui_files_op { KUI_FILES_OP_NONE, KUI_FILES_OP_DETAILS, KUI_FILES_OP_COPY,
     KUI_FILES_OP_MOVE, KUI_FILES_OP_DELETE, KUI_FILES_OP_RENAME, KUI_FILES_OP_MKDIR,
     /* Card space, with its own worker function: never a preview or commit. */
-    KUI_FILES_OP_SIZES };
+    KUI_FILES_OP_SIZES, KUI_FILES_OP_DELETE_MARKED };
 
 struct kui_files_entry {
     char name[KUI_FILES_NAME_CAP];
@@ -181,6 +181,11 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
  * written. Without true the table is not to be used. */
 bool kui_files_sizes(const char *path, struct kui_files_sizes *out, struct kui_app_status *status,
                      kui_log_fn log, kui_cancel_fn cancel, kui_app_progress_fn progress);
+/* Deletes the marked rows of a table that kui_files_sizes gave, each only if
+ * the card still holds it as measured. gone: the rows that were taken away. */
+bool kui_files_sizes_delete(const struct kui_files_sizes *table, const uint32_t marks[2], uint32_t gone[2],
+                            struct kui_app_status *out, kui_log_fn log, kui_cancel_fn cancel,
+                            kui_app_progress_fn progress);
 /* Checks an operation before it is confirmed. DETAILS, COPY and DELETE count
  * everything below a folder; COPY checks free space and picks the name;
  * MOVE picks the name. Nothing is written. */
