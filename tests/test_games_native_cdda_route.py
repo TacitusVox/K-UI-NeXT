@@ -126,7 +126,8 @@ def run(command, env=None):
 
 def build(work, direct=False):
     """build/games-retail's own recipe, with the virtual-card code and launch timing; direct: with
-    K-UI's direct start switch (Makefile.dc) and the test's own row (direct.row) for an authored pair."""
+    K-UI's direct start and short start switches (Makefile.dc) and the test's own rows (direct.row,
+    short.row) for authored discs."""
     plan = run(["make", "-n", "-B", "build/games-retail"]).stdout
     commands = [shlex.split(line) for line in plan.splitlines() if "tests/games_retail.c" in line and " -o " in line]
     assert len(commands) == 1
@@ -143,7 +144,8 @@ def build(work, direct=False):
                 "-Wl,--wrap=kui_vmu_native_resolution_cache_build_prefixed"]
     command += [source for source in EXTRA_SOURCES if source not in command]
     if direct:
-        command += ["-DKUI_NATIVE_DIRECT_START=1", "-Wl,--wrap=kui_native_direct_start_candidate"]
+        command += ["-DKUI_NATIVE_DIRECT_START=1", "-Wl,--wrap=kui_native_direct_start_candidate",
+                    "-DKUI_NATIVE_SHORT_START=1", "-Wl,--wrap=kui_native_short_start_candidate"]
     run(command)
     return binary
 
@@ -490,6 +492,26 @@ def make_direct_disc(folder, game, launcher_change=False, ip_change=False, entry
         f"KUI-TEST V1.000 JUE {zlib.crc32(ip):08x} {len(launcher)} {hashlib.sha256(launcher).hexdigest()} "
         f"{DIRECT_TARGET} {len(game)} {hashlib.sha256(game).hexdigest()}\n", encoding="ascii")
     return dict(ip_crc=zlib.crc32(ip), launcher=launcher, first=first)
+
+
+def make_short_disc(folder, program, tail, change=None, row=True):
+    """make_disc's fixture whose boot file is PROGRAM and then TAIL, bytes that the game never uses, and
+    short.row: the test's own short start row. The row holds the file as made; change then alters one byte
+    of the program, of the tail or of the boot sectors (outside the IP fields K-UI reads)."""
+    from games_fixture import RAW, DATA
+    size = make_disc(folder, executable=program + tail)
+    assert size == len(program) + len(tail)
+    track = folder / "track03.bin"
+    raw = bytearray(track.read_bytes())
+    at = lambda lba, offset=0: lba * RAW + 16 + offset
+    ip = b"".join(bytes(raw[at(n):at(n) + DATA]) for n in range(16))
+    if row:
+        (folder / "short.row").write_text(
+            f"KUI-TEST V1.000 JUE 1ST_READ.BIN {zlib.crc32(ip):08x} {size} {len(program)} "
+            f"{hashlib.sha256(program).hexdigest()}\n", encoding="ascii")
+    if change:
+        raw[{"program": at(21, 500), "tail": at(21 + (size - 1) // DATA, 100), "boot sectors": at(3, 77)}[change]] ^= 1
+        track.write_bytes(bytes(raw))
 
 
 def wire_map(payload):
@@ -1097,7 +1119,7 @@ def audit(module_file=None, cart_file=None):
                     started.report["source executable crc32"]) == (DIRECT_TARGET, str(len(game)), f"{zlib.crc32(game):08X}")
             assert started.report["ip crc32"] == f"{made['ip_crc']:08X}"
             assert started.route["builds"] == 1 and started.route["source-passes"] == 1
-            assert started.route["direct-candidates"] >= 1
+            assert started.route["direct-candidates"] >= 1 and started.route["short-candidates"] == 0
             # The launcher is hashed once (step 1); the game once, by the launch check's read.
             assert exec_reads(started, 4096) == [1] and exec_reads(started, len(game), first) == [1]
             row("DIRECT START 0x801 Virtual VMU Off: the game file is the boot program", started,
@@ -1192,6 +1214,64 @@ def audit(module_file=None, cart_file=None):
             assert new.prepared and new.route["direct-candidates"] >= 1
             row("DIRECT START no candidate: today's reads", new, same_as_switch_0=True)
             for path, _ in direct_fixtures.values():
+                shutil.rmtree(path)
+
+            # Short start (docs/cdda-4-wheel-thunder-study.md, section 5, check 4): a boot file of 15 sectors
+            # whose last 9,000 bytes, a boot sector's copy, the game never uses. direct_cards has the switch
+            # at 1; cards at 0.
+            program = bytes((n * 73 + (n >> 8) * 11 + 5) & 255 for n in range(21000))
+            tail = b"SEGA SEGAKATANA " + bytes((n * 31 + 7) & 255 for n in range(9000 - 16))
+            short_line = f"CD music: this disc's program starts without its unused last {len(tail)} bytes"
+            used, every = (len(program) + 2047) // 2048, (len(program) + len(tail) + 2047) // 2048
+            short_fixtures = []
+
+            def short_launches(name, reader=CDDA | NEW_X, **options):
+                path = work / f"fixture-short-{name}"
+                if path not in short_fixtures:
+                    make_short_disc(path, program, tail, **options)
+                    short_fixtures.append(path)
+                return [each.launches(path, "cdda-reader", "off", both, [("ready", "whole", reader)])[0]
+                        for each in (direct_cards, cards)]
+
+            # The row fits; and a changed byte in the unused end, which nobody reads: the program alone is
+            # read once, checked, mapped and named, from the same sector. Without the switch: refused.
+            for name, options in (("fits", {}), ("tail", dict(change="tail"))):
+                new, old = short_launches(name, **options)
+                assert new.prepared and not new.refusal and new.log.count(short_line) == 1, new.stdout[-4000:]
+                payload_accounting(module, new)
+                assert new.map["boot_bytes"] == len(program) and new.map["boot_lba"] == 45000 + 21
+                assert new.map["boot_crc"] == zlib.crc32(program)
+                assert (new.report["source executable bytes"], new.report["source executable crc32"]) == (
+                    str(len(program)), f"{zlib.crc32(program):08X}")
+                assert new.route["builds"] == 1 and new.route["source-passes"] == 1
+                assert [new.reads.get(21 + n, 0) for n in range(every)] == [1] * used + [0] * (every - used)
+                assert not old.prepared and not old.changed and short_line not in old.log
+                assert any("executable extent not proved" in line for line in old.log), old.log
+                row(f"SHORT START {name}: the program without its unused end", new, logged=short_line,
+                    map_boot_bytes=new.map["boot_bytes"], switch_0=old.refusal)
+
+            # One changed byte of the program: refused after the launch check's read; nothing starts.
+            new, _ = short_launches("program", change="program")
+            assert not new.prepared and new.refusal == DIRECT_B and new.said() == DIRECT_B
+            assert not new.payload and not new.reports and new.route["builds"] == 1
+            assert "CD music: the shortened program is not the reviewed one" in new.log
+            assert all(path.startswith("0:/KUI/GMCACHE/") for mode, path in new.opens if mode == "write")
+            row("SHORT START program with one changed byte: refused after the launch check", new)
+
+            # Other boot sectors, no row, CD music Off, the usual disc: exactly as without the switch.
+            for name, reader, asked, options in (
+                    ("boot sectors", CDDA | NEW_X, True, dict(change="boot sectors")),
+                    ("none", CDDA | NEW_X, True, dict(row=False)), ("fits", NEW_X, False, {})):
+                new, old = short_launches(name, reader, **options)
+                same_as_today(new, old)
+                assert not new.prepared and short_line not in new.log and bool(new.route["short-candidates"]) == asked
+                row(f"SHORT START not applied: {name}, reader {reader:#x}", new, same_as_switch_0=True)
+            [new] = direct_cards.launches(ordinary, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            [old] = cards.launches(ordinary, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            same_as_today(new, old)
+            assert new.prepared and new.route["short-candidates"] >= 1
+            row("SHORT START no row: today's reads", new, same_as_switch_0=True)
+            for path in short_fixtures:
                 shutil.rmtree(path)
 
             # The owner's layouts bind the exact adapter; without its file, the checked one.

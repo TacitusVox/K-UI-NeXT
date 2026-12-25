@@ -640,6 +640,21 @@ static void *fixture_malloc(size_t bytes) {
     return malloc(bytes);
 }
 #if KUI_NATIVE_EXIT_RULES
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* Layout rule D16's list (docs/cdda-4-wheel-thunder-study.md, section 5):
+ * the authored program is listed where the test says so (test_pool_row). An
+ * original program takes the table's own answer. */
+#include "kui/native_pool_buffers.h"
+static bool test_pool_row;
+static const struct kui_native_pool_buffers *fixture_pool_buffers(size_t bytes,const uint8_t sha256[32]) {
+    static const struct kui_native_pool_buffers row={0};
+    uint8_t expected[32];
+    if(!io.authored_resolution)return kui_native_pool_buffers_image(bytes,sha256);
+    if(!test_pool_row || !sha256 || bytes!=io.bytes)return NULL;
+    digest(io.boot,io.bytes,expected);return memcmp(expected,sha256,32u)?NULL:&row;
+}
+#define kui_native_pool_buffers_image fixture_pool_buffers
+#endif
 /* No authored program carries a listed digest: the listed-image test is
  * the authored program's, where the test says so. */
 static bool fixture_start_row_image(const uint8_t sha256[32],uint32_t bytes) {
@@ -743,6 +758,7 @@ static bool fixture_restart_direct_image(const uint8_t sha256[32],uint32_t bytes
 #undef kui_vmu_native_heap_start_row_prefix
 #undef kui_native_sdk_sci_late_row
 #undef kui_vmu_native_heap_restart_direct_image
+#undef kui_native_pool_buffers_image
 
 static struct kui_game_image game;
 static struct kui_retail_manifest map;
@@ -2180,6 +2196,69 @@ static void start_row_tests(void) {
         "today's card reads for every other file");
 }
 #endif
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+/* Layout rule D16 in the launch check (docs/cdda-4-wheel-thunder-study.md,
+ * section 5): the authored program stands for a listed one. Its record is
+ * the start-up row's with rule D16, under a key of its own; the card is
+ * asked for that key alone, and no record without D16 is accepted for it. */
+static void pool_buffers_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*13u+5u);
+    const uint32_t all=63u;const char *line="Native reader: layout rule D16",*row="Native reader: reviewed start-up pool";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_start_rows=true;test_pool_row=true;
+    for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+    rule_module(boot,sizeof(boot),true,all);
+    char key[120];row_key_path(key,boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16);
+    /* A key text of its own. */
+    const uint32_t others[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D1,KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D3,
+        KUI_VMU_NATIVE_LAYOUT_RULE_D4,KUI_VMU_NATIVE_LAYOUT_RULE_D9,KUI_VMU_NATIVE_LAYOUT_RULE_D13};
+    for(unsigned i=0;i<sizeof(others)/sizeof(others[0]);i++) {
+        char other[120];row_key_path(other,boot,sizeof(boot),others[i]);CHECK(strcmp(other,key));
+    }
+    /* The first launch: READY with both lines, D16's key asked and stored. */
+    CHECK(row_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16,false,0u,0u)==NATIVE_CACHE_READY);
+    CHECK(io.rows_seen && io.builds==1u && !io.replays && logged(row) && logged(line));
+    CHECK(io.gmcache_stats==1u && !strcmp(io.gmcache[0],key));
+    CHECK(stored_count()==1u && stored_row_at(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16));
+    /* The next: from its record, with one name asked and no proof. */
+    CHECK(row_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16,false,0u,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line) && io.gmcache_stats==1u && !strcmp(io.gmcache[0],key));
+    CHECK(stored_count()==1u);
+    /* Virtual VMU On, a reader without the rules' record and K-UI's switch
+     * for the rows off: the record is not asked for, and nothing is ready. */
+    CHECK(row_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16,true,0u,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !logged(line));
+    rule_module(boot,sizeof(boot),false,all);
+    CHECK(row_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16,false,0u,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !logged(line));
+    rule_module(boot,sizeof(boot),true,all);test_kui_start_rows=false;
+    CHECK(row_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16,false,0u,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !logged(line));test_kui_start_rows=true;
+    /* A listed program whose record comes without the rule, or by another
+     * one, is refused; the same record is accepted for any other program. */
+    const uint32_t without[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D9};
+    for(unsigned i=0;i<sizeof(without)/sizeof(without[0]);i++) for(unsigned listed=0;listed<2u;listed++) {
+        for(unsigned k=0;k<20u;k++)disk[k].exists=false;
+        test_pool_row=listed!=0u;
+        const enum native_cache_result result=row_launch(boot,sizeof(boot),without[i],false,0u,0u);
+        CHECK(result==(listed?NATIVE_CACHE_READER_TOO_OLD:NATIVE_CACHE_READY));
+        CHECK(stored_count()==(listed?0u:1u) && !logged(line));
+    }
+    /* An unlisted program does not ask for D16's key. */
+    for(unsigned k=0;k<20u;k++)disk[k].exists=false;
+    test_pool_row=false;
+    CHECK(row_launch(boot,sizeof(boot),0u,false,0u,0u)==NATIVE_CACHE_READY && io.gmcache_stats>1u);
+    for(unsigned i=0;i<io.gmcache_stats && i<GMCACHE_NAMES;i++)CHECK(strcmp(io.gmcache[i],key));
+    /* The pool rules refuse after the line; nothing is stored. */
+    test_pool_row=true;for(unsigned k=0;k<20u;k++)disk[k].exists=false;
+    CHECK(row_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D16,false,UINT32_C(0x8cdb0000),0x80000u)==
+        NATIVE_CACHE_POOL_SMALL);
+    CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the") && !stored_count());
+    test_pool_row=false;test_kui_exit_rule_bits=0u;
+    puts("PASS layout rule D16 in the launch check: a listed program's row record with its line, one key of its own "
+        "fresh and stored, no proof the second time; refused without D16, with Virtual VMU On, another reader or the "
+        "rows' switch off; no other program asks for the key");
+}
+#endif
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 /* The zero-tail rows in K-UI's launch check (docs/cdda-f1-later-round-1-spec.md
  * 3.5): an authored program of 1024 bytes whose row lists a 768-byte
@@ -3004,6 +3083,19 @@ static void hook_entry_root_tests(void) {
         CHECK(io.builds==1u && !io.replays && logged(line) && logged("Native reader: allocator syMalloc 2.01") &&
             !stored_count());
     }
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    /* D19's record (docs/cdda-speed-devils-online-study.md, 9.3), without an
+     * allocator and with syMalloc 2.01 (Speed Devils Online's): READY with
+     * its line, the same paths asked, nothing stored, built again. */
+    for(unsigned heap=0;heap<2u;heap++) for(unsigned launch=0;launch<2u;launch++) {
+        if(!launch) {allocator_clear();rule_module(boot,sizeof(boot),true,heap?all|bit:all);}
+        CHECK((heap?allocator_launch(boot,sizeof(boot),false,0u,false,KUI_VMU_NATIVE_LAYOUT_RULE_D19):
+            layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D19,false,0u))==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && !io.replays && logged("Native reader: layout rule D19") && !stored_count());
+        CHECK(logged("Native reader: allocator syMalloc 2.01")==(heap!=0u));
+        CHECK(heap || same_lookups(asked_d2,asked_d2_count));
+    }
+#endif
     /* The pool rule refuses after D13's line. */
     allocator_clear();rule_module(boot,sizeof(boot),true,all);
     CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D13,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
@@ -3012,6 +3104,9 @@ static void hook_entry_root_tests(void) {
     test_kui_exit_rule_bits=0u;
     puts("PASS layout rule D13 in the launch check: admitted with its line, never stored with or without "
         "syMalloc 2.01 (built again on each launch), no key added; D2's and D9's records stored and read as before");
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+    puts("PASS layout rule D19 in the launch check: admitted with its line, never stored, no key added");
+#endif
 }
 #endif
 #if NATIVE_REPEAT_EARLY_SDK
@@ -3575,6 +3670,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     k2_tests();
 #endif
     start_row_tests();
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    pool_buffers_tests();
+#endif
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
     zero_tail_tests();
 #endif

@@ -3,6 +3,9 @@
 #include "kui/native_v8j.h"
 #endif
 #include "kui/vmu_native_heap.h"
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+#include "kui/native_pool_buffers.h"
+#endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
@@ -1599,6 +1602,13 @@ static const struct start_row start_rows[]={
     {1514304u,KUI_VPOINT_PAL_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
     {1512224u,KUI_VPOINT_US_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    /* 4 Wheel Thunder (Europe and US), as the short start hands them over.
+     * The JSR reaches the initializer through two tail jumps; the inner ones
+     * are in native_pool_buffers.h. */
+    {3629280u,KUI_POOL_BUFFERS_EU_SHA,0x8c015d80u,0x8c015d82u,0x8c3a6100u,0x00c41860u START_ROW_WHOLE(0u)},
+    {3629088u,KUI_POOL_BUFFERS_US_SHA,0x8c015d80u,0x8c015d82u,0x8c3a6040u,0x00c41920u START_ROW_WHOLE(0u)},
+#endif
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
     /* Lake Masters Pro Dreamcast Plus (C-L kit C). The second D7CC is a literal. */
     {KUI_LAKE13_BYTES,KUI_LAKE13_SHA256,
@@ -1832,6 +1842,36 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
            first!=row->begin || bytes!=row->pool_bytes ||
            !row_slot_exclusive(p,n,h,0x79464u ROW_LITERAL(ROW_NO_LITERAL))) return false;
         h=&via;
+    }
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    /* 4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md 2.3), the form of
+     * the row above with one jump more. The JSR's target loads the second
+     * routine's address and jumps; that routine works the pool out in R4 and
+     * R5, loads the slot and jumps. Both keep the caller's PR. The inner
+     * slot, the only one that is ever hooked, is proved here; the lines
+     * below then check the outer load and call, on a heap whose slot is the
+     * outer literal. */
+    struct kui_vmu_native_heap outer;
+    const struct kui_native_pool_buffers *inner=kui_native_pool_buffers_image(n,row->sha256);
+    if(inner) {
+        uint32_t seen;
+        const size_t relay=inner->relay-h->load,jump=inner->relay_load-h->load,
+            routine=inner->routine-h->load,load=inner->slot_load-h->load;
+        if(h->load!=UINT32_C(0x8c010000) || h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 ||
+           h->initializer_slot!=inner->slot || h->initializer_target!=h->initializer ||
+           /* the caller's load names the first jump */
+           !literal(p,n,h->load,at,1u,&seen) || seen!=inner->relay ||
+           /* the first jump: its load names the second routine, JMP @R1 */
+           jump-relay>8u || !literal(p,n,h->load,jump,1u,&seen) || seen!=inner->routine ||
+           h16(p+jump+4u)!=0x412bu ||
+           /* the second routine: its load is the slot's, JMP @R3 */
+           load-routine>16u || !literal(p,n,h->load,load,3u,&seen) || seen!=h->initializer ||
+           ((inner->slot_load+4u)&~3u)+4u*(h16(p+load)&255u)!=inner->slot || h16(p+load+8u)!=0x432bu ||
+           /* and nothing else loads the slot */
+           !row_slot_exclusive(p,n,h,load ROW_LITERAL(ROW_NO_LITERAL))) return false;
+        outer=*h;outer.initializer_target=inner->relay;
+        outer.initializer_slot=((row->load+4u)&~3u)+4u*(h16(p+at)&255u);h=&outer;
     }
 #endif
     const uint16_t op=h16(p+at);const unsigned reg=(op>>8)&15u;uint32_t target;

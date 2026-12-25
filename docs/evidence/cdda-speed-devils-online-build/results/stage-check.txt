@@ -1,0 +1,8 @@
+== <launcher files>/sdo/1ST_READ.BIN
+record ee39da9a243fc78b57839a0f47ca9e6aaf390c914822d34610c2efdf224db2a9 exit family 9 layout rule 0
+{"source":506932,"extent":506932,"zero_tail":false,"replay":true,"driver":1,"heap":"5/3","exit":9,"call":["8C0150A2","8C0150A4","8C0150A8"],"pool":["8C136280",15506816],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F300","stack_today":true,"stack_reserve":false}
+{"source":506932,"extent":506932,"zero_tail":false,"replay":true,"driver":1,"heap":"5/3","exit":9,"call":["8C0150A2","8C0150A4","8C0150A8"],"pool":["8C136280",15506816],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F300","stack_today":true,"stack_reserve":false}
+== <launcher files>/sdo/SDO.BIN
+record 1cbe6c1a3e0cbfe340acd9f0be388c7aa19103b510af2f95218d8aa0f0140808 exit family 19 layout rule 15
+{"source":1523980,"extent":1523980,"zero_tail":false,"replay":true,"driver":1,"heap":"5/3","exit":19,"call":["8C0BBD32","8C0BBD34","8C0BBD38"],"pool":["8C30A1A0",13590112],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F300","stack_today":true,"stack_reserve":false}
+{"source":1523980,"extent":1523980,"zero_tail":false,"replay":true,"driver":1,"heap":"5/3","exit":19,"call":["8C0BBD32","8C0BBD34","8C0BBD38"],"pool":["8C30A1A0",13590112],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F300","stack_today":true,"stack_reserve":false}

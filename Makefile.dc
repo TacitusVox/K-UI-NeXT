@@ -171,6 +171,7 @@ RUNTIME_OBJECTS += build/dc/src/core/vmu_emulation_settings.o
 RUNTIME_OBJECTS += build/dc/src/core/vmu_import_plan.o build/dc/src/core/vmu_game_candidates.o
 RUNTIME_OBJECTS += build/dc/src/core/native_vmu_standard.o build/dc/src/core/smash_native_child.o
 RUNTIME_OBJECTS += build/dc/src/core/native_direct_start.o
+RUNTIME_OBJECTS += build/dc/src/core/native_short_start.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_native_menu.o build/dc/src/core/smash_menu_capsule.o \
     build/dc/src/core/smash_menu_loader.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_genesis_save_header.o
@@ -375,6 +376,11 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_START_ROWS=1
 # K-UI only; K-UI withdraws the route by 0, with no new reader.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_START=1
 build/dc/src/apps/games_retail.o: include/kui/native_direct_start.h
+# Short start (docs/cdda-4-wheel-thunder-study.md, section 5): with the CD
+# music reader, a reviewed boot file (4 Wheel Thunder, Europe and US) starts
+# without the unused bytes at its end. K-UI only; withdrawn by 0.
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_SHORT_START=1
+build/dc/src/apps/games_retail.o: include/kui/native_short_start.h
 # The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) are K-UI's
 # alone: its layout proof, record builder and launch check. Never in a
 # reader's recipe: a reader replays K-UI's record and keeps its bytes.
@@ -396,6 +402,19 @@ $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VPOINT=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VPOINT_ALLOWED=1
 else ifneq ($(GUI_VPOINT),0)
 $(error GUI_VPOINT is 0 or 1)
+endif
+# 4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md, section 5): the two
+# programs' start-up rows and layout rule D16, a pass of D9's region. K-UI
+# only, never a reader's recipe; withdrawn by 0.
+GUI_POOL_BUFFERS ?= 1
+ifeq ($(GUI_POOL_BUFFERS),1)
+ifneq ($(GUI_ENTRY_ROOT),1)
+$(error GUI_POOL_BUFFERS=1 needs GUI_ENTRY_ROOT=1)
+endif
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_POOL_BUFFERS=1
+$(GUI_ENTRY_ROOT_OBJECTS): include/kui/native_pool_buffers.h
+else ifneq ($(GUI_POOL_BUFFERS),0)
+$(error GUI_POOL_BUFFERS is 0 or 1)
 endif
 ifeq ($(GUI_ENTRY_ROOT),1)
 $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ENTRY_ROOT=1
@@ -431,12 +450,21 @@ $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HOOK_ENTRY_ROOT=1
 else ifneq ($(GUI_HOOK_ENTRY_ROOT),0)
 $(error GUI_HOOK_ENTRY_ROOT is 0 or 1)
 endif
+# Speed Devils Online (docs/cdda-speed-devils-online-study.md, 9.3): layout
+# rule D19, rule D2's root with its three loads in the other order. K-UI
+# only, never a reader's recipe; withdrawn by 0.
+GUI_SWAP_ROOT ?= 1
+ifeq ($(GUI_SWAP_ROOT),1)
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_SWAP_ROOT=1
+else ifneq ($(GUI_SWAP_ROOT),0)
+$(error GUI_SWAP_ROOT is 0 or 1)
+endif
 $(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
 .PHONY: force-entry-root-config
 force-entry-root-config:
 build/dc/entry-root.config: force-entry-root-config
 	@mkdir -p $(@D)
-	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' > $@.new
+	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\npool=%s\nswap=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' '$(GUI_POOL_BUFFERS)' '$(GUI_SWAP_ROOT)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
 # knows the family-5 record form; the scan, the key and the admission are

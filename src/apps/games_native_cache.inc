@@ -3,6 +3,9 @@
  * Cache files have the same trust policy as ordinary local launch settings:
  * their hashes detect corruption, not a hostile rewrite by the card owner.
  * The stage rehashes the loaded executable and always rebinds live ownership. */
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+#include "kui/native_pool_buffers.h"
+#endif
 #include "kui/vmu_native_cache_seed.h"
 #include "kui/vmu_native_resolution_cache.h"
 #include "kui/vmu_native_stage_window.h"
@@ -717,6 +720,17 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 if(hit)layout_rule=KUI_VMU_NATIVE_LAYOUT_RULE_D11;
             } else
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+            if(row_image && kui_native_pool_buffers_image(map->boot_bytes,image_hash)) {
+                native_repeat_key(row_key,image_hash,map,package,dual,true,true,KUI_VMU_NATIVE_LAYOUT_RULE_D16
+#if NATIVE_REPEAT_HEAP_V201
+                    ,false
+#endif
+                    );
+                proof=hit=native_repeat_read(repeat,row_key,boot,map,package,dual,&image_marks,image_hash,work);
+                if(hit)layout_rule=KUI_VMU_NATIVE_LAYOUT_RULE_D16;
+            } else
+#endif
             if(row_image) {
                 /* Not read: the key a record through the data-word proof
                  * would be stored under if the builder gave no row. */
@@ -1105,6 +1119,10 @@ admit:
         (!dual || !rows_allowed || !proof || layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D11 ||
          !(kui_native_exit_rules_published(package->data,package->info.payload_bytes)&KUI_NATIVE_EARLY_P2_FORM3_BIT))) ||
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+       (kui_native_pool_buffers_image(map->boot_bytes,work->resolution.driver.image_sha256) &&
+        (!dual || !rows_allowed || !proof || layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D16)) ||
+#endif
 #if KUI_NATIVE_ISLAND_PAIR && KUI_NATIVE_EXIT_RULES
        (kui_vmu_native_exit_pair_image(work->resolution.driver.image_sha256,map->boot_bytes) &&
         (!dual || !proof_allowed || !proof ||
@@ -1255,6 +1273,12 @@ admit:
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17?"D17":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D18?"D18":
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D16?"D16":
+#endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D19?"D19":
+#endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
@@ -1385,6 +1409,9 @@ admit:
 #if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
            /* Nor D17's or D18's: no read asks for one. */
            layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D17 && layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D18 &&
+#endif
+#if defined(KUI_NATIVE_SWAP_ROOT) && KUI_NATIVE_SWAP_ROOT
+           layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D19 &&
 #endif
 #if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
            !kui_vmu_native_exit_crt_zero_bss(boot,program_bytes,&work->resolution.exits) &&
