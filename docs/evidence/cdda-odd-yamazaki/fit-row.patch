@@ -1,0 +1,74 @@
+Prototype only, not applied to the tree: the reader's switch and row (docs/cdda-yamazaki-study.md, section 6).
+
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 8f87cdce..e2b90115 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -151,6 +151,7 @@ TOY_VIVA_STACK ?= 0
+ # docs/cdda-looney-tunes-l1-spec.md: trial reader S (Looney Tunes Space Race
+ # EU): its memory-fit row, the game's first pool request 290,880 bytes smaller.
+ TOY_SPACE_RACE_FIT ?= 0
++TOY_YAMAZAKI_FIT ?= 0
+ TOY_DIRECT_TAIL ?= 0
+ # docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
+ # beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.
+@@ -1755,6 +1756,17 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_SPACE_RACE_FIT),0)
+ $(error TOY_SPACE_RACE_FIT must be 0 or 1)
+ endif
++ifeq ($(TOY_YAMAZAKI_FIT),1)
++# docs/cdda-yamazaki-study.md: Yamazaki (Japan)'s row in the memory-fit
++# catalog, identified and applied by the stage like the others.
++ifneq ($(TOY_MEMORY_FIT)$(TOY_LONG_MAP),11)
++$(error TOY_YAMAZAKI_FIT is trial reader Y's: it needs TOY_MEMORY_FIT=1 and TOY_LONG_MAP=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_YAMAZAKI_FIT=1
++$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
++else ifneq ($(TOY_YAMAZAKI_FIT),0)
++$(error TOY_YAMAZAKI_FIT must be 0 or 1)
++endif
+ ifeq ($(TOY_LOW_KEEP),1)
+ # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
+ # TV and memory-fit catalogs, identified and applied in the stage only.
+@@ -1848,6 +1860,9 @@ ifeq ($(TOY_VIVA_STACK),1)
+ endif
+ ifeq ($(TOY_SPACE_RACE_FIT),1)
+ 	@printf '%s\n' 'TOY_SPACE_RACE_FIT=1' >> $@.tmp
++endif
++ifeq ($(TOY_YAMAZAKI_FIT),1)
++	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
+ endif
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+diff --git a/include/kui/game_memory_fit_catalog.inc b/include/kui/game_memory_fit_catalog.inc
+index e5ad770c..ad15353f 100644
+--- a/include/kui/game_memory_fit_catalog.inc
++++ b/include/kui/game_memory_fit_catalog.inc
+@@ -87,6 +87,16 @@ static const struct kui_game_vga_edit kui_memory_fit_space_race_eu[] = {
+ };
+ #endif
+ 
++#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
++/* Yamazaki (Japan) with CD music On: docs/cdda-yamazaki-study.md, in trial
++ * reader Y only. One halfword: the literal at 8C012180 (one load reads it),
++ * the 3D work area's size, from 0x400000 to 0x3C0000 bytes. The game's 3D
++ * library uses at most its first 0x200000. */
++static const struct kui_game_vga_edit kui_memory_fit_yamazaki_jp[] = {
++    {0x002182, 0x0040, 0x003c},
++};
++#endif
++
+ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
+     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
+         kui_memory_fit_speed_devils_us,
+@@ -126,4 +136,10 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
+         sizeof(kui_memory_fit_space_race_eu) / sizeof(kui_memory_fit_space_race_eu[0]),
+         NULL, 0, NULL, 0},
+ #endif
++#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
++    {"HDR-0050", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
++        kui_memory_fit_yamazaki_jp,
++        sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
++        NULL, 0, NULL, 0},
++#endif
+ };
