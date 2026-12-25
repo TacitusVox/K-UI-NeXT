@@ -2,8 +2,8 @@ CD music: six games that were refused (K-UI @GUI@)
 Six launches at most. CD music On.
 
 WHAT THIS IS
-K-UI refuses these six games with CD music On, because their own
-memory has no room for the reader. Your memory maps of 19 December
+K-UI refuses these six games with CD music On: it finds no memory in
+them that the reader can borrow. Your memory maps of 19 December
 showed a place in each game that stayed unused. This round puts the
 reader there. It has never run on a console. Host checks only.
 1. A new reader file, used by these six games and nothing else.
@@ -56,6 +56,12 @@ game, and the reader then stops on its own page. After its report,
 let go of A, B, X and Y before you press Start.
 TrickStyle (Europe) showed the known PAL picture problem in your map
 run. That is not part of this round; just say if it is different.
+
+LOONEY TUNES AND DEEP FIGHTER
+Their two ZIPs of 24 December can be run before or after this one:
+this K-UI takes both files as well (host check). After this ZIP the
+Diagnostics line shows @GUI@, not the build their READMEs
+name. Go by this one.
 
 CONTROL: NONE
 Only these six games change. Host checks show the reader, the route
