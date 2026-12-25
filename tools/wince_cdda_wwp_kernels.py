@@ -219,19 +219,27 @@ def sound_build(name):
     return next((build for build, (_, kernels) in SOUND_BUILDS.items() if name in kernels), 'WORLD_PARTY')
 
 
-def sound_contract(build, text=None):
-    """The values the sound header gives for one build, without their KUI_WWP_CE_ prefix."""
+def sound_contract(build, text=None, group='WWP'):
+    """The values the sound header gives for one build, without their KUI_WWP_CE_ prefix.
+    group names the header's macros (Worms Armageddon's tool reuses this)."""
     text = text if text is not None else SOUND_HEADER.read_text()
-    match = re.search(r'#(?:el)?if KUI_WINCE_CDDA_WWP_SOUND == KUI_WINCE_CDDA_WWP_SOUND_' + build +
-                      r'\n(.*?)\n#(?:elif|else)', text, re.S)
+    selected = 'KUI_WINCE_CDDA_%s_SOUND' % group
+    match = re.search(r'#(?:el)?if %s == %s_%s\n(.*?)\n#(?:elif|else)' % (selected, selected, build), text, re.S)
     if not match:
         raise ValueError('Sound header has no build ' + build)
-    shared = re.sub(r'#if KUI_WINCE_CDDA_WWP_SOUND ==.*?#error[^\n]*\n#endif', '', text, flags=re.S)
+    shared = re.sub(r'#if %s ==.*?#error[^\n]*\n#endif' % selected, '', text, flags=re.S)
     return {key.lower(): int(value, 16) for key, value in
-            re.findall(r'#define KUI_WWP_CE_(\w+) (0x[0-9a-f]+)\n', shared + match.group(1) + '\n')}
+            re.findall(r'#define KUI_%s_CE_(\w+) (0x[0-9a-f]+)\n' % group, shared + match.group(1) + '\n')}
 
 
-def check_sound(rom, contract):
+# What every build of the group shares and the sound header leaves out: the .data
+# section (RVA, size) and .pdata's RVA of dsound.dll and sndcore.dll, and
+# IDirectSound's AddRef, Release and SetCooperativeLevel by their table offset.
+SOUND_PLACES = dict(dsound=((0x8000, 0x460), 0x9000), sndcore=((0x5000, 0x118c), 0x7000),
+                    device={4: 0x1a90, 8: 0x1a98, 24: 0x1cc4})
+
+
+def check_sound(rom, contract, places=SOUND_PLACES):
     """The kernel's sound DLLs have the header's section sizes, method tables and witnessed code."""
     def text(name):
         module = rom.modules[name]
@@ -242,15 +250,17 @@ def check_sound(rom, contract):
     dsound, ds = text('dsound.dll')
     sndcore, sn = text('sndcore.dll')
     if ([(s['rva'], s['virtual_bytes']) for s in dsound['sections']] !=
-            [(0x1000, c['dsound_text_bytes']), (0x8000, 0x460), (0x9000, c['dsound_pdata_bytes'])] or
+            [(0x1000, c['dsound_text_bytes']), places['dsound'][0],
+             (places['dsound'][1], c['dsound_pdata_bytes'])] or
             [(s['rva'], s['virtual_bytes']) for s in sndcore['sections']] !=
-            [(0x1000, c['sndcore_text_bytes']), (0x5000, 0x118c), (0x7000, c['sndcore_pdata_bytes'])]):
+            [(0x1000, c['sndcore_text_bytes']), places['sndcore'][0],
+             (places['sndcore'][1], c['sndcore_pdata_bytes'])]):
         raise ValueError("The sound DLLs' sections are not the sound header's")
     base = dsound['nominal_virtual_base']
     # IDirectSound: AddRef, Release, CreateSoundBuffer, SetCooperativeLevel; the
     # buffer's Release, GetCaps, GetCurrentPosition, GetStatus, Lock, Play,
     # SetCurrentPosition, Stop and Unlock (kui/armada_ce_live_sound.h).
-    device = {4: 0x1a90, 8: 0x1a98, 12: c['dsound_create_buffer_rva'], 24: 0x1cc4}
+    device = {**places['device'], 12: c['dsound_create_buffer_rva']}
     buffer = {8: 'release', 12: 'get_caps', 16: 'get_position', 36: 'get_status', 44: 'lock',
               48: 'play', 52: 'position', 72: 'stop', 76: 'unlock'}
     for table, slots in ((c['dsound_device_vtable_rva'], device),

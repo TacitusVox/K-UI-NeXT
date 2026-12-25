@@ -3,9 +3,11 @@
 """Derive the placement of each kernel of Worms Armageddon's CD music group from the kernel itself.
 
 Worms Armageddon's group is the Windows CE 2 kernels that carry the reviewed
-Worms Armageddon US kernel's nk.exe build and its coredll.dll, sndcore.dll,
-dsound.dll and wsegacd.dll with its RAM end. The method is World Party's
-group's (tools/wince_cdda_wwp_kernels.py), with three differences of CE 2:
+Worms Armageddon US kernel's nk.exe build and its coredll.dll, sndcore.dll and
+wsegacd.dll with its RAM end, and its dsound.dll or another reviewed build of
+it (SOUND_BUILDS). The method is World Party's group's
+(tools/wince_cdda_wwp_kernels.py), the sound contract of
+include/kui/wince_cdda_worms_sound.h included, with three differences of CE 2:
 
 - these kernels have no ECEC marker, so the ROM header is found by its
   structure (find_header: the rule of docs/evidence/wince-kernel-ram-layouts-
@@ -31,9 +33,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import armada_ce_rom_audit  # noqa: E402
-from wince_cdda_wwp_kernels import DLLS, HEADER_KEYS, compare_dll, compare_nk, crc32  # noqa: E402
+from wince_cdda_wwp_kernels import (DLLS, HEADER_KEYS, check_sound, compare_dll, compare_nk, crc32,  # noqa: E402
+                                    sound_contract)
 
 HEADER = ROOT / 'include/kui/wince_cdda_worms_kernels.h'
+SOUND_HEADER = ROOT / 'include/kui/wince_cdda_worms_sound.h'
 LABEL = "Worms Armageddon's"
 REFERENCE_NAME = 'WORMS_ARMAGEDDON'
 REFERENCE_SHA256 = '39b80e305947056551318bb65529cccc886021be60406c06f3110f7fe03bf571'
@@ -45,7 +49,14 @@ CANDIDATES = {
     'SEGA_RALLY_2_PAL': 'bbea2717ffdb59c8ea4b3bea3b51e3cba79e676ec0303e76e05dea298ed7d5f9',
     'SEGA_RALLY_2_PAL_B': '085f114ce0c7468b9bbb6d2e8263269f45f0d76db81a10bc0d54ffb73a2d878c',
     'SPACE_GRIFFON': '562da08daac5c92b2677fee6441d9a3bb515cedda1654d7d5c5b59f386908a0b',
+    'QUARTERBACK_CLUB_2000': '3bc1b35610c9a5f8d7bf8fca79832a8f8158c9a9d97ac3e2171843f2961adfdc',
 }
+# The dsound.dll builds other than Worms Armageddon's: the reviewed kernel whose
+# DLL defines each, and the kernels that carry it. That kernel must be among the
+# kernels given. sndcore.dll and wsegacd.dll are always compared with the reference's.
+SOUND_BUILDS = {'QUARTERBACK_CLUB_2000': ('QUARTERBACK_CLUB_2000',)}
+SOUND_PLACES = dict(dsound=((0x9000, 0x400), 0xa000), sndcore=((0x5000, 0x1184), 0x7000),
+                    device={4: 0x18dc, 8: 0x18e4, 24: 0x1b08})
 RAM_END = 0x8cef0000
 OEM = (0x8cef0000, 0x110000)
 WIN32_RECORD, CALLBACK_SENTINEL = 0x8c011b7c, 0x8c011b00
@@ -81,7 +92,11 @@ def inventory(path, raw):
     return armada_ce_rom_audit.ROMInventory(path)
 
 
-def derive(reference, rom, raw):
+def sound_build(name):
+    return next((build for build, kernels in SOUND_BUILDS.items() if name in kernels), REFERENCE_NAME)
+
+
+def derive(reference, rom, raw, name=REFERENCE_NAME, sound_reference=None):
     nk = compare_nk(reference, rom, LABEL)
     shift = nk['shift']
     for address, count in ((WIN32_RECORD, 3), (CALLBACK_SENTINEL, 1)):
@@ -90,11 +105,20 @@ def derive(reference, rom, raw):
     h = rom.header
     if h['ram_end'] != RAM_END or (h['driver_globals_address'], h['driver_globals_bytes']) != OEM:
         raise ValueError('RAM end or OEM globals differ from %s: other pool placement' % LABEL)
-    for name in ('sndcore.dll', 'dsound.dll'):
-        if name not in rom.modules:
-            raise ValueError(name + ' is not in the kernel ROM: no DirectSound to bind')
-    dlls = {name: compare_dll(reference, rom, name, shift, LABEL, allow_stamps=name == 'coredll.dll')
-            for name in DLLS}
+    for dll in ('sndcore.dll', 'dsound.dll'):
+        if dll not in rom.modules:
+            raise ValueError(dll + ' is not in the kernel ROM: no DirectSound to bind')
+    build = sound_build(name)
+    own_sound = build != REFERENCE_NAME
+    dlls = {dll: compare_dll(reference, rom, dll, shift, LABEL, allow_stamps=dll == 'coredll.dll')
+            for dll in DLLS if dll != 'dsound.dll' or not own_sound}
+    if own_sound:
+        if sound_reference is None:
+            raise ValueError("%s's dsound.dll build needs the kernel of %s" % (name, build))
+        label = build + "'s"
+        dlls['dsound.dll'] = compare_dll(sound_reference, rom, 'dsound.dll',
+                                         compare_nk(sound_reference, rom, label)['shift'], label)
+    check_sound(rom, sound_contract(build, SOUND_HEADER.read_text(), 'WORMS'), SOUND_PLACES)
     return dict(
         kernel_bytes=len(raw), prefix_crc=crc32(raw[:PREFIX_BYTES]), body_crc=crc32(raw[PREFIX_BYTES:]),
         data_shift=shift, nk_words_differing=nk['differing'], nk_words_moved=nk['moved'],
@@ -105,13 +129,16 @@ def derive(reference, rom, raw):
         coredll_debug_stamps=dlls['coredll.dll']['stamps'],
         dll_bases={name: dlls[name]['base'] for name in DLLS},
         dll_words_compared={name: dlls[name]['words_compared'] for name in DLLS},
-        dll_words_straddled={name: dlls[name]['straddled'] for name in DLLS})
+        dll_words_straddled={name: dlls[name]['straddled'] for name in DLLS},
+        **({'sound': build} if own_sound else {}))
 
 
 def emit(name, values):
     """The header block of one kernel."""
     sha = bytes.fromhex(values['kernel_sha256'])
     lines = ['#elif KUI_WINCE_CDDA_WORMS_KERNEL == KUI_WINCE_CDDA_WORMS_KERNEL_' + name]
+    if 'sound' in values:
+        lines.append('#define KUI_WINCE_CDDA_WORMS_SOUND KUI_WINCE_CDDA_WORMS_SOUND_' + values['sound'])
     for key in HEADER_KEYS:
         value = values[key]
         text = (str(value) if key == 'kernel_bytes' else
@@ -138,6 +165,9 @@ def header_values(text=None):
         sha = re.search(r'#define KUI_WINCE_CDDA_WORMS_SHA256_BYTES \\\n(.*?)(?:\n(?!\s)|\Z)', block, re.S)
         if not sha or set(values) != set(HEADER_KEYS):
             raise ValueError('Header block for %s is incomplete' % name)
+        sound = re.search(r'#define KUI_WINCE_CDDA_WORMS_SOUND KUI_WINCE_CDDA_WORMS_SOUND_(\w+)\n', block)
+        if sound:
+            values['sound'] = sound.group(1)
         values['kernel_sha256'] = bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})', sha.group(1))).hex()
         out[name] = values
     return out
@@ -154,15 +184,17 @@ def main():
     known = dict(CANDIDATES, **{REFERENCE_NAME: REFERENCE_SHA256})
     report = {'schema': 'kui.wince.cdda-worms-kernels.v1', 'reference': REFERENCE_NAME,
               'reference_sha256': REFERENCE_SHA256, 'kernels': {}}
-    reference = None
+    loaded = {}
     for name, path in [(REFERENCE_NAME, args.reference)] + [tuple(i.split('=', 1)) for i in args.kernels]:
         raw = Path(path).read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         if known.get(name) != digest:
             parser.error('%s is not the recorded kernel of %s' % (path, name))
-        rom = inventory(path, raw)
-        reference = reference or rom
-        values = dict(derive(reference, rom, raw), kernel_sha256=digest)
+        loaded[name] = (inventory(path, raw), raw, digest)
+    reference = loaded[REFERENCE_NAME][0]
+    for name, (rom, raw, digest) in loaded.items():
+        sound_reference = loaded.get(sound_build(name), (None,))[0]
+        values = dict(derive(reference, rom, raw, name, sound_reference), kernel_sha256=digest)
         report['kernels'][name] = values
         print('%-20s %s shift %+#8x  ROMHDR %08x crc %08x  TOCs %08x %08x %08x  nk.exe words moved %d of %d'
               % (name, digest[:12], values['data_shift'], values['romhdr'], values['romhdr_crc'],
@@ -177,7 +209,7 @@ def main():
     if args.check_header:
         recorded = header_values()
         for name, values in report['kernels'].items():
-            want = {key: values[key] for key in HEADER_KEYS + ('kernel_sha256',)}
+            want = {key: values[key] for key in HEADER_KEYS + ('kernel_sha256',) + (('sound',) if 'sound' in values else ())}
             if recorded.get(name) != want:
                 raise SystemExit('Header values for %s differ: %s against %s' % (name, recorded.get(name), want))
         print('Header agrees with the kernels')

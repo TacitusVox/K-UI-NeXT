@@ -6,11 +6,13 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import armada_ce_rom_audit  # noqa: E402
 import wince_cdda_worms_kernels as worms  # noqa: E402
+import wince_cdda_wwp_kernels as wwp  # noqa: E402
 
 BASE, BODY = 0x8c010000, 0x8000
 MODULES = ('nk.exe', 'coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
@@ -54,6 +56,10 @@ class WormsGroup(unittest.TestCase):
         recorded = dict(armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS)
         self.addCleanup(armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS.update, recorded)
         self.addCleanup(armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS.clear)
+        # The authored DLLs hold no sound code; SoundContract covers that check.
+        self.sound = mock.patch.object(worms, 'check_sound')
+        self.sound.start()
+        self.addCleanup(self.sound.stop)
         self.reference = self.rom(image())
 
     def rom(self, raw):
@@ -111,6 +117,27 @@ class WormsGroup(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Win32'):
             worms.derive(self.reference, self.rom(bytes(raw)), bytes(raw))
 
+    def test_another_sound_build(self):
+        name = 'QUARTERBACK_CLUB_2000'
+        changed = bytearray(image(shift=-0x8000))
+        changed[2048 + 0x5000 + 3 * 0x100 + 0x20] ^= 0x40  # its own dsound.dll
+        changed = bytes(changed)
+        rom = self.rom(changed)
+        with self.assertRaisesRegex(ValueError, 'dsound.dll differs'):
+            worms.derive(self.reference, rom, changed)
+        with self.assertRaisesRegex(ValueError, 'needs the kernel'):
+            worms.derive(self.reference, rom, changed, name)
+        values = dict(worms.derive(self.reference, rom, changed, name, rom), kernel_sha256='00' * 32)
+        self.assertEqual(values['sound'], name)
+        self.assertIn('SOUND KUI_WINCE_CDDA_WORMS_SOUND_' + name, worms.emit('X', values))
+        self.assertEqual(worms.check_sound.call_args[0][1], worms.sound_contract(name, worms.SOUND_HEADER.read_text(), 'WORMS'))
+        # Only dsound.dll may be another build: sndcore.dll stays the reference's.
+        raw = bytearray(changed)
+        raw[2048 + 0x5000 + 2 * 0x100 + 0x20] ^= 0x40
+        rom = self.rom(bytes(raw))
+        with self.assertRaisesRegex(ValueError, 'sndcore.dll differs'):
+            worms.derive(self.reference, rom, bytes(raw), name, rom)
+
     def test_header_must_be_unique(self):
         raw = bytearray(image())
         raw[2048 + 0x7000:2048 + 0x7054] = raw[2048 + 0x4000:2048 + 0x4054]
@@ -125,6 +152,62 @@ class WormsGroup(unittest.TestCase):
         self.assertEqual(record['romhdr'],
                          armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS[worms.REFERENCE_SHA256])
         self.assertEqual(record['data_shift'], 0)
+        self.assertNotIn('sound', record)
+
+
+class SoundContract(unittest.TestCase):
+    """check_sound on authored sound DLLs laid out by a build's own contract."""
+
+    def dlls(self, contract):
+        images = {}
+        for name, data, pdata in (('dsound', 0x9000, 0xa000), ('sndcore', 0x5000, 0x7000)):
+            base = 0x01d00000 if name == 'dsound' else 0x01e00000
+            text = bytearray(contract[name + '_text_bytes'] + 3 & ~3)
+            sections = [dict(rva=0x1000, virtual_bytes=contract[name + '_text_bytes'], data_address=base, stored_bytes=len(text)),
+                        dict(rva=data, virtual_bytes=0x400 if name == 'dsound' else 0x1184),
+                        dict(rva=pdata, virtual_bytes=contract[name + '_pdata_bytes'])]
+            images[name + '.dll'] = (dict(nominal_virtual_base=base, sections=sections), text)
+        module, text = images['dsound.dll']
+        base = module['nominal_virtual_base']
+        put = lambda rva, value: struct.pack_into('<I', text, rva - 0x1000, value)
+        for at, rva in {4: 0x18dc, 8: 0x18e4, 12: 0x1924, 24: 0x1b08}.items():
+            put(contract['dsound_device_vtable_rva'] + at, base + rva)
+        for at, method in {8: 'release', 12: 'get_caps', 16: 'get_position', 36: 'get_status', 44: 'lock',
+                           48: 'play', 52: 'position', 72: 'stop', 76: 'unlock'}.items():
+            put(contract['dsound_buffer_vtable_rva'] + at, base + contract['dsound_%s_rva' % method])
+        put(contract['dsound_create_rva'] + 0x40, base + contract['dsound_singleton_rva'])
+        for name, methods in (('dsound', ('create', 'create_buffer', 'play', 'position')),
+                              ('sndcore', ('entry', 'init', 'release'))):
+            for method in methods:
+                at = contract['%s_%s_rva' % (name, method)] - 0x1000
+                contract['%s_%s_crc' % (name, method)] = wwp.crc32(images[name + '.dll'][1][at:at + 32])
+
+        class ROM:
+            modules = {name: module for name, (module, _) in images.items()}
+
+            @staticmethod
+            def address_read(address, count):
+                return next(bytes(text[:count]) for module, text in images.values()
+                            if module['nominal_virtual_base'] == address)
+        return ROM, images
+
+    def test_each_build(self):
+        for build in (worms.REFERENCE_NAME, *worms.SOUND_BUILDS):
+            contract = worms.sound_contract(build, worms.SOUND_HEADER.read_text(), 'WORMS')
+            self.assertEqual(len(contract), 30)
+            rom, images = self.dlls(contract)
+            worms.check_sound(rom, contract, worms.SOUND_PLACES)
+            text = images['dsound.dll'][1]
+            for rva in (contract['dsound_buffer_vtable_rva'] + 48, contract['dsound_device_vtable_rva'] + 24,
+                        contract['dsound_create_rva'] + 0x40, contract['dsound_play_rva'] + 28):
+                with self.subTest(build=build, rva=hex(rva)):
+                    text[rva - 0x1000] ^= 4
+                    with self.assertRaises(ValueError):
+                        worms.check_sound(rom, contract, worms.SOUND_PLACES)
+                    text[rva - 0x1000] ^= 4
+            other = dict(contract, dsound_text_bytes=contract['dsound_text_bytes'] + 0x10)
+            with self.assertRaisesRegex(ValueError, 'sections'):
+                worms.check_sound(rom, other, worms.SOUND_PLACES)
 
 
 if __name__ == '__main__':

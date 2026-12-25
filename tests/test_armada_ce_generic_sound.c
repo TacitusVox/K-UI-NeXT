@@ -15,8 +15,24 @@ static const uint32_t generic_app_offset[5]={0xa4c90u,0xad240u,0xa4d78u,0x127ba8
 static const uint32_t generic_app_bytes[5]={32u,12u,12u,4u,4u};
 static const uint32_t generic_api_rva[11]={0x8900u,0x83f4u,0x82e4u,0x8414u,0x8358u,
     0x8110u,0x848cu,0x8494u,0x8824u,0x88b8u,0x84ecu};
+/* Each dsound.dll build's values, spelled out apart from kui/wince_cdda_worms_sound.h. */
+#if KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_QUARTERBACK_CLUB_2000
+static const uint32_t generic_buffer_rva[8]={0x2750u,0x2848u,0x2a1cu,0x3750u,
+    0x2bb8u,0x3658u,0x298cu,0x2890u};
+#define WORMS_DSOUND_TEXT 0x73b6u
+#define WORMS_PLAY 0x2bb8u
+_Static_assert(KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f0cu,"Quarterback Club 2000's SetCurrentPosition");
+/* No copy of this build is known from a disc, so one is refused. */
+#define GENERIC_DISC_COPY 0
+#else
 static const uint32_t generic_buffer_rva[8]={0x2744u,0x283cu,0x2a10u,0x3744u,
     0x2bacu,0x364cu,0x2980u,0x2884u};
+#define WORMS_DSOUND_TEXT 0x73a6u
+#define WORMS_PLAY 0x2bacu
+_Static_assert(KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f00u,"Worms Armageddon's SetCurrentPosition");
+#endif
+_Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u,"method tables and object holder");
 #else
 static const uint32_t generic_api_rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877cu,0x852cu,
     0x88acu,0x88b4u,0x8c44u,0x8cd8u,0x890cu};
@@ -73,6 +89,9 @@ static const uint32_t generic_buffer_rva[8]={0x2910u,0x29fcu,0x2cbcu,0x39acu,
     0x2e54u,0x3898u,0x2c2cu,0x2a44u};
 #endif
 #endif
+#ifndef GENERIC_DISC_COPY
+#define GENERIC_DISC_COPY 1
+#endif
 static void no_application_reads(struct test_memory *m,unsigned owner) {
     for(unsigned range=0;range<5u;range++) for(unsigned at=0;at<generic_app_bytes[range];at+=4u) {
         uint32_t address=physical(m,owner_slot(owner)|generic_app_offset[range])+at;
@@ -96,9 +115,9 @@ static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) 
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
     static const uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},
         {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x1c000u,0x1d000u,0x1e000u}};
-    static const uint32_t sizes[3][4]={{0x73a6u,0x400u,0x610u,0x770u},
+    static const uint32_t sizes[3][4]={{WORMS_DSOUND_TEXT,0x400u,0x610u,0x770u},
         {0x3885u,0x1184u,0x378u,0x494u},{0x1a0efu,0xecu,0xfe0u,0x218u}};
-    static const uint32_t identity_rva[2][3]={{0x1598u,0x1924u,0x2bacu},{0x1110u,0x1200u,0x12f4u}};
+    static const uint32_t identity_rva[2][3]={{0x1598u,0x1924u,WORMS_PLAY},{0x1110u,0x1200u,0x12f4u}};
     static const uint32_t identity_crc[2][3]={{0x3486e9e0u,0x06c05de7u,0x17ca5406u},
         {0x5e7cdea8u,0xa437a283u,0x05db23f8u}};
 #else
@@ -213,6 +232,7 @@ int main(void) {
      * though no application's code, holder or import entries exist. */
     for(unsigned owner=0;owner<32u;owner++) for(unsigned disk=0;disk<3u;disk++) {
         generic_fixture(&m,owner,disk);
+        if(disk && !GENERIC_DISC_COPY) {expect(&m,KUI_ARMADA_CE_LIVE_MODULE);++cases;continue;}
         assert(bind(&m,&sound)==KUI_ARMADA_CE_LIVE_OK);
         assert(sound.owner_process==owner_process(owner) && sound.device==(owner_slot(owner)|TEST_DEVICE));
         assert(sound.direct_sound_create==ds_alias(owner,KUI_ARMADA_CE_LIVE_CREATE_RVA));
@@ -265,7 +285,7 @@ int main(void) {
     /* The native reader retains its owner/TTB/page witnesses with no physical
      * DLL/object reads, while metadata-only destination discovery is unchanged. */
     static struct generic_native_fixture native;
-    memset(&native,0,sizeof(native));generic_fixture(&native.memory,4u,2u);
+    memset(&native,0,sizeof(native));generic_fixture(&native.memory,4u,GENERIC_DISC_COPY?2u:0u);
     assert(kui_armada_ce_stream_initial_owner(TEST_TTB,TEST_CCR,0x400880f0u,
         generic_table,&native,&native.owner));
     assert(kui_armada_ce_live_sound_bind_with_value_reader(TEST_TTB,TEST_CCR,
