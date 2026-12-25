@@ -578,12 +578,22 @@ static bool __attribute__((noipa)) native_fixed_plan_bind(bool replayed) {
     native_heap.initializer_target=native_heap.initializer;
     native_fixed=1u;return true;
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* docs/cdda-b1-build-spec.md 4, commit 2: this reader's only arenas are its
+ * own six programs', each of which does link an SDK allocator. */
+#if !KUI_VMU_NATIVE_CACHE_PROBE || !KUI_NATIVE_GAME_STACK
+#error "The B1 reader is built on the CD music reader's game-window stage (TOY_B1_ARENA=1)"
+#endif
+#define native_reviewed_arena_plan kui_vmu_native_heap_b1_arena_plan
+#else
+#define native_reviewed_arena_plan kui_vmu_native_heap_arena_plan
+#endif
 /* An exact executable without an SDK allocator: borrow the reviewed call as
  * for a fixed arena; the arena plan's owner names only the image and the
  * borrowed literal. A replayed record must name exactly the planned arena. */
 static bool __attribute__((noipa)) native_arena_plan_bind(bool replayed) {
     struct kui_vmu_native_heap owner;struct kui_vmu_native_heap_call planned;
-    if(!kui_vmu_native_heap_arena_plan((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,
+    if(!native_reviewed_arena_plan((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,
            native_driver.image_sha256,KUI_RETAIL_EXEC_ADDRESS,&owner,&planned,&native_fixed_hook) ||
        (replayed && (memcmp(&owner,&native_heap,sizeof(owner)) ||
                      memcmp(&planned,&native_call,sizeof(planned))))) return false;
@@ -1278,6 +1288,12 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
        !kui_native_viva_stack_image(native_cached_resolution.driver.image_sha256,
            native_cached_resolution.driver.image_bytes)))
         relay_stopped("VIVA STACK WITHOUT ITS RECORD",exec_bytes);
+#endif
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    /* docs/cdda-b1-build-spec.md 4, commit 2: K-UI always sends this reader
+     * the record, and its replay proved the whole image and the exact row.
+     * Any other launch stops here: nothing is scanned, no pool is used. */
+    if(!mapping_cached || !native_arena) relay_stopped("B1 READER WITHOUT ITS RECORD",exec_bytes);
 #endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {
