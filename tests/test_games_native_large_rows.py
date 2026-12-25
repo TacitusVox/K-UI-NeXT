@@ -62,7 +62,7 @@ def trial_check(module):
     for m in re.finditer(r'\{"[^"]+","[^"]+","[A-Z]",(\d+)u,0x([0-9a-f]{8})u,\s*\{([^}]*)\},&trial_m\}',
                          trials_text):
         trials.add((int(m.group(1)), int(m.group(2), 16), hexes(m.group(3))))
-    if len(rows) != 3 or trials != rows:
+    if len(rows) != 4 or trials != rows:
         sys.exit("FAIL: the pressings that take reader M are not the rows' programs")
     if module:
         data = open(module, "rb").read()
@@ -89,7 +89,8 @@ def main():
         subprocess.run([CC, "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic",
                         "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
                         "-Wl,--wrap=kui_sha256_update", "-Iinclude", "-Itests"] + FIXTURE +
-                       ["-DKUI_NATIVE_LARGE_ROWS=1", "-DKUI_NATIVE_SG2=1", "tests/test_games_native_large_rows.c"] +
+                       ["-DKUI_NATIVE_LARGE_ROWS=1", "-DKUI_NATIVE_SG2=1", "-DKUI_NATIVE_PLASMA_E=1",
+                        "tests/test_games_native_large_rows.c"] +
                        SOURCES + ["-o", binary], cwd=ROOT, check=True)
         env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
         r = subprocess.run([binary] + a.programs, env=env, cwd=ROOT)

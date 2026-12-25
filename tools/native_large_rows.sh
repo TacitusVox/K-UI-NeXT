@@ -35,7 +35,7 @@ done
 RF=$(flags src/apps/games_retail.c | tr ' ' '\n' | grep -v -e KUI_SMASH_LAUNCH_TIMING -e KUI_NATIVE_LARGE_ROWS | tr '\n' ' ')
 test -n "$RF" || { echo "no flags for src/apps/games_retail.c" >&2; exit 5; }
 cc -std=c11 -O1 -g -w -fno-pie -no-pie -Wl,--wrap=kui_sha256_update \
-  $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
+  $RF -DKUI_NATIVE_SG2=1 -DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_CACHE_CAPTURE=large_rows_capture -DLARGE_ROWS_RULE_BITS="${KUI_MASK:-0x37ff}u" \
   -I include -I "$W" -I tests tools/native_large_rows.c $objs -o "$W/native_large_rows"
 if [ $CHECK = 1 ]; then
   ASAN_OPTIONS=detect_leaks=0 "$W/native_large_rows" "$MODULE" "$@" > "$W/rows.inc"

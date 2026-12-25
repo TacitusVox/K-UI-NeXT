@@ -22,7 +22,8 @@
 #error "build with KUI_NATIVE_LARGE_ROWS=1 and KUI_NATIVE_SG2=1"
 #endif
 enum {ROWS=sizeof(native_large_rows)/sizeof(native_large_rows[0])};
-/* The study's programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4). */
+/* The studies' programs (docs/cdda-sg2-plasma-study.md 1.1 and 7.4; the last,
+ * docs/cdda-nine-mb-programs-study.md 7.2). */
 static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];} study[]={
     {"6107181",9513816u,0x780dcabau,
         {0x21,0xd8,0x07,0x72,0x19,0x9f,0x15,0x9d,0x2f,0xfe,0x5d,0x75,0x89,0x09,0x1f,0xb9,
@@ -33,6 +34,9 @@ static const struct {const char *product;uint32_t bytes,crc;uint8_t sha256[32];}
     {"T1207N",9514104u,0x0b9bd71cu,
         {0x92,0x56,0x24,0x72,0x0f,0xa1,0x82,0x5f,0x9b,0x10,0x7c,0xbe,0x86,0x0e,0x16,0x8a,
          0xe3,0x91,0xf7,0x80,0x46,0xdf,0x8c,0x35,0x16,0xa1,0xe4,0xa9,0xdc,0x9d,0x49,0x3d}},
+    {"T7005D  50",9518936u,0xf28415d1u,
+        {0xec,0xe7,0xc3,0x53,0x2e,0x3e,0x8b,0xf7,0x53,0xbb,0x87,0x0e,0x1b,0x17,0xec,0x97,
+         0xc3,0x0c,0x5c,0x64,0x78,0x32,0xcb,0x94,0xcc,0x44,0x11,0xf4,0xdd,0xfb,0xde,0x11}},
 };
 static const struct kui_game_vga_profile *fit_row(uint32_t bytes,uint32_t crc) {
     const struct kui_game_vga_profile *found=NULL;
@@ -43,7 +47,7 @@ static const struct kui_game_vga_profile *fit_row(uint32_t bytes,uint32_t crc) {
     return found;
 }
 static void row_tests(void) {
-    CHECK(ROWS==3u && KUI_VMU_NATIVE_RESOLUTION_DETECTOR_EPOCH==8u);
+    CHECK(ROWS==4u && KUI_VMU_NATIVE_RESOLUTION_DETECTOR_EPOCH==8u);
     for(unsigned i=0;i<ROWS;i++) {
         const struct native_large_row *row=&native_large_rows[i];
         uint8_t d[32];struct kui_vmu_native_resolution r;
