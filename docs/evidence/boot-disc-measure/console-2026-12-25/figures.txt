@@ -1,0 +1,17 @@
+9697e21d4a05 (on the card): copy today 521, cached 76, burst 27; check 160; hand-over with both clears 903 ms
+e842d183f6c4 (new menus): copy today 530, cached 78, burst 27; check 162; hand-over with both clears 912 ms
+starter: read 1634 + checks 268 = 1902 ms
+boot program: RAM clear 23 + main 431 + picture 115 = 569 ms; library clears in it 382, + 10 ms pause; rest 39
+card: 25 + 304 + 5 + load 2985 + search 158 = 3477 ms
+jump: copy 521 + sound 278 + video 103 = 903 ms
+TOTAL starter read .. K-UI first instruction: 9851 ms; from the picture: 7379 ms
+CD cost per 1000 bytes of boot program 1.82 ms
+row 9: 101,370 bytes 185 + memory 21 + dead parts 27..46 = 234..252 ms
+row 9, one picture: [769, 775, 830] ms; pictures share of program 0.6241362252371786
+row 8: copy 445..494; whole pieces 158; search up to 158
+clears: one pair 382, three pairs 1145, the two of the disc program 764, + pause 10
+K-UI e842 from CD ['6.6 s', '5.9 s']
+folder 38.6 MB ['62.0 s', '55.5 s']
+row 7 today: read 728..688, check 41, search 41, copy 134, clears 382, start 454
+packed K-UI: unpack 117.7M instr at the picture rate: 524..594 ms; read saved 704..744 ms
+card reading share of the clock limit 0.9698558322411533 0.9174311926605505

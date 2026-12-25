@@ -2,9 +2,10 @@
 # The boot disc measuring program
 
 Written 25 December 2026 (CST). Step 1 of the [boot disc study](boot-disc-study.md): "Measure, change nothing." The
-owner approved it that morning ("Menus plus measuring"). Host work only: nothing here has run on a console.
+owner approved it that morning ("Menus plus measuring"). **Run on the owner's console the same day**, see
+[the result](#the-result-25-december-2026).
 
-Tags: [code]; [count] a host run; [record] an earlier document; [estimate].
+Tags: [console]; [code]; [count] a host run or a calculation; [record] an earlier document; [estimate].
 
 ## In short
 
@@ -18,6 +19,41 @@ Tags: [code]; [count] a host run; [record] an earlier document; [estimate].
 - **What it decides:** which rows of the study's list are worth a new disc, above all row 8 (a quicker jump, a tidier
   load) and row 6 (K-UI on the disc). It also shows for the first time whether a program started from the card can read
   the boot CD, which row 6 needs.
+
+## The result, 25 December 2026
+
+One run of `41dda8ed342f`, [the report as received](evidence/boot-disc-measure/console-2026-12-25/diagnostics.txt).
+K-UI on the card was `9697e21d4a05` (4,039,868 bytes). Every load and every CD copy was read without an error.
+
+| Measured [console] | Figure | What follows |
+|---|---:|---|
+| The way to `main` in a program's own start | 431 ms | 392 ms of it is the library: sound memory 278, a pause 10, video memory 103 |
+| First picture, unpacked and drawn | 115 ms | unpacking alone 77 to 87 ms |
+| Copy into place, 1 MiB: today, source cached, store queues | 135.2, 19.8, 7.0 ms | K-UI: 521, 76, 27 ms |
+| Checksum, 1 MiB: K-UI's, the starter's | 41.4, 134.6 ms | K-UI 160 ms; the starter checks everything twice, 268 ms |
+| Load of K-UI: today's pieces, whole pieces | 2,984 and 2,827 ms | whole pieces save 158 ms; the reading runs at 97 % of what the card's clock allows |
+| Search for the card record after the load | 158 ms | nearly all of it can go |
+| CD copies 1, 2, 3 of the boot program | 608, 623, 679 KiB/s, no errors | **a program started from the card can read the boot disc** (row 6 of the list) |
+| Drive: ready from rest, stop, stop at rest | 160, 10, 6 to 10 ms | moving the drive stop is worth nothing |
+
+**The hand-over to K-UI**, never timed before, comes to 903 ms: 521 for the copy and 382 because the library clears the
+sound and video memory on the way out [code; count]. K-UI's own start then clears both again. In one cold start that
+happens three times, 1,145 ms in all. From the starter's first read to K-UI's first instruction it is about 9.85 s, the
+3 s wait included. [The calculation](evidence/boot-disc-measure/console-2026-12-25/figures.txt).
+
+**"WRONG" on the copy line and "incomplete" at the top are a fault of the measuring program**, not of the console's
+memory. The pinned KallistiOS has a cache clearing call that does nothing for 39,936 bytes or more in code built for
+small size: it writes 0 to `F4000008 + 32i`, and with that association bit only an entry of tag 0 would obey (the
+[same address fault](smash-cache-retirement.md) was found in our own code before). So 16 KiB of old zeros stayed in the
+cache and went over the finished copy while it was being compared. A
+[model of the cache](evidence/boot-disc-measure/console-2026-12-25/cache_model.c) gives exactly that, for the first of
+the three copies and for no other, at every placement tried [count]. The comparison comes after the timed part; the old
+lines cost the other two copies about 1 % at most [estimate], so the times stand.
+
+- Our own source is right since `e7152d22`, and the link check now refuses that call in every boot program. No new ZIP:
+  the question is answered.
+- Version 4 on the burned disc and K-UI `e842d183f6c4` do not use it. They hold only the library's write-back loops,
+  which use the same address rightly, and the disc reader clears line by line [code].
 
 ## What it times
 
@@ -63,6 +99,8 @@ adapter's own deadlines and is left stopped. All buffers are the program's own; 
   the reader inputs are unchanged [count].
 - The timed copy loop is KallistiOS's instruction for instruction. The starter built here has the hash of the one on
   the burned disc, and the program links that starter's own object [count].
+- The link check of the older read-only variant (`ro`) fails, and failed before this work as well: it finds
+  `_sci2_sh4_tx_finish`. That variant is not built for any delivery; left as it is.
 - `tests/test_boot_measure.py` runs the whole job on the rebuilt version 4 disc, with the real drive adapter, card
   loader, file system and pictures: two card formats, sixteen faults, eight missing buffers, B at sixty moments
   [count]. Only the console's own chips are played by stand-ins, so caches, store queues, sound and video are unproven.
@@ -89,5 +127,5 @@ branch contains.
 
 ## Next
 
-The owner runs it once and sends the report. Then each row of the study's list gets its measured figure, and the owner
-picks. Until then nothing for a new disc is built.
+The figures are in [the list](boot-disc-study.md); the owner picks rows. Until then nothing for a new disc is built.
+Card tools on the owner's card is still the measuring program. `2-BACK/KUI/tools.kui` brings the usual one back.

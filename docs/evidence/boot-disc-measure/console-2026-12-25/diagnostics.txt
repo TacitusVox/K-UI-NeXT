@@ -1,0 +1,134 @@
+K-UI 3.0 RC1 CD bootstrap 41dda8ed342f
+Log truncated: no
+Report trigger: boot disc measuring
+Operation result: incomplete
+Running K-UI 3.0 RC1 CD bootstrap build 41dda8ed342f
+Clock: 2026-12-25 13:30:37 local (RTC); new file dates follow it
+Video: 640x480 NTSC interlaced, buffered
+CD menu: B stays here; X opens recovery; startup boot begins after 3 seconds
+.
+Card boot: automatic loader override bypassed.
+Choose Auto, SCIF, SCI2 or IDE/CF. Power off before swapping cards.
+Diagnostic code and fonts are loaded entirely in RAM.
+Replace boot CD with a known-good retail GD-ROM; close lid.
+Open Diagnostics for disc samples, storage write/read checks, or log saving.
+Use a spare test card for write tests. No formatting; existing files preserv
+ed.
+Pick a source before writing. A confirms and B requests Stop.
+Bench uses /KUI/bench.cfg on that device. Only success auto-saves.
+Disc stopped; idle checks do not initialize or read it.
+Start: main 431.2, picture 114.9, stop at rest 5.5, VMU 0.0 ms
+Pass 1: copy today 135.2, cached 19.8, burst 7.0 ms
+Pass 1: check K-UI 41.4, starter 134.7, clear 8.5 ms
+Pass 2: copy today 135.2, cached 19.9, burst 7.0 ms
+Pass 2: check K-UI 41.5, starter 134.6, clear 8.5 ms
+Copy 1 MiB: today 135.2, cached 19.8, burst 7.0 ms WRONG
+Check 1 MiB: K-UI 41.4, starter 134.6 ms
+Unpack a picture: 87.0, 84.4, 76.7 ms
+Sound chip start, its 10 ms pause included: 288.6 ms
+Clear: sound 2 MiB 278.4, video 8 MiB 103.4, RAM 1 MiB 8.5 ms
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Loading /KUI/runtime.kui
+Package 9697e21d4a05 (4039868 bytes)
+SCI2 read calls=263 blocks=7905 us=2822777
+SCI2 read KiB/s=1400 max_us=23932
+SCI2 bursts=617 PIO=139 tails=139 DMA_retry=0
+SCI2 arms=616 restarts=0 syncs=0
+SCI2 stream blocks=7758 bounded=147
+K-UI in today's pieces: good, 4039868 bytes
+  card start 35.7, find and mount 4.7, load 2984.6 ms
+  then the search for the card record 158.5 ms
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=46 blocks=7905 us=2669425
+SCI2 read KiB/s=1480 max_us=88423
+SCI2 bursts=554 PIO=15 tails=15 DMA_retry=0
+SCI2 arms=553 restarts=0 syncs=0
+SCI2 stream blocks=7882 bounded=23
+K-UI in whole pieces: good, 4039868 bytes
+  card start 8.7, find and mount 4.0, load 2826.6 ms
+  of which the check 159.9 ms
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Loading /KUI/runtime.kui
+Package 9697e21d4a05 (4039868 bytes)
+SCI2 read calls=263 blocks=7905 us=2821248
+SCI2 read KiB/s=1400 max_us=23941
+SCI2 bursts=617 PIO=139 tails=139 DMA_retry=0
+SCI2 arms=616 restarts=0 syncs=0
+SCI2 stream blocks=7758 bounded=147
+K-UI in today's pieces: good, 4039868 bytes
+  card start 8.7, find and mount 4.1, load 2983.7 ms
+  then the search for the card record 158.5 ms
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=46 blocks=7905 us=2666883
+SCI2 read KiB/s=1482 max_us=88345
+SCI2 bursts=554 PIO=15 tails=15 DMA_retry=0
+SCI2 arms=553 restarts=0 syncs=0
+SCI2 stream blocks=7882 bounded=23
+K-UI in whole pieces: good, 4039868 bytes
+  card start 8.7, find and mount 4.0, load 2826.6 ms
+  of which the check 162.4 ms
+Load K-UI: today 2984.6, 2983.7; whole pieces 2826.6, 2826.6 ms
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=47155
+SCI2 read KiB/s=721 max_us=43231
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+Storage: SCI2 SD
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=194 blocks=257 us=238837
+SCI2 read KiB/s=538 max_us=22537
+SCI2 write calls=264 blocks=270 us=306181
+SCI2 write KiB/s=440 max_us=6811
+SCI2 render wait us read=8009 write=264 busy bytes=148422
+SCI2 bursts=5 PIO=193 tails=193 DMA_retry=0
+SCI2 arms=4 restarts=0 syncs=4
+SCI2 stream blocks=56 bounded=201
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=12 us=8854
+SCI2 read KiB/s=677 max_us=5069
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=4 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 8 sectors matched, read only
+Storage: SCI2 SD
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SCI2 read calls=22 blocks=32 us=35547
+SCI2 read KiB/s=450 max_us=11342
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=7 PIO=18 tails=18 DMA_retry=0
+SCI2 arms=3 restarts=0 syncs=0
+SCI2 stream blocks=6 bounded=26
+Report saved: /KUI/probes/p0045/diagnostics.txt
+Now the boot disc. It stays in the drive.
+LOW TOC first=01010000 last=41020000 end=41013467
+  T01 ctrl=0 start=150 next=11852
+  T02 ctrl=4 start=11852 next=78951
+The disc's program: 1043096 bytes, 3 copies at 11881, 45159, 78437
+CD copy 1: 608 KiB/s, read 1633.9, check 268.2 ms, no errors
+  its first command, the way there included: 11.0 ms
+CD copy 2: 623 KiB/s, read 1868.2, check 268.1 ms, no errors
+  its first command, the way there included: 282.9 ms
+CD copy 3: 679 KiB/s, read 1689.7, check 268.2 ms, no errors
+  its first command, the way there included: 236.6 ms
+Disc stopped; idle checks do not initialize or read it.
+Disc stopped; idle checks do not initialize or read it.
+Drive: ready after 159.9, stop 10.0, again 9.9 ms
+SCI2 independent CID, guarded read-only volume
+SCI2 read calls=5 blocks=68 us=48369
+SCI2 read KiB/s=702 max_us=44369
+SCI2 guarded RX: shared FIFO PIO slots=0
+SCI2 bursts=32 PIO=4 tails=4 DMA_retry=0
+SCI2 arms=0 restarts=0 syncs=0
+SCI2 CID matched, stream reads, read-only
+SCI2: 64 sectors matched, verified writer
+Storage: SCI2 SD
