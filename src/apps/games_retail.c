@@ -499,12 +499,15 @@ static enum map_result map_track(struct files *files,FATFS *fs,const struct kui_
 /* Count the pieces after both mapping attempts have failed, or after the CD
  * music reader's map held the data files alone. Every track needs a TOC
  * entry. A reader that plays the audio files needs their pieces too
- * (every); for any other, audio is omitted in the second attempt.
+ * (every); for any other, audio is omitted in the second attempt. K-UI
+ * chooses that reader, so where no copy makes the audio files fit, the way
+ * on is without it: a fresh copy, whose data files fit in the 160 places of
+ * the Standard reader too, and both settings Off.
  * A failed walk cannot establish the total, even if earlier tracks were read. */
 static const char *background_map_refusal(const char *reader,unsigned slots,bool every,struct files *files,
     FATFS *fs,const struct kui_volume *volume,const struct kui_game_image *image,
     struct kui_retail_manifest *map,kui_log_fn log) {
-    static char text[160]; /* The storage worker owns the launch problem until cleanup. */
+    static char text[192]; /* The storage worker owns the launch problem until cleanup. */
     unsigned counted=0u,pieces=0u,largest=0u,track=0u;
     bool complete=true;
     for(unsigned i=0;i<image->count && !stopped(files);++i) {
@@ -525,7 +528,9 @@ static const char *background_map_refusal(const char *reader,unsigned slots,bool
         if(every && fits)
             snprintf(text+n,sizeof(text)-(size_t)n,"Track %u is in %u pieces: copy its file again, then delete the old one.",track,largest);
         else snprintf(text+n,sizeof(text)-(size_t)n,"%s",fits?
-            "A fresh copy may reduce fragmentation.":"Use a reader with more map slots.");
+            "A fresh copy may reduce fragmentation.":every?
+            "Copy the game again, then delete the old copy. Set CD music Off and Background loading Off":
+            "Use a reader with more map slots.");
     } else {
         snprintf(text,sizeof(text),"%s map exceeds %u slots for %u tracks; could not count all %spieces",
             reader,slots,image->count,every?"":"data ");

@@ -110,7 +110,8 @@ int main(int argc,char **argv) {
             char total[160];snprintf(total,sizeof(total),"%u tracks + %u pieces need %u. ",tracks,all_slots-tracks,all_slots);
             const char *action=strstr(reason,total);assert(action && largest_track==3u && largest_fragments==pieces);
             snprintf(total,sizeof(total),"Track 3 is in %u pieces: copy its file again, then delete the old one.",pieces);
-            assert(!strcmp(action+strcspn(action,".")+2u,tracks*2u<=capacity?total:"Use a reader with more map slots."));
+            assert(!strcmp(action+strcspn(action,".")+2u,tracks*2u<=capacity?total:
+                "Copy the game again, then delete the old copy. Set CD music Off and Background loading Off"));
             r=map_tracks(&files,&fs,&vol,&game,&disc,capacity,&audio);assert(r==MAP_OK && !audio);
         }
         assert(disc.track_count+disc.extent_count==(audio?all_slots:data_slots));
