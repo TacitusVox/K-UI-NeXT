@@ -36,7 +36,7 @@ OPTIONS = {
     # --plasma-e
     # --sound-rows
     # --rogue-spear
-    # reader R, docs/cdda-rogue-spear-study.md 6.2 (R3)
+    # reader R, docs/cdda-rogue-spear-study.md 6.2 (R3, R4)
     "--rogue-spear": "KUI_NATIVE_ROGUE_SPEAR",
     # --v-rally
     # --seventh-cross

@@ -13,8 +13,8 @@ usage: test_native_rogue_spear.py [--build DIR]
   back, and stops on page 9 with 5E if RAM does not hold it; another launch is left alone; without the switch nothing;
 - the worker's list of the words it checks, the same way: only an arena launch of this reader leaves the literal out.
 - the memory row is docs/evidence/cdda-rogue-spear-study/carry.S, assembled here if the SDK's assembler is on the
-  path, plus the two words that lead to it: the routine, its list and its spare word fill 8C0106A0 on, at most 160
-  bytes, and the list names every word the row writes.
+  path, plus the two words that lead to it and the port counts of the two searches for a looping sound: the routine,
+  its list and its spare word fill 8C0106A0 on, at most 160 bytes, and the list names every word the row writes.
 With --build (a TOY_ROGUE_SPEAR=1 build): the stage holds the program's place; the resident parts do not."""
 import argparse
 import os
@@ -181,7 +181,7 @@ def carried():
     edits = [tuple(int(v, 16) for v in e) for e in
              re.findall(r'\{0x(\w+), 0x(\w+), 0x(\w+)\}', body[:body.index('\n};')])]
     new = {at: value for at, _, value in edits}
-    require(len(new) == len(edits) == 62 and [e[0] for e in edits] == sorted(new), f'{len(edits)} edits')
+    require(len(new) == len(edits) == 72 and [e[0] for e in edits] == sorted(new), f'{len(edits)} edits')
     word = lambda at: new[at] | new[at + 2] << 16
     require(word(0x69C) == 0x8C0106A0, 'the call does not lead to the routine')
     if not shutil.which('sh-elf-as'):
@@ -189,8 +189,8 @@ def carried():
         return
     with tempfile.TemporaryDirectory() as tmp:
         obj, elf, out = (Path(tmp) / x for x in ('carry.o', 'carry.elf', 'carry.bin'))
-        for command in (['sh-elf-as', '-little', '--isa=sh4', str(ROOT / 'docs/evidence/cdda-rogue-spear-study/carry.S'),
-                         '-o', str(obj)],
+        source = ROOT / 'docs/evidence/cdda-rogue-spear-study/carry.S'
+        for command in (['sh-elf-as', '-little', '--isa=sh4', '--defsym', 'PORT62=1', str(source), '-o', str(obj)],
                         ['sh-elf-ld', '-EL', '-Ttext=0x8c0106a0', '-e', '_carry', str(obj), '-o', str(elf)],
                         ['sh-elf-objcopy', '-O', 'binary', '-j', '.text', str(elf), str(out)]):
             subprocess.run(command, check=True)
@@ -204,7 +204,9 @@ def carried():
         require(new.get(at, value) == value, f'{at:06X}: {new.get(at, 0):04X}, the routine has {value:04X}')
     inside = [at for at in new if 0x6A0 <= at < 0x6A0 + len(code)]
     rest = sorted(set(new) - set(inside))
-    require(rest == [0x69C, 0x69E, 0x202BB0, 0x202BB2], 'edits elsewhere: ' + ' '.join('%06X' % x for x in rest))
+    require(rest == [0x69C, 0x69E, 0x121F02, 0x122392, 0x202BB0, 0x202BB2],
+            'edits elsewhere: ' + ' '.join('%06X' % x for x in rest))
+    require(all(e[1:] == (0xE314, 0xE313) for e in edits if e[0] in (0x121F02, 0x122392)), 'not 19 ports for 20')
     require(word(0x202BB0) == names['_spare'] and
             struct.unpack_from('<I', code, names['_spare'] - 0x8C0106A0)[0] == 0x8C4204E0, 'the spare word')
     listed, at = set(), names['_list'] - 0x8C0106A0
@@ -214,8 +216,8 @@ def carried():
         at += 8
     require(set(new) <= listed, 'the list leaves out a word of the row')
     print(f'PASS the memory row: {len(edits)} halfwords, the assembled routine with its list and spare word '
-          f'({len(code)} of 160 bytes, {len(inside)} of its {len(code) // 2} halfwords new), its call and the word the '
-          'heap starts from; the list names them all')
+          f'({len(code)} of 160 bytes, {len(inside)} of its {len(code) // 2} halfwords new), its call, the word the '
+          'heap starts from and the two port counts; the list names them all')
 
 
 def linked(build):
