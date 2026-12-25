@@ -58,7 +58,7 @@ struct batch {
     bool offline,link_lost;
     unsigned needs_internet,unreadable;
     struct kui_media_mark *marks;
-    unsigned mark_count,marks_saved;
+    unsigned mark_count,marks_saved,skipped;
     bool marks_restart;
     unsigned games,installed,covers_installed,existing,missing,unknown,owner_art,pdfs,folders_skipped,visited;
 };
@@ -90,6 +90,8 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
         snprintf(line(s),KUI_APP_LINE_CAP,"%s",b->failed_asset);
         if(b->failed_site[0]) snprintf(line(s),KUI_APP_LINE_CAP,"%s",b->failed_site);
     }
+    if(s->complete && b->skipped)
+        snprintf(line(s),KUI_APP_LINE_CAP,"Finished by an earlier scan, skipped: %u",b->skipped);
     if(s->complete && b->needs_internet) {
         snprintf(line(s),KUI_APP_LINE_CAP,"Not downloaded, needs a connection: %u file%s",
             b->needs_internet,b->needs_internet==1?"":"s");
@@ -318,13 +320,17 @@ static bool marks_begin(struct batch *b) {
     b->marks=malloc(KUI_MEDIA_MARKS_MAX*sizeof(*b->marks));
     if(!b->marks) {
         if(b->log)b->log("Media: no memory for the list of scanned games");
+        if(b->job->unscanned) {
+            snprintf(b->out->message,sizeof(b->out->message),"Out of memory while reading the scan list.");
+            return false;
+        }
         return true;
     }
     bool damaged=false;
     b->mark_count=b->marks_saved=kui_media_marks_load(b->marks,&damaged,b->log);
     b->marks_restart=damaged;
     /* A full list starts again in a scan that checks every game anyway. */
-    if(b->mark_count>=KUI_MEDIA_MARKS_MAX) {
+    if(b->mark_count>=KUI_MEDIA_MARKS_MAX && !b->job->unscanned) {
         b->mark_count=b->marks_saved=0;
         b->marks_restart=true;
     }
@@ -603,6 +609,10 @@ static bool walk(struct batch *b,const char *root,const char *group,unsigned dep
             } else if(!*group && entry->group[0]) {
                 ok=walk(b,root,entry->group,depth,entry);
             } else {
+                if(b->job->unscanned) {
+                    unsigned kinds=b->job->kinds&7u;
+                    if((marked_kinds(b,kui_crc32(0,entry->path,strlen(entry->path)))&kinds)==kinds) {++b->skipped;continue;}
+                }
                 if(set && set->cover_path[0] && !entry->cover_path[0])
                     snprintf(entry->cover_path,sizeof(entry->cover_path),"%s",set->cover_path);
                 bool shared=set && entry->media_disc1_key[0] &&
@@ -778,6 +788,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     b.refresh_artwork=job && (job->kinds & KUI_GAMES_MEDIA_ART) && job->artwork_mode!=KUI_ART_MISSING;
     b.offline=job && job->offline;
     if(!job || !job->kinds || (job->retry_failed && (!job->all || job->artwork_mode!=KUI_ART_MISSING)) || (job->retry_failed && job->offline) ||
+       (job->unscanned && (!job->all || job->retry_failed || job->artwork_mode!=KUI_ART_MISSING)) ||
        (unsigned)job->artwork_mode>=KUI_ART_MODE_COUNT ||
        (unsigned)job->route>=KUI_INTERNET_ROUTE_COUNT || (job->kinds & ~7u) || (!job->all &&
        (!job->selected.path[0] || job->selected.directory || job->selected.disabled))) {
@@ -862,6 +873,8 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
             "Discs scanned. Connection is Off, so nothing was downloaded.":b.link_lost?
             "Discs scanned. Connection failed; the rest was not downloaded.":
             "Discs scanned. No internet connection, nothing was downloaded.");
+    else if(out->passed && job->unscanned && !b.started_game)
+        snprintf(out->message,sizeof(out->message),"No new or unfinished games found.");
     else if(out->passed && job->retry_failed)
         snprintf(out->message,sizeof(out->message),"%s",!b.started_game && !b.gone?"No failed downloads to retry.":
                  b.missing || b.unknown?"Retry finished. Some media unavailable.":"Retry finished.");

@@ -4376,8 +4376,50 @@ static void games_media_controls(void) {
     s.games_media_row=KUI_GAMES_MEDIA_ROW_MANUAL;press(KUI_SHELL_A,false);
     s.games_media_row=KUI_GAMES_MEDIA_ROW_PREVIEW;press(KUI_SHELL_A,false);
     assert(s.games_media_kinds==(KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW));
-    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;press(KUI_SHELL_A,false);assert(!s.games_media_all);
-    press(KUI_SHELL_A,false);assert(s.games_media_all);
+    /* All of /Games, New or unfinished, Selected game, and round. */
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;
+    static const struct {const char *value,*hint;} scopes[]={
+        {"All of /Games","Checks every game in /Games again."},
+        {"New or unfinished","Skips games an earlier scan finished. Goes on after a stop."},
+        {"Selected game","Only the game highlighted in the Games list."}};
+    static const struct {unsigned key,at;} turns[]={{0,0},{KUI_SHELL_A,1},{KUI_SHELL_RIGHT,2},{KUI_SHELL_A,0},
+        {KUI_SHELL_LEFT,2},{KUI_SHELL_LEFT,1},{KUI_SHELL_LEFT,0},{KUI_SHELL_RIGHT,1}};
+    for(unsigned i=0;i<sizeof(turns)/sizeof(*turns);i++) {
+        unsigned at=turns[i].at;
+        struct kui_games_media_job job;
+        if(turns[i].key)assert(press(turns[i].key,false)==KUI_SHELL_NONE);
+        assert(s.games_media_all==(at!=2) && s.games_media_new==(at==1));
+        render(&view);assert(strstr(drawn,scopes[at].value) && strstr(drawn,scopes[at].hint) && !strstr(drawn,"..."));
+        for(unsigned n=0;n<3;n++)assert(n==at || (!strstr(drawn,scopes[n].value) && !strstr(drawn,scopes[n].hint)));
+        kui_shell_media_job(&s,&job);
+        assert(job.all==(at!=2) && job.unscanned==(at==1) && !job.retry_failed);
+        assert(job.artwork_mode==(at==1?KUI_ART_MISSING:KUI_ART_REDOWNLOAD) && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    }
+    /* Only Selected game needs a highlighted game. */
+    unsigned highlighted=s.games_selected;
+    for(unsigned i=0;i<2;i++) {
+        s.games_media_all=i==0;s.games_media_new=i==0;s.games_selected=s.games_listing.count;
+        s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
+        assert((press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD)==(i==0) && s.games_media_report==(i==0));
+        if(i==0)assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.games_media_report);
+        else {render(&view);assert(strstr(drawn,"Highlight a game in the Games list first."));}
+    }
+    s.games_selected=highlighted;s.games_media_all=s.games_media_new=true;
+    /* New or unfinished has one artwork mode. The other choice is kept. */
+    s.games_media_kinds|=KUI_GAMES_MEDIA_ART;
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_ARTWORK_MODE;
+    const unsigned sides[]={KUI_SHELL_A,KUI_SHELL_LEFT,KUI_SHELL_RIGHT};
+    for(unsigned i=0;i<3;i++)assert(press(sides[i],false)==KUI_SHELL_NONE && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    render(&view);
+    assert(strstr(drawn,"Missing only") && !strstr(drawn,"Redownload all") && strstr(drawn,"New or unfinished always uses Missing only."));
+    /* Retry does not take the choice over. */
+    struct kui_games_media_job retry;
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_RETRY;kui_shell_media_job(&s,&retry);
+    assert(retry.retry_failed && retry.all && !retry.unscanned);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_SCOPE;press(KUI_SHELL_LEFT,false);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_ARTWORK_MODE;render(&view);
+    assert(s.games_media_all && !s.games_media_new && strstr(drawn,"Redownload all") && strstr(drawn,"Downloads each provider cover again."));
+    s.games_media_kinds&=~KUI_GAMES_MEDIA_ART;
     s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
     render(&view);assert(strstr(drawn,"Dial DreamPi") && strstr(drawn,"Start scan dials"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);

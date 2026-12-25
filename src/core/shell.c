@@ -2997,7 +2997,8 @@ void kui_shell_media_job(const struct kui_shell *s,struct kui_games_media_job *j
     }
     job->all=s->games_media_all;
     job->kinds=s->games_media_kinds;
-    job->artwork_mode=s->games_media_artwork_mode;
+    job->unscanned=s->games_media_all && s->games_media_new;
+    job->artwork_mode=job->unscanned?KUI_ART_MISSING:s->games_media_artwork_mode;
     job->offline=s->games_media_offline;
     snprintf(job->selected_root,sizeof(job->selected_root),"%s",s->games_listing.root);
     if(s->games_selected<s->games_listing.count)
@@ -3023,13 +3024,18 @@ static enum kui_shell_action games_media_input(struct kui_shell *s,unsigned butt
     if(row==KUI_GAMES_MEDIA_ROW_RESULTS)
         return buttons==KUI_SHELL_A?media_details_request(&s->games_media_details,0,false):KUI_SHELL_NONE;
     if(row==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE) {
-        if(s->games_media_kinds & KUI_GAMES_MEDIA_ART) {
+        if((s->games_media_kinds & KUI_GAMES_MEDIA_ART) && !(s->games_media_all && s->games_media_new)) {
             unsigned step=buttons==KUI_SHELL_LEFT?KUI_ART_MODE_COUNT-1u:1u;
             s->games_media_artwork_mode=(enum kui_artwork_mode)((s->games_media_artwork_mode+step)%KUI_ART_MODE_COUNT);
         }
         return KUI_SHELL_NONE;
     }
-    if(row==KUI_GAMES_MEDIA_ROW_SCOPE)s->games_media_all=!s->games_media_all;
+    if(row==KUI_GAMES_MEDIA_ROW_SCOPE) {
+        /* All of /Games, New or unfinished, Selected game. */
+        unsigned at=!s->games_media_all?2u:s->games_media_new?1u:0u;
+        at=(at+(buttons==KUI_SHELL_LEFT?2u:1u))%3u;
+        s->games_media_all=at!=2u;s->games_media_new=at==1u;
+    }
     if(row>=KUI_GAMES_MEDIA_ROW_ART && row<=KUI_GAMES_MEDIA_ROW_PREVIEW)s->games_media_kinds^=1u<<(row-KUI_GAMES_MEDIA_ROW_ART);
     if(row==KUI_GAMES_MEDIA_ROW_CONNECTION) {
         /* Off comes after the last route. The route is kept while it is Off. */

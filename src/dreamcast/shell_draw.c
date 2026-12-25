@@ -3918,30 +3918,34 @@ static void games_media(struct paint *p,const struct kui_shell *s,const struct k
         "Open manual or quick guide","Play selected game's preview","Artwork mode"};
     static const char *const modes[KUI_ART_MODE_COUNT]={"Missing only","Check for updates","Redownload all"};
     bool artwork=(s->games_media_kinds & KUI_GAMES_MEDIA_ART)!=0;
+    bool fixed=s->games_media_all && s->games_media_new; /* Missing only, whatever is set. */
     for(unsigned i=0;i<KUI_GAMES_MEDIA_ROW_COUNT;i++) {
         unsigned y=159+i*21;
         panel(p,32,y,576,20,s->games_media_row==i?SELECTED:PANEL);
         label(p,46,y+2,WHITE,labels[i]);
         const char *value="";
-        if(i==KUI_GAMES_MEDIA_ROW_SCOPE)value=s->games_media_all?"All of /Games":"Selected game";
+        if(i==KUI_GAMES_MEDIA_ROW_SCOPE)value=!s->games_media_all?"Selected game":fixed?"New or unfinished":"All of /Games";
         else if(i>=KUI_GAMES_MEDIA_ROW_ART && i<=KUI_GAMES_MEDIA_ROW_PREVIEW)value=(s->games_media_kinds&(1u<<(i-KUI_GAMES_MEDIA_ROW_ART)))?"On":"Off";
         else if(i==KUI_GAMES_MEDIA_ROW_CONNECTION)value=s->games_media_offline?"Off":internet_route_name(s->games_media_route);
         else if(i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && (unsigned)s->games_media_artwork_mode<KUI_ART_MODE_COUNT)
-            value=modes[s->games_media_artwork_mode];
-        label(p,400,y+2,i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && !artwork?MUTED:CYAN,value);
+            value=modes[fixed?KUI_ART_MISSING:s->games_media_artwork_mode];
+        label(p,400,y+2,i==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE && (!artwork || fixed)?MUTED:CYAN,value);
     }
     const char *art_hint="Downloads covers missing from the card.";
     if(s->games_media_artwork_mode==KUI_ART_CHECK)art_hint="Checks the provider for updated box art.";
     if(s->games_media_artwork_mode==KUI_ART_REDOWNLOAD)art_hint="Downloads each provider cover again.";
-    const char *hint=artwork && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Reads each disc, then downloads what is missing.";
+    const char *hint=artwork && !fixed && s->games_media_artwork_mode!=KUI_ART_MISSING?art_hint:"Reads each disc, then downloads what is missing.";
     if(s->games_media_route==KUI_INTERNET_DREAMPI && !s->games_media_offline)hint="Start scan dials the modem. Connect it to your DreamPi.";
     if(s->games_media_offline)hint="Reads the discs only. Nothing is downloaded.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_RESULTS)hint="See missing media in /KUI/media/last-scan.txt";
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_SCOPE)hint=!s->games_media_all?"Only the game highlighted in the Games list.":
+        fixed?"Skips games an earlier scan finished. Goes on after a stop.":"Checks every game in /Games again.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ART)hint="Cover and title from the disc; a box cover from the internet.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_MANUAL)hint="Find scanned pages on Internet Archive or a PDF from Digital Press.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_PREVIEW)hint="Downloads missing previews and upgrades older clips for sound.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_OPEN_MANUAL)hint="Read offline. A zooms and the D-pad turns pages.";
-    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE)hint=artwork?art_hint:"Turn Box art on to change the artwork mode.";
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE)hint=fixed?"New or unfinished always uses Missing only.":
+        artwork?art_hint:"Turn Box art on to change the artwork mode.";
     if(retry)hint=s->games_media_route==KUI_INTERNET_DREAMPI?
         "Dials DreamPi to retry missing files.":"Keeps completed files. Skips the library scan.";
     words(p,40,392,603,s->games_media_notice[0]?AMBER:MUTED,

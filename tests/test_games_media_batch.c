@@ -606,9 +606,9 @@ static bool recorded(unsigned id,unsigned kinds) {
 static void appended(unsigned count,bool restart) {
     assert(state.mark_loads==1 && state.mark_appends==1 && state.append_size[0]==count && state.append_restart[0]==restart);
 }
+static const unsigned games[]={0,1,2,3,4,6,7,8,10,11,13,12};
 /* A scan of every game notes on the card which games it finished. */
 static void marks_jobs(void) {
-    static const unsigned games[]={0,1,2,3,4,6,7,8,10,11,13,12};
     static struct kui_media_mark before[KUI_MEDIA_MARKS_MAX];
     struct kui_app_status status;
     struct kui_games_media_job job={.all=true,.kinds=7};
@@ -698,6 +698,79 @@ static void marks_jobs(void) {
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && state.requests==1 && !state.mark_loads && !state.mark_appends);
     puts("PASS a scan of every game records the finished ones; Stop, failures, damage, a full list; other jobs do not");
+}
+/* "New or unfinished" leaves out the games that are on the list. */
+static void unscanned_jobs(void) {
+    static struct kui_media_mark before[KUI_MEDIA_MARKS_MAX];
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.unscanned=true,.kinds=KUI_GAMES_MEDIA_ART};
+    static const char finished[]="Finished by an earlier scan, skipped: %u";
+    char expected[KUI_APP_LINE_CAP];
+    for(unsigned i=0;i<12;i++)before[i]=mark(games[i],1);
+    reset();state.cached=100;state.marks=before;state.mark_count=6;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    snprintf(expected,sizeof(expected),finished,6u);
+    assert(status.passed && state.checked==6 && !strcmp(status.lines[2],expected) && strstr(status.lines[0],"Games checked: 6 "));
+    assert(!strcmp(status.message,"Missing-media scan finished.") && !strcmp(state.report_state,"Completed"));
+    for(unsigned i=0;i<12;i++)assert(state.seen[games[i]][0]==(i>=6));
+    appended(6,false);for(unsigned i=0;i<12;i++)assert(recorded(games[i],i<6?0:1));
+    /* Without the list, or in a scan of every game, nothing is left out. */
+    reset();state.cached=100;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==12 && !strstr(status.lines[2],"skipped"));appended(12,false);
+    job.unscanned=false;reset();state.cached=100;state.marks=before;state.mark_count=6;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==12 && !strstr(status.lines[2],"skipped"));appended(6,false);
+    /* Manuals were not finished: every game is checked for both kinds. */
+    job.unscanned=true;job.kinds=3;
+    reset();state.cached=100;state.marks=before;state.mark_count=12;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==24 && !strstr(status.lines[2],"skipped"));appended(12,false);
+    /* Two records of one game add up. */
+    before[12]=mark(0,2);
+    reset();state.cached=100;state.marks=before;state.mark_count=13;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    snprintf(expected,sizeof(expected),finished,1u);
+    assert(state.checked==22 && !state.seen[0][0] && !strcmp(status.lines[2],expected));appended(11,false);
+    /* Everything is finished. The list of games was still read again. */
+    job.kinds=1;reset();state.marks=before;state.mark_count=12;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    snprintf(expected,sizeof(expected),finished,12u);
+    assert(status.passed && !state.checked && !state.opens && !state.mark_appends && !strncmp(state.order,"crl",3));
+    assert(!strcmp(status.message,"No new or unfinished games found.") && !strcmp(status.lines[2],expected));
+    assert(!strcmp(state.report_state,"Completed") && !state.detail_count);
+    /* A stop, then the rest: no game twice and none left out. */
+    unsigned done[14]={0};
+    static struct kui_media_mark kept[5];
+    job.kinds=7;reset();state.inject_at=14;state.inject=KUI_MEDIA_STOPPED;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.stopped);appended(5,false);memcpy(kept,state.added,sizeof(kept));
+    for(unsigned i=0;i<14;i++)done[i]=state.seen[i][KUI_MEDIA_PREVIEW];
+    reset();state.cached=100;state.marks=kept;state.mark_count=5;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==21);appended(7,false);
+    for(unsigned i=0;i<12;i++) if(games[i]!=1) /* No matching release: only its cover was asked for. */
+        assert(state.seen[games[i]][KUI_MEDIA_PREVIEW]+done[games[i]]==1);
+    assert(!state.seen[1][0]);
+    /* A full list is used and left as it is. */
+    for(unsigned i=0;i<KUI_MEDIA_MARKS_MAX;i++)before[i]=mark(i<6?games[i]:1000+i,7);
+    reset();state.cached=100;state.marks=before;state.mark_count=KUI_MEDIA_MARKS_MAX;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==18 && !state.mark_appends);
+    /* A library over the limit is finished in parts. */
+    for(unsigned i=0;i<KUI_GAMES_SCAN_MAX;i++)before[i]=mark(i,1);
+    job.kinds=1;reset();state.large_catalogue=true;state.marks=before;state.mark_count=KUI_GAMES_SCAN_MAX;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && state.checked==1 && recorded(KUI_GAMES_SCAN_MAX,1));appended(1,false);
+    /* Jobs that make no sense are refused before the card is opened. */
+    for(unsigned i=0;i<3;i++) {
+        job=(struct kui_games_media_job){.all=i!=0,.unscanned=true,.kinds=1,.retry_failed=i==1,
+            .artwork_mode=i==2?KUI_ART_REDOWNLOAD:KUI_ART_MISSING};
+        game(&job.selected,12);reset();
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(!status.passed && !state.checked && !state.mark_loads && !strcmp(status.message,"Select a game and choose a media type."));
+    }
+    puts("PASS New or unfinished: finished games are skipped, by kind; after a stop it goes on; full list and nothing left");
 }
 static void gone_row(const struct kui_media_report_entry *e,const char *asset,const char *path) {
     assert(!strcmp(e->category,"Not on card") && !strcmp(e->asset,asset) && !strcmp(e->path,path));
@@ -797,6 +870,7 @@ int main(void) {
     offline_jobs();
     unreadable_jobs();
     marks_jobs();
+    unscanned_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));
