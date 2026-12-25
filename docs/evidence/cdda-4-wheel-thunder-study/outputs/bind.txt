@@ -1,0 +1,12 @@
+== the cells: as the game filled them
+PAL cells 8C186108 8C18610C hold 8CE486A0 8CE3C680, lease at 8C3A6120, live controller check accepts | places the reader hooks unchanged 5 of 5
+US  cells 8C186048 8C18604C hold 8CE486A0 8CE3C680, lease at 8C3A6060, live controller check accepts | places the reader hooks unchanged 5 of 5
+== the cells: 8CE486C0 8CE3C6A0
+PAL cells 8C186108 8C18610C hold 8CE486C0 8CE3C6A0, lease at 8C3A6120, live controller check REFUSES (code 8 at 8C186108, found 8CE486C0, expected 8CE486A0) | places the reader hooks unchanged 5 of 5
+US  cells 8C186048 8C18604C hold 8CE486C0 8CE3C6A0, lease at 8C3A6060, live controller check REFUSES (code 8 at 8C186048, found 8CE486C0, expected 8CE486A0) | places the reader hooks unchanged 5 of 5
+== the cells: 8CE486A0 8CE3C6A0
+PAL cells 8C186108 8C18610C hold 8CE486A0 8CE3C6A0, lease at 8C3A6120, live controller check REFUSES (code 8 at 8C18610C, found 8CE3C6A0, expected 8CE3C680) | places the reader hooks unchanged 5 of 5
+US  cells 8C186048 8C18604C hold 8CE486A0 8CE3C6A0, lease at 8C3A6060, live controller check REFUSES (code 8 at 8C18604C, found 8CE3C6A0, expected 8CE3C680) | places the reader hooks unchanged 5 of 5
+== the cells: 0 0
+PAL cells 8C186108 8C18610C hold 00000000 00000000, lease at 8C3A6120, live controller check REFUSES (code 8 at 8C186108, found 00000000, expected 8CE486A0) | places the reader hooks unchanged 5 of 5
+US  cells 8C186048 8C18604C hold 00000000 00000000, lease at 8C3A6060, live controller check REFUSES (code 8 at 8C186048, found 00000000, expected 8CE486A0) | places the reader hooks unchanged 5 of 5

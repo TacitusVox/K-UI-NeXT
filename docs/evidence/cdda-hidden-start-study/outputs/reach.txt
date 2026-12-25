@@ -1,0 +1,22 @@
+== the set-up of each mode
+reached 75 routines from 1 entries; 10 calls or jumps not followed
+  DMA controller   FFA00020 named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018A90
+  DMA controller   FFA00024 named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018A90
+  DMA controller   FFA00028 named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018A90
+  DMA controller   FFA0002C named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018A90
+  graphics chip    A05F8000 named in 2: 8C103A96 < 8C0C5260 < 8C09A914 < 8C018A90
+  timer            FFD8000C named in 2: 8C0B18BE < 8C09A914 < 8C018A90
+== the tear-down of each mode
+reached 85 routines from 1 entries; 6 calls or jumps not followed
+  DMA controller   FFA00020 named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018C5C
+  DMA controller   FFA00024 named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018C5C
+  DMA controller   FFA00028 named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018C5C
+  DMA controller   FFA0002C named in 1: 8C0FF2E8 < 8C0C5260 < 8C09A914 < 8C018C5C
+  graphics chip    A05F8000 named in 2: 8C103A96 < 8C0C5260 < 8C09A914 < 8C018C5C
+  graphics chip    A05F8040 named in 1: 8C0B2274 < 8C0B2614 < 8C098878 < 8C057C82 < 8C057C2C < 8C018C5C
+  graphics chip    A05F80DC named in 1: 8C0B2274 < 8C0B2614 < 8C098878 < 8C057C82 < 8C057C2C < 8C018C5C
+  graphics chip    A05F80E8 named in 1: 8C0B2274 < 8C0B2614 < 8C098878 < 8C057C82 < 8C057C2C < 8C018C5C
+  graphics chip    A05F810C named in 1: 8C0B2274 < 8C0B2614 < 8C098878 < 8C057C82 < 8C057C2C < 8C018C5C
+  timer            FFD8000C named in 2: 8C0B18BE < 8C09A914 < 8C018C5C
+== the second-start routine
+reached 3 routines from 1 entries; 0 calls or jumps not followed

@@ -1,0 +1,10 @@
+programs 1; size or SHA-256 not as games.json: 0
+programs with a fixed frame of 8 KiB or more: 1 (sub form 1, add form 0)
+  largest frame   8192..16383      bytes: 0 programs
+  largest frame  16384..32767      bytes: 1 programs
+  largest frame  32768..2147483647 bytes: 0 programs
+programs with two or more frames of 8 KiB or more: 0
+programs whose two largest frames together exceed the IP window (8C008100-8C00F400, 29,440 bytes): 0
+
+id | boot | largest frame | frames >= 8 KiB (sub, add) | file offsets of those frames
+sdo | SDO.BIN | 17128 | 1, 0 | 386e0:17128

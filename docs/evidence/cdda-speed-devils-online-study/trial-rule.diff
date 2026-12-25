@@ -1,0 +1,71 @@
+--- a/src/core/vmu_native_layout.c
++++ b/src/core/vmu_native_layout.c
+@@ -564,6 +564,22 @@
+     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
+     return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false,true);
+ }
++
++/* TRIAL: rule D2's place (a JSR whose delay slot stores a register, MOV.L Rm,@Rn, just before), with the three
++ * literal loads in the other order: MOV.L @(d,PC),R6; MOV.L @(d,PC),R5; MOV.L @(d,PC),Rt (the upper wrapper);
++ * JSR @Rt; MOV #0,R4. Rt is R0 to R3. Its own final pass only. */
++static bool uniform_swapped_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
++    uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
++    if(call<10u || call>n || n-call<4u || (u16(p+call)&0xf0ffu)!=0x400bu) return false;
++    unsigned t=(u16(p+call)>>8)&15u;
++    if(t>3u || u16(p+call+2u)!=0xe400u ||
++       (u16(p+call-10u)&0xf0ffu)!=0x400bu || (u16(p+call-8u)&0xf00fu)!=0x2002u ||
++       !literal(p,n,base,call-6u,6u,tx) || !literal(p,n,base,call-4u,5u,rx) ||
++       !target(p,n,base,call-2u,t,upper)) return false;
++    *tx_slot=((base+(uint32_t)call-2u)&~3u)+4u*(u16(p+call-6u)&255u);
++    *rx_slot=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
++    return true;
++}
+ #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
+ /* Rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): the root is the whole
+  * entry of a function the image names once and calls once (called_once, as
+@@ -762,6 +778,13 @@
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
++    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_TRIAL) KUI_SCAN_FOR(size_t,s,10u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
++        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
++        if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_swapped_root(p,n,base,s,base+(uint32_t)upper_site,
++           &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
++        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
++        r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
++    }
+ #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
+     /* D10. The previous call sets R8 in its delay slot. Reload the entire
+      * target and both arguments from PC-relative literals, then supply R4
+@@ -989,6 +1012,10 @@
+            KUI_VMU_NATIVE_LAYOUT_RULE_D10)))
+         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D10;
+ #endif
++    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
++       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
++           KUI_VMU_NATIVE_LAYOUT_RULE_TRIAL)))
++        applied=KUI_VMU_NATIVE_LAYOUT_RULE_TRIAL;
+ #endif
+     if(variable_found==uniform_found) return false;
+     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
+--- a/include/kui/vmu_native_layout.h
++++ b/include/kui/vmu_native_layout.h
+@@ -53,6 +53,7 @@
+  * (if given) names the rule that found it, or 0. Without `rules` this is the
+  * call above. */
+ #define KUI_VMU_NATIVE_LAYOUT_RULE_D2 1u
++#define KUI_VMU_NATIVE_LAYOUT_RULE_TRIAL 10u
+ #define KUI_VMU_NATIVE_LAYOUT_RULE_D1 2u
+ /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec", commit 8):
+  * layout rule D3, the uniform proof with raw buffers of any alignment. */
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -1187,7 +1187,7 @@
+ #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D13?"D13":
+ #endif
+-        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9?"D9":"D4");
++        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_TRIAL?"TRIAL":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9?"D9":"D4");
+ #else
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":"D4");
+ #endif

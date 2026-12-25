@@ -1,0 +1,49 @@
+     12.55 ms  sysinfo fn 0 from 8C045300
+     12.55 ms  sysinfo fn 3 from 8C045306
+     12.58 ms  heap start 8C1C0D20 14938848 bytes; the reader keeps the first 290816
+    265.43 ms  fn 3 r4 00000000 r5 8C14F340 -> 0 (buf 00000000 00000000) from 8C04E3D0
+    265.43 ms  REQ #1 cmd 24 INIT -> 1
+      from 8C0A4C32 8C0A4E46 8C06B676 8C0100A4
+      its first status poll: buffer 8C00F2E0 from 8C04E4D8
+    265.43 ms  fn 4 r4 8C00F370 r5 00000000 -> 0 (buf 00000001 00000080) from 8C04E5E4
+    265.43 ms  REQ #2 cmd 40 GET_VERS {8C1B2EC8 00000000 8C043346 8C058670} -> 2
+      from 8C0A4C32 8C0A4E46 8C06B676 8C0100A4
+      its first status poll: buffer 8C00F2E0 from 8C04E4D8
+    265.43 ms  REQ #3 cmd 17 DMAREAD fad 45166 (lba 45016, volume descriptor) n 1 dest 0C14F380 w3 0 -> 3
+      from 8C0A4C32 8C0A4E46 8C06B676 8C0100A4
+      its first status poll: buffer 8C00F2B0 from 8C04E4D8
+    268.44 ms  REQ #4 cmd 17 DMAREAD fad 45170 (lba 45020, root directory) n 1 dest 0C14F380 w3 0 -> 4
+      from 8C0A4C32 8C0A4E46 8C06B676 8C0100A4
+      its first status poll: buffer 8C00F284 from 8C04E4D8
+    271.47 ms  REQ #5 cmd 17 DMAREAD fad 526577 (lba 526427, AUDIO64.DRV+0) n 10 dest 0CFFB000 w3 0 -> 5
+      from 8C0A50D2 8C0A5142 8C0A522C 8C0A4C32 8C0A4E54 8C06B676 8C0100A4
+      its first status poll: buffer 8C00F2B8 from 8C04E4D8
+    642.91 ms  sysinfo fn 0 from 8C0455D8
+    642.91 ms  sysinfo fn 3 from 8C0454B8
+    643.32 ms  sysinfo fn 3 from 8C046596
+    643.32 ms  sysinfo fn 0 from 8C0455D8
+    643.32 ms  sysinfo fn 3 from 8C045546
+    651.24 ms  sysinfo fn 3 from 8C046596
+    652.40 ms  REQ #6 cmd 17 DMAREAD fad 526587 (lba 526437, SLIP.GRV+0) n 1 dest 0CDF7FE0 w3 0 -> 6
+      from 8C0A438E 8C086A44 8C06B538 8C06B730 8C0100A4
+      its first status poll: buffer 8C00F2CC from 8C04E4D8
+    655.42 ms  REQ #7 cmd 17 DMAREAD fad 526588 (lba 526438, SLIP.GRV+1) n 1 dest 0CDF87E0 w3 0 -> 7
+      from 8C0A438E 8C086BE6 8C06B2BE 8C06B53E 8C06B730 8C0100A4
+      its first status poll: buffer 8C00F2C0 from 8C04E4D8
+    658.47 ms  REQ #8 cmd 17 DMAREAD fad 526587 (lba 526437, SLIP.GRV+0) n 1 dest 0CDF7FE0 w3 0 -> 8
+      from 8C0A438E 8C086BE6 8C090E9E 8C0989EA 8C0B1A76 8C067138 8C06A50A 8C067DDC 8C06A598 8C06B3B0 8C06B744 8C0100A4
+      its first status poll: buffer 8C00F228 from 8C04E4D8
+    683.37 ms  REQ #9 cmd 34 GETSCD {00000001 0000000E 8C14F380 00000000} -> 9
+      from 8C0AA37A 8C03BABA 8C030748 8C039DDE 8C036A9E
+      its first status poll: buffer 8C1A4DA8 from 8C04E4D8
+    716.70 ms  REQ #10 cmd 34 GETSCD {00000001 0000000E 8C14F380 00000000} -> 10
+      from 8C0AA37A 8C03BABA 8C030748 8C039DDE 8C036A9E
+      its first status poll: buffer 8C1A4DA8 from 8C04E4D8
+   1116.70 ms  request 22: the game has written 0 times into the low area
+END at 12000.00 ms: pc 8C03069A pr 8C039DDE sp 8C1A4E18 vbr 8C00F400 sr 600000F0; requests 348 polls 44222 server calls 44910 stops 0; vblanks 720 maple 681 TA params 5440 ARM reset writes 2; unknown io r 0 w 1328
+stack from 8C1A4E18:
+low area 8C004000-8C007FFF: 0 writes from 0 places, 0 reads from 0 places
+reads of the 2 watched places: 0
+the reader's lease 8C1C0D20-8C207D20: 0 writes, 0 reads
+serial port writes 0, first from 00000000
+GETSCD requests 340

@@ -1,0 +1,59 @@
+[
+ {
+  "id": "sdo",
+  "title": "SDO.BIN",
+  "product": "T17718N",
+  "region": "U",
+  "version": "V1.002",
+  "boot": "SDO.BIN",
+  "bytes": 1523980,
+  "crc32": "2520A748",
+  "sha256": "af48ce1ff6d7c982c5d628bf7e9a81a4ac25e8e4a87001f58102fe8aa7c808d5",
+  "words": [
+   {
+    "word_at": "8C0E6FDC",
+    "value": "AC004000",
+    "loads": []
+   },
+   {
+    "word_at": "8C13B36C",
+    "value": "AC004000",
+    "loads": []
+   },
+   {
+    "word_at": "8C13B3C8",
+    "value": "AC004000",
+    "loads": [
+     {
+      "at": "8C13B38A",
+      "reg": 0,
+      "uses": [
+       [
+        "jump-into",
+        "8C13B38E",
+        "400B"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "word_at": "8C13B3FC",
+    "value": "AC004000",
+    "loads": [
+     {
+      "at": "8C13B3DE",
+      "reg": 0,
+      "uses": [
+       [
+        "jump-into",
+        "8C13B3E2",
+        "400B"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

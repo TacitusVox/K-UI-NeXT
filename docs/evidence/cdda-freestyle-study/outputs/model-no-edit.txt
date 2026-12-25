@@ -1,0 +1,8 @@
+END at 5000.00 ms: pc 8C047B3E pr 8C036A9E sp 8C1A4E84 vbr 8C00F400 sr 70000001; requests 138 polls 44012 server calls 44280 stops 0; vblanks 300 maple 261 TA params 2080 ARM reset writes 2; unknown io r 0 w 488
+stack from 8C1A4E84:
+low area 8C004000-8C007FFF: 16389 writes from 2 places, 0 reads from 0 places
+  write pc 8C0B19A0 first 8C004100
+  write pc 8C0AA350 first 8C005951
+the reader's lease 8C1C0D20-8C207D20: 0 writes, 0 reads
+serial port writes 0, first from 00000000
+GETSCD requests 130

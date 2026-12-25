@@ -1,0 +1,39 @@
+714 size 1194948 whole file yes | record yes | layout rule 13, version 1, receive form 1, inputs 12
+  driver family 2: submit 8C0D2EDC server call 8C0B22AE manager 8C6358B8 cell 8C6369B4 lock cell 8C0D45E4 initializer 8C0D29A0
+  layout: initializer 8C0D2ABC wrapper 8C0B1F76 call 8C015C9C | send AC4D0BC0 receive AC0740A0 | gun 8C6207D0 timers 8C62023C 8C620244
+  indices at 8C074068: 0 1 2 6 7 8 12 13 14 18 19 20 | inputs at 8C074098, from 8C4CAA40 to 8C4D03A0
+  heap family 3: initializer 8C098348 slot 8C015D5C allocate 8C0983F6 release 8C0984A8 | call 8C015C7C
+  pool 8C67C180-8D000000 (9743 KiB), after the lease 8C6C31C0-8D000000 (9459 KiB), lease is 1/34.3 of it
+  exits family 7 count 2
+  record: kind 1, encoded yes, replayed equal yes, digest 0184fe78530c87e1
+  pool meets the stage window no | stage placement at the pool's bottom yes | SCI family 1 vector 8C0D25C8 normal 8C0D25FC
+1108 size 1709892 whole file yes | record yes | layout rule 14, version 1, receive form 0, inputs 1
+  driver family 2: submit 8C14C05C server call 8C124B4E manager 8C780E04 cell 8C781F00 lock cell 8C14D75C initializer 8C14BB20
+  layout: initializer 8C14BB20 wrapper 8C1247AC call 8C0100E2 | send AC1BD780 receive AC1B1760 | gun 8C7719A8 timers 8C757890 8C757898
+  heap family 1: initializer 8C0EE8F4 slot 8C010184 allocate 8C0EE9D6 release 8C0EEAA4 | call 8C0100C8
+  pool 8C7B7180-8D000000 (8483 KiB), after the lease 8C7FE1C0-8D000000 (8199 KiB), lease is 1/29.9 of it
+  exits family 4 count 2
+  record: kind 1, encoded yes, replayed equal yes, digest 453ca49c4866663e
+  pool meets the stage window no | stage placement at the pool's bottom yes | SCI family 1 vector 8C14B2D4 normal 8C14B360
+715 size 1650382 whole file yes | record yes | layout rule 6, version 1, receive form 1, inputs 12
+  driver family 1: submit 8C156B64 server call 8C15570A manager 8C37A4F8 cell 8C37B5F4 lock cell 8C158278 initializer 8C156628
+  layout: initializer 8C156744 wrapper 8C1553B2 call 8C04963A | send AC35DC40 receive AC14C460 | gun 8C37A3A8 timers 8C37D6A0 8C37D6A8
+  indices at 8C14C420: 0 1 2 6 7 8 12 13 14 18 19 20 | inputs at 8C14C450, from 8C363C4C to 8C3695AC
+  heap family 1: initializer 8C15CE5C slot 8C08946C allocate 8C15CF3E release 8C15D00C | call 8C049612
+  pool 8C3C9FC0-8D000000 (12504 KiB), after the lease 8C411000-8D000000 (12220 KiB), lease is 1/44.0 of it
+  exits family 2 count 3
+  record: kind 1, encoded yes, replayed equal yes, digest 044ebfbf801f2903
+  pool meets the stage window no | stage placement at the pool's bottom yes | SCI family 1 vector 8C15CAB8 normal 8C15CB44
+1107 size 1725088 whole file yes | record yes | layout rule 0, version 1, receive form 0, inputs 1
+  driver family 5: submit 8C0C18EE server call 8C0BA232 manager 8C4A8BFC cell 8C4A9CF0 lock cell 8C159968 initializer 8C0C151C
+  layout: initializer 8C0C151C wrapper 8C0B9FA8 call 8C010242 | send AC1C12C0 receive AC1B52A0 | gun 00000000 timers 8C7732BC 8C7732C4
+  heap family 7: initializer 8C10A638 slot 8C0102BC allocate 8C10A6E2 release 8C10A79E | call 8C010228
+  pool 8C7C77C0-8D000000 (8418 KiB), after the lease 8C80E800-8D000000 (8134 KiB), lease is 1/29.6 of it
+  exits family 21 count 2
+  record: kind 6, encoded yes, replayed equal yes, digest d234947db9b38b30
+  pool meets the stage window no | stage placement at the pool's bottom yes | SCI family -1 vector 00000000 normal 00000000
+== Read back with K-UI's code as it is today:
+714 replayed with K-UI's own code: yes
+1108 replayed with K-UI's own code: yes
+715 replayed with K-UI's own code: yes
+1107 replayed with K-UI's own code: yes
