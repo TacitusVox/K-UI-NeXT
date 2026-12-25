@@ -8,6 +8,11 @@
 #undef main
 #include "kui/armada_ce_stream_initial_word.h"
 #include "kui/armada_ce_stream_rebind_word.h"
+#if KUI_ARMADA_CE_STREAM_RESTART
+static uint32_t restart_table,restart_original;
+uint32_t kui_armada_ce_stream_restart_table(void) { return restart_table; }
+uint32_t kui_armada_ce_stream_restart_original(void) { return restart_original; }
+#endif
 
 static const uint32_t generic_handle=0x12345679u;
 #if defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
@@ -307,6 +312,30 @@ int main(void) {
     virtual_put(&m,position,virtual_get(&m,position)^1u);
     assert(kui_armada_ce_live_stream_api_bind(&bind_work,&sound,&api)==KUI_ARMADA_CE_LIVE_IDENTITY);
     assert(!memcmp(&api,&empty,sizeof(api)));++cases;
+#endif
+#if KUI_ARMADA_CE_STREAM_RESTART
+    /* The player's copy of the method table stands in the device's first word:
+     * the word it replaced identifies the device, and every published address
+     * is the same. Any other word is refused, as is the copy before the
+     * player installed it. */
+    static const uint32_t copy=0x8cee0040u;
+    const uint32_t first=owner_slot(4u)|TEST_DEVICE;
+    struct kui_armada_ce_live_sound copied;
+    generic_stream_fixture(&m,4u);assert(bind(&m,&sound)==KUI_ARMADA_CE_LIVE_OK);
+    uint32_t device_word=virtual_get(&m,first);
+    for(unsigned at=0;at<5u;at++) {
+        /* Before the installation; installed; another word than the copy; a
+         * copy of another table; and the original again. */
+        restart_table=at?copy:0u;restart_original=at==3u?device_word+4u:at?device_word:0u;
+        generic_stream_fixture(&m,4u);
+        virtual_put(&m,first,at==4u?device_word:at==2u?copy+4u:copy);
+        if(at!=1u && at!=4u) {expect(&m,KUI_ARMADA_CE_LIVE_OBJECT);++cases;continue;}
+        assert(bind(&m,&copied)==KUI_ARMADA_CE_LIVE_OK && copied.reads==sound.reads);
+        assert(!memcmp(&copied,&sound,sizeof(sound)));
+        assert(kui_armada_ce_live_stream_api_bind(&bind_work,&copied,&api)==KUI_ARMADA_CE_LIVE_OK);
+        virtual_put(&m,first,copy+4u);
+        assert(kui_armada_ce_live_stream_api_bind(&bind_work,&copied,&api)!=KUI_ARMADA_CE_LIVE_OK);++cases;
+    }
 #endif
     printf("Generic CE application sound: %u cases PASS, max %u budgeted reads; no application witnesses/holder/IAT reads.\n",cases,max_reads);
     return 0;

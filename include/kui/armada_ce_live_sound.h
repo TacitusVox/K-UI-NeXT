@@ -10,6 +10,9 @@
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 #include "kui/wince_cdda_worms_kernel.h"
 #endif
+#if KUI_ARMADA_CE_STREAM_RESTART
+#include "kui/armada_ce_stream_restart.h"
+#endif
 #include <stddef.h>
 #include <string.h>
 
@@ -499,6 +502,17 @@ static inline bool kui_armada_ce_live_method(uint32_t pointer,uint32_t slot,uint
     if(!kui_armada_ce_live_owner_pointer(pointer,slot,out)) return false;
     return *out==(slot|((base&0x01ffffffu)+rva)) || *out==base+rva;
 }
+#if KUI_ARMADA_CE_STREAM_RESTART
+/* While the player holds the device, the device's first word is the player's
+ * own copy of its method table (kui/armada_ce_stream_restart.h). The word that
+ * copy replaced identifies the device, exactly as before. */
+static inline uint32_t kui_armada_ce_live_device_table(uint32_t word) {
+    uint32_t table=kui_armada_ce_stream_restart_table();
+    return table && word==table?kui_armada_ce_stream_restart_original():word;
+}
+#else
+#define kui_armada_ce_live_device_table(word) (word)
+#endif
 #if KUI_ARMADA_CE_GENERIC_APPLICATION
 /* This is an ownership witness, not an object scan or a callable lease. The
  * complete binder has already admitted the exact modules, sections and sound
@@ -530,7 +544,7 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_runtime_owner_gu
        observed[2]!=handle) return KUI_ARMADA_CE_LIVE_CHANGED;
     if(!kui_armada_ce_live_owner_pointer(observed[3],sound->owner_slot,&pointer) ||
        !observed[5] || observed[5]>0x7fffffffu ||
-       !kui_armada_ce_live_method(observed[4],sound->owner_slot,w->dsound.base,
+       !kui_armada_ce_live_method(kui_armada_ce_live_device_table(observed[4]),sound->owner_slot,w->dsound.base,
            KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA,&vtable))
         return KUI_ARMADA_CE_LIVE_OBJECT;
     if(pointer!=sound->device || vtable!=sound->vtable) return KUI_ARMADA_CE_LIVE_CHANGED;
@@ -708,7 +722,7 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sound_bind_with_
 #endif
     if((status=kui_armada_ce_live_word(w,result.device,&vtable_raw))!=KUI_ARMADA_CE_LIVE_OK ||
        (status=kui_armada_ce_live_word(w,result.device+8u,&refs))!=KUI_ARMADA_CE_LIVE_OK) goto done;
-    if(!refs || refs>0x7fffffffu || !kui_armada_ce_live_method(vtable_raw,slot,w->dsound.base,KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA,&result.vtable)) {
+    if(!refs || refs>0x7fffffffu || !kui_armada_ce_live_method(kui_armada_ce_live_device_table(vtable_raw),slot,w->dsound.base,KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA,&result.vtable)) {
         status=KUI_ARMADA_CE_LIVE_OBJECT;goto done;
     }
     result.refcount=refs;

@@ -106,6 +106,10 @@ bool kui_armada_ce_stream_player_test_mapped(uint32_t address,
     out->physical_address=physical;out->page_word=(physical&0x1ffff000u)|0x79u;out->value=0;
     if(address==DEVICE) {
         out->value=player.binding.device_vtable;
+#if KUI_ARMADA_CE_STREAM_RESTART
+        extern uint32_t kui_armada_ce_stream_player_test_device_word(uint32_t);
+        out->value=kui_armada_ce_stream_player_test_device_word(out->value);
+#endif
         if(bus.bad_object_page) out->page_word^=0x1000u;
     } else if(address==BUFFER) {
         out->value=player.binding.buffer_vtable;
@@ -379,6 +383,10 @@ enum kui_game_result kui_retail_manifest_decode(const uint8_t wire[KUI_RETAIL_IM
 
 static void reset(bool infinite,uint32_t sectors) {
     memset(&player,0,sizeof(player));memset(&bus,0,sizeof(bus));
+#if KUI_ARMADA_CE_STREAM_RESTART
+    extern void kui_armada_ce_stream_player_test_restart_reset(void);
+    kui_armada_ce_stream_player_test_restart_reset();
+#endif
     memset((void *)(uintptr_t)KUI_ARMADA_CE_EXCERPT_POOL_BEGIN,0,512u*1024u);
     memset((void *)(uintptr_t)HOST,0xa5,KUI_ARMADA_CE_STREAM_RING_BYTES);
     CHECK((uintptr_t)revalidate<=UINT32_MAX && (uintptr_t)&player<=UINT32_MAX);

@@ -272,6 +272,25 @@ WINCE_CDDA_PROFILE_FLAGS += -DKUI_ARMADA_CE_STREAM_RUNS=1
 else ifneq ($(KUI_CE_CDDA_RUNS),0)
 $(error KUI_CE_CDDA_RUNS must be 0 or 1)
 endif
+# A game that closes all its sound and opens it again starts with an empty
+# sound memory, although the music player still holds its DirectSound device
+# (docs/wince-sound-restart.md, src/loader/armada_ce_stream_restart.c).
+# Controller only. A test switch, 0 by default, for the runs' builds only;
+# its builds have their own directory.
+KUI_CE_CDDA_SOUND_RESTART ?= 0
+ifeq ($(KUI_CE_CDDA_SOUND_RESTART),1)
+ifneq ($(KUI_CE_CDDA_RUNS),1)
+$(error KUI_CE_CDDA_SOUND_RESTART=1 needs KUI_CE_CDDA_RUNS=1)
+endif
+ifneq ($(KUI_WINCE_CDDA_PROFILE),worms)
+$(error KUI_CE_CDDA_SOUND_RESTART=1 knows the sound libraries of Worms Armageddon's group only: build Makefile.worms-stream)
+endif
+override ARMADA_AUDIO_DIR := $(ARMADA_AUDIO_DIR)-restart
+ARMADA_STREAM_EXTRA_FLAGS += -DKUI_ARMADA_CE_STREAM_RESTART=1
+ARMADA_STREAM_RESTART_SRC := src/loader/armada_ce_stream_restart.c
+else ifneq ($(KUI_CE_CDDA_SOUND_RESTART),0)
+$(error KUI_CE_CDDA_SOUND_RESTART must be 0 or 1)
+endif
 override ARMADA_AUDIO_EXTRA_FLAGS := -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 $(WINCE_CDDA_PROFILE_FLAGS) $(WINCE_CDDA_SCI3_FLAGS)
 override ARMADA_AUDIO_EXTRA_STAGE_FLAGS := -DKUI_ARMADA_CE_RAM_BIND_STAGE=1 -DKUI_ARMADA_CE_EXCERPT_STAGE=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_CDDA_PROFILE_FLAGS)
 override ARMADA_AUDIO_EXTRA_STAGE_DEPS := $(ARMADA_AUDIO_DIR)/bind-probe.bin
@@ -418,6 +437,9 @@ ifeq ($(KUI_CE_SCI3),1)
 endif
 ifeq ($(KUI_CE_CDDA_RUNS),1)
 	@printf '%s\n' 'RUNS=1' >> $@.tmp
+endif
+ifeq ($(KUI_CE_CDDA_SOUND_RESTART),1)
+	@printf '%s\n' 'SOUND_RESTART=1' >> $@.tmp
 endif
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 	@printf '%s\n' 'VRAM_DMA=1' >> $@.tmp

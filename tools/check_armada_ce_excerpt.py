@@ -114,6 +114,10 @@ STREAM_NATIVE_CALLERS = {("call", "armada_ce_stream_player.c"): 1,
                          ("kui_armada_ce_excerpt_dispatch", "armada_ce_stream_player.c"): 1,
                          ("native_call", "armada_ce_stream_native.c"): 1}
 
+# The game's sound restart (docs/wince-sound-restart.md): one more unit calls
+# SNDCORE's and DSOUND's own methods through the same bridge.
+STREAM_RESTART_NATIVE_CALLERS = {("call", "armada_ce_stream_restart.c"): 1}
+
 # A read-only cache-array MOV must execute through P2. This zero-stack leaf
 # masks SR interrupts for the MOV and eight explicit following NOPs, then
 # restores the caller's entire SR before returning. It gets no FPU waiver.
@@ -752,6 +756,10 @@ STREAM_REPORT_LABELS = (
     'EVENTS SAMPLES VISIT-MS JOB-MS JOBS', 'LAST SIX AUDIO EVENTS',
     'LAST SIX ONE-SECOND SAMPLES', 'CODE MS SOURCE READY AUX',
     '5S PER PAGE - POWER OFF TO EXIT')
+# With the game's sound restart, the third row starts with its two counts.
+STREAM_RESTART_REPORT_LABELS = tuple(
+    'RESTARTS FREED CURRENT OWNER DEVICE' if label == 'SR FPSCR CURRENT OWNER DEVICE' else label
+    for label in STREAM_REPORT_LABELS)
 STREAM_UNDERRUN_LABELS = (
     'LAST UNDERRUN - FROZEN CONTEXT', 'MS READY DELTA STAGED READ-MS',
     'ENTRY-GAP SLEEP OBS-MS SRCAGE RINGAGE',
@@ -1081,15 +1089,16 @@ def audit_bridges(image, sizes, *, base_address=BASE, limit=LIMIT):
     return symbols[OWNER_DEFERRED], symbols[OWNER_DEFERRED] + len(OWNER_DEFERRED_BYTES)
 
 
-def audit_native_callers(controller_calls, *, stream=False):
+def audit_native_callers(controller_calls, *, stream=False, restart=False):
     if stream:
+        expected = STREAM_NATIVE_CALLERS | (STREAM_RESTART_NATIVE_CALLERS if restart else {})
         observed = {}
         for source, edges in controller_calls.items():
             for target, label in edges:
                 if base(target) == CALL[1:]:
                     key = (base(source), label.split(":", 1)[0])
                     observed[key] = observed.get(key, 0) + 1
-        if observed != STREAM_NATIVE_CALLERS:
+        if observed != expected:
             raise ValueError("Native API bridge has an unexpected stream caller/site count")
         return
     native_sources = {base(source) for source, edges in controller_calls.items()
@@ -1405,7 +1414,7 @@ def audit_seed(stage, *, stream=False, worms=False):
     return start
 
 
-def audit_stream_terminal_snapshot(image, locals_, *, worms=False):
+def audit_stream_terminal_snapshot(image, locals_, *, worms=False, restart=False):
     """Keep the terminal ABI and its immutable labels tied to the entry unit."""
     base_address, _, _, _ = stream_layout(worms=worms)
     unit = 'armada_ce_excerpt_entry.c'
@@ -1417,7 +1426,7 @@ def audit_stream_terminal_snapshot(image, locals_, *, worms=False):
             not base_address <= begin <= address <= end - count or
             end != image['memory_end']):
         raise ValueError('Missing exact 600-byte terminal snapshot ABI')
-    for name, labels in (('_labels.1', STREAM_REPORT_LABELS),
+    for name, labels in (('_labels.1', STREAM_RESTART_REPORT_LABELS if restart else STREAM_REPORT_LABELS),
                          ('_underrun_labels.0', STREAM_UNDERRUN_LABELS)):
         expected = b''.join(label.encode('ascii').ljust(40, b'\0') for label in labels)
         start, length = locals_.get((unit, name)) or (0, 0)
@@ -1557,6 +1566,17 @@ def recorded_runs(directory):
     value = dict(token.split('=', 1) for token in path.read_text().split()).get('RUNS', '0')
     if value not in ('0', '1'):
         raise ValueError('Stream build has an invalid RUNS record: ' + str(directory))
+    return value == '1'
+
+
+def recorded_sound_restart(directory):
+    """Whether a stream build recorded the game's sound restart (its reader-config)."""
+    path = Path(directory) / 'reader-config'
+    if not path.exists():
+        return False
+    value = dict(token.split('=', 1) for token in path.read_text().split()).get('SOUND_RESTART', '0')
+    if value not in ('0', '1'):
+        raise ValueError('Stream build has an invalid SOUND_RESTART record: ' + str(directory))
     return value == '1'
 
 
@@ -1705,8 +1725,9 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
         raise ValueError("Controller binary differs from linked ELF")
     controller_sizes = function_sizes(elf)
     controller_locals = local_spans(elf)
+    restart = recorded_sound_restart(directory)
     terminal_snapshot = audit_stream_terminal_snapshot(controller, controller_locals,
-                         worms=worms) if stream else None
+                         worms=worms, restart=restart) if stream else None
     bridge_start, bridge_end = audit_bridges(controller, controller_sizes,
                                              base_address=controller_base, limit=controller_limit)
     cache_reader = audit_cache_reader(controller, controller_sizes,
@@ -1784,6 +1805,10 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     runs = recorded_runs(directory)
     if runs and not sci3:
         raise ValueError("The music's runs belong to SCI3's reader only")
+    if restart and not runs:
+        raise ValueError("The game's sound restart belongs to the music's runs only")
+    if restart != ((directory / "stream-restart.ci").exists()):
+        raise ValueError("The controller's sound restart unit differs from the build's record")
     resident_spans = function_sizes(resident_elf, kinds=(1, 2))
     if sci3:
         name_single_purge(resident["symbols"], resident_spans)
@@ -1817,7 +1842,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
     if stream:
         controller_reports += sorted(directory.glob("stream-*.ci"))
     _, controller_calls = load(controller_reports, qualified=True)
-    audit_native_callers(controller_calls, stream=stream)
+    audit_native_callers(controller_calls, stream=stream, restart=restart)
     audit_owner_callers(controller_calls, stream=stream)
     if stream:
         audit_stream_owner_callers(controller_calls)
@@ -1863,6 +1888,7 @@ def check(directory, *, stream=False, bam4=False, worms=False, wwp=False, cdda_v
             "reader_video_memory_pieces": vram, "reader_video_memory_reads": vram_read,
             "background_reader_driver": "sci3" if sci3 else "sci_stream",
             "music_by_runs": runs,
+            "game_sound_restart": restart,
             "reader_stack": {"small_stack_record": small_stack,
                              "stack_bottom": hex(CE_CDDA_SMALL_STACK_BOTTOM if small_stack else low_limit)},
             "distributed_pcm_bytes": 0 if stream else PCM_BYTES,
@@ -2138,6 +2164,18 @@ def stream_code_self_test():
             checks += 1
         else:
             raise AssertionError("Missing stream native callsite admitted")
+    # The game's sound restart adds one bridge call, in its own unit, and only
+    # in a build that records it.
+    restart_calls = dict(native_calls)
+    restart_calls["armada_ce_stream_restart.c:call"] = [(CALL[1:], "armada_ce_stream_restart.c:1")]
+    audit_native_callers(restart_calls, stream=True, restart=True); checks += 1
+    for calls, restart in ((restart_calls, False), (native_calls, True)):
+        try:
+            audit_native_callers(calls, stream=True, restart=restart)
+        except ValueError:
+            checks += 1
+        else:
+            raise AssertionError("Sound restart callsite and record disagree")
     for broken in (dict(native_calls, rogue=[(CALL[1:], "armada_ce_stream_player.c:1")]),
                    dict(native_calls, call=[(CALL[1:], "unreviewed.c:1")]),
                    dict(native_calls, refill=native_calls["refill"] + native_calls["refill"][:1])):

@@ -280,6 +280,9 @@ done:
     snapshot.binding[1]=(uint32_t)status;
     return status==KUI_ARMADA_CE_LIVE_OK;
 }
+#if KUI_ARMADA_CE_STREAM_RESTART
+uint32_t kui_armada_ce_stream_sndcore_base(void) { return deferred_live.sndcore_base; }
+#endif
 int kui_armada_ce_stream_bind_deferred(struct kui_armada_ce_excerpt_binding *out) {
     if(!out) return 0;
     memset(out,0,sizeof(*out));memset(&discovered_owner,0,sizeof(discovered_owner));
@@ -537,7 +540,12 @@ static void capture_audio(void) {
     kui_armada_ce_stream_trace_snapshot(&snapshot.trace);
     static const char labels[11][40]={
         "GD BIND SOURCE GAPS WORKER", "AUDIO WHY NODE VALUE EXPECT DETAIL",
-        "SR FPSCR CURRENT OWNER DEVICE", "STREAM ATTEMPT PLAY REFUSED HR",
+#if KUI_ARMADA_CE_STREAM_RESTART
+        "RESTARTS FREED CURRENT OWNER DEVICE", /* kui_armada_ce_excerpt_snapshot */
+#else
+        "SR FPSCR CURRENT OWNER DEVICE",
+#endif
+        "STREAM ATTEMPT PLAY REFUSED HR",
         "BUFFER CAPS BYTES VOICES CRC", "CMD FIRST LAST PLAYCUR WRITECUR",
         "EVENTS SAMPLES VISIT-MS JOB-MS JOBS", "LAST SIX AUDIO EVENTS",
         "LAST SIX ONE-SECOND SAMPLES", "CODE MS SOURCE READY AUX",

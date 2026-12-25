@@ -302,7 +302,15 @@ static bool guard(void) {
     observed=word(player.binding.owner_process+8u);
     if(observed!=player.native.api.owner_handle)
         return fault(STREAM_FAULT_HANDLE,player.binding.owner_process+8u,observed,player.native.api.owner_handle,0u);
+#if KUI_ARMADA_CE_STREAM_RESTART
+    /* The device keeps the player's copy of its method table from the moment
+     * the player holds it. */
+    uint32_t table=kui_armada_ce_stream_restart_table();
+    if(!table) table=player.binding.device_vtable;
+    if(!object(player.binding.device,table,&player.device_page,STREAM_FAULT_DEVICE)) return false;
+#else
     if(!object(player.binding.device,player.binding.device_vtable,&player.device_page,STREAM_FAULT_DEVICE)) return false;
+#endif
     if(player.stats.buffer && !object(player.stats.buffer,player.binding.buffer_vtable,&player.buffer_page,STREAM_FAULT_BUFFER)) return false;
     static const uint32_t offset[9]={8u,12u,44u,76u,48u,72u,36u,16u,52u};
     uint32_t expected[9]={player.binding.buffer_release,player.binding.get_caps,
@@ -371,7 +379,20 @@ int kui_armada_ce_excerpt_queue(const struct kui_armada_ce_excerpt_binding *unus
     return kui_armada_ce_stream_needs_deferred();
 }
 void kui_armada_ce_excerpt_snapshot(struct kui_armada_ce_excerpt_snapshot *out) {
+#if KUI_ARMADA_CE_STREAM_RESTART
+    if(!out) return;
+    copy_bytes(out,&player.stats,sizeof(*out));
+    /* The report's one page has no free row. A caller state that stopped the
+     * stream is in its fault row, so these two words carry the game's sound
+     * restarts and the pieces of sound memory freed for them; a list that
+     * could not be followed shows in the high half of the second. */
+    struct kui_armada_ce_stream_restart_counts counts;
+    kui_armada_ce_stream_restart_counts(&counts);
+    out->caller_sr=counts.restarts;
+    out->caller_fpscr=(counts.pieces&0xffffu)|(counts.refused<<16);
+#else
     if(out) copy_bytes(out,&player.stats,sizeof(*out));
+#endif
 }
 uint32_t kui_armada_ce_excerpt_owner_callback(uint32_t token) {
     if(!player.dispatching || token!=CALLBACK_TOKEN || word(CURRENT_PROCESS)!=player.binding.owner_process) return 0;
@@ -445,6 +466,11 @@ static bool create_buffer(void) {
         uint32_t refs=call(player.binding.add_ref,player.binding.device,0,0,0);
         player.stats.device_reference=1u;
         if(refs<2u || refs>0x100000u) {refuse(KUI_ARMADA_CE_EXCERPT_REFERENCE);return false;}
+#if KUI_ARMADA_CE_STREAM_RESTART
+        /* A sound library that is not the known one keeps its own table, and
+         * the music plays as without this change. */
+        (void)kui_armada_ce_stream_restart_install(&player.binding,kui_armada_ce_stream_sndcore_base());
+#endif
     }
     player.stats.last_hresult=call(player.binding.create_buffer,player.binding.device,
         (uint32_t)(uintptr_t)desc,(uint32_t)(uintptr_t)&buffer,0);
@@ -452,6 +478,9 @@ static bool create_buffer(void) {
         refuse(KUI_ARMADA_CE_EXCERPT_BUFFER);return false;
     }
     player.stats.buffer=buffer;
+#if KUI_ARMADA_CE_STREAM_RESTART
+    kui_armada_ce_stream_restart_buffer(buffer);
+#endif
     player.stats.last_hresult=call(player.binding.get_caps,buffer,(uint32_t)(uintptr_t)caps,0,0);
     player.stats.caps_flags=caps[1];player.stats.caps_bytes=caps[2];
     if(player.stats.last_hresult || caps[0]!=20u || !(caps[1]&8u) || (caps[1]&4u) ||
@@ -1099,6 +1128,9 @@ static void step(uint32_t sr,uint32_t fpscr) {
         refuse(KUI_ARMADA_CE_EXCERPT_IDENTITY);goto failed;
     }
     native_allowed=true;
+#if KUI_ARMADA_CE_STREAM_RESTART
+    kui_armada_ce_stream_restart_visit();
+#endif
     if(!observe() || !control() || !stopped()) goto failed;
 #if KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
     if(player.model.stop_needed) {player.stats.status=KUI_ARMADA_CE_EXCERPT_QUEUED;return;}

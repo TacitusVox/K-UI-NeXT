@@ -11,6 +11,10 @@
 #define main worms_unused_armada_fixture_main
 #include "test_armada_ce_stream_player.c"
 #undef main
+/* tests/test_worms_ce_stream_player_restart.c runs this file's cases too. */
+#ifndef WORMS_COPY_MAIN
+#define WORMS_COPY_MAIN main
+#endif
 
 static uint32_t frontier_after_chunk[3];
 static unsigned chunk_calls;
@@ -52,7 +56,7 @@ static void copy_fixture(uint32_t offset,uint32_t bytes,uint32_t play,uint32_t f
      * Unlock fixture checks exact PCM even when publication was revoked. */
     memcpy(host,stage,bytes);bus.locks=bus.unlocks=0u;
 }
-int main(int argc,char **argv) {
+int WORMS_COPY_MAIN(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--initialize-only"))
         return worms_unused_armada_fixture_main(argc,argv);
     void *source=mmap((void *)(uintptr_t)KUI_ARMADA_CE_EXCERPT_POOL_BEGIN,512u*1024u,

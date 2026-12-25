@@ -437,10 +437,27 @@ build/test-wince-ce-cooked-armada build/test-wince-ce-cooked-bam4 build/test-win
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_RETAIL_EXTENDED_MAP=1 $(WINCE_COOKED_FLAGS) $< -o $@
 
 .PHONY: test-worms-ce-stream
-test-worms-ce-stream: build/test-worms-ce-live-sound build/test-worms-ce-stream-native build/test-worms-ce-stream-copy
+test-worms-ce-stream: build/test-worms-ce-live-sound build/test-worms-ce-stream-native build/test-worms-ce-stream-copy test-wince-sound-restart
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-worms-ce-live-sound
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-worms-ce-stream-native
 	./build/test-worms-ce-stream-copy
+# The game's sound restart under the CD music player (docs/wince-sound-restart.md).
+.PHONY: test-wince-sound-restart
+test-wince-sound-restart: build/test-wince-sound-restart build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole build/test-wince-sound-restart-binder
+	./build/test-wince-sound-restart
+	./build/test-wince-sound-restart-player
+	./build/test-wince-sound-restart-player-whole
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-sound-restart-binder
+build/test-wince-sound-restart: tests/test_armada_ce_stream_restart.c src/loader/armada_ce_stream_restart.c include/kui/armada_ce_stream_restart.h include/kui/armada_ce_excerpt.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $< -o $@
+build/test-wince-sound-restart-player-whole: SOUND_RESTART_FIXTURE := -DRESTART_WHOLE_FIXTURE=1
+build/test-wince-sound-restart-player build/test-wince-sound-restart-player-whole: tests/test_worms_ce_stream_player_restart.c tests/test_worms_ce_stream_copy.c tests/test_armada_ce_stream_player.c src/loader/armada_ce_stream_player.c src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c include/kui/armada_ce_stream_native.h include/kui/armada_ce_stream_restart.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) -fsanitize=undefined -fno-omit-frame-pointer -fno-pie -no-pie $(INCLUDES) -Isrc/loader $(SOUND_RESTART_FIXTURE) $< src/loader/armada_ce_stream_model.c src/loader/armada_ce_stream_trace.c -o $@
+build/test-wince-sound-restart-binder: tests/test_armada_ce_generic_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_restart.h include/kui/armada_ce_stream_initial_word.h include/kui/armada_ce_stream_rebind_word.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_WINCE_CDDA_WORMS=1 -DKUI_ARMADA_CE_STREAM_RESTART=1 $< -o $@
 build/test-worms-ce-live-sound: tests/test_worms_ce_live_sound.c tests/test_armada_ce_live_sound.c include/kui/armada_ce_live_sound.h include/kui/armada_ce_stream_initial_word.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $< -o $@
