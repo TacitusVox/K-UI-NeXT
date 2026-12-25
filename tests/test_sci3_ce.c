@@ -10,7 +10,8 @@
  * a reception at 6.25 MHz marked. tests/sci3_cdda_compare.py compares the two
  * transcripts. A line "## resume" (the old engine only, when it takes a
  * mid-block loss up again) ends the comparison of its scenario: SCI3 ends
- * that reception as an overrun, which "own" checks. */
+ * that reception as an overrun, which "own" checks. One more difference is
+ * made up for in take(): SCI3 forgets a block whose check failed. */
 #define MODEL_SLOW_RECEIVE 1
 #include "sci3_model.h"
 #include "sci_sd_bus.h"
@@ -118,6 +119,11 @@ static enum kui_sci_stream_result wait_(void) {
 static enum kui_sci_stream_result take(uint32_t lba) {
     enum kui_sci_stream_result r = KUI_SCI_STREAM_OK;
     const uint8_t *p = kui_sci_stream_take(lba, &r);
+#ifdef OLD_DRIVER
+    /* SCI3's Windows CE form forgets a block that failed its check. The
+     * delivered engine keeps it as arrived; from there on it gets the same. */
+    if(!p && r == KUI_SCI_STREAM_CRC && S()->arrived == lba + 1u) S()->arrived = 0;
+#endif
     if(p) for(unsigned i = 0; i < 512u; ++i) CHECK(p[i] == data_at(lba, i), "block %u byte %u", (unsigned)lba, i);
     say("  take %u -> %s%s", (unsigned)lba, rn(r), p ? " data" : "");
     after();
