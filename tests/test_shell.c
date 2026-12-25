@@ -6623,6 +6623,30 @@ static void ripper_label_keyboard_purpose_controls(void) {
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_WIFI && !s.wifi_keyboard && !s.capture_label_keyboard);
     puts("PASS shell capture label keyboard isolation: File Manager, card nickname and Wi-Fi retain their own actions");
 }
+/* A view with no rows has no highlighted row, so it cannot replace the one
+ * that was remembered: a first list that was stopped or could not be read,
+ * and a tab that holds nothing. */
+static void games_selection_kept_without_rows(void) {
+    struct kui_games_selection remembered={"/Games/Arcade","Game10.gdi"},got;
+    for(unsigned stopped=0;stopped<2u;stopped++) {
+        reset(KUI_SHELL_HOME);kui_shell_set_games_selection(&s,&remembered);
+        s.home_selected=home_index(KUI_SHELL_GAMES);
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST);
+        if(stopped)assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+        struct kui_games_page none={.activity_notice=true};strcpy(none.root,remembered.root);
+        strcpy(none.message,stopped?"Games browse stopped.":"Cannot read this folder. Check storage or scan again.");
+        assert(kui_shell_set_games_found_rows(&s,&none,s.games_generation,0,s.games_view,0));
+        press(0,false);
+        assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&remembered));
+        /* The next tab has no message of its own. */
+        assert(press(KUI_SHELL_Y,false)==KUI_SHELL_GAMES_LIST);
+        none=(struct kui_games_page){.filter=s.games_filter,.query=s.games_query};strcpy(none.root,"/Games");
+        assert(kui_shell_set_games_rows(&s,&none,s.games_generation,0,s.games_view));
+        press(0,false);
+        assert(kui_shell_games_selection(&s,&got) && kui_games_selection_equal(&got,&remembered));
+    }
+    puts("PASS Games selection: a list with no rows (stopped, unreadable, empty tab) keeps the remembered row");
+}
 static void games_remembered_selection(void) {
     reset(KUI_SHELL_HOME);
     struct kui_games_selection remembered={"/Games/Arcade","Game10.gdi"};
@@ -9100,7 +9124,7 @@ int main(int argc,char **argv) {
     vmu_copy_all_controls();vmu_import_controls();vmu_bulk_import_rendering();
     vmu_collection_copy_controls();vmu_collection_controls();vmu_collection_rendering();
     games_screenshot_controls();
-    games_remembered_selection(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
+    games_remembered_selection(); games_selection_kept_without_rows(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
     selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }

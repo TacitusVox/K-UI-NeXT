@@ -1183,8 +1183,9 @@ static void clear_game_choice(struct kui_shell *s) {
     s->games_vmu_pick_pending_launch=false;s->games_vmu_default_saving=false;s->games_vmu_disc=false;
 }
 static void games_remember(struct kui_shell *s) {
+    /* No rows, no highlighted row: keep the one remembered before. */
     if(s->page!=KUI_SHELL_GAMES || s->games_loading || s->games_group[0] ||
-       strcmp(s->games_path,s->games_listing.root))return;
+       strcmp(s->games_path,s->games_listing.root) || !s->games_listing.count)return;
     struct kui_games_selection last={0};snprintf(last.root,sizeof(last.root),"%s",s->games_path);
     if(s->games_selected<s->games_listing.count && !s->games_listing.entries[s->games_selected].disabled)
         snprintf(last.name,sizeof(last.name),"%s",s->games_listing.entries[s->games_selected].name);
