@@ -43,6 +43,9 @@ static struct {
     enum {REFRESHED,REFRESH_FAILS,REFRESH_STOPS,REFRESH_FAULTS} refresh;
     char order[48];
     const char *absent; /* The only path the card says it does not have. */
+    const char *unreadable;
+    unsigned unread;
+    bool lose_card,linked_set;
     const char *unlisted,*replaced; /* On the card, but a new path or another disc. */
     unsigned gone_checks;
     enum kui_media_kind gone_from; /* The first kind that needs the missing file. */
@@ -196,6 +199,8 @@ bool kui_games_library_rows(const char *root,const char *group,unsigned offset,u
         page->count=page->total=2;
         game(&page->entries[0],10);game(&page->entries[1],11);
         strcpy(page->entries[1].cover_path,"/Custom/disc2.png");
+        if(state.linked_set) for(unsigned i=0;i<2;i++)
+            strcpy(page->entries[i].media_disc1_key,"0123456789abcdef0123456789abcdef");
     } else {
         assert(!strcmp(root,"/Games") && (offset==0 || offset==8));
         ++state.main_pages;
@@ -228,6 +233,16 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     }
     if(state.absent && kind>=state.gone_from && !strcmp(entry->path,state.absent)) {
         ++state.gone_checks;
+        return KUI_MEDIA_ERROR;
+    }
+    /* The game itself, or the first disc of its set, cannot be read. */
+    if((state.unreadable && !strcmp(entry->path,state.unreadable)) ||
+       (state.linked_set && kind==KUI_MEDIA_MANUAL && !strcmp(entry->path,"/Games/Test 11/disc.gdi"))) {
+        ++state.unread;
+        state.fail_mount=state.lose_card;
+#if KUI_SCI2_SPECIAL_GUI
+        (void)kui_games_storage_done(false);
+#endif
         return KUI_MEDIA_ERROR;
     }
     if(!state.books)state.books=game->manual_batch;
@@ -476,6 +491,52 @@ static void offline_jobs(void) {
     assert(status.stopped && !status.passed && state.opens==1 && state.checked==1 && !strcmp(state.report_state,"Stopped"));
     puts("PASS no connection: a scan of every game finishes the discs; one game, a set, Retry and Stop end as before");
 }
+/* A game that cannot be read is one row of a scan of every game. */
+static void unreadable_jobs(void) {
+    struct kui_app_status status;
+    struct kui_games_media_job job={.all=true,.kinds=7};
+    const char *const three="/Games/Test 3/disc.gdi";
+    static const char reason[]="Could not read this game or save its files.";
+    reset();state.cached=100;state.unreadable=three;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(!status.passed && !status.stopped && status.errors==1 && state.unread==1 && !state.opens);
+    assert(state.checked==33 && state.seen[12][KUI_MEDIA_PREVIEW] && strstr(status.lines[0],"Games checked: 11 "));
+    assert(!strcmp(status.message,"Scan finished. 1 game could not be read."));
+    assert(!strcmp(status.lines[2],"Failed Artwork: Game 3"));
+    assert(!strcmp(status.lines[3],"Could not be read: 1. Start scan tries them again."));
+    assert(!strcmp(state.report_state,"Completed with errors") && state.detail_count==1);
+    assert(!strcmp(state.details[0].category,"Failed") && !strcmp(state.details[0].path,three) && !strcmp(state.details[0].reason,reason));
+    /* With a download that failed as well, Retry comes first. */
+    reset();state.unreadable=three;state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=2;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.errors==2 && !strcmp(status.message,"Scan finished. Retry 1 failed connection."));
+    assert(state.seen[12][KUI_MEDIA_PREVIEW] && !strcmp(state.report_state,"Completed with errors"));
+    /* A card that no longer opens ends the scan. */
+    reset();state.cached=100;state.unreadable=three;state.lose_card=true;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==1 && state.unread==1 && !state.seen[4][0] && state.checked==9);
+#if !KUI_SCI2_SPECIAL_GUI
+    assert(!strcmp(status.message,"Artwork failed for Game 3. Check diagnostics.") && !strcmp(state.report_state,"Incomplete"));
+#else /* The end of the session says so first, and no report is written. */
+    assert(!state.report_state[0]);memset(&card,0,sizeof(card));
+#endif
+    assert(state.detail_count==1);
+    /* Disc 1 of a set is gone: its own row, one for Disc 2, and on. */
+    reset();state.cached=100;state.linked_set=true;state.absent="/Games/Test 10/disc.gdi";state.gone_from=KUI_MEDIA_MANUAL;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.errors==1 && state.gone_checks==1 && state.unread==1 && state.detail_count==2);
+    assert(!strcmp(state.details[0].category,"Not on card") && !strcmp(state.details[1].category,"Failed"));
+    assert(!strcmp(state.details[1].path,"/Games/Test 11/disc.gdi") && !strcmp(state.details[1].asset,"Manual"));
+    assert(state.seen[13][KUI_MEDIA_PREVIEW] && state.seen[12][KUI_MEDIA_PREVIEW]);
+    /* One selected game still ends with its own message. */
+    struct kui_games_media_job one={.kinds=7};game(&one.selected,3);
+    reset();state.unreadable=three;
+    kui_games_media_run(&one,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==1 && !strcmp(state.report_state,"Incomplete"));
+    assert(!strncmp(status.lines[3],"Scan report",11));
+    assert(!strcmp(status.message,"Artwork failed for Game 3. Check diagnostics."));
+    puts("PASS a game that cannot be read is listed once and the scan goes on; a lost card ends it");
+}
 static void gone_row(const struct kui_media_report_entry *e,const char *asset,const char *path) {
     assert(!strcmp(e->category,"Not on card") && !strcmp(e->asset,asset) && !strcmp(e->path,path));
     assert(!strcmp(e->reason,"No longer on the card. Refresh library updates the list."));
@@ -565,6 +626,7 @@ int main(void) {
     gone_jobs();
     retry_past_jobs();
     offline_jobs();
+    unreadable_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));

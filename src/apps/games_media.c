@@ -55,7 +55,7 @@ struct batch {
     kui_app_progress_fn progress;
     enum manual_status manual;
     bool offline,link_lost;
-    unsigned needs_internet;
+    unsigned needs_internet,unreadable;
     unsigned games,installed,covers_installed,existing,missing,unknown,owner_art,pdfs,folders_skipped,visited;
 };
 static bool stopped(const struct batch *b) {return b->cancel && b->cancel();}
@@ -91,6 +91,8 @@ static void counts(const struct batch *b,struct kui_app_status *s) {
             b->needs_internet,b->needs_internet==1?"":"s");
         if(!b->link_lost && b->connection_problem[0]) snprintf(line(s),KUI_APP_LINE_CAP,"%.79s",b->connection_problem);
     }
+    if(s->complete && b->unreadable)
+        snprintf(line(s),KUI_APP_LINE_CAP,"Could not be read: %u. Start scan tries them again.",b->unreadable);
     /* Keep the storage result visible even on a mixed or stopped scan.
      * Count only completed removals, using net space in 512-byte sectors. */
     if(s->complete && b->reused)
@@ -489,11 +491,19 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
                 snprintf(b->out->message,sizeof(b->out->message),"This game is no longer on the card. Refresh the library.");
                 return false;
             }
+            bool local=!b->requested_connection;
             const char *problem=b->local_copy?"Could not reuse media on SD. Check free space and diagnostics.":
-                b->requested_connection && b->session?kui_internet_problem(b->session):b->connection_problem;
+                local?"":b->session?kui_internet_problem(b->session):b->connection_problem;
             snprintf(b->failed_asset,sizeof(b->failed_asset),"Failed %.24s: %.45s",asset,b->current);
             b->failed_site[0]=0;
-            record_issue(b,entry,id,"Failed",asset,*problem?problem:*reason?reason:"Could not install the complete asset");
+            record_issue(b,entry,id,"Failed",asset,*problem?problem:*reason?reason:
+                local?"Could not read this game or save its files.":"Could not install the complete asset");
+            /* One row, as in the old box-art scan. A card that no longer opens ends the scan. */
+            if(local && discs_only_allowed(b) && kui_games_storage_open(b->log)==KUI_GAMES_STORAGE_OK) {
+                ++b->unreadable;
+                if(b->log)b->log("Media: could not read %.110s",entry->path);
+                return true;
+            }
             if(problem[0])
                 snprintf(b->out->message,sizeof(b->out->message),"%.127s",problem);
             else snprintf(b->out->message,sizeof(b->out->message),"%.24s failed for %.68s. Check diagnostics.",asset,b->current);
@@ -786,7 +796,8 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     if(b.read_retry && out->line_count<KUI_APP_LINES)
         snprintf(line(out),KUI_APP_LINE_CAP,"SCI2 read recovered. Card verified again.");
 #endif
-    out->stopped=out->stopped || stopped(&b);out->errors=b.skipped_connections+(!ok && !out->stopped);
+    out->stopped=out->stopped || stopped(&b);
+    out->errors=b.skipped_connections+b.unreadable+(!ok && !out->stopped);
     out->passed=ok && !out->errors && !out->stopped;
     if(out->stopped)snprintf(out->message,sizeof(out->message),"Stopped. Completed downloads are on the card.");
     else if(ok && b.needs_internet)
@@ -802,12 +813,15 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         snprintf(out->message,sizeof(out->message),"Scan finished. Some media unavailable.");
     else if(out->passed)snprintf(out->message,sizeof(out->message),"%s",b.refresh_artwork?
         "Game media scan finished.":"Missing-media scan finished.");
+    else if(ok && b.unreadable && !b.skipped_connections)
+        snprintf(out->message,sizeof(out->message),"Scan finished. %u game%s could not be read.",
+            b.unreadable,b.unreadable==1?"":"s");
     else if(ok) snprintf(out->message,sizeof(out->message),"Scan finished. Retry %u failed connection%s.",
         b.skipped_connections,b.skipped_connections==1?"":"s");
     /* Retain findings from the first game if it failed before completion. */
     bool publish=released && (job && job->retry_failed ?
         ok && !out->stopped && (b.started_game || b.gone) : ok || b.started_game);
-    const char *state=out->stopped?"Stopped":ok?(b.skipped_connections?"Completed with errors":"Completed"):"Incomplete";
+    const char *state=out->stopped?"Stopped":ok?(b.skipped_connections || b.unreadable?"Completed with errors":"Completed"):"Incomplete";
     if(ok && !out->stopped && b.needs_internet && !b.skipped_connections) state="Completed (discs only)";
 #if KUI_SCI2_NETWORK_GUI
     if(b.late_write && out->passed) state=b.read_retry?"Completed (SD retry + wait)":"Completed (SD wait)";
