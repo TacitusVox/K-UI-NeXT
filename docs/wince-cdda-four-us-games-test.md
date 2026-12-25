@@ -61,7 +61,8 @@ generic module's size), and carries the generic module's record of it.
 
 - **K-UI must read that record.** One that does not refuses the disc with
   "Windows CE background map has 64 slots for 89 tracks and their data extents".
-  The change is in `src/apps/games_retail.c`.
+  The change is in `src/apps/games_retail.c`. K-UI `bfebfd03014a` has it
+  ([record](wince-main-merge-2026-12-25.md)); none has run on a console yet.
 - The three data files may lie in at most 7 pieces on the card together. On an
   empty card they normally lie in 3.
 - The complete map, from which the music plays, has 256 slots and needs 178.
