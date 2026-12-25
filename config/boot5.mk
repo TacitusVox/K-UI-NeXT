@@ -29,7 +29,7 @@ boot5_sources := $(patsubst src/dreamcast/main.c,src/bootdisc/main.c,$(filter-ou
     $(patsubst build/dc/%.o,%.c,$(filter-out $(LWEXT4_OBJECTS),$(LOADER_OBJECTS))) \
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
     src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c \
-    src/bootdisc/wraps.c
+    src/bootdisc/wraps.c src/bootdisc/exec.c
 ifeq ($(BOOT5_VARIANT),tools5)
 boot5_sources += src/dreamcast/sci2_native.c
 else
@@ -38,7 +38,9 @@ boot5_sources += third_party/miniz/miniz.c
 endif
 # No clearing of sound and video memory at start and at hand-over (wraps.c).
 boot5_wraps := -Wl,--wrap=spu_init,--wrap=vid_init,--wrap=spu_shutdown,--wrap=vid_shutdown
-boot5_objects := $(addprefix $(boot5_dir)/,$(boot5_sources:.c=.o) $(LWEXT4_SOURCES:.c=.o) ff.o ffunicode.o)
+# The shared loader's hand-over call goes to the new hand-over (exec.c).
+boot5_wraps := $(boot5_wraps),--wrap=arch_exec
+boot5_objects := $(addprefix $(boot5_dir)/,$(boot5_sources:.c=.o) src/bootdisc/exec_asm.o $(LWEXT4_SOURCES:.c=.o) ff.o ffunicode.o)
 boot5_flags := -DKUI_SCI2_BOOT=1 -DKUI_BOOT5=1 -Isrc/experimental/sci2 -Isrc/bootdisc
 ifeq ($(BOOT5_VARIANT),disc5)
 boot5_flags += -DKUI_BOOT_READONLY=1 -include config/boot-readonly.h
@@ -60,6 +62,9 @@ $(boot5_dir)/src/bootdisc/main.o: force-build-id
 $(boot5_dir)/ff.o $(boot5_dir)/ffunicode.o: $(boot5_dir)/%.o: .deps/fatfs/source/%.c .deps/fatfs/source/ffconf.h config/boot5.mk
 	@mkdir -p $(@D)
 	kos-cc -std=c11 -Os -ffunction-sections -fdata-sections -MMD -MP $(CPPFLAGS) $(boot5_flags) -c $< -o $@
+$(boot5_dir)/%.o: %.S config/boot5.mk
+	@mkdir -p $(@D)
+	kos-cc -c $< -o $@
 $(boot5_dir)/%.o: %.c config/boot5.mk Makefile.dc
 	@mkdir -p $(@D)
 	kos-cc -std=c11 -Wall -Wextra $(if $(filter third_party/%,$<),,-Werror) -ffunction-sections -fdata-sections -MMD -MP $(CPPFLAGS) $(boot5_flags) $(if $(filter src/experimental/%,$<),,-Os) -c $< -o $@
@@ -72,5 +77,6 @@ $(boot5_dir)/bootstrap.bin: $(boot5_dir)/bootstrap.elf
 boot5-image: $(boot5_dir)/bootstrap.bin
 	python3 -B tools/runtime_package.py build $(boot5_dir)/bootstrap.elf $(boot5_dir)/program.kui --build-id "$(BUILD_ID)"
 	LC_ALL=C python3 -B tests/test_boot5_link.py $(BOOT5_VARIANT)
+	python3 -B tests/test_boot_exec.py $(BOOT5_VARIANT)
 -include $(boot5_objects:.o=.d)
 endif

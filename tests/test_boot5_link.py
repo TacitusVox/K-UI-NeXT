@@ -6,11 +6,12 @@ import argparse
 import struct
 import sys
 
-from test_sci2_boot_link import COMMON, ROOT, WRITERS, check_cache_purge
+from test_sci2_boot_link import COMMON, KOS_COPY_LOOP, ROOT, WRITERS, check_cache_purge
 from test_sci2_gui_link import relocations, symbols
 
 sys.path.insert(0, str(ROOT / "tools"))
 import runtime_package
+from sh4_mini import Machine
 
 TRANSPORT = struct.pack("<5I", 0x5349554b, 0x544f4f42, 1, 3, 0xfffffffc)
 
@@ -20,7 +21,9 @@ def check(variant):
     tools = variant == "tools5"
     elf = directory / "bootstrap.elf"
     linked = symbols(elf)
-    missing = (COMMON | (WRITERS if tools else set())) - linked
+    # The hand-over is the new one; the library's is not linked.
+    missing = ((COMMON - {"arch_exec"}) | {"kui_boot_exec"} | (WRITERS if tools else set())) - linked
+    assert not linked & {"arch_exec", "arch_exec_at", "_arch_exec_template"}, "the library's hand-over is linked"
     assert not missing, ("missing boot services", missing)
     forbidden = {s for s in linked if s.startswith((
         "kui_loader_sd_", "kui_sci_sd_", "kui_sci_async_", "kui_vmu_backing_",
@@ -68,6 +71,9 @@ def check(variant):
     assert info["memory_bytes"] == memory
     assert b" build " + info["build"].encode() + b"\0" in payload
     check_cache_purge(elf, payload)
+    # The copy loop of the new hand-over is KallistiOS's, instruction for instruction.
+    loop = Machine.symbols(elf)["_kui_boot_exec_template_loop"] - runtime_package.ADDRESS
+    assert payload[loop:loop + 12] == KOS_COPY_LOOP and payload.count(KOS_COPY_LOOP) == 1
     assert payload.count(TRANSPORT) == 1 and payload.index(TRANSPORT) % 4 == 0
     print("PASS boot disc 5", variant, info["build"], len(package), "bytes: routes, transport record,",
           "writes" if tools else "no writing routine", "and package")
