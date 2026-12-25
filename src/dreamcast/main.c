@@ -508,6 +508,11 @@ static struct kui_files_request files_request_pending;
 static struct kui_files_job files_job_pending;
 static struct kui_files_preview files_totals_pending;
 static char files_picture_pending[KUI_FILES_PATH_CAP];
+/* Card space: the last folder measured. Only the worker changes or frees it,
+ * under lock; the UI loop reads it only while it holds lock and keeps no
+ * pointer. It lasts until the worker takes any other job. */
+static struct kui_files_sizes *space_table;
+static unsigned space_generation;
 /* "Delete this game": the image Games listed, whose own folder the job
  * deletes. Empty for every other File Manager job. */
 static char files_game_pending[KUI_FILES_PATH_CAP];
@@ -3808,6 +3813,15 @@ static bool games_action_changes_content(unsigned action) {
 static bool files_item_reaches(const char *item,const char *folder,bool empty) {
     return kui_files_within(item,folder) || (!empty && kui_files_within(folder,item));
 }
+/* Worker: Card space's table is replaced (NULL: there is none now). The new
+ * generation makes the next view start at the top of the new table. */
+static void space_table_set(struct kui_files_sizes *table) {
+    mutex_lock(&lock);
+    struct kui_files_sizes *old=space_table;
+    space_table=table;++space_generation;
+    mutex_unlock(&lock);
+    free(old);
+}
 /* Whether a File Manager job can change what Games lists: the item it takes,
  * or the place and name the item gets, lies in the folder Games watches.
  * Details changes nothing; a job that cannot be read counts as a change. */
@@ -4906,6 +4920,7 @@ static void *worker(void *unused) {
             }
             mutex_unlock(&lock);action=0;
         } else if(action && needs_cd_handoff(action)) publish_cd_audio();
+        if(action && space_table && !(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES)) space_table_set(NULL);
         if(games_action_changes_content(action) && !kui_cancelled()) {
             kui_sd_set_params(KUI_STORAGE_AUTO,true);
             /* A File Manager job elsewhere on the card leaves the saved list
@@ -5438,7 +5453,19 @@ static void *worker(void *unused) {
                 kui_files_list(&files_request_pending,&page,kui_log,kui_cancelled);
                 mutex_lock(&lock);files_listing_result=page;++files_listing_generation;mutex_unlock(&lock);
             }
-            if(action==61) {
+            if(action==61 && files_job_pending.op==KUI_FILES_OP_SIZES) {
+                kui_sd_set_params(KUI_STORAGE_AUTO,true);
+                struct kui_files_preview preview={.job=files_job_pending};
+                struct kui_files_sizes *table=calloc(1,sizeof(*table));
+                if(table) preview.ready=kui_files_sizes(files_job_pending.source,table,&preview.status,kui_log,kui_cancelled,files_progress);
+                else {
+                    preview.status=(struct kui_app_status){.complete=true,.errors=1};
+                    snprintf(preview.status.message,sizeof(preview.status.message),"Insufficient memory");
+                }
+                if(!preview.ready) {free(table);table=NULL;}
+                space_table_set(table);
+                mutex_lock(&lock);files_preview_result=preview;++files_preview_generation;mutex_unlock(&lock);
+            } else if(action==61) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_files_preview preview;
                 const char *problem=files_game_problem();
@@ -6449,7 +6476,7 @@ static bool draw_shell_frame(bool force) {
     view.progress_age_ms=now>=progress_updated_ms?now-progress_updated_ms:0;
     bool files_page=shell.page==KUI_SHELL_FILES || shell.page==KUI_SHELL_FILES_ACTIONS ||
         shell.page==KUI_SHELL_FILES_PICK || shell.page==KUI_SHELL_FILES_CONFIRM ||
-        shell.page==KUI_SHELL_FILES_INFO || shell.page==KUI_SHELL_FILES_VIEW;
+        shell.page==KUI_SHELL_FILES_INFO || shell.page==KUI_SHELL_FILES_VIEW || shell.page==KUI_SHELL_FILES_SPACE;
     app_status=shell.page==KUI_SHELL_SCI2_CHECK?sci2_check_status:
         shell.page==KUI_SHELL_SCI_ASYNC_PROBE?sci_async_status:
         files_page?files_status:
@@ -7230,6 +7257,8 @@ int main(void) {
         if(seen_files_preview!=files_preview_generation) {
             kui_shell_set_files_preview(&shell,&files_preview_result);seen_files_preview=files_preview_generation;
         }
+        if(shell.space_want) kui_shell_set_space(&shell,
+            space_table && !strcmp(space_table->path,shell.files_path)?space_table:NULL,space_generation);
         if(seen_files_picture!=files_picture_generation) {
             kui_shell_set_files_picture(&shell,&files_picture_result);seen_files_picture=files_picture_generation;
         }

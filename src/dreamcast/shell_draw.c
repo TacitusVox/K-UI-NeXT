@@ -578,6 +578,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_FILES ? (s->files_screenshots?"B Back   START Home   D-pad Rows and pages":
             "B Up   START Home   UP/DOWN Row   LEFT/RIGHT Page") :
         s->page==KUI_SHELL_FILES_ACTIONS ? "D-pad Select   A Choose   B Files" :
+        s->page==KUI_SHELL_FILES_SPACE ? "B Back   UP/DOWN Row   LEFT/RIGHT Page" :
         s->page==KUI_SHELL_FILES_PICK ? "B Up   START Cancel   UP/DOWN Scroll" :
         s->page==KUI_SHELL_FILES_CONFIRM ? (s->files_game_done?"A or B: back to Games":s->files_saves_asked?"A Keep it   B Cancel":kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
             "A Copy   B Cancel":s->files_job.op==KUI_FILES_OP_MOVE?"A Move   B Cancel":"A Delete   B Cancel"):"B Back") :
@@ -4352,33 +4353,79 @@ static void files(struct paint *p,const struct kui_shell *s,const struct kui_she
 }
 static void files_actions(struct paint *p,const struct kui_shell *s) {
     static const char *const names[]={"Open","Copy to another folder","Move to another folder","Rename",
-        "Delete","Details","New folder here","Screenshot gallery"};
+        "Delete","Details","New folder here","Screenshot gallery","Card space"};
     static const char *const notes[]={"Open the folder, game, song or picture.",
         "Choose a folder; the copy is read back and checked.",
         "Choose a folder; moving on the same card is instant.",
         "Type a new name with the on-screen keyboard.",
         "Review what will be deleted, then confirm.",
         "Size, date, and what a folder holds.",
-        "Create a folder in this folder.","Browse saved K-UI captures and open their BMP images."};
+        "Create a folder in this folder.","Browse saved K-UI captures and open their BMP images.",
+        "Measure this folder, largest first; mark items and delete them."};
     const struct kui_files_page *page=kui_shell_files_page(s,false);
     const struct kui_files_entry *e=s->files_selected<page->count?&page->entries[s->files_selected]:NULL;
     char path[KUI_FILES_PATH_CAP];
     bool usable=e && !e->disabled && kui_files_join(path,s->files_path,e->name);
     bool locked=usable && kui_files_protected(path);
-    unsigned selected=s->files_action_selected<8?s->files_action_selected:0;
+    unsigned selected=s->files_action_selected<9?s->files_action_selected:0;
     title(p,40,108,"File actions");
     words(p,40,138,608,CYAN,e?e->name:"No item selected",false);
-    for(unsigned i=0;i<8;i++) {
-        unsigned y=156+i*25;
+    for(unsigned i=0;i<9;i++) {
+        unsigned y=156+i*22;
         bool off=i<6 && (!usable || (locked && i>=2 && i<=4));
-        panel(p,32,y,576,24,selected==i?SELECTED:PANEL);
-        if(selected==i) box(p,32,y+4,3,16,PINK);
-        label(p,48,y+3,off?AMBER:selected==i?WHITE:MUTED,names[i]);
+        panel(p,32,y,576,21,selected==i?SELECTED:PANEL);
+        if(selected==i) box(p,32,y+3,3,15,PINK);
+        label(p,48,y+2,off?AMBER:selected==i?WHITE:MUTED,names[i]);
     }
     label(p,40,366,MUTED,notes[selected]);
     label(p,40,390,s->files_notice[0]?AMBER:locked?PINK:MUTED,s->files_notice[0]?s->files_notice:
         locked?"K-UI needs this to start: move, rename and delete are off.":!usable?
         "K-UI cannot use this name; rename it on a computer.":"");
+}
+/* Card space: the largest items of one folder, eight rows at a time. */
+static void files_space(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
+    const struct kui_files_sizes_view *l=&s->space;
+    const struct kui_app_status *st=v->app_status;
+    char line[160];
+    title(p,40,108,"Card space");
+    if(s->files_free_known) {
+        char spare[16],all[16];
+        kui_files_size_text(spare,s->files_free_bytes);kui_files_size_text(all,s->files_total_bytes);
+        snprintf(line,sizeof(line),"%s free of %s",spare,all);
+        words(p,608-kui_shell_font_width(line,false),112,608,MUTED,line,false);
+    }
+    path_words(p,40,136,608,CYAN,s->files_path);
+    label(p,40,160,v->busy?MUTED:WHITE,"R Measure again");
+    panel(p,32,190,576,l->count?178:206,PANEL);
+    if(!l->count && !s->files_preview.status.complete) {
+        words(p,48,206,592,WHITE,st && st->message[0]?st->message:"Measuring...",false);
+        label(p,48,368,MUTED,"B stops the measuring.");
+        return;
+    }
+    if(!l->count) words(p,48,206,592,MUTED,l->present?(l->items?"Press R to measure this folder again.":
+            l->unknown?"The items here could not be measured.":"This folder is empty."):
+        !s->space_ready && s->files_preview.status.message[0]?s->files_preview.status.message:
+        "Press R to measure this folder again.",false);
+    for(unsigned i=0;i<l->count;i++) {
+        const struct kui_files_sized *e=&l->rows[i];
+        unsigned y=196+i*21;
+        bool chosen=l->first+i==s->space_selected;
+        if(chosen) panel(p,40,y,548,21,SELECTED);
+        label(p,50,y+1,e->keep?PINK:e->directory?CYAN:MUTED,e->keep?"KEEP":e->directory?"DIR":"FILE");
+        words(p,100,y+1,500,chosen?WHITE:MUTED,e->name,false);
+        char size[16];kui_files_size_text(size,e->bytes);
+        words(p,584-kui_shell_font_width(size,false),y+1,584,chosen?WHITE:MUTED,size,false);
+    }
+    if(!l->count) return;
+    list_scrollbar(p,592,196,168,l->first,l->count,l->total);
+    if(s->files_notice[0]) words(p,40,378,608,s->files_notice_error?AMBER:CYAN,s->files_notice,false);
+    if(s->files_notice_detail[0]) snprintf(line,sizeof(line),"%s",s->files_notice_detail);
+    else {
+        unsigned n=(unsigned)snprintf(line,sizeof(line),"Items %u-%u of %u",l->first+1u,l->first+l->count,l->total);
+        if(l->items>l->listed) n+=(unsigned)snprintf(line+n,sizeof(line)-n,"   Largest %u of %u",l->listed,l->items);
+        if(l->unknown) snprintf(line+n,sizeof(line)-n,"   %u not measured",l->unknown);
+    }
+    words(p,40,396,608,MUTED,line,false);
 }
 static void files_pick(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     const struct kui_files_page *l=kui_shell_files_page(s,true);
@@ -4890,6 +4937,7 @@ void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *s,
     case KUI_SHELL_FILES: files(&p,s,v); break;
     case KUI_SHELL_FILES_ACTIONS: files_actions(&p,s); break;
     case KUI_SHELL_FILES_PICK: files_pick(&p,s,v); break;
+    case KUI_SHELL_FILES_SPACE: files_space(&p,s,v); break;
     case KUI_SHELL_FILES_CONFIRM: files_confirm(&p,s,v); break;
     case KUI_SHELL_FILES_INFO: files_info(&p,s,v); break;
     case KUI_SHELL_FILES_VIEW: files_view(&p,s,v); break;

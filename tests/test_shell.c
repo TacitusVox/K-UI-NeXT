@@ -5958,6 +5958,84 @@ static void files_saves_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_RUN && !s.files_job.saves_confirmed);
     puts("PASS File Manager saves: second question, safe default, different button");
 }
+/* Card space: the table the worker would give, 12 items of /Pictures or so. */
+static struct kui_files_sizes space_table;
+static void space_fill(unsigned count) {
+    memset(&space_table,0,sizeof(space_table));
+    snprintf(space_table.path,sizeof(space_table.path),"%s",s.files_path);
+    for(unsigned i=0;i<count;i++) {
+        struct kui_files_sized *r=&space_table.rows[i];
+        snprintf(r->name,sizeof(r->name),"Item %02u",i);r->bytes=(uint64_t)(100u-i)<<20;r->directory=!(i&1u);
+    }
+    space_table.count=space_table.items=count;
+    space_table.free_known=true;space_table.free_bytes=UINT64_C(21474836480);space_table.total_bytes=UINT64_C(63864569856);
+}
+static void space_measured(bool ready,const char *message) {
+    struct kui_files_preview preview={0};
+    preview.job=s.files_job;preview.ready=ready;preview.status.complete=true;preview.status.passed=ready;
+    snprintf(preview.status.message,sizeof(preview.status.message),"%s",message);
+    s.space_want=false;kui_shell_set_files_preview(&s,&preview);
+    assert(s.space_want && s.space_ready==ready && s.page==KUI_SHELL_FILES_SPACE);
+}
+static void space_open(void) {
+    reset(KUI_SHELL_FILES);files_root();files_select("Games");
+    press(KUI_SHELL_X,false);assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.files_action_selected==8);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_CHECK && s.page==KUI_SHELL_FILES_SPACE);
+    assert(s.files_job.op==KUI_FILES_OP_SIZES && !strcmp(s.files_job.source,s.files_path) && !s.files_from_games);
+}
+static void space_rows(void) {
+    struct kui_shell_view v={0};
+    reset(KUI_SHELL_FILES);files_root();press(KUI_SHELL_X,false);s.files_action_selected=8;render(&v);
+    assert(strstr(drawn,"Card space\n") && strstr(drawn,"Screenshot gallery\n"));
+    assert(strstr(drawn,"Measure this folder, largest first; mark items and delete them.\n"));
+    space_open();
+    struct kui_app_status live={0};snprintf(live.message,sizeof(live.message),"Measuring: 640 items, 12.4 GB");
+    v.busy=true;v.app_status=&live;render(&v);
+    assert(strstr(drawn,"Measuring: 640 items, 12.4 GB") && strstr(drawn,"B stops the measuring.") && !strstr(drawn,"Items "));
+    static const unsigned keys[]={KUI_SHELL_UP,KUI_SHELL_DOWN,KUI_SHELL_LEFT,KUI_SHELL_RIGHT,KUI_SHELL_A,KUI_SHELL_X,KUI_SHELL_R,KUI_SHELL_START};
+    for(unsigned i=0;i<8;i++) assert(press(keys[i],true)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_SPACE);
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);v.busy=false;v.app_status=NULL;
+    /* Stopped: only R and B act. */
+    space_measured(false,"Stopped while measuring");kui_shell_set_space(&s,NULL,1);
+    assert(!s.space_want);render(&v);assert(strstr(drawn,"Stopped while measuring") && !strstr(drawn,"Measuring..."));
+    for(unsigned i=0;i<6;i++) {assert(press(keys[i],false)==KUI_SHELL_NONE);assert(!s.space_want && !s.space_selected);}
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_FILES_CHECK && s.files_job.op==KUI_FILES_OP_SIZES && !s.files_preview.status.complete);
+    /* Twelve rows in pages of eight. */
+    space_measured(true,"Measured 12 items");space_fill(12);space_table.unknown=2;space_table.rows[1].keep=KUI_FILES_KEEP_NEEDED;
+    kui_shell_set_space(&s,&space_table,2);render(&v);
+    assert(s.files_free_known && strstr(drawn,"20.0 GB free of 59.5 GB") && strstr(drawn,"Items 1-8 of 12   2 not measured"));
+    assert(strstr(drawn,"Item 00") && strstr(drawn,"Item 07") && !strstr(drawn,"Item 08") && strstr(drawn,"KEEP") && strstr(drawn,"100 MB"));
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && !s.space_selected);
+    for(unsigned i=0;i<7;i++) {press(KUI_SHELL_DOWN,false);assert(s.space_selected==i+1 && !s.space_want);}
+    press(KUI_SHELL_DOWN,false);assert(s.space_selected==8 && s.space_want);
+    kui_shell_set_space(&s,&space_table,2);assert(!s.space_want && s.space_selected==8 && s.space.first==8 && s.space.count==4);
+    render(&v);assert(strstr(drawn,"Items 9-12 of 12") && strstr(drawn,"Item 11") && !strstr(drawn,"Item 07"));
+    press(KUI_SHELL_RIGHT,false);assert(s.space_selected==11 && !s.space_want);
+    press(KUI_SHELL_RIGHT,false);press(KUI_SHELL_DOWN,false);assert(s.space_selected==11 && !s.space_want);
+    press(KUI_SHELL_LEFT,false);assert(s.space_selected==3 && s.space_want);
+    press(KUI_SHELL_LEFT,false);assert(!s.space_selected);
+    /* The largest 64 of more; a new table starts at its first row. */
+    space_fill(64);space_table.items=70;s.space_selected=60;s.space_want=true;
+    kui_shell_set_space(&s,&space_table,2);assert(s.space_selected==60 && s.space.first==56);
+    render(&v);assert(strstr(drawn,"Items 57-64 of 64   Largest 64 of 70"));
+    kui_shell_set_space(&s,&space_table,3);assert(!s.space_selected && !s.space.first && s.space_generation==3);
+    s.space_selected=60;space_fill(3);kui_shell_set_space(&s,&space_table,3);assert(s.space_selected==2 && s.space.count==3);
+    /* Empty folder, and a table that is gone. */
+    space_fill(0);kui_shell_set_space(&s,&space_table,4);render(&v);assert(strstr(drawn,"This folder is empty."));
+    /* No row to show, but the folder is not empty. */
+    space_table.unknown=2;kui_shell_set_space(&s,&space_table,4);render(&v);
+    assert(strstr(drawn,"The items here could not be measured.\n") && !strstr(drawn,"This folder is empty."));
+    space_table.items=6;kui_shell_set_space(&s,&space_table,4);render(&v);
+    assert(strstr(drawn,"Press R to measure this folder again.\n") && !strstr(drawn,"This folder is empty.") && !strstr(drawn,"could not be"));
+    kui_shell_set_space(&s,NULL,5);render(&v);assert(strstr(drawn,"Press R to measure this folder again."));
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES_SPACE);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_FILES && !strcmp(s.files_path,"/"));
+    /* A result that comes after leaving changes nothing. */
+    struct kui_files_preview late={.job=s.files_job,.ready=true};
+    s.space_want=false;kui_shell_set_files_preview(&s,&late);assert(!s.space_want);
+    memset(&s.space,0,sizeof(s.space));space_fill(4);kui_shell_set_space(&s,&space_table,6);assert(!s.space.count);
+    puts("PASS Card space: door, measuring, rows, pages, empty, stopped and gone");
+}
 /* Library options, "Delete this game": the game's one folder, on File
  * Manager's own page, and back to Games afterwards. */
 static enum kui_shell_action game_delete_press(const char *root,const char *path,const char *second,const char *group) {
@@ -9356,7 +9434,7 @@ static void log_rows_on_diagnostics_only(void) {
 }
 int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--files-scroll")) {
-        files_controls();files_page_keys();games_delete_controls();files_saves_controls();files_free_space();files_rendering();return 0;
+        files_controls();files_page_keys();games_delete_controls();space_rows();files_saves_controls();files_free_space();files_rendering();return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
@@ -9422,7 +9500,7 @@ int main(int argc,char **argv) {
     ripper_saved_job_rendering();
     rendering_semantics(); reference_and_destination_rendering(); new_pages_rendering();
     music_and_boot_controls(); music_and_boot_rendering(); round_four_rendering(); round_five_controls(); salvage_drive_controls(); salvage_speed_probe_controls(); salvage_read_probe_controls(); round_five_rendering();
-    files_controls(); files_page_keys(); games_delete_controls(); files_saves_controls(); files_free_space(); files_rendering();
+    files_controls(); files_page_keys(); games_delete_controls(); space_rows(); files_saves_controls(); files_free_space(); files_rendering();
     ftp_controls(); ftp_rendering();
     wifi_controls(); wifi_rendering(); wifi_update_controls(); wifi_update_rendering();
     puts("PASS shell: Games browsing/inspection, stale result guards, Stop lock, system/ripper preferences, reversible video actions, VMU paging, phase ETA, destination keyboard, reference grades, safe rendering");

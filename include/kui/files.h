@@ -38,7 +38,9 @@ enum kui_files_seek { KUI_FILES_SEEK_FIRST, KUI_FILES_SEEK_NEXT, KUI_FILES_SEEK_
 enum kui_files_saves { KUI_FILES_SAVES_NONE, KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_RECORDS,
     KUI_FILES_SAVES_BACKUPS };
 enum kui_files_op { KUI_FILES_OP_NONE, KUI_FILES_OP_DETAILS, KUI_FILES_OP_COPY,
-    KUI_FILES_OP_MOVE, KUI_FILES_OP_DELETE, KUI_FILES_OP_RENAME, KUI_FILES_OP_MKDIR };
+    KUI_FILES_OP_MOVE, KUI_FILES_OP_DELETE, KUI_FILES_OP_RENAME, KUI_FILES_OP_MKDIR,
+    /* Card space, with its own worker function: never a preview or commit. */
+    KUI_FILES_OP_SIZES };
 
 struct kui_files_entry {
     char name[KUI_FILES_NAME_CAP];

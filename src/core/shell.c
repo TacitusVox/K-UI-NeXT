@@ -2327,7 +2327,7 @@ static void capture_label_keyboard(struct kui_shell *s) {
     s->capture_label_keyboard=true;s->destination_notice[0]=0;s->page=KUI_SHELL_KEYBOARD;
 }
 /* ---- File Manager ---- */
-#define FILES_ACTION_COUNT 8u
+#define FILES_ACTION_COUNT 9u
 const struct kui_files_page *kui_shell_files_page(const struct kui_shell *s,bool picker) {
     const struct kui_shell_files_scroll *scroll=picker?&s->files_pick_scroll:&s->files_scroll;
     return scroll->using_neighbor?&scroll->neighbor:picker?&s->files_pick:&s->files_listing;
@@ -2442,6 +2442,32 @@ static enum kui_shell_action files_check(struct kui_shell *s) {
     s->page=s->files_job.op==KUI_FILES_OP_DETAILS?KUI_SHELL_FILES_INFO:KUI_SHELL_FILES_CONFIRM;
     return KUI_SHELL_FILES_CHECK;
 }
+/* Card space: measures files_path again, whatever was shown before. */
+static enum kui_shell_action files_space_open(struct kui_shell *s) {
+    char path[KUI_FILES_PATH_CAP];
+    snprintf(path,sizeof(path),"%s",s->files_path);
+    files_begin(s,KUI_FILES_OP_SIZES,path);
+    memset(&s->files_preview,0,sizeof(s->files_preview));
+    memset(&s->space,0,sizeof(s->space));
+    s->space_selected=0;s->space_ready=s->space_want=false;
+    files_quiet(s);
+    s->page=KUI_SHELL_FILES_SPACE;
+    return KUI_SHELL_FILES_CHECK;
+}
+static enum kui_shell_action files_space_input(struct kui_shell *s,unsigned buttons) {
+    if(buttons==KUI_SHELL_R) return files_space_open(s);
+    if(buttons==KUI_SHELL_UP || buttons==KUI_SHELL_DOWN || buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT) {
+        unsigned step=buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT?KUI_FILES_ROWS:1u,was=s->space_selected,to;
+        if(!s->space.total) return KUI_SHELL_NONE;
+        if(buttons==KUI_SHELL_UP || buttons==KUI_SHELL_LEFT) to=was>step?was-step:0;
+        else to=was+step<s->space.total?was+step:s->space.total-1u;
+        if(to==was) return KUI_SHELL_NONE;
+        s->space_selected=to;files_quiet(s);
+        if(to/KUI_FILES_ROWS!=was/KUI_FILES_ROWS) s->space_want=true;
+        return KUI_SHELL_NONE;
+    }
+    return KUI_SHELL_NONE;
+}
 static enum kui_shell_action files_keyboard(struct kui_shell *s,enum kui_files_op op) {
     char path[KUI_FILES_PATH_CAP];
     if(op==KUI_FILES_OP_RENAME) {
@@ -2523,7 +2549,8 @@ static enum kui_shell_action files_open(struct kui_shell *s) {
         return files_check(s);
     }
 }
-/* Actions menu: Open, Copy, Move, Rename, Delete, Details, New folder. */
+/* Actions menu: Open, Copy, Move, Rename, Delete, Details, New folder,
+ * Screenshot gallery, Card space. */
 static enum kui_shell_action files_action(struct kui_shell *s) {
     s->files_from_games=false;
     unsigned item=s->files_action_selected;
@@ -2534,6 +2561,7 @@ static enum kui_shell_action files_action(struct kui_shell *s) {
         s->page=KUI_SHELL_FILES;files_quiet(s);
         return list_files(s,false,KUI_FILES_SEEK_FIRST,NULL,false);
     }
+    if(item==8) return files_space_open(s);
     char path[KUI_FILES_PATH_CAP];
     if(!files_entry_path(s,path)) {
         files_say(s,true,"K-UI cannot use this name; rename it on a computer.");
@@ -2771,11 +2799,13 @@ void kui_shell_set_files_preview(struct kui_shell *s,const struct kui_files_prev
     if(!s || !preview) return;
     enum kui_files_op op=s->files_job.op;
     bool moving=op==KUI_FILES_OP_COPY || op==KUI_FILES_OP_MOVE;
-    if(preview->job.op!=op || s->page!=(op==KUI_FILES_OP_DETAILS?KUI_SHELL_FILES_INFO:KUI_SHELL_FILES_CONFIRM) ||
+    if(preview->job.op!=op || s->page!=(op==KUI_FILES_OP_DETAILS?KUI_SHELL_FILES_INFO:
+           op==KUI_FILES_OP_SIZES?KUI_SHELL_FILES_SPACE:KUI_SHELL_FILES_CONFIRM) ||
        !memchr(preview->job.source,0,sizeof(preview->job.source)) || strcmp(preview->job.source,s->files_job.source) ||
        (moving && (!memchr(preview->job.target,0,sizeof(preview->job.target)) ||
                    strcmp(preview->job.target,s->files_job.target)))) return;
     s->files_preview=*preview;
+    if(op==KUI_FILES_OP_SIZES) {s->space_ready=preview->ready;s->space_want=true;}
     struct kui_app_status *st=&s->files_preview.status;
     st->message[sizeof(st->message)-1]=0;
     if(st->line_count>KUI_APP_LINES) st->line_count=KUI_APP_LINES;
@@ -2785,6 +2815,21 @@ void kui_shell_set_files_preview(struct kui_shell *s,const struct kui_files_prev
         const char *name=s->files_preview.job.name;
         if(s->files_preview.ready && kui_destination_name_valid(name)) memcpy(s->files_job.name,name,strlen(name)+1);
         else s->files_preview.ready=false;
+    }
+}
+void kui_shell_set_space(struct kui_shell *s,const struct kui_files_sizes *table,unsigned generation) {
+    if(!s) return;
+    s->space_want=false;
+    if(s->page!=KUI_SHELL_FILES_SPACE) return;
+    if(s->space_generation!=generation) {s->space_generation=generation;s->space_selected=0;}
+    kui_files_sizes_view(table,NULL,s->space_selected,&s->space);
+    if(s->space_selected>=s->space.total) {
+        s->space_selected=s->space.total?s->space.total-1u:0;
+        kui_files_sizes_view(table,NULL,s->space_selected,&s->space);
+    }
+    if(s->space.free_known) {
+        s->files_free_known=true;
+        s->files_free_bytes=s->space.free_bytes;s->files_total_bytes=s->space.total_bytes;
     }
 }
 void kui_shell_set_files_status(struct kui_shell *s,const struct kui_app_status *status) {
@@ -3901,6 +3946,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 s->files_pick_import?KUI_SHELL_VMU_RESTORE:KUI_SHELL_FILES_ACTIONS;
             s->files_pick_compare=s->files_pick_import=false;return KUI_SHELL_NONE;
         }
+        if(s->page==KUI_SHELL_FILES_SPACE) {files_quiet(s);s->page=KUI_SHELL_FILES;return KUI_SHELL_NONE;}
         if(s->page==KUI_SHELL_FILES) {
             if(s->files_screenshots && !strcmp(s->files_path,"/KUI/screenshots")) {
                 s->files_screenshots=false;
@@ -4685,6 +4731,8 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         return files_pick_input(s,buttons);
     case KUI_SHELL_FILES_CONFIRM:
         return files_confirm_input(s,buttons);
+    case KUI_SHELL_FILES_SPACE:
+        return files_space_input(s,buttons);
     case KUI_SHELL_FILES_INFO: case KUI_SHELL_FILES_VIEW:
         break;
     case KUI_SHELL_RIPPER:
