@@ -53,7 +53,7 @@ The numbers are section 5 of the spec. Results, one file each: [evidence](eviden
 
 | # | Check | Result |
 |---|---|---|
-| 1 | Accepted readers rebuild to their bytes | Pass: 12 with runs, 15 delivered before runs, 24 Windows CE |
+| 1 | Accepted readers rebuild to their bytes | Pass: 12 with runs, 15 delivered before runs, 24 Windows CE. **Two were left out,** the everyday New reader `8ba142e721b5` and Deep Fighter's `f6419bb24044`. They were rebuilt later the same day, on [Yamazaki's build](cdda-yamazaki-delivery.md): the same bytes |
 | 2 | The new reader against the standard one | Pass: only the start-up stage differs. Every resident part is the same |
 | 3 | The switches | Pass: 45 stage objects have it, 75 other objects do not change |
 | 4 | The table on the six real programs | Pass, 307 checks. The House of the Dead 2's program is not in the corpus; no row has its identity |

@@ -11,6 +11,9 @@ owner's program; [host] a host run
 ([evidence](evidence/cdda-odd-yamazaki/README.md)); [console] the owner's
 runs; [record] an earlier document; [inference]; [estimate].
 
+**Built and sent the same day:** [cdda-yamazaki-delivery.md](cdda-yamazaki-delivery.md)
+(reader `091554d03891`, K-UI `805766aa1783`).
+
 A second reader repeated every check on 25 December 2026 (UTC) and
 corrected this page: the walk of section 3, the load area, and the soft
 reset. The recommendation did not change.

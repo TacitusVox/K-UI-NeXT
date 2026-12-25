@@ -78,13 +78,13 @@ None of these is started without the owner's word ([shelved.md](shelved.md)).
 | The six refused games, round B1 ([record](cdda-b1-delivery.md)) | 6 | ZIP sent | six launches |
 | The next seven, round B2 ([study](cdda-b2-seven-games-study.md)) | 7 | specced | B1 working, and a memory map of each disc (three first, one for each game group) |
 | Virtual-On, US and Japan ([study](cdda-virtual-on-study.md)) | 2 | specced | B1 working, and one memory map of the Japanese disc |
-| Yamazaki ([study](cdda-yamazaki-study.md)) | 1 | specced | nothing: a small build, then one launch |
+| Yamazaki ([record](cdda-yamazaki-delivery.md)) | 1 | ZIP sent | one launch |
 | Cleopatra Fortune ([study](cdda-cleopatra-study.md)) | 1 | specced | nothing: a larger build (a new controller driver), then one launch |
 
 ## A sensible order, when the owner wants it
 
 1. The owner's launches: Looney Tunes and Deep Fighter, then round B1's six.
-2. **Yamazaki.** Two small commits on top of B1's merge. It does not need B1 to work.
+2. **Yamazaki.** Built and sent on 24 December ([record](cdda-yamazaki-delivery.md)). It does not need B1 to work.
 3. **After B1 plays:** the memory maps of B2's discs and Virtual-On (J), then one build, which the nine can share. The
    maps can be taken earlier, but each is 10 to 15 minutes of play and is of little use if B1's form fails.
 4. **Cleopatra Fortune.** Seven commits, for one disc with 37 tracks. The most work of the batch for each disc.
