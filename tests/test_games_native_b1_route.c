@@ -26,6 +26,18 @@ static void selector(void) {
         for(unsigned k=0;k<i;k++)CHECK(find(six[k][0],six[k][1],six[k][2])->bytes!=t->bytes);
     }
     CHECK(find("T15002M","V1.001","J")->reader==&trial_l);
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    /* Rogue Spear, Europe (docs/cdda-rogue-spear-study.md 6.3): the
+     * launcher's size, the game program's CRC-32, a reader of its own. */
+    const struct cdda_trial *spear=find("T45002D-05","V1.001","E");
+    CHECK(spear && spear->reader==&trial_r && spear->bytes==169120u && spear->crc==UINT32_C(0xcda7d79c));
+    CHECK(!cdda_trial_runs_build(spear->reader,&(struct kui_runtime_info){.build="1897440c59f4"}));
+    CHECK(!find("T45002D-05","V1.000","E") && !find("T45002D-05","V1.001","U") && !find("T45002D","V1.001","E"));
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    CHECK(find("T15110N","V1.001","U")->reader==&trial_vr && find("T15105D 50","V0.002","E")->reader==&trial_vr);
+    CHECK(!find("T15110N","V1.001","E") && !find("T15105D 50","V0.001","E") && !find("T15105D","V0.002","E"));
+#endif
     /* The lease descriptor is not the title routes' (0x37000). */
     native_cache_b1_route=true;size_t a=0u,b=0u;
     const int with=native_cache_dual_find(&package,&a);

@@ -1,0 +1,13 @@
+K-UI's map for a disc of 66 tracks (3 data, 63 audio), track 3 in N pieces, every other file in one
+N 132, reader of 160 slots: does not hold the data files; K-UI says: CD music reader map exceeds 160 slots: 66 tracks + 197 pieces need 263. Track 3 is in 132 pieces: copy its file again, then delete the old one.
+N 132, reader of 224 slots: holds the data files only; K-UI says: CD music reader map exceeds 224 slots: 66 tracks + 197 pieces need 263. Track 3 is in 132 pieces: copy its file again, then delete the old one.
+N  94, reader of 160 slots: does not hold the data files; K-UI says: CD music reader map exceeds 160 slots: 66 tracks + 159 pieces need 225. Track 3 is in 94 pieces: copy its file again, then delete the old one.
+N  94, reader of 224 slots: holds the data files only; K-UI says: CD music reader map exceeds 224 slots: 66 tracks + 159 pieces need 225. Track 3 is in 94 pieces: copy its file again, then delete the old one.
+N  93, reader of 160 slots: does not hold the data files; K-UI says: CD music reader map exceeds 160 slots: 66 tracks + 158 pieces need 224. Track 3 is in 93 pieces: copy its file again, then delete the old one.
+N  93, reader of 224 slots: starts, 224 slots used
+N  30, reader of 160 slots: holds the data files only; K-UI says: CD music reader map exceeds 160 slots: 66 tracks + 95 pieces need 161. Track 3 is in 30 pieces: copy its file again, then delete the old one.
+N  30, reader of 224 slots: starts, 161 slots used
+N  29, reader of 160 slots: starts, 160 slots used
+N  29, reader of 224 slots: starts, 160 slots used
+N   1, reader of 160 slots: starts, 132 slots used
+N   1, reader of 224 slots: starts, 132 slots used

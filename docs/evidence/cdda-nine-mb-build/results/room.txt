@@ -1,0 +1,11 @@
+== reader m
+file 376980 bytes
+told to K-UI: 224 map slots, extension bits 4
+worker: span 10D00, stack 1984 bytes, free below the stack 288 bytes
+auxiliary stack 1792 bytes; stage live end 8CED8B68, 160920 bytes below 8CF00000
+  native-worker.bin    845fa24c1cdfab8c
+  native-ra-aux.bin    e731fe828fab68d9
+  resident-sci.bin     51795e0358bcc5fd
+  worker.bin           a75997d801747ea7
+  resident-legacy.bin  1dee9c6cbf67f842
+  VGA check in the build: PASS

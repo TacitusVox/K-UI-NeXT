@@ -1,0 +1,12 @@
+tests/test_games_native_large_rows.py --makelog LOG --module retail-native-cdda-m-9279b5b7d51b.kui, the four programs
+  trial table: 4 pressings take reader M 9279b5b7d51b, the rows' programs; 4 rows, same as src/apps/games_native_large_rows.inc: ok
+tests/test_native_track_capacity.py
+  every case PASS, raw and cooked, 37 and 99 tracks; the refusal counts every piece. None of its discs reached the text that
+  names the file to copy again, so this run did not check that text's words; map-slots.txt shows them. The test has a disc
+  that does (37 tracks, 90 pieces) since the fix round of 25 December 2026
+tests/test_games_native_cdda_route.py
+  PASS CD music reader routes: 144 cases on FAT32 and exFAT
+tests/test_games_retail.py (the Background, Windows CE and Standalone New texts)
+  414 PASS lines, no failure
+tests/test_native_extension_word.py, reader J (c8cc4d6aa6c2) and nine more readers of ../cdda-run-fix beside M
+  PASS extension word: M bits 0x4, J bits 0x1, 9 modules without a word

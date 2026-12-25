@@ -171,6 +171,7 @@ RUNTIME_OBJECTS += build/dc/src/core/vmu_emulation_settings.o
 RUNTIME_OBJECTS += build/dc/src/core/vmu_import_plan.o build/dc/src/core/vmu_game_candidates.o
 RUNTIME_OBJECTS += build/dc/src/core/native_vmu_standard.o build/dc/src/core/smash_native_child.o
 RUNTIME_OBJECTS += build/dc/src/core/native_direct_start.o
+RUNTIME_OBJECTS += build/dc/src/core/native_short_start.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_native_menu.o build/dc/src/core/smash_menu_capsule.o \
     build/dc/src/core/smash_menu_loader.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_genesis_save_header.o
@@ -363,7 +364,7 @@ $(GUI_EXIT_RULE_OBJECTS) build/dc/src/core/vmu_native_program.o: build/dc/island
 force-island-pair-config:
 build/dc/island-pair.config: force-island-pair-config
 	@mkdir -p $(@D)
-	@printf 'pair=%s\nviva=%s\nstack=%s\ndirect=%s\nzerobss=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_VIVA_STACK)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' > $@.new
+	@printf 'pair=%s\nviva=%s\nstack=%s\ndirect=%s\nzerobss=%s\nlargefit=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_VIVA_STACK)' '$(GUI_DIRECT_TAIL)' '$(GUI_CRT_ZERO_BSS)' '$(GUI_LARGE_FIT)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1
@@ -375,6 +376,11 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_START_ROWS=1
 # K-UI only; K-UI withdraws the route by 0, with no new reader.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_START=1
 build/dc/src/apps/games_retail.o: include/kui/native_direct_start.h
+# Short start (docs/cdda-4-wheel-thunder-study.md, section 5): with the CD
+# music reader, a reviewed boot file (4 Wheel Thunder, Europe and US) starts
+# without the unused bytes at its end. K-UI only; withdrawn by 0.
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_SHORT_START=1
+build/dc/src/apps/games_retail.o: include/kui/native_short_start.h
 # The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) are K-UI's
 # alone: its layout proof, record builder and launch check. Never in a
 # reader's recipe: a reader replays K-UI's record and keeps its bytes.
@@ -396,6 +402,19 @@ $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VPOINT=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VPOINT_ALLOWED=1
 else ifneq ($(GUI_VPOINT),0)
 $(error GUI_VPOINT is 0 or 1)
+endif
+# 4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md, section 5): the two
+# programs' start-up rows and layout rule D16, a pass of D9's region. K-UI
+# only, never a reader's recipe; withdrawn by 0.
+GUI_POOL_BUFFERS ?= 1
+ifeq ($(GUI_POOL_BUFFERS),1)
+ifneq ($(GUI_ENTRY_ROOT),1)
+$(error GUI_POOL_BUFFERS=1 needs GUI_ENTRY_ROOT=1)
+endif
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_POOL_BUFFERS=1
+$(GUI_ENTRY_ROOT_OBJECTS): include/kui/native_pool_buffers.h
+else ifneq ($(GUI_POOL_BUFFERS),0)
+$(error GUI_POOL_BUFFERS is 0 or 1)
 endif
 ifeq ($(GUI_ENTRY_ROOT),1)
 $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ENTRY_ROOT=1
@@ -431,12 +450,21 @@ $(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HOOK_ENTRY_ROOT=1
 else ifneq ($(GUI_HOOK_ENTRY_ROOT),0)
 $(error GUI_HOOK_ENTRY_ROOT is 0 or 1)
 endif
+# Speed Devils Online (docs/cdda-speed-devils-online-study.md, 9.3): layout
+# rule D19, rule D2's root with its three loads in the other order. K-UI
+# only, never a reader's recipe; withdrawn by 0.
+GUI_SWAP_ROOT ?= 1
+ifeq ($(GUI_SWAP_ROOT),1)
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_SWAP_ROOT=1
+else ifneq ($(GUI_SWAP_ROOT),0)
+$(error GUI_SWAP_ROOT is 0 or 1)
+endif
 $(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
 .PHONY: force-entry-root-config
 force-entry-root-config:
 build/dc/entry-root.config: force-entry-root-config
 	@mkdir -p $(@D)
-	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' > $@.new
+	@printf 'entry=%s\nmh2=%s\nvpoint=%s\nlake13=%s\nhook=%s\npool=%s\nswap=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' '$(GUI_VPOINT)' '$(GUI_LAKE13)' '$(GUI_HOOK_ENTRY_ROOT)' '$(GUI_POOL_BUFFERS)' '$(GUI_SWAP_ROOT)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
 # knows the family-5 record form; the scan, the key and the admission are
@@ -496,6 +524,15 @@ build/dc/src/core/vmu_native_program.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_TAIL=1 -
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_TAIL=1 -DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1
 else ifneq ($(GUI_DIRECT_TAIL),0)
 $(error GUI_DIRECT_TAIL is 0 or 1)
+endif
+# Two more of them, Incoming (Europe) and (US)
+# (docs/cdda-large-programs-study.md 6.3). GUI_LARGE_FIT=0 builds the K-UI
+# without them, and refuses both games' reviewed records.
+GUI_LARGE_FIT ?= 1
+ifeq ($(GUI_LARGE_FIT),1)
+build/dc/src/core/vmu_native_program.o build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LARGE_FIT=1
+else ifneq ($(GUI_LARGE_FIT),0)
+$(error GUI_LARGE_FIT is 0 or 1)
 endif
 # S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): a zero-tail row's prefix SHA-256
 # from the whole-file pass's 64 KiB states. GUI_ZERO_TAIL_MARKS=0 builds the
@@ -598,6 +635,49 @@ build/dc/b1-arena.config: force-b1-arena-config
 	@printf 'b1-arena=%s\n' '$(GUI_B1_ARENA)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Rogue Spear (Europe) (docs/cdda-rogue-spear-study.md 6.3): its place in the
+# arena record, its reader r and its direct start past the launcher. It builds
+# on round B1's record, and goes with it. K-UI withdraws it by 0.
+GUI_ROGUE_SPEAR ?= $(GUI_B1_ARENA)
+GUI_ROGUE_SPEAR_OBJECTS := build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/native_direct_start.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_ROGUE_SPEAR),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_ROGUE_SPEAR=1 needs GUI_B1_ARENA=1)
+endif
+$(GUI_ROGUE_SPEAR_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ROGUE_SPEAR=1
+else ifneq ($(GUI_ROGUE_SPEAR),0)
+$(error GUI_ROGUE_SPEAR is 0 or 1)
+endif
+$(GUI_ROGUE_SPEAR_OBJECTS): Makefile.dc build/dc/rogue-spear.config
+.PHONY: force-rogue-spear-config
+force-rogue-spear-config:
+build/dc/rogue-spear.config: force-rogue-spear-config
+	@mkdir -p $(@D)
+	@printf 'rogue-spear=%s\n' '$(GUI_ROGUE_SPEAR)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
+# Test Drive V-Rally (US) and V-Rally 2 (E) (docs/cdda-v-rally-study.md): their
+# arena records and their route, on round B1's record and with it. K-UI
+# withdraws them by 0.
+GUI_VRALLY ?= $(GUI_B1_ARENA)
+GUI_VRALLY_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_VRALLY),1)
+ifneq ($(GUI_B1_ARENA),1)
+$(error GUI_VRALLY needs GUI_B1_ARENA=1)
+endif
+$(GUI_VRALLY_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VRALLY=1
+else ifneq ($(GUI_VRALLY),0)
+$(error GUI_VRALLY is 0 or 1)
+endif
+$(GUI_VRALLY_OBJECTS): Makefile.dc build/dc/vrally.config
+.PHONY: force-vrally-config
+force-vrally-config:
+build/dc/vrally.config: force-vrally-config
+	@mkdir -p $(@D)
+	@printf 'vrally=%s\n' '$(GUI_VRALLY)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # pd 2.02 (docs/cdda-cleopatra-study.md 4.4): every object of K-UI knows the
 # family-6 record form. Its discovery and layout are the record builder's
 # alone, asked for Cleopatra Fortune's own reader. K-UI withdraws it by 0.
@@ -622,6 +702,24 @@ build/dc/pd202.config: force-pd202-config
 	@printf 'pd202=%s\n' '$(GUI_PD202)' > $@.new
 	@cmp -s $@.new $@ || mv -f $@.new $@
 	@rm -f $@.new
+# Layout rules D17 and D18 (docs/cdda-hidden-start-study.md): two exact
+# programs with the early server under a library K-UI has no table for. They
+# launch only through the route to trial reader W. GUI_EARLY_ROWS=0 withdraws
+# both.
+GUI_EARLY_ROWS ?= 1
+ifeq ($(GUI_EARLY_ROWS),1)
+$(GUI_LAYOUT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_ROWS=1
+else ifneq ($(GUI_EARLY_ROWS),0)
+$(error GUI_EARLY_ROWS is 0 or 1)
+endif
+$(GUI_LAYOUT_RULE_OBJECTS): build/dc/early-rows.config
+.PHONY: force-early-rows-config
+force-early-rows-config:
+build/dc/early-rows.config: force-early-rows-config
+	@mkdir -p $(@D)
+	@printf 'early-rows=%s\n' '$(GUI_EARLY_ROWS)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # Exit j and its paired late uniform root.
 GUI_EXIT_J ?= 1
 ifeq ($(GUI_EXIT_J),1)
@@ -643,6 +741,15 @@ GUI_AIRFORCE_OBJECTS := build/dc/src/core/vmu_native_layout.o build/dc/src/core/
 $(GUI_AIRFORCE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_AIRFORCE=1
 $(GUI_AIRFORCE_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_AIRFORCE_ALLOWED=1
+endif
+# Hydro Thunder (US, T-9702N V1.002): its start-up row and pd 1.09's second
+# root form (docs/cdda-sound-memory-games-study.md 8.5). K-UI's record
+# builder alone; no reader needs or gets it. 0 withdraws both.
+GUI_HYDRO_US ?= 1
+ifeq ($(GUI_HYDRO_US),1)
+GUI_HYDRO_US_OBJECTS := build/dc/src/core/vmu_native_layout.o build/dc/src/core/vmu_native_heap.o
+$(GUI_HYDRO_US_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HYDRO_US=1
+$(GUI_HYDRO_US_OBJECTS): Makefile.dc
 endif
 # The late programs (docs/cdda-f1-later-round-3-spec.md 3.2, 3.3): K-UI's
 # late table, their start rows and its launch check; admitted only for a
@@ -670,6 +777,18 @@ GUI_RESTART_DIRECT_OBJECTS := build/dc/src/core/vmu_native_heap.o \
 $(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 $(GUI_RESTART_DIRECT_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+# A program with two start-up copies (docs/cdda-shutokou-trial-study.md):
+# K-UI's record builder and launch check; admitted only for a reader that
+# publishes bits 24 and 22. GUI_TWIN_START=0 withdraws it, with no new reader.
+GUI_TWIN_START ?= 1
+GUI_TWIN_START_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_TWIN_START),1)
+$(GUI_TWIN_START_OBJECTS): CPPFLAGS += -DKUI_NATIVE_TWIN_START=1
+else ifneq ($(GUI_TWIN_START),0)
+$(error GUI_TWIN_START must be 0 or 1)
+endif
+$(GUI_TWIN_START_OBJECTS): Makefile.dc
 # A dedicated pair for T36901M. This must not admit other DIRECT32 restart rows.
 GUI_BURRRN ?= 1
 ifeq ($(GUI_BURRRN),1)
@@ -703,8 +822,12 @@ else ifneq ($(GUI_GMCACHE_LIST),0)
 $(error GUI_GMCACHE_LIST is 0 or 1)
 endif
 # N1 (docs/cdda-sg2-plasma-study.md 7.3): reviewed records for programs too
-# large to hold whole, pinned by size, CRC-32 and SHA-256; admitted only for
-# a reader that publishes extension bit 2 (trial reader M).
+# large to hold whole, and for Stunt GP (docs/cdda-stunt-gp-study.md 6.3),
+# pinned by size, CRC-32 and SHA-256; admitted only for
+# a reader that publishes what the row's kind asks for (extension bit 2,
+# trial reader M, for a program whose pool the reader raises; the exit rules,
+# and bit 19 for a program with a six-byte tail,
+# docs/cdda-large-programs-study.md 6.3).
 # GUI_LARGE_ROWS=0 builds the K-UI without it.
 GUI_LARGE_ROWS ?= 1
 ifeq ($(GUI_LARGE_ROWS),1)

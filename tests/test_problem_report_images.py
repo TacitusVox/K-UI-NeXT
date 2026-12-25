@@ -3,6 +3,7 @@
 """Real FatFs report exports with a private formatter, fault injection and JSON/CRC verification."""
 import json
 import os
+import re
 from pathlib import Path
 import shlex
 import subprocess
@@ -13,6 +14,13 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def main():
+    # The report names every CD music reader file that K-UI can open, each once.
+    reader=re.compile(r'"(0:/KUI/apps/games/retail-native-cdda[^"]*\.kui)"')
+    listed=reader.findall((ROOT/'src/apps/problem_report.c').read_text())
+    opened={path for name in ('src/apps/games_cdda_trials.inc','include/kui/native_background_route.h','src/apps/games_retail.c')
+            for path in reader.findall((ROOT/name).read_text())}
+    assert len(listed)==len(set(listed)) and set(listed)==opened and len(opened)>=22,opened^set(listed)
+    assert max(map(len,listed))-2<=44 # the line length that module_headers() allows for
     config=(ROOT/'config/ffconf.h').read_text()
     old='#define FF_USE_MKFS 0'
     assert config.count(old)==1

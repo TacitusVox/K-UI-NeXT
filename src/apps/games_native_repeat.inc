@@ -120,6 +120,10 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_R14)
         kui_sha256_update(&hash,"layout rule R14 1",sizeof("layout rule R14 1"));
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D16)
+        kui_sha256_update(&hash,"layout rule D16 1",sizeof("layout rule D16 1"));
+#endif
     else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
 #if NATIVE_REPEAT_HEAP_V201
     /* A syMalloc2.01 record: this text after the proof's. Never with a

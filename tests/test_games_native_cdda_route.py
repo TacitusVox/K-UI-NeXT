@@ -66,8 +66,11 @@ R2 = ("The CD music reader file is missing or unreadable on this card."
 R3 = ("The file at the CD music reader's path is not one K-UI can use."
       " Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off")
 R4 = "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off"
-R5 = re.compile(r"CD music reader map exceeds 160 slots: 99 tracks \+ (\d+) data pieces need (\d+)\."
-                r" A fresh copy may reduce fragmentation\.")
+R5 = re.compile(r"CD music reader map exceeds 160 slots: 99 tracks \+ (\d+) pieces need (\d+)\."
+                r" Copy the game again, then delete the old copy\. Set CD music Off and Background loading Off")
+# The data files fit and the audio files do not, but would in one piece each: the file to copy again.
+R12 = re.compile(r"CD music reader map exceeds 160 slots: 60 tracks \+ (\d+) pieces need (\d+)\."
+                 r" Track 3 is in (\d+) pieces: copy its file again, then delete the old one\.")
 R6 = "This game's pool is too small for the CD music reader's worker." + BOTH
 R7 = "The CD music reader can't recognize this game's system library." + BOTH
 R8 = "This game's program is still too large for the CD music reader." + BOTH
@@ -93,6 +96,13 @@ OFF_POOL_INSTALL = ("This game's memory pool is too small for the Background wor
 OFF_SDK_INSTALL = ("Background loading cannot recognize this game's system library."
                    " Install the standalone New reader, or set Background loading Off")
 STANDALONE_USED = "New reader: virtual-A2 module cannot admit this executable; using standalone New without virtual VMU"
+# A game with a reader file of its own (src/apps/games_cdda_trials.inc), by product, version, region and size:
+# Freestyle Scooter (Europe). tests/test_games_cdda_trial_text.py holds every reader's two texts.
+OWN = ("T40214D 50", "V1.000", "E", 849824, "0:/KUI/apps/games/retail-native-cdda-rows.kui")
+OWN_MISSING = ("This game's own CD music reader file is missing or unreadable."
+               " Copy KUI/apps/games/retail-native-cdda-rows.kui, or set CD music Off")
+OWN_WRONG = ("This game's own CD music reader file does not match this K-UI."
+             " Recopy KUI/apps/games/retail-native-cdda-rows.kui, or set CD music Off")
 # Direct start (docs/cdda-f2-handover-spec.md, 5.3 and 5.6 check 2).
 DIRECT_TARGET = "GAME.BIN"
 DIRECT_LINE = "CD music: this disc's launcher is skipped; starting " + DIRECT_TARGET
@@ -126,7 +136,8 @@ def run(command, env=None):
 
 def build(work, direct=False):
     """build/games-retail's own recipe, with the virtual-card code and launch timing; direct: with
-    K-UI's direct start switch (Makefile.dc) and the test's own row (direct.row) for an authored pair."""
+    K-UI's direct start and short start switches (Makefile.dc) and the test's own rows (direct.row,
+    short.row) for authored discs."""
     plan = run(["make", "-n", "-B", "build/games-retail"]).stdout
     commands = [shlex.split(line) for line in plan.splitlines() if "tests/games_retail.c" in line and " -o " in line]
     assert len(commands) == 1
@@ -143,7 +154,8 @@ def build(work, direct=False):
                 "-Wl,--wrap=kui_vmu_native_resolution_cache_build_prefixed"]
     command += [source for source in EXTRA_SOURCES if source not in command]
     if direct:
-        command += ["-DKUI_NATIVE_DIRECT_START=1", "-Wl,--wrap=kui_native_direct_start_candidate"]
+        command += ["-DKUI_NATIVE_DIRECT_START=1", "-Wl,--wrap=kui_native_direct_start_candidate",
+                    "-DKUI_NATIVE_SHORT_START=1", "-Wl,--wrap=kui_native_short_start_candidate"]
     run(command)
     return binary
 
@@ -402,12 +414,12 @@ def large_card(work, kind, megabytes):
 
 
 def make_disc(folder, executable=None, data_sectors=64, tracks=4, fragmented=False, witness=False, cooked=False,
-              device=b"GD-ROM"):
+              device=b"GD-ROM", pressing=None):
     """tests/test_games_retail.py's four-track CD music fixture: data, low-density
     audio, the 45000 data track with its executable at sector 21, high-density
     audio. Optionally a forged executable, a longer data track, more audio
     tracks, a data track written one cluster per piece, the Maple witness, or
-    a cooked (2048-byte) data track, or another IP device field."""
+    a cooked (2048-byte) data track, or another IP device field, or another pressing's product, version and region."""
     from test_games_retail import make_retail_fixture
     from games_fixture import dual32, raw_sector, RAW, DATA, SESSION
     make_retail_fixture(folder, "cdda-warning", 0x47000)
@@ -419,6 +431,9 @@ def make_disc(folder, executable=None, data_sectors=64, tracks=4, fragmented=Fal
     logical += [bytearray(DATA) for _ in range(count - len(logical))]
     assert logical[0][37:43] == b"GD-ROM"
     logical[0][37:43] = device
+    if pressing:
+        for at, width, value in zip((64, 74, 48), (10, 6, 8), pressing):
+            logical[0][at:at + width] = value.encode("ascii").ljust(width)
     if executable is not None:
         for at in range(0, len(executable), DATA):
             chunk = executable[at:at + DATA]
@@ -490,6 +505,26 @@ def make_direct_disc(folder, game, launcher_change=False, ip_change=False, entry
         f"KUI-TEST V1.000 JUE {zlib.crc32(ip):08x} {len(launcher)} {hashlib.sha256(launcher).hexdigest()} "
         f"{DIRECT_TARGET} {len(game)} {hashlib.sha256(game).hexdigest()}\n", encoding="ascii")
     return dict(ip_crc=zlib.crc32(ip), launcher=launcher, first=first)
+
+
+def make_short_disc(folder, program, tail, change=None, row=True):
+    """make_disc's fixture whose boot file is PROGRAM and then TAIL, bytes that the game never uses, and
+    short.row: the test's own short start row. The row holds the file as made; change then alters one byte
+    of the program, of the tail or of the boot sectors (outside the IP fields K-UI reads)."""
+    from games_fixture import RAW, DATA
+    size = make_disc(folder, executable=program + tail)
+    assert size == len(program) + len(tail)
+    track = folder / "track03.bin"
+    raw = bytearray(track.read_bytes())
+    at = lambda lba, offset=0: lba * RAW + 16 + offset
+    ip = b"".join(bytes(raw[at(n):at(n) + DATA]) for n in range(16))
+    if row:
+        (folder / "short.row").write_text(
+            f"KUI-TEST V1.000 JUE 1ST_READ.BIN {zlib.crc32(ip):08x} {size} {len(program)} "
+            f"{hashlib.sha256(program).hexdigest()}\n", encoding="ascii")
+    if change:
+        raw[{"program": at(21, 500), "tail": at(21 + (size - 1) // DATA, 100), "boot sectors": at(3, 77)}[change]] ^= 1
+        track.write_bytes(bytes(raw))
 
 
 def wire_map(payload):
@@ -815,6 +850,18 @@ def audit(module_file=None, cart_file=None):
             [absent] = cards.launches(ordinary, "cdda-reader", "off", [], [("ready", "whole", CDDA | NEW_X)])
             refused(absent, R2, admitted=False, module_line=module_line)
             row("R2 module absent", absent)
+            # A game with its own reader file: absent, damaged, or another reader's file in its place. The
+            # everyday reader beside it is not used.
+            own, _ = fixture("own", executable=forged_executable(OWN[3], 0x01234567, 5), pressing=OWN[:3])
+            for name, installs, expected in (
+                    ("absent", [(CDDA_PATH, host["module"])], OWN_MISSING),
+                    ("corrupt", [(OWN[4], host["R2 corrupt"])], OWN_MISSING),
+                    ("another reader", [(OWN[4], host["module"])], OWN_WRONG)):
+                [bad] = cards.launches(own, "cdda-reader", "off", installs, [("ready", "whole", CDDA | NEW_X)])
+                refused(bad, expected, admitted=False, module_line=module_line)
+                assert not bad.opened(CDDA_PATH) and not bad.route["builds"]
+                row("own reader file, " + name, bad)
+
             for name, (_, expected) in unusable.items():
                 [bad] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host[name])],
                                        [("ready", "whole", CDDA | NEW_X)])
@@ -943,6 +990,21 @@ def audit(module_file=None, cart_file=None):
             assert found and int(found[1]) > 160 - 99 and int(found[2]) == 99 + int(found[1]), full.refusal
             refused(full, full.refusal, admitted=True, module_line=module_line)
             row("R5 data pieces exceed the map (99 tracks, fragmented data track)", full)
+            # R12: 60 tracks, the data track in pieces. The audio files are counted, one piece each. On exFAT
+            # only: FAT32's small clusters make so many pieces that the data files do not fit either.
+            if kind == "exfat":
+                copyable, _ = fixture("60-fragmented", tracks=60, data_sectors=128, fragmented=True)
+                [again] = cards.launches(copyable, "cdda-reader", "off", [(CDDA_PATH, host["module"])],
+                                         [("ready", "whole", CDDA | NEW_X)])
+                found = R12.fullmatch(again.refusal or "")
+                assert found, again.refusal
+                pieces_now, need, data = map(int, found.groups())
+                assert data > 41 and pieces_now == data + 59 and need == 60 + pieces_now, again.refusal
+                assert 60 + data + 2 <= 160, "the data files fit"
+                assert f"Retail boot: track 3 is in {data} pieces on the card" in again.log
+                refused(again, again.refusal, admitted=True, module_line=module_line)
+                assert not again.route["builds"], "the map was refused before the SDK check"
+                row("R12 audio files exceed the map, one fragmented data track (60 tracks)", again)
 
             def us_toy_reader(standard, music, size, crc, package, first=21):
                 """The US Toy Commander, Virtual VMU Off: 0x800 keeps its adapter; 0x801 takes the reader."""
@@ -1097,7 +1159,7 @@ def audit(module_file=None, cart_file=None):
                     started.report["source executable crc32"]) == (DIRECT_TARGET, str(len(game)), f"{zlib.crc32(game):08X}")
             assert started.report["ip crc32"] == f"{made['ip_crc']:08X}"
             assert started.route["builds"] == 1 and started.route["source-passes"] == 1
-            assert started.route["direct-candidates"] >= 1
+            assert started.route["direct-candidates"] >= 1 and started.route["short-candidates"] == 0
             # The launcher is hashed once (step 1); the game once, by the launch check's read.
             assert exec_reads(started, 4096) == [1] and exec_reads(started, len(game), first) == [1]
             row("DIRECT START 0x801 Virtual VMU Off: the game file is the boot program", started,
@@ -1192,6 +1254,64 @@ def audit(module_file=None, cart_file=None):
             assert new.prepared and new.route["direct-candidates"] >= 1
             row("DIRECT START no candidate: today's reads", new, same_as_switch_0=True)
             for path, _ in direct_fixtures.values():
+                shutil.rmtree(path)
+
+            # Short start (docs/cdda-4-wheel-thunder-study.md, section 5, check 4): a boot file of 15 sectors
+            # whose last 9,000 bytes, a boot sector's copy, the game never uses. direct_cards has the switch
+            # at 1; cards at 0.
+            program = bytes((n * 73 + (n >> 8) * 11 + 5) & 255 for n in range(21000))
+            tail = b"SEGA SEGAKATANA " + bytes((n * 31 + 7) & 255 for n in range(9000 - 16))
+            short_line = f"CD music: this disc's program starts without its unused last {len(tail)} bytes"
+            used, every = (len(program) + 2047) // 2048, (len(program) + len(tail) + 2047) // 2048
+            short_fixtures = []
+
+            def short_launches(name, reader=CDDA | NEW_X, **options):
+                path = work / f"fixture-short-{name}"
+                if path not in short_fixtures:
+                    make_short_disc(path, program, tail, **options)
+                    short_fixtures.append(path)
+                return [each.launches(path, "cdda-reader", "off", both, [("ready", "whole", reader)])[0]
+                        for each in (direct_cards, cards)]
+
+            # The row fits; and a changed byte in the unused end, which nobody reads: the program alone is
+            # read once, checked, mapped and named, from the same sector. Without the switch: refused.
+            for name, options in (("fits", {}), ("tail", dict(change="tail"))):
+                new, old = short_launches(name, **options)
+                assert new.prepared and not new.refusal and new.log.count(short_line) == 1, new.stdout[-4000:]
+                payload_accounting(module, new)
+                assert new.map["boot_bytes"] == len(program) and new.map["boot_lba"] == 45000 + 21
+                assert new.map["boot_crc"] == zlib.crc32(program)
+                assert (new.report["source executable bytes"], new.report["source executable crc32"]) == (
+                    str(len(program)), f"{zlib.crc32(program):08X}")
+                assert new.route["builds"] == 1 and new.route["source-passes"] == 1
+                assert [new.reads.get(21 + n, 0) for n in range(every)] == [1] * used + [0] * (every - used)
+                assert not old.prepared and not old.changed and short_line not in old.log
+                assert any("executable extent not proved" in line for line in old.log), old.log
+                row(f"SHORT START {name}: the program without its unused end", new, logged=short_line,
+                    map_boot_bytes=new.map["boot_bytes"], switch_0=old.refusal)
+
+            # One changed byte of the program: refused after the launch check's read; nothing starts.
+            new, _ = short_launches("program", change="program")
+            assert not new.prepared and new.refusal == DIRECT_B and new.said() == DIRECT_B
+            assert not new.payload and not new.reports and new.route["builds"] == 1
+            assert "CD music: the shortened program is not the reviewed one" in new.log
+            assert all(path.startswith("0:/KUI/GMCACHE/") for mode, path in new.opens if mode == "write")
+            row("SHORT START program with one changed byte: refused after the launch check", new)
+
+            # Other boot sectors, no row, CD music Off, the usual disc: exactly as without the switch.
+            for name, reader, asked, options in (
+                    ("boot sectors", CDDA | NEW_X, True, dict(change="boot sectors")),
+                    ("none", CDDA | NEW_X, True, dict(row=False)), ("fits", NEW_X, False, {})):
+                new, old = short_launches(name, reader, **options)
+                same_as_today(new, old)
+                assert not new.prepared and short_line not in new.log and bool(new.route["short-candidates"]) == asked
+                row(f"SHORT START not applied: {name}, reader {reader:#x}", new, same_as_switch_0=True)
+            [new] = direct_cards.launches(ordinary, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            [old] = cards.launches(ordinary, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+            same_as_today(new, old)
+            assert new.prepared and new.route["short-candidates"] >= 1
+            row("SHORT START no row: today's reads", new, same_as_switch_0=True)
+            for path in short_fixtures:
                 shutil.rmtree(path)
 
             # The owner's layouts bind the exact adapter; without its file, the checked one.

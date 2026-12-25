@@ -1,26 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* docs/cdda-speed-devils-5b-spec.md, check 1. Synthetic cases always run.
- * With the six optional arguments (Speed Devils US, PAL and JP 1ST_READ.BIN
- * and IP.BIN, in that order; the owner's files, never committed) it also
- * runs the original-backed cases.
- * Built with -DKUI_NATIVE_SG2=1 (docs/cdda-sg2-plasma-study.md 7.1, trial
- * reader M's catalog) it also checks design M's three rows; its optional
- * arguments are then twelve: the six above, then Star Gladiator 2 trial
- * (J), Star Gladiator 2 (J) and Plasma Sword (U), each 1ST_READ.BIN and
- * IP.BIN.
- * Built with -DKUI_NATIVE_VIVA_STACK=1 (docs/cdda-viva-stack-spec.md 2, trial
- * reader V′'s catalog) it also checks Viva Rock Vegas (E)'s row; its optional
- * arguments are then the six Speed Devils files, then Viva's 1ST_READ.BIN
- * and IP.BIN.
- * Built with -DKUI_NATIVE_SPACE_RACE_FIT=1 (docs/cdda-looney-tunes-l1-spec.md,
- * trial reader S's catalog) it also checks Looney Tunes Space Race (E)'s
- * row; its optional arguments are then the six Speed Devils files, then
- * SPACERACE.BIN and the disc's IP.BIN.
- * Built with -DKUI_NATIVE_YAMAZAKI_FIT=1 (docs/cdda-yamazaki-study.md 7.2,
- * reader Y's catalog) it also checks Yamazaki (J)'s row; its optional
- * arguments are then the six Speed Devils files, then Yamazaki's
- * 1ST_READ.BIN and IP.BIN. With more than one of these switches the
- * catalog holds all their rows and the arguments follow its order. */
+ * With arguments (for each row of the table below, in its order, the disc's
+ * program and its IP.BIN; the owner's files, never committed) it also runs
+ * the original-backed cases.
+ * tests/test_game_memory_fit.py builds it with one macro for each option it
+ * is given. The table holds the rows of all of them, as the catalog does. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,82 +14,331 @@
 
 /* The spec's tables, written out independently of the catalog. */
 struct spec_edit { uint32_t offset; uint16_t expected, replacement; };
+/* A 32-bit word of the program before and after the row. */
+struct spec_literal { uint32_t at, before, after; };
 struct spec_entry {
     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
     const struct spec_edit *edits; size_t count;
-    uint32_t words;                 /* offset of the channel 0 size word */
-    uint32_t channel0, channel1;    /* the two words after the edits */
-    /* Design M (0 for Speed Devils): the translucent list's size literal,
-     * the padding that takes the new end word, that word, and the
-     * start-up's end-word literal. Viva (pad 0): literal is the pool's
-     * RAM-end literal. Space Race (pad 0, channel0 not 0): literal is the
-     * start-up's literal, channel0 and channel1 its words before and after.
-     * Yamazaki: the same, with the 3D work area's size literal. */
-    uint32_t cut, pad, end_word, literal;
+    const struct spec_literal *literals; size_t literal_count;
+    /* Design M and Stunt GP: the word that takes the pool's new end word. */
+    uint32_t pad;
 };
-static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
-static const struct spec_edit spec_pal[] = {{0x00E33E, 0x0090, 0x008C}};
-static const struct spec_edit spec_jp[] = {{0x00E178, 0x6800, 0x6000}, {0x00E17E, 0x0090, 0x008C}};
-#if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
-static const struct spec_edit spec_sg2_trial_jp[] = {
-    {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
-    {0x852DAE, 0x0900, 0x8C92}, {0x852DCC, 0x0594, 0x2DAC}, {0x852DCE, 0x8C0A, 0x8C86}};
-static const struct spec_edit spec_sg2_jp[] = {
-    {0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
-    {0x852D8E, 0x0900, 0x8C92}, {0x852DAC, 0x05D4, 0x2D8C}, {0x852DAE, 0x8C0A, 0x8C86}};
-static const struct spec_edit spec_plasma_us[] = {
-    {0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
-    {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}};
-#endif
-#if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
-static const struct spec_edit spec_viva_pal[] = {{0x0A15FE, 0x0D00, 0x0CFF}};
-#endif
-#if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
-static const struct spec_edit spec_space_race_eu[] = {{0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}};
-#endif
-#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
-static const struct spec_edit spec_yamazaki_jp[] = {{0x002182, 0x0040, 0x003C}};
-#endif
+#define EDITS(...) .edits = (const struct spec_edit[]){__VA_ARGS__}, \
+    .count = sizeof((const struct spec_edit[]){__VA_ARGS__}) / sizeof(struct spec_edit)
+#define LITERALS(...) .literals = (const struct spec_literal[]){__VA_ARGS__}, \
+    .literal_count = sizeof((const struct spec_literal[]){__VA_ARGS__}) / sizeof(struct spec_literal)
+
+/* One block per option: the row's identity, the whole file's SHA-256, its
+ * halfwords, and the 32-bit words they change (none, if the halfwords are
+ * code). A new disc needs this block and nothing else here. The order here
+ * need not be the catalog's: rows are found by their identity. The lines that
+ * only name an option keep a place for work under way, so that branches merge
+ * without a conflict: put your block directly under its name. An option that
+ * changes Speed Devils' rows wraps these three in #if and #else. */
 static const struct spec_entry spec[] = {
+    /* --speed-devils */
+#if defined(KUI_NATIVE_SPEED_DEVILS_FIT) && KUI_NATIVE_SPEED_DEVILS_FIT
+    /* docs/cdda-speed-devils-music-study.md 7.2: the race block and the
+     * fixed places of the race recorder and the ghost; then block 0, the
+     * picture block's place in both loaders and the menus' page block. */
     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
         "622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd",
-        spec_us, 2, 0x00E198, 417792u, 9175040u, 0, 0, 0, 0},
+        EDITS({0x00E19E, 0x0090, 0x008B}, {0x050FEE, 0x4C0B, 0xD0A8}, {0x05117E, 0x4C0B, 0xD044},
+              {0x051290, 0x0009, 0x0000}, {0x051292, 0x0009, 0x8C27}, {0x053800, 0x4C0B, 0xD02E},
+              {0x0538BC, 0x0009, 0x0000}, {0x0538BE, 0x0009, 0x8C29}, {0x00E19A, 0x0006, 0x0008},
+              {0x0057E8, 0xE4FA, 0x0000}, {0x0057EA, 0x8C01, 0x8CFE}, {0x00575C, 0x430B, 0x6033},
+              {0x0057C4, 0x430B, 0x0009}, {0x005B40, 0x420B, 0x0009}, {0x005C38, 0xE4FA, 0x0000},
+              {0x005C3A, 0x8C01, 0x8CFE}, {0x005BD0, 0x430B, 0x6033}, {0x005EB0, 0x430B, 0x0009},
+              {0x0A4300, 0x8D80, 0xA000}, {0x0A4302, 0x005B, 0x0058}),
+        LITERALS({0x00E19C, 0x00900000u, 0x008b0000u}, {0x051290, 0x00090009u, 0x8c270000u},
+                 {0x0538BC, 0x00090009u, 0x8c290000u}, {0x00E198, 0x00066800u, 0x00086800u},
+                 {0x0057E8, 0x8c01e4fau, 0x8cfe0000u}, {0x005C38, 0x8c01e4fau, 0x8cfe0000u},
+                 {0x0A4300, 0x005b8d80u, 0x0058a000u})},
     {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
         "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a",
-        spec_pal, 1, 0x00E338, 419840u, 9175040u, 0, 0, 0, 0},
+        EDITS({0x00E33E, 0x0090, 0x008B}, {0x05114E, 0x4C0B, 0xD0A8}, {0x0512DE, 0x4C0B, 0xD044},
+              {0x0513F0, 0x0009, 0x0000}, {0x0513F2, 0x0009, 0x8C27}, {0x053960, 0x4C0B, 0xD02E},
+              {0x053A1C, 0x0009, 0x0000}, {0x053A1E, 0x0009, 0x8C29}, {0x00E33A, 0x0006, 0x0008},
+              {0x0057E8, 0xE69A, 0x0000}, {0x0057EA, 0x8C01, 0x8CFE}, {0x00575C, 0x430B, 0x6033},
+              {0x0057C4, 0x430B, 0x0009}, {0x005B40, 0x420B, 0x0009}, {0x005C38, 0xE69A, 0x0000},
+              {0x005C3A, 0x8C01, 0x8CFE}, {0x005BD0, 0x430B, 0x6033}, {0x005EB0, 0x430B, 0x0009},
+              {0x0A6260, 0x8D80, 0xA000}, {0x0A6262, 0x005B, 0x0058}),
+        LITERALS({0x00E33C, 0x00900000u, 0x008b0000u}, {0x0513F0, 0x00090009u, 0x8c270000u},
+                 {0x053A1C, 0x00090009u, 0x8c290000u}, {0x00E338, 0x00066800u, 0x00086800u},
+                 {0x0057E8, 0x8c01e69au, 0x8cfe0000u}, {0x005C38, 0x8c01e69au, 0x8cfe0000u},
+                 {0x0A6260, 0x005b8d80u, 0x0058a000u})},
     {"T17702M   ", "V1.005", 'J', 3564678u, 0x6d8d7037u,
         "ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7",
-        spec_jp, 2, 0x00E178, 417792u, 9175040u, 0, 0, 0, 0},
+        EDITS({0x00E17E, 0x0090, 0x008B}, {0x05098E, 0x4C0B, 0xD0A8}, {0x050B1E, 0x4C0B, 0xD044},
+              {0x050C30, 0x0009, 0x0000}, {0x050C32, 0x0009, 0x8C27}, {0x0531A0, 0x4C0B, 0xD02E},
+              {0x05325C, 0x0009, 0x0000}, {0x05325E, 0x0009, 0x8C29}, {0x00E17A, 0x0006, 0x0008},
+              {0x0057E8, 0xE4DA, 0x0000}, {0x0057EA, 0x8C01, 0x8CFE}, {0x00575C, 0x430B, 0x6033},
+              {0x0057C4, 0x430B, 0x0009}, {0x005B40, 0x420B, 0x0009}, {0x005C38, 0xE4DA, 0x0000},
+              {0x005C3A, 0x8C01, 0x8CFE}, {0x005BD0, 0x430B, 0x6033}, {0x005EB0, 0x430B, 0x0009},
+              {0x0A4220, 0x8D80, 0xA000}, {0x0A4222, 0x005B, 0x0058}),
+        LITERALS({0x00E17C, 0x00900000u, 0x008b0000u}, {0x050C30, 0x00090009u, 0x8c270000u},
+                 {0x05325C, 0x00090009u, 0x8c290000u}, {0x00E178, 0x00066800u, 0x00086800u},
+                 {0x0057E8, 0x8c01e4dau, 0x8cfe0000u}, {0x005C38, 0x8c01e4dau, 0x8cfe0000u},
+                 {0x0A4220, 0x005b8d80u, 0x0058a000u})},
+#else
+    /* docs/cdda-speed-devils-5b-spec.md: the two size words side by side. */
+    {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
+        "622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd",
+        EDITS({0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}),
+        LITERALS({0x00E198, 0x00066800u, 0x00066000u}, {0x00E19C, 0x00900000u, 0x008c0000u})},
+    {"T17702D 50", "V1.004", 'E', 3565030u, 0x18eb83dau,
+        "4604500e26b36421eb152d0cabd6415a761c4c7a99f9b695de32db75c63cbe3a",
+        EDITS({0x00E33E, 0x0090, 0x008C}),
+        LITERALS({0x00E338, 0x00066800u, 0x00066800u}, {0x00E33C, 0x00900000u, 0x008c0000u})},
+    {"T17702M   ", "V1.005", 'J', 3564678u, 0x6d8d7037u,
+        "ddd8015f89b68d2008353aadcfaec2691be85c61fa7cd67959f94969d1f2aaf7",
+        EDITS({0x00E178, 0x6800, 0x6000}, {0x00E17E, 0x0090, 0x008C}),
+        LITERALS({0x00E178, 0x00066800u, 0x00066000u}, {0x00E17C, 0x00900000u, 0x008c0000u})},
+#endif
+    /* --sg2 */
 #if defined(KUI_NATIVE_SG2) && KUI_NATIVE_SG2
-    /* docs/cdda-sg2-plasma-study.md 6.1. */
+    /* docs/cdda-sg2-plasma-study.md 6.1: the translucent list's size; the new
+     * end word over two padding halfwords; the start-up's literal, which
+     * named crt0's end word, names the new word (load 8C010000). */
     {"6107181   ", "V1.000", 'J', 9513816u, 0x780dcabau,
         "21d80772199f159d2ffe5d7589091fb91ead3cd5b392e6b47dad1e088c18bb5f",
-        spec_sg2_trial_jp, 6, 0, 0, 0, 0x7f68dc, 0x852dac, 0x8c922b40u, 0x852dcc},
+        EDITS({0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852DAC, 0x0900, 0x2B40},
+              {0x852DAE, 0x0900, 0x8C92}, {0x852DCC, 0x0594, 0x2DAC}, {0x852DCE, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F68DC, 0x00177000u, 0x00165000u}, {0x852DAC, 0x09000900u, 0x8c922b40u},
+                 {0x852DCC, 0x8c0a0594u, 0x8c862dacu}), .pad = 0x852DAC},
     {"T1204M    ", "V1.002", 'J', 9514072u, 0x3235bbf6u,
         "7b33bdd5a66a919d8b92594dca8a28a3d5b5c48484342c587c0d4d5a634d6037",
-        spec_sg2_jp, 6, 0, 0, 0, 0x7f68dc, 0x852d8c, 0x8c922c40u, 0x852dac},
+        EDITS({0x7F68DC, 0x7000, 0x5000}, {0x7F68DE, 0x0017, 0x0016}, {0x852D8C, 0x0900, 0x2C40},
+              {0x852D8E, 0x0900, 0x8C92}, {0x852DAC, 0x05D4, 0x2D8C}, {0x852DAE, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F68DC, 0x00177000u, 0x00165000u}, {0x852D8C, 0x09000900u, 0x8c922c40u},
+                 {0x852DAC, 0x8c0a05d4u, 0x8c862d8cu}), .pad = 0x852D8C},
     {"T1207N    ", "V1.001", 'U', 9514104u, 0x0b9bd71cu,
         "925624720fa1825f9b107cbe860e168ae391f78046df8c3516a1e4a9dc9d493d",
-        spec_plasma_us, 6, 0, 0, 0, 0x7f68bc, 0x852d6c, 0x8c922c60u, 0x852d8c},
+        EDITS({0x7F68BC, 0x7000, 0x5000}, {0x7F68BE, 0x0017, 0x0016}, {0x852D6C, 0x0900, 0x2C60},
+              {0x852D6E, 0x0900, 0x8C92}, {0x852D8C, 0x06B4, 0x2D6C}, {0x852D8E, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F68BC, 0x00177000u, 0x00165000u}, {0x852D6C, 0x09000900u, 0x8c922c60u},
+                 {0x852D8C, 0x8c0a06b4u, 0x8c862d6cu}), .pad = 0x852D6C},
 #endif
+    /* --viva */
 #if defined(KUI_NATIVE_VIVA_STACK) && KUI_NATIVE_VIVA_STACK
-    /* docs/cdda-viva-stack-spec.md 2. */
+    /* docs/cdda-viva-stack-spec.md 2: the pool's RAM end. */
     {"T-45003D50", "V1.002", 'E', 1581356u, 0x148a42b9u,
         "de2e2d76fb01b50df1b82b51576fcbad88b3266448a4801133317b54178b884c",
-        spec_viva_pal, 1, 0, 0, 0, 0, 0, 0, 0x0a15fc},
+        EDITS({0x0A15FE, 0x0D00, 0x0CFF}), LITERALS({0x0A15FC, 0x0d000000u, 0x0cff0000u})},
 #endif
+    /* --space-race */
 #if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
     /* docs/cdda-looney-tunes-l1-spec.md 3.2: SPACERACE.BIN, the disc's
-     * second program. */
+     * second program; the first pool request 290,880 bytes smaller. */
     {"T15108D   ", "V1.001", 'E', 2217196u, 0xbdded551u,
         "9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10",
-        spec_space_race_eu, 2, 0, 0xffff8800u, 0xfffb17c0u, 0, 0, 0, 0x068954},
+        EDITS({0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}),
+        LITERALS({0x068954, 0xffff8800u, 0xfffb17c0u})},
 #endif
+    /* --yamazaki */
 #if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
-    /* docs/cdda-yamazaki-study.md 7.2. */
+    /* docs/cdda-yamazaki-study.md 7.2: the 3D work area 262,144 bytes smaller. */
     {"HDR-0050  ", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
         "54361edb729359e9d9440fc14dccd87514f5556b666d13b99a45f2e756b7943c",
-        spec_yamazaki_jp, 1, 0, 0x00400000u, 0x003c0000u, 0, 0, 0, 0x002180},
+        EDITS({0x002182, 0x0040, 0x003C}), LITERALS({0x002180, 0x00400000u, 0x003c0000u})},
+#endif
+    /* --plasma-e */
+#if defined(KUI_NATIVE_PLASMA_E) && KUI_NATIVE_PLASMA_E
+    /* docs/cdda-nine-mb-programs-study.md 7.2: design M's six halfwords at
+     * Plasma Sword (Europe)'s places. */
+    {"T7005D  50", "V1.001", 'E', 9518936u, 0xf28415d1u,
+        "ece7c3532e3e8bf753bb870e1b17ec97c30c5c647832cb94cc4411f4ddfbde11",
+        EDITS({0x7F6FA0, 0x7000, 0x5000}, {0x7F6FA2, 0x0017, 0x0016}, {0x85368C, 0x0900, 0x3F40},
+              {0x85368E, 0x0900, 0x8C92}, {0x8536AC, 0x06B4, 0x368C}, {0x8536AE, 0x8C0A, 0x8C86}),
+        LITERALS({0x7F6FA0, 0x00177000u, 0x00165000u}, {0x85368C, 0x09000900u, 0x8c923f40u},
+                 {0x8536AC, 0x8c0a06b4u, 0x8c86368cu}), .pad = 0x85368C},
+#endif
+    /* --sound-rows */
+#if defined(KUI_NATIVE_SOUND_ROWS) && KUI_NATIVE_SOUND_ROWS
+    /* docs/cdda-sound-memory-games-study.md 8.3: our own code in the game's
+     * read routine (docs/evidence/cdda-sound-memory-games-study/read_rows.py
+     * writes the halfwords), and the literal that names the sound library's
+     * writer instead of a divide helper. */
+    {"T-9702D-50", "V1.009", 'E', 1888290u, 0x55e9b520u,
+        "d6e4e74828281cd06366c5d19d8b30d33c016677288a1bed243ab187443e8c2c",
+        EDITS(
+            {0x089126, 0xD324, 0x6D63}, {0x089128, 0x6163, 0x6853}, {0x08912A, 0x430B, 0x7B1F},
+            {0x08912C, 0x6053, 0xE0E0}, {0x08912E, 0x6D03, 0x2B09}, {0x089130, 0x2DD8, 0x3D82},
+            {0x089132, 0x8D05, 0x8900}, {0x089134, 0x6053, 0x68D3}, {0x089136, 0x6463, 0x60C3},
+            {0x089138, 0x345C, 0x66B3}, {0x08913A, 0x34D8, 0xD321}, {0x08913C, 0xA001, 0xE501},
+            {0x08913E, 0x6143, 0x430B}, {0x089140, 0x6163, 0x049E}, {0x089142, 0xD31E, 0x2008},
+            {0x089144, 0x430B, 0x8B52}, {0x089146, 0x0009, 0x64A3}, {0x089148, 0x2DD8, 0xD365},
+            {0x08914A, 0x8F0C, 0x6043}, {0x08914C, 0x6803, 0x4008}, {0x08914E, 0xD31C, 0x4011},
+            {0x089150, 0x60C3, 0x8900}, {0x089152, 0x66A3, 0xD31A}, {0x089154, 0x6583, 0x65B3},
+            {0x089158, 0x049E, 0x6683}, {0x08915A, 0x2008, 0x3A8C}, {0x08915C, 0x8955, 0x3D88},
+            {0x08915E, 0x9419, 0x2DD8}, {0x089160, 0xD518, 0x8BE6}, {0x089162, 0xA045, 0xA052},
+            {0x0891BC, 0xA4F4, 0x1E34}, {0x0891BE, 0x8C09, 0x8C0A}),
+        LITERALS({0x0891BC, 0x8c09a4f4u, 0x8c0a1e34u})},
+    {"T-9702N   ", "V1.020", 'U', 1888290u, 0x55e9b520u,
+        "d6e4e74828281cd06366c5d19d8b30d33c016677288a1bed243ab187443e8c2c",
+        EDITS(
+            {0x089126, 0xD324, 0x6D63}, {0x089128, 0x6163, 0x6853}, {0x08912A, 0x430B, 0x7B1F},
+            {0x08912C, 0x6053, 0xE0E0}, {0x08912E, 0x6D03, 0x2B09}, {0x089130, 0x2DD8, 0x3D82},
+            {0x089132, 0x8D05, 0x8900}, {0x089134, 0x6053, 0x68D3}, {0x089136, 0x6463, 0x60C3},
+            {0x089138, 0x345C, 0x66B3}, {0x08913A, 0x34D8, 0xD321}, {0x08913C, 0xA001, 0xE501},
+            {0x08913E, 0x6143, 0x430B}, {0x089140, 0x6163, 0x049E}, {0x089142, 0xD31E, 0x2008},
+            {0x089144, 0x430B, 0x8B52}, {0x089146, 0x0009, 0x64A3}, {0x089148, 0x2DD8, 0xD365},
+            {0x08914A, 0x8F0C, 0x6043}, {0x08914C, 0x6803, 0x4008}, {0x08914E, 0xD31C, 0x4011},
+            {0x089150, 0x60C3, 0x8900}, {0x089152, 0x66A3, 0xD31A}, {0x089154, 0x6583, 0x65B3},
+            {0x089158, 0x049E, 0x6683}, {0x08915A, 0x2008, 0x3A8C}, {0x08915C, 0x8955, 0x3D88},
+            {0x08915E, 0x9419, 0x2DD8}, {0x089160, 0xD518, 0x8BE6}, {0x089162, 0xA045, 0xA052},
+            {0x0891BC, 0xA4F4, 0x1E34}, {0x0891BE, 0x8C09, 0x8C0A}),
+        LITERALS({0x0891BC, 0x8c09a4f4u, 0x8c0a1e34u})},
+    {"T40602N   ", "V1.004", 'U', 3332420u, 0x711a898au,
+        "02c3a4d11ab7814e42bdb0d9de086b4a330bc0f1e73f3ab41b52b01ebbafad2e",
+        EDITS(
+            {0x09CDB0, 0x52F2, 0x6EF3}, {0x09CDB2, 0x6423, 0x7E3B}, {0x09CDB4, 0x55F4, 0xE0E0},
+            {0x09CDB6, 0xD72B, 0x2E09}, {0x09CDB8, 0x470B, 0x58F4}, {0x09CDBA, 0x0009, 0x51F2},
+            {0x09CDBC, 0x035A, 0x3182}, {0x09CDBE, 0x51F4, 0x8900}, {0x09CDC0, 0x0317, 0x6813},
+            {0x09CDC2, 0x011A, 0xD122}, {0x09CDC4, 0x3218, 0x60F2}, {0x09CDC6, 0x1F26, 0x4008},
+            {0x09CDC8, 0x51F6, 0x041E}, {0x09CDCA, 0x2118, 0xD127}, {0x09CDCC, 0x890E, 0xE501},
+            {0x09CDCE, 0x51F2, 0x410B}, {0x09CDD0, 0x52F6, 0x66E3}, {0x09CDD2, 0x3128, 0x2008},
+            {0x09CDD4, 0x52F4, 0x8B2A}, {0x09CDD6, 0x312C, 0x54F1}, {0x09CDD8, 0x1F15, 0xD174},
+            {0x09CDDA, 0x54F5, 0x6043}, {0x09CDDC, 0x55F4, 0x4008}, {0x09CDDE, 0xD321, 0x4011},
+            {0x09CDE0, 0x430B, 0x8900}, {0x09CDE2, 0x0009, 0xD120}, {0x09CDE4, 0x025A, 0x65E3},
+            {0x09CDE6, 0x1F23, 0x410B}, {0x09CDE8, 0xA007, 0x6683}, {0x09CDEA, 0x0009, 0x51F1},
+            {0x09CDEC, 0x54F2, 0x318C}, {0x09CDEE, 0x55F4, 0x1F11}, {0x09CDF0, 0xD31C, 0x51F2},
+            {0x09CDF2, 0x430B, 0x3188}, {0x09CDF4, 0x0009, 0x1F12}, {0x09CDF6, 0x025A, 0x2118},
+            {0x09CDF8, 0x1F23, 0x8BDF}, {0x09CDFA, 0x51F6, 0xA0BE}, {0x09CDFC, 0x2118, 0x0009},
+            {0x09CE64, 0x8D38, 0x2328}),
+        LITERALS({0x09CE64, 0x8c168d38u, 0x8c162328u})},
+    {"T22901N   ", "V1.007", 'U', 815104u, 0xf918aae8u,
+        "6534c7c73abc65718017925d0c0af86c3b6d1c9e09407ee648f51a5fdc46da56",
+        EDITS(
+            {0x0537CA, 0xD310, 0xA021}, {0x0537CC, 0x6163, 0x6E63}, {0x053810, 0x0009, 0x6953},
+            {0x053812, 0x0009, 0x7D1F}, {0x053814, 0x0009, 0xE0E0}, {0x053816, 0x0009, 0x2D09},
+            {0x053818, 0x0009, 0x3E92}, {0x05381A, 0x0009, 0x8900}, {0x05381C, 0x0009, 0x69E3},
+            {0x05381E, 0x0009, 0x60B3}, {0x053820, 0x6163, 0x66D3}, {0x053822, 0xD328, 0xD329},
+            {0x053824, 0x430B, 0xE501}, {0x053826, 0x0009, 0x430B}, {0x053828, 0xD827, 0x04AE},
+            {0x05382A, 0x2EE8, 0x2008}, {0x05382C, 0x8F09, 0x8B26}, {0x05382E, 0x6903, 0x64C3},
+            {0x053830, 0x60B3, 0xD327}, {0x053832, 0x6593, 0x6043}, {0x053834, 0x66C3, 0x4008},
+            {0x053836, 0x480B, 0x4011}, {0x053838, 0x04AE, 0x8900}, {0x05383A, 0x2008, 0xD322},
+            {0x05383C, 0x8929, 0x65D3}, {0x05383E, 0xA01D, 0x430B}, {0x053840, 0x0009, 0x6693},
+            {0x053842, 0xD322, 0x3C9C}, {0x053844, 0xE500, 0x3E98}, {0x053846, 0x66E3, 0x2EE8},
+            {0x053848, 0x430B, 0x8BE6}, {0x05384A, 0x64F2, 0xA022}, {0x05384C, 0x79FF, 0x0009},
+            {0x0538C4, 0x83B8, 0xAF86}),
+        LITERALS({0x0538C4, 0x8c0783b8u, 0x8c07af86u})},
+    {"T22901D 50", "V1.010", 'E', 840576u, 0x702d56a6u,
+        "3ef48a632796a951b68ae3d5b3499b12caa3eae0c1a3a6c114bcfd465222595d",
+        EDITS(
+            {0x056FEA, 0xD310, 0xA021}, {0x056FEC, 0x6163, 0x6E63}, {0x057030, 0x0009, 0x6953},
+            {0x057032, 0x0009, 0x7D1F}, {0x057034, 0x0009, 0xE0E0}, {0x057036, 0x0009, 0x2D09},
+            {0x057038, 0x0009, 0x3E92}, {0x05703A, 0x0009, 0x8900}, {0x05703C, 0x0009, 0x69E3},
+            {0x05703E, 0x0009, 0x60B3}, {0x057040, 0x6163, 0x66D3}, {0x057042, 0xD328, 0xD329},
+            {0x057044, 0x430B, 0xE501}, {0x057046, 0x0009, 0x430B}, {0x057048, 0xD827, 0x04AE},
+            {0x05704A, 0x2EE8, 0x2008}, {0x05704C, 0x8F09, 0x8B26}, {0x05704E, 0x6903, 0x64C3},
+            {0x057050, 0x60B3, 0xD327}, {0x057052, 0x6593, 0x6043}, {0x057054, 0x66C3, 0x4008},
+            {0x057056, 0x480B, 0x4011}, {0x057058, 0x04AE, 0x8900}, {0x05705A, 0x2008, 0xD322},
+            {0x05705C, 0x8929, 0x65D3}, {0x05705E, 0xA01D, 0x430B}, {0x057060, 0x0009, 0x6693},
+            {0x057062, 0xD322, 0x3C9C}, {0x057064, 0xE500, 0x3E98}, {0x057066, 0x66E3, 0x2EE8},
+            {0x057068, 0x430B, 0x8BE6}, {0x05706A, 0x64F2, 0xA022}, {0x05706C, 0x79FF, 0x0009},
+            {0x0570E4, 0xC8F8, 0xF516}),
+        LITERALS({0x0570E4, 0x8c07c8f8u, 0x8c07f516u})},
+    {"T-9702N   ", "V1.002", 'U', 1922582u, 0x0bd36dcbu,
+        "5749211daa4bb371e4d9da4f600bcda38fb5b4c1b1450762f72a58ef337fb1dc",
+        EDITS(
+            {0x0AA358, 0xD214, 0x6D63}, {0x0AA35A, 0x6163, 0x6943}, {0x0AA35C, 0x420B, 0x7B1F},
+            {0x0AA35E, 0x6043, 0xE0E0}, {0x0AA360, 0x6D03, 0x2B09}, {0x0AA362, 0x2DD8, 0x3D92},
+            {0x0AA364, 0x8D05, 0x8900}, {0x0AA366, 0x6043, 0x69D3}, {0x0AA368, 0x6563, 0x66B3},
+            {0x0AA36A, 0x354C, 0xD312}, {0x0AA36C, 0x35D8, 0xE501}, {0x0AA36E, 0xA001, 0x430B},
+            {0x0AA370, 0x6153, 0x64A3}, {0x0AA372, 0x6163, 0x2008}, {0x0AA374, 0xD30E, 0x8B43},
+            {0x0AA376, 0x430B, 0xD335}, {0x0AA378, 0x0009, 0x64C3}, {0x0AA37A, 0xD80E, 0x65B3},
+            {0x0AA37C, 0x2DD8, 0x430B}, {0x0AA37E, 0x8F1F, 0x6693}, {0x0AA380, 0x6903, 0x3C9C},
+            {0x0AA382, 0x6593, 0x3D98}, {0x0AA384, 0x66C3, 0x2DD8}, {0x0AA386, 0x480B, 0x8BEC},
+            {0x0AA388, 0x64A3, 0xA048}, {0x0AA38A, 0x2008, 0x0009})},
+#endif
+    /* --rogue-spear */
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    /* docs/cdda-rogue-spear-study.md 6.2 (R3, R4): RELEASE.BIN, the program
+     * the disc's launcher runs. The carry routine over helpers nothing calls,
+     * the call that reaches it, where the heap's start is read from, and the
+     * two searches for a sound port (19 ports, not 20). */
+    {"T45002D-05", "V1.001", 'E', 3215524u, 0xcda7d79cu,
+        "d9211e593ed376aa9f655b22069fffdeb884e29223afba2e0180bd07e881121d",
+        EDITS(
+              {0x00069C, 0xFE72, 0x06A0}, {0x00069E, 0x8C2C, 0x8C01}, {0x0006A0, 0xD21F, 0x57E4},
+              {0x0006A2, 0xE504, 0xD009}, {0x0006A4, 0x6322, 0x3708}, {0x0006A6, 0x73FC, 0xC709},
+              {0x0006A8, 0x343C, 0x6603}, {0x0006AA, 0x3453, 0x6466}, {0x0006AC, 0x8900, 0x2448},
+              {0x0006AE, 0x6453, 0x8909}, {0x0006B0, 0xE55F, 0x6566}, {0x0006B2, 0x3457, 0x6143},
+              {0x0006B4, 0x8B00, 0x317C}, {0x0006B6, 0x6453, 0x6046}, {0x0006B8, 0x000B, 0x2102},
+              {0x0006BA, 0x6043, 0x4510}, {0x0006BC, 0xD019, 0x8FFB}, {0x0006BE, 0x000B, 0x7104},
+              {0x0006C0, 0x0009, 0xAFF3}, {0x0006C2, 0xD419, 0x0009}, {0x0006C4, 0x6340, 0x000B},
+              {0x0006C6, 0x2338, 0xE0FF}, {0x0006C8, 0x8901, 0x0000}, {0x0006CA, 0x000B, 0x8C01},
+              {0x0006CC, 0x6043, 0x4278}, {0x0006CE, 0xE000, 0x8C2F}, {0x0006D0, 0x000B, 0x0003},
+              {0x0006D2, 0x0009, 0x0000}, {0x0006D4, 0xD415, 0x2D6C}, {0x0006D6, 0x6340, 0x8C2F},
+              {0x0006D8, 0x2338, 0x0001}, {0x0006DA, 0x8D08, 0x0000}, {0x0006DC, 0xE500, 0x29EC},
+              {0x0006DE, 0x6344, 0x8C2F}, {0x0006E0, 0x2338, 0x0001}, {0x0006E2, 0x8BFC, 0x0000},
+              {0x0006E4, 0x7401, 0x6F50}, {0x0006E6, 0x6340, 0x8C2F}, {0x0006E8, 0x2338, 0x0003},
+              {0x0006EA, 0x8FF8, 0x0000}, {0x0006EC, 0x7501, 0xFE8C}, {0x0006EE, 0x000B, 0x8C2C},
+              {0x0006F0, 0x6053, 0x0004}, {0x0006F2, 0xD50E, 0x0000}, {0x0006F4, 0x6350, 0xA408},
+              {0x0006F6, 0x2338, 0x8C24}, {0x0006F8, 0x8D0B, 0x0003}, {0x0006FA, 0xE600, 0x0000},
+              {0x0006FC, 0x3640, 0x2BB0}, {0x0006FE, 0x8B01, 0x8C21}, {0x000700, 0x000B, 0x0001},
+              {0x000702, 0x6053, 0x0000}, {0x000704, 0x6354, 0x1F00}, {0x000706, 0x2338, 0x8C13},
+              {0x000708, 0x8BFC, 0x0001}, {0x00070A, 0x6350, 0x0000}, {0x00070C, 0x2338, 0x2390},
+              {0x00070E, 0x8FF5, 0x8C13}, {0x000710, 0x7601, 0x0001}, {0x000712, 0xE000, 0x0000},
+              {0x000714, 0x000B, 0x069C}, {0x000716, 0x0009, 0x8C01}, {0x000718, 0x0009, 0x0022},
+              {0x00071A, 0x0009, 0x0000}, {0x00071C, 0x0009, 0x0000}, {0x00071E, 0x0009, 0x0000},
+              {0x000720, 0xDF18, 0x04E0}, {0x000722, 0x8C25, 0x8C42}, {0x121F02, 0xE314, 0xE313},
+              {0x122392, 0xE314, 0xE313}, {0x202BB0, 0x3F54, 0x0720}, {0x202BB2, 0x8C31, 0x8C01}),
+        LITERALS({0x00069C, 0x8c2cfe72u, 0x8c0106a0u}, {0x202BB0, 0x8c313f54u, 0x8c010720u})},
+#endif
+    /* --v-rally */
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    /* docs/cdda-v-rally-study.md 7.2 (R1, R2): the memory-card library's
+     * number, its buffer, the word where the heap starts, and the game's
+     * number of sound slots. */
+    {"T15110N   ", "V1.001", 'U', 2401060u, 0x4f65a454u,
+        "7b65eb9067046e2e6c32011c7564af430de2990b1a00dada0c252597a1fb2bad",
+        EDITS({0x0ADE54, 0xE47A, 0xE421}, {0x0ADE74, 0xA100, 0x1100}, {0x0ADE76, 0x0007, 0x0002},
+              {0x23CD2C, 0xFA80, 0x6A80}, {0x23CD2E, 0x8C35, 0x8C3A}, {0x0A9CD0, 0xE040, 0xE03E}),
+        LITERALS({0x0ADE74, 0x0007a100u, 0x00021100u}, {0x23CD2C, 0x8c35fa80u, 0x8c3a6a80u})},
+    {"T15105D 50", "V0.002", 'E', 2399460u, 0x9ad00b70u,
+        "493d1e7521ab33e5faf00c9e001a1f08159103e85088770ff4efb8747e72a06c",
+        EDITS({0x0AD880, 0xE47A, 0xE421}, {0x0AD8A0, 0xA100, 0x1100}, {0x0AD8A2, 0x0007, 0x0002},
+              {0x23C6EC, 0xF360, 0x6360}, {0x23C6EE, 0x8C35, 0x8C3A}, {0x0A96FC, 0xE040, 0xE03E}),
+        LITERALS({0x0AD8A0, 0x0007a100u, 0x00021100u}, {0x23C6EC, 0x8c35f360u, 0x8c3a6360u})},
+#endif
+    /* --seventh-cross */
+#if defined(KUI_NATIVE_SEVENTH_CROSS_FIT) && KUI_NATIVE_SEVENTH_CROSS_FIT
+    /* docs/cdda-hidden-start-study.md 7.3: the controller lock's address
+     * stays as the reader expects it with this interrupt routine. */
+    {"T41301N   ", "V1.000", 'U', 1709892u, 0x84379c0cu,
+        "876e0589320da3de94d6f5e022e56abab5136a5afb9df88c48efd5c226cffc26",
+        EDITS({0x114886, 0xA000, 0x0000}), LITERALS({0x114884, 0xa0000000u, 0x00000000u})},
+#endif
+    /* --coaster2 */
+#if defined(KUI_NATIVE_COASTER2_FIT) && KUI_NATIVE_COASTER2_FIT
+    /* docs/cdda-jet-coaster-dream-2-study.md 8.2: the 3D vertex table 327,680
+     * bytes smaller. */
+    {"T41201M   ", "V1.003", 'J', 2162400u, 0x9cae595au,
+        "461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad",
+        EDITS({0x00022E, 0x003A, 0x0035}), LITERALS({0x00022C, 0x003a9800u, 0x00359800u})},
+#endif
+    /* --stunt-gp */
+#if defined(KUI_NATIVE_STUNT_GP) && KUI_NATIVE_STUNT_GP
+    /* docs/cdda-stunt-gp-study.md 4: the start-up's literal names the word
+     * of the dead maths module; that word is the pool's new end word; the
+     * controllers' send buffer lies between the two. */
+    {"T22904D 50", "V1.001", 'E', 2290668u, 0x350c57b6u,
+        "41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc",
+        EDITS({0x02C7E8, 0x500C, 0xF0BC}, {0x02C7EA, 0x8C0D, 0x8C23}, {0x22F0BC, 0xF3E4, 0x5420},
+              {0x22F0BE, 0x8C23, 0x8C24}, {0x02EB04, 0xE64C, 0xF400}, {0x02EB06, 0x8C19, 0x8C23}),
+        LITERALS({0x02C7E8, 0x8c0d500cu, 0x8c23f0bcu}, {0x22F0BC, 0x8c23f3e4u, 0x8c245420u},
+                 {0x02EB04, 0x8c19e64cu, 0x8c23f400u}), .pad = 0x22F0BC},
+#endif
+    /* --large-fit */
+#if defined(KUI_NATIVE_LARGE_FIT) && KUI_NATIVE_LARGE_FIT
+    /* docs/cdda-large-programs-study.md 2.2: the world block, 9,000,000 to
+     * 8,672,320 bytes, in the load routine's check and in the request. */
+    {"T15003M   ", "V1.001", 'J', 4932582u, 0xd1f8f4f2u,
+        "a8a0f37353f2f4e38eded816cff7bcc651aa70c3481fca3646029dfd42abbde2",
+        EDITS({0x004266, 0x0089, 0x0084}, {0x034006, 0x0089, 0x0084}),
+        LITERALS({0x004264, 9000000u, 8672320u}, {0x034004, 9000000u, 8672320u})},
 #endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
@@ -138,26 +371,63 @@ static bool stage(const uint8_t *ip, uint8_t *exec, uint32_t bytes, uint32_t crc
     return kui_game_memory_fit_apply(p, exec, bytes, crc);
 }
 
-/* The catalog equals the spec, entry by entry and edit by edit. */
-static void check_catalog(void) {
-    assert(KUI_GAME_MEMORY_FIT_COUNT == SPEC_COUNT);
-    for (size_t i = 0; i < SPEC_COUNT; ++i) {
+/* The catalog's row for a spec entry: exactly one has its identity. */
+static const struct kui_game_vga_profile *row_of(const struct spec_entry *e) {
+    const struct kui_game_vga_profile *found = NULL;
+    for (size_t i = 0; i < KUI_GAME_MEMORY_FIT_COUNT; ++i) {
         const struct kui_game_vga_profile *p = &kui_game_memory_fit_profiles[i];
-        const struct spec_entry *e = &spec[i];
         char product[11];
         size_t n = strlen(p->product);
         assert(n <= 10);
         memset(product, ' ', 10);
         memcpy(product, p->product, n);
         product[10] = 0;
-        assert(!strcmp(product, e->product) && !strcmp(p->version, e->version));
-        assert(p->area == e->area && p->bytes == e->bytes && p->crc == e->crc);
+        if (strcmp(product, e->product) || strcmp(p->version, e->version) || p->area != e->area ||
+            p->bytes != e->bytes || p->crc != e->crc) continue;
+        assert(!found);
+        found = p;
+    }
+    if (!found) fprintf(stderr, "no row for %s %s, %u bytes\n", e->product, e->version, (unsigned)e->bytes);
+    assert(found);
+    return found;
+}
+
+/* What the stage finds for one entry's program under another entry's IP: the
+ * other's row if both discs hold the same program, else nothing. */
+static const struct kui_game_vga_profile *cross(const struct spec_entry *program, const struct spec_entry *ip) {
+    return program->bytes == ip->bytes && program->crc == ip->crc ? row_of(ip) : NULL;
+}
+
+/* The catalog equals the spec, row by row and edit by edit: as many rows, and
+ * each entry finds a row of its own. */
+static void check_catalog(void) {
+    if (KUI_GAME_MEMORY_FIT_COUNT != SPEC_COUNT)
+        fprintf(stderr, "the catalog holds %zu rows, the spec %zu\n", KUI_GAME_MEMORY_FIT_COUNT, SPEC_COUNT);
+    assert(KUI_GAME_MEMORY_FIT_COUNT == SPEC_COUNT);
+    for (size_t i = 0; i < SPEC_COUNT; ++i) {
+        const struct spec_entry *e = &spec[i];
+        const struct kui_game_vga_profile *p = row_of(e);
+        for (size_t j = 0; j < i; ++j) assert(row_of(&spec[j]) != p);
         assert(!p->sha256 && !p->adler && !p->spans && !p->span_count);
         assert(p->count == e->count);
         for (size_t k = 0; k < e->count; ++k) {
             assert(p->edits[k].offset == e->edits[k].offset);
             assert(p->edits[k].expected == e->edits[k].expected);
             assert(p->edits[k].replacement == e->edits[k].replacement);
+        }
+        /* The spec's 32-bit words are what its halfwords make of them. */
+        for (size_t k = 0; k < e->literal_count; ++k) {
+            const struct spec_literal *l = &e->literals[k];
+            assert(!(l->at & 3u) && l->at <= e->bytes - 4u);
+            for (unsigned half = 0; half < 2u; ++half) {
+                uint16_t before = (uint16_t)(l->before >> 16 * half), after = before;
+                for (size_t m = 0; m < e->count; ++m)
+                    if (e->edits[m].offset == l->at + 2u * half) {
+                        assert(e->edits[m].expected == before);
+                        after = e->edits[m].replacement;
+                    }
+                assert(after == (uint16_t)(l->after >> 16 * half));
+            }
         }
     }
 }
@@ -166,7 +436,7 @@ static void check_catalog(void) {
 static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original, uint32_t crc,
         bool real) {
     const struct spec_entry *e = &spec[index];
-    const struct kui_game_vga_profile *p = &kui_game_memory_fit_profiles[index];
+    const struct kui_game_vga_profile *p = row_of(e);
     uint32_t n = e->bytes;
     uint8_t *x = malloc(n), *y = malloc(n);
     assert(x && y);
@@ -187,44 +457,20 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         }
     }
     if (n & 1u) assert(x[n - 1] == original[n - 1]);
-    if (real && e->pad) {
-        /* Design M: the translucent list 0x00177000 -> 0x00165000; the new
-         * word over two padding halfwords; the start-up's literal, which
-         * named crt0's end word, names the new word (load 8C010000). */
-        assert(long_word(original + e->cut) == 0x00177000u && long_word(x + e->cut) == 0x00165000u);
-        assert(long_word(original + e->pad) == 0x09000900u && long_word(x + e->pad) == e->end_word);
-        assert((long_word(original + e->literal) & 0xffff0000u) == 0x8c0a0000u);
-        assert(long_word(x + e->literal) == 0x8c010000u + e->pad);
-        /* The start-up's arithmetic from the new word: the pool's first
-         * byte 32 past its 32-byte unit, to 8D000000. */
-        const uint32_t begin = (e->end_word | 0x80000000u) & ~31u;
-        assert(begin == e->end_word && begin + 32u > 0x8c010000u + e->bytes);
-    } else if (real && e->literal && e->channel0) {
-        /* Space Race: the start-up's literal FFFF8800 -> FFFB17C0, the
-         * first pool request 290,880 bytes smaller. Only the two halfwords'
-         * four bytes may differ; FFFF -> FFFB leaves the top byte as it was,
-         * so three bytes change.
-         * Yamazaki: the work area's size 00400000 -> 003C0000, 262,144 bytes
-         * smaller; one byte changes. */
-        const bool yamazaki = e->channel0 == 0x00400000u;
-        assert(long_word(original + e->literal) == e->channel0 && long_word(x + e->literal) == e->channel1);
-        assert(e->channel0 - e->channel1 == (yamazaki ? 262144u : 290880u));
-        uint32_t changed = 0;
-        for (uint32_t at = 0; at < n; ++at)
-            if (x[at] != original[at]) {
-                assert(at >= e->literal && at < e->literal + 4u);
-                ++changed;
-            }
-        assert(changed == (yamazaki ? 1u : 3u));
-    } else if (real && e->literal) {
-        /* Viva: the pool's RAM-end literal, 0D000000 -> 0CFF0000. */
-        assert(long_word(original + e->literal) == 0x0d000000u && long_word(x + e->literal) == 0x0cff0000u);
-    } else if (real) {
-        /* The game's own words before and after: 0x00066800, 0x00900000. */
-        assert(long_word(original + e->words) == 0x00066800u);
-        assert(long_word(original + e->words + 4) == 0x00900000u);
-        assert(long_word(x + e->words) == e->channel0);
-        assert(long_word(x + e->words + 4) == e->channel1);
+    if (real) {
+        /* The program's own words before and after. */
+        for (size_t k = 0; k < e->literal_count; ++k) {
+            const struct spec_literal *l = &e->literals[k];
+            assert(long_word(original + l->at) == l->before && long_word(x + l->at) == l->after);
+        }
+        /* The start-up's arithmetic from the new end word: the
+         * pool's first byte 32 past its 32-byte unit, to 8D000000, and
+         * behind the program. */
+        if (e->pad) {
+            const uint32_t end_word = long_word(x + e->pad);
+            const uint32_t begin = (end_word | 0x80000000u) & ~31u;
+            assert(begin == end_word && begin + 32u > 0x8c010000u + e->bytes);
+        }
     }
 
     /* A non-matching IP field: product, version, area slot. */
@@ -270,11 +516,12 @@ static void synthetic(void) {
         /* The synthetic file stands in under the entry's CRC; the
          * stage passes the CRC it computed over the loaded file. */
         check_entry(i, ip, x, e->crc, false);
-        /* Each entry matches only its own IP. */
+        /* Each entry matches only its own IP (or that of a disc with the
+         * same program). */
         for (size_t j = 0; j < SPEC_COUNT; ++j) {
             uint8_t other[256];
             make_ip(other, &spec[j]);
-            assert((kui_game_memory_fit_candidate(other, e->bytes, e->crc) != NULL) == (i == j));
+            assert(kui_game_memory_fit_candidate(other, e->bytes, e->crc) == cross(e, &spec[j]));
         }
         free(x);
     }
@@ -321,28 +568,27 @@ static void originals(char **paths) {
     }
     for (size_t i = 0; i < SPEC_COUNT; ++i) {
         check_entry(i, ip[i], exec[i], crc[i], true);
-        /* Each file matches only its own entry, under any IP. */
+        /* Each file matches only its own entry, under any IP (or, under
+         * the IP of a disc with the same program, that disc's). */
         for (size_t j = 0; j < SPEC_COUNT; ++j)
-            assert((kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) != NULL) == (i == j));
-        if (spec[i].literal && !spec[i].pad && spec[i].channel0)
-            printf("original %s %s: %zu edits, literal %08X -> %08X, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].channel0,
-                (unsigned)spec[i].channel1);
-        else if (spec[i].literal && !spec[i].pad)
-            printf("original %s %s: %zu edit, RAM-end literal 0CFF0000, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count);
-        else if (spec[i].pad)
-            printf("original %s %s: %zu edits, end word %08X, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count, (unsigned)spec[i].end_word);
-        else
-            printf("original %s %s: %zu edits, words %u and %u, applied and refused as specified\n",
-                spec[i].product, spec[i].version, spec[i].count, spec[i].channel0, spec[i].channel1);
+            assert(kui_game_memory_fit_candidate(ip[j], (uint32_t)bytes[i], crc[i]) == cross(&spec[i], &spec[j]));
+        printf("original %s %s: %zu edits", spec[i].product, spec[i].version, spec[i].count);
+        for (size_t k = 0; k < spec[i].literal_count; ++k)
+            printf("%s %08X -> %08X", k ? "," : ", words", (unsigned)spec[i].literals[k].before,
+                (unsigned)spec[i].literals[k].after);
+        printf(", applied and refused as specified\n");
     }
     for (size_t i = 0; i < SPEC_COUNT; ++i) { free(exec[i]); free(ip[i]); }
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 1 || argc == 1 + 2 * (int)SPEC_COUNT);
+    if (argc != 1 && argc != 1 + 2 * (int)SPEC_COUNT) {
+        fprintf(stderr, "this catalog takes %zu programs, each with its IP.BIN, in this order:\n", SPEC_COUNT);
+        for (size_t i = 0; i < SPEC_COUNT; ++i)
+            fprintf(stderr, "  %s %s %c, %u bytes, CRC-32 %08X\n", spec[i].product, spec[i].version, spec[i].area,
+                (unsigned)spec[i].bytes, (unsigned)spec[i].crc);
+        return 2;
+    }
     check_catalog();
     synthetic();
     if (argc > 1) originals(argv + 1);

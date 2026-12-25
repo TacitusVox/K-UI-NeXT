@@ -70,7 +70,14 @@ uint32_t kui_native_heap_restart_step(uint32_t step,uint32_t a,uint32_t b,uint32
          * on a stack the first call would admit; the worker armed, its
          * hooks (the second slot's included) and its lease intact. */
         const uint32_t pr=HEAP_RESTART_FRAME_WORD(c,4),sp=c+48u;
-#if KUI_NATIVE_HEAP_RESTART_DIRECT
+#if KUI_NATIVE_HEAP_RESTART_CALLERS
+        /* docs/cdda-hidden-start-study.md: any of five returns; a stop still
+         * names the first. */
+        uint32_t got=(pr&1u)|physical(pr);
+        if(got==physical(k->pr2) || got==physical(k->pr3) || got==physical(k->pr4) ||
+           got==physical(k->pr5)) got=physical(k->pr);
+        heap_restart_same(c+16u,got,physical(k->pr),0x31u);
+#elif KUI_NATIVE_HEAP_RESTART_DIRECT
         /* docs/cdda-f1-later-round-2b-spec.md 3.5: any of three returns; a
          * stop still names the first. */
         const uint32_t got=(pr&1u)|physical(pr);

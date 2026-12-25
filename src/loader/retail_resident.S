@@ -613,6 +613,9 @@ C_SYMBOL(kui_retail_skies_read_failure):
     nop
 #endif
 
+#ifndef KUI_NATIVE_EXIT_PAGE
+#define KUI_NATIVE_EXIT_PAGE 0
+#endif
 /* Menu command 1 (return to the BIOS menu; A+B+X+Y+Start in most games)
  * shows the reader's counters, then restarts the console so the boot disc
  * starts K-UI again. Other menu functions still forward to firmware. The
@@ -719,7 +722,14 @@ C_SYMBOL(kui_retail_menu_hook):
 #else
 .Lmenu_stack: .long KUI_RETAIL_HOOK_STACK-16
 #endif
+#if KUI_NATIVE_EXIT_PAGE
+/* docs/cdda-sound-memory-games-study.md 8.4: kui_retail_menu_return restarts
+ * the console here without a word. Take the way of the hooked exits to the
+ * 0x100 page instead: PR and R8 to R14 are still the game's. */
+.Lmenu_report: .long C_SYMBOL(kui_vmu_observe_return_hook)
+#else
 .Lmenu_report: .long C_SYMBOL(kui_retail_menu_return)
+#endif
 
 #if defined(KUI_RETAIL_ASYNC) && defined(KUI_RETAIL_CE)
 /* Windows CE's background reader. CE's interrupt dispatch calls this for

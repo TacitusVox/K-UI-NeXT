@@ -52,6 +52,10 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # Round B1 (docs/cdda-b1-build-spec.md 4, TOY_B1_ARENA): after the replay, the
 # B1 stage stops without a replayed arena record, before any discovery. It
 # can only refuse a program; no other stage has the block.
+# The two V-Rally places (docs/cdda-v-rally-study.md 7.2, TOY_VRALLY): right
+# after that block, the stage stops a program at one of them unless its own
+# memory row is the one matched and will apply. It can only refuse a program;
+# no other reader has the block.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
      "b36062cda5b9856806e3a0f2111d96dbae4c7102e95de1e94911083e27288fba"),
@@ -65,7 +69,7 @@ PINS = (
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "30b075285eae3107cc276ec5288f16dd67f3002f9b253cb61d33becb4e0a0882"),
+     "25fa877e5a80ba80025f016f5a683349829dd8b33addceb8d87fca306bdd9d63"),
 )
 
 
@@ -329,6 +333,16 @@ def main():
     assert "#endif" not in builder[guard:at] and "#else" not in builder[guard:at]
     assert at > builder.index("kui_vmu_native_discover_layout_pd107(")
     assert switch_sites("KUI_NATIVE_PD202_DISCOVERY") == {"Makefile.dc": ["$(GUI_PD202_OBJECTS): CPPFLAGS += "]}
+    # Hydro Thunder (US) (docs/cdda-sound-memory-games-study.md 8.5): the row
+    # and pd 1.09's second root form are K-UI's record builder alone; no
+    # loader's makefile sets the switch.
+    assert switch_sites("KUI_NATIVE_HYDRO_US") == {"Makefile.dc": ["$(GUI_HYDRO_US_OBJECTS): CPPFLAGS += "]}
+    root = "uniform_r5_root("
+    bound = layout[layout.index("static bool pd109_from_bound("):]
+    bound = bound[:bound.index("\n}\n") + 3]
+    assert bound.count(root) == 1
+    guard = bound.rindex("#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US", 0, bound.index(root))
+    assert "#endif" not in bound[guard:bound.index(root)] and "if(!found)" in bound[guard:bound.index(root)]
     # F-1 later kinds round 1 (docs/cdda-f1-later-round-1-spec.md 3.5): K-UI's
     # withdraw value for the zero-tail rows is set on games_retail.o only; the
     # switch KUI_NATIVE_ZERO_TAIL on K-UI's three objects (the zero-tail check,
@@ -432,19 +446,48 @@ def main():
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
     # C-L kit G (docs/cdda-cl-batch1-port.md): Cool Boarders Burrrn's own
     # trial reader, TOY_BURRRN, also sets it on its stage and worker, and
-    # never on its entry, so that reader does not publish bit 22.
+    # never on its entry, so that reader does not publish bit 22. Nor does
+    # Marionette Handler's reader (docs/cdda-hidden-start-study.md 7.2,
+    # TOY_HEAP_CALLERS), which has it on its stage and worker. Nor does reader
+    # M (docs/cdda-nine-mb-programs-study.md 7.2, TOY_PLASMA_E), likewise.
     assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT") == \
         {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ",
                                            "NATIVE_FLAGS += -DKUI_NATIVE_BURRRN=1 ",
                                            "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
-                                           "$(BUILD)/entry_asm.o: private FLAGS += "]}
+                                           "$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
+                                           "$(BUILD)/entry_asm.o: private FLAGS += ",
+                                           "$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_PLASMA_E=1 ",
+                                           "NATIVE_FLAGS += -DKUI_NATIVE_PLASMA_E=1 "]}
     burrrn = toy[toy.index("ifeq ($(TOY_BURRRN),1)"):]
     burrrn = burrrn[:burrrn.index("else ifneq ($(TOY_BURRRN),0)")]
     assert burrrn.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2
     assert "entry_asm.o" not in burrrn
     assert "$(TOY_HEAP_DIRECT)" in burrrn and toy.index("ifeq ($(TOY_BURRRN),1)") < \
         toy.index("ifeq ($(TOY_HEAP_DIRECT),1)")
+    callers = toy[toy.index("ifeq ($(TOY_HEAP_CALLERS),1)"):]
+    callers = callers[:callers.index("else ifneq ($(TOY_HEAP_CALLERS),0)")]
+    assert callers.count("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_CALLERS=1") == 2 == \
+        toy.count("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
+    assert "entry_asm.o" not in callers and "ifneq ($(TOY_HEAP_ROUTINE)$(TOY_HEAP_CALL)$(TOY_HEAP_DIRECT)" \
+        "$(TOY_BURRRN)$(TOY_GD_SOUND_READ),11000)" in callers
+    plasma = toy[toy.index("ifeq ($(TOY_PLASMA_E),1)"):]
+    plasma = plasma[:plasma.index("else ifneq ($(TOY_PLASMA_E),0)")]
+    assert plasma.count("-DKUI_NATIVE_PLASMA_E=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1") == 2 == \
+        toy.count("-DKUI_NATIVE_PLASMA_E=1")
+    assert "entry_asm.o" not in plasma and \
+        "ifneq ($(TOY_SG2)$(TOY_HEAP_CALL)$(TOY_BURRRN)$(TOY_HEAP_DIRECT),1100)" in plasma
+    # Shutokou Battle's trial reader (docs/cdda-shutokou-trial-study.md 7.2):
+    # one more call row, on the stage alone, on top of TOY_HEAP_DIRECT.
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_TWIN") == \
+        {"Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += "]}
+    # K-UI's part (7.4) is on the four objects that know the row. Its launch
+    # check asks for the reader's bits 24 and 22.
+    assert switch_sites("KUI_NATIVE_TWIN_START") == \
+        {"Makefile.dc": ["$(GUI_TWIN_START_OBJECTS): CPPFLAGS += "]}
+    assert re.findall(r"^GUI_TWIN_START_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_layout.o \\\n    "
+         "build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o"]
     assert re.findall(r"^GUI_RESTART_DIRECT_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
          "build/dc/src/apps/games_retail.o"]

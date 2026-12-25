@@ -1,0 +1,21 @@
+Europe
+3629280 bytes
+  no rule bit                        no layout
+  the bit of D3 and D4 alone         no layout
+  the bit of D1 and D2               rule 12, call 8C01B1B4, cells 8C186108 8C18610C, receive 8CE486A0, send 8CE3C680
+  both bits                          rule 12, call 8C01B1B4, cells 8C186108 8C18610C, receive 8CE486A0, send 8CE3C680
+  both bits, last byte changed       no layout
+US
+3629088 bytes
+  no rule bit                        no layout
+  the bit of D3 and D4 alone         no layout
+  the bit of D1 and D2               rule 12, call 8C01B19C, cells 8C186048 8C18604C, receive 8CE486A0, send 8CE3C680
+  both bits                          rule 12, call 8C01B19C, cells 8C186048 8C18604C, receive 8CE486A0, send 8CE3C680
+  both bits, last byte changed       no layout
+Europe, the whole file
+3662048 bytes
+  no rule bit                        no layout
+  the bit of D3 and D4 alone         no layout
+  the bit of D1 and D2               no layout
+  both bits                          no layout
+  both bits, last byte changed       no layout

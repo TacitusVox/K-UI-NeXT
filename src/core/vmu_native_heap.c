@@ -3,6 +3,9 @@
 #include "kui/native_v8j.h"
 #endif
 #include "kui/vmu_native_heap.h"
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+#include "kui/native_pool_buffers.h"
+#endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
 #include "kui/native_vpoint.h"
 #endif
@@ -948,6 +951,31 @@ static const struct fixed_plan b1_arena_plans[]={
               0x53,0xa0,0x55,0x76,0x6e,0x34,0x92,0x92,0xef,0xfd,0x12,0x72,0x7e,0x70,0x4b,0xbf},
      UINT32_C(0x8c010dc0),UINT32_C(0x8c010dc2),UINT32_C(0x8c010e88),UINT32_C(0x8c15d2c8),
      UINT32_C(0x8c2f9000),UINT32_C(0x00047000)},
+#if defined(KUI_NATIVE_ROGUE_SPEAR) && KUI_NATIVE_ROGUE_SPEAR
+    /* Rogue Spear, Europe T45002D-05 V1.001: RELEASE.BIN, the program the
+     * disc's launcher loads (docs/cdda-rogue-spear-study.md 6.2). The first
+     * 0x47000 bytes of the game's own heap, free only with its memory-fit
+     * row, which starts that heap above them. */
+    {3215524u,{0xd9,0x21,0x1e,0x59,0x3e,0xd3,0x76,0xaa,0x9f,0x65,0x5b,0x22,0x06,0x9f,0xff,0xde,
+              0xb8,0x84,0xe2,0x92,0x23,0xaf,0xba,0x2e,0x01,0x80,0xbd,0x07,0xe8,0x81,0x12,0x1d},
+     UINT32_C(0x8c212a98),UINT32_C(0x8c212a9a),UINT32_C(0x8c212bac),UINT32_C(0x8c2f90a4),
+     UINT32_C(0x8c3d9500),UINT32_C(0x00047000)},
+#endif
+#if defined(KUI_NATIVE_VRALLY) && KUI_NATIVE_VRALLY
+    /* docs/cdda-v-rally-study.md: the first 0x47000 bytes after the program,
+     * where the game's own heap starts on the disc. They are free only with
+     * the game's memory-fit row, which starts that heap 0x47000 later. */
+    /* Test Drive V-Rally, US T15110N V1.001. */
+    {2401060u,{0x7b,0x65,0xeb,0x90,0x67,0x04,0x6e,0x2e,0x6c,0x32,0x01,0x1c,0x75,0x64,0xaf,0x43,
+              0x0d,0xe2,0x99,0x0b,0x1a,0x00,0xda,0xda,0x0c,0x25,0x25,0x97,0xa1,0xfb,0x2b,0xad},
+     UINT32_C(0x8c0b32a2),UINT32_C(0x8c0b32a4),UINT32_C(0x8c0b3388),UINT32_C(0x8c20c484),
+     UINT32_C(0x8c35fa80),UINT32_C(0x00047000)},
+    /* V-Rally 2 Expert Edition, Europe T15105D 50 V0.002. */
+    {2399460u,{0x49,0x3d,0x1e,0x75,0x21,0xab,0x33,0xe5,0xfa,0xf0,0x0c,0x9e,0x00,0x1a,0x1f,0x08,
+              0x15,0x91,0x03,0xe8,0x50,0x88,0x77,0x0f,0xf4,0xef,0xb8,0x74,0x7e,0x72,0xa0,0x6c},
+     UINT32_C(0x8c0b2c72),UINT32_C(0x8c0b2c74),UINT32_C(0x8c0b2d58),UINT32_C(0x8c20be44),
+     UINT32_C(0x8c35f360),UINT32_C(0x00047000)},
+#endif
 #ifdef KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN
     KUI_VMU_NATIVE_HEAP_TEST_B1_ARENA_PLAN,
 #endif
@@ -1456,8 +1484,10 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
 #if KUI_NATIVE_TWIN_START
 /* docs/cdda-early-sdk-leftovers-spec.md 3.2: a twin start-up row. The
  * program holds two identical copies of the system start-up, each with its
- * own initializer slot and API call; it calls only the first. K-UI keeps the
- * first copy's slot. Not a second heap start: no reader bit is asked. */
+ * own initializer slot and API call: the first runs at a cold start, the
+ * second at every restart (docs/cdda-shutokou-trial-study.md). K-UI keeps the
+ * first copy's slot, and its launch check asks the reader for the bits of a
+ * second heap call and of the DIRECT32 replay. */
 static const struct kui_vmu_native_twin_start twin_start_rows[]={
     /* Shutokou Battle (J, trial, 6107134 V1.002) */
     {1089504u,{0xe7,0xd6,0x1e,0x11,0xa1,0xe9,0x17,0xc7,0x65,0x2d,0xce,0x94,0x4e,0x75,0x33,0x81,
@@ -1572,6 +1602,13 @@ static const struct start_row start_rows[]={
     {1514304u,KUI_VPOINT_PAL_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
     {1512224u,KUI_VPOINT_US_SHA,0x8c08b734u,0x8c08b738u,0x8c900000u,0x006f0000u START_ROW_WHOLE(0u)},
 #endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    /* 4 Wheel Thunder (Europe and US), as the short start hands them over.
+     * The JSR reaches the initializer through two tail jumps; the inner ones
+     * are in native_pool_buffers.h. */
+    {3629280u,KUI_POOL_BUFFERS_EU_SHA,0x8c015d80u,0x8c015d82u,0x8c3a6100u,0x00c41860u START_ROW_WHOLE(0u)},
+    {3629088u,KUI_POOL_BUFFERS_US_SHA,0x8c015d80u,0x8c015d82u,0x8c3a6040u,0x00c41920u START_ROW_WHOLE(0u)},
+#endif
 #if defined(KUI_NATIVE_LAKE13) && KUI_NATIVE_LAKE13
     /* Lake Masters Pro Dreamcast Plus (C-L kit C). The second D7CC is a literal. */
     {KUI_LAKE13_BYTES,KUI_LAKE13_SHA256,
@@ -1590,6 +1627,13 @@ static const struct start_row start_rows[]={
     {1864896u,{0xd6,0x20,0x70,0x8a,0x91,0x1c,0x5a,0xbf,0x47,0x0f,0xeb,0xfc,0x19,0x92,0xef,0xe6,
                0xce,0xc5,0x6e,0xb4,0xeb,0x45,0xb3,0xd9,0x5b,0x8e,0x17,0x6d,0x12,0xa8,0x2c,0xbc},
      0x8c01fefeu,0x8c01ff0au,0x8c9b4fa0u,0x0064b060u START_ROW_WHOLE(0u)},
+#endif
+#if defined(KUI_NATIVE_HYDRO_US) && KUI_NATIVE_HYDRO_US
+    /* Hydro Thunder (US, T-9702N V1.002; docs/cdda-sound-memory-games-study.md
+     * 8.5). K-UI's builder alone: the stage takes the record without the row. */
+    {1922582u,{0x57,0x49,0x21,0x1d,0xaa,0x4b,0xb3,0x71,0xe4,0xd9,0xda,0x4f,0x60,0x0b,0xcd,0xa3,
+               0x8f,0xb5,0xb4,0xc1,0xb1,0x45,0x07,0x62,0xf7,0x2a,0x58,0xef,0x33,0x7f,0xb1,0xdc},
+     UINT32_C(0x8c0a8970),UINT32_C(0x8c0a897c),UINT32_C(0x8c3f1d00),UINT32_C(0x00c0e300)START_ROW_WHOLE(0u)},
 #endif
     /* Hydro Thunder (PAL, T-9702D-50) */
     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
@@ -1798,6 +1842,36 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
            first!=row->begin || bytes!=row->pool_bytes ||
            !row_slot_exclusive(p,n,h,0x79464u ROW_LITERAL(ROW_NO_LITERAL))) return false;
         h=&via;
+    }
+#endif
+#if defined(KUI_NATIVE_POOL_BUFFERS) && KUI_NATIVE_POOL_BUFFERS
+    /* 4 Wheel Thunder (docs/cdda-4-wheel-thunder-study.md 2.3), the form of
+     * the row above with one jump more. The JSR's target loads the second
+     * routine's address and jumps; that routine works the pool out in R4 and
+     * R5, loads the slot and jumps. Both keep the caller's PR. The inner
+     * slot, the only one that is ever hooked, is proved here; the lines
+     * below then check the outer load and call, on a heap whose slot is the
+     * outer literal. */
+    struct kui_vmu_native_heap outer;
+    const struct kui_native_pool_buffers *inner=kui_native_pool_buffers_image(n,row->sha256);
+    if(inner) {
+        uint32_t seen;
+        const size_t relay=inner->relay-h->load,jump=inner->relay_load-h->load,
+            routine=inner->routine-h->load,load=inner->slot_load-h->load;
+        if(h->load!=UINT32_C(0x8c010000) || h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 ||
+           h->initializer_slot!=inner->slot || h->initializer_target!=h->initializer ||
+           /* the caller's load names the first jump */
+           !literal(p,n,h->load,at,1u,&seen) || seen!=inner->relay ||
+           /* the first jump: its load names the second routine, JMP @R1 */
+           jump-relay>8u || !literal(p,n,h->load,jump,1u,&seen) || seen!=inner->routine ||
+           h16(p+jump+4u)!=0x412bu ||
+           /* the second routine: its load is the slot's, JMP @R3 */
+           load-routine>16u || !literal(p,n,h->load,load,3u,&seen) || seen!=h->initializer ||
+           ((inner->slot_load+4u)&~3u)+4u*(h16(p+load)&255u)!=inner->slot || h16(p+load+8u)!=0x432bu ||
+           /* and nothing else loads the slot */
+           !row_slot_exclusive(p,n,h,load ROW_LITERAL(ROW_NO_LITERAL))) return false;
+        outer=*h;outer.initializer_target=inner->relay;
+        outer.initializer_slot=((row->load+4u)&~3u)+4u*(h16(p+at)&255u);h=&outer;
     }
 #endif
     const uint16_t op=h16(p+at);const unsigned reg=(op>>8)&15u;uint32_t target;

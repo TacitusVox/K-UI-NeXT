@@ -89,11 +89,32 @@ if CALL:
 # block has the family word and a third return (12 words); its harness has
 # the direct rows and the DIRECT32 replay's return.
 DIRECT = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_DIRECT=1" in _CONFIG.read_text())
+# docs/cdda-nine-mb-programs-study.md 7.2 (R2): a TOY_PLASMA_E=1 build has the
+# family word and the DIRECT32 replay with a fifth start row, and none of
+# TOY_HEAP_DIRECT's rows.
+PLASMA_E = bool(_CONFIG and _CONFIG.exists() and "TOY_PLASMA_E=1" in _CONFIG.read_text())
+if PLASMA_E:
+    DIRECT = True
+    FLAGS.append("-DKUI_NATIVE_PLASMA_E=1")
+# docs/cdda-hidden-start-study.md 7.2: a TOY_HEAP_CALLERS build has the
+# DIRECT32 replay as well, and a fourth and a fifth return (14 words).
+CALLERS = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_CALLERS=1" in _CONFIG.read_text())
+if CALLERS:
+    DIRECT = True
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_CALLERS=1")
 if DIRECT:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1")
+# The worker's stack top: under the long map its manifest takes 0x300 bytes
+# more, below the stack's old top.
+WORKER_TOP = 0x8C110D00 if _CONFIG and _CONFIG.exists() and "TOY_LONG_MAP=1" in _CONFIG.read_text() else 0x8C111000
+# docs/cdda-shutokou-trial-study.md: a TOY_TWIN_START build has the fifth call
+# row and its R2 proof.
+TWIN = bool(_CONFIG and _CONFIG.exists() and "TOY_TWIN_START=1" in _CONFIG.read_text())
+if TWIN:
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_TWIN=1")
 V201_STARTUP = os.environ.get("KUI_V201_STARTUP")          # Ms. Pac-Man Maze Madness (US)
 V201_CONTROL = os.environ.get("KUI_V201_CONTROL_BUILD")    # the same recipe without TOY_HEAP_V201
-BLOCK_WORDS = 12 if DIRECT else 10 if ROUTINE else 9
+BLOCK_WORDS = 14 if CALLERS else 12 if DIRECT else 10 if ROUTINE else 9
 U32 = ctypes.c_uint32
 READ = ctypes.CFUNCTYPE(ctypes.c_bool, U32, ctypes.POINTER(U32))
 CALL = ctypes.CFUNCTYPE(U32, U32, U32)
@@ -291,7 +312,7 @@ class Game:
                  sym["kui_vmu_native_readonly_release_resume"][0]: (RESUME_CELL, 1),
                  sym["kui_vmu_native_readonly_release_check"][0]: (BP_CHECK, 1),
                  sym["kui_native_heap_restart_step"][0]: (BP_STEP, 1)}
-        stack = [w for w in range(0, len(code), 4) if int.from_bytes(code[w:w + 4], "little") == 0x8C111000]
+        stack = [w for w in range(0, len(code), 4) if int.from_bytes(code[w:w + 4], "little") == WORKER_TOP]
         self.t.assertEqual(len(stack), 2, "one worker stack literal in each")
         for at in stack:
             code[at:at + 4] = WORKER_STACK.to_bytes(4, "little")
@@ -365,11 +386,14 @@ class Game:
         pr3 = getattr(self, "pr3", self.pr)
         if DIRECT:
             extra += ([block + 40] if family else []) + [block + 44]
+        # The fourth and the fifth return: the first again for every row here.
+        if CALLERS:
+            extra += [block + 48, block + 52]
         self.t.assertEqual(sorted(changed), sorted([slot] + [block + 4 * i for i in range(7)] + extra))
         words = [int.from_bytes(after[block + 4 * i:block + 4 * i + 4], "little") for i in range(BLOCK_WORDS)]
         self.t.assertEqual(words, [self.row[2], self.pr, self.begin_cell, self.copy_cell, self.init + 12,
                                    self.allocate, self.release, 0, 0] + ([self.pr2] if ROUTINE else []) +
-                           ([family, pr3] if DIRECT else []))
+                           ([family, pr3] if DIRECT else []) + ([self.pr, self.pr] if CALLERS else []))
         self.t.assertEqual(int.from_bytes(after[slot:slot + 4], "little"), self.entry)
         self.model.write(self.row[2], self.entry)
         for i, w in enumerate(words):
@@ -1087,7 +1111,7 @@ class ReleaseHookV201Tests(unittest.TestCase):
         hook = sym["kui_vmu_native_readonly_release_hook"]
         self.assertEqual(hook[1], 0xA8)
         code = bytearray(Game.elf_bytes(data, sections, hook[0], hook[1]))
-        moved = {0x8C111000: WORKER_STACK,
+        moved = {WORKER_TOP: WORKER_STACK,
                  sym["kui_vmu_native_readonly_release_resume"][0]: RESUME_CELL,
                  sym["kui_vmu_native_readonly_release_check"][0]: BP_CHECK}
         for value, to in moved.items():

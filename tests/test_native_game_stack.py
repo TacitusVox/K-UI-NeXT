@@ -68,7 +68,12 @@ B1_ARENAS = [
     ('Shutokou Battle', 0x0C1158A0, 0x8CD59000, BOOT_SP),
     ('Tokyo Highway Challenge', 0x0C1147E0, 0x8CD59000, BOOT_SP),
     ('Tokyo Xtreme Racer', 0x0C114780, 0x8CD59000, BOOT_SP),
-    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP)]
+    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP),
+    # docs/cdda-rogue-spear-study.md 3.1, 6.2: reader R, the same stage form.
+    ('Rogue Spear E', 0x0C3210A4, 0x8C3D9500, BOOT_SP),
+    # docs/cdda-v-rally-study.md: the same reader form, places at the start of the game's own heap.
+    ('Test Drive V-Rally U', 0x0C25A324, 0x8C35FA80, BOOT_SP),
+    ('V-Rally 2 E', 0x0C259CE4, 0x8C35F360, BOOT_SP)]
 
 HOST = r'''
 #include <stdio.h>

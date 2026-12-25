@@ -1,0 +1,15 @@
+driver family 1, submit 8C2F4278, heap family 2, exits 20 (4), arena 8C3D9500 + 00047000, call 8C212A9A, literal 8C212BAC, return 8C212A9E, data-word proof 0, layout rule 0
+replayed: the same 688 bytes
+
+tests/test_native_b1_arena_route.py --rogue-spear, RELEASE.BIN's part:
+1326
+ K-UI, build
+  built: layout rule 0, exits family 20 count 4, kind 6
+  6 checks
+ K-UI, replay
+  replayed: arena 8C3D9500-8C420500, call 8C212A9A, 60 protected spans outside it, lease 47000
+  143 checks
+ the stage, replay
+  replayed: arena 8C3D9500-8C420500, call 8C212A9A, 60 protected spans outside it, lease 47000
+  143 checks
+PASS round B1's arena route: 7 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code

@@ -1,0 +1,6 @@
+authored program: 57 pushes, 8 cases as made, five calls listed, at most 284 bytes for the four lines
+Star Gladiator 2 trial (J): 57 pushes, 8 cases as made, five calls listed, at most 284 bytes for the four lines
+Star Gladiator 2 (J): 57 pushes, 8 cases as made, five calls listed, at most 284 bytes for the four lines
+Plasma Sword (US): 57 pushes, 8 cases as made, five calls listed, at most 284 bytes for the four lines
+Plasma Sword (E): 57 pushes, 8 cases as made, five calls listed, at most 284 bytes for the four lines
+test_toy_freeze_rows: ok
