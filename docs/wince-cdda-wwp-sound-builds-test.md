@@ -22,6 +22,10 @@ Each module is 136,052 bytes. Delivered: `KUI-WinCE-CD-Music-Four-US-Games-24DEC
 (326683 bytes, SHA256 `c4c340b11e8f0084cfc1809f12dfff0874fd4c5760fa379d000b9403250c49b7`).
 Four added files; no K-UI and no other reader changes.
 
+Console, 24 Dec 2026: Midway's Greatest Arcade Hits 2 stops on a read into video
+memory that every reader refused. Admitted since, not yet run again
+([record](wince-vram-stream.md#ordinary-reads-into-video-memory-25-dec-2026)).
+
 ## Nightmare Creatures II
 
 The US kernel (`5908b5d30c5f`) has the `ARCADE_HITS_2` sound build, but the disc

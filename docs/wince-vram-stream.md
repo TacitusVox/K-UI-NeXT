@@ -7,6 +7,10 @@ word, not a record). One behaviour change to the generic Windows CE module,
 `KUI/apps/games/ce-boot.kui`, against the installed `7b216f2e1136` (payload CRC
 `04D83892`). The CD-music and Armada modules are unchanged.
 
+A second kind of request, an ordinary read straight into video memory, is
+admitted since 25 Dec 2026: [below](#ordinary-reads-into-video-memory-25-dec-2026)
+(host checked only).
+
 Test build: `a660354d804c` (commits `deb8319d` and its correction
 `a660354d`), 85,236 bytes, payload CRC `9CF2A176`, SHA-256
 `72dc006d86650b24daaec15e6a8ecb1575aa1cf7de8be409cc027658511dc8d5`.
@@ -54,9 +58,9 @@ generic module, 0 for the data and timing probes):
   for RAM, and `kui_retail_ce_payload_copy` writes non-RAM destinations with
   aligned halfword stores (no byte stores to video memory).
 
-Unchanged: an ordinary `DMAREAD` into video memory is still refused (none was
-seen), and a CPU pointer in `0x04...` or `0x05...` (U0) stays CE's virtual
-address.
+Unchanged in this build: an ordinary `DMAREAD` into video memory is still
+refused (none had been seen; [admitted since](#ordinary-reads-into-video-memory-25-dec-2026)),
+and a CPU pointer in `0x04...` or `0x05...` (U0) stays CE's virtual address.
 
 ## Build and gates
 
@@ -122,11 +126,128 @@ Virtual VMU Off, cold boot from the K-UI CD:
 
 ## Not answered
 
-- CD music On: those launches use the `ce-cdda-*` modules, which keep the
-  refusal. Their resident space has to be audited before they take it.
+- CD music On: those launches use the `ce-cdda-*` modules, which kept the
+  refusal (since 25 Dec 2026 any of them can be built without it, on the new
+  reader: [below](#ordinary-reads-into-video-memory-25-dec-2026)).
   Virtua Cop 2's takes such pieces since `949be408`, with the Armada all-on
   reader's 1 KiB stack for room (test build `949be40865cf`,
   [record](wince-cdda-bam4-group-test.md#test-build-949be40865cf-virtua-cop-2-stream-pieces-into-video-memory)),
   passed 22 Nov 2026: Virtua Cop 2 runs perfectly with CD music On (owner).
 - Later scenes of the other titles, and any unrelated later stop in KISS or
   Virtua Cop 2.
+
+## Ordinary reads into video memory (25 Dec 2026)
+
+**Status: built and checked on the host. Console: not run.** Sources
+`9b139ce` (the reader and the generic module) and `9a06539` (the CD music
+modules).
+
+### What failed
+
+Midway's Greatest Arcade Hits Volume 2 (US, T-9714N) stopped at a picture on
+24 Dec 2026, on the same request with CD music On (`ce-cdda-1e092410c41e.kui`
+`42158ee6183e`) and Off (`ce-boot.kui` `91b0540103f0`). From the owner's
+photographs of the stop:
+
+| Field | Value |
+|---|---|
+| Stop | `GD REQUEST REJECTED`, function 0 |
+| Command | `0x11`, an ordinary `DMAREAD` |
+| Request | `0x400` sectors (2 MiB) from sector `0x85041` |
+| Destination | `0x0433A600`, PowerVR memory (the 64-bit window) |
+| Card | last block `0x039F2BB2`, `0x3A7` DMA blocks, no errors |
+
+The reader admitted video memory only for a stream's piece, and checked an
+ordinary read's destination against main RAM.
+
+### Which requests the CE driver sends
+
+From the disassembly of `wsegacd.dll` in this game's kernel and in Worms
+Armageddon's: the driver locks the game's buffers and lists their physical
+runs. Each run's address and length must be a multiple of 32. When the first
+run holds the whole request (sectors times 2,048 bytes) it sends an ordinary
+`DMAREAD` to that address, otherwise a `DMAREAD_STREAM_EX` with one transfer
+for each run.
+
+A picture in video memory is one physical run. So whole sectors read into an
+aligned one are an ordinary `DMAREAD`, and a read that needs RAM buffers
+for an unaligned start or end is a stream (KISS and Virtua Cop 2 above). The
+same instruction pattern, a comparison and then command 17 or 38, is in the
+driver of all 75 kernels examined. Any Windows CE game can therefore send
+either request; it depends on how the game loads its pictures. None of the 17
+games of the first data session sent the ordinary one in the part played.
+
+### The change
+
+- `KUI_RETAIL_CE_VRAM_READ` (Makefile.dc `KUI_CE_VRAM_READ`, 1 by default in
+  the generic module, 0 for the probes) admits a `DMAREAD` destination by the
+  rule of a stream's piece: the whole read inside one 8 MiB window, address
+  and length multiples of 32. A read of 2,352-byte sectors must therefore have
+  an even number of them.
+- The transfer is the pieces' own: halfword stores through P2, from the
+  background reader's interrupt or from the standard reader's calls. CPU
+  pointers (`PIOREAD`, a status block, a TOC buffer) keep their meaning.
+- CD music modules: `KUI_CE_CDDA_VRAM_DMA=1` (stream pieces) and
+  `KUI_CE_CDDA_VRAM_READ=1` (ordinary reads) can be built for any kernel of
+  the four profiles on the reader with SCI3 and the music by runs
+  (`KUI_CE_SCI3=1 KUI_CE_CDDA_RUNS=1`). The first is on by default only in
+  Virtua Cop 2's module and the second in none, so the 24 accepted modules
+  keep their bytes.
+
+### Builds
+
+Build `9a065391e75b`, the generic module with the flags of the installed
+`91b0540103f0` and the new default:
+
+| Module | Bytes | Payload CRC | SHA-256 |
+|---|---:|---|---|
+| `ce-boot.kui` | 85,368 | `80375931` | `545034d4e482726628265ac6ccafc5cabe628c0e4474f8b32ca2d9721781c8d5` |
+| `ce-cdda-1e092410c41e.kui` | 137,716 | `46EECDFA` | `a7b82630466cd4048740e94456db779c6f0baf7d517484dcd43e13b764a0172c` |
+
+- `KUI_CE_VRAM_READ=0` rebuilds the generic module of `c9d6483` byte for byte.
+  All 24 accepted Windows CE recipes, built from `9a06539` with the label
+  `cecompare000`, match the payload digests recorded for main in
+  [check 7](evidence/cdda-s1-zero-tail-cache/outputs/check7-readers.txt).
+- Linked: the generic background reader ends at `0x8c00d720`, 224 bytes below
+  its limit, and the standard one at `0x8c00c548` (limit `0x8c00c800`); stack
+  worst case 368 of 2,000 bytes. The CD music readers end at `0x8c00d620`, 480
+  bytes below the limit, without the small stack; worst case 568 of 2,000.
+- `tools/check_armada_ce_excerpt.py` admits the pool guard with the
+  video-memory branch in all four profiles. The guard and its span helper are
+  the ones pinned for Virtua Cop 2, which passed on the console; only a moved
+  pool's two literals and, in World Party's profile, one branch distance
+  differ, and each is checked before the body is hashed.
+- `tools/check_ce_virtual_vram_width.py` passes on every reader, and the
+  launch preparation admits both modules (`tests/test_wce_probe_admission.py`
+  for the generic one, `test-wince-packaged-prepare` with the owner's kernel
+  for the other).
+
+### Host tests
+
+`build/test-retail-gd-ce-vram-read`, `build/test-retail-async-ce-vram-read`,
+`build/test-retail-async-ce-cdda-vram-read` and the `reader-pvr-read` suite of
+`tests/run_sci3_ce.sh`:
+
+- the photographed request, 1,024 sectors to `0x0433A600`, through both
+  readers: every byte in video memory, nothing written around it, the
+  interrupts and the completion;
+- both windows through physical, P1 and P2 addresses, to a window's last
+  byte, and raw 2,352-byte sectors;
+- refusals: a read that crosses a window's end, the holes above each window,
+  unaligned addresses and lengths. A `PIOREAD` to `0x04...` still goes to CE's
+  virtual address;
+- an abort, an initialization and a reset in the middle, and a card error;
+- 257 sectors with a music read pending on the card, on the older reader and
+  on SCI3, with overruns, CRC errors and a slow card among the passes.
+
+Not tested on the host: a read into video memory together with the music by
+runs (`tests/test_wince_music_runs.c` models the game's reads without a
+destination). Not modelled: the PowerVR's timing, what the game draws, and how
+long 2 MiB of halfword stores keeps the CPU from the game.
+
+### Not answered
+
+- Whether the picture and the rest of the game appear: this needs a console
+  run, with CD music On and Off.
+- Whether a game sends a read that ends outside the window or is not a
+  multiple of 32 bytes. It would be refused as before.

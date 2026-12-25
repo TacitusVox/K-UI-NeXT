@@ -509,7 +509,8 @@ took, a second cold boot, and which K-UI was running.
 
 - Later scenes of Virtua Cop 2 that send other piece shapes (an ordinary
   DMAREAD into video memory, the TA path): those stay refused. The owner's
-  run of 22 Nov 2026 reported no stop.
+  run of 22 Nov 2026 reported no stop. The new reader can admit the ordinary
+  read ([25 Dec 2026](wince-vram-stream.md#ordinary-reads-into-video-memory-25-dec-2026)).
 - The single-track discs: whether they play their track at all.
 - Caesars Palace: whether the disc's DirectSound with the ROM's sndcore binds
   on the console.
