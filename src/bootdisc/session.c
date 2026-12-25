@@ -6,76 +6,157 @@
 #include "exec.h"
 #include "platform.h"
 #include "boot_storage.h"
+#include <kos/thread.h>
 #include <kos/timer.h>
 #include <inttypes.h>
 
-enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode mode,
-    const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out, unsigned *transport) {
-    enum kui_boot_fault fault = KUI_BOOT_FAULT_NO_DEVICE;
-    *out = (struct kui_boot_loaded){0};
-    *transport = KUI_STORAGE_AUTO;
-    struct kui_boot_files files;
-    if(transport_filter > KUI_STORAGE_AUTO || !kui_boot_files_for(mode, &files)) return KUI_BOOT_FAULT_READ;
-    out->path = files.path[files.main];
-    /* A card without a program on one port must not hide a program on
-     * another. Only a checked program chooses the port. */
-    for(unsigned attempt = 0;; attempt++) {
-        unsigned candidate = kui_boot_port_at(transport_filter, attempt);
-        if(candidate == KUI_STORAGE_AUTO) break;
-        if(hooks->cancelled()) { fault = KUI_BOOT_FAULT_STOPPED; break; }
-        if(kui_boot_storage_halted()) { fault = KUI_BOOT_FAULT_HALTED; break; }
-        struct kui_media_ops raw = {0};
-        uint64_t init_start = timer_us_gettime64();
-        bool connected = kui_boot_read_open(candidate, &raw);
-        uint64_t init_us = timer_us_gettime64() - init_start;
-        if(!connected) {
-            kui_sd_disconnect();
-            hooks->log("%s init: %" PRIu64 " ms; unavailable", kui_storage_name(candidate), init_us / 1000u);
-            continue;
-        }
-        struct kui_boot_loaded image = {0};
-        enum kui_boot_fault found = KUI_BOOT_FAULT_READ;
-        uint64_t load_start = timer_us_gettime64();
-        if(raw.read && raw.blocks && !raw.write && !raw.sync)
-            found = kui_boot_load_volume(&raw, candidate, mode, &image, hooks);
-        uint64_t load_us = timer_us_gettime64() - load_start;
-        kui_sd_disconnect();
-        if(kui_boot_storage_halted()) {
-            /* Never start a program after a session that did not end cleanly. */
-            kui_boot_loaded_free(&image);
-            out->path = image.path;
-            fault = KUI_BOOT_FAULT_HALTED;
-            break;
-        }
-        hooks->log("%s: init %" PRIu64 " ms; load/check %" PRIu64 " ms",
-            kui_storage_name(candidate), init_us / 1000u, load_us / 1000u);
-        if(found == KUI_BOOT_FAULT_NONE) {
-            /* File system, checksum and record search included: not the bus's speed. */
-            uint64_t rate10 = load_us ? (uint64_t)image.header.payload_bytes * UINT64_C(10000000) / (load_us * 1024u) : 0;
-            hooks->log("%s: %" PRIu32 " bytes; %" PRIu64 ".%" PRIu64 " KiB/s with checks",
-                image.path + 2, image.header.payload_bytes, rate10 / 10u, rate10 % 10u);
-            *out = image;
-            *transport = candidate;
-            fault = found;
-            break;
-        }
-        hooks->log("%s: %s", kui_storage_name(candidate), kui_boot_fault_name(found));
-        /* What a card that answered said is worth more than a silent port. */
-        if(fault == KUI_BOOT_FAULT_NO_DEVICE || found == KUI_BOOT_FAULT_STOPPED ||
-           found == KUI_BOOT_FAULT_MEMORY) {
-            fault = found;
-            out->path = image.path;
-            *transport = candidate;
-        }
-        if(found == KUI_BOOT_FAULT_STOPPED || found == KUI_BOOT_FAULT_MEMORY) break;
+/* Waits with the buttons live. False: stopped. */
+static bool wait_ms(unsigned ms, const struct kui_boot_hooks *hooks) {
+    uint64_t until = timer_ms_gettime64() + ms;
+    while(timer_ms_gettime64() < until) {
+        if(hooks->cancelled()) return false;
+        thd_sleep(10);
     }
-    kui_media_set(NULL);
-    kui_sd_set_params(KUI_STORAGE_AUTO, true);
-    if(fault != KUI_BOOT_FAULT_NONE && fault != KUI_BOOT_FAULT_HALTED && hooks->cancelled())
-        fault = KUI_BOOT_FAULT_STOPPED;
-    return fault;
+    return !hooks->cancelled();
 }
 
+/* Starts the card on one port: once when nothing has answered there yet,
+ * and up to five whole start sequences for a card that answered, now or
+ * before. NONE: open for reading. */
+static enum kui_boot_fault open_card(unsigned port, bool answered, struct kui_media_ops *raw,
+    const struct kui_boot_hooks *hooks) {
+    static const unsigned wait[KUI_BOOT5_CARD_STARTS] = {0, 50, 150, 300, 500};
+    for(unsigned n = 0; n < KUI_BOOT5_CARD_STARTS; n++) {
+        if(!wait_ms(wait[n], hooks)) return KUI_BOOT_FAULT_STOPPED;
+        if(kui_boot_storage_halted()) return KUI_BOOT_FAULT_HALTED;
+        uint64_t start = timer_us_gettime64();
+        *raw = (struct kui_media_ops){0};
+        if(kui_boot_read_open(port, raw)) {
+            hooks->log("%s: started in %" PRIu64 " ms%s", kui_storage_name(port),
+                (timer_us_gettime64() - start) / 1000u, n ? " after a repeat" : "");
+            return KUI_BOOT_FAULT_NONE;
+        }
+        enum kui_boot_fault fault = kui_boot_read_open_fault();
+        if(fault == KUI_BOOT_FAULT_HALTED || fault == KUI_BOOT_FAULT_OTHER_CARD) return fault;
+        if(fault == KUI_BOOT_FAULT_NO_DEVICE && !answered) {
+            hooks->log("%s: no card answered (%" PRIu64 " ms)", kui_storage_name(port),
+                (timer_us_gettime64() - start) / 1000u);
+            return fault;
+        }
+        answered = true;
+        hooks->log("%s: the card does not start (%u of %u)", kui_storage_name(port), n + 1u,
+            (unsigned)KUI_BOOT5_CARD_STARTS);
+    }
+    return KUI_BOOT_FAULT_CARD_START;
+}
+
+/* One port. A failed read ends the session; the card is started again from
+ * nothing and the whole file is read again, each file at most twice. No bad
+ * block is passed on and nothing is patched. */
+static enum kui_boot_fault load_port(unsigned port, const struct kui_boot_files *files,
+    const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out) {
+    unsigned first = 0, tries[KUI_BOOT_FILES] = {0};
+    const char *unread = NULL;      /* the first file that could not be read */
+    bool answered = false;
+    for(;;) {
+        struct kui_media_ops raw;
+        enum kui_boot_fault fault = open_card(port, answered, &raw, hooks);
+        if(fault != KUI_BOOT_FAULT_NONE) {
+            *out = (struct kui_boot_loaded){.path = unread ? unread : files->path[files->main]};
+            return fault;
+        }
+        answered = true;
+        struct kui_boot_files rest = {{0}, files->main > first ? files->main - first : 0u};
+        for(unsigned i = first; i < KUI_BOOT_FILES; i++) rest.path[i - first] = files->path[i];
+        uint64_t start = timer_us_gettime64();
+        fault = kui_boot_load_files(&raw, port, &rest, out, hooks);
+        uint64_t us = timer_us_gettime64() - start;
+        enum kui_boot_fault end = kui_boot_read_close();
+        if(end == KUI_BOOT_FAULT_HALTED) {
+            kui_boot_loaded_free(out);
+            return KUI_BOOT_FAULT_HALTED;
+        }
+        if(fault == KUI_BOOT_FAULT_NONE && end == KUI_BOOT_FAULT_NONE) {
+            /* File system, checksum and record search included: not the bus's speed. */
+            uint64_t rate10 = us ? (uint64_t)out->header.payload_bytes * UINT64_C(10000000) / (us * 1024u) : 0;
+            hooks->log("%s: %" PRIu32 " bytes in %" PRIu64 " ms; %" PRIu64 ".%" PRIu64 " KiB/s with checks",
+                out->path + 3, out->header.payload_bytes, us / 1000u, rate10 / 10u, rate10 % 10u);
+            return fault;
+        }
+        if(fault == KUI_BOOT_FAULT_STOPPED || fault == KUI_BOOT_FAULT_MEMORY) return fault;
+        if(fault != KUI_BOOT_FAULT_READ && end == KUI_BOOT_FAULT_NONE) {
+            /* The card was read; it has no program that can be started. What
+             * could not be read before is the more useful thing to say. */
+            if(unread && fault == KUI_BOOT_FAULT_FILE_MISSING) {
+                out->path = unread;
+                return KUI_BOOT_FAULT_READ;
+            }
+            return fault;
+        }
+        /* A failed read, or a session that did not end cleanly: never start
+         * from it. */
+        kui_boot_loaded_free(out);
+        unsigned at = first;
+        for(unsigned i = first; i < KUI_BOOT_FILES; i++) if(files->path[i] && files->path[i] == out->path) at = i;
+        if(!unread) unread = files->path[at];
+        ++tries[at];
+        if(hooks->file) hooks->file(port, files->path[at], KUI_BOOT_FAULT_READ);
+        first = tries[at] < KUI_BOOT5_FILE_READS ? at : at + 1u;
+        if(first >= KUI_BOOT_FILES || !files->path[first]) {
+            out->path = unread;
+            return KUI_BOOT_FAULT_READ;
+        }
+        hooks->log("%s: %s could not be read (try %u); the card is started again", kui_storage_name(port),
+            files->path[at] + 3, tries[at]);
+    }
+}
+
+enum kui_boot_fault kui_boot_load(unsigned transport_filter, enum kui_boot_mode mode,
+    const struct kui_boot_hooks *hooks, struct kui_boot_loaded *out, unsigned *transport) {
+    struct kui_boot_files files;
+    *out = (struct kui_boot_loaded){0};
+    *transport = KUI_STORAGE_AUTO;
+    if(transport_filter > KUI_STORAGE_AUTO || !kui_boot_files_for(mode, &files)) return KUI_BOOT_FAULT_READ;
+    enum kui_boot_fault verdict = KUI_BOOT_FAULT_NO_DEVICE;
+    const char *path = files.path[files.main];
+    /* A card without a program on one port must not hide a program on
+     * another: only a checked program chooses the port. A card that answered
+     * and could not be read is not left for another port. When nothing
+     * answers anywhere, the ports are asked once more. */
+    for(unsigned round = 0; round < 2 && verdict == KUI_BOOT_FAULT_NO_DEVICE; round++) {
+        if(round && !wait_ms(150, hooks)) break;
+        for(unsigned attempt = 0;; attempt++) {
+            unsigned port = kui_boot_port_at(transport_filter, attempt);
+            if(port == KUI_STORAGE_AUTO || hooks->cancelled()) break;
+            struct kui_boot_loaded image;
+            enum kui_boot_fault fault = load_port(port, &files, hooks, &image);
+            if(fault == KUI_BOOT_FAULT_NO_DEVICE) continue;
+            bool final = fault == KUI_BOOT_FAULT_NONE || fault == KUI_BOOT_FAULT_STOPPED ||
+                fault == KUI_BOOT_FAULT_MEMORY || fault == KUI_BOOT_FAULT_HALTED ||
+                fault == KUI_BOOT_FAULT_READ || fault == KUI_BOOT_FAULT_CARD_START ||
+                fault == KUI_BOOT_FAULT_OTHER_CARD;
+            /* What the first card that answered said is kept. */
+            if(final || verdict == KUI_BOOT_FAULT_NO_DEVICE) {
+                verdict = fault;
+                path = image.path;
+                *transport = port;
+                if(fault == KUI_BOOT_FAULT_NONE) *out = image;
+            }
+            if(final) goto done;
+        }
+    }
+done:
+    kui_media_set(NULL);
+    kui_sd_set_params(KUI_STORAGE_AUTO, true);
+    if(verdict != KUI_BOOT_FAULT_NONE) {
+        *out = (struct kui_boot_loaded){.path = path};
+        if(verdict != KUI_BOOT_FAULT_HALTED && hooks->cancelled()) verdict = KUI_BOOT_FAULT_STOPPED;
+        if(kui_boot_storage_halted()) verdict = KUI_BOOT_FAULT_HALTED;
+    }
+    return verdict;
+}
+
+#if defined(__sh__)
 enum kui_boot_fault kui_boot_hand_over(struct kui_boot_loaded *image, kui_log_fn log) {
     /* The copy runs forward from a word-aligned buffer above the place the
      * program goes to; both, and the place itself, must end 64 KiB below the
@@ -93,6 +174,7 @@ enum kui_boot_fault kui_boot_hand_over(struct kui_boot_loaded *image, kui_log_fn
     }
     kui_boot_exec(image->payload, bytes);
 }
+#endif
 
 bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks *hooks) {
     static const char *const paths[] = {"0:/KUI/boot.kui", "0:/KUI/runtime.kui", "0:/KUI/recovery.kui",
@@ -100,24 +182,20 @@ bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks 
     for(unsigned attempt = 0;; attempt++) {
         unsigned port = kui_boot_port_at(transport_filter, attempt);
         if(port == KUI_STORAGE_AUTO || hooks->cancelled()) break;
-        if(kui_boot_storage_halted()) return false;
-        struct kui_media_ops raw = {0};
-        uint64_t start = timer_us_gettime64();
-        bool connected = kui_boot_read_open(port, &raw);
-        uint64_t init_us = timer_us_gettime64() - start;
-        if(!connected || !raw.read || !raw.blocks || raw.write || raw.sync) {
-            kui_sd_disconnect();
-            hooks->log("%s: no card answered (%" PRIu64 " ms)", kui_storage_name(port), init_us / 1000u);
+        struct kui_media_ops raw;
+        enum kui_boot_fault fault = open_card(port, false, &raw, hooks);
+        if(fault == KUI_BOOT_FAULT_HALTED) return false;
+        if(fault != KUI_BOOT_FAULT_NONE) {
+            if(fault != KUI_BOOT_FAULT_NO_DEVICE)
+                hooks->log("%s: %s", kui_storage_name(port), kui_boot_fault_name(fault));
             continue;
         }
-        uint64_t blocks = raw.blocks(raw.ctx);
-        hooks->log("%s: card of %" PRIu64 " MiB, started in %" PRIu64 " ms", kui_storage_name(port),
-            blocks / 2048u, init_us / 1000u);
+        hooks->log("%s: card of %" PRIu64 " MiB", kui_storage_name(port), raw.blocks(raw.ctx) / 2048u);
         for(unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]) && !hooks->cancelled(); i++) {
             const struct kui_boot_files one = {{paths[i]}, 0};
             struct kui_boot_loaded image = {0};
-            start = timer_us_gettime64();
-            enum kui_boot_fault fault = kui_boot_load_files(&raw, port, &one, &image, hooks);
+            uint64_t start = timer_us_gettime64();
+            fault = kui_boot_load_files(&raw, port, &one, &image, hooks);
             uint64_t us = timer_us_gettime64() - start;
             if(fault == KUI_BOOT_FAULT_NONE) {
                 uint64_t rate = us ? (uint64_t)image.header.payload_bytes * UINT64_C(1000000) / (us * 1024u) : 0;
@@ -126,17 +204,19 @@ bool kui_boot_check_card(unsigned transport_filter, const struct kui_boot_hooks 
             }
             kui_boot_loaded_free(&image);
             /* What is wrong with the card is the same for every file; after a
-             * failed read nothing more is asked of it. */
+             * failed read nothing more is asked of this session. */
             if((fault >= KUI_BOOT_FAULT_NO_DEVICE && fault <= KUI_BOOT_FAULT_NO_FILESYSTEM) ||
                fault == KUI_BOOT_FAULT_READ || fault == KUI_BOOT_FAULT_MEMORY) {
                 hooks->log("%s: %s", kui_storage_name(port), kui_boot_fault_name(fault));
                 break;
             }
         }
-        kui_sd_disconnect();
-        if(kui_boot_storage_halted()) return false;
+        fault = kui_boot_read_close();
+        if(fault == KUI_BOOT_FAULT_HALTED) return false;
+        if(fault == KUI_BOOT_FAULT_READ)
+            hooks->log("%s: the card stopped answering; what was read before it is above", kui_storage_name(port));
     }
     kui_media_set(NULL);
     kui_sd_set_params(KUI_STORAGE_AUTO, true);
-    return true;
+    return !kui_boot_storage_halted();
 }

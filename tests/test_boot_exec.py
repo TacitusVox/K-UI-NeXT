@@ -179,7 +179,11 @@ class Console(Machine):
             super()._execute(op, in_slot)
 
 
-def hand_over(elf, count, source=None, *, without_purge=False, expect_changed=()):
+class NotThisPlace(Exception):
+    pass
+
+
+def hand_over(elf, count, source=None, *, without_purge=False, expect_changed=(), shift=0):
     """Run kui_boot_exec(source, count) and check what the next program finds."""
     names = Machine.symbols(elf)
     m = Console()
@@ -193,7 +197,7 @@ def hand_over(elf, count, source=None, *, without_purge=False, expect_changed=()
             m.place(vaddr, image[offset:offset + filesz] + bytes(memsz - filesz))
             end = max(end, vaddr + memsz)
     if source is None:
-        source = (end + 0x8000) & ~31  # where the first large allocation would lie
+        source = ((end + 0x8000) & ~31) + shift  # where the first large allocation would lie
     m.place(names["_arch_shutdown"], bytes.fromhex("0b000900"))  # rts; nop
     if without_purge:
         at = names["_kui_boot_exec_template"] + 6
@@ -236,8 +240,10 @@ def hand_over(elf, count, source=None, *, without_purge=False, expect_changed=()
         limit -= 1
         if not limit or m.pc == m.RETURN:
             raise Fault("the hand-over did not reach the new program")
-    for name in expect_changed:
-        assert entered[name], f"this case meant to have changed lines over the {name}: {entered}"
+    if any(not entered[name] for name in expect_changed):
+        # The program's own stores before the copy took this image's cache
+        # line: the case does not show what it is meant to show.
+        raise NotThisPlace(f"this case meant to have changed lines over {expect_changed}: {entered}")
     assert m.ram[0x10000:0x10000 + count] == expected, "the program in place is not the image"
     assert m.ram == m.truth, "memory does not hold everything that was stored"
     assert m.ccr & 0x105 == 0 and not any(m.lines) and not m.dropped, (hex(m.ccr), m.dropped)
@@ -258,7 +264,18 @@ def check(variant, full):
     if full:
         cases.append((KUI_BYTES, None, everything))
     for count, source, changed in cases:
-        entered, steps = hand_over(elf, count, source, expect_changed=changed)
+        # A small image has one cache line, which the program's own stack
+        # may claim before the copy; the image is then put a little further on.
+        for shift in range(0, 0x4000, 0x400):
+            try:
+                entered, steps = hand_over(elf, count, source, expect_changed=changed, shift=shift)
+                break
+            except NotThisPlace as reason:
+                last = reason
+                if source is not None:
+                    raise
+        else:
+            raise AssertionError(str(last))
         print(f"  {count:8} bytes{'' if source is None else f' from {source:#x}'}: in place, memory whole, "
               f"caches off and empty, return address and registers as at the start; changed lines before: {entered}")
     # The same trampoline without its 512 stores must be caught.

@@ -14,6 +14,10 @@
 #define KUI_BOOT5_MAX_PAYLOAD (8u * 1024u * 1024u)
 #define KUI_BOOT5_MAX_MEMORY (14u * 1024u * 1024u)
 #define KUI_BOOT5_PIECE 131072u
+/* Getting over a failed read: each file is read at most twice, and a card
+ * that answered is given up to five whole start sequences. */
+#define KUI_BOOT5_FILE_READS 2u
+#define KUI_BOOT5_CARD_STARTS 5u
 
 /* The ports in the order they are asked. On Auto the card port (SCI) comes
  * first, then the serial adapter (SCIF), then IDE: the owner's order of

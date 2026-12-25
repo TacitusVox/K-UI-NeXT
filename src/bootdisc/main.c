@@ -400,11 +400,22 @@ static void load_file(unsigned transport, const char *path, enum kui_boot_fault 
         fault_view.transport = transport;
         fault_view.files = 0;
     }
-    if(fault_view.files < KUI_B5_FILES)
+    struct kui_b5_file_fault *entry = NULL;
+    for(unsigned i = 0; i < fault_view.files; i++) if(!strcmp(fault_view.file[i].path, path)) entry = &fault_view.file[i];
+    if(entry) {
+        /* Read again after a failed read: one line, with the number of tries. */
+        entry->tries += fault == KUI_BOOT_FAULT_READ;
+        if(entry->fault != KUI_BOOT_FAULT_READ) entry->fault = fault;
+    } else if(fault_view.files < KUI_B5_FILES)
         fault_view.file[fault_view.files++] = (struct kui_b5_file_fault){path, fault, 1};
     /* A file that is simply not there is no news on the way to the next. */
     if(fault != KUI_BOOT_FAULT_FILE_MISSING)
         snprintf(load.note, sizeof(load.note), "%s: %s", path + 3, kui_b5_file_text(fault));
+    /* The card is started again now, which takes a moment: say so at once. */
+    if(fault == KUI_BOOT_FAULT_READ) {
+        snprintf(load.note, sizeof(load.note), "%s could not be read. Starting the card again.", path + 3);
+        load_screen(path, transport, 0, 1);
+    }
 }
 /* Only B (menu), X (the spare) and Y (the log) act while a program is read:
  * a touched stick does not stop a start. */
@@ -572,6 +583,8 @@ int main(void) {
         case KUI_B5_START_KUI: case KUI_B5_START_SPARE: case KUI_B5_START_TOOLS: case KUI_B5_RETRY:
             mutex_lock(&lock); bool free_now = !busy && !pending; mutex_unlock(&lock);
             if(!free_now) break;
+            /* Try again takes whatever card is in the slot now. */
+            if(requested == KUI_B5_RETRY) (void)kui_boot_card_forget();
             last_mode = mode;
             (void)latch_take();     /* what was pressed in the menu does not stop the start */
             start(mode);

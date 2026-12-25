@@ -13,6 +13,18 @@
 #include <string.h>
 
 static bool stopped, detected, raw_open, config_read;
+#if KUI_BOOT5
+static bool reading, read_failed, written;
+static enum kui_boot_fault open_fault, end_fault;
+/* Why the last reading session did not open, and how it ended. A stopped
+ * port is said first: nothing is asked of it again. */
+enum kui_boot_fault kui_boot_sci_open_fault(void) {
+    return kui_boot_storage_halted()?KUI_BOOT_FAULT_HALTED:open_fault;
+}
+enum kui_boot_fault kui_boot_sci_end_fault(void) {
+    return kui_boot_storage_halted()?KUI_BOOT_FAULT_HALTED:end_fault;
+}
+#endif
 static char reason[64];
 static struct kui_vmu_sd_identity pinned;
 #if !KUI_BOOT_READONLY
@@ -41,6 +53,11 @@ void kui_sci_native_detected(void) {detected=true;}
 void kui_sci_native_select(void) { /* boot_sd.c commits the choice after open. */ }
 void kui_sci_native_error(const struct kui_storage_errors *e) {
     (void)e;
+#if KUI_BOOT5
+    /* A reading session ends here and its card is started again. Whether
+     * the port itself is lost is asked when the session is retired. */
+    if(reading) {read_failed=true;return;}
+#endif
     if(detected) stopped=true; /* session records the specific transfer error */
 }
 void kui_boot_config_read(bool reading) {config_read=reading;}
@@ -54,7 +71,38 @@ static bool match_card(void) {
            !memcmp(pinned.cid,id.cid,sizeof(id.cid));
 }
 
+#if KUI_BOOT5
+static bool same_card(const struct kui_vmu_sd_identity *id) {
+    return pinned.sectors==id->sectors && pinned.high_capacity==id->high_capacity &&
+           !memcmp(pinned.cid,id->cid,sizeof(id->cid));
+}
+bool kui_boot_card_forget(void) {
+    if(written || kui_sci2_active()) return false;
+    pinned=(struct kui_vmu_sd_identity){0};
+    return true;
+}
+/* The end of a session that only read. A program is started only from a
+ * session that ended cleanly: no read failed, the same card still answers,
+ * and the port was handed back. Anything else counts as a failed read, and
+ * the card gets no further command from this session. */
+static void end_reading(void) {
+    struct kui_vmu_sd_identity id;
+    bool sound=kui_sci2_active() && !read_failed && !kui_sci2_storage_faulted() &&
+        kui_sci2_card_identity(&id) && kui_sci2_close();
+    end_fault=sound?KUI_BOOT_FAULT_NONE:KUI_BOOT_FAULT_READ;
+    if(!sound && !kui_sci2_boot_retire()) kui_boot_storage_halt();
+    raw_open=reading=false;
+    if(kui_boot_storage_halted()) {
+        end_fault=KUI_BOOT_FAULT_HALTED;
+        kui_log("%s. Power off.",reason);
+    }
+}
+
+#endif
 void kui_boot_sci_close(void) {
+#if KUI_BOOT5
+    if(raw_open) {end_reading();return;}
+#endif
     if(!kui_sci2_active()) {kui_boot_storage_halt();return;}
     if(raw_open) {
         if(!match_card()) kui_sci2_halt("SCI2 card changed or unreadable");
@@ -76,6 +124,29 @@ bool kui_boot_sci_open(bool raw,struct kui_media_ops *out) {
     kui_sci2_reset_failure();
     detected=false;
     if(raw) {
+#if KUI_BOOT5
+        reading=true;read_failed=false;open_fault=KUI_BOOT_FAULT_NONE;
+        struct kui_vmu_sd_identity id;
+        bool opened=kui_sci2_boot_raw(out);
+        /* The same check as match_card(), with the two ways it can fail
+         * told apart: a card that cannot be asked, and another card. */
+        bool live=opened && !kui_boot_storage_halted() && kui_sci2_card_identity(&id) && id.sectors;
+        if(live && (!pinned.sectors || same_card(&id))) {
+            pinned=id;
+            raw_open=true;
+            return true;
+        }
+        /* An empty port is normal on Auto. A card that answered, now or
+         * earlier in this run, and does not start is started again by the
+         * caller. Only a port that does not come back to rest stops. */
+        open_fault=live?KUI_BOOT_FAULT_OTHER_CARD:
+            detected || pinned.sectors?KUI_BOOT_FAULT_CARD_START:KUI_BOOT_FAULT_NO_DEVICE;
+        if(!kui_sci2_boot_retire()) kui_boot_storage_halt();
+        if(kui_boot_storage_halted()) open_fault=KUI_BOOT_FAULT_HALTED;
+        reading=false;
+        *out=(struct kui_media_ops){0};
+        return false;
+#else
         if(!kui_sci2_boot_raw(out)) {
             /* Absent adapter is normal in AUTO. Once a card responds a
              * failed ID or release must not lead to a different handoff. */
@@ -83,10 +154,14 @@ bool kui_boot_sci_open(bool raw,struct kui_media_ops *out) {
             return false;
         }
         raw_open=true;
+#endif
     } else {
 #if KUI_BOOT_READONLY
         return false;
 #else
+#if KUI_BOOT5
+        written=true;
+#endif
         const char *problem=kui_sci2_native_open(!config_read,KUI_VOLUME_BENCHMARK);
         if(problem || !kui_sci2_active()) {
             /* A clean Stop during the comparison releases all ownership.

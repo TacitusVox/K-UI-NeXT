@@ -24,8 +24,17 @@ set -- "$@" -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=f_m
     src/core/data.c src/core/diskio.c
 ${CC:-cc} "$@" -DKUI_BOOT_READONLY=1 -include config/boot-readonly.h -o "$build/ro"
 ${CC:-cc} "$@" -DKUI_BOOT_READONLY=0 src/dreamcast/sci2_native.c -o "$build/rw"
+# Boot disc 5's card port: the same double, with its own cases.
+v5=
+for arg in "$@"; do
+    [ "$arg" = tests/test_sci2_boot.c ] && arg=tests/test_boot5_card.c
+    v5="$v5 $arg"
+done
+# shellcheck disable=SC2086
+${CC:-cc} $v5 -DKUI_BOOT5=1 -DKUI_BOOT_READONLY=1 -include config/boot-readonly.h -o "$build/v5"
 for fmt in fat32 exfat; do
     "$build/format" "$fmt" "$build/$fmt.img"
     "$build/ro" "$fmt" "$build/$fmt.img"
     "$build/rw" "$fmt" "$build/$fmt.img"
+    "$build/v5" "$fmt" "$build/$fmt.img"
 done

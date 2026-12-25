@@ -32,10 +32,11 @@ void kui_boot_loaded_free(struct kui_boot_loaded *image) {
     image->payload = NULL;
 }
 
-/* No other file name can help after these. */
+/* No other file name can help after these. A failed read ends the
+ * session: the caller starts the card again and comes back. */
 static bool settled(enum kui_boot_fault fault) {
     return fault == KUI_BOOT_FAULT_NONE || fault == KUI_BOOT_FAULT_STOPPED ||
-        fault == KUI_BOOT_FAULT_MEMORY;
+        fault == KUI_BOOT_FAULT_MEMORY || fault == KUI_BOOT_FAULT_READ;
 }
 
 /* Version 4's rule: a program older than the port record is still started
@@ -192,7 +193,7 @@ static enum kui_boot_fault read_ext4(const struct kui_media_ops *raw, unsigned t
             case KUI_EXT4_BOOT_MEMORY: return KUI_BOOT_FAULT_MEMORY;
             case KUI_EXT4_BOOT_NOT_FOUND: *no_ext4 = true; return KUI_BOOT_FAULT_NO_FILESYSTEM;
             case KUI_EXT4_BOOT_INVALID: out->path = verdict.path; return KUI_BOOT_FAULT_NO_FILESYSTEM;
-            case KUI_EXT4_BOOT_IO: fault = KUI_BOOT_FAULT_READ; break;
+            case KUI_EXT4_BOOT_IO: return KUI_BOOT_FAULT_READ;
             /* That reader does not say whether the file is absent or bad. */
             default: fault = KUI_BOOT_FAULT_FILE_MISSING; break;
         }
@@ -231,7 +232,7 @@ enum kui_boot_fault kui_boot_load_files(const struct kui_media_ops *raw, unsigne
     if(hooks->cancelled()) return KUI_BOOT_FAULT_STOPPED;
     switch(scan) {
         case KUI_BOOT_VOLUME_OK: break;
-        case KUI_BOOT_VOLUME_IO: return KUI_BOOT_FAULT_READ;
+        case KUI_BOOT_VOLUME_IO: out->path = files->path[0]; return KUI_BOOT_FAULT_READ;
         case KUI_BOOT_VOLUME_UNSUPPORTED: return KUI_BOOT_FAULT_LAYOUT_UNSUPPORTED;
         case KUI_BOOT_VOLUME_AMBIGUOUS: return KUI_BOOT_FAULT_LAYOUT_AMBIGUOUS;
         default: return KUI_BOOT_FAULT_LAYOUT_INVALID;

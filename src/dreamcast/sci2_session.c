@@ -548,6 +548,18 @@ static bool open_device(bool writable, bool stream, unsigned burst,
                         const struct kui_vmu_sd_identity *id) {
     return open_boot_device(writable,stream,burst,id,NULL);
 }
+#if KUI_BOOT5
+/* Boot disc 5, sessions that only read. True when the port is back at
+ * rest: the card may be in any state and is started again from nothing.
+ * False when the port itself is lost, which nothing here puts right. */
+bool kui_sci2_boot_retire(void) {
+    if(session.writable || session.writes.calls) return false;
+    if(session.active) (void)kui_sci2_close();
+    if(session.active || session.port.poisoned) return false;
+    quarantined=false;
+    return true;
+}
+#endif
 #endif
 
 static bool open_session(bool writable, bool stream, uint64_t expected_blocks, unsigned burst) {

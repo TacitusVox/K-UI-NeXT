@@ -18,7 +18,15 @@ ${CC:-cc} "$@" -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=
     -Isrc/bootdisc tests/test_boot5_load.c src/bootdisc/check.c src/bootdisc/load.c \
     src/core/boot_image.c src/core/boot_volume.c src/core/storage_policy.c src/core/runtime_image.c \
     src/core/data.c src/core/diskio.c -o "$build/load"
+# Getting over a failed read: the same loader behind a double for the ports.
+${CC:-cc} "$@" -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=aligned_alloc \
+    -DKUI_BOOT5=1 -Isrc/bootdisc -Isrc/dreamcast -Itests/stubs tests/test_boot5_session.c \
+    src/bootdisc/check.c src/bootdisc/load.c src/bootdisc/session.c \
+    src/core/boot_image.c src/core/boot_volume.c src/core/storage_policy.c src/core/runtime_image.c \
+    src/core/data.c src/core/diskio.c -o "$build/session"
 for fmt in fat32 exfat; do
     "$build/format" "$fmt" "$build/$fmt.img"
+    cp "$build/$fmt.img" "$build/fresh.img"
     "$build/load" "$build/$fmt.img"
+    "$build/session" "$build/fresh.img"
 done
