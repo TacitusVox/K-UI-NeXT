@@ -893,7 +893,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     bool publish=released && (job && job->retry_failed ?
         ok && !out->stopped && (b.started_game || b.gone) : ok || b.started_game);
     const char *state=out->stopped?"Stopped":ok?(b.skipped_connections || b.unreadable?"Completed with errors":"Completed"):"Incomplete";
-    if(ok && !out->stopped && b.needs_internet && !b.skipped_connections) state="Completed (discs only)";
+    if(ok && !out->stopped && b.needs_internet && !b.skipped_connections && !b.unreadable) state="Completed (discs only)";
 #if KUI_SCI2_NETWORK_GUI
     if(b.late_write && out->passed) state=b.read_retry?"Completed (SD retry + wait)":"Completed (SD wait)";
     else if(b.read_retry && out->passed) state="Completed (SD retry)";

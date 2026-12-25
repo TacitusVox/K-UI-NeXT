@@ -562,6 +562,14 @@ static void unreadable_jobs(void) {
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.errors==2 && !strcmp(status.message,"Scan finished. Retry 1 failed connection."));
     assert(state.seen[12][KUI_MEDIA_PREVIEW] && !strcmp(state.report_state,"Completed with errors"));
+    /* Without a connection the report still names the errors. */
+    for(unsigned i=0;i<2;i++) {
+        reset();state.online=false;state.cached=4;state.unreadable=three;job.offline=i;
+        kui_games_media_run(&job,&status,NULL,stop,report);
+        assert(!status.passed && status.errors==1 && state.unread==1 && state.detail_count==1);
+        assert(!strcmp(state.report_state,"Completed with errors"));
+    }
+    job.offline=false;
     /* A card that no longer opens ends the scan. */
     reset();state.cached=100;state.unreadable=three;state.lose_card=true;
     kui_games_media_run(&job,&status,NULL,stop,report);
