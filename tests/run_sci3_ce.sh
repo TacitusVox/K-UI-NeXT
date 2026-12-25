@@ -12,7 +12,12 @@
 #    sci_stream.c: tests/test_retail_async_ce_cdda.c (without and with the
 #    PVR pieces, and with the PVR reads too) and
 #    tests/test_armada_ce_stream_boot.c, on their own model with SCI3's
-#    registers added (tests/sci3_demand_model.h).
+#    registers added (tests/sci3_demand_model.h). And the suite of the generic
+#    module ce-boot.kui (docs/wince-loader-sci3.md): the same reader without
+#    the music, with its 96-slot map, tests/test_retail_async_ce.c, without and
+#    with the PVR pieces and reads; and seeded lives of that whole reader on
+#    both drivers, with card and port faults, whose results must be the same
+#    (tests/test_ce_loader_drivers.c).
 # 3. The music by runs (docs/wince-music-runs.md): the music transport and
 #    SCI3 on that model (tests/test_wince_music_runs.c).
 # Exits non-zero on any difference, failed check or model stop.
@@ -39,10 +44,14 @@ SUITE="$READER -DKUI_SCI3=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -D
  -DKUI_ARMADA_CE_AUDIO_OBSERVE=1 -DKUI_ARMADA_CE_EXCERPT=1 -DKUI_ARMADA_CE_STREAM=1 -DKUI_WINCE_CDDA_BAM4=1 \
  -DKUI_WINCE_CDDA_BAM4_KERNEL=KUI_WINCE_CDDA_BAM4_KERNEL_VIRTUA_COP_2 -DKUI_ARMADA_CE_STREAM_EMERGENCY_PIO=1 \
  -DKUI_ARMADA_CE_STREAM_CHAIN=1 -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0"
+# The generic module's: Makefile.dc's RETAIL_CE_SCIA_DEFS with KUI_CE_SCI3=1; the host keeps the whole wire map and
+# validates with the 96 slots of the module.
+GENERIC="$READER -DKUI_SCI3=1 -DKUI_RETAIL_ASYNC_SLOTS=96u -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 \
+ -DKUI_RETAIL_STARTUP_TRACE=0 -DKUI_RETAIL_SONIC_STACK_TEST=0"
 status=0
 
-suite() { # name, test, sanitizers, flags, extra sources
-    name=$1; test=$2; flags="$WARN $3 -fno-pie -no-pie -pthread $SUITE $4 $INC"; extra=$5
+suite() { # name, test, sanitizers, flags, extra sources, the module's flags (the music's by default)
+    name=$1; test=$2; flags="$WARN $3 -fno-pie -no-pie -pthread ${6:-$SUITE} $4 $INC"; extra=$5
     echo failed > "$OUT/$name.status"
     # shellcheck disable=SC2086
     {
@@ -58,6 +67,25 @@ suite reader tests/test_retail_async_ce_cdda.c "$SAN" "" "" &
 suite reader-pvr tests/test_retail_async_ce_cdda.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1" "" &
 suite reader-pvr-read tests/test_retail_async_ce_cdda.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1" "" &
 suite boot tests/test_armada_ce_stream_boot.c "-fsanitize=undefined -fno-omit-frame-pointer" "" src/loader/armada_ce_stream_trace.c &
+suite generic tests/test_retail_async_ce.c "$SAN" "" "" "$GENERIC" &
+suite generic-pvr-read tests/test_retail_async_ce.c "$SAN" "-DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1" "" "$GENERIC" &
+
+loader() { # old or new: the generic reader's lives on that driver
+    flags="$WARN $SAN -fno-pie -no-pie -pthread $GENERIC -DKUI_RETAIL_CE_VRAM_DMA=1 -DKUI_RETAIL_CE_VRAM_READ=1 $INC"
+    rest="src/loader/retail_async.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c"
+    test=tests/test_ce_loader_drivers.c
+    # shellcheck disable=SC2086
+    if [ "$1" = old ]; then
+        $CC $flags -UKUI_SCI3 "$test" src/loader/sci_stream.c $rest -o "$OUT/loader-old"
+    else
+        $CC $flags -DSCI3_HOST=1 -DSCI3_HOST_REGION=1 -Dkui_sci_sd_acquire=sci3_real_acquire -c "$SCI3" -o "$OUT/loader.sci3.o" &&
+        $CC -D_GNU_SOURCE= $flags -include tests/sci3_demand_model.h -Dkui_sci_sd_healthy=sci3_demand_old_model_healthy \
+            -c "$test" -o "$OUT/loader.test.o" &&
+        $CC $flags "$OUT/loader.test.o" "$OUT/loader.sci3.o" $rest -o "$OUT/loader-new"
+    fi && "$OUT/loader-$1" "${SCI3_CE_LIVES:-300}" > "$OUT/loader-$1.txt" 2> "$OUT/loader-$1.err"
+}
+{ loader old > "$OUT/loader-old.log" 2>&1 || echo "driver old stopped" > "$OUT/loader-old.txt"; } &
+{ loader new > "$OUT/loader-new.log" 2>&1 || echo "driver new stopped" > "$OUT/loader-new.txt"; } &
 
 echo "-- the two engines on one model --"
 # shellcheck disable=SC2086
@@ -79,10 +107,15 @@ fi
 head -n 20 "$OUT/ce-new.own.txt"
 wait
 echo "-- the Windows CE reader's suites on SCI3 --"
-for name in reader reader-pvr reader-pvr-read boot; do
+for name in reader reader-pvr reader-pvr-read boot generic generic-pvr-read; do
     if [ "$(cat "$OUT/$name.status")" = ok ]; then echo "PASS  $name: $(tail -n 1 "$OUT/$name.txt")"
     else echo "FAIL  $name: $(tail -n 3 "$OUT/$name.txt" | cut -c1-300)"; status=1; fi
 done
+echo "-- the generic module's reader on both drivers --"
+if cmp "$OUT/loader-old.txt" "$OUT/loader-new.txt" && grep -q ' requests in ' "$OUT/loader-new.txt"; then
+    echo "PASS  the same results: $(tail -n 1 "$OUT/loader-new.txt")"
+    echo "old driver"; cat "$OUT/loader-old.err"; echo "SCI3"; cat "$OUT/loader-new.err"
+else echo "FAIL  loader: $(tail -n 2 "$OUT/loader-old.err" "$OUT/loader-new.err" "$OUT/loader-new.log" 2>/dev/null | cut -c1-300)"; status=1; fi
 echo "-- the music by runs --"
 # shellcheck disable=SC2086
 if $CC $WARN $SAN $READER -DKUI_SCI3=1 -DSCI3_HOST=1 -DSCI3_HOST_REGION=1 -DKUI_ARMADA_CE_EXCERPT=1 \

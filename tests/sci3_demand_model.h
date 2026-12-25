@@ -69,8 +69,9 @@ void sci3_host_write(uint32_t address, uint32_t value, unsigned width) {
         const bool high = (value & 0x80u) != 0;
         if(high && !m.cs_high) {
             /* As the model's bus callback: deselected only after the last
-             * byte has ended, with no error pending. */
-            assert(!(m.ssr & 0x38u) && (m.ssr & 0x04u));
+             * byte has ended, with no error pending, but for the framing
+             * error of a latched fault: SCI3 lets the card go with it. */
+            assert(!m.healthy || (!(m.ssr & 0x38u) && (m.ssr & 0x04u)));
             card.cmd_len = 0;
         }
         m.cs_high = high;
