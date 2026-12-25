@@ -1,9 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Pack discs, step A: proof of the hand-over hook (spec)
 
-Status: **written spec, 11 December 2026. Documentation only. Nothing here
-is built. No host run of new code, no console run.** One existing check was
-run for the baseline: `python3 tools/check_gui_lines.py`.
+Status: **built on 25 December 2026, not reviewed, not delivered, no console
+run.** Checks 1 to 7 are in [section 17](#17-build-record-25-december-2026).
+The review (check 8) and the delivery (section 9) are open. Sections 1 to 16
+are the spec as written on 11 December 2026, when nothing was built and one
+existing check was run for the baseline:
+`python3 tools/check_gui_lines.py`.
 
 The owner, 11 December 2026: "Yes, write the spec for step A on Fable at
 max".
@@ -866,3 +869,62 @@ Nothing is started on Fable without the owner's go-ahead for that step.
 
 The build is best run in this session, where the owner's transfer file
 still is; otherwise 6.4 needs one of the three ZIPs again.
+
+## 17. Build record, 25 December 2026
+
+Host and build results only. Nothing here ran on a Dreamcast.
+
+### 17.1 Commits
+
+| Commit | Content |
+|---|---|
+| `a65a0848` | The merge of the CD music line at `691b5806` |
+| `7ae8ea04` | Tests: `stc sr` and `ldc sr` in `tests/sh4_mini.py`; nothing else was missing |
+| `97deb7a6` | The stub, its tool, 6.3, and this branch in `docs/gui-lines.json` |
+| `8954c309` | The core module, 6.1, 6.2, and the 6.4 test |
+| `b0cb56ea` | **The behaviour change**: K-UI prepares the hook |
+
+The merge had conflicts in three files, each of them two additions at one
+place behind their own switches, and kept both sides:
+`src/loader/retail_async.c` (three places),
+`tools/native_standalone_symbols.py`, and the reader-inputs hash in
+`config/distribution.json`, computed again for the merged sources.
+
+### 17.2 Checks
+
+| Check | Result |
+|---|---|
+| 1. Lines | `check_gui_lines.py` passed at the merge. **It fails since:** the Windows CE line pushed 68 more commits, up to `314d063a`: K-UI's menus, covers and file pages, and no file under `src/loader`. They were not merged. A K-UI for delivery needs that merge first |
+| 1. Modules rebuilt from the merge | **All the same bytes.** This line's reader `9e2427c951f6`; the 12 CD music readers with runs and the 15 without; `9b45e89e94cc`; the stand-alone `8ba142e721b5`; Deep Fighter `f6419bb24044`; reader Y `091554d03891`; Cleopatra's `2109d2a0ef78`. The 24 Windows CE recipes give the payloads recorded in `evidence/cdda-cleopatra-build/results/wince-readers.txt`. The Standard reader `9209cc9e1e42` was not rebuilt: its tool replays recorded commits, not the merge |
+| 2. `make test-pack-hook` | Passed: 36,730 checks of the preparation, 28 tests of the stub |
+| 2. The owner's transfer file (6.4) | **Not run: the file was not in the build session.** The test's comparison ran only on an authored stand-in, to see that it works |
+| 3. `make -k test` at `b0cb56ea` | Three targets fail: `test-ce-gd-completion-lifecycle`, `test-ce-virtual-vram-copy`, `test-toy-test-switches`. Each compares sources with an earlier state, and each fails with the same message alone at the merge `a65a0848`. Whether they failed on the two lines before the merge was not run |
+| 4. Reader inputs | `89a0bd5b69ac1fb39ca2081ecaa0869becf851d14fa579418f20b447fa02b5b9`, the recorded value |
+| 5. K-UI | `b0cb56ea381d`: 4,071,444 bytes, SHA-256 `9cca0d3d1fc63264de47a680dff2efae9881fdc5707de0343490b15070fc2cc1`. The same build at the merge, `a65a0848a2ed`: 4,053,092 bytes. The hook adds 18,352 |
+| 6. The reader for the ZIP | Built at `9e2427c9`: SHA-256 `72c1e170...c57b78`. `tools/run_native_foreground_launch_route.py`, the command of `foreground-launch-route-tests`, passes on that file with this K-UI's source: `retail-physical.kui` |
+| 7. The wiring against 4.1 | Read. Without a switch file a foreground launch looks up the two names and does nothing else new; any other launch does not even look |
+
+The stub is 496 bytes of the 1,536 allowed. Its deepest stack is 44 of 224
+bytes, the reader's 36 included.
+
+KallistiOS and the compiler were built in the session by
+`tools/setup_kos.sh`, with `gnu_mirror=ftp.gnu.org` because the network
+rules refuse the usual mirror. This K-UI's KallistiOS banner carries that
+build's date.
+
+### 17.3 Where the build differs from the spec
+
+- **`Makefile.dc` is unchanged.** Section 5 puts the new object there, but
+  the file counts whole as a reader input, so any line in it fails check 4.
+  `src/apps/pack_hook_object.c` includes the core file instead, and K-UI's
+  link takes every C file of `src/apps`.
+- At most 32 files named `GINXFER.BIN` are noted; more means no hook. The
+  spec has no such number.
+- Volume descriptors other than primary, supplementary and terminator, and
+  versions other than 1, count as not understood.
+- The read-back compares the neighbours' 2,048 data bytes. The sync, header
+  and error-correction bytes of a raw neighbour are copied from the image
+  and not compared: the production reader does not hand them out.
+- `tests/pack_hook_model.py` is a new file: 6.3 and 6.4 share the model of
+  the reader.
+- `tests/test_games_native_cdda_route.py` links the new module.
