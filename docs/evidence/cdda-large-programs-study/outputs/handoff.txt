@@ -1,0 +1,22 @@
+== the hand-over today, the whole file
+  the stage's line: MEMORY FIT: T15003M
+  size at the hand-over: 4932582 of 4932582
+  8C014266: 0089 -> 0084
+  8C044006: 0089 -> 0084
+  halfwords changed: 2
+== the hand-over today, after the direct tail's cut
+  the stage's line: MEMORY FIT: T15003M
+  size at the hand-over: 4932576 of 4932582
+  halfwords changed: 0
+== the hand-over proposed, the whole file
+  the stage's line: MEMORY FIT: T15003M
+  size at the hand-over: 4932582 of 4932582
+  8C014266: 0089 -> 0084
+  8C044006: 0089 -> 0084
+  halfwords changed: 2
+== the hand-over proposed, after the direct tail's cut
+  the stage's line: MEMORY FIT: T15003M
+  size at the hand-over: 4932576 of 4932582
+  8C014266: 0089 -> 0084
+  8C044006: 0089 -> 0084
+  halfwords changed: 2

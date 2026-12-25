@@ -1,0 +1,189 @@
+### the heap start of L.O.L. (662) and Expendable (US, 424), no reader
+== 662, lease 0 
+end: step limit at 8c0d3862 after 8000000 steps, firmware calls 0, unknown 0
+at the heap start: stack 8c00f3a0; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+== 424, lease 0 
+end: step limit at 8c0da26a after 30000000 steps, firmware calls 0, unknown 0
+at the heap start: stack 8c00f3bc; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+
+### Expendable (J): no reader; the largest lease that still fits and the next 32 bytes; the two readers; then
+### the everyday reader with the two proposed halfwords, every request listed
+== 1098, lease 0 
+end: step limit at 8c0d85ea after 100000001 steps, firmware calls 9, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8c4dab40 (133121 bytes asked); 91936 bytes were left under it
+== 1098, lease 36f60 
+REFUSED: allocate 1098 bytes from 8c0347e6 at step 56084812
+REFUSED: allocate 133121 bytes from 8c034a8c at step 56889694
+end: step limit at 8c0d85ea after 100000001 steps, firmware calls 10, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8c4fb380 (9000000 bytes asked); 0 bytes were left under it
+== 1098, lease 36f80 
+REFUSED: allocate 9000000 bytes from 8c043fba at step 56015180
+end: step limit at 8c0d85ea after 100000001 steps, firmware calls 9, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cd6ffa0 (133121 bytes asked); 8866816 bytes were left under it
+== 1098, lease 37000 
+REFUSED: allocate 9000000 bytes from 8c043fba at step 56015180
+end: step limit at 8c0d85ea after 100000001 steps, firmware calls 9, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cd6ffa0 (133121 bytes asked); 8866688 bytes were left under it
+== 1098, lease 47000 
+REFUSED: allocate 9000000 bytes from 8c043fba at step 56015180
+end: step limit at 8c0d85ea after 100000001 steps, firmware calls 9, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cd6ffa0 (133121 bytes asked); 8801152 bytes were left under it
+== 1098, lease 47000 8c044006:0089:0084 8c014266:0089:0084
+    19825294  release 8c4c4400 from 8c01494a
+    19825352  allocate 00af4be0 from 8c01494a -> 8c50b420
+    19825405  allocate 00047000 from 8c01494a -> 8c4c4400
+    19825453  release 8c50b420 from 8c01494a
+    19825511  lease calls: placeholder -> 8c50b420, lease -> 8c4c4400
+    53446038  allocate 0026b800 from 8c014b42 -> 8cd94800
+    55268573  open z_font.pvr (131088 bytes) from 8c0136ce
+    55268691  allocate 00020801 from 8c013704 -> 8cd73fc0
+    55268867  read 65 sectors to 8cd73fc0 from 8c0347fc
+    55268946  release 8cd73fc0 from 8c013744
+    55270964  allocate 00004000 from 8c015de2 -> 8cd907e0
+    55271501  open MANATEE.DRV (33408 bytes) from 8c0346f0
+    55271640  allocate 00008801 from 8c034a8c -> 8cd87fa0
+    55271830  read 17 sectors to 8cd87fa0 from 8c0347fc
+    55323683  release 8cd87fa0 from 8c015e2c
+    56015180  allocate 00845440 from 8c043fba -> 8c54b380
+    56082167  release 00000000 from 8c0149f0
+    56084650  open chars.dat (1098 bytes) from 8c0346f0
+    56084817  allocate 0000044a from 8c0347e6 -> 8c54af00
+    56084883  read 1 sectors to 8c432560 from 8c034834
+    56098114  release 8c54af00 from 8c03486e
+    56812550  release 00000000 from 8c0149f0
+    56815126  open japanese.lbf (26908 bytes) from 8c0346f0
+    56815294  read 13 sectors to 8c434560 from 8c0347fc
+    56815314  read 1 sectors to 8c432560 from 8c034834
+    56893678  release 00000000 from 8c0149f0
+    56896254  open polyfont.pvr (131088 bytes) from 8c0346f0
+    56896393  allocate 00020801 from 8c034a8c -> 8c52ab40
+    56896591  read 65 sectors to 8c52ab40 from 8c0347fc
+    56896699  release 8c52ab40 from 8c05d894
+    56947817  release 00000000 from 8c0149f0
+    56950326  open front3.pvr (110740 bytes) from 8c0346f0
+    56950586  read 55 sectors to 8c54b380 from 8c0347fc
+    57003733  release 00000000 from 8c0149f0
+    57006216  open kanji.pvr (786580 bytes) from 8c0346f0
+    57006476  read 385 sectors to 8c54b380 from 8c0347fc
+end: step limit at 8c0d85ea after 100000000 steps, firmware calls 9, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8c52ab40 (133121 bytes asked); 128800 bytes were left under it
+
+### Incoming (E, 581, and US, 582): English, then the Italian bank's size, with no reader and with each lease
+== 581, lease 0 
+end: step limit at 8c041faa after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 558656 bytes were left under it
+== 581, lease 0 ENGLISH.OSB=1128064
+end: step limit at 8c041faa after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb3efa0 (1128449 bytes asked); 278080 bytes were left under it
+== 581, lease 37000 
+end: step limit at 8c041fae after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 333376 bytes were left under it
+== 581, lease 37000 ENGLISH.OSB=1128064
+end: step limit at 8c041fae after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb3efa0 (1128449 bytes asked); 52800 bytes were left under it
+== 581, lease 47000 
+end: step limit at 8c041fae after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 267840 bytes were left under it
+== 581, lease 47000 ENGLISH.OSB=1128064
+REFUSED: allocate 1128449 bytes from 8c04f654 at step 89970738
+end: step limit at 8c041fb2 after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cbb4f60 (610305 bytes asked); 470528 bytes were left under it
+== 582, lease 0 
+end: step limit at 8c042096 after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 553248 bytes were left under it
+== 582, lease 0 ENGLISH.OSB=1128064
+end: step limit at 8c042096 after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb3efa0 (1128449 bytes asked); 272672 bytes were left under it
+== 582, lease 37000 
+end: step limit at 8c04208c after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 327968 bytes were left under it
+== 582, lease 37000 ENGLISH.OSB=1128064
+end: step limit at 8c04208c after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb3efa0 (1128449 bytes asked); 47392 bytes were left under it
+== 582, lease 47000 
+end: step limit at 8c04208c after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 262432 bytes were left under it
+== 582, lease 47000 ENGLISH.OSB=1128064
+REFUSED: allocate 1128449 bytes from 8c04f750 at step 89996543
+end: step limit at 8c042090 after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cbb4f60 (610305 bytes asked); 465120 bytes were left under it
+
+### Incoming (US) with the everyday lease, every request listed
+== 582, lease 47000 
+    53734903  release 8cafc660 from 8c05032c
+    53734961  allocate 004bc980 from 8c05032c -> 8cb43680
+    53735014  allocate 00047000 from 8c05032c -> 8cafc660
+    53735062  release 8cb43680 from 8c05032c
+    53735120  lease calls: placeholder -> 8cb43680, lease -> 8cafc660
+    87355649  allocate 003a9800 from 8c050546 -> 8cc56800
+    89858829  open z_font.pvr (131088 bytes) from 8c04fdc4
+    89858947  allocate 00020801 from 8c04fdfa -> 8cc35fc0
+    89859154  release 8cc35fc0 from 8c04fe3a
+    89861220  allocate 00004000 from 8c048398 -> 8cc527e0
+    89928214  release 00000000 from 8c0503de
+    89930709  open MANATEE.DRV (33288 bytes) from 8c04f3fc
+    89930848  allocate 00008801 from 8c04f750 -> 8cc49fa0
+    89932679  open INCOMING.MLT (609056 bytes) from 8c04f3fc
+    89932818  allocate 00095001 from 8c04f750 -> 8cbb4f60
+    89985565  release 8cc49fa0 from 8c048416
+    89985635  release 8cbb4f60 from 8c04841c
+    89996404  open ENGLISH.OSB (846080 bytes) from 8c04f3fc
+    89996543  allocate 000cf001 from 8c04f750 -> 8cb837a0
+    89998122  release 8cb837a0 from 8c048308
+    89998222  allocate 00003c00 from 8c02b10e -> 8cc4ebc0
+    89999807  open levels.txt (11185 bytes) from 8c04f3fc
+    90005114  open generic.txt (128 bytes) from 8c04f3fc
+    90005253  allocate 00000801 from 8c04f750 -> 8cc4e380
+    90010530  open s_africa.txt (1250 bytes) from 8c04f3fc
+    90010669  allocate 00000801 from 8c04f750 -> 8cc4db40
+    90015946  open s_arctic.txt (1278 bytes) from 8c04f3fc
+    90016085  allocate 00000801 from 8c04f750 -> 8cc4d300
+    90021452  open s_atlantic.txt (1306 bytes) from 8c04f3fc
+    90021591  allocate 00000801 from 8c04f750 -> 8cc4cac0
+    90026718  open s_USA.txt (1374 bytes) from 8c04f3fc
+    90026857  allocate 00000801 from 8c04f750 -> 8cc4c280
+    90032044  open s_moon.txt (1363 bytes) from 8c04f3fc
+    90032183  allocate 00000801 from 8c04f750 -> 8cc4ba40
+    90037415  open s_alien.txt (1627 bytes) from 8c04f3fc
+    90037554  allocate 00000801 from 8c04f750 -> 8cc4b200
+    90042726  open sv_USA.txt (953 bytes) from 8c04f3fc
+    90042865  allocate 00000801 from 8c04f750 -> 8cc4a9c0
+    90048277  open sv_atlantic.txt (760 bytes) from 8c04f3fc
+    90048416  allocate 00000801 from 8c04f750 -> 8cc4a180
+    90053738  open sv_arctic.txt (773 bytes) from 8c04f3fc
+    90053877  allocate 00000801 from 8c04f750 -> 8cc49940
+    90059199  open sv_africa.txt (1271 bytes) from 8c04f3fc
+    90059338  allocate 00000801 from 8c04f750 -> 8cc49100
+    90726564  open menu.txt (3373 bytes) from 8c04f3fc
+    90726821  allocate 00001000 from 8c04f4de -> 8cc480e0
+    90751490  release 8cc480e0 from 8c04f532
+    90756726  open phase.txt (2649 bytes) from 8c04f3fc
+    90756983  allocate 00001000 from 8c04f4de -> 8cc480e0
+    90781660  release 8cc480e0 from 8c04f532
+    90782966  allocate 0001a000 from 8c041776 -> 8cc2f0e0
+    90785817  open langref.txt (1583 bytes) from 8c04f3fc
+    90786230  release 8cc2f0e0 from 8c0132bc
+    90787337  allocate 0001a000 from 8c041776 -> 8cc2f0e0
+    90791418  open langlocal.txt (2068 bytes) from 8c04f3fc
+    90791831  release 8cc2f0e0 from 8c0132bc
+end: step limit at 8c04208c after 100000000 steps, firmware calls 1, unknown 0
+at the heap start: stack 8c00f3c4; written before it: reader stage 8CE00000-8CEFFFFF none, reader low area 8C004000-8C007FFF none
+lowest block 8cb837a0 (847873 bytes asked); 262432 bytes were left under it

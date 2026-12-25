@@ -1,0 +1,6 @@
+T-9702D-50 V1.009: K-UI names 1888290 of 1888290 bytes; after the hand-over: the wanted program
+T-9702N V1.020: K-UI names 1888290 of 1888290 bytes; after the hand-over: the wanted program
+T40602N V1.004: K-UI names 3201376 of 3332420 bytes; after the hand-over: the wanted program
+T22901N V1.007: K-UI names 815104 of 815104 bytes; after the hand-over: the wanted program
+T22901D 50 V1.010: K-UI names 840576 of 840576 bytes; after the hand-over: the wanted program
+T-9702N V1.002: K-UI names 1922582 of 1922582 bytes; after the hand-over: the wanted program

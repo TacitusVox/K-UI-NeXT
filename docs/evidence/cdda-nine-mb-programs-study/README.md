@@ -15,7 +15,8 @@ Plasma Sword (US), E is Plasma Sword (Europe).
 `DIR` is the folder that holds `games/`. `SCRATCH` is an empty folder outside the repository. It takes about 350 MB
 and a bit more than a minute. The script exports the main line at `8f2bfe5d`, applies `trial.patch`, builds five trial
 readers, runs every check, and prints `same` or `DIFFERENT` for each output beside it. From an empty folder on 24
-December all ten said `same`.
+December all ten said `same`. A second reader ran it again on 25 December (UTC): ten times `same`, in about
+four minutes on a busy machine.
 
 ## Files
 
@@ -55,4 +56,6 @@ December all ten said `same`.
 - **`facts.py` finds a wait by its shape:** a loop whose last instruction goes back to its first and that neither
   counts nor compares sizes. It looks only at functions the study names. The logo's own program, `CAP_LOGO.BIN`, is
   not on hand.
+- **Not in these scripts:** the stack depth (9,460 bytes), the later memory blocks and the seven logo files. The study's
+  section 3 says how they were found.
 - **`places.txt`:** a star marks a function that is in a program but that nothing in it leads to.
