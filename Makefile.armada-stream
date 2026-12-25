@@ -341,12 +341,13 @@ override ARMADA_AUDIO_EXTRA_CHECK := python3 tools/check_armada_ce_excerpt.py --
 # wince-vram-stream.md, console-proven with CD music Off on 20 Nov 2026), and
 # the module's build also runs the halfword-width check of that path on the
 # linked reader. Background reader only; it needs the small stack's room. On by
-# default only in Virtua Cop 2's module, so every other module stays
-# byte-identical; 0 rebuilds that module without it, as the layout-only control
-# 0414c2d08b02.
+# default only in Virtua Cop 2's module and KISS Psycho Circus's, so every other
+# module stays byte-identical; 0 rebuilds Virtua Cop 2's without it, as the
+# layout-only control 0414c2d08b02.
 # With SCI3 and the music by runs any kernel's module may take them: that
-# reader has the room without the small stack.
-KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL)),1,0)
+# reader has the room without the small stack. KISS Psycho Circus (US) streams
+# its movies this way (the same record), so its module is built only there.
+KUI_CE_CDDA_VRAM_DMA ?= $(if $(filter VIRTUA_COP_2,$(KUI_WINCE_CDDA_BAM4_KERNEL))$(filter KISS_PSYCHO_CIRCUS,$(KUI_WINCE_CDDA_WWP_KERNEL)),1,0)
 ifeq ($(KUI_CE_CDDA_VRAM_DMA),1)
 ifneq ($(KUI_CE_SCI3):$(KUI_CE_CDDA_RUNS),1:1)
 ifneq ($(KUI_WINCE_CDDA_BAM4_KERNEL),VIRTUA_COP_2)
