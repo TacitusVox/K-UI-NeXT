@@ -1,0 +1,31 @@
+dma start: 646 bytes, 10 literal holes
+submit window: 12 bytes, 0 literal holes
+gate: 96 bytes, 0 literal holes
+ready: 24 bytes, 0 literal holes
+consumer: 158 bytes, 3 literal holes
+initializer: 344 bytes, 9 literal holes
+second initializer: 690 bytes, 8 literal holes
+constructor: 802 bytes, 19 literal holes
+server: 552 bytes, 22 literal holes
+wrapper: 104 bytes, 0 literal holes
+api: 204 bytes, 7 literal holes
+v-blank handler: 224 bytes, 5 literal holes
+timer code: 446 bytes, 15 literal holes
+exit pair: 112 bytes, 8 literal holes
+start routine to the pd call: 88 bytes, 0 literal holes
+107 pd 2.02 string yes | dma start 8C049894; submit window 8C049A0E; gate 8C049B28; ready 8C049B98; consumer 8C049BB4; initializer 8C049310; second initializer 8C049468; constructor 8C04A0AC; server 8C0249C0; wrapper 8C024548; api 8C012354; v-blank handler 8C02414C; timer code 8C027910; exit pair 8C0137F4; start routine to the pd call -
+125 pd 2.02 string yes | dma start 8C030D28; submit window 8C030EA2; gate 8C030FBC; ready 8C03102C; consumer 8C031048; initializer 8C0307A4; second initializer 8C0308FC; constructor 8C0317EC; server 8C02F354; wrapper 8C02EEDC; api 8C02A1A8; v-blank handler 8C02EAE0; timer code 8C02E3B8; exit pair 8C0349A8; start routine to the pd call -
+156 pd 2.02 string yes | dma start 8C029DB8; submit window 8C029F32; gate 8C02A04C; ready 8C02A0BC; consumer 8C02A0D8; initializer 8C029834; second initializer 8C02998C; constructor 8C02A5D0; server 8C01B4D4; wrapper 8C01B05C; api 8C01264C; v-blank handler 8C01AC60; timer code 8C014158; exit pair 8C0137BC; start routine to the pd call 8C03B4A4
+423 pd 2.02 string yes | dma start 8C0304D8; submit window 8C030652; gate 8C03076C; ready 8C0307DC; consumer 8C0307F8; initializer 8C02FF54; second initializer 8C0300AC; constructor 8C030F9C; server 8C02EB04; wrapper 8C02E68C; api 8C029958; v-blank handler 8C02E290; timer code 8C02DB68; exit pair 8C03419C; start routine to the pd call -
+439 pd 2.02 string yes | dma start 8C032920; submit window 8C032A9A; gate 8C032BB4; ready 8C032C24; consumer 8C032C40; initializer 8C03239C; second initializer 8C0324F4; constructor 8C033138; server 8C0203C4; wrapper 8C01FF4C; api 8C01216C; v-blank handler 8C01FB50; timer code 8C01407C; exit pair 8C014CB0; start routine to the pd call -
+480 pd 2.02 string yes | dma start 8C032920; submit window 8C032A9A; gate 8C032BB4; ready 8C032C24; consumer 8C032C40; initializer 8C03239C; second initializer 8C0324F4; constructor 8C033138; server 8C0203C4; wrapper 8C01FF4C; api 8C01216C; v-blank handler 8C01FB50; timer code 8C01407C; exit pair 8C014CB0; start routine to the pd call -
+647 pd 2.02 string yes | dma start 8C032EA0; submit window 8C03301A; gate 8C033134; ready 8C0331A4; consumer 8C0331C0; initializer 8C03291C; second initializer 8C032A74; constructor 8C0336B8; server 8C020958; wrapper 8C0204E0; api 8C01216C; v-blank handler 8C0200E4; timer code 8C01407C; exit pair 8C014808; start routine to the pd call -
+648 pd 2.02 string yes | dma start 8C0311A0; submit window 8C03131A; gate 8C031434; ready 8C0314A4; consumer 8C0314C0; initializer 8C030C1C; second initializer 8C030D74; constructor 8C0319B8; server 8C01F35C; wrapper 8C01EEE4; api 8C01216C; v-blank handler 8C01EAE8; timer code 8C01407C; exit pair 8C014808; start routine to the pd call -
+649 pd 2.02 string yes | dma start 8C032948; submit window 8C032AC2; gate 8C032BDC; ready 8C032C4C; consumer 8C032C68; initializer 8C0323C4; second initializer 8C03251C; constructor 8C033160; server 8C02051C; wrapper 8C0200A4; api 8C01216C; v-blank handler 8C01FCA8; timer code 8C01407C; exit pair 8C014CB0; start routine to the pd call -
+658 pd 2.02 string yes | dma start 8C053264; submit window 8C0533DE; gate 8C0534F8; ready 8C053568; consumer 8C053584; initializer 8C052CE0; second initializer 8C052E38; constructor 8C053A7C; server 8C03DC40; wrapper 8C03D7C8; api 8C01D4D4; v-blank handler 8C03D3CC; timer code 8C03D070; exit pair 8C01F784; start routine to the pd call -
+659 pd 2.02 string yes | dma start 8C0515D0; submit window 8C05174A; gate 8C051864; ready 8C0518D4; consumer 8C0518F0; initializer 8C05104C; second initializer 8C0511A4; constructor 8C051DE8; server 8C03C5F0; wrapper 8C03C178; api 8C01CB38; v-blank handler 8C03BD7C; timer code 8C03BA20; exit pair 8C01EDE8; start routine to the pd call -
+665 pd 2.02 string yes | dma start 8C030BD8; submit window 8C030D52; gate 8C030E6C; ready 8C030EDC; consumer 8C030EF8; initializer 8C030654; second initializer 8C0307AC; constructor 8C0313F0; server 8C01F3D4; wrapper 8C01EF5C; api 8C01216C; v-blank handler 8C01EB60; timer code 8C0136F4; exit pair 8C014328; start routine to the pd call 8C0CD448
+731 pd 2.02 string yes | dma start 8C030C50; submit window 8C030DCA; gate 8C030EE4; ready 8C030F54; consumer 8C030F70; initializer 8C0306CC; second initializer 8C030824; constructor 8C03147C; server 8C02EFFC; wrapper 8C02EB84; api 8C03361C; v-blank handler 8C02E788; timer code 8C02699C; exit pair 8C0255C4; start routine to the pd call -
+875 pd 2.02 string yes | dma start 8C041C94; submit window 8C041E0E; gate 8C041F28; ready 8C041F98; consumer 8C041FB4; initializer 8C041710; second initializer 8C041868; constructor 8C0424AC; server 8C030B6C; wrapper 8C0306F4; api 8C016F58; v-blank handler 8C0302F8; timer code 8C02FF9C; exit pair 8C017E34; start routine to the pd call 8C05B438
+881 pd 2.02 string yes | dma start 8C049438; submit window 8C0495B2; gate 8C0496CC; ready 8C04973C; consumer 8C049758; initializer 8C048EB4; second initializer 8C04900C; constructor 8C049C50; server 8C022BAC; wrapper 8C022734; api 8C012354; v-blank handler 8C022338; timer code 8C014214; exit pair 8C013438; start routine to the pd call -
+programs read 426 with any part or the version string 15

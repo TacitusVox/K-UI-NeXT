@@ -1,0 +1,156 @@
+032 CALL PROOF 0 -> 1 call 8C01FF4E pool 8C988A00-8D000000
+033 CALL PROOF 0 -> 1 call 8C01FF02 pool 8C986F00-8D000000
+107 size 1586164 extent 1586164
+  driver: submit 8C049A0E server 8C0249C0 completion call 8C024A24 slot 8C024ADC | manager cell 8C1FAA98 lock cell 8C04BF34 gun flag 8C1D2D7C | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C1D33AC argument 8C1D33B0, TMU2 callback 8C1D33B4 argument 8C1D33B8
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C029224 slot 00000000 release 8C0293D4 (head yes) | start-up call: today no, with NEG no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the data-word pass family 2 count 3 entries 8C0137F4 8C01382E 8C0DF6C8 00000000
+  pair places 1; interior scan of the five windows: plain no, with data words yes
+  serial family 1 vector 8C028EE0
+125 size 837444 extent 837444
+  driver: submit 8C030EA2 server 8C02F354 completion call 8C02F3B8 slot 8C02F470 | manager cell 8C0E378C lock cell 8C033674 gun flag 8C0E250C | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0E1F9C argument 8C0E1FA0, TMU2 callback 8C0E1FA4 argument 8C0E1FA8
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C02C704 slot 8C079504 release 8C02C8B4 (head yes) | start-up call: today no, with NEG no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C0349A8 8C0349E2 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C02C3C0
+156 CALL PROOF 0 -> 1 call 8C03B4DA pool 8C18C940-8D000000
+156 size 558756 extent 558756
+  driver: submit 8C029F32 server 8C01B4D4 completion call 8C01B538 slot 8C01B5F0 | manager cell 8C0A50F8 lock cell 8C02C458 gun flag 8C0A1F8C | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C099430 argument 8C099434, TMU2 callback 8C099438 argument 8C09943C
+  controller start call 8C03B4F8 (its one target) buffers RX 8C0BA740-8C0C6740 TX 8C0C6760-8C0CC760, both after the file's end 8C0986A4
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01459C slot 8C03B58C release 8C01474C (head yes) | start-up call: today no, with NEG yes at 8C03B4DA
+  pool 8C18C940-8D000000 (15152832 bytes) lease 290816: quarter rule met, clear of the stage window yes, over the program no, placement yes
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the data-word pass family 12 count 2 entries 8C0137BC 8C0137F6 00000000 00000000
+  pair places 1; interior scan of the five windows: plain no, with data words yes
+  serial family 1 vector 8C01F5E4
+220 CALL PROOF 0 -> 1 call 8C01FF0A pool 8C9B4FA0-8D000000
+423 size 854484 extent 854484
+  driver: submit 8C030652 server 8C02EB04 completion call 8C02EB68 slot 8C02EC20 | manager cell 8C0E7B9C lock cell 8C032E24 gun flag 8C0E691C | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0E63AC argument 8C0E63B0, TMU2 callback 8C0E63B4 argument 8C0E63B8
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C02BEB4 slot 8C0A0240 release 8C02C064 (head yes) | start-up call: today yes, with NEG yes at 8C0A01B8
+  pool 8C488E80-8D000000 (12022144 bytes) lease 290816: quarter rule met, clear of the stage window yes, over the program no, placement yes
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: today's pass family 2 count 3 entries 8C03419C 8C0341D6 8C079AE0 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C02BB70
+439 size 1527696 extent 1527696
+  driver: submit 8C032A9A server 8C0203C4 completion call 8C020428 slot 8C0204E0 | manager cell 8C19BBFC lock cell 8C034FC0 gun flag 8C191C84 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C185588 argument 8C18558C, TMU2 callback 8C185590 argument 8C185594
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01346C slot 8C128480 release 8C01361C (head yes) | start-up call: today yes, with NEG yes at 8C12840E
+  pool 8CED0600-8D000000 (1243648 bytes) lease 290816: quarter rule met, clear of the stage window no, over the program no, placement no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C014CB0 8C014CEA 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C01F128
+480 size 1527600 extent 1527600
+  driver: submit 8C032A9A server 8C0203C4 completion call 8C020428 slot 8C0204E0 | manager cell 8C19BB9C lock cell 8C034FC0 gun flag 8C191C24 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C185528 argument 8C18552C, TMU2 callback 8C185530 argument 8C185534
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01346C slot 8C12845C release 8C01361C (head yes) | start-up call: today yes, with NEG yes at 8C1283EA
+  pool 8CED05A0-8D000000 (1243744 bytes) lease 290816: quarter rule met, clear of the stage window no, over the program no, placement no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C014CB0 8C014CEA 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C01F128
+647 size 2845996 extent 2845996
+  driver: submit 8C03301A server 8C020958 completion call 8C0209BC slot 8C020A74 | manager cell 8C2DD99C lock cell 8C035540 gun flag 8C2D3A24 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C2C7328 argument 8C2C732C, TMU2 callback 8C2C7330 argument 8C2C7334
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01346C slot 8C20F398 release 8C01361C (head yes) | start-up call: today yes, with NEG yes at 8C20F326
+  pool 8CEED800-8D000000 (1124352 bytes) lease 290816: quarter rule FAILS, clear of the stage window no, over the program no, placement no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C014808 8C014842 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C01F6BC
+648 size 3188676 extent 3188676
+  driver: submit 8C03131A server 8C01F35C completion call 8C01F3C0 slot 8C01F478 | manager cell 8C3313D0 lock cell 8C033840 gun flag 8C32746C | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C31ADC8 argument 8C31ADCC, TMU2 callback 8C31ADD0 argument 8C31ADD4
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01346C slot 8C243678 release 8C01361C (head yes) | start-up call: today yes, with NEG yes at 8C243606
+  pool 8CEEB2C0-8D000000 (1133888 bytes) lease 290816: quarter rule FAILS, clear of the stage window no, over the program no, placement no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C014808 8C014842 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C01E104
+649 size 3440692 extent 3440692
+  driver: submit 8C032AC2 server 8C02051C completion call 8C020580 slot 8C020638 | manager cell 8C36EC9C lock cell 8C034FE8 gun flag 8C364D24 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C358628 argument 8C35862C, TMU2 callback 8C358630 argument 8C358634
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01346C slot 8C282588 release 8C01361C (head yes) | start-up call: today yes, with NEG yes at 8C282516
+  pool 8CEE26A0-8D000000 (1169760 bytes) lease 290816: quarter rule met, clear of the stage window no, over the program no, placement no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C014CB0 8C014CEA 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C01F280
+658 size 554788 extent 554788
+  driver: submit 8C0533DE server 8C03DC40 completion call 8C03DCA4 slot 8C03DD5C | manager cell 8C0FA0B8 lock cell 8C055904 gun flag 8C0E53A8 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0E4E38 argument 8C0E4E3C, TMU2 callback 8C0E4E40 argument 8C0E4E44
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01E7D4 slot 8C062C3C release 8C01E984 (head yes) | start-up call: today yes, with NEG yes at 8C062BE6
+  pool 8C13D5A0-8C33D5A0 (2097152 bytes) lease 290816: quarter rule met, clear of the stage window yes, over the program no, placement yes
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C01F784 8C01F7BE 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C03C5B8
+659 size 586116 extent 586116
+  driver: submit 8C05174A server 8C03C5F0 completion call 8C03C654 slot 8C03C70C | manager cell 8C101A7C lock cell 8C053C70 gun flag 8C0ECD70 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0EC800 argument 8C0EC804, TMU2 callback 8C0EC808 argument 8C0EC80C
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C01DE38 slot 8C06219C release 8C01DFE8 (head yes) | start-up call: today yes, with NEG yes at 8C062146
+  pool 8C1160E0-8C3160E0 (2097152 bytes) lease 290816: quarter rule met, clear of the stage window yes, over the program no, placement yes
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the data-word pass family 12 count 2 entries 8C01EDE8 8C01EE22 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C03AF68
+665 CALL PROOF 0 -> 1 call 8C0CD47E pool 8CE465E0-8D000000
+665 size 1317784 extent 1317784
+  driver: submit 8C030D52 server 8C01F3D4 completion call 8C01F438 slot 8C01F4F0 | manager cell 8C1603D4 lock cell 8C033278 gun flag 8C156470 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C152174 argument 8C152178, TMU2 callback 8C15217C argument 8C152180
+  controller start call 8C0CD49C (its one target) buffers RX 8CCC4AA0-8CCD0AA0 TX 8CCD0AC0-8CCD6AC0, both after the file's end 8C151B98
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C012AE4 slot 8C0CD530 release 8C012C94 (head yes) | start-up call: today no, with NEG yes at 8C0CD47E
+  pool 8CE465E0-8D000000 (1808928 bytes) lease 290816: quarter rule met, clear of the stage window no, over the program no, placement no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C014328 8C014362 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C01E17C
+731 size 450204 extent 450204 (no extent proof)
+  driver: submit 8C030DCA server 8C02EFFC completion call 8C02F060 slot 8C02F118 | manager cell 8C08D9A0 lock cell 8C033304 gun flag 8C08C120 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0820D0 argument 8C0820D4, TMU2 callback 8C0820D8 argument 8C0820DC
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C029ED4 slot 8C06583C release 8C02A084 (head yes) | start-up call: today yes, with NEG yes at 8C0657B4
+  pool 8C110EC0-8D000000 (15659328 bytes) lease 290816: quarter rule met, clear of the stage window yes, over the program no, placement yes
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C0255C4 8C0255FE 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C029B90
+867 CALL PROOF 0 -> 1 call 8C0101C2 pool 8C23E460-8CE40000
+871 CALL PROOF 0 -> 1 call 8C0101C2 pool 8C23E8C0-8CE40000
+875 CALL PROOF 0 -> 1 call 8C05B46E pool 8C107980-8D000000
+875 size 388420 extent 388420
+  driver: submit 8C041E0E server 8C030B6C completion call 8C030BD0 slot 8C030C88 | manager cell 8C0BC2F0 lock cell 8C044334 gun flag 8C0B7C0C | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0B769C argument 8C0B76A0, TMU2 callback 8C0B76A4 argument 8C0B76A8
+  controller start call 8C05B48C (its one target) buffers RX 8C0DE3E0-8C0EA3E0 TX 8C0EA400-8C0F0400, both after the file's end 8C06ED44
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C0178D0 slot 8C05B520 release 8C017A80 (head yes) | start-up call: today no, with NEG yes at 8C05B46E
+  pool 8C107980-8D000000 (15697536 bytes) lease 290816: quarter rule met, clear of the stage window yes, over the program no, placement yes
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C017E34 8C017E6E 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C02F458
+881 size 612540 extent 612540
+  driver: submit 8C0495B2 server 8C022BAC completion call 8C022C10 slot 8C022CC8 | manager cell 8C0EE078 lock cell 8C04BAD8 gun flag 8C0CDE48 | parts bound yes, each callback named by one word yes
+  timers: TMU1 callback 8C0A6460 argument 8C0A6464, TMU2 callback 8C0A6468 argument 8C0A646C
+  controller start call: another start-up form
+  heap: plain scan 1, syMalloc 2.01 scan -1, family 1 initializer 8C015434 slot 8C079274 release 8C0155E4 (head yes) | start-up call: today no, with NEG no
+  exits today: none family 0 count 0 entries 00000000 00000000 00000000 00000000
+  exits with the pair: the rule pass family 12 count 2 entries 8C013438 8C013472 00000000 00000000
+  pair places 1; interior scan of the five windows: plain yes, with data words yes
+  serial family 1 vector 8C025C78
+programs 426, records today 264, records moved by the prototypes 0, call proofs changed 8, programs with the exit pair 15, with the whole driver 15
