@@ -38,7 +38,8 @@ static bool valid(const struct kui_games_metadata *table) {
 }
 const struct kui_games_metadata_entry *kui_games_metadata_find(const struct kui_games_metadata *table,const char *path,const char *group) {
     struct kui_games_activity_entry key;
-    if(!table || table->count>KUI_GAMES_METADATA_CAP || !kui_games_activity_key(&key,path,group))return NULL;
+    /* No entry can match in an empty table: do not normalise the path. */
+    if(!table || !table->count || table->count>KUI_GAMES_METADATA_CAP || !kui_games_activity_key(&key,path,group))return NULL;
     for(unsigned i=0;i<table->count;i++)if(!strcmp(table->entries[i].path,key.path) && !strcmp(table->entries[i].group,key.group))return &table->entries[i];
     return NULL;
 }

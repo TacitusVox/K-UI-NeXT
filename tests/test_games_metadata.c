@@ -6,6 +6,12 @@
 #include <string.h>
 static unsigned checks;
 #define CHECK(condition) do {++checks;assert(condition);} while(0)
+/* Linked with --wrap: counts the path keys the table code builds. */
+static unsigned key_builds;
+bool __real_kui_games_activity_key(struct kui_games_activity_entry *,const char *,const char *);
+bool __wrap_kui_games_activity_key(struct kui_games_activity_entry *out,const char *path,const char *group) {
+    ++key_builds;return __real_kui_games_activity_key(out,path,group);
+}
 static void put32(uint8_t *p,uint32_t n) {for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(n>>(8*i));}
 static unsigned get16(const uint8_t *p) {return p[0]|(unsigned)p[1]<<8;}
 static void seal(uint8_t *wire,size_t bytes) {put32(wire+32,kui_crc32(0,wire+40,bytes-40));put32(wire+36,kui_crc32(0,wire,36));}
@@ -95,6 +101,17 @@ int main(void) {
     before->entries[2]=e;
     CHECK(!memcmp(decoded,before,sizeof(*decoded)));
     e=entry(201);CHECK(!kui_games_metadata_upsert(decoded,&e) && !memcmp(decoded,before,sizeof(*decoded)));
+    /* A table with no entries has no edit for any path. It answers without
+     * building the path's key, which the Games list would otherwise pay for
+     * on every row it reads. */
+    memset(table,0,sizeof(*table));memset(e.group,'a',32);e.group[32]=0;key_builds=0;
+    CHECK(!kui_games_metadata_find(table,"/Games/Game/disc.gdi","") && !kui_games_metadata_find(table,"/Games",e.group) &&
+        !kui_games_metadata_find(table,"not a path","") && !kui_games_metadata_find(NULL,"/Games/Game/disc.gdi",""));
+    CHECK(!key_builds);
+    e=entry(5);CHECK(kui_games_metadata_upsert(table,&e) && table->count==1);key_builds=0;
+    CHECK(kui_games_metadata_find(table,"0:/GAMES/GAME-005/DISC.GDI","")==&table->entries[0] && key_builds==1);
+    CHECK(!kui_games_metadata_find(table,"/games/game-006/disc.gdi","") && key_builds==2);
+    CHECK(!kui_games_metadata_find(table,"not a path","") && key_builds==3);
     free(table);free(decoded);free(before);free(wire);free(changed);
     printf("PASS Games metadata: %u canonical path/edit/capacity/semantic corruption checks\n",checks);return 0;
 }

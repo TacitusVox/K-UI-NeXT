@@ -15,10 +15,11 @@
  * games-detail, games-error, games-advanced, games-probe,
  * games-probe-loading, games-image-probe, games-image-probe-loading,
  * games-retail, games-retail-loading, games-retail-invalid, games-ce-probe, games-list-art,
- * games-retail-cd-plain, games-retail-cd-scrambled,
+ * games-retail-cd-plain, games-retail-cd-scrambled, games-retail-checking, games-retail-cards-failed,
+ * games-retail-manual-opening, games-retail-manual-missing,
  * games-compact, games-gallery, games-gallery-turning, games-gallery-turn-unheld, games-scan, games-detail-art, home-files, home-ripper,
- * files, files-root, files-actions, files-actions-locked, files-pick,
- * files-copy, files-delete, files-refused, files-info, files-info-file,
+ * files, files-free, files-root, files-actions, files-actions-locked, files-pick,
+ * files-copy, files-delete, files-saves, files-saves-move, files-saves-rename, files-refused, files-info, files-info-file,
  * files-view, files-copying, files-keyboard, network, ftp-starting, ftp-ready,
  * ftp-busy, ftp-stopped, ftp-failed, storage-tests, storage-test-confirm,
  * storage-test-busy, storage-test-result, storage-test-details,
@@ -400,6 +401,9 @@ int main(int argc,char **argv) {
             snprintf(shell.files_notice,sizeof(shell.files_notice),"Copied to /Backup/Fighting");
             snprintf(shell.files_notice_detail,sizeof(shell.files_notice_detail),"7 files, 1.1 GB, read back and checked.");
         }
+    } else if(!strcmp(argv[1],"files-free")) {
+        files_folder(&shell,true);shell.files_free_known=true;
+        shell.files_free_bytes=UINT64_C(1071368863744);shell.files_total_bytes=UINT64_C(1098364878848);
     } else if(!strcmp(argv[1],"files-actions") || !strcmp(argv[1],"files-actions-locked")) {
         files_folder(&shell,true);shell.page=KUI_SHELL_FILES_ACTIONS;shell.files_action_selected=1;
         if(!strcmp(argv[1],"files-actions-locked")) {shell.files_selected=1;shell.files_action_selected=4;}
@@ -418,6 +422,14 @@ int main(int argc,char **argv) {
         shell.files_pick_selected=1;
     } else if(!strcmp(argv[1],"files-copy")) files_preview(&shell,KUI_FILES_OP_COPY,true);
     else if(!strcmp(argv[1],"files-delete")) files_preview(&shell,KUI_FILES_OP_DELETE,true);
+    else if(!strcmp(argv[1],"files-saves") || !strcmp(argv[1],"files-saves-move") || !strcmp(argv[1],"files-saves-rename")) {
+        bool move=!strcmp(argv[1],"files-saves-move"),rename=!strcmp(argv[1],"files-saves-rename");
+        files_preview(&shell,KUI_FILES_OP_DELETE,true);
+        shell.files_job.op=move?KUI_FILES_OP_MOVE:rename?KUI_FILES_OP_RENAME:KUI_FILES_OP_DELETE;
+        snprintf(shell.files_job.source,sizeof(shell.files_job.source),"%s",move?"/KUI/vmu-test/p0003":
+            rename?"/KUI/vmu":"/KUI/vmu-test");
+        shell.files_saves_asked=true;
+    }
     else if(!strcmp(argv[1],"files-refused")) files_preview(&shell,KUI_FILES_OP_COPY,false);
     else if(!strcmp(argv[1],"files-info") || !strcmp(argv[1],"files-info-file")) {
         bool file=!strcmp(argv[1],"files-info-file");
@@ -676,6 +688,8 @@ int main(int argc,char **argv) {
             !strcmp(argv[1],"games-retail-invalid") || !strcmp(argv[1],"games-ce-probe") ||
             !strcmp(argv[1],"games-retail-2048") || !strcmp(argv[1],"games-retail-cd-plain") ||
             !strcmp(argv[1],"games-retail-cd-scrambled") || !strcmp(argv[1],"games-options-advanced") ||
+            !strcmp(argv[1],"games-retail-checking") || !strcmp(argv[1],"games-retail-cards-failed") ||
+            !strcmp(argv[1],"games-retail-manual-opening") || !strcmp(argv[1],"games-retail-manual-missing") ||
             !strcmp(argv[1],"games-patches") || !strcmp(argv[1],"games-patches-edit")) {
         shell.page=KUI_SHELL_GAMES_RETAIL_CONFIRM;
         strcpy(shell.games_selected_path,"/Games/Dead or Alive 2/Dead or Alive 2.gdi");
@@ -701,6 +715,17 @@ int main(int argc,char **argv) {
             shell.games_retail_scrambled=!strcmp(argv[1],"games-retail-cd-scrambled");
         }
         if(!strcmp(argv[1],"games-retail-2048")) game_pair(&shell,1);
+        if(!strcmp(argv[1],"games-retail-checking")) shell.games_vmu_loading=true;
+        if(!strcmp(argv[1],"games-retail-cards-failed")) {
+            strcpy(shell.games_vmu_info.product,"T-12345");
+            strcpy(shell.games_vmu_info.notice,"Virtual VMU preference is unavailable; reload it in VMU tools.");
+        }
+        if(!strncmp(argv[1],"games-retail-manual-",20)) {
+            shell.games_listing.count=1;strcpy(shell.games_listing.entries[0].path,shell.games_selected_path);
+            (void)kui_shell_input(&shell,KUI_SHELL_X,false);
+            view.busy=!strcmp(argv[1],"games-retail-manual-opening");
+            if(!view.busy) strcpy(shell.games_media_notice,"Download this manual first");
+        }
         if(!strcmp(argv[1],"games-retail-loading")) {
             view.busy=true;view.app_status=&status;status.complete=false;
             strcpy(status.message,"Preparing selected game launch...");

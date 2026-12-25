@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _DEFAULT_SOURCE
+#include "kui/compact_cover.h"
 #include "kui/games_covers.h"
+#include "kui/games_media_storage.h"
 #include "kui/games_storage.h"
 #include "kui/game_launch_settings.h"
 #include "kui/media.h"
@@ -34,9 +36,13 @@ static struct {
     FIL *art_file;
     FIL *view_file, *replacing_cover, *backing_up_cover;
     const char *cover_fault;
-    unsigned cover_syncs;
+    unsigned cover_syncs,damaged;
+    FIL *compact_file;
+    bool compact_open_fail,compact_read_fail;
     const char *view_fault;
     bool view_read,fail_user,retry_only,unreadable;
+    const char *fail_save;
+    size_t fail_bytes;
 } test;
 static FATFS fs;
 static uint16_t pixels[KUI_GAMES_ROWS][KUI_COVER_PIXELS];
@@ -48,6 +54,7 @@ void kui_log(const char *format, ...) {
 #endif
 static void log_line(const char *format, ...) {
     if(strstr(format,"compressed image requires offline import")) ++test.imports;
+    if(strstr(format,"cover is damaged or missing")) ++test.damaged;
     va_list args; va_start(args, format); vprintf(format, args); va_end(args); puts("");
 }
 static uint64_t blocks(void *ctx) { (void)ctx; return test.blocks; }
@@ -127,9 +134,15 @@ static void progress(const struct kui_app_status *status) {
     if(++test.progress == test.cancel_after) test.cancelled = true;
 }
 
+/* No memory for a block of exactly this size. */
+void *__real_malloc(size_t bytes);
+void *__wrap_malloc(size_t bytes) {
+    return bytes && bytes==test.fail_bytes ? NULL : __real_malloc(bytes);
+}
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
     if(test.retry_only && !strncmp(path,"0:/Games/",9))assert(!strncmp(path,"0:/Games/User Art/",18));
+    if(test.fail_save && (flags&FA_WRITE) && !strcmp(path,test.fail_save))return FR_DISK_ERR;
     if(test.fail_user && (flags&FA_WRITE) && !strcmp(path,KUI_GAMES_COVERS_FOLDER "/User Art.new"))
         return FR_DISK_ERR;
     if(test.unreadable && !strcmp(path,"0:/Games/User Art/track03.bin"))return FR_DISK_ERR;
@@ -140,7 +153,10 @@ FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
         ++test.record_opens;
         if(test.art_open_fail) {test.art_open_fail=false;return FR_DISK_ERR;}
     }
+    bool compact=test.active && flags==FA_READ && strstr(path,".kct");
+    if(compact && test.compact_open_fail) {test.compact_open_fail=false;return FR_DISK_ERR;}
     FRESULT result = __real_f_open(file, path, flags);
+    if(compact && result==FR_OK) test.compact_file=file;
     if(test.active && result == FR_OK) {++test.files;++test.opened;}
     if(test.active && (flags & FA_WRITE) && result == FR_OK) {
         if(!strcmp(path, KUI_GAMES_COVERS_FOLDER "/User Art.kcv")) {
@@ -161,6 +177,7 @@ FRESULT __wrap_f_close(FIL *file) {
     bool view=file==test.view_file,read=test.view_read;
     FRESULT result = __real_f_close(file);
     if(test.active) { assert(test.files); --test.files; }
+    if(file==test.compact_file) test.compact_file=NULL;
     if(file==test.art_file) {
         test.art_file=NULL;
         if(test.art_close_fail) {test.art_close_fail=false;return FR_DISK_ERR;}
@@ -177,6 +194,7 @@ FRESULT __real_f_read(FIL *,void *,UINT,UINT *);
 FRESULT __wrap_f_read(FIL *file,void *data,UINT bytes,UINT *got) {
     bool view=file==test.view_file && test.view_read && test.view_fault;
     if(view && !strcmp(test.view_fault,"read")) {*got=0;return FR_DISK_ERR;}
+    if(file==test.compact_file && test.compact_read_fail) {test.compact_read_fail=false;*got=0;return FR_DISK_ERR;}
     FRESULT r=__real_f_read(file,data,bytes,got);
     if(view && !strcmp(test.view_fault,"substitute") && r==FR_OK && *got)((uint8_t *)data)[0]^=1u;
     return r;
@@ -352,6 +370,7 @@ static void art_cache_checks(struct kui_games_page *page) {
     assert(reads==test.block_reads && opens==test.record_opens && connects==test.connects);
     puts("PASS selected positive/negative artwork and warm rows: zero media/open/connect work");
 }
+static char covers_line[KUI_APP_LINE_CAP];
 static void scan(struct kui_games_scan_counts *counts, bool expect_ok) {
     struct kui_app_status status;
     assert(kui_games_scan(&status, counts, progress, log_line, cancel) == expect_ok);
@@ -360,6 +379,7 @@ static void scan(struct kui_games_scan_counts *counts, bool expect_ok) {
     if(expect_ok && counts->failed)assert(strstr(status.message,"incomplete:") && !strstr(status.message,"ready"));
     assert(strstr(status.lines[1],"New covers:") && strstr(status.lines[2],"Unchanged") &&
            strstr(status.lines[3],"No artwork") && strstr(status.lines[4],"failures"));
+    strcpy(covers_line,status.lines[1]);
     struct kui_app_status copy=status;
     kui_games_scan_catalogue_result(&copy,false,true,test.cancelled);
     assert(!copy.passed && strstr(copy.lines[copy.line_count-1],"Previous catalogue kept.") &&
@@ -734,6 +754,160 @@ static void check_session(void) {
     puts("PASS held Games storage session: one connect for listing, art, inspection and view; stop keeps, error releases");
 }
 
+static void put_download(const char *game,uint16_t colour) {
+    static uint8_t file[KUI_COMPACT_COVER_BYTES];
+    char path[128];
+    memcpy(file,"KCT1",4);
+    for(size_t i=KUI_COMPACT_COVER_HEADER;i<sizeof(file);i+=2) {
+        file[i]=(uint8_t)colour;file[i+1]=(uint8_t)(colour>>8);
+    }
+    for(unsigned z=0;z<3;z++) {
+        enum kui_cover_size size=(enum kui_cover_size)z;
+        uint32_t crc=kui_crc32_capture(0,file+KUI_COMPACT_COVER_HEADER+kui_cover_offset(size)-KUI_COVER_HEADER_BYTES,
+            2u*kui_cover_edge(size)*kui_cover_edge(size));
+        for(unsigned i=0;i<4;i++) file[4+4*z+i]=(uint8_t)(crc>>(8*i));
+    }
+    assert(kui_games_media_path(game,KUI_DOWNLOADED_COVERS,"kct",path,sizeof(path)));
+    write_file(path,file,sizeof(file));
+}
+static void damage(const char *path,FSIZE_t at) {
+    FIL file;UINT n;uint8_t b;
+    assert(f_open(&file,path,FA_READ|FA_WRITE)==FR_OK && f_lseek(&file,at)==FR_OK && f_read(&file,&b,1,&n)==FR_OK && n==1);
+    b^=0x5a;
+    assert(f_lseek(&file,at)==FR_OK && f_write(&file,&b,1,&n)==FR_OK && n==1 && f_close(&file)==FR_OK);
+}
+/* Too little memory for a disc's artwork is a failure of its own: counted and
+ * named apart from card errors, retried like them, and never cached. */
+static void check_memory(void) {
+    struct kui_games_scan_review review={0};
+    struct kui_games_scan_counts c;
+    struct kui_app_status status;
+    /* Only VQ Game holds a 256x256 texture: its decoded pixels, then its file. */
+    const size_t sizes[]={256u*256u*4u,20480u};
+    for(unsigned i=0;i<2;i++) {
+        test.active=false;mounted(true);
+        FRESULT r=f_unlink(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcv");
+        assert(r==FR_OK || r==FR_NO_FILE);
+        mounted(false);test.active=true;
+        test.fail_bytes=sizes[i];
+        assert(kui_games_scan_reviewed(&status,&c,&review,false,progress,log_line,cancel));
+        assert(c.failed==1 && c.memory==1 && !status.passed && status.errors==1 && strstr(status.message,"1 failed"));
+        assert(!strcmp(status.lines[4],"Read or save failures: 0   Out of memory: 1"));
+        assert(review.count==1 && review.retryable==1 && strstr(status.lines[KUI_GAMES_SCAN_DETAIL_START],"VQ Game"));
+    }
+    unsigned disc=c.disc;
+    /* Stopped, still short of memory, then a card error instead. */
+    test.cancel_after=test.progress+2;
+    assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(status.stopped && c.failed==1 && c.memory==1);
+    test.cancelled=false;
+    assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(c.failed==1 && c.memory==1 && review.retryable==1);
+    test.fail_bytes=0;test.fail_save=KUI_GAMES_COVERS_FOLDER "/VQ Game.new";
+    assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(c.failed==1 && !c.memory && review.retryable==1 && !strcmp(status.lines[4],"Read or save failures: 1"));
+    test.fail_save=NULL;
+    assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(status.passed && !c.failed && !c.memory && c.disc==disc+1u && !review.count);
+    kui_games_scan_forget(&review);
+    /* Outside the scan it stays an ordinary failure, tried again next time. */
+    struct kui_games_page page;struct kui_games_cover_result result;unsigned row;bool present;
+    char download[128];
+    assert(kui_games_media_path("/Games/VQ Game/disc.gdi",KUI_DOWNLOADED_COVERS,"kct",download,sizeof(download)));
+    assert(kui_games_list_rows("/Games",0,KUI_GAMES_VIEW_LIST,&page,log_line,cancel));
+    struct kui_games_entry game=*entry(&page,"VQ Game",&row);
+    test.active=false;mounted(true);
+    assert(f_unlink(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcv")==FR_OK && f_mkdir(KUI_DOWNLOADED_COVERS)==FR_OK);
+    mounted(false);test.active=true;
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    test.fail_bytes=sizes[0];
+    assert(!kui_games_prepare_media_cover(&game,&present,NULL,log_line,cancel) && !present);
+    test.fail_bytes=0;
+    assert(kui_games_prepare_media_cover(&game,&present,NULL,log_line,cancel) && !present && kui_games_storage_release());
+    /* A download whose file and saved disc copy have gone reads the disc. */
+    test.active=false;mounted(true);put_download("/Games/VQ Game/disc.gdi",0x1234);mounted(false);test.active=true;
+    scan(&c,true);assert(c.downloaded==1 && !c.failed);
+    test.active=false;mounted(true);
+    assert(f_unlink(download)==FR_OK && f_unlink(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcd")==FR_OK);
+    mounted(false);test.active=true;
+    test.fail_bytes=sizes[0];
+    for(unsigned i=0;i<2;i++)
+        assert(!kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel));
+    test.fail_bytes=0;
+    assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) &&
+        result.cover && pixels[0][0]==green);
+}
+/* A game whose cover file is damaged or missing shows no cover: one log line,
+ * a cached answer and the same storage session. A card fault still reports a
+ * failure, is not cached and releases the session. */
+static void check_damaged(void) {
+    struct kui_games_scan_counts counts;
+    char plain[128],twiddled[128];
+    const char *plain_game="/Games/Plain Game/disc.gdi",*twiddled_game="/Games/Twiddled Game/disc.gdi";
+    assert(kui_games_media_path(plain_game,KUI_DOWNLOADED_COVERS,"kct",plain,sizeof(plain)));
+    assert(kui_games_media_path(twiddled_game,KUI_DOWNLOADED_COVERS,"kct",twiddled,sizeof(twiddled)));
+    test.active=false;mounted(true);
+    assert(f_mkdir(KUI_DOWNLOADED_COVERS)==FR_OK);
+    put_download(plain_game,0x1234);put_download(twiddled_game,0x1234);
+    mounted(false);test.active=true;
+    scan(&counts,true);
+    assert(!counts.failed && !strcmp(covers_line,"New covers: 7   Downloaded: 2   Disc: 4   Yours: 1"));
+    static const char *const kinds[]={"header","magic","plane","short","missing","record","disc-first"};
+    for(unsigned kind=0;kind<sizeof(kinds)/sizeof(kinds[0]);kind++) {
+        bool record=!strcmp(kinds[kind],"record");
+        kui_games_cache_clear();kui_games_covers_cache_clear();
+        test.active=false;mounted(true);
+        put_download(plain_game,0x1234);
+        mounted(false);test.active=true;
+        kui_games_storage_hold(true);
+        struct kui_games_page page;struct kui_games_cover_result result;unsigned row;
+        assert(kui_games_list_rows("/Games",0,KUI_GAMES_VIEW_LIST,&page,log_line,cancel));
+        struct kui_games_entry game=*entry(&page,record?"VQ Game":"Plain Game",&row);
+        assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) && result.cover);
+        assert(pixels[0][0]==(record?green:0x1234));
+        /* The card itself failing is still an error, and is retried. */
+        for(unsigned fault=0;!record && fault<2;fault++) {
+            kui_games_covers_cache_clear();
+            if(fault) test.compact_read_fail=true; else test.compact_open_fail=true;
+            const unsigned lines=test.damaged,disconnects=test.disconnects;
+            assert(!kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel));
+            assert(!result.cover && !test.connected && test.disconnects==disconnects+1u && test.damaged==lines);
+            assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) && result.cover);
+        }
+        test.active=false;
+        if(!strcmp(kinds[kind],"header")) damage(plain,5);
+        if(!strcmp(kinds[kind],"magic")) damage(plain,0);
+        if(!strcmp(kinds[kind],"plane")) damage(plain,4000);
+        if(!strcmp(kinds[kind],"short")) write_file(plain,"KCT1",4);
+        if(!strcmp(kinds[kind],"missing") || !strcmp(kinds[kind],"disc-first")) assert(f_unlink(plain)==FR_OK);
+        if(record) damage(KUI_GAMES_COVERS_FOLDER "/VQ Game.kcv",70);
+        test.active=true;
+        kui_games_covers_cache_clear();
+        if(!strcmp(kinds[kind],"disc-first"))
+            assert(kui_games_art_preference_save(KUI_GAMES_ART_DISC_FIRST,log_line));
+        const unsigned connects=test.connects,disconnects=test.disconnects,lines=test.damaged;
+        assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel));
+        assert(!result.cover && !result.stopped && !strcmp(result.path,game.path) && test.damaged==lines+1u);
+        assert(test.connected && test.connects==connects && test.disconnects==disconnects && !test.files);
+        const unsigned reads=test.block_reads;
+        assert(kui_games_selected_cover(&game,KUI_COVER_SIZE_LARGE,pixels[0],&result,log_line,cancel) && !result.cover);
+        assert(test.block_reads==reads && test.damaged==lines+1u);
+        /* Its neighbour is unaffected, on the same session. */
+        assert(kui_games_selected_cover(entry(&page,"Loose.gdi",&row),KUI_COVER_SIZE_LARGE,pixels[0],
+            &result,log_line,cancel) && result.cover && test.connects==connects);
+        assert(kui_games_storage_release());kui_games_storage_hold(false);
+        printf("PASS damaged cover (%s): no cover, one log line, cached, session kept\n",kinds[kind]);
+    }
+    assert(kui_games_art_preference_save(KUI_GAMES_ART_DOWNLOADED_FIRST,log_line));
+    /* A disc with its own artwork still shows it instead. */
+    test.active=false;mounted(true);assert(f_unlink(twiddled)==FR_OK);mounted(false);test.active=true;
+    struct kui_games_page page;struct kui_games_cover_result result;unsigned row;
+    assert(kui_games_list_rows("/Games",0,KUI_GAMES_VIEW_LIST,&page,log_line,cancel));
+    assert(kui_games_selected_cover(entry(&page,"Twiddled Game",&row),KUI_COVER_SIZE_LARGE,pixels[0],
+        &result,log_line,cancel) && result.cover);
+    check_split(pixels[0],KUI_COVER_LARGE);
+}
+
 /* Titles come from record headers alone; a later listing shows them with no
  * media reads; a second pass reads nothing; artwork reads still work. */
 static void check_titles(void) {
@@ -850,10 +1024,12 @@ static void check(const char *host) {
     if(!strncmp(test.fault,"local",5)) {check_local();return;}
 #endif
     if(!strncmp(test.fault,"review",6)) {check_review();return;}
+    if(!strcmp(test.fault,"memory")) {check_memory();return;}
     if(!strcmp(test.fault,"replace-fail")) {check_replacement(host);return;}
     if(!strcmp(test.fault,"layout-save")) {check_layout_save();return;}
     if(!strcmp(test.fault,"session")) {check_session();return;}
     if(!strcmp(test.fault,"titles")) {check_titles();return;}
+    if(!strcmp(test.fault,"damaged")) {check_damaged();return;}
     if(!strcmp(test.fault,"selected-cache")) {check_selected_cache();return;}
     if(!strncmp(test.fault,"format-",7)) {
         const char *expected_title = "GENERIC BOX ART";

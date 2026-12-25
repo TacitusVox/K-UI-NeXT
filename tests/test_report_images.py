@@ -25,7 +25,7 @@ def main():
                 stream.truncate(96 * 1024 * 1024)
             run("mkfs.fat", "-F", "32", str(seed)) if kind == "fat32" else run("mkfs.exfat", str(seed))
             run(BINARY, str(seed), "seed")
-            for case in ("save", "cancel-before", "cancel-during", "cancel-publish", "write-fail", "sync-fail", "full"):
+            for case in ("save", "cancel-before", "cancel-during", "cancel-publish", "write-fail", "sync-fail", "full", "many"):
                 image = base / f"{kind}-{case}.img"
                 shutil.copyfile(seed, image)
                 before = digest(image) if case == "cancel-before" else None
@@ -37,6 +37,16 @@ def main():
                 if case not in ("write-fail", "sync-fail"):
                     run("fsck.fat" if kind == "fat32" else "fsck.exfat", "-n", str(image))
                 print(f"PASS {kind} reports: {case}, preserved old reports/capture files", flush=True)
+        # A card's usual large cluster, where one write can carry a whole piece.
+        image = base / "exfat-commands.img"
+        with image.open("wb") as stream:
+            stream.truncate(96 * 1024 * 1024)
+        run("mkfs.exfat", "-c", "128K", str(image))
+        run(BINARY, str(image), "seed")
+        output = run(BINARY, str(image), "commands")
+        assert "PASS report" in output
+        run("fsck.exfat", "-n", str(image))
+        print("PASS exfat reports: a 60,000-byte body in two write commands", flush=True)
 
 
 if __name__ == "__main__":

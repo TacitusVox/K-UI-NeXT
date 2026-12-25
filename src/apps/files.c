@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/files.h"
+#include "kui/media.h"
 #include "platform.h"
 #include "storage_session.h"
 #include "diskio.h"
@@ -16,6 +17,8 @@
 #define WALK_CAP 1600u
 #define CHUNK (32u * 1024u)
 #define SCAN_LIMIT 32768u
+/* Sectors a counting walk keeps: the most diskio.c takes, 258 KiB. */
+#define MEMO_SECTORS 512u
 static const char STOPPED[] = "Stopped";
 static const char CHANGED[] = "The item or card changed. Review it again.";
 
@@ -123,6 +126,32 @@ static void keep(struct scan *s, const FILINFO *info, bool directory, bool large
     s->order[at] = index;
     ++s->count;
 }
+/* Free and total bytes. FAT32 keeps a count, read when the card is mounted;
+ * without one the whole FAT would have to be read, so it stays unknown.
+ * exFAT has a bitmap of one bit per cluster, read here in large pieces. */
+static bool free_space(const FATFS *fs, struct kui_files_page *out, kui_cancel_fn cancel) {
+    uint32_t clusters = fs->n_fatent - 2u, spare = 0;
+    if(fs->fs_type == FS_EXFAT) {
+        uint32_t *bits = malloc(CHUNK);
+        if(!bits) return false;
+        for(uint32_t at = 0, n; at < clusters; at += n) {
+            n = clusters - at < CHUNK * 8u ? clusters - at : CHUNK * 8u;
+            if(stopped(cancel) || disk_read(0, (BYTE *)bits, fs->bitbase + at / 4096u, (n + 4095u) / 4096u) != RES_OK) {
+                free(bits);
+                return false;
+            }
+            for(uint32_t i = 0; i < n; i += 32u) {
+                uint32_t used = bits[i / 32u];
+                if(n - i < 32u) used |= UINT32_MAX << (n - i);
+                spare += 32u - (uint32_t)__builtin_popcount(used);
+            }
+        }
+        free(bits);
+    } else if((spare = fs->free_clst) > clusters) return false;
+    out->free_bytes = (uint64_t)spare * fs->csize * 512u;
+    out->total_bytes = (uint64_t)clusters * fs->csize * 512u;
+    return true;
+}
 static bool request_valid(const struct kui_files_request *r) {
     return r && memchr(r->path, 0, sizeof(r->path)) && kui_files_path_valid(r->path) &&
         memchr(r->anchor, 0, sizeof(r->anchor)) && r->seek <= KUI_FILES_SEEK_AT &&
@@ -225,12 +254,14 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     ok = true;
 done:
     if(opened && f_closedir(&dir) != FR_OK && ok) { ok = false; problem = "Cannot close this folder"; }
+    if(ok && request->measure) out->free_known = free_space(&session.fs, out, cancel);
     if(!end(&session, &problem)) ok = false;
     free(scan);
     if(ok) snprintf(out->message, sizeof(out->message), "%s", out->total ? "" :
         out->folders_only ? "No folders here." : "This folder is empty.");
     else {
         out->count = out->before = out->total = 0;
+        out->free_known = false;
         out->first[0] = out->last[0] = 0;
         snprintf(out->message, sizeof(out->message), "%s", problem);
         if(log) log("Files list %s: %s", request->path, problem);
@@ -322,7 +353,7 @@ struct tally { uint64_t bytes, allocated; unsigned files, folders, read_only; si
 static uint64_t rounded(uint64_t bytes, uint64_t cluster) {
     return cluster ? (bytes + cluster - 1u) / cluster * cluster : bytes;
 }
-static const char *count_tree(struct walker *w, const char *root, uint64_t cluster, struct tally *t,
+static const char *count_walk(struct walker *w, const char *root, uint64_t cluster, struct tally *t,
                               struct kui_app_status *status, kui_app_progress_fn progress, kui_cancel_fn cancel) {
     if(!walk_start(w, root, 0, 0)) return "Cannot open this folder";
     size_t base = strlen(root);
@@ -352,6 +383,21 @@ static const char *count_tree(struct walker *w, const char *root, uint64_t clust
             report(progress, status);
         }
     }
+}
+/* The walk opens every child folder by its full path, which reads the folders
+ * above it again each time. Counting writes nothing, so those sectors are
+ * kept for this one walk: empty at its start and gone at its end, before
+ * anything is written. Without memory for them it reads as it always did. */
+static const char *count_tree(struct walker *w, const char *root, uint64_t cluster, struct tally *t,
+                              struct kui_app_status *status, kui_app_progress_fn progress, kui_cancel_fn cancel) {
+    size_t bytes = MEMO_SECTORS * (512u + sizeof(uint32_t));
+    void *memo = malloc(bytes);
+    if(!memo) memo = malloc(bytes /= 2u);
+    bool kept = memo && kui_media_read_cache_begin(memo, bytes);
+    const char *problem = count_walk(w, root, cluster, t, status, progress, cancel);
+    if(kept) kui_media_read_cache_end();
+    free(memo);
+    return problem;
 }
 
 /* ---- Names in a destination ---- */
@@ -556,13 +602,39 @@ static const char *op_verb(enum kui_files_op op) {
     return op == KUI_FILES_OP_COPY ? "copy" : op == KUI_FILES_OP_MOVE ? "move" : op == KUI_FILES_OP_DELETE ? "delete" :
         op == KUI_FILES_OP_RENAME ? "rename" : op == KUI_FILES_OP_MKDIR ? "new folder" : "details";
 }
+static bool takes_away(enum kui_files_op op) {
+    return op == KUI_FILES_OP_MOVE || op == KUI_FILES_OP_DELETE || op == KUI_FILES_OP_RENAME;
+}
 static const char *refused(const struct kui_files_job *job) {
-    if((job->op == KUI_FILES_OP_MOVE || job->op == KUI_FILES_OP_DELETE || job->op == KUI_FILES_OP_RENAME) &&
-       kui_files_protected(job->source))
+    if(takes_away(job->op) && kui_files_protected(job->source))
         return job->op == KUI_FILES_OP_MOVE ? "K-UI needs this to start; it cannot be moved." :
             job->op == KUI_FILES_OP_DELETE ? "K-UI needs this to start; it cannot be deleted." :
             "K-UI needs this to start; it cannot be renamed.";
     return NULL;
+}
+static enum kui_files_saves saves_named(const char *top, const char *name) {
+    char shown[40];
+    int n = snprintf(shown, sizeof(shown), "/%s/%s", top, name);
+    return n > 0 && n < (int)sizeof(shown) ? kui_files_saves(shown) : KUI_FILES_SAVES_NONE;
+}
+/* What path holds. FatFs also opens a folder by its 8.3 alias, so when the
+ * path's own names say nothing, ask the card for both names of its first two
+ * folders. Call with the card mounted. */
+static enum kui_files_saves saves_at(const char *path) {
+    enum kui_files_saves saves = kui_files_saves(path);
+    const char *top = strchr(path + 1, '/');
+    if(saves != KUI_FILES_SAVES_NONE || !top) return saves;
+    char prefix[KUI_FILES_PATH_CAP];
+    FILINFO info;
+    size_t n = (size_t)(top - path);
+    memcpy(prefix, path, n); prefix[n] = 0;
+    if(!kui_files_within("/KUI", prefix) && (stat_path(prefix, &info) != FR_OK ||
+       (!saves_named(info.fname, "vmu") && !saves_named(info.altname, "vmu")))) return saves;
+    n += 1u + strcspn(top + 1, "/");
+    memcpy(prefix, path, n); prefix[n] = 0;
+    if(stat_path(prefix, &info) != FR_OK) return saves;
+    saves = saves_named("KUI", info.fname);
+    return saves != KUI_FILES_SAVES_NONE ? saves : saves_named("KUI", info.altname);
 }
 /* The destination of a copy or move: an existing folder, not inside the
  * source when the source is a folder, and (for a move) somewhere new. */
@@ -617,6 +689,7 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
         out->files = 1;
         out->read_only = (info.fattrib & AM_RDO) != 0;
     }
+    if(takes_away(job->op)) out->saves = saves_at(job->source);
     bool movable = job->op == KUI_FILES_OP_COPY || job->op == KUI_FILES_OP_MOVE;
     if(movable && (problem = check_target(job, out->directory)) != NULL) goto done;
     uint64_t cluster = 0, allocated = 0;
@@ -775,6 +848,10 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     }
     r = stat_path(job->source, &info);
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
+    if(takes_away(job->op) && !job->saves_confirmed && saves_at(job->source) != KUI_FILES_SAVES_NONE) {
+        problem = "This holds saves and needs a second confirmation";
+        goto done;
+    }
     bool directory = (info.fattrib & AM_DIR) != 0;
     card(from, job->source);
     if(totals && job->op != KUI_FILES_OP_RENAME) {

@@ -357,6 +357,7 @@ static bool capture(struct operation *s,const struct kui_vmu_wizard_request *req
 }
 
 struct discovery {
+    const char *root;
     struct operation *operation;
     char **paths;
     unsigned count,visited,omitted_folders;
@@ -364,11 +365,27 @@ struct discovery {
 };
 struct directory {struct discovery *scan;const char *root;unsigned depth;};
 static bool discover(struct discovery *scan,const char *root,unsigned depth);
+/* Say what was found, the limit and where. A long folder is shortened so
+ * that what to do about it always fits the message. */
+static bool too_many(struct operation *s,const char *root,unsigned images) {
+    char message[sizeof(s->out->status.message)],folder[41];size_t n=strlen(root);
+    if(n>=sizeof(folder)) {
+        n=sizeof(folder)-4u;while(n && ((unsigned char)root[n]&0xc0u)==0x80u) --n;
+        snprintf(folder,sizeof(folder),"%.*s...",(int)n,root);
+    } else memcpy(folder,root,n+1u);
+    if(images) snprintf(message,sizeof(message),
+        "Over %u games in %s, the limit (%u images found). Move some out, then try again.",
+        KUI_VMU_WIZARD_GAMES,folder,images);
+    else snprintf(message,sizeof(message),
+        "Over %u folders and images in %s, the scan limit. Move some out, then try again.",
+        WIZARD_SCAN_ENTRIES,folder);
+    return fail(s,message);
+}
 static bool discover_entry(void *context,const char *name,bool directory) {
     struct directory *at=context;struct discovery *scan=at->scan;
     if(stop(scan->operation)) return false;
     if(++scan->visited>WIZARD_SCAN_ENTRIES) {
-        scan->failed=true;return fail(scan->operation,"Game scan limit reached; reorganize Games and start a new import");
+        scan->failed=true;return too_many(scan->operation,scan->root,0);
     }
     if(directory) {
         char child[KUI_DEST_ROOT_CAP];
@@ -421,7 +438,7 @@ static bool catalogue(struct operation *s,const char *root) {
         for(unsigned j=0;j<wizard.card_count;j++) if(picked_count(wizard.games+i,j,NULL)) planned=true;
     if(wizard.catalogued && planned)
         return fail(s,"Start a new import before changing the Games folder");
-    struct discovery scan={.operation=s};
+    struct discovery scan={.root=normalized,.operation=s};
     scan.paths=calloc(WIZARD_SCAN_ENTRIES,sizeof(*scan.paths));
     struct wizard_game *games=calloc(KUI_VMU_WIZARD_GAMES,sizeof(*games));
     struct kui_games_detail *detail=malloc(sizeof(*detail));
@@ -431,7 +448,11 @@ static bool catalogue(struct operation *s,const char *root) {
     notice(s,"Finding games in %s",normalized);
     bool ok=kui_games_storage_open(s->log)==KUI_GAMES_STORAGE_OK;
     if(ok) {
+        /* Folders are opened by path from the same parents. Remember their
+         * sectors until every directory is closed, never while inspecting. */
+        kui_games_storage_lookup_begin();
         ok=discover(&scan,normalized,0);
+        kui_games_storage_lookup_end();
         /* An SD used for saves alone may have no Games directory. This is
          * an empty release catalogue, not a failure to identify save titles. */
         if(!ok && !scan.failed && !scan.count && !s->out->status.stopped) {
@@ -463,7 +484,7 @@ static bool catalogue(struct operation *s,const char *root) {
             bool supported=!detail->windows_ce && (detail->native_gd || detail->native_cd);
             if(at<count) {games[at].supported|=supported;continue;}
             if(count==KUI_VMU_WIZARD_GAMES) {
-                ok=fail(s,"More than 256 game releases found; reorganize Games and start a new import");break;
+                ok=too_many(s,normalized,scan.count);break;
             }
             memcpy(games[count].product,key,sizeof(key));
             snprintf(games[count].title,sizeof(games[count].title),"%s",detail->title[0]?detail->title:key);

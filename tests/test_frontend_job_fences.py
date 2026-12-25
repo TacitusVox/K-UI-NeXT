@@ -33,6 +33,7 @@ def function(source,name):
 
 
 selector=block(main,main.index('if(!action && vmu_history_resume_needed'))
+queued_capture=block(main,main.index('if(!action && screenshot_frame_pending)'))
 forced=block(main,main.index('if((action==58 || action==121 || action==122) && vmu_history_resume_needed'))
 snapshot=block(main,main.rfind('if(',0,main.index('games_query_pending=shell.games_query')))
 cancel_dispatch=block(main,main.index('if(kui_cancelled()\n#ifdef KUI_SD_RUNTIME'))
@@ -44,6 +45,8 @@ assert not re.search(r'\bvmu_history_resume_needed\s*(?:=|\|=|\^=)',cancel_dispa
 
 prefix=r'''
 #include "kui/shell.h"
+#include "kui/ui_rate.h"
+#include "kui/media_theme_jobs.h"
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
@@ -51,6 +54,13 @@ prefix=r'''
 static bool vmu_history_resume_needed,startup_finished,splash_active,busy,cancel_requested;
 static bool vmu_emulation_ok,vmu_emulation_enabled,boot_ready,probe_launch_ready,video_preview;
 static unsigned pending,vmu_emulation_generation,worker_active_action,resumed;
+/* The redraw cap for the running job; main.c resets it to FULL between jobs. */
+static unsigned ui_hz_busy;
+static uint16_t *shell_frame,*screenshot_frame_pending;
+static bool shell_frame_ready,screenshot_writing;
+static char screenshot_notice[96];
+static uint64_t screenshot_notice_until;
+static uint64_t timer_ms_gettime64(void){return 1000;}
 static bool history_requested,history_performed;
 static struct {bool requested;} sci_video_quiet;
 static struct {bool parked;} salvage_session;
@@ -76,7 +86,13 @@ static void reset_selector(void){
     splash_active=busy=cancel_requested=boot_ready=probe_launch_ready=video_preview=false;
     sci_video_quiet.requested=salvage_session.parked=false;
     pending=worker_active_action=resumed=0;vmu_emulation_generation=1;
-    history_requested=history_performed=false;
+    history_requested=history_performed=false;ui_hz_busy=KUI_OPT_UI_FULL;
+}
+/* Repaints in one second of a job, checked on every 33 ms loop pass. */
+static unsigned job_repaints(void){
+    unsigned paints=0;uint64_t drawn=1000;
+    for(uint64_t t=1033;t<=2000;t+=33)if(kui_ui_redraw_due(true,true,ui_hz_busy,t,drawn)){++paints;drawn=t;}
+    return paints;
 }
 '''
 
@@ -84,7 +100,51 @@ suffix=r'''
 #define BLOCKED(field,value) do {reset_selector();field=value;assert(select_history(0)==0u);assert(vmu_history_resume_needed && !worker_active_action);}while(0)
 int main(void){
     reset_selector();assert(select_history(0)==117u && worker_active_action==117u && busy && !vmu_history_resume_needed);
+    /* Jobs no menu press started follow the same redraw cap as the others. */
+    assert(ui_hz_busy==2u && job_repaints()<=2u);
     busy=false;assert(select_history(0)==0u); /* one-shot; no idle rerun */
+    /* A screenshot taken in an idle menu starts its own job at once. */
+    static uint16_t canvas[1];
+    reset_selector();shell_frame=canvas;shell_frame_ready=true;screenshot_request();
+    assert(pending==108u && busy && screenshot_frame_pending==canvas && !shell_frame);
+    assert(ui_hz_busy==2u && job_repaints()<=2u);
+    /* Taken during another job it leaves that job's cap alone and gets its
+     * own when the worker picks it up, after the job end reset the cap. */
+    reset_selector();busy=true;ui_hz_busy=8u;screenshot_frame_pending=NULL;
+    shell_frame=canvas;shell_frame_ready=true;screenshot_request();
+    assert(!pending && screenshot_frame_pending==canvas && ui_hz_busy==8u);
+    ui_hz_busy=KUI_OPT_UI_FULL;
+    assert(select_capture(58)==58u && ui_hz_busy==KUI_OPT_UI_FULL);
+    assert(select_capture(0)==108u && busy && ui_hz_busy==2u);
+    screenshot_frame_pending=NULL;ui_hz_busy=KUI_OPT_UI_FULL;
+    assert(select_capture(0)==0u && ui_hz_busy==KUI_OPT_UI_FULL);
+    /* Without a finished picture nothing is queued, and the notice gives the
+     * real reason: a file copy, the memory test or a scan is not a handoff. */
+    static const unsigned plain[]={0,19u,54u,62u,79u,108u,KUI_GAMES_MEDIA_DOWNLOAD_JOB};
+    static const unsigned leaving[]={56u,57u,58u,104u,126u};
+    #define NOTICE_IS(text) (screenshot_request(),!screenshot_frame_pending && pending!=108u && !strncmp(screenshot_notice,text,strlen(text)))
+    for(unsigned held=0;held<2;held++) {
+        for(unsigned i=0;i<sizeof(plain)/sizeof(*plain);i++) {
+            reset_selector();busy=true;worker_active_action=plain[i];
+            shell_frame=held?canvas:NULL;shell_frame_ready=false;
+            assert(NOTICE_IS("Screenshot unavailable while this job runs."));
+        }
+        for(unsigned i=0;i<sizeof(leaving)/sizeof(*leaving);i++) {
+            reset_selector();busy=true;worker_active_action=leaving[i];
+            shell_frame=held?canvas:NULL;shell_frame_ready=held;
+            assert(NOTICE_IS("Screenshot unavailable during game handoff"));
+            /* The menu gave the picture up when it queued the launch, before
+             * the worker has picked the job up. */
+            reset_selector();busy=true;pending=leaving[i];shell_frame=NULL;shell_frame_ready=false;
+            assert(NOTICE_IS("Screenshot unavailable during game handoff"));
+        }
+        for(unsigned ready=0;ready<2;ready++) {
+            reset_selector();boot_ready=ready;probe_launch_ready=!ready;
+            shell_frame=held?canvas:NULL;shell_frame_ready=held;
+            assert(NOTICE_IS("Screenshot unavailable during game handoff"));
+        }
+    }
+    shell_frame=NULL;shell_frame_ready=false;
     reset_selector();assert(select_history(58)==58u && !worker_active_action && vmu_history_resume_needed && !busy);
     BLOCKED(vmu_emulation_enabled,false); /* explicit Off must cause zero job/I/O */
     BLOCKED(vmu_emulation_generation,0); /* no preference result is not permission */
@@ -157,6 +217,8 @@ int main(void){
 
 fragments='\n\n'.join((
     'static unsigned select_history(unsigned action){'+selector+'return action;}',
+    'static unsigned select_capture(unsigned action){'+queued_capture+'return action;}',
+    function(main,'screenshot_request'),
     'static void prepare_history(unsigned action){'+forced+' else kui_vmu_launch_history_request(false);}',
     'static void finish_history(void){if(kui_vmu_launch_history_performed())vmu_history_resume_needed=false;kui_vmu_launch_history_end();}',
     'static void snapshot_query(unsigned action){'+snapshot+'}',

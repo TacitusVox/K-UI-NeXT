@@ -53,6 +53,8 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
 }
 bool kui_games_storage_release(void) {wizard_unmount();return true;}
 void kui_games_storage_hold(bool hold) {(void)hold;}
+void kui_games_storage_lookup_begin(void) {CHECK(host_mounted);}
+void kui_games_storage_lookup_end(void) {CHECK(host_mounted);}
 bool kui_sd_vmu_profile_identity(struct kui_vmu_sd_identity *out) {
     struct kui_vmu_game_card_raw raw;CHECK(host_mounted && identity(&volume,&raw));
     memcpy(out->cid,raw.cid,16u);out->sectors=raw.card_sectors;out->high_capacity=raw.high_capacity;return true;

@@ -159,6 +159,24 @@ int main(void) {
     for(unsigned i=0;i<KUI_APP_LINES;i++)strcpy(s.lines[i],"bounded detail");
     disc_launch_failure_report("auto GD Play handoff failure",&s);
     assert(saves==1u && line_count==KUI_APP_LINES+3u);
+    /* A full log of full-width rows and the longest result do not fit
+     * together. The report ends after a whole row, inside its buffer. */
+    reset();dma_degraded=log_truncated=true;
+    for(unsigned i=0;i<LOG_LINES;i++) {
+        memset(lines[i],'a'+(int)(i%26u),LINE_BYTES-1u);
+        char number[5];snprintf(number,sizeof(number),"%04u",i);memcpy(lines[i],number,4u);
+    }
+    line_count=LOG_LINES;
+    char longest[128];memset(longest,'M',sizeof(longest)-1u);longest[sizeof(longest)-1u]=0;
+    static char before[LOG_LINES][LINE_BYTES];memcpy(before,lines,sizeof(before));
+    save_report("auto GD Play handoff failure",longest,true);
+    const size_t bytes=strlen(saved);
+    assert(saves==1u && bytes<sizeof(report) && saved[bytes-1u]=='\n');
+    const char *row=strstr(saved,"\n0000");assert(row && strstr(saved,longest));++row;
+    unsigned rows=0;
+    for(;*row;row+=LINE_BYTES,++rows)
+        assert(!memcmp(row,before[rows],LINE_BYTES-1u) && row[LINE_BYTES-1u]=='\n');
+    assert(rows==LOG_LINES-1u); /* Only the newest row is left out. */
     puts("PASS GD Play failure reports: actual gate/writer, retained status and FAD, stopped/success suppression, exclusive SD ownership, prior/new Stop, failed saves and post-refusal dispatch ordering");
     return 0;
 }

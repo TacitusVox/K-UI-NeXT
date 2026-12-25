@@ -19,6 +19,8 @@ static struct {
     uint64_t blocks;
     const char *fault, *fail_unlink;
     unsigned files, dirs, progress, cancel_after, writes, fail_after;
+    unsigned long reads;
+    size_t refuse; /* malloc fails from this size up; 0: never. */
     bool active, connected, cancelled, other_volume;
     FIL *corrupt;
 } test;
@@ -30,6 +32,7 @@ static void log_line(const char *format, ...) {
 static uint64_t blocks(void *ctx) { (void)ctx; return test.blocks; }
 static int read_image(void *ctx, uint32_t block, size_t count, uint8_t *data) {
     (void)ctx;
+    ++test.reads;
     if(fseeko(test.image, (off_t)block * 512, SEEK_SET) || fread(data, 512, count, test.image) != count) return -1;
     if(test.other_volume && !block && count) data[!memcmp(data + 3, "EXFAT   ", 8) ? 100 : 67] ^= 1;
     return 0;
@@ -60,8 +63,17 @@ static void progress(const struct kui_app_status *status) {
     if(++test.progress == test.cancel_after) test.cancelled = true;
 }
 
+void *__real_malloc(size_t bytes);
+void *__wrap_malloc(size_t bytes) { return test.refuse && bytes >= test.refuse ? NULL : __real_malloc(bytes); }
+/* Sectors kept for a counting walk are gone before anything is written. */
+static void writing(void) { assert(!test.active || !kui_media_read_cache_active()); }
+FRESULT __real_f_mkdir(const TCHAR *path);
+FRESULT __wrap_f_mkdir(const TCHAR *path) { writing(); return __real_f_mkdir(path); }
+FRESULT __real_f_rename(const TCHAR *from, const TCHAR *to);
+FRESULT __wrap_f_rename(const TCHAR *from, const TCHAR *to) { writing(); return __real_f_rename(from, to); }
 FRESULT __real_f_unlink(const TCHAR *path);
 FRESULT __wrap_f_unlink(const TCHAR *path) {
+    writing();
     if(test.active && test.fail_unlink && !strcmp(path, test.fail_unlink)) {
         test.fail_unlink = NULL; /* A silent retry would succeed. */
         return FR_DISK_ERR;
@@ -70,6 +82,7 @@ FRESULT __wrap_f_unlink(const TCHAR *path) {
 }
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
+    if(flags & FA_WRITE) writing();
     FRESULT result = __real_f_open(file, path, flags);
     if(test.active && result == FR_OK) {
         ++test.files;
@@ -99,6 +112,7 @@ FRESULT __wrap_f_closedir(DIR *dir) {
 }
 FRESULT __real_f_write(FIL *file, const void *data, UINT bytes, UINT *written);
 FRESULT __wrap_f_write(FIL *file, const void *data, UINT bytes, UINT *written) {
+    writing();
     if(test.active && test.fail_after && ++test.writes > test.fail_after) { *written = 0; return FR_DISK_ERR; }
     return __real_f_write(file, data, bytes, written);
 }
@@ -863,6 +877,184 @@ static void case_picture(void) {
     assert(!kui_files_picture("bad", pixels, &pic, log_line, cancel) && !pic.ok);
 }
 
+/* Gives /KUI/vmu-testing the 8.3 name VMU-TEST, as Linux does with the
+ * nonumtail mount option, so that FatFs opens it as /KUI/vmu-test. */
+static void alias_card_folder(void) {
+    static uint8_t sector[512];
+    for(uint64_t at = 0; at < test.blocks; ++at) {
+        assert(!read_image(NULL, (uint32_t)at, 1, sector));
+        for(unsigned i = 32; i < 512; i += 32) {
+            if(memcmp(sector + i, "VMU-TE~1   ", 11) || sector[i - 32 + 11] != 0x0f) continue;
+            memcpy(sector + i, "VMU-TEST", 8);
+            uint8_t sum = 0;
+            for(unsigned b = 0; b < 11; ++b) sum = (uint8_t)((sum >> 1 | sum << 7) + sector[i + b]);
+            for(unsigned e = i; e >= 32 && sector[e - 32 + 11] == 0x0f; e -= 32) sector[e - 32 + 13] = sum;
+            assert(!write_image(NULL, (uint32_t)at, 1, sector));
+            return;
+        }
+    }
+    assert(!"alias not found");
+}
+/* Everything that takes saves away needs the second confirmation, whatever
+ * the path is called; everything else behaves as before. */
+static void case_saves(void) {
+    static const char *const held[] = {"/KUI/vmu-test", "/KUI/vmu-test/p0001", "/KUI/vmu-test/p0001/card.vmd",
+        "/kui/VMU-Test/P0001", "/KUI/vmu", "/KUI/vmu/history", "/KUI/backups", "/KUI/Backups/one.vmu"};
+    static const enum kui_files_saves kinds[] = {KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_CARDS,
+        KUI_FILES_SAVES_CARDS, KUI_FILES_SAVES_RECORDS, KUI_FILES_SAVES_RECORDS, KUI_FILES_SAVES_BACKUPS,
+        KUI_FILES_SAVES_BACKUPS};
+    static const enum kui_files_op ops[] = {KUI_FILES_OP_DELETE, KUI_FILES_OP_MOVE, KUI_FILES_OP_RENAME};
+    struct kui_files_preview pv; struct kui_app_status st;
+    mounted(true);
+    bool fat = fs.fs_type != FS_EXFAT;
+    folder("/Other"); folder("/KUI"); put("/KUI/runtime.kui", 100, 7);
+    folder("/KUI/vmu-test"); folder("/KUI/vmu-test/p0001"); put("/KUI/vmu-test/p0001/card.vmd", 5000, 1);
+    folder("/KUI/vmu"); folder("/KUI/vmu/history"); put("/KUI/vmu/history/a.bin", 10, 2);
+    folder("/KUI/backups"); put("/KUI/backups/one.vmu", 20, 3);
+    folder("/KUI/vmu-old"); folder("/KUI/covers");
+    mounted(false);
+    for(unsigned i = 0; i < sizeof(held) / sizeof(held[0]); ++i)
+        for(unsigned k = 0; k < 3; ++k) {
+            struct kui_files_job j = job(ops[k], held[i], ops[k] == KUI_FILES_OP_MOVE ? "/Other" : NULL,
+                                         ops[k] == KUI_FILES_OP_DELETE ? NULL : "taken");
+            const struct kui_files_preview *totals = NULL;
+            if(ops[k] != KUI_FILES_OP_RENAME) {
+                /* The check itself passes, so the first question is shown. */
+                assert(check(j, &pv) && pv.ready && pv.saves == kinds[i]);
+                snprintf(j.name, sizeof(j.name), "%s", pv.job.name);
+                totals = &pv;
+            }
+            assert(!run(j, totals, &st) && strstr(st.message, "second confirmation"));
+            assert(!run(j, NULL, &st) && strstr(st.message, "second confirmation"));
+        }
+    mounted(true);
+    assert(present("/KUI/vmu-test/p0001/card.vmd") && present("/KUI/vmu/history/a.bin") && present("/KUI/backups/one.vmu"));
+    assert(!entries("/Other") && entries("/KUI") == 6);
+    mounted(false);
+    /* Copying takes nothing away and stays as it was; so do near misses. */
+    assert(checked_run(KUI_FILES_OP_COPY, "/KUI/vmu-test/p0001", "/Other", &pv, &st) && pv.saves == KUI_FILES_SAVES_NONE);
+    assert(checked_run(KUI_FILES_OP_DELETE, "/Other/p0001", NULL, &pv, &st) && pv.saves == KUI_FILES_SAVES_NONE);
+    assert(checked_run(KUI_FILES_OP_MOVE, "/KUI/covers", "/Other", &pv, &st) && pv.saves == KUI_FILES_SAVES_NONE);
+    assert(run(job(KUI_FILES_OP_RENAME, "/KUI/vmu-old", NULL, "vmu-older"), NULL, &st));
+    /* With the confirmation each one runs as before. */
+    struct kui_files_job j = job(KUI_FILES_OP_RENAME, "/KUI/vmu-test/p0001", NULL, "p0002");
+    j.saves_confirmed = true;
+    assert(run(j, NULL, &st) && !strcmp(st.message, "Renamed to p0002"));
+    j = job(KUI_FILES_OP_MOVE, "/KUI/backups/one.vmu", "/Other", NULL);
+    assert(check(j, &pv)); snprintf(j.name, sizeof(j.name), "%s", pv.job.name); j.saves_confirmed = true;
+    assert(run(j, &pv, &st));
+    j = job(KUI_FILES_OP_DELETE, "/KUI/vmu-test", NULL, NULL);
+    assert(check(j, &pv)); j.saves_confirmed = true;
+    assert(run(j, &pv, &st) && !strcmp(st.message, "Deleted vmu-test"));
+    /* The confirmation opens no other door. */
+    j = job(KUI_FILES_OP_DELETE, "/KUI", NULL, NULL); j.saves_confirmed = true;
+    assert(!run(j, NULL, &st) && strstr(st.message, "cannot be deleted"));
+    mounted(true);
+    assert(!present("/KUI/vmu-test") && present("/Other/one.vmu") && present("/KUI/runtime.kui"));
+    mounted(false);
+    if(!fat) return; /* exFAT has no 8.3 names. */
+    mounted(true); folder("/KUI/vmu-testing"); put("/KUI/vmu-testing/card.vmd", 40, 4); mounted(false);
+    alias_card_folder();
+    mounted(true); assert(present("/KUI/vmu-test/card.vmd") && present("/KUI/vmu-testing/card.vmd")); mounted(false);
+    j = job(KUI_FILES_OP_DELETE, "/KUI/vmu-testing", NULL, NULL);
+    assert(check(j, &pv) && pv.saves == KUI_FILES_SAVES_CARDS);
+    assert(!run(j, &pv, &st) && strstr(st.message, "second confirmation"));
+    assert(!run(job(KUI_FILES_OP_RENAME, "/KUI/vmu-testing/card.vmd", NULL, "x"), NULL, &st));
+    j.saves_confirmed = true;
+    assert(run(j, &pv, &st));
+}
+
+/* A counting walk gives the same answer from kept sectors as from the card,
+ * with a fraction of the reads, and still works without memory for them. */
+static bool counted(const struct kui_files_preview *a, const struct kui_files_preview *b) {
+    return a->bytes == b->bytes && a->files == b->files && a->folders == b->folders && a->read_only == b->read_only &&
+        a->tree_crc == b->tree_crc && a->source_crc == b->source_crc && a->volume_crc == b->volume_crc &&
+        a->free_bytes == b->free_bytes && a->ready == b->ready && !strcmp(a->status.message, b->status.message) &&
+        !strcmp(a->job.name, b->job.name);
+}
+static void case_count(void) {
+    static const enum kui_files_op ops[] = {KUI_FILES_OP_DETAILS, KUI_FILES_OP_DELETE, KUI_FILES_OP_COPY};
+    static const size_t refuse[] = {200000, 60000};
+    struct kui_files_preview direct, kept; struct kui_app_status st;
+    mounted(true);
+    folder("/Tree"); folder("/Out");
+    char p[96];
+    for(unsigned i = 0; i < 40; ++i) {
+        snprintf(p, sizeof(p), "/Tree/A folder with a long name %02u", i); folder(p);
+        for(unsigned k = 0; k < 3; ++k) {
+            snprintf(p, sizeof(p), "/Tree/A folder with a long name %02u/track%02u.bin", i, k); put(p, 10u + i * k, i + k);
+        }
+    }
+    mounted(false);
+    for(unsigned o = 0; o < 3; ++o) {
+        struct kui_files_job j = job(ops[o], "/Tree", ops[o] == KUI_FILES_OP_COPY ? "/Out" : NULL, NULL);
+        test.refuse = refuse[1]; test.reads = 0;
+        assert(check(j, &direct) && direct.files == 120 && direct.folders == 40);
+        unsigned long before = test.reads;
+        test.refuse = refuse[0]; test.reads = 0;
+        assert(check(j, &kept) && counted(&direct, &kept));
+        unsigned long half = test.reads;
+        test.refuse = 0; test.reads = 0;
+        assert(check(j, &kept) && counted(&direct, &kept));
+        printf("count op %u: %lu card reads without kept sectors, %lu with half, %lu with all\n", (unsigned)ops[o], before, half, test.reads);
+        assert(test.reads * 2 < before && half * 2 < before);
+        assert(!kui_media_read_cache_active());
+    }
+    /* Stopping the walk, and a folder that changed since, end it as before. */
+    test.cancel_after = 2;
+    assert(!check(job(KUI_FILES_OP_DELETE, "/Tree", NULL, NULL), &kept) && kept.status.stopped);
+    test.cancel_after = 0; test.cancelled = false;
+    assert(!kui_media_read_cache_active());
+    assert(check(job(KUI_FILES_OP_DELETE, "/Tree", NULL, NULL), &kept));
+    mounted(true); put("/Tree/A folder with a long name 39/late.bin", 3, 3); mounted(false);
+    assert(!run(job(KUI_FILES_OP_DELETE, "/Tree", NULL, NULL), &kept, &st) && strstr(st.message, "changed"));
+    mounted(true); assert(entries("/Tree") == 40 && present("/Tree/A folder with a long name 00/track00.bin")); mounted(false);
+    assert(checked_run(KUI_FILES_OP_DELETE, "/Tree", NULL, &kept, &st) && st.done == st.total && st.total == 162);
+    mounted(true); assert(!present("/Tree")); mounted(false);
+}
+
+/* The free space beside a listing is FatFs's own figure, asked for once. */
+static void case_space(void) {
+    struct kui_files_request r; memset(&r, 0, sizeof(r));
+    struct kui_files_page p; struct kui_app_status st;
+    strcpy(r.path, "/");
+    mounted(true); put("/a.bin", 3000000, 1); folder("/Dir");
+    bool fat = fs.fs_type != FS_EXFAT;
+    mounted(false);
+    for(unsigned round = 0; round < 3; ++round) {
+        test.reads = 0;
+        r.measure = false; assert(kui_files_list(&r, &p, log_line, cancel) && !p.free_known);
+        unsigned long plain = test.reads;
+        test.reads = 0;
+        r.measure = true; assert(kui_files_list(&r, &p, log_line, cancel) && p.free_known);
+        unsigned long measured = test.reads;
+        mounted(true);
+        DWORD spare; FATFS *at;
+        assert(f_getfree("0:", &spare, &at) == FR_OK);
+        assert(p.free_bytes == (uint64_t)spare * at->csize * 512u);
+        assert(p.total_bytes == (uint64_t)(at->n_fatent - 2u) * at->csize * 512u && p.free_bytes < p.total_bytes);
+        printf("space: %lu card reads for a page, %lu with the free space\n", plain, measured);
+        assert(measured <= plain + (at->fs_type == FS_EXFAT ? 1u : 0u));
+        if(round == 0) put("/Dir/b.bin", 20000000, 2);
+        mounted(false);
+        if(round == 1) assert(run(job(KUI_FILES_OP_DELETE, "/Dir/b.bin", NULL, NULL), NULL, &st));
+    }
+    assert(p.free_bytes > 60u * 1024u * 1024u && p.total_bytes < 97u * 1024u * 1024u);
+    /* A listing that fails says nothing; without memory only the figure is missing. */
+    strcpy(r.path, "/gone"); assert(!kui_files_list(&r, &p, log_line, cancel) && !p.free_known);
+    strcpy(r.path, "/"); test.refuse = 30000;
+    assert(kui_files_list(&r, &p, log_line, cancel) && p.total && p.free_known == fat);
+    test.refuse = 0;
+    if(!fat) return;
+    /* A FAT32 card without a stored count stays unknown: the FAT is not read. */
+    uint8_t sector[512];
+    assert(!read_image(NULL, 1, 1, sector));
+    memset(sector + 488, 0xff, 4);
+    assert(!write_image(NULL, 1, 1, sector));
+    test.reads = 0;
+    assert(kui_files_list(&r, &p, log_line, cancel) && p.ok && !p.free_known && test.reads < 20);
+}
+
 int main(int argc, char **argv) {
     if(argc != 3) { fprintf(stderr, "usage: files-image IMAGE CASE\n"); return 2; }
     test.image = fopen(argv[1], "r+b");
@@ -885,6 +1077,9 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "rename")) case_rename();
     else if(!strcmp(name, "mkdir")) case_mkdir();
     else if(!strcmp(name, "picture")) case_picture();
+    else if(!strcmp(name, "saves")) case_saves();
+    else if(!strcmp(name, "count")) case_count();
+    else if(!strcmp(name, "space")) case_space();
     else { fprintf(stderr, "unknown case %s\n", name); return 2; }
     assert(!test.connected && !fclose(test.image));
     printf("PASS File Manager image %s\n", name);

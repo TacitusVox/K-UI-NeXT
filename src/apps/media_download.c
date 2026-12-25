@@ -149,7 +149,7 @@ static FRESULT read_ref(const char *path,struct media_ref *ref) {
        ref->crc!=kui_crc32_capture(0,ref,offsetof(struct media_ref,crc))) return FR_INVALID_OBJECT;
     return FR_OK;
 }
-static FRESULT shared_path(const char *owner,char *target) {
+static FRESULT shared_path(const char *owner,char *target,kui_cancel_fn cancel) {
     char path[ASSET_PATH],name[37]={0};
     struct media_ref ref;
     if(!link_path(owner,path)) return FR_NO_FILE;
@@ -166,6 +166,7 @@ static FRESULT shared_path(const char *owner,char *target) {
         memcpy(primary,owner,sizeof(primary));
         primary[sizeof(primary)-2]='v';
         FIL f;
+        if(stopped(cancel)) return FR_TIMEOUT;
         r=f_open(&f,primary,FA_READ);
         if(r==FR_OK) {
             struct kui_media_index index;
@@ -175,6 +176,7 @@ static FRESULT shared_path(const char *owner,char *target) {
         } else if(!absent(r)) return r;
     }
     FILINFO info;
+    if(stopped(cancel)) return FR_TIMEOUT;
     r=f_stat(target,&info);
     if(r!=FR_OK) return absent(r)?FR_NO_FILE:r;
     return !(info.fattrib&AM_DIR) && ref.bytes==info.fsize && ref.stamp==file_stamp(&info)?FR_OK:FR_NO_FILE;
@@ -183,27 +185,31 @@ FRESULT kui_media_resolve(const char *owner,char out[KUI_GAMES_FILE_CAP]) {
     if(!owner || !out || strlen(owner)>=KUI_GAMES_FILE_CAP) return FR_INVALID_NAME;
     FILINFO info;
     FRESULT r=f_stat(owner,&info);
-    if(absent(r)) return shared_path(owner,out);
+    if(absent(r)) return shared_path(owner,out,NULL);
     if(r!=FR_OK) return r;
     if(info.fattrib&AM_DIR) return FR_INVALID_OBJECT;
     memmove(out,owner,strlen(owner)+1);
     return FR_OK;
 }
-static FRESULT open_media_read(FIL *file,const char *path,bool *shared) {
+static FRESULT open_media_read(FIL *file,const char *path,bool *shared,kui_cancel_fn cancel) {
     FRESULT r=f_open(file,path,FA_READ);
     if(!absent(r)) return r;
+    if(stopped(cancel)) return FR_TIMEOUT;
     char target[ASSET_PATH];
-    r=shared_path(path,target);
+    r=shared_path(path,target,cancel);
     if(shared) *shared=r==FR_OK;
+    if(r==FR_OK && stopped(cancel)) return FR_TIMEOUT;
     return r==FR_OK?f_open(file,target,FA_READ):r;
 }
 
-FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index) {
+FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index,
+        kui_cancel_fn cancel) {
     char upgraded[KUI_GAMES_FILE_CAP];
     bool damaged = false;
     bool upgrade = upgraded_preview_path(path, upgraded);
     for(;;) {
-        FRESULT r = open_media_read(file,upgrade ? upgraded : path,NULL);
+        if(stopped(cancel)) return FR_TIMEOUT;
+        FRESULT r = open_media_read(file,upgrade ? upgraded : path,NULL,cancel);
         if(r == FR_OK) {
             enum kui_preview_index_result status = kui_preview_index(file, index);
             if(status == KUI_PREVIEW_INDEX_OK && (!upgrade || index->version == 2))
@@ -253,7 +259,7 @@ static enum cache_status check_cache(const char *path,enum kui_media_kind kind,b
     /* Directory sectors are useful across thousands of path lookups.
      * The container checks below always read the actual file. */
     kui_games_storage_lookup_begin();
-    FRESULT r = hit ? open_media_read(&file,path,&hit->shared) : f_open(&file,path,FA_READ);
+    FRESULT r = hit ? open_media_read(&file,path,&hit->shared,NULL) : f_open(&file,path,FA_READ);
     kui_games_storage_lookup_end();
     if(r == FR_NO_FILE || r == FR_NO_PATH) return CACHE_MISSING;
     if(r != FR_OK) return CACHE_ERROR;
@@ -431,6 +437,7 @@ static enum kui_media_result media_result(struct transfer *t,enum kui_http_resul
     case KUI_HTTP_IDLE_TIMEOUT:
     case KUI_HTTP_SERVER_ERROR:
     case KUI_HTTP_CONNECT_FAILED: return KUI_MEDIA_CONNECT_FAILED;
+    case KUI_HTTP_ERROR:     return KUI_MEDIA_TRANSFER_FAILED;
     case KUI_HTTP_STOPPED:   return KUI_MEDIA_STOPPED;
     default:                 return KUI_MEDIA_ERROR;
     }
@@ -740,7 +747,7 @@ static enum kui_media_result receive_book(struct transfer *t,FIL *file,unsigned 
                     return save_prefix(t,file,item,count,i,header,begin,KUI_MEDIA_STOPPED);
                 if(info==KUI_HTTP_LIMITED)
                     return save_prefix(t,file,item,count,i,header,begin,KUI_MEDIA_LIMITED);
-                if(info==KUI_HTTP_ERROR) return KUI_MEDIA_ERROR;
+                if(info==KUI_HTTP_ERROR) return KUI_MEDIA_TRANSFER_FAILED;
                 alternate=kui_manual_route_alternate(prefix,item,servers.json,servers.bytes) &&
                           kui_manual_route_url(prefix,i,t->url,sizeof(t->url));
             }
@@ -781,7 +788,7 @@ static enum kui_media_result receive_book(struct transfer *t,FIL *file,unsigned 
 static enum kui_media_result fetch_pages(struct transfer *t,FIL *file,unsigned count) {
     uint8_t *buffer=malloc(PAGE_BUFFER_BYTES);
     enum kui_media_result result=receive_book(t,file,count,buffer);
-    if(!kui_internet_page_close(&t->link)) result=KUI_MEDIA_ERROR;
+    if(!kui_internet_page_close(&t->link) && result!=KUI_MEDIA_ERROR) result=KUI_MEDIA_TRANSFER_FAILED;
     free(buffer);
     return result;
 }
@@ -938,7 +945,7 @@ static enum kui_media_result fetch_preview(struct transfer *t, FIL *output, unsi
             break;
         case KUI_CONVERSION_NO_MEMORY:
             if(t->log) t->log("Preview: not enough decoder memory");
-            result = KUI_MEDIA_ERROR;
+            result = unavailable(t,KUI_MEDIA_REASON_PREVIEW_MEMORY);
             break;
         }
     }
@@ -1304,7 +1311,7 @@ static FRESULT publish_share(const char *owner,const char *source,const FILINFO 
         return FR_EXIST; /* Never replace an owner file or a different binding. */
     } else if(r!=FR_OK) return r;
     if(*created && (read_ref(link,&existing)!=FR_OK || memcmp(&ref,&existing,sizeof(ref)))) return FR_DISK_ERR;
-    r=shared_path(owner,resolved);
+    r=shared_path(owner,resolved,NULL);
     return r==FR_OK && !strcmp(resolved,source)?FR_OK:FR_DISK_ERR;
 }
 
@@ -1858,6 +1865,8 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     if(kui_games_storage_open(log) != KUI_GAMES_STORAGE_OK) return KUI_MEDIA_ERROR;
     struct transfer t = {.attempt=game->attempt,.progress=progress,.ctx=ctx,.cancel=cancel,.log=log};
     enum kui_media_result r = fetch_mounted(&t,game,kind,connect,final);
+    /* The card is fine. The scan records this file and goes on. */
+    if(r==KUI_MEDIA_TRANSFER_FAILED) r=KUI_MEDIA_CONNECT_FAILED;
     if((r==KUI_MEDIA_INSTALLED || r==KUI_MEDIA_ORIGINAL || (r==KUI_MEDIA_EXISTING && game->reused)) &&
        game->history && game->history->loaded && t.id &&
        prior_eligible(game,t.id)) {

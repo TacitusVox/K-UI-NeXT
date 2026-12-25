@@ -14,7 +14,11 @@ enum kui_http_result {
     /* Explicit upstream failure, before any bytes reached the caller. */
     KUI_HTTP_SERVER_ERROR,
     /* Socket released after an idle transfer. The sink may have partial data. */
-    KUI_HTTP_IDLE_TIMEOUT
+    KUI_HTTP_IDLE_TIMEOUT,
+    /* The caller's write refused the bytes: the card failed or is full.
+     * KUI_HTTP_ERROR never means that. It is the website, TLS, DNS, the
+     * connection or the memory for this one transfer. */
+    KUI_HTTP_WRITE_FAILED
 };
 typedef bool (*kui_http_write_fn)(void *ctx, const void *data, size_t size);
 typedef void (*kui_http_progress_fn)(void *ctx, uint32_t received, uint32_t total);

@@ -531,6 +531,26 @@ static void missing_songs(void) {
     fake.missing=true;assert(!kui_music_load_path("/Music/test.wav","Gone",cancel) && !state().missing_mask);
     kui_music_shutdown();
 }
+static void silent_reason(void) {
+    /* A failure is the reason for silence only when no loaded song could
+     * play. A Stop, a cancelled load or a song that starts ends it. */
+    reset(1);init_classic();kui_music_set_config(true,20);assert(!state().problem);
+    fake.short_read=true;
+    assert(!kui_music_load(0,cancel) && state().problem && strstr(state().message,"Track read failed"));
+    fake.cancel=true;assert(!kui_music_load(0,cancel) && !state().problem);fake.cancel=false;
+    assert(!kui_music_load(0,cancel) && state().problem);fake.short_read=false;
+    assert(kui_music_load(0,cancel) && state().playing && !state().problem);
+    kui_music_pause();fake.short_read=true;
+    assert(!kui_music_load(1,cancel) && strstr(state().message,"Track read failed"));
+    assert(state().loaded && state().paused && !state().problem);
+    fake.short_read=false;kui_music_resume();assert(state().playing && !state().problem);
+    kui_music_shutdown();
+    reset(1);init_classic();kui_music_set_config(true,20);fake.init_error=true;
+    assert(kui_music_load(0,cancel) && !state().playing && state().problem);
+    assert(strstr(state().message,"Audio initialization failed"));
+    fake.init_error=false;kui_music_set_config(false,20);assert(!state().problem);
+    kui_music_shutdown();
+}
 static void cache_churn(void) {
     /* Reproduce the 1.5 five-WAV working set, then cycle it repeatedly.
      * Selecting cached music must not allocate file memory or touch storage. */
@@ -1203,7 +1223,8 @@ int main(void) {
         kui_music_resume();assert(state().playing && fake.reads==reads && fake.connects==connects);
         kui_music_set_config(false,50);assert(!state().playing && state().loaded && !state().paused);
         kui_music_resume();assert(!state().playing);kui_music_set_config(true,500);kui_music_resume();assert(fake.volume==255);
-        fake.poll_error=true;kui_music_service();assert(!state().playing && strstr(state().message,"playback error"));
+        assert(state().playing && !state().problem);
+        fake.poll_error=true;kui_music_service();assert(!state().playing && strstr(state().message,"playback error") && state().problem);
         unsigned allocations=fake.alloc;
         for(unsigned i=0;i<10;i++) {kui_music_resume();kui_music_service();}
         assert(fake.alloc==allocations);
@@ -1265,7 +1286,7 @@ int main(void) {
     assert(kui_music_load(0,cancel));assert(!state().playing && strstr(state().message,"Audio service unavailable"));
     assert(!fake.init && !thread_live);kui_music_shutdown();thread_fail=false;
 #endif
-    cache_churn();compressed_music();bundled_ogg();missing_songs();
+    cache_churn();compressed_music();bundled_ogg();missing_songs();silent_reason();
     replacement_interleave();ui_status_during_refill();shared_mount_preload();nonblocking_requests();
     puts("PASS background music: independent polling, no playback I/O, preserved replacements, 1000 cached switches, 300 replacements/failures, exact 8MiB staging budget, allocation cleanup, replacement/resume interleaving, bundled Oggs sharing one decoder arena, 1.5 WAV fallback, missing songs skipped, shared-mount preload, nonblocking song requests");return 0;
 }
