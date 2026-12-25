@@ -1,0 +1,24 @@
+1ST_READ.BIN 911140 bytes, CRC-32 D6A1CBD6; IP product 'HDR-0050' version 'V1.005' areas 'J'
+
+== The pool and a lease (TAIL32: a request takes ceil(n / 32) + 1 units from the end of the free block)
+pool 8C93D9A0..8D000000, 221491 units; requests 2B0660 2000 400000 6000
+lease 00000, request 3 = 400000: 2B0660 at 8CD4F9A0; 2000 at 8CD4D980; 400000 at 8C94D960; 6000 at 8C947940; 1276 units (40832 bytes) left
+lease 47000, request 3 = 400000: 2B0660 at 8CD4F9A0; 2000 at 8CD4D980; 400000 gets 0, 225408 bytes short; 6000 at 8CD47960; 123260 units (3944320 bytes) left
+lease 37000, request 3 = 400000: 2B0660 at 8CD4F9A0; 2000 at 8CD4D980; 400000 gets 0, 159872 bytes short; 6000 at 8CD47960; 125308 units (4009856 bytes) left
+lease 47000, request 3 = 3C0000: 2B0660 at 8CD4F9A0; 2000 at 8CD4D980; 3C0000 at 8C98D960; 6000 at 8C987940; 379 units (12128 bytes) left
+lease 47000, request 3 = 3D0000: 2B0660 at 8CD4F9A0; 2000 at 8CD4D980; 3D0000 gets 0, 28800 bytes short; 6000 at 8CD47960; 123260 units (3944320 bytes) left
+largest lease with every request whole: 40800 bytes
+smallest cut of request 3 for lease 47000: 250016 bytes; for lease 37000: 184480 bytes
+
+== The row
+literal 8C012180 = 00400000, halfwords at file 002180 0000 and 002182 0040; loaded at 8C01212C; words of that value 12
+literal 8C01218C = 00010000, halfwords at file 00218C 0000 and 00218E 0001; loaded at 8C01214A; words of that value 53
+distance from the edit to lease taken (record) 8C013760: 5598 bytes
+distance from the edit to pool initializer 8C06DA50: 374990 bytes
+distance from the edit to allocate body 8C06DB32: 375216 bytes
+
+== The work area
+models' points at most 10000 (hex), 32 bytes each: 200000 bytes; asked today 400000; asked with the row 3C0000; margin 1835008 bytes
+
+== Map slots (tracks + pieces)
+99 tracks, one piece each at least: 198; the owner's card, 107 pieces: 206; standard map 160; long map 224; pieces left with the long map: 18

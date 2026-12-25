@@ -7,6 +7,12 @@ max effort. It ran on the session model, not the strongest model. No
 independent review. The evidence is in
 [`evidence/cdda-b1-lease-home-study/`](evidence/cdda-b1-lease-home-study/README.md).
 
+> **Update, 24 December:** the build has
+> [its own spec](cdda-b1-build-spec.md). Its section 3 corrects this study:
+> TrickStyle moves its stack before the hook; the racers' soft reset does
+> not repeat the hooked call and Fire Pro Wrestling D's does; Fire Pro's
+> exit family is 13 with layout rule D1.
+
 The question: can the CD music reader's lease, and whatever else it keeps
 resident, live somewhere other than the bottom of the game's SDK pool, so
 that the 13 soundtrack discs of group B1

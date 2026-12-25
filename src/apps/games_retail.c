@@ -1138,6 +1138,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     bool reporting,struct kui_runtime_image *package,kui_log_fn log,kui_cancel_fn cancel,unsigned smash_child,bool allow_vga,bool *selected_vga) {
     last_refusal[0]=0;
     native_cache_cart_route=native_cache_exp_route=false;
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    native_cache_b1_route=false;
+#endif
     if(!package) return false;
     *package=(struct kui_runtime_image){0};
     if(!log || !cancel) return false;
@@ -1343,6 +1346,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
                     log("CD music: this program takes the CART lease reader");
                 }
             }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+            if(trial && trial->reader==&trial_b1) {
+                native_cache_b1_route=true;
+                log("CD music: this program takes the B1 arena reader");
+            }
+#endif
             if(trial)log("CD music C-L trial: %s %s",metadata.product,trial->reader->build);
             else if(!cdda_cart && !cdda_exp)
                 log("CD music: New (X) with Virtual VMU Off takes the CD music reader");
@@ -2393,6 +2402,9 @@ done:
         native_repeat_publish(pending_repeat,log,cancel);
     free(pending_repeat);
     native_cache_cart_route=native_cache_exp_route=false;
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+    native_cache_b1_route=false;
+#endif
     if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="cannot release filesystem";}
     kui_sd_disconnect();free(zso_map);free(gdi);free(image);free(map);
     if(stopped(&files)) {ok=false;problem="cancelled before retail handoff";}

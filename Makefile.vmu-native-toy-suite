@@ -151,6 +151,12 @@ TOY_VIVA_STACK ?= 0
 # docs/cdda-looney-tunes-l1-spec.md: trial reader S (Looney Tunes Space Race
 # EU): its memory-fit row, the game's first pool request 290,880 bytes smaller.
 TOY_SPACE_RACE_FIT ?= 0
+# docs/cdda-yamazaki-study.md: reader Y (Yamazaki, Japan): its memory-fit
+# row, the game's 3D work area 256 KiB smaller, with the 224-slot track map.
+TOY_YAMAZAKI_FIT ?= 0
+# docs/cdda-b1-build-spec.md: the reader for six programs whose own SDK pool
+# is too small for a lease: the stage takes only their six reviewed arenas.
+TOY_B1_ARENA ?= 0
 TOY_DIRECT_TAIL ?= 0
 # docs/cdda-r3-merge-spec.md: reader B's memory work (UEFA EU, Rush 2049 EU
 # beta), and the R3 port-split rows (MH2 J, MagForce US) without the direct tail.
@@ -1755,6 +1761,28 @@ $(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
 else ifneq ($(TOY_SPACE_RACE_FIT),0)
 $(error TOY_SPACE_RACE_FIT must be 0 or 1)
 endif
+ifeq ($(TOY_YAMAZAKI_FIT),1)
+# docs/cdda-yamazaki-study.md 7.2: Yamazaki (Japan)'s row in the memory-fit
+# catalog, identified and applied by the stage like the others.
+ifneq ($(TOY_MEMORY_FIT)$(TOY_LONG_MAP),11)
+$(error TOY_YAMAZAKI_FIT is reader Y's: it needs TOY_MEMORY_FIT=1 and TOY_LONG_MAP=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_YAMAZAKI_FIT=1
+$(STAGE_OBJ): include/kui/game_memory_fit_catalog.inc $(BUILD)/toy-suite-config
+else ifneq ($(TOY_YAMAZAKI_FIT),0)
+$(error TOY_YAMAZAKI_FIT must be 0 or 1)
+endif
+ifeq ($(TOY_B1_ARENA),1)
+# docs/cdda-b1-build-spec.md 4: the stage alone, every object of it; the
+# worker and both low readers keep the standard reader's bytes.
+ifneq ($(TOY_GAME_STACK),1)
+$(error TOY_B1_ARENA is built on the game-window reader: it needs TOY_GAME_STACK=1)
+endif
+$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_B1_ARENA=1
+$(STAGE_OBJ): $(BUILD)/toy-suite-config
+else ifneq ($(TOY_B1_ARENA),0)
+$(error TOY_B1_ARENA must be 0 or 1)
+endif
 ifeq ($(TOY_LOW_KEEP),1)
 # docs/freestyle-low-keep-spec.md: the low-area keep catalog beside the VGA,
 # TV and memory-fit catalogs, identified and applied in the stage only.
@@ -1848,6 +1876,12 @@ ifeq ($(TOY_VIVA_STACK),1)
 endif
 ifeq ($(TOY_SPACE_RACE_FIT),1)
 	@printf '%s\n' 'TOY_SPACE_RACE_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_YAMAZAKI_FIT),1)
+	@printf '%s\n' 'TOY_YAMAZAKI_FIT=1' >> $@.tmp
+endif
+ifeq ($(TOY_B1_ARENA),1)
+	@printf '%s\n' 'TOY_B1_ARENA=1' >> $@.tmp
 endif
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp

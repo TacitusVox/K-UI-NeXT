@@ -26,8 +26,14 @@ own flags in --tree (default: this checkout): the general recipe with
 STANDALONE_STOP_STEP=1 (or 0 for the control), KUI_NATIVE_STANDALONE_MAP128=1
 and STANDALONE_DISC_HEADER=1.
 
+With --runs the resident is Makefile.native-standalone-deep-fighter-test's
+(docs/cdda-deep-fighter-run-reader.md): the reader with runs shows its own two
+rows in place of the third SD row, the runs' four counts and the reader's
+three block counts, and the page ends at y 430. --control is then the same
+recipe built with STANDALONE_STOP_STEP=0.
+
 It runs the code as linked. It does not run the Dreamcast.
-usage: check_native_stop_step_page.py RESIDENT_ELF [--tree TREE] [--control FIX_A_ELF]
+usage: check_native_stop_step_page.py RESIDENT_ELF [--runs] [--tree TREE] [--control FIX_A_ELF]
 """
 import argparse
 import hashlib
@@ -58,6 +64,12 @@ BACKGROUND, INK, UNWRITTEN = 0x0864, 0xffff, 0xeeee
 PITCH, SHARED_END = 22, 218
 DIAG = ('last_function', 'last_command', 'last_lba', 'last_count', 'last_destination', 'rejected')
 LIMIT = 8_000_000
+# The reader with runs: the counts of retail_async.c's run state (BSS, first
+# four words) and the reader's three block counts (the region).
+RUN_RECIPE = 'Makefile.native-standalone-deep-fighter-test'
+RUN_SYMBOL, RUN_FIELDS = '_run', ('arms', 'shorts', 'run_blocks', 'skipped')
+RDR_FIELDS = ('irq_blocks', 'call_blocks', 'waits')
+RUN_ROWS = (('RUN ARM SHORT BLK SKIP', RUN_FIELDS), ('RDR IRQ CALL WAIT', RDR_FIELDS))
 
 
 def require(ok, message):
@@ -65,24 +77,28 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def layout(tree, switch):
-    """Region offsets from the general recipe's own resident flags."""
+def layout(tree, switch, runs=False):
+    """Region offsets from the recipe's own resident flags."""
     compiler = shutil.which('sh-elf-gcc')
     require(compiler is not None, 'sh-elf-gcc must be on PATH for the layout')
     fields = {'region_bytes': 'sizeof(kui_retail_async_region_type)',
               **{n: 'offsetof(kui_retail_async_region_type,shared.stream.stats.' + n + ')' for n in FIELDS},
               **{n: 'offsetof(kui_retail_async_region_type,shared.service.diag.' + n + ')' for n in DIAG}}
+    if runs:
+        fields.update({n: 'offsetof(kui_retail_async_region_type,engine.stats.' + n + ')' for n in RDR_FIELDS})
     with tempfile.TemporaryDirectory(prefix='kui-stop-step-layout-') as temporary:
         directory = Path(temporary)
         flags_file = directory / 'flags'
         (directory / 'flags.mk').write_text(
-            'include ' + str(Path(tree) / 'Makefile.native-standalone-general') + '\n'
+            'include ' + str(Path(tree) / (RUN_RECIPE if runs else 'Makefile.native-standalone-general')) + '\n'
             'dump-flags:\n\t$(file >' + str(flags_file) + ', $(RESIDENT_FLAGS))\n\t@true\n')
         subprocess.run(['make', '--no-print-directory', '-s', '-f', str(directory / 'flags.mk'),
                         'STANDALONE_STOP_STEP=' + str(int(switch)), 'KUI_NATIVE_STANDALONE_MAP128=1',
                         'STANDALONE_DISC_HEADER=1', 'dump-flags'], cwd=tree, check=True)
         flags = [x for x in shlex.split(flags_file.read_text()) if x.startswith(('-D', '-I'))]
         require(('-DKUI_NATIVE_STOP_STEP=1' in flags) == switch, 'The recipe did not set the switch as asked')
+        require(('-DKUI_BG_RUN=1' in flags) == runs and '-DKUI_BG_TIME=1' not in flags,
+                'The recipe does not build the reader asked for')
         source = directory / 'layout.c'
         binary = directory / 'layout.o'
         source.write_text('#include <stddef.h>\n#include "retail_async.h"\n'
@@ -97,6 +113,9 @@ def layout(tree, switch):
             'The eleven stream totals are not contiguous words')
     require([result[n] - result['last_function'] for n in DIAG[:5]] == list(range(0, 20, 4)),
             'FN CMD and LBA COUNT DEST are not five adjacent words')
+    if runs:
+        require([result[n] - result[RDR_FIELDS[0]] for n in RDR_FIELDS] == [0, 4, 8],
+                'The reader row is not three adjacent words')
     return result
 
 
@@ -147,7 +166,10 @@ class PageCPU(ScalarOps, SDKCPU):
         for at in range(0, layout['region_bytes'], 4):
             self.write(REGION + at, (at * 391 + seed) & MASK)
         for name, value in values.items():
-            self.write(REGION + layout[name], value)
+            if name in RUN_FIELDS:
+                self.write(self.symbols[RUN_SYMBOL][0] + 4 * RUN_FIELDS.index(name), value)
+            else:
+                self.write(REGION + layout[name], value)
         self.region_before = self.bytes_at(REGION, layout['region_bytes'])
         self.layout = layout
         self.writes = []
@@ -405,9 +427,9 @@ def build_label(resident):
     return label
 
 
-def page(path, tree, switch, values, patch=None, seed=0):
+def page(path, tree, switch, values, patch=None, seed=0, runs=False):
     resident = read_elf(path)
-    lay = layout(tree, switch)
+    lay = layout(tree, switch, runs)
     shown = dict(values)
     cpu = PageCPU(resident, lay, shown, patch, seed)
     image = cpu.memory
@@ -426,43 +448,47 @@ def page(path, tree, switch, values, patch=None, seed=0):
     return cpu, lay, depth
 
 
-def expected(label, values, switch):
+def expected(label, values, switch, runs=False):
     w = values
     lines = [(20, 'BUILD ' + label), (108, 'GD STOP'),
              (130, 'FN CMD'), (152, hexwords([w['last_function'], w['last_command']])),
              (174, 'LBA COUNT DEST'),
              (196, hexwords([w['last_lba'], w['last_count'], w['last_destination']]))]
-    if switch:
-        lines += [(218, 'STEP'), (240, hexwords([w['rejected']]))]
-        y = 262
-        for legend, start, count in ROWS:
-            lines += [(y, legend), (y + PITCH, hexwords([w[n] for n in FIELDS[start:start + count]]))]
-            y += 2 * PITCH
+    rows = [('STEP', ('rejected',))] if switch else []
+    if switch or runs:
+        rows += [(legend, FIELDS[start:start + count]) for legend, start, count in ROWS[:2 if runs else 3]]
+    if runs:
+        rows += RUN_ROWS
+    y = SHARED_END
+    for legend, names in rows:
+        lines += [(y, legend), (y + PITCH, hexwords([w[n] for n in names]))]
+        y += 2 * PITCH
     return lines
 
 
-def value_sets():
+def value_sets(runs=False):
     sets = []
     for seed in (0, 1):
         rng = random.Random(0x5a17 + seed)
-        values = {n: rng.getrandbits(32) for n in (*DIAG, *FIELDS)}
+        values = {n: rng.getrandbits(32) for n in (*DIAG, *FIELDS, *((RUN_FIELDS + RDR_FIELDS) if runs else ()))}
         sets.append(values)
     # The decode table's shapes: a RESET with the fault latched, in the interrupt.
     sets[1]['rejected'] = 0x00841137
     return sets
 
 
-def check(path, tree, control=None):
+def check(path, tree, control=None, runs=False):
     resident = read_elf(path)
     label = build_label(resident)
     row = glyph_table(resident)
     result = dict(schema='kui.native.stop-step-page.audit.v1', elf_sha256=hashlib.sha256(resident[0]).hexdigest(),
-                  label=label, cases=[], dreamcast_executed=False)
-    for index, values in enumerate(value_sets()):
-        cpu, lay, depth = page(path, tree, True, values, seed=index)
-        want = expected(label, values, True)
+                  label=label, runs=runs, cases=[], dreamcast_executed=False)
+    for index, values in enumerate(value_sets(runs)):
+        cpu, lay, depth = page(path, tree, True, values, seed=index, runs=runs)
+        want = expected(label, values, True, runs)
         require(cpu.lines == want, 'Linked page lines differ:\n%r\n%r' % (cpu.lines, want))
-        require(max(y for y, _ in want) + 14 == 386, 'The page does not end at y 386')
+        end = 430 if runs else 386
+        require(max(y for y, _ in want) + 14 == end, 'The page does not end at y %d' % end)
         frame = reference(want, row)
         require(frame_rows(cpu, 0, 480) == frame, 'Linked page frame differs from the reference drawing')
         case = dict(values={k: '%08X' % v for k, v in values.items()}, lines=len(cpu.lines),
@@ -471,14 +497,15 @@ def check(path, tree, control=None):
         if control:
             fix = read_elf(control)
             fix_label = build_label(fix)
-            base, _, _ = page(control, tree, False, values, seed=index)
-            require(base.lines == expected(fix_label, values, False), 'Control page lines differ')
+            base, _, _ = page(control, tree, False, values, seed=index, runs=runs)
+            require(base.lines == expected(fix_label, values, False, runs), 'Control page lines differ')
             same, _, _ = page(path, tree, True, values,
-                              patch=(('BUILD ' + label).encode(), ('BUILD ' + fix_label).encode()), seed=index)
+                              patch=(('BUILD ' + label).encode(), ('BUILD ' + fix_label).encode()), seed=index,
+                              runs=runs)
             require(frame_rows(same, 0, SHARED_END) == frame_rows(base, 0, SHARED_END),
                     'Shared rows (0-217) differ from fix A for the same values and label')
-            require(all(p == BACKGROUND for r in frame_rows(base, SHARED_END, 480) for p in r),
-                    'Fix A drew below its shared rows')
+            require(frame_rows(base, 0, 480) == reference(base.lines, glyph_table(fix)),
+                    'The control frame differs from the reference drawing')
             require(base.pvr_writes == same.pvr_writes, 'Display register writes differ from fix A')
             case['control'] = dict(label=fix_label, elf_sha256=hashlib.sha256(fix[0]).hexdigest(),
                                    shared_rows_equal=True, rows_compared='0-217',
@@ -492,9 +519,10 @@ def main():
     parser.add_argument('elf', type=Path)
     parser.add_argument('--tree', type=Path, default=ROOT)
     parser.add_argument('--control', type=Path)
+    parser.add_argument('--runs', action='store_true')
     args = parser.parse_args()
     try:
-        print(json.dumps(check(args.elf, args.tree.resolve(), args.control), indent=2))
+        print(json.dumps(check(args.elf, args.tree.resolve(), args.control, args.runs), indent=2))
     except (OSError, KeyError, ValueError, AssertionError, struct.error) as error:
         parser.exit(2, 'Stop step page check refused: ' + str(error) + '\n')
 

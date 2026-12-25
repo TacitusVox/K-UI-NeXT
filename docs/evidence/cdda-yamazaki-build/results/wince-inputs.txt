@@ -1,0 +1,26 @@
+changed outside docs/: Makefile Makefile.vmu-native-toy-suite config/distribution.json include/kui/game_memory_fit_catalog.inc src/apps/games_cdda_trials.inc tests/test_game_memory_fit.c tests/test_game_memory_fit.py tests/test_stage_memory_fit.py
+none    ce-armada-all-on.kui  601 makefiles, 96 compile lines, 204 files of the tree
+none    ce-boot.kui  505 makefiles, 51 compile lines, 94 files of the tree
+none    ce-cdda-04f9b8cd872e.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-0974f36c0dfe.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-24b52a5953d2.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-25e68cedcd08.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-28ed98cbb3b9.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-3408e1ee7e3f.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-3b2dd28facb6.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-3c7b808ed105.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-41b0fe340c3a.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-4a6246a5f39b.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-5a02ed6b8ad7.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-6c09543a5680.kui  571 makefiles, 63 compile lines, 133 files of the tree
+none    ce-cdda-76e49e9f4cb7.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-774e2e170096.kui  571 makefiles, 63 compile lines, 134 files of the tree
+none    ce-cdda-877c91cd3930.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-8cbfba9fc5e4.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-9d0ea356bd66.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-ae7b13b52064.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-armada.kui  570 makefiles, 63 compile lines, 130 files of the tree
+none    ce-cdda-bam4.kui  571 makefiles, 63 compile lines, 132 files of the tree
+none    ce-cdda-worms.kui  571 makefiles, 63 compile lines, 131 files of the tree
+none    ce-cdda-wwp.kui  571 makefiles, 63 compile lines, 134 files of the tree
+0 recipes read a changed file or gave no compile line

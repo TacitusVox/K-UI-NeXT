@@ -1,0 +1,65 @@
+== check 5: the arena route
+kui: 16 core files with their own switches; not in that build, compiled with the replay's: none
+stage: 13 core files with their own switches; not in that build, compiled with the replay's: vmu_native_discovery_pd109, vmu_native_discovery_pd107, native_scan_index
+1147-T30801M-SHUTOKOU-BATTLE
+ K-UI, build
+  built: layout rule 0, exits family 7 count 2, kind 3
+  7 checks
+ K-UI, replay
+  replayed: arena 8CD59000-8CDA0000, call 8C0102E2, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CD59000-8CDA0000, call 8C0102E2, 60 protected spans outside it, lease 47000
+  141 checks
+1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE
+ K-UI, build
+  built: layout rule 0, exits family 7 count 2, kind 3
+  7 checks
+ K-UI, replay
+  replayed: arena 8CD59000-8CDA0000, call 8C0102E2, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CD59000-8CDA0000, call 8C0102E2, 60 protected spans outside it, lease 47000
+  141 checks
+1324-T40202N-TOKYO-XTREME-RACER
+ K-UI, build
+  built: layout rule 0, exits family 7 count 2, kind 3
+  7 checks
+ K-UI, replay
+  replayed: arena 8CD59000-8CDA0000, call 8C0102E2, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CD59000-8CDA0000, call 8C0102E2, 60 protected spans outside it, lease 47000
+  141 checks
+1358-T-8101D-50-TRICKSTYLE
+ K-UI, build
+  built: layout rule 0, exits family 7 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8CDB9000-8CE00000, call 8C0BD39E, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CDB9000-8CE00000, call 8C0BD39E, 60 protected spans outside it, lease 47000
+  141 checks
+1359-T-8102N-TRICKSTYLE
+ K-UI, build
+  built: layout rule 0, exits family 7 count 2, kind 3
+  6 checks
+ K-UI, replay
+  replayed: arena 8CDB9000-8CE00000, call 8C0BC916, 60 protected spans outside it, lease 47000
+  141 checks
+ the stage, replay
+  replayed: arena 8CDB9000-8CE00000, call 8C0BC916, 60 protected spans outside it, lease 47000
+  141 checks
+449-T18805M-FIRE-PROWRESTLING-D
+ K-UI, build
+  built: layout rule 2, exits family 13 count 3, kind 6
+  6 checks
+ K-UI, replay
+  replayed: arena 8C2F9000-8C340000, call 8C010DC2, 36 protected spans outside it, lease 47000
+  94 checks
+ the stage, replay
+  replayed: arena 8C2F9000-8C340000, call 8C010DC2, 36 protected spans outside it, lease 47000
+  94 checks
+PASS round B1's arena route: 6 programs, each record built by K-UI and replayed by K-UI's and by the stage's own code
+== the spec's harness (../../cdda-b1-build-spec/b1_records.c) with the production table instead of its own rows: output identical to its outputs/records.txt (6 records replayed equal)

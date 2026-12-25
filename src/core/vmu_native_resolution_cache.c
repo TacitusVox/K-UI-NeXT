@@ -556,10 +556,21 @@ static bool release_window(const void *image,size_t n,uint32_t load,uint32_t rel
     if(literal<base || literal-base>n-2u) return false;
     p=(const uint8_t *)image+literal-base;return p[0]==0x0fu && p[1]==0xffu;
 }
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA && KUI_NATIVE_EXIT_RULES
+#define KUI_NATIVE_B1_BUILDER 1 /* K-UI's builder; a stage only replays */
+#else
+#define KUI_NATIVE_B1_BUILDER 0
+#endif
 static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_native_resolution *r
     GUI_DIGEST_ARG(const struct kui_sha256_prefix *source) EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)
     LAYOUT_RULE_ARG(uint32_t *layout_rule) HEAP_V201_ARG(bool heap_v201)) {
     memset(r,0,sizeof(*r));
+#if KUI_NATIVE_B1_BUILDER
+    /* Round B1's flag (docs/cdda-b1-build-spec.md 4) is no rule bit: taken
+     * off before any use. */
+    const bool b1_arena=(rules&KUI_VMU_NATIVE_RESOLUTION_B1_ARENA)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_B1_ARENA;
+#endif
 #if KUI_NATIVE_EARLY_SDK_DISCOVERY
     /* The pd 1.09 flag (docs/cdda-early-sdk-spec.md 3.4) is no rule bit:
      * taken off before any use. */
@@ -608,6 +619,26 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     if(!kui_vmu_native_discover_layout_prefixed(image,n,load,&r->driver,&r->layout,source))return false;
 #else
     if(!kui_vmu_native_discover_layout(image,n,load,&r->driver,&r->layout)) return false;
+#endif
+#if KUI_NATIVE_B1_BUILDER
+    /* Round B1 (docs/cdda-b1-build-spec.md 4, commit 4): the reviewed arena
+     * of one of its six programs, before any allocator scan. The exits are
+     * guarded by the submit window alone, as every arena's below: the
+     * program's own allocator is neither hooked nor replaced. */
+    if(b1_arena) {
+        struct kui_vmu_native_heap_fixed_hook hook;
+        const struct kui_vmu_native_patch_window window={r->driver.submit,12u};
+        if(kui_vmu_native_heap_b1_arena_plan(image,n,r->driver.image_sha256,load,&r->heap,&r->call,&hook)) {
+            if(kui_vmu_native_exit_discover_guarded(image,n,load,&window,1u,&r->exits)) return schema(r);
+            /* Commit 5: where today's check refuses, the rule pass with the
+             * same window and K-UI's rule bits (Fire Pro Wrestling D's exits
+             * need it). Never for the deferred start-up, as below. */
+            const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+            return bits &&
+                !kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call) &&
+                kui_vmu_native_exit_discover_rules(image,n,load,&window,1u,bits,&r->exits) && schema(r);
+        }
+    }
 #endif
     enum kui_vmu_native_heap_result heap=kui_vmu_native_heap_discover(image,n,load,&r->heap);
 #if KUI_VMU_NATIVE_HEAP_REVIEWED

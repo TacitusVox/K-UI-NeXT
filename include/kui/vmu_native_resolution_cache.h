@@ -141,6 +141,12 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * It is not a rule bit: the builder takes it off first. K-UI passes it only
  * for a reader that publishes bit 28, with Virtual VMU Off. */
 #define KUI_VMU_NATIVE_RESOLUTION_PD107 UINT32_C(0x04000000)
+/* Round B1 (docs/cdda-b1-build-spec.md 4): with this flag, a program with a
+ * row in kui_vmu_native_heap_b1_arena_plan's table gets that arena's record
+ * and no allocator scan; any other program goes on as without it. It is not
+ * a rule bit: the builder takes it off first. K-UI passes it only for the B1
+ * reader's own trial rows, and only a build with KUI_NATIVE_B1_ARENA knows it. */
+#define KUI_VMU_NATIVE_RESOLUTION_B1_ARENA UINT32_C(0x02000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

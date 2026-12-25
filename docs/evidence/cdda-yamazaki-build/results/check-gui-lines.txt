@@ -1,0 +1,11 @@
+ok    main                                 5bd21d3b2935 contained
+ok    claude/hopeful-franklin-iw92h9       d6d839b86791 contained
+ok    claude/great-darwin-yjmgfi           ffac86032052 contained
+ok    codex/gui-priority-fixes             d19d914e5537 contained
+ok    codex/sci2-shared-storage            fc8751b89540 contained
+ok    claude/project-thread-inrmqp         6df45621125c contained
+docs  claude/project-thread-f3qmr9         0c2a223e2873 Save the unfinished run reader spec draft (sections 1 to 5 of 18)
+docs  claude/project-thread-f3qmr9         1ec571b198cd Save the unfinished run reader's sketch, host check and speed estimate
+WARN  claude/project-thread-f3qmr9: only 2 docs commit(s) missing
+PASS K-UI build 805766aa1783 contains every active line of docs/gui-lines.json
+exit 0

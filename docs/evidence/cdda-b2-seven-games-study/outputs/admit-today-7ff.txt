@@ -1,0 +1,35 @@
+1204-T-8112D-50-SOUTH-PARK-RALLY	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C0150E4 slot 00000000 allocate 8C015192 release 8C015244 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record
+1205-T-8116N-SOUTH-PARK-RALLY	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C0150E4 slot 00000000 allocate 8C015192 release 8C015244 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record
+454-T9105M-FISHEYESWILD	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C139404 slot 00000000 allocate 8C1394E6 release 8C1395B4 | start-up call proved no
+  exits, submit alone guarded: today's pass yes (family 2, count 3), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+989-T44303N-REELFISHINGWILD	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 1 initializer 8C139E44 slot 00000000 allocate 8C139F26 release 8C139FF4 | start-up call proved no
+  exits, submit alone guarded: today's pass yes (family 2, count 3), rule pass no, data-word pass yes, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass yes, data-word with rules no
+  the whole launch proof: no record
+757-T9701D-MORTAL-KOMBAT-GOLD	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C0467F8 slot 00000000 allocate 8C0468A6 release 8C046958 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record
+758-T-9701N-MORTAL-KOMBAT-GOLD	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C0467F8 slot 00000000 allocate 8C0468A6 release 8C046958 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record
+759-T-9701N-MORTAL-KOMBAT-GOLD	layout=no rule=0
+  SDK heap answer 1 (1 found, 0 none, -2 more than one): family 3 initializer 8C046278 slot 00000000 allocate 8C046326 release 8C0463D8 | start-up call proved no
+  exits, submit alone guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  exits, submit, heap init and heap release guarded: today's pass no, rule pass no, data-word pass no, data-word with rules no
+  the whole launch proof: no record

@@ -87,6 +87,17 @@ static const struct kui_game_vga_edit kui_memory_fit_space_race_eu[] = {
 };
 #endif
 
+#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
+/* Yamazaki (Japan) with CD music On: docs/cdda-yamazaki-study.md, in reader
+ * Y only. One halfword: the literal at 8C012180 (one load reads it), the 3D
+ * work area's size, from 0x400000 to 0x3C0000 bytes, so that the game's
+ * four pool requests fit beside the reader's lease. The game's 3D library
+ * uses at most the block's first 0x200000 bytes. */
+static const struct kui_game_vga_edit kui_memory_fit_yamazaki_jp[] = {
+    {0x002182, 0x0040, 0x003c},
+};
+#endif
+
 static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T17702N", "V1.004", 'U', 3564486u, 0x5cc79176u,
         kui_memory_fit_speed_devils_us,
@@ -124,6 +135,12 @@ static const struct kui_game_vga_profile kui_game_memory_fit_profiles[] = {
     {"T15108D", "V1.001", 'E', 2217196u, 0xbdded551u,
         kui_memory_fit_space_race_eu,
         sizeof(kui_memory_fit_space_race_eu) / sizeof(kui_memory_fit_space_race_eu[0]),
+        NULL, 0, NULL, 0},
+#endif
+#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
+    {"HDR-0050", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
+        kui_memory_fit_yamazaki_jp,
+        sizeof(kui_memory_fit_yamazaki_jp) / sizeof(kui_memory_fit_yamazaki_jp[0]),
         NULL, 0, NULL, 0},
 #endif
 };

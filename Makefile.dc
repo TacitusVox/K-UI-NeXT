@@ -580,6 +580,24 @@ $(GUI_VIVA_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VIVA_STACK=1
 else ifneq ($(GUI_VIVA_STACK),0)
 $(error GUI_VIVA_STACK is 0 or 1)
 endif
+# Round B1 (docs/cdda-b1-build-spec.md 4): the arena record of six programs
+# whose own pool is too small, for the B1 trial reader. K-UI withdraws it by 0.
+GUI_B1_ARENA ?= 1
+GUI_B1_ARENA_OBJECTS := build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+ifeq ($(GUI_B1_ARENA),1)
+$(GUI_B1_ARENA_OBJECTS): CPPFLAGS += -DKUI_NATIVE_B1_ARENA=1
+else ifneq ($(GUI_B1_ARENA),0)
+$(error GUI_B1_ARENA is 0 or 1)
+endif
+$(GUI_B1_ARENA_OBJECTS): Makefile.dc build/dc/b1-arena.config
+.PHONY: force-b1-arena-config
+force-b1-arena-config:
+build/dc/b1-arena.config: force-b1-arena-config
+	@mkdir -p $(@D)
+	@printf 'b1-arena=%s\n' '$(GUI_B1_ARENA)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 # Exit j and its paired late uniform root.
 GUI_EXIT_J ?= 1
 ifeq ($(GUI_EXIT_J),1)

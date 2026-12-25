@@ -28,7 +28,8 @@ With --build DIR (a TOY_GAME_STACK=1 build) it checks the build:
 - the stage's linked window functions in the same model, for the reference
   model's cases;
 - the set and unset functions by their linked shape and their one caller;
-- the installer asks the game question once; the arena installer does not;
+- the installer asks the game question once; the arena installer does not, or once in a TOY_B1_ARENA=1 build
+  (docs/cdda-b1-build-spec.md 4, commit 3), whose window functions also run for its six arenas;
 - the top-stack test's linked checks (tests/test_native_top_stack.py),
   imported without its mutation cases: markers, the SCI reader's fit, both
   resume offsets, the hook's runs, the stage's two predicates, both
@@ -58,6 +59,16 @@ MAGFORCE_E = (0x0C093320, 0x8C600000, 0x00A00000)
 MAGFORCE_U = (0x0C092D48, 0x8C600000, 0x00A00000)
 E_SP, E_SP_LOW, U_SP = 0x0C15BD48, 0x0C15A99C, 0x0C15B768
 STAGE = 0x8CE00000
+# Round B1 (docs/cdda-b1-build-spec.md 2, 3): the loaded file's end, the arena, and the stack at the borrowed
+# call: TrickStyle's own block (its two ends), or the boot stack.
+B1_BYTES, BOOT_SP = 0x00047000, (0x0C00F400, 0x0C00F3AC)
+B1_ARENAS = [
+    ('TrickStyle E', 0x0C11CA1C, 0x8CDB9000, (0x0C235FA0, 0x0C23DFA0)),
+    ('TrickStyle U', 0x0C11BADC, 0x8CDB9000, (0x0C235040, 0x0C23D040)),
+    ('Shutokou Battle', 0x0C1158A0, 0x8CD59000, BOOT_SP),
+    ('Tokyo Highway Challenge', 0x0C1147E0, 0x8CD59000, BOOT_SP),
+    ('Tokyo Xtreme Racer', 0x0C114780, 0x8CD59000, BOOT_SP),
+    ('Fire Pro Wrestling D', 0x0C1A3A00, 0x8C2F9000, BOOT_SP)]
 
 HOST = r'''
 #include <stdio.h>
@@ -272,12 +283,45 @@ def host_putback(host):
           'with the word back) where today\'s gives STACK; no window, IP and top window as today')
 
 
+def host_b1(host):
+    """An arena launch of the B1 reader asks for the window as an ordinary one (its plan argument is false)."""
+    count = 0
+    for name, e, begin, sps in B1_ARENAS:
+        window = w.game_window(e, w.STAGE, begin, B1_BYTES)
+        require(window == (((e + 0x100 + 3) & ~3), begin & w.P), f'{name}: window {window}')
+        line = host.ask([f'w {e | 0x80000000:x} {STAGE:x} {begin:x} {B1_BYTES:x} 1 {plan}\n' for plan in (0, 1)])
+        got = [tuple(int(x, 16) for x in one.split()[2:]) for one in line]
+        require(got == [window, w.NONE], f'{name}: {got}')
+        moved = sps != BOOT_SP
+        # The stack at the call; the boot stack; the arena's own start is the window's end, 4 above it is out.
+        want = [(sp, moved) for sp in sps] + [(sp, False) for sp in BOOT_SP]
+        want += [(begin + 4, False), (begin + B1_BYTES // 2, False), (begin + B1_BYTES - 4, False), (e, False),
+                 (e + 0x80, False), (window[0], True), (window[0] - 4, False)]
+        asked = [((sp & w.P) | alias, inside) for sp, inside in want for alias in ALIASES]
+        out = host.ask([f's {sp:x} {window[0]:x} {window[1]:x}\n' for sp, _ in asked])
+        for (sp, inside), answer in zip(asked, out):
+            require(answer == str(int(inside)), f'{name}: stack {sp:08x}: {answer}')
+        # The put-back: a moved stack in the game window (today: STACK), the boot stack in the IP window.
+        for sp in sps:
+            out = host.ask([f'p {(sp | 0x80000000):x} {e:x} {w.STAGE:x} {begin:x} {B1_BYTES:x} 1 0 {d:x}\n'
+                            for d in (0, PAIR_WORD)])
+            for line, outcome in zip(out, (INTACT, RESTORED)):
+                v = [int(x, 16) for x in line.split()]
+                require((v[4], v[5]) == (window if moved else w.IP) and v[6] == outcome and v[7] == 1 and
+                        v[2] == (STACK if moved else outcome), f'{name}: {sp:08x}: {line}')
+        count += len(asked)
+    print(f'PASS round B1 on the host: {len(B1_ARENAS)} arena launches, the window from the file\'s end + 0x100 to '
+          f'the arena; both TrickStyle stacks in it, the boot stack and the arena out of it ({count} stack '
+          'pointers); a fixed plan\'s launch still has no window')
+
+
 def host(cc):
     h = Host(cc)
     try:
         host_rule(h)
         host_sweep(h)
         host_putback(h)
+        host_b1(h)
     finally:
         h.tmp.cleanup()
 
@@ -334,8 +378,9 @@ def window_model(css):
     return Window
 
 
-def stage_windows(css, stage, stack_top):
-    """The linked bodies of the two ends and of native_game_window, for every window case."""
+def stage_windows(css, stage, stack_top, b1):
+    """The linked bodies of the two ends and of native_game_window, for every window case; on a B1 build
+    (b1) also for its six arenas, whose launches set native_fixed and native_arena."""
     from check_vmu_native_worker_gateway import symbol_bytes
     Window = window_model(css)
     bodies = {}
@@ -347,7 +392,15 @@ def stage_windows(css, stage, stack_top):
                                                  '_native_fixed'))
     manifest = s['_manifest'][0]
     runs = 0
-    for name, c, e, b, n, sci, plan in window_cases():
+    cases = [(*case, None) for case in window_cases()]
+    if b1:
+        arena_word = s['_native_arena'][0]
+        cases = [(*case[:-1], arena_word) for case in cases]
+        cases += [(name, e, w.STAGE, a, B1_BYTES, True, 'arena', arena_word) for name, e, a, _ in B1_ARENAS]
+        cases += [('an arena on the other low reader', *B1_ARENAS[0][1:2], w.STAGE, B1_ARENAS[0][2], B1_BYTES, False,
+                   'arena', arena_word)]
+    for name, c, e, b, n, sci, plan, arena_word in cases:
+        arena, plan = plan == 'arena', plan is True
         for seed in range(2):
             want = reference(c, e, b, n, sci, plan)
             c1, e1 = c | 0x80000000 if c else 0, e | 0x80000000 if e else 0
@@ -358,8 +411,10 @@ def stage_windows(css, stage, stack_top):
             require(window == ends, f'{name}: linked ends {low:08x} {high:08x}, the model {ends}')
             # struct kui_vmu_native_heap_call: entry_begin at 12, entry_bytes at 16; struct
             # kui_retail_manifest: reader at 48 (1 the SCI reader, 2 the other low reader).
-            memory = {begin: c1, end: e1, call + 12: b, call + 16: n, fixed: int(plan),
+            memory = {begin: c1, end: e1, call + 12: b, call + 16: n, fixed: int(plan or arena),
                       manifest + 48: 1 if sci else 2}
+            if arena_word is not None:
+                memory[arena_word] = int(arena)
             got = Window(stage, bodies, '_native_game_window', stack_top, (), memory, seed).result()
             require(got == want, f'{name}: linked native_game_window {got[0]:08x} {got[1]:08x}, the model {want}')
             runs += 3
@@ -527,17 +582,20 @@ def linked(build, tools):
           f'the IP window\'s ends admitted in both states ({runs} runs, three aliases)')
 
     # The stage's window functions.
-    runs = stage_windows(css, stage, stack[2])
+    b1 = 'TOY_B1_ARENA=1' in config
+    runs = stage_windows(css, stage, stack[2], b1)
     print(f'PASS the stage\'s linked native_game_stack_low, native_game_stack_high and native_game_window give '
-          f'the reference model\'s window for its {len(window_cases())} cases ({runs} model runs, two seeds)')
+          f'the reference model\'s window for its {len(window_cases())} cases'
+          + (f' and for {len(B1_ARENAS)} arena launches' if b1 else '') + f' ({runs} model runs, two seeds)')
 
     # The set and unset functions, by their linked shape and their one caller.
     dis = subprocess.run([tools + 'objdump', '-d', str(build / 'stage.elf')], check=True, capture_output=True,
                          text=True).stdout
     fn = hp.functions(dis)
     p1, p2 = pair, pair | 0x20000000
-    for name, caller in (('_native_game_stack_set', '_kui_native_hook_putback_run'),
-                         ('_native_game_stack_unset', '_kui_vmu_observe_stage_install')):
+    arena = ['_native_arena_install'] if b1 else []
+    for name, callers in (('_native_game_stack_set', ['_kui_native_hook_putback_run']),
+                          ('_native_game_stack_unset', ['_kui_vmu_observe_stage_install', *arena])):
         body = hp.code(fn[name])
         values = {hp.literal(c)[0] for a, o, r, c in body if c}
         require({p1, p2, *w.TOP} <= values, f'{name}: literals ' + ' '.join(f'{v:08x}' for v in sorted(values)))
@@ -564,21 +622,21 @@ def linked(build, tools):
         users = sorted(n for n, b in fn.items() if n != name and
                        any((c and hp.literal(c)[1] == name) or
                            (o in ('bsr', 'bra', 'jsr', 'jmp') and f'<{name}>' in r) for a, o, r, c in hp.code(b)))
-        require(users == [caller], f'{name}: called from {users}')
+        require(users == callers, f'{name}: called from {users}')
     print(f'PASS set and unset: each holds {p1:08X} and {p2:08X} and the top window\'s two values; run in the '
           'SH model on every path: compare, two stores to the pair only, ocbp, compare; each refusal on '
           'the stage\'s page 2 with its detail (4753000n, 10, 11; 12, 13), before any store where it '
           'precedes them; set is called only from kui_native_hook_putback_run, unset only from '
-          'kui_vmu_observe_stage_install')
+          'kui_vmu_observe_stage_install' + (' and native_arena_install' if b1 else ''))
 
     # The installer's question.
     asks = {n: sum(1 for a, o, r, c in hp.code(b) if c and hp.literal(c)[1] == '_native_game_window')
             for n, b in fn.items()}
     asks = {n: k for n, k in asks.items() if k}
-    require(asks == {'_kui_vmu_observe_stage_install': 1, '_kui_native_hook_putback_run': 1},
+    require(asks == {'_kui_vmu_observe_stage_install': 1, '_kui_native_hook_putback_run': 1, **dict.fromkeys(arena, 1)},
             f'native_game_window is asked by {asks}')
     print('PASS the pool installer asks the game question once (and the put-back once); native_arena_install '
-          'does not ask it')
+          + ('asks it once (a B1 build)' if b1 else 'does not ask it'))
 
     # The top-stack test's linked checks, without its mutation cases.
     loads = [p for p in sci[2] if p[0] == 1]

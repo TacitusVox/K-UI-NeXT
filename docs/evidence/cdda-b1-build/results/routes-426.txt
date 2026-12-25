@@ -1,0 +1,13 @@
+426 programs before, 426 after; the standard reader's own answers identical: True
+readers before {'c': 1, 'd': 2, 'f': 2, 'g': 1, 'h': 1, 'i': 3, 'j': 3, 'l': 1, 'm': 3, 's': 1, 'standard': 407, 'v': 1}
+readers after  {'b1': 6, 'c': 1, 'd': 2, 'f': 2, 'g': 1, 'h': 1, 'i': 3, 'j': 3, 'l': 1, 'm': 3, 's': 1, 'standard': 401, 'v': 1}
+not run on its own reader here: none
+6 moved:
+  1147-T30801M-SHUTOKOU-BATTLE: standard POOL_SMALL -> b1 READY, next launch reuses the record
+  1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE: standard POOL_SMALL -> b1 READY, next launch reuses the record
+  1324-T40202N-TOKYO-XTREME-RACER: standard POOL_SMALL -> b1 READY, next launch reuses the record
+  1358-T-8101D-50-TRICKSTYLE: standard UNSUPPORTED -> b1 READY, next launch reuses the record
+  1359-T-8102N-TRICKSTYLE: standard UNSUPPORTED -> b1 READY, next launch reuses the record
+  449-T18805M-FIRE-PROWRESTLING-D: standard UNSUPPORTED -> b1 READY, next launch reuses the record
+results before {'READY': 216, 'UNSUPPORTED': 154, 'POOL_STAGE': 2, 'POOL_OVERLAP': 39, 'POOL_SMALL': 15}
+results after  {'READY': 222, 'UNSUPPORTED': 151, 'POOL_STAGE': 2, 'POOL_OVERLAP': 39, 'POOL_SMALL': 12}

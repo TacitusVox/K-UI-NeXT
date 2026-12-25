@@ -131,6 +131,12 @@ static void native_cache_standalone(const uint8_t *boot,const struct kui_retail_
  * because only the Expendable reader may use the DIRECT32 suffix here.
  * prepare_source clears both at its start and after its last use. */
 static bool native_cache_cart_route,native_cache_exp_route;
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+/* The B1 trial reader's six programs (docs/cdda-b1-build-spec.md 4, commit
+ * 6), set and cleared where the two above are. Its lease stays 0x47000, so
+ * it takes the ordinary descriptor. */
+static bool native_cache_b1_route;
+#endif
 static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
     return (native_cache_cart_route || native_cache_exp_route)?
         kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,at):
@@ -953,6 +959,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
              * 1.01, where both above find none
              * (docs/cdda-early-sdk-pd107-spec.md 3.6). */
             |(pd107?KUI_VMU_NATIVE_RESOLUTION_PD107:0u)
+#endif
+#if defined(KUI_NATIVE_B1_ARENA) && KUI_NATIVE_B1_ARENA
+            /* And on the B1 reader's route its arena table, before any
+             * allocator scan (docs/cdda-b1-build-spec.md 4). */
+            |(native_cache_b1_route?KUI_VMU_NATIVE_RESOLUTION_B1_ARENA:0u)
 #endif
             ,&proof,&layout_rule,heap_v201);
 #else

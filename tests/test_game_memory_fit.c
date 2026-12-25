@@ -15,7 +15,12 @@
  * Built with -DKUI_NATIVE_SPACE_RACE_FIT=1 (docs/cdda-looney-tunes-l1-spec.md,
  * trial reader S's catalog) it also checks Looney Tunes Space Race (E)'s
  * row; its optional arguments are then the six Speed Devils files, then
- * SPACERACE.BIN and the disc's IP.BIN. */
+ * SPACERACE.BIN and the disc's IP.BIN.
+ * Built with -DKUI_NATIVE_YAMAZAKI_FIT=1 (docs/cdda-yamazaki-study.md 7.2,
+ * reader Y's catalog) it also checks Yamazaki (J)'s row; its optional
+ * arguments are then the six Speed Devils files, then Yamazaki's
+ * 1ST_READ.BIN and IP.BIN. With more than one of these switches the
+ * catalog holds all their rows and the arguments follow its order. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,7 +39,8 @@ struct spec_entry {
      * the padding that takes the new end word, that word, and the
      * start-up's end-word literal. Viva (pad 0): literal is the pool's
      * RAM-end literal. Space Race (pad 0, channel0 not 0): literal is the
-     * start-up's literal, channel0 and channel1 its words before and after. */
+     * start-up's literal, channel0 and channel1 its words before and after.
+     * Yamazaki: the same, with the 3D work area's size literal. */
     uint32_t cut, pad, end_word, literal;
 };
 static const struct spec_edit spec_us[] = {{0x00E198, 0x6800, 0x6000}, {0x00E19E, 0x0090, 0x008C}};
@@ -56,6 +62,9 @@ static const struct spec_edit spec_viva_pal[] = {{0x0A15FE, 0x0D00, 0x0CFF}};
 #endif
 #if defined(KUI_NATIVE_SPACE_RACE_FIT) && KUI_NATIVE_SPACE_RACE_FIT
 static const struct spec_edit spec_space_race_eu[] = {{0x068954, 0x8800, 0x17C0}, {0x068956, 0xFFFF, 0xFFFB}};
+#endif
+#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
+static const struct spec_edit spec_yamazaki_jp[] = {{0x002182, 0x0040, 0x003C}};
 #endif
 static const struct spec_entry spec[] = {
     {"T17702N   ", "V1.004", 'U', 3564486u, 0x5cc79176u,
@@ -91,6 +100,12 @@ static const struct spec_entry spec[] = {
     {"T15108D   ", "V1.001", 'E', 2217196u, 0xbdded551u,
         "9183b340df1c1426fc6f3fcd98e15ed5623cb228b4f846f95b8b34cdb8b95c10",
         spec_space_race_eu, 2, 0, 0xffff8800u, 0xfffb17c0u, 0, 0, 0, 0x068954},
+#endif
+#if defined(KUI_NATIVE_YAMAZAKI_FIT) && KUI_NATIVE_YAMAZAKI_FIT
+    /* docs/cdda-yamazaki-study.md 7.2. */
+    {"HDR-0050  ", "V1.005", 'J', 911140u, 0xd6a1cbd6u,
+        "54361edb729359e9d9440fc14dccd87514f5556b666d13b99a45f2e756b7943c",
+        spec_yamazaki_jp, 1, 0, 0x00400000u, 0x003c0000u, 0, 0, 0, 0x002180},
 #endif
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
@@ -188,16 +203,19 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
         /* Space Race: the start-up's literal FFFF8800 -> FFFB17C0, the
          * first pool request 290,880 bytes smaller. Only the two halfwords'
          * four bytes may differ; FFFF -> FFFB leaves the top byte as it was,
-         * so three bytes change. */
+         * so three bytes change.
+         * Yamazaki: the work area's size 00400000 -> 003C0000, 262,144 bytes
+         * smaller; one byte changes. */
+        const bool yamazaki = e->channel0 == 0x00400000u;
         assert(long_word(original + e->literal) == e->channel0 && long_word(x + e->literal) == e->channel1);
-        assert(e->channel0 - e->channel1 == 290880u);
+        assert(e->channel0 - e->channel1 == (yamazaki ? 262144u : 290880u));
         uint32_t changed = 0;
         for (uint32_t at = 0; at < n; ++at)
             if (x[at] != original[at]) {
                 assert(at >= e->literal && at < e->literal + 4u);
                 ++changed;
             }
-        assert(changed == 3u);
+        assert(changed == (yamazaki ? 1u : 3u));
     } else if (real && e->literal) {
         /* Viva: the pool's RAM-end literal, 0D000000 -> 0CFF0000. */
         assert(long_word(original + e->literal) == 0x0d000000u && long_word(x + e->literal) == 0x0cff0000u);

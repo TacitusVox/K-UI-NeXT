@@ -1,0 +1,61 @@
+K-UI 24bbf42dda98 (the merge of claude/hopeful-franklin-iw92h9 16b7a166 into b1-build)
+== build
+boot.kui = runtime.kui
+{
+  "format": 1,
+  "build": "24bbf42dda98",
+  "payload_bytes": 4040760,
+  "memory_bytes": 8058468,
+  "crc32": "3af35607"
+}
+db8821c28fc858b4a8cba4770ef064bc685a4337cc1703362c798e4d417231c6  kui/runtime.kui
+4040824 bytes
+boot.kui = runtime.kui (cmp)
+== KUI_NATIVE_B1_ARENA=1 in the build:
+build/dc/src/core/vmu_native_resolution_cache.o
+build/dc/src/core/vmu_native_heap.o
+build/dc/src/apps/games_retail.o
+== tests/test_sci2_gui_link.py
+PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes
+== make verify-gui: there is no such make target; tools/stage_distribution.py --verify-gui runtime.kui --stage <--output of the same tree>, as earlier rounds: exit 0
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+== make test-shared-game-launch: exit 0
+PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are 
+PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; 
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing w
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the St
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+  "result": "PASS",
+PASS native Background routes: 38 launches on FAT32 and exFAT; each refusal names its setting and leaves the card unchanged; another game's saved record is never taken; a program too large to hold is 
+  "result": "PASS",
+PASS CD music reader routes: 144 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's check
+PASS old-source control: real preparation counts two full kernel reads across four profiles/raw/cooked; the one-read regression rejects that behavior
+PASS final reader source provenance: 10 production preparations; 2 old-source CRC failures
+PASS exact original miss chain: 96 successes,16288 refusals, outputs and predicate order identical
+PASS exact original miss chain: 24 successes,16360 refusals, outputs and predicate order identical
+PASS exact original miss chain: 12 successes,16372 refusals, outputs and predicate order identical
+PASS exact original miss chain: 384 successes,16000 refusals, outputs and predicate order identical
+PASS exact original miss chain: 240 successes,16144 refusals, outputs and predicate order identical
+PASS exact original miss chain: 120 successes,16264 refusals, outputs and predicate order identical
+PASS4 unsafe shortcut controls rejected: exit, allocation, early role and live coherence
+PASS12 production coherence cases: identical complete admission/refusals; EARLY_P2 immutable roles2->1 and every live slot check retained
+PASS2 unsafe omission controls rejected; later live-install source exact
+  "status": "PASS",
+  "status": "PASS",
+== tests/test_games_native_witness.py: exit 0
+PASS native witness: the launcher's 32-word table and four bounds are the Maple discovery's; sdk_at tests the table first and is the only way to a resolved driver; the launcher's and the stage's checks start with that discovery; 5 pieces of that code are pinned whole
+== the B1 reader rebuilt from the merge at its label
+3a32140ac738528680d1ff1f63bc44545b4e87cd8ec6216bbe03b9172bd88a87  retail-toy-test-105.kui
+== the routes with this build's make log
+identical: the 426 on the standard reader against the commit before the round
+identical: the six on the B1 reader against the run in routes-426.txt
+677-T15108D (Looney Tunes Space Race) on retail-native-cdda-s-5708ddc599b8.kui with this build's make log: READY, next launch reuses the record, same answer as before the round
