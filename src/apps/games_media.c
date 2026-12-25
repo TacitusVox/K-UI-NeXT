@@ -669,7 +669,7 @@ static bool retry_failures(struct batch *b) {
         } while(cursor);
         if(!failures)break;
     }
-    if(b->changed && !b->started_game) {problem=changed;goto done;}
+    if(b->changed && !b->started_game && !b->gone) {problem=changed;goto done;}
     ok=true;problem=NULL;
 done:
     free(entry);free(p);

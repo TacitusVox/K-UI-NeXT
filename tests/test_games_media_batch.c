@@ -633,6 +633,13 @@ static void retry_past_jobs(void) {
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && !strcmp(status.message,"Retry finished.") && !state.checked && !state.opens);
     assert(!strcmp(state.report_state,"Completed") && state.detail_count==1);gone_row(&state.details[0],"Game",two);
+    /* A missing game and a changed one, nothing to download. The report is
+     * saved, so that it stops naming the missing game as a failed download. */
+    reset();source=failed;source.total=source.count=2;state.absent=two;state.replaced=three;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !strcmp(status.message,"Retry finished.") && !state.checked && !state.opens);
+    assert(!strcmp(state.report_state,"Completed") && state.detail_count==2);gone_row(&state.details[0],"Game",two);
+    assert(!memcmp(&state.details[1],&failed.entries[1],sizeof(failed.entries[1])));
     puts("PASS Retry lists a missing game, keeps a changed one, asks for the others and asks for nothing twice");
 }
 int main(void) {
