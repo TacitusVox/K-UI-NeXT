@@ -4483,6 +4483,13 @@ static void games_media_retry_controls(void) {
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && !s.games_media_details.open);
     /* Connection Off: Retry says why and starts nothing. */
     s.games_media_offline=true;
+    for(unsigned i=0;i<2;i++) {
+        unsigned route=s.games_media_route;
+        if(i)s.games_media_route=KUI_INTERNET_DREAMPI;
+        render(&v);assert(!s.games_media_notice[0] && strstr(drawn,"Retry needs a connection. Change Connection first."));
+        assert(!strstr(drawn,"Dials DreamPi to retry") && !strstr(drawn,"Skips the library scan."));
+        s.games_media_route=route;
+    }
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_media_report);
     render(&v);assert(strstr(drawn,"Retry needs a connection. Change Connection first."));
     kui_shell_media_job(&s,&job);assert(job.retry_failed && !job.offline);

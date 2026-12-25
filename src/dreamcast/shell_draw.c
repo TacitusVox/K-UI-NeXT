@@ -3949,7 +3949,8 @@ static void games_media(struct paint *p,const struct kui_shell *s,const struct k
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_OPEN_MANUAL)hint="Read offline. A zooms and the D-pad turns pages.";
     if(s->games_media_row==KUI_GAMES_MEDIA_ROW_ARTWORK_MODE)hint=fixed?"New or unfinished always uses Missing only.":
         artwork?art_hint:"Turn Box art on to change the artwork mode.";
-    if(retry)hint=s->games_media_route==KUI_INTERNET_DREAMPI?
+    if(retry)hint=s->games_media_offline?"Retry needs a connection. Change Connection first.":
+        s->games_media_route==KUI_INTERNET_DREAMPI?
         "Dials DreamPi to retry missing files.":"Keeps completed files. Skips the library scan.";
     words(p,40,392,603,s->games_media_notice[0]?AMBER:MUTED,
         s->games_media_notice[0]?s->games_media_notice:hint,false);
