@@ -1,0 +1,13 @@
+driver 59336 bytes, SHA-256 e512df3a5762d581653d7ed5, version word 6f4
+Ver1.78a: from its header words, counters at b300, list at ddc0, lock byte at dd00
+start-up: 'INIT' at 0x5C after 164226 instructions; 435 calls; image size word e7c8; id word 0x20 2f324d41
+the reader's 16-bit hash of 0x50..0x5B: 2f5a
+the list after start-up: count 0, write 0, read 0, fourth byte 0, channels 0..63 in order: True
+the start-up wrote registers of 64 channels; bytes e7c8..ffff touched: 1550
+DSP ring register 0x2804: 3f8
+idle, 1937 timer interrupts: count at 0xB238 1937; channel registers written: []; spare bytes touched: 0
+reserved: channels [63, 62], the main loop held within 624 instructions
+60,000 random allocations and releases by the driver's own code: at most 62 voices at once, 62 channels used, a playing one taken over 17832 times, 1516 refused; the two reserved never in the list, a record or a register write: True
+all released: count 2, the reader's byte 4b, 62 channels in the list
+12,800 random commands of codes 80..FF: 136 stopped the driver itself (codes a1 a2 a3); in the others the reserved channels were written 0 times and stayed out of the list; spare bytes touched: 0
+command A3 (the CD's level), 16 levels a side: register 0x2040 takes the first word's level in bits 8-11 and 0x2044 the second's, one write each: True

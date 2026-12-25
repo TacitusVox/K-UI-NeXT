@@ -1,0 +1,3 @@
+tracks 38, first and last word of the table: 01026958 41085e4b
+as the game asks (the type byte left on): 0 of 20 plays accepted
+with the low 24 bits alone:               20 of 20 plays accepted, 20 at the track's own bounds
