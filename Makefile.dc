@@ -653,7 +653,7 @@ build/retail/layout-config: force-retail-layout
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 build/retail-ce/layout-config: force-retail-layout
 	@mkdir -p $(@D)
-	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)' > $@.new
+	@printf '%s\n' 'LOW=0 TRACE=0 SONIC=0 BUILD=$(BUILD_ID)$(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)), CE_SCI_RESUME_FIX=1)$(if $(filter-out 64,$(KUI_RETAIL_CE_ASYNC_SLOTS)), CE_ASYNC_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS))$(if $(filter 1,$(KUI_RETAIL_CE_MAP_RECORD)), CE_MAP_RECORD=1)$(if $(filter 1,$(KUI_CE_READER_FIXES)), CE_READER_FIXES=1)$(if $(filter 1 2,$(KUI_WCE_PROBE)), WCE_PROBE=$(KUI_WCE_PROBE))$(if $(filter 1,$(KUI_CE_VRAM_DMA)), CE_VRAM_DMA=1)$(if $(filter 1,$(KUI_CE_VRAM_READ)), CE_VRAM_READ=1)$(if $(filter-out 64,$(KUI_CE_SLOW_WINDOW)), CE_SLOW_WINDOW=$(KUI_CE_SLOW_WINDOW))$(if $(filter-out 0,$(KUI_CE_SLOW_ADAPT)), CE_SLOW_ADAPT=$(KUI_CE_SLOW_ADAPT))$(if $(filter-out 0,$(KUI_CE_POOL_KIB)), CE_POOL_KIB=$(KUI_CE_POOL_KIB))$(if $(filter 1,$(KUI_CE_READAHEAD)), CE_READAHEAD=1)$(if $(filter 1,$(KUI_CE_SCI3)), CE_SCI3=1)' > $@.new
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm $@.new; fi
 # SCI's DMA reader shares the original protected low-memory reservation.
 # Cross-unit optimization and SH call relaxation recover code space without
@@ -798,9 +798,28 @@ $(error KUI_CE_READAHEAD is not a data probe build)
 endif
 endif
 RETAIL_CE_READAHEAD_DEFS := $(if $(filter 1,$(KUI_CE_READAHEAD)),-DKUI_RETAIL_CE_READAHEAD=1)
+# SCI3 (src/experimental/sci3/sci3.c, its Windows CE form: docs/wince-sci3.md)
+# in place of sci_stream.c and sci_sd_bus.c in the generic module's background
+# reader (docs/wince-loader-sci3.md): the same receptions, waits and slow window
+# (KUI_CE_SLOW_WINDOW and KUI_CE_SLOW_ADAPT size it as before), without the old
+# driver's mid-block resume. The stage and the foreground reader are unchanged.
+# A test switch, 0 by default: every module builds unchanged.
+KUI_CE_SCI3 ?= 0
+ifneq ($(filter $(KUI_CE_SCI3),0 1),$(KUI_CE_SCI3))
+$(error KUI_CE_SCI3 must be 0 or 1)
+endif
+ifeq ($(KUI_CE_SCI3),1)
+ifneq ($(KUI_CE_READER_FIXES),1)
+$(error KUI_CE_SCI3=1 is written for the reader changes of KUI_CE_READER_FIXES=1)
+endif
+ifeq ($(KUI_CE_READAHEAD),1)
+$(error KUI_CE_SCI3=1 does not carry the read-ahead trial)
+endif
+endif
+RETAIL_CE_SCI3_DEFS := $(if $(filter 1,$(KUI_CE_SCI3)),-DKUI_SCI3=1)
 RETAIL_CE_READER_COMMA := ,
 RETAIL_CE_READER_LINK := $(if $(filter 1,$(KUI_CE_READER_FIXES)),-Wa$(RETAIL_CE_READER_COMMA)--renesas -Wl$(RETAIL_CE_READER_COMMA)-q)
-RETAIL_CE_SCIA_DEFS := $(filter-out -DKUI_RETAIL_MANIFEST_SLOTS=%,$(RETAIL_SCIA_DEFS)) -DKUI_RETAIL_MANIFEST_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS) -DKUI_RETAIL_CE=1 $(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)),-DKUI_CE_SCI_RESUME_FIX=1) $(RETAIL_CE_READER_DEFS) $(RETAIL_CE_PROBE_DEFS) $(RETAIL_CE_VRAM_DEFS) $(RETAIL_CE_READAHEAD_DEFS)
+RETAIL_CE_SCIA_DEFS := $(filter-out -DKUI_RETAIL_MANIFEST_SLOTS=%,$(RETAIL_SCIA_DEFS)) -DKUI_RETAIL_MANIFEST_SLOTS=$(KUI_RETAIL_CE_ASYNC_SLOTS) -DKUI_RETAIL_CE=1 $(if $(filter 1,$(KUI_CE_SCI_RESUME_FIX)),-DKUI_CE_SCI_RESUME_FIX=1) $(RETAIL_CE_READER_DEFS) $(RETAIL_CE_PROBE_DEFS) $(RETAIL_CE_VRAM_DEFS) $(RETAIL_CE_READAHEAD_DEFS)$(if $(RETAIL_CE_SCI3_DEFS), $(RETAIL_CE_SCI3_DEFS))
 RETAIL_SCIA_SRC := src/loader/retail_resident.c src/core/retail_gd.c src/loader/minic.c \
     src/core/retail_image.c src/loader/retail_display.c src/loader/sci_sd_bus.c \
     src/core/retail_cursor.c src/loader/sci_stream.c src/loader/retail_async.c
@@ -968,6 +987,13 @@ build/retail-ce/resident-sci.bin: build/retail-ce/resident-sci.elf
 # and stream, reached through CE's own interrupt handler table instead of
 # vectors of its own, with room below bootstrap 2 for a 2 KiB stack.
 RETAIL_CE_SCIA := $(patsubst %.c,build/retail-ce/scia/%.o,$(RETAIL_SCIA_SRC)) build/retail-ce/scia/src/loader/retail_resident_asm.o
+ifeq ($(KUI_CE_SCI3),1)
+ifneq ($(words $(filter src/loader/sci_stream.c src/loader/sci_sd_bus.c,$(RETAIL_SCIA_SRC))),2)
+$(error SCI3 replaces sci_stream.c and sci_sd_bus.c, and the background reader's list no longer has both)
+endif
+RETAIL_CE_SCIA := $(filter-out %/src/loader/sci_stream.o %/src/loader/sci_sd_bus.o,$(RETAIL_CE_SCIA)) \
+    build/retail-ce/scia/src/experimental/sci3/sci3.o
+endif
 build/retail-ce/scia/%.o: %.c
 	@mkdir -p $(@D)
 	sh-elf-gcc $(RETAIL_LEGACY_FLAGS) $(RETAIL_SCI_FLAGS) $(RETAIL_CE_SCIA_DEFS) -MMD -MP -c $< -o $@
