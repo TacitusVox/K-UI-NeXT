@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """The Worms Armageddon group tool on authored CE 2 images (no kernel bytes)."""
+import copy
+import hashlib
 from pathlib import Path
 import struct
 import sys
 import tempfile
 import unittest
 from unittest import mock
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import armada_ce_rom_audit  # noqa: E402
 import wince_cdda_worms_kernels as worms  # noqa: E402
-import wince_cdda_wwp_kernels as wwp  # noqa: E402
 
 BASE, BODY = 0x8c010000, 0x8000
 MODULES = ('nk.exe', 'coredll.dll', 'sndcore.dll', 'dsound.dll', 'wsegacd.dll')
@@ -56,10 +58,6 @@ class WormsGroup(unittest.TestCase):
         recorded = dict(armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS)
         self.addCleanup(armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS.update, recorded)
         self.addCleanup(armada_ce_rom_audit.LEGACY_INVENTORY_HEADERS.clear)
-        # The authored DLLs hold no sound code; SoundContract covers that check.
-        self.sound = mock.patch.object(worms, 'check_sound')
-        self.sound.start()
-        self.addCleanup(self.sound.stop)
         self.reference = self.rom(image())
 
     def rom(self, raw):
@@ -119,6 +117,7 @@ class WormsGroup(unittest.TestCase):
 
     def test_another_sound_build(self):
         name = 'QUARTERBACK_CLUB_2000'
+        self.assertEqual(worms.needed_kernels(name), {name})
         changed = bytearray(image(shift=-0x8000))
         changed[2048 + 0x5000 + 3 * 0x100 + 0x20] ^= 0x40  # its own dsound.dll
         changed = bytes(changed)
@@ -127,16 +126,22 @@ class WormsGroup(unittest.TestCase):
             worms.derive(self.reference, rom, changed)
         with self.assertRaisesRegex(ValueError, 'needs the kernel'):
             worms.derive(self.reference, rom, changed, name)
-        values = dict(worms.derive(self.reference, rom, changed, name, rom), kernel_sha256='00' * 32)
-        self.assertEqual(values['sound'], name)
+        values = dict(worms.derive(self.reference, rom, changed, name, {name: rom}), kernel_sha256='00' * 32)
+        self.assertEqual((values['sound'], 'core' in values), (name, False))
         self.assertIn('SOUND KUI_WINCE_CDDA_WORMS_SOUND_' + name, worms.emit('X', values))
-        self.assertEqual(worms.check_sound.call_args[0][1], worms.sound_contract(name, worms.SOUND_HEADER.read_text(), 'WORMS'))
         # Only dsound.dll may be another build: sndcore.dll stays the reference's.
         raw = bytearray(changed)
         raw[2048 + 0x5000 + 2 * 0x100 + 0x20] ^= 0x40
         rom = self.rom(bytes(raw))
         with self.assertRaisesRegex(ValueError, 'sndcore.dll differs'):
-            worms.derive(self.reference, rom, bytes(raw), name, rom)
+            worms.derive(self.reference, rom, bytes(raw), name, {name: rom})
+
+    def test_missing_sound_dll_is_refused(self):
+        raw = image()
+        rom = self.rom(raw)
+        del rom.modules['dsound.dll']
+        with self.assertRaisesRegex(ValueError, 'no DirectSound'):
+            worms.derive(self.reference, rom, raw)
 
     def test_header_must_be_unique(self):
         raw = bytearray(image())
@@ -155,59 +160,134 @@ class WormsGroup(unittest.TestCase):
         self.assertNotIn('sound', record)
 
 
-class SoundContract(unittest.TestCase):
-    """check_sound on authored sound DLLs laid out by a build's own contract."""
+class Nk:
+    """An authored nk.exe: text with an entry function, its functions' records, a data block."""
+    TEXT, ENTRY = 0x8c011000, 0x8c011040
 
-    def dlls(self, contract):
-        images = {}
-        for name, data, pdata in (('dsound', 0x9000, 0xa000), ('sndcore', 0x5000, 0x7000)):
-            base = 0x01d00000 if name == 'dsound' else 0x01e00000
-            text = bytearray(contract[name + '_text_bytes'] + 3 & ~3)
-            sections = [dict(rva=0x1000, virtual_bytes=contract[name + '_text_bytes'], data_address=base, stored_bytes=len(text)),
-                        dict(rva=data, virtual_bytes=0x400 if name == 'dsound' else 0x1184),
-                        dict(rva=pdata, virtual_bytes=contract[name + '_pdata_bytes'])]
-            images[name + '.dll'] = (dict(nominal_virtual_base=base, sections=sections), text)
-        module, text = images['dsound.dll']
-        base = module['nominal_virtual_base']
-        put = lambda rva, value: struct.pack_into('<I', text, rva - 0x1000, value)
-        for at, rva in {4: 0x18dc, 8: 0x18e4, 12: 0x1924, 24: 0x1b08}.items():
-            put(contract['dsound_device_vtable_rva'] + at, base + rva)
-        for at, method in {8: 'release', 12: 'get_caps', 16: 'get_position', 36: 'get_status', 44: 'lock',
-                           48: 'play', 52: 'position', 72: 'stop', 76: 'unlock'}.items():
-            put(contract['dsound_buffer_vtable_rva'] + at, base + contract['dsound_%s_rva' % method])
-        put(contract['dsound_create_rva'] + 0x40, base + contract['dsound_singleton_rva'])
-        for name, methods in (('dsound', ('create', 'create_buffer', 'play', 'position')),
-                              ('sndcore', ('entry', 'init', 'release'))):
-            for method in methods:
-                at = contract['%s_%s_rva' % (name, method)] - 0x1000
-                contract['%s_%s_crc' % (name, method)] = wwp.crc32(images[name + '.dll'][1][at:at + 32])
+    def __init__(self, entry_bytes, shift, stamp):
+        grown = entry_bytes - 0x1c
+        word = lambda *values: struct.pack('<%dI' % len(values), *values)
+        self.header_address = 0x8c100000 + shift
+        head = word(0, stamp, 0, 1, 0x50 + stamp % 7, 0, 0) + word(self.header_address, self.TEXT + 0x60 + grown,
+                                                                 0x8c120000 + shift, 7, 0, 0, 0, 0, 0)
+        entry = bytes([stamp]) * (entry_bytes - 4) + word(0x8c0121b0)
+        tail = word(self.TEXT + 0x64 + grown, 0x8c120010 + shift, 9, 0x00090009)
+        text = head + entry + tail
+        records = word(self.ENTRY, entry_bytes // 2 - 2 << 8 | 0x40000003,
+                       self.ENTRY + 0x20 + grown, 0x40000403)
+        data = word(5, 0x8c120020 + shift)
+        self.memory = {self.TEXT: text + bytes(0x200 - len(text)), 0x8c030000: records, 0x8c031000: data}
+        directories = [(0, 0)] * 16
+        directories[3], directories[6] = (0x20000, len(records)), (0x1000, 28)
+        self.modules = {'nk.exe': dict(directories=directories, sections=[
+            dict(rva=rva, virtual_bytes=len(loaded), stored_bytes=len(self.memory[address]), flags=0x60000020,
+                 data_address=address, compressed=False)
+            for rva, loaded, address in ((0x1000, text, self.TEXT), (0x20000, records, 0x8c030000),
+                                         (0x22000, data, 0x8c031000))])}
+        self.copies = [dict(source=0x8c031000, copied_bytes=8, total_bytes=8, destination=0x8c120000 + shift)]
 
-        class ROM:
-            modules = {name: module for name, (module, _) in images.items()}
+    def address_read(self, address, count):
+        base = next(b for b in self.memory if b <= address < b + len(self.memory[b]))
+        return self.memory[base][address - base:address - base + count]
 
-            @staticmethod
-            def address_read(address, count):
-                return next(bytes(text[:count]) for module, text in images.values()
-                            if module['nominal_virtual_base'] == address)
-        return ROM, images
+    def flip(self, address):
+        base = next(b for b in self.memory if b <= address < b + len(self.memory[b]))
+        data = bytearray(self.memory[base])
+        data[address - base] ^= 1
+        self.memory[base] = bytes(data)
 
-    def test_each_build(self):
-        for build in (worms.REFERENCE_NAME, *worms.SOUND_BUILDS):
-            contract = worms.sound_contract(build, worms.SOUND_HEADER.read_text(), 'WORMS')
-            self.assertEqual(len(contract), 30)
-            rom, images = self.dlls(contract)
-            worms.check_sound(rom, contract, worms.SOUND_PLACES)
-            text = images['dsound.dll'][1]
-            for rva in (contract['dsound_buffer_vtable_rva'] + 48, contract['dsound_device_vtable_rva'] + 24,
-                        contract['dsound_create_rva'] + 0x40, contract['dsound_play_rva'] + 28):
-                with self.subTest(build=build, rva=hex(rva)):
-                    text[rva - 0x1000] ^= 4
-                    with self.assertRaises(ValueError):
-                        worms.check_sound(rom, contract, worms.SOUND_PLACES)
-                    text[rva - 0x1000] ^= 4
-            other = dict(contract, dsound_text_bytes=contract['dsound_text_bytes'] + 0x10)
-            with self.assertRaisesRegex(ValueError, 'sections'):
-                worms.check_sound(rom, other, worms.SOUND_PLACES)
+
+class OtherBuilds(unittest.TestCase):
+    """The rule for the older nk.exe build, and the places in each build's DLLs."""
+
+    def older(self, shift=0x30000):
+        rom = Nk(0x5c, shift, 3)
+        entry = (Nk.ENTRY, 0x5c, hashlib.sha256(rom.address_read(Nk.ENTRY, 0x5c)).hexdigest(), 0x1c)
+        self.enterContext(mock.patch.object(worms, 'OLDER_ENTRY', entry))
+        return rom
+
+    def test_older_nk(self):
+        result = worms.compare_older_nk(Nk(0x1c, 0, 2), self.older())
+        self.assertEqual(result, dict(shift=0x30000, differing=8, moved=3, moved_text=3, metadata=2))
+
+    def test_any_other_change_is_refused(self):
+        reference, rom = Nk(0x1c, 0, 2), self.older()
+        worms.compare_older_nk(reference, rom)
+        for section in rom.modules['nk.exe']['sections']:
+            address = section['data_address']
+            for at in range(address, address + section['virtual_bytes'], 4):
+                # A link date or path length may be anything.
+                if at in (Nk.TEXT + 4, Nk.TEXT + 16):
+                    continue
+                changed = copy.deepcopy(rom)
+                changed.flip(at)
+                with self.subTest(hex(at)), self.assertRaises(ValueError):
+                    worms.compare_older_nk(reference, changed)
+        changed = copy.deepcopy(rom)
+        changed.modules['nk.exe']['sections'][1]['virtual_bytes'] += 4
+        with self.assertRaisesRegex(ValueError, 'layout'):
+            worms.compare_older_nk(reference, changed)
+
+    @staticmethod
+    def code(crc):
+        """32 authored bytes with this CRC32."""
+        want = crc ^ 0xffffffff
+        for _ in range(32):
+            want = ((want ^ 0xedb88320) << 1 | 1 if want >> 31 else want << 1) & 0xffffffff
+        return bytes(28) + struct.pack('<I', want ^ zlib.crc32(bytes(28)) ^ 0xffffffff)
+
+    def sound(self, c, reloc):
+        """Authored sound DLLs at the header's places."""
+        base, memory = 0x01c00000, [bytearray(0xc000), bytearray(0x9000)]
+        for table, slots in (('device', {4: 'addref', 8: 'device_release', 12: 'create_buffer', 24: 'cooperative'}),
+                             ('buffer', {8: 'release', 12: 'get_caps', 16: 'get_position', 36: 'get_status',
+                                         44: 'lock', 48: 'play', 52: 'position', 72: 'stop', 76: 'unlock'})):
+            for at, name in slots.items():
+                struct.pack_into('<I', memory[0], c['dsound_%s_vtable_rva' % table] + at, base + c['dsound_%s_rva' % name])
+        struct.pack_into('<I', memory[0], c['dsound_create_rva'] + 0x40, base + c['dsound_singleton_rva'])
+        for key, value in c.items():
+            if key.endswith('_crc') and key.startswith(('dsound_', 'sndcore_')):
+                rva = c[key[:-4] + '_rva']
+                memory[key.startswith('sndcore_')][rva:rva + 32] = self.code(value)
+        layouts = ([(0x1000, c['dsound_text_bytes']), (0x9000, 0x400), (0xa000, 0x610), (0xb000, c['dsound_reloc_bytes'])],
+                   [(0x1000, 0x3885), (0x5000, 0x1184), (0x7000, 0x378), (0x8000, 0x494)])
+        symbols = [dict(iat_rva=0x9000 + 4 * i, ordinal=100 + i) for i in range(8)]
+        for name, ordinal in (('enter', 4), ('leave', 5)):
+            symbols[(c['dsound_%s_iat_rva' % name] - 0x9000) // 4]['ordinal'] = ordinal
+        return [dict(base=base, span=len(data), reloc=reloc, sections=layout[:4 if reloc else 3], memory=data,
+                     read=lambda rva, count, data=data: bytes(data[rva:rva + count]),
+                     imports=[dict(dll='COREDLL.dll', symbols=symbols)])
+                for data, layout in zip(memory, layouts)]
+
+    def test_sound_places(self):
+        builds = [worms.contract(), worms.contract('KITAHEI_GOLD', 'KITAHEI_GOLD'),
+                  worms.contract('KITAHEI_GOLD', 'EISEI_MEIJIN_III'), worms.contract('QUARTERBACK_CLUB_2000')]
+        self.assertEqual([c['coredll_text_bytes'] for c in builds], [0x1a0ef, 0x2153f, 0x1a04f, 0x1a0ef])
+        critical = dict(enter=4, leave=5)
+        for c in builds:
+            for reloc in (False, True):
+                worms.check_sound(*self.sound(c, reloc), c, critical)
+                for other in builds:
+                    if c['dsound_text_bytes'] != other['dsound_text_bytes']:
+                        with self.assertRaises(ValueError):
+                            worms.check_sound(*self.sound(c, reloc), other, critical)
+        # Each value of the header is one that the check reads.
+        for c in builds[1], builds[3]:
+            for key in c:
+                if key.startswith(('dsound_', 'sndcore_')) and key not in ('dsound_toc', 'sndcore_toc'):
+                    with self.subTest(key), self.assertRaises(ValueError):
+                        worms.check_sound(*self.sound(c, True), dict(c, **{key: c[key] ^ 4}), critical)
+
+    def test_records_of_the_other_builds(self):
+        records = worms.header_values()
+        for name, core in worms.OLDER_KERNELS.items():
+            self.assertEqual((records[name]['sound'], records[name]['core']), (worms.OLDER, core))
+            self.assertEqual(records[name]['kernel_sha256'], worms.CANDIDATES[name])
+            self.assertEqual(records[name]['dsound_toc'] == 0, records[name]['sndcore_toc'] == 0)
+        for name, sound in worms.OWN_SOUND.items():
+            self.assertEqual((records[name]['sound'], 'core' in records[name]), (sound, False))
+        for name in set(records) - set(worms.OLDER_KERNELS) - set(worms.OWN_SOUND):
+            self.assertNotIn('sound', records[name])
 
 
 if __name__ == '__main__':

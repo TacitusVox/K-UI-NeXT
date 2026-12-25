@@ -13,26 +13,54 @@ static const uint32_t generic_handle=0x12345679u;
 #if defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 static const uint32_t generic_app_offset[5]={0xa4c90u,0xad240u,0xa4d78u,0x127ba8u,0xd215cu};
 static const uint32_t generic_app_bytes[5]={32u,12u,12u,4u,4u};
+/* Each DLL build's values, spelled out apart from kui/wince_cdda_worms_dlls.h. */
+#if KUI_WINCE_CDDA_WORMS_CORE == KUI_WINCE_CDDA_WORMS_CORE_KITAHEI_GOLD
+static const uint32_t generic_api_rva[11]={0x83d8u,0x7eccu,0x7dbcu,0x7eecu,0x7e30u,
+    0x7be8u,0x7f64u,0x7f6cu,0x82fcu,0x8390u,0x7fc4u};
+static const uint32_t worms_core[2][4]={{0x1000u,0x23000u,0x24000u,0x26000u},{0x2153fu,0x12cu,0x11a8u,0x218u}};
+_Static_assert(KUI_ARMADA_CE_LIVE_COREDLL_SPAN==0x29000u && KUI_ARMADA_CE_LIVE_ENTER_RVA==0x8550u &&
+    KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x85b4u,"Kitahei Gold's coredll.dll");
+#else
 static const uint32_t generic_api_rva[11]={0x8900u,0x83f4u,0x82e4u,0x8414u,0x8358u,
     0x8110u,0x848cu,0x8494u,0x8824u,0x88b8u,0x84ecu};
-/* Each dsound.dll build's values, spelled out apart from kui/wince_cdda_worms_sound.h. */
-#if KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_QUARTERBACK_CLUB_2000
+static const uint32_t worms_core[2][4]={{0x1000u,0x1c000u,0x1d000u,0x1e000u},
+    {KUI_WINCE_CDDA_WORMS_CORE==KUI_WINCE_CDDA_WORMS_CORE_EISEI_MEIJIN_III?0x1a04fu:0x1a0efu,0xecu,0xfe0u,0x218u}};
+_Static_assert(KUI_ARMADA_CE_LIVE_COREDLL_SPAN==0x21000u && KUI_ARMADA_CE_LIVE_ENTER_RVA==0x8a78u &&
+    KUI_ARMADA_CE_LIVE_LEAVE_RVA==0x8adcu,"Worms Armageddon's coredll.dll places");
+#endif
+#if KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_KITAHEI_GOLD
+static const uint32_t generic_buffer_rva[8]={0x2670u,0x2768u,0x293cu,0x3660u,
+    0x2ad8u,0x3568u,0x28acu,0x27b0u};
+static const uint32_t worms_dsound_size[4]={0x7256u,0x400u,0x610u,0x760u};
+static const uint32_t worms_dsound_identity[3]={0x14c4u,0x1850u,0x2ad8u};
+#define WORMS_PLAY_CRC 0x95d1cc5fu
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x900cu && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x9010u &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a4u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x11a4u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2e1cu,
+    "Kitahei Gold's dsound.dll");
+#elif KUI_WINCE_CDDA_WORMS_SOUND == KUI_WINCE_CDDA_WORMS_SOUND_QUARTERBACK_CLUB_2000
 static const uint32_t generic_buffer_rva[8]={0x2750u,0x2848u,0x2a1cu,0x3750u,
     0x2bb8u,0x3658u,0x298cu,0x2890u};
-#define WORMS_DSOUND_TEXT 0x73b6u
-#define WORMS_PLAY 0x2bb8u
-_Static_assert(KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f0cu,"Quarterback Club 2000's SetCurrentPosition");
+static const uint32_t worms_dsound_size[4]={0x73b6u,0x400u,0x610u,0x770u};
+static const uint32_t worms_dsound_identity[3]={0x1598u,0x1924u,0x2bb8u};
+#define WORMS_PLAY_CRC 0x17ca5406u
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x900cu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f0cu,
+    "NFL Quarterback Club 2000's dsound.dll");
 /* No copy of this build is known from a disc, so one is refused. */
 #define GENERIC_DISC_COPY 0
 #else
 static const uint32_t generic_buffer_rva[8]={0x2744u,0x283cu,0x2a10u,0x3744u,
     0x2bacu,0x364cu,0x2980u,0x2884u};
-#define WORMS_DSOUND_TEXT 0x73a6u
-#define WORMS_PLAY 0x2bacu
-_Static_assert(KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f00u,"Worms Armageddon's SetCurrentPosition");
+static const uint32_t worms_dsound_size[4]={0x73a6u,0x400u,0x610u,0x770u};
+static const uint32_t worms_dsound_identity[3]={0x1598u,0x1924u,0x2bacu};
+#define WORMS_PLAY_CRC 0x17ca5406u
+_Static_assert(KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA==0x9008u && KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA==0x900cu &&
+    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u && KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u &&
+    KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u && KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA==0x2f00u,
+    "Worms Armageddon's dsound.dll");
 #endif
-_Static_assert(KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA==0x1154u && KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA==0x1268u &&
-    KUI_ARMADA_CE_LIVE_SINGLETON_RVA==0x90a8u,"method tables and object holder");
 #else
 static const uint32_t generic_api_rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877cu,0x852cu,
     0x88acu,0x88b4u,0x8c44u,0x8cd8u,0x890cu};
@@ -110,6 +138,8 @@ static void no_application_reads(struct test_memory *m,unsigned owner) {
     }
 }
 static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) {
+    /* A kernel without a ROM table entry for them has only the disc's sound DLLs. */
+    if(!KUI_ARMADA_CE_LIVE_DSOUND_TOC && !disk) disk=1u;
     const uint32_t nodes[3]={TEST_DS_NODE,TEST_SN_NODE,TEST_CORE_NODE};
     const uint32_t bases[3]={TEST_DS_BASE,TEST_SN_BASE,TEST_CORE_BASE};
     const uint32_t tables[3]=KUI_ARMADA_CE_LIVE_TABLE_RVAS;
@@ -124,13 +154,14 @@ static void generic_fixture(struct test_memory *m,unsigned owner,unsigned disk) 
     const uint32_t (*identity_rva)[3]=wwp_identity_rva;
     memcpy(sizes,wwp_sizes,sizeof(wwp_sizes));
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
-    static const uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},
-        {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x1c000u,0x1d000u,0x1e000u}};
-    static const uint32_t sizes[3][4]={{WORMS_DSOUND_TEXT,0x400u,0x610u,0x770u},
-        {0x3885u,0x1184u,0x378u,0x494u},{0x1a0efu,0xecu,0xfe0u,0x218u}};
-    static const uint32_t identity_rva[2][3]={{0x1598u,0x1924u,WORMS_PLAY},{0x1110u,0x1200u,0x12f4u}};
-    static const uint32_t identity_crc[2][3]={{0x3486e9e0u,0x06c05de7u,0x17ca5406u},
+    uint32_t rva[3][4]={{0x1000u,0x9000u,0xa000u,0xb000u},{0x1000u,0x5000u,0x7000u,0x8000u},{0}};
+    uint32_t sizes[3][4]={{0},{0x3885u,0x1184u,0x378u,0x494u},{0}};
+    uint32_t identity_rva[2][3]={{0},{0x1110u,0x1200u,0x12f4u}};
+    static const uint32_t identity_crc[2][3]={{0x3486e9e0u,0x06c05de7u,WORMS_PLAY_CRC},
         {0x5e7cdea8u,0xa437a283u,0x05db23f8u}};
+    memcpy(rva[2],worms_core[0],sizeof(rva[2]));memcpy(sizes[2],worms_core[1],sizeof(sizes[2]));
+    memcpy(sizes[0],worms_dsound_size,sizeof(sizes[0]));
+    memcpy(identity_rva[0],worms_dsound_identity,sizeof(identity_rva[0]));
 #else
     static const uint32_t rva[3][4]={{0x1000u,0x8000u,0x9000u,0xa000u},
         {0x1000u,0x5000u,0x7000u,0x8000u},{0x1000u,0x2e000u,0x2f000u,0x31000u}};

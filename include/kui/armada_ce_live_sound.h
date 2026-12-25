@@ -9,7 +9,9 @@
 #include "kui/wince_cdda_bam4_kernel.h"
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 #include "kui/wince_cdda_worms_kernel.h"
-#include "kui/wince_cdda_worms_sound.h"
+#include "kui/wince_cdda_worms_dlls.h"
+#else
+#include "kui/wince_cdda_armada_kernel.h"
 #endif
 #include <stddef.h>
 #include <string.h>
@@ -28,7 +30,8 @@
 #error "World Party requires the verified module-singleton owner binding"
 #endif
 
-/* Exact private Armada US CE profile. The caller verifies the kernel identity
+/* Exact private Armada US CE profile, or the selected kernel of its group
+ * (kui/wince_cdda_armada_kernel.h). The caller verifies the kernel identity
  * and keeps its captured TTB/context unchanged throughout this read-only call.
  * No name pointer, CE API, port, firmware queue or sound RAM is dereferenced. */
 #define KUI_ARMADA_CE_LIVE_READ_LIMIT 4096u
@@ -55,8 +58,9 @@
 #elif defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
 /* Exact supplied Worms Armageddon US CE2 kernel, game and sound DLLs. The NK
  * globals and ROM table entries are the selected kernel of its group
- * (kui/wince_cdda_worms_kernel.h) and the dsound.dll build that kernel's
- * (kui/wince_cdda_worms_sound.h): Worms Armageddon's own by default. */
+ * (kui/wince_cdda_worms_kernel.h) and the places in its DLLs those of the
+ * builds it carries (kui/wince_cdda_worms_dlls.h): Worms Armageddon's own by
+ * default. */
 #define KUI_ARMADA_CE_LIVE_MODULE_HEAD KUI_WORMS_CE_MODULE_HEAD
 #define KUI_ARMADA_CE_LIVE_PROCESS_BASE KUI_WORMS_CE_PROCESS_BASE
 #define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS KUI_WORMS_CE_CURRENT_PROCESS
@@ -94,15 +98,15 @@
 #define KUI_ARMADA_CE_LIVE_BUFFER_PLAY_RVA 0x2e5cu
 #define KUI_ARMADA_CE_LIVE_BUFFER_POSITION_RVA 0x315cu
 #else
-#define KUI_ARMADA_CE_LIVE_MODULE_HEAD UINT32_C(0x8c145b24)
-#define KUI_ARMADA_CE_LIVE_PROCESS_BASE UINT32_C(0x8c14e6e0)
-#define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS UINT32_C(0x8c145890)
-#define KUI_ARMADA_CE_LIVE_HEAP_LOW UINT32_C(0x8c14d430)
-#define KUI_ARMADA_CE_LIVE_HEAP_HIGH UINT32_C(0x8c14d434)
-#define KUI_ARMADA_CE_LIVE_APISETS UINT32_C(0x8c14fa80)
-#define KUI_ARMADA_CE_LIVE_DSOUND_TOC UINT32_C(0x8c1416b4)
-#define KUI_ARMADA_CE_LIVE_SNDCORE_TOC UINT32_C(0x8c141694)
-#define KUI_ARMADA_CE_LIVE_COREDLL_TOC UINT32_C(0x8c141494)
+#define KUI_ARMADA_CE_LIVE_MODULE_HEAD KUI_ARMADA_CE_MODULE_HEAD
+#define KUI_ARMADA_CE_LIVE_PROCESS_BASE KUI_ARMADA_CE_PROCESS_BASE
+#define KUI_ARMADA_CE_LIVE_CURRENT_PROCESS KUI_ARMADA_CE_CURRENT_PROCESS
+#define KUI_ARMADA_CE_LIVE_HEAP_LOW KUI_ARMADA_CE_HEAP_LOW
+#define KUI_ARMADA_CE_LIVE_HEAP_HIGH KUI_ARMADA_CE_HEAP_HIGH
+#define KUI_ARMADA_CE_LIVE_APISETS KUI_ARMADA_CE_APISETS
+#define KUI_ARMADA_CE_LIVE_DSOUND_TOC KUI_ARMADA_CE_DSOUND_TOC
+#define KUI_ARMADA_CE_LIVE_SNDCORE_TOC KUI_ARMADA_CE_SNDCORE_TOC
+#define KUI_ARMADA_CE_LIVE_COREDLL_TOC KUI_ARMADA_CE_COREDLL_TOC
 #define KUI_ARMADA_CE_LIVE_DEVICE_VTABLE_RVA 0x116cu
 #define KUI_ARMADA_CE_LIVE_DSOUND_TEXT_BYTES 0x61a6u
 #define KUI_ARMADA_CE_LIVE_GAME_DEVICE 0xf7180u
@@ -137,23 +141,23 @@
 #define KUI_ARMADA_CE_LIVE_WIN32_METHODS UINT32_C(0x8c01193c)
 #define KUI_ARMADA_CE_LIVE_CALLBACK_SENTINEL UINT32_C(0x8c011b00)
 #define KUI_ARMADA_CE_LIVE_DSOUND_SPAN 0xc000u
-#define KUI_ARMADA_CE_LIVE_COREDLL_SPAN 0x21000u
-/* COREDLL's ROM .data starts at 0x1c000, with its basename/table after
- * the original 0xec bytes. The preceding .text ends in the 0x1b000 page. */
-#define KUI_ARMADA_CE_LIVE_TABLE_RVAS {0x940cu,0x6190u,0x1c0f8u}
+#define KUI_ARMADA_CE_LIVE_COREDLL_SPAN ((uint32_t)KUI_WORMS_CE_COREDLL_SPAN)
+/* COREDLL's ROM .data (Worms Armageddon's at 0x1c000) has its basename/table
+ * after the original bytes (0xec). Its .text ends in the page before. */
+#define KUI_ARMADA_CE_LIVE_TABLE_RVAS {0x940cu,0x6190u,KUI_WORMS_CE_COREDLL_DATA_RVA+KUI_WORMS_CE_COREDLL_DATA_BYTES+12u}
 #define KUI_ARMADA_CE_LIVE_SINGLETON_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_SINGLETON_RVA)
 #define KUI_ARMADA_CE_LIVE_CREATE_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_CREATE_RVA)
-#define KUI_ARMADA_CE_LIVE_ADDREF_RVA 0x18dcu
-#define KUI_ARMADA_CE_LIVE_RELEASE_RVA 0x18e4u
+#define KUI_ARMADA_CE_LIVE_ADDREF_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_ADDREF_RVA)
+#define KUI_ARMADA_CE_LIVE_RELEASE_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_DEVICE_RELEASE_RVA)
 #define KUI_ARMADA_CE_LIVE_CREATE_BUFFER_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_CREATE_BUFFER_RVA)
-#define KUI_ARMADA_CE_LIVE_COOPERATIVE_RVA 0x1b08u
+#define KUI_ARMADA_CE_LIVE_COOPERATIVE_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_COOPERATIVE_RVA)
 #define KUI_ARMADA_CE_LIVE_BUFFER_VTABLE_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_BUFFER_VTABLE_RVA)
-#define KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA 0x9008u
-#define KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA 0x900cu
-#define KUI_ARMADA_CE_LIVE_ENTER_RVA 0x8a78u
-#define KUI_ARMADA_CE_LIVE_LEAVE_RVA 0x8adcu
-#define KUI_ARMADA_CE_LIVE_ENTER_CRC 0x12d156c9u
-#define KUI_ARMADA_CE_LIVE_LEAVE_CRC 0x661d8023u
+#define KUI_ARMADA_CE_LIVE_ENTER_IAT_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_ENTER_IAT_RVA)
+#define KUI_ARMADA_CE_LIVE_LEAVE_IAT_RVA ((uint32_t)KUI_WORMS_CE_DSOUND_LEAVE_IAT_RVA)
+#define KUI_ARMADA_CE_LIVE_ENTER_RVA ((uint32_t)KUI_WORMS_CE_COREDLL_ENTER_RVA)
+#define KUI_ARMADA_CE_LIVE_LEAVE_RVA ((uint32_t)KUI_WORMS_CE_COREDLL_LEAVE_RVA)
+#define KUI_ARMADA_CE_LIVE_ENTER_CRC ((uint32_t)KUI_WORMS_CE_COREDLL_ENTER_CRC)
+#define KUI_ARMADA_CE_LIVE_LEAVE_CRC ((uint32_t)KUI_WORMS_CE_COREDLL_LEAVE_CRC)
 #define KUI_ARMADA_CE_LIVE_POSITION_CRC ((uint32_t)KUI_WORMS_CE_DSOUND_POSITION_CRC)
 #else
 #define KUI_ARMADA_CE_LIVE_WIN32_RECORD UINT32_C(0x8c011b20)
@@ -415,8 +419,10 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_sections(
     static const uint32_t ds_size[3]={KUI_WORMS_CE_DSOUND_TEXT_BYTES,0x460u,KUI_WORMS_CE_DSOUND_PDATA_BYTES},
         sn_size[3]={KUI_WORMS_CE_SNDCORE_TEXT_BYTES,0x11e4u,KUI_WORMS_CE_SNDCORE_PDATA_BYTES};
     static const uint32_t flags[3]={0x60000020u,0xc0002040u,0x40002040u};
-    static const uint32_t co_rva[4]={0x1000u,0x1c000u,0x1d000u,0x1e000u};
-    static const uint32_t co_size[4]={0x1a0efu,0x168u,0xfe0u,0x218u};
+    static const uint32_t co_rva[4]={0x1000u,KUI_WORMS_CE_COREDLL_DATA_RVA,KUI_WORMS_CE_COREDLL_PDATA_RVA,KUI_WORMS_CE_COREDLL_RSRC_RVA};
+    /* .data with the basename (12 bytes) and the four 28-byte records. */
+    static const uint32_t co_size[4]={KUI_WORMS_CE_COREDLL_TEXT_BYTES,KUI_WORMS_CE_COREDLL_DATA_BYTES+124u,
+        KUI_WORMS_CE_COREDLL_PDATA_BYTES,KUI_WORMS_CE_COREDLL_RSRC_BYTES};
     static const uint32_t co_flags[4]={0x60000020u,0xc0300040u,0x40002040u,0x40000040u};
     static const uint32_t disk_ds_rva[4]={0x1000u,0x9000u,0xa000u,0xb000u};
     static const uint32_t disk_sn_rva[4]={0x1000u,0x5000u,0x7000u,0x8000u};
@@ -916,8 +922,10 @@ static inline enum kui_armada_ce_live_status kui_armada_ce_live_stream_api_bind(
         return KUI_ARMADA_CE_LIVE_CHANGED;
     result.owner_handle=handle;
 #if defined(KUI_WINCE_CDDA_WORMS) && KUI_WINCE_CDDA_WORMS == 1
-    static const uint32_t rva[11]={0x8900u,0x83f4u,0x82e4u,0x8414u,0x8358u,0x8110u,
-        0x848cu,0x8494u,0x8824u,0x88b8u,0x84ecu};
+    static const uint32_t rva[11]={KUI_WORMS_CE_COREDLL_CREATE_THREAD_RVA,KUI_WORMS_CE_COREDLL_RESUME_THREAD_RVA,
+        KUI_WORMS_CE_COREDLL_SLEEP_RVA,KUI_WORMS_CE_COREDLL_SET_THREAD_PRIORITY_RVA,KUI_WORMS_CE_COREDLL_WAIT_SINGLE_RVA,
+        KUI_WORMS_CE_COREDLL_CLOSE_HANDLE_RVA,KUI_WORMS_CE_COREDLL_VIRTUAL_ALLOC_RVA,KUI_WORMS_CE_COREDLL_VIRTUAL_FREE_RVA,
+        KUI_WORMS_CE_COREDLL_SET_KMODE_RVA,KUI_WORMS_CE_COREDLL_FLUSH_CACHE_RVA,KUI_WORMS_CE_COREDLL_TICK_COUNT_RVA};
 #else
     static const uint32_t rva[11]={0x8d20u,0x8814u,0x8708u,0x8834u,0x877cu,0x852cu,
         0x88acu,0x88b4u,0x8c44u,0x8cd8u,0x890cu};

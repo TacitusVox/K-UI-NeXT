@@ -126,7 +126,13 @@ static struct kui_game_ram_patch_seed ram_patch_seed
 #include "kui/wince_cdda_wwp_kernel.h"
 #elif KUI_WINCE_CDDA_BAM4
 #include "kui/wince_cdda_bam4_kernel.h"
+#elif !KUI_WINCE_CDDA_WORMS
+#include "kui/wince_cdda_armada_kernel.h"
 #endif
+/* The CD music modules of the other profiles, and of another kernel of
+ * Armada's group, name no game in their messages. Armada's own keeps its. */
+#define ARMADA_CE_OTHER_KERNEL (KUI_WINCE_CDDA_BAM4 || KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP || \
+    KUI_WINCE_CDDA_ARMADA_KERNEL != KUI_WINCE_CDDA_ARMADA_KERNEL_ARMADA)
 #endif
 #if KUI_ARMADA_CE_RAM_BIND_STAGE
 #if KUI_ARMADA_CE_RAM_BIND_STAGE != 1 || !KUI_ARMADA_CE_AUDIO_STAGE
@@ -1247,7 +1253,7 @@ static uint32_t ce_load(const uint8_t *ip) {
     kui_sha256_digest(&sha,digest);
     if(!kui_armada_ce_audio_admit(&manifest,kui_retail_crc32(0,ip,KUI_RETAIL_IP_BYTES),
             prefix_crc,body_crc,digest))
-#if KUI_WINCE_CDDA_BAM4 || KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if ARMADA_CE_OTHER_KERNEL
         stopped("CE CD MUSIC PROFILE MISMATCH",body_crc);
 #else
         stopped("ARMADA AUDIO TEST PROFILE MISMATCH",body_crc);
@@ -1270,7 +1276,7 @@ static uint32_t ce_load(const uint8_t *ip) {
     retail_display_line(manifest.title);
 #if KUI_ARMADA_CE_AUDIO_STAGE
 #if KUI_ARMADA_CE_EXCERPT_STAGE
-#if KUI_WINCE_CDDA_BAM4 || KUI_WINCE_CDDA_WORMS || KUI_WINCE_CDDA_WWP
+#if ARMADA_CE_OTHER_KERNEL
     retail_display_line("CE CD MUSIC STREAM");
 #else
     retail_display_line("ARMADA CE CD MUSIC EXCERPT TEST");
@@ -1318,7 +1324,8 @@ static uint32_t ce_load(const uint8_t *ip) {
         KUI_BAM4_CE_IRQ_PENDING,KUI_BAM4_CE_IRQ_RING,
         KUI_BAM4_CE_IRQ_RESCHEDULE,KUI_BAM4_CE_IRQ_TABLE};
 #else
-        0x8c145b40u,0x8c145aa8u,0x8c145884u,0x8c145c04u};
+        KUI_ARMADA_CE_IRQ_PENDING,KUI_ARMADA_CE_IRQ_RING,
+        KUI_ARMADA_CE_IRQ_RESCHEDULE,KUI_ARMADA_CE_IRQ_TABLE};
 #endif
     if(memcmp(ce_kernel,armada_kernel,sizeof(armada_kernel)))
         stopped("ARMADA AUDIO CE IRQ BINDING MISMATCH",ce_kernel[3]);
