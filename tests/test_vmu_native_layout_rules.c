@@ -548,7 +548,68 @@ static void pd107_tests(void) {
         "the first form first; two D2 roots refused");
 }
 #endif
-int main(void) {
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* The rules of single programs (docs/cdda-hidden-start-study.md): their
+ * values are no other rule's, and the pin is the whole of it: size, load
+ * address, driver family and every byte of the SHA-256. */
+static const struct {uint32_t rule,value,bytes;uint8_t sha256[32];} early_rows[]={
+    {KUI_VMU_NATIVE_LAYOUT_RULE_D17,13u,1194948u,{
+        0x68,0x80,0x24,0x20,0xf6,0x88,0x81,0xab,0x61,0xc5,0x8e,0xe0,0xed,0x28,0x47,0xaa,
+        0xb6,0x1c,0xd2,0x45,0x18,0xd2,0xdc,0x7a,0x34,0xcd,0xdd,0x31,0x4a,0xd6,0xe0,0x02}},
+};
+enum {EARLY_ROWS=sizeof(early_rows)/sizeof(early_rows[0])};
+static void early_row_tests(void) {
+    for(unsigned i=0;i<EARLY_ROWS;i++) {
+        const uint32_t rule=early_rows[i].rule;
+        CHECK(rule==early_rows[i].value && raw_alignment(rule)==4u);
+        struct kui_vmu_native_discovery good={0},d;
+        good.family=KUI_VMU_NATIVE_FAMILY_EARLY_V1;good.load_address=BASE;good.image_bytes=early_rows[i].bytes;
+        memcpy(good.image_sha256,early_rows[i].sha256,32u);
+        for(uint32_t other=0u;other<32u;other++) CHECK(early_row_image(&good,other)==(other==rule));
+        d=good;d.image_bytes-=4u;CHECK(!early_row_image(&d,rule));
+        d=good;d.image_bytes+=4u;CHECK(!early_row_image(&d,rule));
+        d=good;d.load_address+=0x20000000u;CHECK(!early_row_image(&d,rule));
+        for(uint32_t family=0u;family<8u;family++) {
+            d=good;d.family=family;CHECK(early_row_image(&d,rule)==(family==KUI_VMU_NATIVE_FAMILY_EARLY_V1));
+        }
+        for(unsigned at=0;at<32u;at++) {d=good;d.image_sha256[at]^=1u;CHECK(!early_row_image(&d,rule));}
+    }
+    puts("Layout rules: each single program's rule asks for its own size, load address, driver family and SHA-256");
+}
+#endif
+/* The owner's programs (KUI_MARIONETTE_STARTUP), read in place: found by
+ * their own rule and only where the rule passes are asked for; one changed
+ * byte or a changed size refuses. Without KUI_NATIVE_EARLY_ROWS they are
+ * refused, as before it. */
+static void early_program_tests(int count,char **paths) {
+    static const struct {uint32_t rule,initializer,wrapper,call;} want[]={
+        {13u,UINT32_C(0x8c0d2abc),UINT32_C(0x8c0b1f76),UINT32_C(0x8c015c9c)},
+    };
+    CHECK(count<=(int)(sizeof(want)/sizeof(want[0])));
+    for(int i=0;i<count;i++) {
+        FILE *f=fopen(paths[i],"rb");CHECK(f && !fseek(f,0,SEEK_END));
+        const long size=ftell(f);CHECK(size>0x20000);rewind(f);
+        const size_t n=(size_t)size;uint8_t *image=malloc(n+4u);
+        CHECK(image && fread(image,1u,n,f)==n);fclose(f);memset(image+n,0,4u);
+        struct kui_vmu_native_discovery d;struct kui_vmu_native_layout l;uint32_t rule=99u;
+        const uint32_t all=KUI_VMU_NATIVE_LAYOUT_RULES_D12|KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED;
+        const bool found=kui_vmu_native_discover_layout_rules(image,n,BASE,&d,&l,NULL,all,&rule);
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+        CHECK(found && rule==want[i].rule && l.initializer==want[i].initializer &&
+            l.initializer_wrapper==want[i].wrapper && l.initializer_call==want[i].call);
+        CHECK(!kui_vmu_native_discover_layout_rules(image,n,BASE,&d,&l,NULL,0u,&rule) && !rule);
+        image[n-1u]^=1u;CHECK(!kui_vmu_native_discover_layout_rules(image,n,BASE,&d,&l,NULL,all,&rule));image[n-1u]^=1u;
+        CHECK(!kui_vmu_native_discover_layout_rules(image,n+4u,BASE,&d,&l,NULL,all,&rule));
+        CHECK(!kui_vmu_native_discover_layout_rules(image,n-4u,BASE,&d,&l,NULL,all,&rule));
+        printf("Layout rules: the program of rule value %u is found by it alone; a changed byte or size refuses\n",(unsigned)want[i].rule);
+#else
+        CHECK(!found);
+        printf("Layout rules: the program of rule value %u is refused in this build\n",(unsigned)want[i].rule);
+#endif
+        free(image);
+    }
+}
+int main(int argc,char **argv) {
     d2_tests();
     d1_tests();
     d3_tests();
@@ -562,6 +623,10 @@ int main(void) {
 #if KUI_NATIVE_PD107_DISCOVERY
     pd107_tests();
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    early_row_tests();
+#endif
+    early_program_tests(argc-1,argv+1);
     printf("Layout rules: %u checks passed\n",checks);
     return 0;
 }

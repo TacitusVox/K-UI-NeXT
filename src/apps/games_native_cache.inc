@@ -144,6 +144,11 @@ static bool native_cache_cart_route,native_cache_exp_route;
  * it takes the ordinary descriptor. */
 static bool native_cache_b1_route;
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* The reader that has the row of rule D17's program
+ * (docs/cdda-hidden-start-study.md). No route sets it in this build. */
+static bool native_cache_early_rows_route;
+#endif
 static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
     return (native_cache_cart_route || native_cache_exp_route)?
         kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,at):
@@ -1071,6 +1076,11 @@ admit:
         (!dual || !rows_allowed || !heap_v201 || !proof ||
          layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D10 || native_cache_cart_route)) ||
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+       /* The program stops at its second heap start under any reader
+        * without its row. */
+       (layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17 && !native_cache_early_rows_route) ||
+#endif
 #if defined(KUI_NATIVE_V8J) && KUI_NATIVE_V8J && KUI_NATIVE_EXIT_RULES
        /* The exact record is valid only on the proved zero-tail path. */
        (work->resolution.exits.family==KUI_VMU_NATIVE_EXIT_V8J &&
@@ -1189,6 +1199,9 @@ admit:
 #endif
 #if defined(KUI_NATIVE_VPOINT) && KUI_NATIVE_VPOINT
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D10?"D10":
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D17?"D17":
 #endif
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
 #if defined(KUI_NATIVE_ENTRY_ROOT) && KUI_NATIVE_ENTRY_ROOT
@@ -1316,6 +1329,10 @@ admit:
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
 #if defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
            layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D13 &&
+#endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+           /* Nor D17's: no read asks for one. */
+           layout_rule!=KUI_VMU_NATIVE_LAYOUT_RULE_D17 &&
 #endif
 #if defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
            !kui_vmu_native_exit_crt_zero_bss(boot,program_bytes,&work->resolution.exits) &&

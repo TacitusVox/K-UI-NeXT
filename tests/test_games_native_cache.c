@@ -3514,6 +3514,54 @@ static void k2_tests(void) {
     puts("PASS K2's GMCACHE listing: no folder, an empty one, other entries, a hit, upper-case names, a directory named like a key, a wrong size, a non-ASCII name, a listing or close that fails, 1,000 entries and a false hit each give today's answers, names, opens, bytes, log, seed and card; only absent names skip f_stat; one-name routes do not list");
 }
 #endif
+#if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
+    defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT && \
+    defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* The rules of single programs in the launch check
+ * (docs/cdda-hidden-start-study.md 7.5): only the route to the reader that
+ * has the program's row admits the record; it is never stored, and no key is
+ * asked for it. */
+static void early_rows_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*37u+5u);
+    static const struct {uint32_t rule;const char *line;} rows[]={
+        {KUI_VMU_NATIVE_LAYOUT_RULE_D17,"Native reader: layout rule D17"},
+    };
+    const uint32_t all=63u;
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;
+    CHECK(!native_cache_early_rows_route);
+    char asked[GMCACHE_NAMES][120];unsigned asked_count;
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    asked_count=launch_lookups();memcpy(asked,io.gmcache,sizeof(asked));
+    for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++) {
+        for(unsigned launch=0;launch<4u;launch++) {
+            /* Without the route, with it twice, and without it again. */
+            const bool route=launch==1u || launch==2u;
+            if(!launch) {allocator_clear();rule_module(boot,sizeof(boot),true,all);}
+            native_cache_early_rows_route=route;
+            CHECK(layout_launch(boot,sizeof(boot),rows[i].rule,false,0u)==
+                (route?NATIVE_CACHE_READY:NATIVE_CACHE_READER_TOO_OLD));
+            CHECK(io.builds==1u && !io.replays && !stored_count() && logged(rows[i].line)==route);
+            CHECK(same_lookups(asked,asked_count));
+        }
+        /* With the route and Virtual VMU On no rule passes: as today. */
+        native_cache_early_rows_route=true;
+        CHECK(layout_launch(boot,sizeof(boot),rows[i].rule,true,0u)==NATIVE_CACHE_UNSUPPORTED);
+        native_cache_early_rows_route=false;
+    }
+    /* The route admits nothing else and changes no other rule's record. */
+    native_cache_early_rows_route=true;
+    allocator_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(layout_launch(boot,sizeof(boot),KUI_VMU_NATIVE_LAYOUT_RULE_D2,false,0u)==NATIVE_CACHE_READY);
+    CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,KUI_VMU_NATIVE_LAYOUT_RULE_D2));
+    native_cache_early_rows_route=false;
+    allocator_clear();test_kui_exit_rule_bits=0u;
+    puts("PASS the single programs' layout rules in the launch check: refused as too old without their route, admitted "
+        "with it and their line, never stored, no key added");
+}
+#endif
 int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     CHECK(argc>=1 && argc<=4);codec_and_trust_tests();gates_and_hits();dual_gates_and_hits();
     fixed_arena_needs_dual();arena_needs_compact_dual();pool_placement_tests();pool_size_tests();unsupported_tests();large_program_tests();
@@ -3551,6 +3599,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #if KUI_NATIVE_LAYOUT_RULES && NATIVE_REPEAT_HEAP_V201 && \
     defined(KUI_NATIVE_HOOK_ENTRY_ROOT) && KUI_NATIVE_HOOK_ENTRY_ROOT
     hook_entry_root_tests();
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+    early_rows_tests();
+#endif
 #endif
 #if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_CRT_ZERO_BSS) && KUI_NATIVE_CRT_ZERO_BSS
     crt_zero_bss_tests();

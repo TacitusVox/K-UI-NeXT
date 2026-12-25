@@ -80,6 +80,13 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 /* Vanishing Point's uniform call after JSR @R1 / MOV #8,R8. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D10 8u
 #endif
+#if defined(KUI_NATIVE_EARLY_ROWS) && KUI_NATIVE_EARLY_ROWS
+/* D17: one exact program with the early server (driver family 2) under a
+ * library K-UI has no table for (docs/cdda-hidden-start-study.md):
+ * Marionette Handler (J). Values 10 to 12 are left to
+ * docs/cdda-b2-seven-games-study.md's D14 to D16. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D17 13u
+#endif
 /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
  * binds raw buffers of any alignment). */
 #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
