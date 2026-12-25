@@ -881,7 +881,7 @@ below is **(PC)** or **(code)**; nothing has run on a console.
 | 4 | "Both stay" | ext4 and CF/IDE stay |
 | 5 | "I guess?" | the visit 1 README says to rename an existing `KUI/recovery.kui` first and put it back after |
 | 6 | "I have at least a couple dozen blank CDs left but I want to conserve them. Never tried a CD-RW" | still one burn, after two card visits |
-| 7 | "I have spare cards. My default is 128gb. But let's keep this pretty trim?" | read as: keep the test footprint small. Visit 1 puts three files, 6.4 MB, on the card |
+| 7 | "I have spare cards. My default is 128gb. But let's keep this pretty trim?" Made clear the same day: "I meant to just keep K-UI pretty trim, or rather not to bloat it out of proportion." | the loader's 8 MiB limit is headroom, not a size to grow into. K-UI e842d183f6c4 is 4,112,636 bytes, 81,668 below version 4's 4 MiB; later menu work looks at K-UI's size first. (First read wrongly as "keep the test small".) |
 | 8 | "SCI2 first, then SCI" | read as: on Auto ask the card port (SCI, with the SCI2 driver) first, then the serial adapter (SCIF), then IDE. The boot programs have no old SCI driver. Commit 9c54f03d |
 
 **Where the build differs from the sections above.**

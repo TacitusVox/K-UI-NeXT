@@ -339,6 +339,14 @@ running a thousand controls each round."
   baseline and one on the change. Where a change only acts on a repeat
   launch (S3's stored record), ask the owner first.
 
+## Owner's standing request: keep K-UI trim
+
+From 25 December 2026, about the next boot disc, whose loader takes a K-UI
+of up to 8 MiB: "I meant to just keep K-UI pretty trim, or rather not to
+bloat it out of proportion." The larger limit is headroom, not a size to
+grow into. Give K-UI's file size before and after with any K-UI change
+that adds to it.
+
 ## Owner's standing request: a test list with every ZIP
 
 From 18 December 2026: every time a ZIP is delivered, also write in the
