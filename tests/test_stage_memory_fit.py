@@ -54,6 +54,7 @@ class Option(NamedTuple):
     lines: tuple = ()       # further texts in the stage
     extension: int = 0      # bits in the entry's extension word (KUIXRL02, version 1)
     says: str = ''          # for the PASS line
+    asks: tuple = ()        # stage functions that also read which row was found
 
 
 # A new disc needs its entry here and nothing else in this file. The order need
@@ -130,7 +131,7 @@ OPTIONS = [
         ('T15105D 50', 'V0.002', 'E', 2399460, 0x9AD00B70, '_kui_memory_fit_vrally2_eu',
          [(0x0AD880, 0xE47A, 0xE421), (0x0AD8A0, 0xA100, 0x1100), (0x0AD8A2, 0x0007, 0x0002),
           (0x23C6EC, 0xF360, 0x6360), (0x23C6EE, 0x8C35, 0x8C3A), (0x0A96FC, 0xE040, 0xE03E)]),
-    ], lines=(b'HEAP START NOT MOVED\0',), says="the two V-Rally rows"),
+    ], lines=(b'HEAP START NOT MOVED\0',), says="the two V-Rally rows", asks=('_kui_retail_stage_relay',)),
     # --seventh-cross
     # --coaster2
     # --stunt-gp
@@ -231,7 +232,8 @@ def main():
         require(need in values, f'stage main does not load the {what}')
     others = [n for n, body in funcs.items() if n not in ('_kui_native_vga_handoff', '_kui_retail_stage_main')
               and fit in [v for v, _ in loads(body)]]
-    require(not others, f'memory-fit profile also used by {others}')
+    asks = {n for o in chosen for n in o.asks}
+    require(set(others) == asks, f'memory-fit profile also used by {others}, wanted {sorted(asks)}')
 
     end = table['__retail_stage_bss_end'][0]
     require(end < 0x8CF00000, f'stage memory ends at {end:08x}')
