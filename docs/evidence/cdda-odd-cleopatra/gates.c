@@ -9,6 +9,7 @@
 #include "kui/vmu_native_stage_placement.h"
 #include "kui/native_sdk_sci_family.h"
 #include "kui/vmu_native_program.h"
+#include "kui/hash.h"
 #include "proto.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -90,9 +91,12 @@ int main(int argc,char **argv) {
         printf(", family %u",(unsigned)heap.family);
         struct kui_vmu_native_heap_call call[2]={{0},{0}};bool got[2];
         for(cleo_on=0;cleo_on<2;cleo_on++) got[cleo_on]=heap.initializer_slot && kui_vmu_native_heap_call_discover(image,n,&heap,&call[cleo_on]);
+        cleo_on=0;struct kui_vmu_native_heap_call row={0};uint8_t sha[32];struct kui_sha256 hs;
+        kui_sha256_init(&hs);kui_sha256_update(&hs,image,n);kui_sha256_digest(&hs,sha);
+        bool rowed=kui_vmu_native_heap_start_row(image,n,sha,&heap,&row);
         cleo_on=1;
-        printf(" initializer %08X slot %08X release %08X (head %s) | start-up call: today %s, with NEG %s",(unsigned)heap.initializer,
-            (unsigned)heap.initializer_slot,(unsigned)heap.release,yes(release_window(image,n,load,heap.release,KUI_VMU_NATIVE_HEAP_IS_V201(heap.family)?0x6503u:0x6703u)),yes(got[0]),yes(got[1]));
+        printf(" initializer %08X slot %08X release %08X (head %s) | start-up call: today %s, with NEG %s, by a start row %s",(unsigned)heap.initializer,
+            (unsigned)heap.initializer_slot,(unsigned)heap.release,yes(release_window(image,n,load,heap.release,KUI_VMU_NATIVE_HEAP_IS_V201(heap.family)?0x6503u:0x6703u)),yes(got[0]),yes(got[1]),rowed?(got[1] && !memcmp(&row,&call[1],sizeof(row))?"yes, the same":"yes, ANOTHER"):"no");
         if(got[1]) {
             static struct kui_vmu_native_resolution q;memset(&q,0,sizeof(q));q.heap=heap;q.call=call[1];q.driver.load_address=load;q.driver.image_bytes=(uint32_t)n;
             const uint32_t begin=call[1].entry_begin,bytes=call[1].entry_bytes,lease=UINT32_C(0x47000);

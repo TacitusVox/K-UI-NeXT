@@ -31,11 +31,17 @@ def edit(name, pairs):
     open(os.path.join(out, name), 'w').write('#include "proto.h"\n' + s)
 
 
+# Program 156's SHA-256, as K-UI's table would hold it.
+ROW_SHA = '0x84,0x8f,0xee,0xfa,0xa1,0x77,0xdf,0x2f,0xdf,0xb0,0x82,0xc2,0xd9,0xbe,0xcb,0x53,0xf4,0xcf,0xd2,0xc2,0x77,0x91,0xba,0x5d,0xf1,0x10,0xf6,0xcc,0xdf,0x16,0x65,0x8d'
 # 1. The start-up call: NEG Rm,Rn admitted for every allocator family, not for syMalloc 1.01 alone.
 edit('vmu_native_heap.c', [(
     '} else if(KUI_VMU_NATIVE_HEAP_IS_V101(h->family) && (op&0xf00fu)==0x600bu) {',
     '} else if((KUI_VMU_NATIVE_HEAP_IS_V101(h->family) || cleo_on) && '
-    '(op&0xf00fu)==0x600bu) {')])
+    '(op&0xf00fu)==0x600bu) {'),
+    # The other way to the same answer: one reviewed start-up row, always in the table of this copy.
+    ('};\nstatic const struct start_row *start_row_for(',
+     '    {558756u,{%s},\n     UINT32_C(0x8c03b4ce),UINT32_C(0x8c03b4da),UINT32_C(0x8c18c940),'
+     'UINT32_C(0x00e736c0)START_ROW_WHOLE(0u)},\n};\nstatic const struct start_row *start_row_for(' % ROW_SHA)])
 # 2. The exit pair of this SDK: the PVR pair whose routines also load the global pointer.
 edit('vmu_native_exit.c', [
     ('} else if(op==UINT16_C(0xd206) && next==UINT16_C(0x6322) &&',
